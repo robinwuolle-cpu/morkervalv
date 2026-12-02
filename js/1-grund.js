@@ -47,9 +47,9 @@ const DECOR={stad:'barr',aska:'dodtrad',frost:'gran',helv:'sten',trask:'pil',oke
 const month=new Date().getMonth(),JUL=month===11,HALLOWEEN=month===9;
 const ZN_N=210,ZS=ZN_N/150,ZA=ZS*ZS,ZLD=68*ZS;
 function genZone(z){
- const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,bg:1111,raid:1212,raid2:1717,torn:1818,larena:1919}[z]||1;
+ const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,bg:1111,raid:1212,raid2:1717,drake:2121,torn:1818,larena:1919}[z]||1;
  const R=rng(seed);
- const N=z==='stad'?72:z==='raid'?40:z==='raid2'?64:z==='torn'||z==='larena'?30:z==='bg'?50:isDung(z)?64:ZN_N,M=new Uint8Array(N*N),V=new Uint8Array(N*N);
+ const N=z==='stad'?72:z==='raid'?40:z==='raid2'?64:z==='drake'?56:z==='torn'||z==='larena'?30:z==='bg'?50:isDung(z)?64:ZN_N,M=new Uint8Array(N*N),V=new Uint8Array(N*N);
  const Z={z,N,M,V,pal:palOf(z),torches:[],portals:[],nodes:[],st:[],labels:[],npcs:[],camps:[],cs:{},wps:[],chests:[],decor:[],fish:[],plots:[],C:N/2|0,safe:null};
  for(let i=0;i<N*N;i++)V[i]=R()*4|0;
  const at0=(x,y)=>x<0||y<0||x>=N||y>=N?1:M[y*N+x];
