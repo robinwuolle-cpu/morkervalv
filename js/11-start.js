@@ -2,12 +2,28 @@
 /* =================== start, characters =================== */
 let cls='krigare',race='human',app=fixAp(defAp('human')),rReady=0;
 function drawPrev(){drawPrevOn($('#prev'),cls,race,{w:CL[cls].w,ap:app})}
-function picker(){$('#raceG').replaceChildren(...Object.keys(RC).map(k=>el('button',{type:'button',on:()=>{const gx=app[9]|0;race=k;app=fixAp(defAp(k));setGen(app,gx);picker()}},el('b',{textContent:RC[k].n}),el('small',{textContent:RC[k].d}))));
- $('#clsG').replaceChildren(...Object.keys(CL).map(k=>el('button',{type:'button',on:()=>{cls=k;picker()}},el('i',{style:'background:'+CL[k].col}),el('b',{textContent:CL[k].n}),el('small',{textContent:CL[k].d+' Klassbonus: '+CLP[k].d+'.'}))));
- [...$('#raceG').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(RC)[i]===race)));[...$('#clsG').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.keys(CL)[i]===cls)));app.noGen=1;$('#genG').replaceChildren(genButtons(app,picker));$('#apG').replaceChildren(apControls(app,picker));drawPrev()}
+let mkOpen='';
+function picker(){const cats=$('#mkCats');if(!cats)return;const K=Object.keys(RC),C=Object.keys(CL),fem=(app[9]|0)===1;
+ const sw=c=>el('i',{className:'sw',style:'background:'+c});
+ const AP=[['Frisyr',HS,0],['Hårfärg',HC,1,1],['Skägg',BD,2],['Krigsmålning',TP,3],['Ögon',EC,4,1],['Kropp',BOD,5],['Horn',HRN,6],['Svans',TAIL,7],['Ärr',SCAR,8]].filter(r=>!(fem&&r[2]===2));
+ const rows=[{k:'gen',n:'Kön',len:2,cur:app[9]|0,set:j=>setGen(app,j),val:()=>GEN[app[9]|0],body:()=>genButtons(app,picker)},
+  {k:'race',n:'Ras',len:K.length,cur:K.indexOf(race),set:j=>{const gx=app[9]|0;race=K[j];app=fixAp(defAp(race));setGen(app,gx)},val:()=>RC[race].n,
+   body:()=>{const d=el('div',{className:'cls',role:'radiogroup'});d.append(...K.map(k=>{const b=el('button',{type:'button',on:()=>{const gx=app[9]|0;race=k;app=fixAp(defAp(k));setGen(app,gx);picker()}},el('b',{textContent:RC[k].n}),el('small',{textContent:RC[k].d}));b.setAttribute('aria-pressed',String(k===race));return b}));return d}},
+  {k:'cls',n:'Klass',len:C.length,cur:C.indexOf(cls),set:j=>{cls=C[j]},val:()=>CL[cls].n,
+   body:()=>{const d=el('div',{className:'cls',role:'radiogroup'});d.append(...C.map(k=>{const b=el('button',{type:'button',on:()=>{cls=k;picker()}},el('i',{style:'background:'+CL[k].col}),el('b',{textContent:CL[k].n}),el('small',{textContent:CL[k].d+' Klassbonus: '+CLP[k].d+'.'}));b.setAttribute('aria-pressed',String(k===cls));return b}));return d}},
+  ...AP.map(([n,L,i,isC])=>({k:'a'+i,n,len:L.length,cur:app[i]|0,set:j=>{app[i]=j},val:()=>isC?sw(L[app[i]|0]):L[app[i]|0],
+   body:()=>el('div',{className:'tabs'},...L.map((v,j)=>{const b=el('button',{type:'button',on:()=>{app[i]=j;picker()}});b.setAttribute('aria-pressed',String((app[i]|0)===j));if(isC){b.style.cssText='width:40px;min-height:40px;padding:0;background:'+v;b.setAttribute('aria-label',n+' '+(j+1))}else b.textContent=v;return b}))}))];
+ cats.replaceChildren(...rows.map(r=>{const open=mkOpen===r.k,v=r.val();
+  const step=d=>{r.set((r.cur+d+r.len)%r.len);picker()};
+  const cl=el('button',{type:'button',className:'cl',on:()=>{mkOpen=open?'':r.k;picker()}},el('b',{textContent:r.n}),el('span',null,typeof v==='string'?document.createTextNode(v):v,document.createTextNode(open?' ▴':' ▾')));cl.setAttribute('aria-expanded',String(open));
+  const box=el('div',{className:'cat'+(open?' open':'')},el('div',{className:'catH'},cl,el('button',{type:'button',className:'ar',textContent:'‹',on:()=>step(-1)}),el('button',{type:'button',className:'ar',textContent:'›',on:()=>step(1)})));
+  box.querySelectorAll('.ar').forEach((b,i)=>b.setAttribute('aria-label',(i?'Nästa ':'Föregående ')+r.n.toLowerCase()));
+  if(open)box.append(el('div',{className:'catB'},r.body()));return box}));
+ $('#mkSum').textContent=GEN[app[9]|0]+' · '+RC[race].n+' · '+CL[cls].n;drawPrev()}
+(function prevLoop(){if(!$('#newF').hidden&&!$('#start').hidden)drawPrev();setTimeout(()=>requestAnimationFrame(prevLoop),40)})();
 function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get(h.id);if(!o||h.t>o.t)m.set(h.id,h)}return[...m.values()]}
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
-function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';picker()}else renderRoster()}
+function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';picker()}else renderRoster()}
 function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=roster.length>=8;if(!roster.length){c.append(el('p',{className:'small ctr',textContent:rReady?'Du har inga hjältar än. Skapa din första!':'Hämtar dina hjältar …'}));return}
  c.append(el('h3',{className:'small',textContent:'Dina hjältar',style:'margin-bottom:6px'}),el('div',{className:'roster'},...roster.map(h=>{const del=el('button',{className:'btn',type:'button',textContent:'Radera'});
   del.onclick=()=>{if(del.dataset.s){roster=roster.filter(x=>x.id!==h.id);rosterDel.push(h.id);writeRoster();renderRoster()}else{del.dataset.s='1';del.textContent='Säkert?';del.classList.add('red');setTimeout(()=>{if(del.isConnected){delete del.dataset.s;del.textContent='Radera';del.classList.remove('red')}},3000)}};
