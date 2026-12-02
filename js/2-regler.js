@@ -77,34 +77,34 @@ const REPL=[[0,'Neutral'],[3000,'Vänlig'],[9000,'Ärad'],[21000,'Vördad'],[420
 const repLv=v=>{let i=0;for(let k=0;k<REPL.length;k++)if(v>=REPL[k][0])i=k;return i};
 /* quests */
 const Q=[
- {id:'a1',z:'aska',n:'Benhögarna',d:'Döda 10 skelett i Askheden.',ty:'kill',t:0,c:10},
+ {id:'a1',z:'aska',n:'Benhögarna',d:'Döda 10 skelett i Glödängarna.',ty:'kill',t:0,c:10},
  {id:'a2',z:'aska',n:'Läkande örter',d:'Plocka 6 läkeört.',ty:'mat',t:'lakeort',c:6},
- {id:'a3',z:'aska',n:'Den grå vargen',d:'Fäll en sällsynt fiende i Askheden.',ty:'rare',c:1},
+ {id:'a3',z:'aska',n:'Den grå vargen',d:'Fäll en sällsynt fiende i Glödängarna.',ty:'rare',c:1},
  {id:'f1',z:'frost',n:'Vargjakt',d:'Döda 12 frostvargar.',ty:'kill',t:4,c:12},
  {id:'f2',z:'frost',n:'Frostblommor',d:'Plocka 6 frostblommor.',ty:'mat',t:'frostblomma',c:6},
- {id:'f3',z:'frost',n:'Isklo',d:'Fäll en sällsynt fiende i Frostdalen.',ty:'rare',c:1},
+ {id:'f3',z:'frost',n:'Isklo',d:'Fäll en sällsynt fiende i Rimdalen.',ty:'rare',c:1},
  {id:'h1',z:'helv',n:'Demonrensning',d:'Döda 12 demoner.',ty:'kill',t:3,c:12},
  {id:'h2',z:'helv',n:'Mörk malm',d:'Bryt 8 mörkmalm.',ty:'mat',t:'mork',c:8},
  {id:'t1',z:'trask',n:'Sumpens skräck',d:'Döda 12 sumpkrokar.',ty:'kill',t:6,c:12},
  {id:'t2',z:'trask',n:'Fiske i dimman',d:'Fiska 5 träskål.',ty:'mat',t:'al',c:5},
  {id:'o1',z:'oken',n:'Gaddar i sanden',d:'Döda 12 skorpioner.',ty:'kill',t:7,c:12},
- {id:'o2',z:'oken',n:'Sandkungen',d:'Fäll en sällsynt fiende i Brännöknen.',ty:'rare',c:1},
+ {id:'o2',z:'oken',n:'Sandkungen',d:'Fäll en sällsynt fiende i Sandhavet.',ty:'rare',c:1},
  {id:'s1',z:'sjunken',n:'De drunknade',d:'Döda 14 drunknade.',ty:'kill',t:8,c:14},
  {id:'s2',z:'sjunken',n:'Djuphavsfångst',d:'Fiska 5 djuphavsfiskar.',ty:'mat',t:'djupfisk',c:5},
  {id:'m1',z:'himmel',n:'Stormens vingar',d:'Döda 14 stormörnar.',ty:'kill',t:9,c:14},
- {id:'m2',z:'himmel',n:'Stormfursten',d:'Fäll en sällsynt fiende på Himmelsön.',ty:'rare',c:1},
+ {id:'m2',z:'himmel',n:'Stormfursten',d:'Fäll en sällsynt fiende på Molntopparna.',ty:'rare',c:1},
  {id:'v1',z:'vulkan',n:'Glödens hjärta',d:'Döda 20 lavagolemer.',ty:'kill',t:5,c:20},
- {id:'v2',z:'vulkan',n:'Magmaherren',d:'Fäll en sällsynt fiende på Glödberget.',ty:'rare',c:1},
+ {id:'v2',z:'vulkan',n:'Magmaherren',d:'Fäll en sällsynt fiende på Eldfjället.',ty:'rare',c:1},
  {id:'b1',z:'borg',n:'Isens vargar',d:'Döda 20 frostvargar.',ty:'kill',t:4,c:20},
- {id:'b2',z:'borg',n:'Den frusne kungen',d:'Fäll en sällsynt fiende i Frusna borgen.',ty:'rare',c:1}];
+ {id:'b2',z:'borg',n:'Den frusne kungen',d:'Fäll en sällsynt fiende i Isborgen.',ty:'rare',c:1}];
 const STORY=[
- {n:'Kallelsen',txt:'Ilvara: Välkommen, hjälte. Något har vaknat i Valvet under Kronstad. Börja i Askheden och visa vad du går för. Döda 10 monster där.',ty:'killz',z:'aska',c:10},
- {n:'Kylan i norr',txt:'Ilvara: Spejarna säger att kylan sprider sig från Frostdalen. Res dit och nå nivå 10.',ty:'lvl',c:10},
- {n:'Askans väktare',txt:'Ilvara: Demonerna i Helvetesporten bär Valvets märke. Döda 15 demoner.',ty:'kill',t:3,c:15},
- {n:'Djupet kallar',txt:'Ilvara: Valvets djup ligger under Askheden. Gå ner och besegra Gravkungen på tredje våningen.',ty:'dung',c:1},
- {n:'Träskets hemlighet',txt:'Ilvara: Häxan Murk i Dimträsket vet mer. Nå nivå 30.',ty:'lvl',c:30},
- {n:'Sanden minns',txt:'Ilvara: I Brännöknen ligger ruinerna av den gamla världen. Fäll två sällsynta fiender var som helst.',ty:'rare',c:2},
- {n:'Mot himlen',txt:'Ilvara: Bara en väg återstår. Nå Himmelsön.',ty:'zone',z:'himmel',c:1},
+ {n:'Kallelsen',txt:'Ilvara: Välkommen, hjälte. Något har vaknat i Valvet under Kronstad. Börja i Glödängarna och visa vad du går för. Döda 10 monster där.',ty:'killz',z:'aska',c:10},
+ {n:'Kylan i norr',txt:'Ilvara: Spejarna säger att kylan sprider sig från Rimdalen. Res dit och nå nivå 10.',ty:'lvl',c:10},
+ {n:'Askans väktare',txt:'Ilvara: Demonerna i Brandgapet bär Valvets märke. Döda 15 demoner.',ty:'kill',t:3,c:15},
+ {n:'Djupet kallar',txt:'Ilvara: Valvets djup ligger under Glödängarna. Gå ner och besegra Gravkungen på tredje våningen.',ty:'dung',c:1},
+ {n:'Träskets hemlighet',txt:'Ilvara: Häxan Murk i Dimmyren vet mer. Nå nivå 30.',ty:'lvl',c:30},
+ {n:'Sanden minns',txt:'Ilvara: I Sandhavet ligger ruinerna av den gamla världen. Fäll två sällsynta fiender var som helst.',ty:'rare',c:2},
+ {n:'Mot himlen',txt:'Ilvara: Bara en väg återstår. Nå Molntopparna.',ty:'zone',z:'himmel',c:1},
  {n:'Ärkedemonen',txt:'Ilvara: Det är dags. Samla dina vänner och fäll Ärkedemonen i hans sal.',ty:'raid',c:1},
  {n:'Epilog',txt:'Ilvara: Kronstad är räddat, för den här gången. Ditt namn sjungs av barden. Tack, hjälte.',ty:'done',c:0}];
 const DAILY=[{k:'kills',n:'Döda 30 monster',c:30},{k:'gather',n:'Samla 10 material',c:10},{k:'pvpk',n:'Vinn 1 PvP-strid',c:1},{k:'fish',n:'Fiska 5 gånger',c:5},{k:'craft',n:'Tillverka 3 saker',c:3},{k:'rares',n:'Fäll 1 sällsynt fiende',c:1},{k:'quests',n:'Slutför 2 uppdrag',c:2}];

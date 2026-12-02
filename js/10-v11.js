@@ -15,7 +15,7 @@ const ULTN={krigare:'Titanslaget',paladin:'Gryningens dom',rogue:'Tusen dolkar',
 const DCH=[['elit3','Döda 3 elitfiender utan att dö',3],['kill100','Döda 100 monster',100],['fish5','Fånga 5 fiskar',5],['parry10','Parera 10 gånger',10],['rare2','Fäll 2 sällsynta fiender',2],['gata1','Lös en gåta vid en runsten',1],['rift1','Klara en rift',1],['torn5','Nå våning 5 i Tornet',5],['kombo5','Gör 5 förmågekombos',5],['ult3','Använd din ultimata förmåga 3 gånger',3]];
 const AMBF={stad:[500,.018],aska:[300,.03],frost:[1400,.035],helv:[180,.04],trask:[700,.03],oken:[1100,.03],sjunken:[400,.035],himmel:[1800,.03],vulkan:[140,.05],borg:[1600,.04],raid:[200,.03],raid2:[1500,.035],torn:[350,.02],larena:[450,.02]};
 Object.assign(TI,{mastare:{t:'Mästaren',pre:1,c:'#ffd34d',req:'Klara Mästarprovet på nivå 60',ok:h=>!!h.x11&&h.x11.mast===1},isbryt:{t:'Isbrytaren',c:'#9fd8ff',req:'Fäll Isdrottningen',ok:h=>(h.cnt.raid2q||0)>=1},tornh:{t:'Tornherren',c:'#d9a441',req:'Nå våning 25 i Tornet',ok:h=>!!h.x11&&h.x11.twb>=25},trogen:{t:'den Trogne',c:'#9be07a',req:'Spela med samma vän 7 dagar',ok:h=>!!h.x11&&Object.values(h.x11.fd).some(f=>f.n>=7)},jagaren:{t:'Prisjägaren',c:'#ffcf6a',req:'Klara 10 bossjakter',ok:h=>(h.cnt.hunt||0)>=10}});
-NEWS.unshift(['Version 11 · 30 nyheter till',['Närchatt: kanalen ”Nära” når bara spelare runt dig, och med uppläsning på hörs de svagare ju längre bort de står.','Förmågekombos: tre olika förmågor inom 4 sekunder ger +20 % skada.','Ultimat förmåga: den nya stjärnknappen laddas av strid (tangent U).','Mästarprovet på nivå 60 gör din ultimata förmåga starkare.','Elitfiender kan ha två egenskaper, och nattens monster är starkare men ger mer.','Träningsdocka i Kronstad som visar skada per sekund.','Ny raid: Isdrottningens palats med tre bossar (via Frusna borgen).','Lagarenan 2 mot 2 och 3 mot 3 med rating, och Tornet med oändligt många våningar.','Bossjakt, dagliga utmaningar, världshändelser och hemliga runbossar.','Transmog av hela set, runor i vapen, plocka isär föremål, beställningar hos smeder och skattkistor.','Guildträd med nya byggnader, banklogg och veckouppdrag för guilden.','Kompisbelöningar, inspektera spelare som docka och hjältesidor som kan delas med en kod.','Väder som påverkar striden, stadsbor som sover på natten, ljudlandskap och stridstrummor.','Automatisk upplockning med filter och aviseringar när spelet ligger i bakgrunden.']]);
+NEWS.unshift(['Version 11 · 30 nyheter till',['Närchatt: kanalen ”Nära” når bara spelare runt dig, och med uppläsning på hörs de svagare ju längre bort de står.','Förmågekombos: tre olika förmågor inom 4 sekunder ger +20 % skada.','Ultimat förmåga: den nya stjärnknappen laddas av strid (tangent U).','Mästarprovet på nivå 60 gör din ultimata förmåga starkare.','Elitfiender kan ha två egenskaper, och nattens monster är starkare men ger mer.','Träningsdocka i Kronstad som visar skada per sekund.','Ny raid: Isdrottningens palats med tre bossar (via Isborgen).','Lagarenan 2 mot 2 och 3 mot 3 med rating, och Tornet med oändligt många våningar.','Bossjakt, dagliga utmaningar, världshändelser och hemliga runbossar.','Transmog av hela set, runor i vapen, plocka isär föremål, beställningar hos smeder och skattkistor.','Guildträd med nya byggnader, banklogg och veckouppdrag för guilden.','Kompisbelöningar, inspektera spelare som docka och hjältesidor som kan delas med en kod.','Väder som påverkar striden, stadsbor som sover på natten, ljudlandskap och stridstrummor.','Automatisk upplockning med filter och aviseringar när spelet ligger i bakgrunden.']]);
 /* ---------- per-hjälte ---------- */
 function fixX11(o){o=o&&typeof o==='object'?o:{};const r={};const N=(v,a,b)=>Math.max(a,Math.min(b,num(v)|0));
  r.ult=N(o.ult,0,100);r.mast=o.mast===1?1:0;r.cq=N(o.cq,0,3);r.cqb=o.cqb&&typeof o.cqb==='object'?{k:N(o.cqb.k,0,1e9),r:N(o.cqb.r,0,1e9),b:N(o.cqb.b,0,1e9)}:null;r.twb=N(o.twb,0,9999);r.lar=N(o.lar==null?1500:o.lar,0,4000);r.tms=(Array.isArray(o.tms)?o.tms:[]).filter(k=>SETS[k]);
@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=53;let updShown=false,verOn=false,updLater=0;
+const BUILD=54;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1311,4 +1311,42 @@ PANELS.raidd=T2=>{T2.textContent='Raidens väktare';const s=raState()||{df:0,ts:
 /* admin: teleportera var som helst via kartan */
 {const _ztA=zoneTp;zoneTp=function(px,py){if(!isAdmin())return _ztA(px,py);if(P.dead>0)return;const s=openSpot(Z,px,py)||(!blocked(px,py,P.r)?{x:px,y:py}:null);if(!s){msg('Där går det inte att stå');return}closePnl();fx.push({k:'puff',x:P.x,y:P.y,c:'#4ad0ff',t:.6,m:.6});P.x=s.x;P.y=s.y;P.px=P.x;P.py=P.y;MM=null;fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#4ad0ff',t:.6,m:.6});snd('coin')}}
 {const _wtA=worldTp;worldTp=function(z){if(!isAdmin())return _wtA(z);if(z===Z.z){msg('Du är redan här · klicka på zonkartan för att flytta dig inom zonen');return}closePnl();if(z==='dung1'){P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};travel('dung1',{keepDm:1})}else travel(z);msg('Admin: teleporterade till '+ZN[z])}}
-{const _mapA=PANELS.map;PANELS.map=T2=>{_mapA(T2);if(isAdmin()&&mapTab!=='wp')pnlB.append(Pp(mapTab==='zon'?'Admin: klicka var som helst på kartan för att teleportera dit direkt.':'Admin: klicka på vilken zon som helst för att resa dit direkt, utan waypoints eller nivåkrav.','small','text-align:center;color:#4ad0ff'))}}
+{const _mapA=PANELS.map;PANELS.map=T2=>{_mapA(T2);try{if(mapTab==='zon'&&Z.exits){const c=pnlB.querySelector('canvas'),x=c&&c.getContext('2d');if(x&&c.width===640){const k=640/Z.N;for(const e of Z.exits){const g2=wGate(Z,e.d),px=(e.d==='w'?3:e.d==='e'?Z.N-3:g2.x+.5)*k,py=(e.d==='n'?3:e.d==='s'?Z.N-3:g2.y+.5)*k,t=(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to];x.font='800 16px Cinzel,serif';x.textAlign=e.d==='w'?'left':e.d==='e'?'right':'center';x.lineWidth=5;x.strokeStyle='#000';x.strokeText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5));x.fillStyle=PCOL[e.to]||'#fff';x.fillText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5))}}}}catch(e){}if(isAdmin()&&mapTab!=='wp')pnlB.append(Pp(mapTab==='zon'?'Admin: klicka var som helst på kartan för att teleportera dit direkt.':'Admin: klicka på vilken zon som helst för att resa dit direkt, utan waypoints eller nivåkrav.','small','text-align:center;color:#4ad0ff'))}}
+/* =================== sammanhängande värld: gå över zonkanten =================== */
+const WGR={stad:{s:'aska'},aska:{n:'stad',w:'frost',e:'helv'},frost:{e:'aska',n:'vulkan'},helv:{w:'aska',n:'trask'},trask:{s:'helv',n:'oken'},oken:{s:'trask',w:'sjunken'},sjunken:{e:'oken',w:'himmel'},himmel:{e:'sjunken',s:'vulkan'},vulkan:{n:'himmel',s:'frost',w:'borg'},borg:{e:'vulkan'}};
+const WOPP={n:'s',s:'n',e:'w',w:'e'},WGW=3;// grindens halva bredd i rutor
+const WOUT=new Set(Object.keys(WGR).filter(z=>z!=='stad'));
+function wGate(Zn,d){const N=Zn.N,c=Zn.z==='stad'?23:Math.floor(N/2);return d==='n'||d==='s'?{x:c,y:d==='n'?0:N-1}:{x:d==='w'?0:N-1,y:c}}
+function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;Zn.exits=[];
+ const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0},disk=(x0,y0,r)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r){const X=x0+x,Y=y0+y;if(X>0&&Y>0&&X<N-1&&Y<N-1)M[Y*N+X]=0}};
+ // stängd ram först (stadens mur och zonernas kanter)
+ for(let i=0;i<N;i++){M[i]=1;M[(N-1)*N+i]=1;M[i*N]=1;M[i*N+N-1]=1}
+ for(const d in G){const g=wGate(Zn,d),C=z==='stad'?null:Zn.C;
+  // väg från zonens mitt (eller stadens torg) ut till grinden
+  if(z==='stad'){for(let y=48;y<N-1;y++)for(let x=g.x-2;x<=g.x+2;x++)if(M[y*N+x]===1)M[y*N+x]=0}
+  else{const ex=d==='w'?3:d==='e'?N-4:g.x,ey=d==='n'?3:d==='s'?N-4:g.y,ns=Math.round(Math.hypot(ex-C,ey-C)*1.3);for(let s=0;s<=ns;s++){const t=s/ns;disk(Math.round(C+(ex-C)*t+Math.sin(t*7+d.charCodeAt(0))*4*(1-t)),Math.round(C+(ey-C)*t+Math.cos(t*6+d.charCodeAt(0))*4*(1-t)),2)}}
+  // öppning i kanten
+  for(let k=-WGW;k<=WGW;k++)for(let j=0;j<4;j++){if(d==='n')set(g.x+k,j);else if(d==='s')set(g.x+k,N-1-j);else if(d==='w')set(j,g.y+k);else set(N-1-j,g.y+k)}
+  Zn.exits.push({d,to:G[d],c:d==='n'||d==='s'?g.x:g.y})}
+ // portaler mellan utomhuszoner och till staden tas bort · man går istället
+ Zn.portals=Zn.portals.filter(p=>!(WOUT.has(p.to)||(z!=='stad'&&p.to==='stad')));
+ // skyltar vid grindarna
+ Zn.labels=Zn.labels||[];for(const e of Zn.exits){const g=wGate(Zn,e.d),off=6,lx=e.d==='w'?off:e.d==='e'?N-1-off:g.x,ly=e.d==='n'?off:e.d==='s'?N-1-off:g.y;Zn.labels.push({x:(lx+.5)*T,y:(ly+.5)*T-30,t:(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to]+(ZLV[e.to]?' · nv '+ZLV[e.to][0]+'–'+ZLV[e.to][1]:'')})}
+ try{zeMini(Zn)}catch(e){}}
+{const _gzW=genZone;genZone=function(z){const Zn=_gzW(z);try{if(WGR[z])wCarveGates(Zn)}catch(e){repErr&&repErr('wCarveGates '+e.message,z)}return Zn}}
+let wExitCd=0;
+function wEdgeTick(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T;
+ for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(Math.abs(along-(e.c+.5))>WGW+1)continue;
+  const out=e.d==='n'?ty<1.4:e.d==='s'?ty>N-1.4:e.d==='w'?tx<1.4:tx>N-1.4;if(!out)continue;
+  const Zt=getZone(e.to),od=WOPP[e.d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;const Nt=Zt.N,off=along-(e.c+.5),inw=5;
+  let x,y;if(od==='n'){x=gx.c+.5+off;y=inw}else if(od==='s'){x=gx.c+.5+off;y=Nt-1-inw}else if(od==='w'){x=inw;y=gx.c+.5+off}else{x=Nt-1-inw;y=gx.c+.5+off}
+  const s=openSpot(Zt,x*T,y*T)||{x:x*T,y:y*T};wExitCd=1.5;const mounted=P.mounted;travel(e.to,{x:s.x,y:s.y});if(mounted&&!P.mounted)try{P.mounted=true}catch(_){}
+  msg('Du går in i '+ZN[e.to]+(ZLV[e.to]?' · nivå '+ZLV[e.to][0]+'–'+ZLV[e.to][1]:''));return}}
+{const _updW=update;update=function(dt,now){_updW(dt,now);try{wEdgeTick(dt)}catch(e){}}}
+/* nya namn och ny världskarta */
+Object.assign(ZN,{aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:'Dimmyren',oken:'Sandhavet',sjunken:'Djupvikens ruiner',himmel:'Molntopparna',vulkan:'Eldfjället',borg:'Isborgen'});
+{const col=c=>150+c*250,row=r=>110+r*220;Object.assign(WM,{stad:[col(2),row(1)],aska:[col(2),row(2)],frost:[col(1),row(2)],helv:[col(3),row(2)],trask:[col(3),row(1)],oken:[col(3),row(0)],sjunken:[col(2),row(0)],himmel:[col(1),row(0)],vulkan:[col(1),row(1)],borg:[col(0),row(1)],
+ dung1:[785,455],raid:[505,232],bg:[795,232],raid2:[150,170],drake:[270,455]});
+ WL.length=0;const seen=new Set();for(const a in WGR)for(const d in WGR[a]){const b=WGR[a][d],k=[a,b].sort().join('|');if(!seen.has(k)){seen.add(k);WL.push([a,b])}}
+ for(const z in WM)WMAP[z]=[WM[z][0]/1100,WM[z][1]/680]}
+

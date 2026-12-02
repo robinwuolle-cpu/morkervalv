@@ -172,7 +172,7 @@ function startCin(name,text,x,y,dur){CIN={name,text:String(text||''),x,y,t:dur||
 function cinCam(){if(!CIN)return{x:P.x,y:P.y};const k=CIN.e*CIN.e*(3-2*CIN.e);return{x:P.x+(CIN.x-P.x)*k,y:P.y+(CIN.y-P.y)*k}}
 const BOSSL=['De döda vaktar sina hemligheter. Vänd om!','Er värme ska frysa till is.','Era själar smakar ljuvligt…','Jag är slutet. Böj er för Ärkedemonen!'];
 /* ---------- 19 tutorial ---------- */
-const TUT=['Dra med vänster tumme för att gå (dator: WASD)','Tryck på den röda knappen för att anfalla (dator: mellanslag)','Öppna väskan uppe till höger','Prata med Ärkemagikern Ilvara vid torget','Gå genom den orange portalen till Askheden','Döda 3 monster'];
+const TUT=['Dra med vänster tumme för att gå (dator: WASD)','Tryck på den röda knappen för att anfalla (dator: mellanslag)','Öppna väskan uppe till höger','Prata med Ärkemagikern Ilvara vid torget','Gå genom den orange portalen till Glödängarna','Döda 3 monster'];
 let tutB={d:0,s:0,k:0};
 function tutTick(dt){const t=hero.tut;const box=$('#tut');if(t==null||t>=TUT.length||PHOTO){if(!box.hidden)box.hidden=true;return}if(box.hidden)box.hidden=false;if(tutB.cls!==t){tutB.cls=t;$('#tutT').textContent=TUT[t];for(const id of ['#bAtk','#bBag'])$(id).classList.toggle('pulse',(t===1&&id==='#bAtk')||(t===2&&id==='#bBag'))}
  let done=false;if(t===0){tutB.d+=Math.hypot(P.x-(tutB.px||P.x),P.y-(tutB.py||P.y));tutB.px=P.x;tutB.py=P.y;done=tutB.d>260}else if(t===1){if(tutB.s0==null)tutB.s0=P.swc;done=P.swc-tutB.s0>=3}else if(t===2)done=pnlK==='inv';else if(t===3)done=pnlK==='story';else if(t===4)done=Z.z==='aska';else{if(tutB.k0==null)tutB.k0=hero.kills;done=hero.kills-tutB.k0>=3}

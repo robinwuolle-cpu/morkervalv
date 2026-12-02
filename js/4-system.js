@@ -56,7 +56,7 @@ function update(dt,now){padPoll();v10Upd(dt,now);v11Upd(dt);
   if(portalCd<=0&&!fly)for(const p of Z.portals)if(Math.hypot(P.x-p.x,P.y-p.y)<26){travel(p.to,isDung(p.to)?{keepDm:1}:null);return}
   for(const w of Z.wps)if(!hero.wps.includes(w.id)&&Math.hypot(P.x-w.x,P.y-w.y)<70){hero.wps.push(w.id);msg('Ny waypoint upplåst: '+ZN[w.z]);dirty=1}
   const zk=Z.z==='stad'?(inArena(P.x,P.y)?'arena':'stad'):safeAt(P.x,P.y)?'safe':'wild';
-  if(zk!==P.town){const prev=P.town;P.town=zk;if(prev){if(zk==='arena')msg('Arenan · PvP är på');else if(prev==='arena')msg('Du lämnade arenan');else if(zk==='wild')msg(Z.z==='helv'?'Helvetesporten · PvP mot '+FAN[FA(hero.race)==='a'?'h':'a']:isDung(Z.z)?ZN[Z.z]:ZN[Z.z]+' · nivå '+lvAt(P.x,P.y));else if(zk==='safe')msg('Lägret · här är du trygg')}}
+  if(zk!==P.town){const prev=P.town;P.town=zk;if(prev){if(zk==='arena')msg('Arenan · PvP är på');else if(prev==='arena')msg('Du lämnade arenan');else if(zk==='wild')msg(Z.z==='helv'?'Brandgapet · PvP mot '+FAN[FA(hero.race)==='a'?'h':'a']:isDung(Z.z)?ZN[Z.z]:ZN[Z.z]+' · nivå '+lvAt(P.x,P.y));else if(zk==='safe')msg('Lägret · här är du trygg')}}
   if(chan){if(Math.hypot(P.x-chan.x,P.y-chan.y)>6||P.hurt>0)chan=null;else{chan.t-=dt;if(chan.k==='fort'){for(const q of peers.values())if(q.z==='helv'&&!q.dead&&q.gn&&(!hero.guild||q.gn!==hero.guild.n)&&Math.hypot(q.x-P.x,q.y-P.y)<300){chan=null;msg('En fiende stör erövringen!');break}}
    if(chan&&chan.t<=0){const ch=chan;chan=null;if(ch.k==='node')finishGather(ch.n);else if(ch.k==='fish')finishFish(ch.f);else if(ch.k==='tp')wpTravel(ch.w);else if(ch.k==='fort')fortDone();else if(ch.k==='mtp')finishMtp(ch.to)}}}
  }
