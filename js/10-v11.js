@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=14;let updShown=false,verOn=false,updLater=0;
+const BUILD=15;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -210,4 +210,86 @@ function frameErr(e){const m=String(e&&e.message||e);if(m!==frameErrK){frameErrK
 function tapLoot(e){if(P.dead>0||!loot.length)return false;const wx=e.clientX/ZOOM+camX,wy=e.clientY/ZOOM+camY;let best=null,bd=1e9;
  for(const l of loot){if(Math.hypot(l.x-P.x,l.y-P.y)>170)continue;let hit=Math.hypot(wx-l.x,wy-l.y)<30;if(!hit&&l.k==='sak'&&l._ly!=null)hit=Math.abs(wx-l.x)<l._lw/2+6&&wy>l._ly-6&&wy<l._ly+23;if(!hit)continue;const d=Math.hypot(wx-l.x,wy-l.y);if(d<bd){bd=d;best=l}}
  if(!best)return false;if(pick(best)){best.gone=1;loot=loot.filter(l=>!l.gone)}else{fullMsg=0;pick(best)}return true}
+
+/* =================== roller: tank, helare, skada + ny klass Priest =================== */
+const ROLI={tank:'🛡',heal:'✚',dmg:'⚔'},ROLN={tank:'Tank',heal:'Helare',dmg:'Skada'};
+const roleOfSpec=(cls,spec)=>{const s=(SPEC[cls]||[]).find(x=>x.k===spec);return s?(s.r==='tank'||s.r==='heal'?s.r:'dmg'):'dmg'};
+const myRole=()=>hero?roleOfSpec(hero.cls,hero.tal&&hero.tal.spec):'dmg';
+const peerRole=q=>q&&q.lk&&ROLN[q.lk.ro]?q.lk.ro:'dmg';
+const hasShield=()=>!!hero&&myRole()==='tank'&&(hero.cls==='krigare'||hero.cls==='paladin');
+const THRM={tank:3,heal:.6,dmg:1};
+/* gruppens sammansättning i samma zon */
+function groupComp(){const r={n:1,tank:myRole()==='tank'?1:0,heal:myRole()==='heal'?1:0,dmg:myRole()==='dmg'?1:0};
+ if(P.party&&Z)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z)continue;r.n++;r[peerRole(q)]++}
+ r.full=r.n>=5&&r.tank>=1&&r.heal>=1&&r.dmg>=3;return r}
+function groupMul(c){c=c||groupComp();if(c.full)return{hp:1+.6*(c.n-1),dmg:1,full:1};
+ return{hp:1+.6*(c.n-1),dmg:(c.tank?1:1.6)*(c.heal?1:1.25)*(c.n<3?1.15:1),full:0}}
+function compTxt(c){return 'Grupp '+c.n+'/5 · Tank '+(c.tank?'✓':'✗')+' · Helare '+(c.heal?'✓':'✗')+' · Skada '+Math.min(3,c.dmg)+'/3'}
+/* klassen Priest */
+CL.prast={n:'Priest',col:'#e6e2d6',hp:48,mp:52,dmg:7.5,rng:380,cd:.5,sc:20,w:'Stav',st:'bolt',bc:'#fff3b0',gc:'#ffd84a',sk:'Helig eld',d:'Ljus och skugga. Helig eld bränner fienden och läker dig och den i gruppen som behöver det mest.'};
+PCN.prast='#f4f1ff';
+SPEC.prast=[{k:'ljus',n:'Helig',r:'heal'},{k:'disc',n:'Disciplin',r:'heal'},{k:'skuggpr',n:'Skugga',r:'dmg'}];
+AB.prast=[{n:'Kraftord: Sköld',lvl:10,mp:16,cd:14,t:'buff',k:'dr',v:.6,dur:5},{n:'Bön om läkning',lvl:20,mp:24,cd:14,t:'grpheal',f:.3}];
+SAB.ljus={n:'Helande ström',mp:20,cd:6,t:'allyheal',f:.42};SAB.disc={n:'Botgöring',mp:22,cd:10,t:'grpheal',f:.22,dr:1};SAB.skuggpr={n:'Sinnesplåga',mp:18,cd:7,t:'dot',range:420,deb:'burn',m:1.4,dd:6};
+CLP.prast={n:'Tro',d:'+15 % läkning och +10 % mana'};CLW.prast=['Stav','Klubba'];RSET.prast='Gryningsprästens';LSET.prast='Serafens';ULTN.prast='Gudomlig hymn';
+UT.prast={n:'Ljussprång',lvl:8,mp:12,cd:12,t:'leap',range:280,m:0,el:'holy',aim:1};
+Object.assign(ICON,{'Helig eld':['holy','sun'],'Kraftord: Sköld':['holy','shield'],'Bön om läkning':['holy','cross'],'Helande ström':['holy','cross'],'Botgöring':['holy','star'],'Sinnesplåga':['shadow','eye'],'Ljussprång':['holy','wing']});
+/* stats: tank och priest */
+const _v11StR=v11St;v11St=function(o){_v11StR(o);if(!hero)return;const r=myRole();
+ if(r==='tank'){o.mhp=Math.round(o.mhp*1.15);o.def=Math.round(o.def*1.3);if(hasShield())o.block=Math.min(.55,(o.block||0)+.12)}
+ if(r==='heal')o.mmp=Math.round(o.mmp*1.15);
+ if(hero.cls==='prast'){o.healm+=.15;o.mmp=Math.round(o.mmp*1.1)}};
+/* utseende: sköld och roll syns för andra */
+const _lkFullR=lkFull;lkFull=function(){const o=_lkFullR();if(hero){o.ro=myRole();if(hasShield())o.sh=1}return o};
+const _fixLookR=fixLook;fixLook=function(l){const o=_fixLookR(l);if(l&&typeof l==='object'){if(ROLN[l.ro])o.ro=l.ro;if(l.sh)o.sh=1}return o};
+/* läkning till gruppen */
+function healParty(f,beam){let n=0;if(room&&P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>450)continue;
+ room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});if(beam)fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#fff3b0',t:.45,m:.45});pop(q.x,q.y-70,'Läkt','#7dff9a');n++}if(n)cntAdd('heals');return n}
+function lowestAlly(){let best=null,bh=.9;if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>450)continue;if(q.hp<bh){bh=q.hp;best=q}}return best}
+const _castAbR=castAb;castAb=function(ab){
+ if(ab.t==='grpheal'){heal(ab.f*S.healm);healParty(ab.f*S.healm,1);if(ab.dr)setBuff('dr',.7,4);fx.push({k:'ring',x:P.x,y:P.y,r:120,c:'#fff3b0',t:.6,m:.6});pop(P.x,P.y-74,ab.n,'#fff3b0');thrHeal(S.mhp*ab.f*S.healm);return}
+ const r=_castAbR(ab);if(ab.taunt&&r!==false)taunt();return r};
+/* priestens grundförmåga */
+const _skillR=skill;skill=function(ab){if(!hero||hero.cls!=='prast')return _skillR(ab);
+ if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const sc=ab?ab.mp:CL.prast.sc;if(P.mp<sc){msg('Inte nog med mana');P.scd=.4;return}
+ const t=nearest(440);actBreak();P.mp-=sc;P.scd=(ab?ab.cd:.9)*S.cdm;P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
+ if(t){P.face=Math.atan2(t.y-P.y,t.x-P.x);fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#ffd84a',t:.4,m:.4});if(t.id)pvpHit(t,D*2.1);else{hitMob(t,D*2.1);if(!t.dead)applyDeb(t,'burn',3,D*.3)}}
+ heal(.12*S.healm);const a=lowestAlly();if(a&&room){room.emit('heal',{to:a.id,f:Math.min(.8,.14*S.healm)}).catch(()=>{});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:a.x,y2:a.y-20,c:'#fff3b0',t:.4,m:.4})}
+ fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#fff3b0',t:.4,m:.4})};
+/* ---------- threat ---------- */
+SAB.skydd.taunt=1;SAB.hamnd.taunt=1;
+const _hitMobR=hitMob;hitMob=function(m,d,o){const b=m.myDmg||0;_hitMobR(m,d,o);const dd=(m.myDmg||0)-b;if(dd>0)m.lth=(m.lth||0)+dd*THRM[myRole()]};
+function thrHeal(v){if(!Z)return;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)m.lth=(m.lth||0)+v*.5/Math.max(1,mobs.length>6?3:1)}
+const _healR=heal;heal=function(f){if(pvpCtx())f*=.7;const b=P.hp;_healR(f);thrHeal(Math.max(0,P.hp-b))};
+function pvpCtx(){return !!Z&&(Z.z==='bg'||Z.z==='larena'||inArena(P.x,P.y)||!!P.duel||performance.now()-(P.pvpT||-1e9)<8000)}
+function taunt(){const now=performance.now();let n=0;for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>230)continue;let mx=0;for(const k in m.pth||{})mx=Math.max(mx,m.pth[k]);m.lth=Math.max(m.lth||0,mx*1.3+50);m.tauntL=now+4000;m.tauntP=null;m.aggro=1;n++;if(m.cid&&room)room.emit('mob',{z:Z.z,c:m.cid,tt:1}).catch(()=>{})}
+ if(room)for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<230)room.emit('social',{to:q.id,op:'taunt'}).catch(()=>{});
+ pop(P.x,P.y-92,n?'Hån! ('+n+')':'Hån!','#ff9a4a');fx.push({k:'ring',x:P.x,y:P.y,r:230,c:'#ff9a4a',t:.5,m:.5})}
+const _onMobR=onMob;onMob=function(msg2){const d=msg2.data||{};if(!msg2.sameTab&&Z&&hero&&d.z===Z.z&&!d.k){const c=String(d.c||'').slice(0,40),mob=c&&mobs.find(x=>x.cid===c);
+  if(d.tt){if(mob&&!mob.dead){mob.tauntP=msg2.peer;mob.tauntPT=performance.now()+4000;mob.tauntL=0;mob.aggro=1}return}
+  const dd=Math.max(0,Math.min(1e6,num(d.d)));if(mob&&dd>0){const q=peers.get(msg2.peer);(mob.pth=mob.pth||{})[msg2.peer]=(mob.pth[msg2.peer]||0)+dd*THRM[peerRole(q)]}}
+ return _onMobR(msg2)};
+const _onSocialR=onSocial;onSocial=function(m){const d=m.data||{};if(d.op==='taunt'){if(d.to===myLab&&!m.sameTab&&hero){P.tauntBy=m.peer;P.tauntT=performance.now()+3000;msg('Du blev hånad!')}return}return _onSocialR(m)};
+const _pvpHitR=pvpHit;pvpHit=function(q,d){if(P.tauntBy&&performance.now()<P.tauntT&&q.id!==P.tauntBy)d*=.5;if(myRole()==='tank')d*=.8;return _pvpHitR(q,d)};
+const _hurtPR=hurtP;hurtP=function(d,pvp,src){if(pvp)P.pvpT=performance.now();return _hurtPR(d,pvp,src)};
+let thrFake=0;const _applyPDebR=applyPDeb;applyPDeb=function(k){if(thrFake)return;return _applyPDebR(k)};
+function thrPick(m){if(!P.party||!m.aggro)return null;const now=performance.now();if(m.tauntL>now){m.tk='';return null}
+ if(m.tauntP&&m.tauntPT>now){const q=peers.get(m.tauntP);if(q&&!q.dead&&q.z===Z.z){m.tk=m.tauntP;return q}}
+ const cur=m.tk||'';let best='',bt=P.dead>0?-1:(m.lth||0);
+ for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-m.x,q.y-m.y)>700)continue;const t=(m.pth&&m.pth[x.p])||0;if(t>bt){bt=t;best=x.p}}
+ if(best!==cur){const ct=cur?((m.pth&&m.pth[cur])||0):(P.dead>0?-1:(m.lth||0)),cq=cur?peers.get(cur):null,valid=cur?(cq&&!cq.dead&&cq.z===Z.z):P.dead<=0;if(valid&&bt<ct*1.1)best=cur}
+ m.tk=best;return best?peers.get(best):null}
+const _mobAIR=mobAI;mobAI=function(m,dt){if(!P.party||m.dead||!Z)return _mobAIR(m,dt);const tg=thrPick(m);if(!tg)return _mobAIR(m,dt);
+ const sx=P.x,sy=P.y,sg=P.god,ss=P.stealth,sd=P.dead;P.x=tg.x;P.y=tg.y;P.god=true;P.stealth=false;P.dead=0;thrFake=1;
+ try{_mobAIR(m,dt)}finally{P.x=sx;P.y=sy;P.god=sg;P.stealth=ss;P.dead=sd;thrFake=0}};
+/* ---------- svårighet i dungeons efter grupp ---------- */
+const _mkMobR=mkMobFrom;mkMobFrom=function(t,lv,x,y,o){const m=_mkMobR(t,lv,x,y,o);if(Z&&isDung(Z.z)&&!m.dummy){const g2=groupMul();m.mhp=Math.round(m.mhp*g2.hp);m.hp=Math.round(m.hp*g2.hp);m.dmg*=g2.dmg;m.gmu=g2;if(g2.full){m.xp=Math.round(m.xp*1.25);m.fullG=1}}return m};
+let compK='',compT=0;
+function compTick(dt){compT-=dt;if(compT>0||!Z||!hero)return;compT=2;if(!isDung(Z.z)){compK='';return}const c=groupComp(),g2=groupMul(c),k=c.n+'|'+c.tank+'|'+c.heal+'|'+c.dmg;if(k===compK)return;
+ const first=!compK;compK=k;for(const m of mobs){if(m.dead||!m.gmu||m.aggro)continue;const f=g2.hp/m.gmu.hp;m.mhp=Math.round(m.mhp*f);m.hp=Math.round(m.hp*f);m.dmg*=g2.dmg/m.gmu.dmg;m.xp=Math.round(m.xp*((g2.full?1.25:1)/(m.gmu.full?1.25:1)));m.fullG=g2.full;m.gmu=g2}
+ msg(compTxt(c)+(c.full?' · Full grupp: +25 % loot och erfarenhet':' · Fienderna är '+(g2.dmg>1?'farligare':'tåliga')+(first?' utan full grupp':'')))}
+const _travelR=travel;travel=function(to,o){if(to==='larena'&&hero&&P.party){let h=myRole()==='heal'?1:0;for(const x of P.party.mem){if(x.p===myLab)continue;if(peerRole(peers.get(x.p))==='heal')h++}if(h>1){msg('Lagarenan: högst 1 helare per lag');return}}return _travelR(to,o)};
+const _rewardR=reward;reward=function(m,shared){const was=m.rewarded;_rewardR(m,shared);if(!was&&m.fullG&&Math.random()<.25){const j=()=>(Math.random()-.5)*(m.r*2+20);loot.push({x:m.x+j(),y:m.y+j(),k:'sak',it:mkItem(m.lv,.2,hero.cls)})}};
+const _v11StTickR=typeof v5Tick==='function'?v5Tick:null;
+if(_v11StTickR)v5Tick=function(dt){_v11StTickR(dt);try{compTick(dt)}catch(e){}};
 

@@ -250,6 +250,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   for(const i of [-1,0,1]){g.save();g.translate(i*4.4,-13.5);g.rotate(mv?Math.sin(ph+i)*.12:i*.06);g.beginPath();g.moveTo(-2.3,0);g.lineTo(2.3,0);g.lineTo(2,5);g.quadraticCurveTo(0,6,-2,5);g.closePath();fs(cyl(shadeC(ac,-.08),-2.3,2.3),.8);g.restore()}g.fillStyle='#2a1a10';g.fillRect(-7,-16,14,3);g.fillStyle='#4a2e1a';g.beginPath();g.roundRect(4.2,-15.5,3.4,4,1);fs('#4a2e1a',.7);g.fillStyle=stc||'#d9a441';g.fillRect(-1.5,-16.5,3.5,4);g.fillStyle='#fff6';g.fillRect(-1,-16,1,3)}
  
  g.restore();
+ if(lk.sh&&!dead&&!back){g.save();g.translate(-4.5-fz*2,-22);g.scale(1-fz*.35,1);g.beginPath();g.moveTo(-6.5,-8.5);g.quadraticCurveTo(0,-10.5,6.5,-8.5);g.quadraticCurveTo(7.2,3,0,11.5);g.quadraticCurveTo(-7.2,3,-6.5,-8.5);g.closePath();fs(shadeC(c.col,-.25),1.3);
+  g.strokeStyle='#cfd5dc';g.lineWidth=1.4;g.stroke();g.fillStyle='#e8c46a';g.fillRect(-1,-6.5,2,13);g.fillRect(-4.5,-2.5,9,2);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.ellipse(-2.5,-4,1.6,3,.2,0,7);g.fill();g.restore()}
  // ---------- head ----------
  const hy=-44+(mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3),hx=1;
  g.save();g.translate(hx,hy);if(att&&melee)g.rotate(p<.3?-.08:.06);
@@ -498,7 +500,7 @@ function hud(force){const now=performance.now();if(!force&&now-hudT<150)return;h
  const rb=$('#bRace');rb.style.setProperty('--cd',Math.max(0,P.rcd)/RACIAL[hero.race].cd);rb.title=RACIAL[hero.race].n;{const r=$('#bRoll'),c=Math.max(0,P.rollCd||0);r.style.setProperty('--cd',Math.min(1,c/1.1));hudCd(5,r,c)}
  const chips=[];for(const k in P.db)chips.push([DEBN[k],DEBC[k]]);for(const k in P.buffs)if(buffV(k)&&k!=='wings')chips.push([{dmg:'Mer skada',def:'Stenhud',haste:'Snabb',dr:'Sköld',immune:'Immun',dodge:'Undanglidning',crit:'Kritisk',pimm:'Viljestark'}[k]||k,'#9fe39a']);if(P.hot)chips.push(['Föryngring','#7dff9a']);if(hero.food&&hero.food.until>Date.now())chips.push(['Mätt','#e8c46a']);if(P.duel)chips.push(['Duell: '+P.duel.n,'#ff9ce8']);
  const ck=JSON.stringify(chips);if(ck!==hud.ck){hud.ck=ck;$('#dbuf').replaceChildren(...chips.map(([t,c])=>{const e=el('span',{textContent:t});e.style.borderColor=c;e.style.color=c;return e}))}
- const pf=[];if(P.party)for(const m of P.party.mem){if(m.p===myLab)continue;const q=peers.get(m.p);pf.push([m.n,q?q.hp:0,q&&q.z!==Z.z?ZN[q.z]:''])}
+ const pf=[];if(P.party)for(const m of P.party.mem){if(m.p===myLab)continue;const q=peers.get(m.p);pf.push([(q?ROLI[peerRole(q)]+' ':'')+m.n,q?q.hp:0,q&&q.z!==Z.z?ZN[q.z]:''])}
  const pk=JSON.stringify(pf);if(pk!==hud.pk){hud.pk=pk;$('#party').replaceChildren(...pf.map(([nm,hp,zz])=>el('div',null,el('b',{textContent:nm+(zz?' · '+zz:'')}),el('i',{style:'width:'+Math.round(hp*100)+'%'}))))}
  const qt=[];for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(q)qt.push(q.n+' '+hero.qa[id]+'/'+q.c)}const s=STORY[hero.story];if(s&&s.ty!=='done')qt.unshift('Berättelse: '+s.n+' '+hero.sb+'/'+s.c);if(hero.tut>=TUT.length&&(hero.jr|0)<JR.length)qt.unshift('Resa: '+JR[hero.jr|0].n);
  const qk=qt.slice(0,4).join('|');if(qk!==hud.qk){hud.qk=qk;$('#qtrack').replaceChildren(...qt.slice(0,4).map(t=>el('div',{textContent:t})))}

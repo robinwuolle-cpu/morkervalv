@@ -45,10 +45,11 @@ const NEEDP=[1,25,60];
 const RARES={aska:['Gamle Benbrytaren','Askvargen Grå'],frost:['Isklo','Frostjätten Hrimm'],helv:['Glödögat','Kedjemästaren'],trask:['Sumpmodern','Den ruttne'],oken:['Sandkungen','Gadd-Ragna'],sjunken:['Tångprästen','Den drunknade kaptenen'],himmel:['Stormfursten','Molnormen'],vulkan:['Magmaherren','Askdraken Vyr'],borg:['Isdrottningen','Den frusne kungen']};
 const DECOR={stad:'barr',aska:'dodtrad',frost:'gran',helv:'sten',trask:'pil',oken:'kaktus',sjunken:'korall',himmel:'kristall',vulkan:'sten',borg:'gran',bg:'barr'};
 const month=new Date().getMonth(),JUL=month===11,HALLOWEEN=month===9;
+const ZN_N=210,ZS=ZN_N/150,ZA=ZS*ZS,ZLD=68*ZS;
 function genZone(z){
  const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,bg:1111,raid:1212,raid2:1717,torn:1818,larena:1919}[z]||1;
  const R=rng(seed);
- const N=z==='stad'?72:z==='raid'?40:z==='raid2'?64:z==='torn'||z==='larena'?30:z==='bg'?50:isDung(z)?64:150,M=new Uint8Array(N*N),V=new Uint8Array(N*N);
+ const N=z==='stad'?72:z==='raid'?40:z==='raid2'?64:z==='torn'||z==='larena'?30:z==='bg'?50:isDung(z)?64:ZN_N,M=new Uint8Array(N*N),V=new Uint8Array(N*N);
  const Z={z,N,M,V,pal:palOf(z),torches:[],portals:[],nodes:[],st:[],labels:[],npcs:[],camps:[],cs:{},wps:[],chests:[],decor:[],fish:[],plots:[],C:N/2|0,safe:null};
  for(let i=0;i<N*N;i++)V[i]=R()*4|0;
  const at0=(x,y)=>x<0||y<0||x>=N||y>=N?1:M[y*N+x];
@@ -103,27 +104,27 @@ function genZone(z){
   for(let k=0;k<120;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1))Z.torches.push({x:x*T+T/2,y:y*T+4})}
  }else{
   const C=Z.C,p=palOf(z);cave(z==='oken'?.4:z==='himmel'?.5:.45,4);
-  for(let k=0;k<80;k++)carve(4+R()*(N-8)|0,4+R()*(N-8)|0,2+R()*4|0);
-  for(let k=0;k<10;k++){let x=C,y=C,a=k*Math.PI/5;for(let s=0;s<95;s++){a+=(R()-.5)*.6;x+=Math.cos(a);y+=Math.sin(a);carve(Math.round(x),Math.round(y),1)}}
+  for(let k=0;k<80*ZA;k++)carve(4+R()*(N-8)|0,4+R()*(N-8)|0,2+R()*4|0);
+  for(let k=0;k<14;k++){let x=C,y=C,a=k*Math.PI/7;for(let s=0;s<95*ZS;s++){a+=(R()-.5)*.6;x+=Math.cos(a);y+=Math.sin(a);carve(Math.round(x),Math.round(y),1)}}
   carve(C,C,7);
-  if(p.wat){for(let k=0;k<30;k++){const q=floorSpot(12,C,C);if(q)carve(q[0],q[1],2+R()*3|0,3)}}
+  if(p.wat){for(let k=0;k<30*ZA;k++){const q=floorSpot(12,C,C);if(q)carve(q[0],q[1],2+R()*3|0,3)}}
   const nx=NXT[z];
-  if(nx){const [dx,dy]=NXD[z],ex=C+dx*(C-11),ey=C+dy*(C-11);for(let s=0;s<=60;s++){const t=s/60;carve(Math.round(C+(ex-C)*t+Math.sin(t*9)*3),Math.round(C+(ey-C)*t+Math.cos(t*7)*3),1)}carve(ex,ey,4);Z.portals.push({...P2(ex+.5,ey+.5),to:nx})}
+  if(nx){const [dx,dy]=NXD[z],ex=C+dx*(C-11),ey=C+dy*(C-11);const ns=Math.round(60*ZS);for(let s=0;s<=ns;s++){const t=s/ns;carve(Math.round(C+(ex-C)*t+Math.sin(t*9)*3),Math.round(C+(ey-C)*t+Math.cos(t*7)*3),1)}carve(ex,ey,4);Z.portals.push({...P2(ex+.5,ey+.5),to:nx})}
   Z.portals.push({...P2(C+.5,C-1.5),to:'stad'});
   if(z==='aska'){carve(C-6,C+4,2);Z.portals.push({...P2(C-6+.5,C+4+.5),to:'dung1'})}
   if(z==='helv'){carve(C,C-30,5);Z.fort={x:(C+.5)*T,y:(C-30+.5)*T}}
   for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.5;Z.torches.push({x:(C+.5+Math.cos(a)*5)*T,y:(C+.5+Math.sin(a)*5)*T,post:1})}
-  if(!p.sky)for(let k=0;k<300;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1)===1&&Math.hypot(x-C,y-C)>8)Z.torches.push({x:x*T+T/2,y:y*T+4})}
+  if(!p.sky)for(let k=0;k<300*ZA;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1)===1&&Math.hypot(x-C,y-C)>8)Z.torches.push({x:x*T+T/2,y:y*T+4})}
   const tier=ZTIER[z];
-  for(let k=0,tries=0;k<70&&tries<4000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<10)continue;const ore=k%2===0;Z.nodes.push({x:(x+.5)*T,y:(y+.5)*T,ore,m:ore?ORE[tier]:HERB[tier],tier,cd:0,v:R()*6});k++}
-  if(p.wat)for(let k=0,tries=0;k<14&&tries<6000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]!==0)continue;if(at0(x+1,y)===3||at0(x-1,y)===3||at0(x,y+1)===3||at0(x,y-1)===3){Z.fish.push({x:(x+.5)*T,y:(y+.5)*T,f:z==='trask'?'al':'djupfisk',cd:0});k++}}
-  const r=ZLV[z];const lvf=(x,y)=>Math.min(r[1],r[0]+Math.floor(Math.min(1,Math.hypot(x-C,y-C)/68)*(r[1]-r[0]+.99)));
-  addCamps(170,C,C,9,ZMOB[z],lvf,RARES[z]);
+  for(let k=0,tries=0;k<70*ZA&&tries<8000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<10)continue;const ore=k%2===0;Z.nodes.push({x:(x+.5)*T,y:(y+.5)*T,ore,m:ore?ORE[tier]:HERB[tier],tier,cd:0,v:R()*6});k++}
+  if(p.wat)for(let k=0,tries=0;k<14*ZA&&tries<12000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]!==0)continue;if(at0(x+1,y)===3||at0(x-1,y)===3||at0(x,y+1)===3||at0(x,y-1)===3){Z.fish.push({x:(x+.5)*T,y:(y+.5)*T,f:z==='trask'?'al':'djupfisk',cd:0});k++}}
+  const r=ZLV[z];const lvf=(x,y)=>Math.min(r[1],r[0]+Math.floor(Math.min(1,Math.hypot(x-C,y-C)/ZLD)*(r[1]-r[0]+.99)));
+  addCamps(Math.round(170*ZA),C,C,9,ZMOB[z],lvf,RARES[z]);
   if(z==='aska'&&JUL){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:krampus',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:3,lv:10,rare:'Krampus',ev:1})}
   if(z==='aska'&&HALLOWEEN){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:pumpkung',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:1,lv:12,rare:'Pumpkungen',ev:1})}
-  Z.wps.push({id:z+':0',x:(C+3.5)*T,y:(C+.5)*T,z});for(let i=1;i<3;i++){const q=floorSpot(35,C,C);if(q)Z.wps.push({id:z+':'+i,x:(q[0]+.5)*T,y:(q[1]+.5)*T,z})}
-  for(let i=0,tries=0;i<5&&tries<5000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<25)continue;let w=0;for(let j=-1;j<=1;j++)for(let k2=-1;k2<=1;k2++)w+=at0(x+k2,y+j)===1;if(w>=5){Z.chests.push({id:z+':c'+i,x:(x+.5)*T,y:(y+.5)*T,lv:lvf(x,y)});i++}}
-  addDecor(160,8,C,C);
+  Z.wps.push({id:z+':0',x:(C+3.5)*T,y:(C+.5)*T,z});for(let i=1;i<5;i++){const q=floorSpot(35*ZS,C,C);if(q)Z.wps.push({id:z+':'+i,x:(q[0]+.5)*T,y:(q[1]+.5)*T,z})}
+  for(let i=0,tries=0;i<9&&tries<9000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<25)continue;let w=0;for(let j=-1;j<=1;j++)for(let k2=-1;k2<=1;k2++)w+=at0(x+k2,y+j)===1;if(w>=5){Z.chests.push({id:z+':c'+i,x:(x+.5)*T,y:(y+.5)*T,lv:lvf(x,y)});i++}}
+  addDecor(Math.round(160*ZA),8,C,C);
   Z.st.push({k:'qg',...P2(C+3.5,C+3.5),n:{aska:'Spejaren Edda',frost:'Jägaren Halvar',helv:'Demonjägaren Vex',trask:'Häxan Murk',oken:'Karavanledaren Sefa',sjunken:'Dykaren Tor',himmel:'Stormprästen Aira',vulkan:'Smeden Brand',borg:'Riddaren Frej'}[z],zq:z});
   Z.sx=(C+.5)*T;Z.sy=(C+2.5)*T;Z.safe={x:C+.5,y:C+.5,r:7.5};
  }
@@ -152,7 +153,7 @@ function move(e,dx,dy,mob){if(e===P&&flying()){e.x=Math.max(T*1.5,Math.min((Z.N-
  if(inWater(e.x,e.y)){dx*=.6;dy*=.6}
  const nx=e.x+dx;if(!blocked(nx,e.y,e.r)&&!(mob&&safeAt(nx,e.y)))e.x=nx;const ny=e.y+dy;if(!blocked(e.x,ny,e.r)&&!(mob&&safeAt(e.x,ny)))e.y=ny}
 const dungLv=()=>Math.max(5,hero?hero.lvl:5)+(isDung(Z.z)?+Z.z.slice(4)-1:0);
-const lvAt=(x,y)=>{if(isDung(Z.z))return dungLv();const r=ZLV[Z.z];if(!r)return 1;const d=Math.hypot(x/T-Z.C,y/T-Z.C);return Math.min(r[1],r[0]+Math.floor(Math.min(1,d/68)*(r[1]-r[0]+.99)))};
+const lvAt=(x,y)=>{if(isDung(Z.z))return dungLv();const r=ZLV[Z.z];if(!r)return 1;const d=Math.hypot(x/T-Z.C,y/T-Z.C);return Math.min(r[1],r[0]+Math.floor(Math.min(1,d/ZLD)*(r[1]-r[0]+.99)))};
 
 const NPCL={vakt:['Håll ordning i Kronstad.','Portalerna leder till farliga platser. Var försiktig.','Jag såg en mäster-demon nära Helvetesporten…','Arenan ligger söderut, om du vill mäta dig mot andra.','Inga monster kommer in i staden så länge jag står här.'],
  folk:['Har du hört? Någon sålde en legendarisk yxa på auktionshuset!','Smeden behöver mer järnmalm från Askheden.','Frostdalen är kall som en grav.','Har du sett min katt? Hon är grå och heter Sot.','Läkeört växer i Askheden, sägs det.','Odödlighetens mantel… finns den på riktigt?','Min kusin gick in i den lila portalen och kom aldrig tillbaka.','Bröd! Färskt bröd!','Alkemisten säger att eldrot bara växer i Helvetesporten.'],

@@ -186,7 +186,7 @@ PANELS.lfg=T2=>{T2.textContent='Gruppsökaren';pnlB.append(Pp(LFG?'Du söker gru
  pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},...Object.keys(LFGA).map(k=>Bt((LFG===k?'✓ ':'')+LFGA[k],()=>{LFG=LFG===k?'':k;pushPresence(performance.now()+1e6);renderPnl()},LFG===k?'gold':''))));
  const L=[...peers.values()].filter(q=>q.lf&&LFGA[q.lf]);pnlB.append(H3('Spelare som söker grupp ('+L.length+')'));
  if(!L.length){pnlB.append(Pp('Ingen söker grupp just nu. Sätt din egen status så hittar andra dig.'));return}
- pnlB.append(el('div',{className:'list'},...L.sort((a,b)=>(a.lf===LFG?-1:0)-(b.lf===LFG?-1:0)).map(q=>LI(q.n+' · nivå '+q.l,(CL[q.c]?CL[q.c].n:'')+' · '+LFGA[q.lf]+' · '+(ZN[q.z]||''),q.lf===LFG?'#8fd0ff':'',Bt('Bjud in',()=>partyInvite(q),'gold'),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;const s=$('#chSel');if(s)s.value='w';closePnl();openChat()})))))};
+ pnlB.append(el('div',{className:'list'},...L.sort((a,b)=>(a.lf===LFG?-1:0)-(b.lf===LFG?-1:0)).map(q=>LI(ROLI[peerRole(q)]+' '+q.n+' · nivå '+q.l,ROLN[peerRole(q)]+' · '+(CL[q.c]?CL[q.c].n:'')+' · '+LFGA[q.lf]+' · '+(ZN[q.z]||''),q.lf===LFG?'#8fd0ff':'',Bt('Bjud in',()=>partyInvite(q),'gold'),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;const s=$('#chSel');if(s)s.value='w';closePnl();openChat()})))))};
 /* ---------- 29 guildkrig ---------- */
 let GW=null,gwUnsub=null,gwKey='';
 const gkey=n=>'g'+hash(String(n).toLowerCase());
