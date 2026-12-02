@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=51;let updShown=false,verOn=false,updLater=0;
+const BUILD=52;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1002,7 +1002,7 @@ GEN11.drake=(Z,R,carve,P2)=>{Z.M.fill(1);for(let x=3;x<=14;x++)carve(x,28,2);car
  Z.portals=[{...P2(4.5,28.5),to:'vulkan'}];Z.sx=8.5*T;Z.sy=28.5*T;Z.safe={x:7.5,y:28.5,r:2.6};Z.drHome={x:(DRC.x+9.5)*T,y:(DRC.y+.5)*T};Z.drC={x:(DRC.x+.5)*T,y:(DRC.y+.5)*T};
  for(let k=0;k<20;k++){const a=k/20*6.28;Z.torches.push({x:(DRC.x+.5+Math.cos(a)*18)*T,y:(DRC.y+.5+Math.sin(a)*18)*T,post:1})}};
 {const _gzDR=genZone;genZone=function(z){const Zn=_gzDR(z);try{if(z==='vulkan'){const s=openSpot(Zn,(Zn.C+7.5)*T,(Zn.C+6.5)*T);if(s)Zn.portals.push({x:s.x,y:s.y,to:'drake'})}}catch(e){}return Zn}}
-{const _trDR=travel;travel=function(to,o){if(to==='drake'&&hero&&hero.lvl<58){msg('Nidhöggs näste kräver nivå 58');return}return _trDR(to,o)}}
+{const _trDR=travel;travel=function(to,o){if(to==='drake'&&hero&&hero.lvl<58&&!isAdmin()){msg('Nidhöggs näste kräver nivå 58');return}return _trDR(to,o)}}
 
 /* ---------- tillstånd ---------- */
 const DRN='Nidhögg',DRP={hp:200000,ring:.4,cone:.65,ice:.35,penta:.09,slime:.035,claw:.13};
@@ -1305,3 +1305,7 @@ PANELS.raidd=T2=>{T2.textContent='Raidens väktare';const s=raState()||{df:0,ts:
  pnlB.append(H3('Bossarna'),el('div',{className:'list'},...RB.map((b,i)=>LI((i+1)+'. '+b.n,['Fackla ej tänd','Ritual pågår','I strid','Besegrad'][s.ts[i]],RTC[i]))),Pp('En besegrad boss kommer inte tillbaka förrän alla fyra är fällda och raiden har återställts (2 minuter).','small','margin-top:6px'));
  const busy=s.ts.some(v=>v!==0);pnlB.append(H3('Svårighetsgrad'),Pp(RA.lead?'Du leder raiden. Svårighetsgraden kan bytas när inga facklor är tända.':'Bara raidens ledare kan byta svårighetsgrad.'),el('div',{className:'row'},...DIFF.map((d,i)=>Bt(d.n+(i?' · ×'+d.hp+' liv':''),()=>{if(!RA.lead||RA.ts.some(v=>v!==0))return;RA.df=i;msg('Svårighetsgrad: '+d.n);renderPnl()},i===s.df?'gold':'',!RA.lead||busy))))};
 
+/* admin: teleportera var som helst via kartan */
+{const _ztA=zoneTp;zoneTp=function(px,py){if(!isAdmin())return _ztA(px,py);if(P.dead>0)return;const s=openSpot(Z,px,py)||(!blocked(px,py,P.r)?{x:px,y:py}:null);if(!s){msg('Där går det inte att stå');return}closePnl();fx.push({k:'puff',x:P.x,y:P.y,c:'#4ad0ff',t:.6,m:.6});P.x=s.x;P.y=s.y;P.px=P.x;P.py=P.y;MM=null;fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#4ad0ff',t:.6,m:.6});snd('coin')}}
+{const _wtA=worldTp;worldTp=function(z){if(!isAdmin())return _wtA(z);if(z===Z.z){msg('Du är redan här · klicka på zonkartan för att flytta dig inom zonen');return}closePnl();if(z==='dung1'){P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};travel('dung1',{keepDm:1})}else travel(z);msg('Admin: teleporterade till '+ZN[z])}}
+{const _mapA=PANELS.map;PANELS.map=T2=>{_mapA(T2);if(isAdmin()&&mapTab!=='wp')pnlB.append(Pp(mapTab==='zon'?'Admin: klicka var som helst på kartan för att teleportera dit direkt.':'Admin: klicka på vilken zon som helst för att resa dit direkt, utan waypoints eller nivåkrav.','small','text-align:center;color:#4ad0ff'))}}

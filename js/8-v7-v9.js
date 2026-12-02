@@ -70,7 +70,7 @@ function canTp(){if(P.dead>0){msg('Du kan inte resa nu');return false}if(perform
 function mapTp(z,x,y,label){if(!canTp())return;closePnl();chan={k:'mtp',to:{z,x,y},t:1.6,m:1.6,x:P.x,y:P.y};fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#5ab0ff',t:.6,m:.6});msg('Reser till '+label+'…')}
 function openSpot(zn,x,y){const N=zn.N;let tx=Math.floor(x/T),ty=Math.floor(y/T);const free=(a,b)=>a>0&&b>0&&a<N-1&&b<N-1&&zn.M[b*N+a]===0&&!(zn.fb&&zn.fb.has(b*N+a));if(free(tx,ty))return{x:(tx+.5)*T,y:(ty+.5)*T};for(let r=1;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(free(tx+dx,ty+dy))return{x:(tx+dx+.5)*T,y:(ty+dy+.5)*T};return null}
 function worldTp(z){if(z===Z.z||(z==='stad'&&(Z.z.startsWith('hus:')||Z.z==='ghall'||Z.z.startsWith('hem:'))&&false)){msg('Du är redan här');return}
- if(z==='stad'||z==='raid'||z==='bg'||z==='torn'||z==='larena'||z==='raid2'||z==='drake'){if((z==='raid2'||z==='drake')&&hero.lvl<58){msg('Isdrottningens palats kräver nivå 58');return}const zn=getZone(z);mapTp(z,zn.sx,zn.sy,ZN[z]);return}
+ if(z==='stad'||z==='raid'||z==='bg'||z==='torn'||z==='larena'||z==='raid2'||z==='drake'){if((z==='raid2'||z==='drake')&&hero.lvl<58){msg(ZN[z]+' kräver nivå 58');return}const zn=getZone(z);mapTp(z,zn.sx,zn.sy,ZN[z]);return}
  if(z==='dung1'){if(!hero.wps.includes('aska:0')){msg('Lås upp lägret i Askheden först');return}mapTp('dung1',0,0,'Valvets djup');return}
  const zn=getZone(z),w=zn.wps.find(w=>hero.wps.includes(w.id));if(!w){msg('Lås upp en waypoint i '+ZN[z]+' först');return}mapTp(z,w.x+40,w.y+30,ZN[z])}
 function zoneTp(px,py){const inTown=Z.z==='stad'||Z.inside;if(inTown){const s=openSpot(Z,px,py);if(!s){msg('Det går inte att resa dit');return}mapTp(Z.z,s.x,s.y,'platsen');return}
