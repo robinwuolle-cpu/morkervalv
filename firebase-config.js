@@ -9,4 +9,4 @@ window.MV_FIREBASE={
   appId: "1:1036455204478:web:a3c34966476da61589aa2f"
 };
 /* E-postadresser som får GM-verktygen (kartbyggare, felrapporter, testläge) */
-window.MV_ADMINS=[""];
+window.MV_ADMINS=["robinwuolle@gmail.com"];
