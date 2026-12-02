@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=45;let updShown=false,verOn=false,updLater=0;
+const BUILD=46;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -838,9 +838,9 @@ PANELS.pinsp=T2=>{const q=peers.get(inspSel);if(!q){T2.textContent='Inspektera';
  pnlB.append(el('div',{className:'row'},Bt('Bjud in i grupp',()=>partyInvite(q)),Bt('Duell',()=>{if(room)room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()}),Bt('Handla',()=>{closePnl();tradeReq(q)})));
  requestAnimationFrame(inspDraw)};
 /* =================== admins och /kommandon =================== */
-let ADMU=new Set(),admSel=null,admOn=0,admT=0,admRef=null;
+let admReady=0,ADMU=new Set(),admSel=null,admOn=0,admT=0,admRef=null;
 const isAdmin=()=>!!canGM||(!!uid&&ADMU.has(uid));
-function admLoad(){if(!db||admRef)return;try{admRef=db.doc('meta/admins');const f=d=>{const u=d&&Array.isArray(d.uids)?d.uids.map(String):[];ADMU=new Set(u);if(canGM&&uid&&!ADMU.has(uid)){const names=d&&d.names&&typeof d.names==='object'?d.names:{};names[uid]=hero?hero.name:'Admin';admRef.set({uids:[...ADMU,uid],names}).catch(()=>{})}};
+function admLoad(){if(!db||admRef)return;try{admRef=db.doc('meta/admins');const f=d=>{const u=d&&Array.isArray(d.uids)?d.uids.map(String):[];ADMU=new Set(u);admReady=1;if(canGM&&uid&&!ADMU.has(uid)){const names=d&&d.names&&typeof d.names==='object'?d.names:{};names[uid]=hero?hero.name:'Admin';admRef.set({uids:[...ADMU,uid],names}).catch(()=>{})}};
  if(admRef.onSnapshot)admRef.onSnapshot(s=>f(s&&s.exists?s.data():null),()=>{});else admRef.get().then(s=>f(s&&s.exists?s.data():null)).catch(()=>{})}catch(e){admRef=null}}
 function admTick(){if(!hero)return;if(!admOn&&room&&room.on){admOn=1;try{room.on('adm',onAdm,()=>{})}catch(e){}}if(db&&!admRef)admLoad()}
 setInterval(admTick,2000);

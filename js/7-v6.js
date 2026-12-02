@@ -41,7 +41,7 @@ function loginCheck(){const dn=dayNum();if(!hero.lg)hero.lg={d:0,st:0,c:0};const
 /* ---------- 10 + mounts (fire/cloud) ---------- */
 MOUNTS.eld={n:'Eldriddjur',c:'#ff6a1e',m:'#ffd34d',d:'Fyra gånger så hårda men fyra gånger så långsamma attacker'};MOUNTS.moln={n:'Molnriddjur',c:'#e8eef8',m:'#9fd0ff',d:'Fyra gånger så snabba men fyra gånger så svaga attacker'};
 const ELEM=k=>k==='eld'||k==='moln';
-function mountMul(){if(!P.mounted||!hero||!ELEM(hero.mount))return{d:1,s:1};return hero.mount==='eld'?{d:4,s:4}:{d:.25,s:.25}}
+function mountMul(){if(!P.mounted||!hero||!ELEM(hero.mount)||!(typeof isAdmin==='function'&&isAdmin()))return{d:1,s:1};return hero.mount==='eld'?{d:4,s:4}:{d:.25,s:.25}}
 function mountGlow(l,tm){const c=['#7fd0ff','#7dff9a','#c45cff','#ff8a1e','#ffd34d'][Math.min(4,(l-1)>>1)],p=.7+Math.sin(tm*3)*.3;g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=Math.min(1,.3*p+l*.04);g.drawImage(spr(c),-44,-44,88,56);if(l>=5&&!SETG.lowfx)for(let i=0;i<5;i++){const ph=(tm*1.4+i*.2)%1;g.globalAlpha=(1-ph)*.8;g.fillStyle=c;g.fillRect(-18+i*9,-ph*16,2,3)}g.restore()}
 /* ---------- 11 appearance ---------- */
 const BOD=['Normal','Smal','Kraftig'],HRN=['Inga horn','Små horn','Bagghorn','Demonhorn'],TAIL=['Ingen svans','Demonsvans','Rävsvans'],SCAR=['Inget ärr','Över ögat','På kinden'];

@@ -2,13 +2,13 @@
 /* =================== update =================== */
 let unlT=1,slowT=0;
 function petFollow(o,face,dt){const tx=o.x-Math.cos(face)*34,ty=o.y+6;if(Math.hypot(tx-o.px,ty-o.py)>400){o.px=tx;o.py=ty}const k=Math.min(1,dt*3.5);o.px+=(tx-o.px)*k;o.py+=(ty-o.py)*k}
-function checkUnlocks(){const u=hero.unl;const add=(k,t)=>{if(!u.includes(k)){u.push(k);msg('Upplåst: '+t);dirty=1}};
+function checkUnlocks(){const u=hero.unl;if(hero.title==='gm'&&typeof admReady!=='undefined'&&admReady&&!isAdmin())hero.title='';const add=(k,t)=>{if(!u.includes(k)){u.push(k);msg('Upplåst: '+t);dirty=1}};
  for(const k in AU)if(AU[k].ok(hero))add('au:'+k,'auran '+AU[k].n);for(const k in TI)if(TI[k].ok(hero))add('ti:'+k,'titeln '+TI[k].t);
  const giveM=(k,t)=>{if(!hero.mounts.includes(k)){hero.mounts.push(k);if(!hero.mount)hero.mount=k;msg(t);dirty=1}};
- if(hero.lvl>=5){giveM('eld','Du fick ett eldriddjur! Tryck på hästknappen för att rida.');giveM('moln','Du fick ett molnriddjur! Välj mellan eld och moln under Stil.');if(!hero.mounts.includes(hero.mount))hero.mount='eld';if(hero.race==='odod')giveM('skelett','Du fick en skeletthäst!');if(hero.race==='troll')giveM('raptor','Du fick en raptor!')}
+ if(hero.lvl>=5){giveM('hast','Du fick en häst! Tryck på hästknappen eller R för att rida.');if(typeof isAdmin==='function'&&isAdmin()){giveM('eld','Admin: eldriddjur upplåst');giveM('moln','Admin: molnriddjur upplåst')}if(!hero.mounts.includes(hero.mount))hero.mount='hast';if(hero.race==='odod')giveM('skelett','Du fick en skeletthäst!');if(hero.race==='troll')giveM('raptor','Du fick en raptor!')}
  if(hero.raids>=1)giveM('varg','Du fick en demonvarg!');for(const it of [...Object.values(hero.eq),...hero.bag])if(it)collect(it);checkAch();storyProg('check');ensureDaily();wbNotice()}
 function toggleMount(){if(!hero||P.dead>0)return;if(P.mounted){P.mounted=false;if(flying()===false&&blocked(P.x,P.y,P.r)){}return}if(!hero.mounts.length){msg('Du får en häst på nivå 5');return}if(performance.now()-P.lastAct<2500&&!ELEM(hero.mount)){msg('Du kan inte rida i strid');return}
- if(!hero.mount)hero.mount=hero.mounts[0];if(P.form){P.form=0;recalc()}P.mounted=true;fx.push({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.5,m:.5})}
+ {const ok=mountsOK();if(!ok.length){msg('Du får en häst på nivå 5');return}if(!ok.includes(hero.mount))hero.mount=ok[0]}if(P.form){P.form=0;recalc()}P.mounted=true;fx.push({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.5,m:.5})}
 function toggleForm(){if(!hero||hero.cls!=='druid'||P.dead>0)return;P.form=(P.form+1)%3;P.mounted=false;recalc();fx.push({k:'puff',x:P.x,y:P.y,c:'#9be07a',t:.5,m:.5});msg(['Normal form','Björnform · tålig','Kattform · snabb'][P.form])}
 $('#bMount').addEventListener('click',()=>toggleMount());$('#bForm').addEventListener('click',()=>toggleForm());
 function landSafe(){if(!blocked(P.x,P.y,P.r))return;for(let r=1;r<20;r++)for(let a=0;a<8;a++){const x=P.x+Math.cos(a*.785)*r*T*.5,y=P.y+Math.sin(a*.785)*r*T*.5;if(!blocked(x,y,P.r)){P.x=x;P.y=y;return}}P.x=Z.sx;P.y=Z.sy}
