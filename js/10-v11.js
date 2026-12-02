@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=21;let updShown=false,verOn=false,updLater=0;
+const BUILD=22;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -305,7 +305,7 @@ addEventListener('keydown',e=>{if(e.key!==' '||!hero||typing()||GM.on)return;if(
  e.preventDefault();e.stopImmediatePropagation();spAct=1;doAct()},true);
 addEventListener('keyup',e=>{if(e.key===' ')spAct=0},true);
 
-function leftDown(e){if(tapLoot(e))return;autoCancel();const w=gmWorld(e.clientX,e.clientY),m=mobAt(w);MM=m?{mob:m,hold:true}:{hold:true,x:w.x,y:w.y};if(!m)fx.push({k:'ring',x:w.x,y:w.y,r:16,c:'#ffd97a',t:.35,m:.35})}
+function leftDown(e){if(tapLoot(e))return;autoCancel();const w=gmWorld(e.clientX,e.clientY);MM={hold:true,x:w.x,y:w.y};fx.push({k:'ring',x:w.x,y:w.y,r:16,c:'#ffd97a',t:.35,m:.35})}
 function leftUp(){if(!MM)return;MM.hold=false;if(!MM.mob&&Z){const d=Math.hypot(MM.x-P.x,MM.y-P.y);if(d>40&&!lineClear(P.x,P.y,MM.x,MM.y)){const p=bfs(MM.x,MM.y);if(p&&p.length){MM.path=p;MM.i=0}}}}
 /* musknapparna kan tryckas samtidigt: vänster går, höger slår */
 function mouseBtns(e,bt){if(!hero||GM.on){prevB=bt;return}const was=prevB;prevB=bt;
@@ -329,8 +329,9 @@ const _updateM=update;update=function(dt,now){
  return _updateM(dt,now)};
 function faceMouse(){if(!mouseW||!hero)return;const w=gmWorld(mouseW.cx,mouseW.cy);P.face=Math.atan2(w.y-P.y,w.x-P.x);P.lock=.35}
 const KBK={act:'Space',bAtk:'Space',bA0:'1',bA1:'2',bA2:'3',bA3:'4',bA4:'5',bRace:'T',bRoll:'Shift',bPar:'X',bUlt:'U',bQk:'Z',bPot:'E',bBag:'I',bMap:'M',bMount:'R',bForm:'G',bChat:'Enter',bEmo:'V',bSoc:'O'};
-function kbTick(){const pc=lastIn==='mouse'||lastIn==='key';document.body.classList.toggle('pc',pc);if(!pc)return;
- for(const id in KBK){const b=document.getElementById(id);if(!b)continue;let k=b.querySelector(':scope>.kb');if(!k){k=el('span',{className:'kb',textContent:KBK[id]});b.append(k)}
+function kbTick(){try{kbTick0()}catch(e){}}
+function kbTick0(){const pc=lastIn==='mouse'||lastIn==='key';document.body.classList.toggle('pc',pc);if(!pc)return;
+ for(const id in KBK){const b=$('#'+id);if(!b)continue;let k=b.querySelector(':scope>.kb');if(!k){k=el('span',{className:'kb',textContent:KBK[id]});b.append(k)}
   }}
 try{if(matchMedia('(hover:hover) and (pointer:fine)').matches)lastIn='mouse'}catch(e){}
 setInterval(kbTick,1000);
@@ -347,6 +348,6 @@ const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.get
  if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse();
  padPrev2=gp.buttons.map(x=>x.pressed)};
 PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
- pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra · klicka på en fiende för att gå fram och anfalla'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp eller mellanslag (håll in)','Vanlig attack mot muspekaren · går att kombinera med vänster musknapp för att gå och slå samtidigt'),R('Mellanslag vid ört, fiskeplats, kista eller person','Plocka, fiska, öppna eller prata (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift / C','Rulla undan'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
+ pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp eller mellanslag (håll in)','Slå mot muspekaren · håll in båda musknapparna för att gå och slå samtidigt'),R('Mellanslag vid ört, fiskeplats, kista eller person','Plocka, fiska, öppna eller prata (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift / C','Rulla undan'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
  pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
 
