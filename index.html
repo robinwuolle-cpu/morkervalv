@@ -127,6 +127,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #pad{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:260px;height:240px;z-index:6;pointer-events:none;transform-origin:100% 100%}
 .rb{position:absolute;border-radius:50%;border:2px solid #8a6a3a;background:radial-gradient(circle at 40% 30%,#3a2620,#120b0a);background-size:cover;display:grid;place-items:center;box-shadow:0 0 0 2px #000,0 6px 16px #000c,inset 0 0 10px #000;touch-action:none;padding:0;overflow:visible}
 .rb[hidden]{display:none}
+.kb{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:3;min-width:18px;padding:0 5px;height:17px;border-radius:5px;background:#0b0707;border:1px solid #c9a26a;color:#ffe3a8;font:800 11px/15px 'Alegreya Sans',sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px #000}body.pc .kb{display:block}
 .rb svg{width:50%;height:50%;fill:none;stroke:#f1d9a6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rb:active,.rb.on{transform:scale(.93);border-color:#ffd66a;box-shadow:0 0 0 2px #000,0 0 18px #ffb34a88}
 .ab{--cd:0}.ab::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.66) calc(var(--cd)*360deg),transparent 0);pointer-events:none}
@@ -358,19 +359,19 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <form id="chat" hidden><div class="crow"><select id="chSel" aria-label="Kanal"><option value="a">Allmän</option><option value="h">Handel</option><option value="p">Grupp</option><option value="g">Guild</option><option value="w">Viska</option><option value="n">Nära</option></select><input id="chatIn" maxlength="120" placeholder="Skriv… (/dansa, /vinka)" enterkeyhint="send"><button class="btn gold">Skicka</button><button type="button" class="x" id="chClose" aria-label="Stäng chatten">✕</button></div>
 <div class="crow" id="emoRow"><button type="button" class="btn" data-e="dans">Dansa</button><button type="button" class="btn" data-e="vinka">Vinka</button><button type="button" class="btn" data-e="sitt">Sitt</button><button type="button" class="btn" data-e="skratta">Skratta</button><button type="button" class="btn" data-e="buga">Buga</button></div></form>
 
-<script src="firebase-config.js?v=20"></script>
-<script src="firebase-bridge.js?v=20"></script>
-<script src="js/1-grund.js?v=20"></script>
-<script src="js/2-regler.js?v=20"></script>
-<script src="js/3-strid.js?v=20"></script>
-<script src="js/4-system.js?v=20"></script>
-<script src="js/5-grafik.js?v=20"></script>
-<script src="js/6-v5.js?v=20"></script>
-<script src="js/7-v6.js?v=20"></script>
-<script src="js/8-v7-v9.js?v=20"></script>
-<script src="js/9-v10.js?v=20"></script>
-<script src="js/10-v11.js?v=20"></script>
-<script src="js/11-start.js?v=20"></script>
-<script src="js/12-hudfit.js?v=20"></script>
+<script src="firebase-config.js?v=21"></script>
+<script src="firebase-bridge.js?v=21"></script>
+<script src="js/1-grund.js?v=21"></script>
+<script src="js/2-regler.js?v=21"></script>
+<script src="js/3-strid.js?v=21"></script>
+<script src="js/4-system.js?v=21"></script>
+<script src="js/5-grafik.js?v=21"></script>
+<script src="js/6-v5.js?v=21"></script>
+<script src="js/7-v6.js?v=21"></script>
+<script src="js/8-v7-v9.js?v=21"></script>
+<script src="js/9-v10.js?v=21"></script>
+<script src="js/10-v11.js?v=21"></script>
+<script src="js/11-start.js?v=21"></script>
+<script src="js/12-hudfit.js?v=21"></script>
 </body>
 </html>

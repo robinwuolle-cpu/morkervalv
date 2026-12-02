@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=20;let updShown=false,verOn=false,updLater=0;
+const BUILD=21;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -298,15 +298,25 @@ let lastIn='touch',padAimDir=null,MM=null,mmAtk=0,rAtk=0;
 const mouseOn=()=>lastIn==='mouse'&&!!mouseW;
 function mobAt(w){let best=null,bd=1e9;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-w.x,m.y-20-w.y);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
 function lineClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/16);for(let i=1;i<=n;i++){const t=i/n;if(blocked(x0+(x1-x0)*t,y0+(y1-y0)*t,P.r))return false}return true}
+let prevB=0,spAct=0;
+/* mellanslag: plocka ört, fiska, öppna kista och prata när du står vid något, annars anfall */
+addEventListener('keydown',e=>{if(e.key!==' '||!hero||typing()||GM.on)return;if(spAct){e.preventDefault();e.stopImmediatePropagation();return}
+ if(e.repeat||!ACT||ACT.k==='mon')return;const fight=mobs.some(m=>!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<320);if(fight)return;
+ e.preventDefault();e.stopImmediatePropagation();spAct=1;doAct()},true);
+addEventListener('keyup',e=>{if(e.key===' ')spAct=0},true);
+
+function leftDown(e){if(tapLoot(e))return;autoCancel();const w=gmWorld(e.clientX,e.clientY),m=mobAt(w);MM=m?{mob:m,hold:true}:{hold:true,x:w.x,y:w.y};if(!m)fx.push({k:'ring',x:w.x,y:w.y,r:16,c:'#ffd97a',t:.35,m:.35})}
+function leftUp(){if(!MM)return;MM.hold=false;if(!MM.mob&&Z){const d=Math.hypot(MM.x-P.x,MM.y-P.y);if(d>40&&!lineClear(P.x,P.y,MM.x,MM.y)){const p=bfs(MM.x,MM.y);if(p&&p.length){MM.path=p;MM.i=0}}}}
+/* musknapparna kan tryckas samtidigt: vänster går, höger slår */
+function mouseBtns(e,bt){if(!hero||GM.on){prevB=bt;return}const was=prevB;prevB=bt;
+ if((bt&1)&&!(was&1))leftDown(e);if(!(bt&1)&&(was&1))leftUp();
+ if((bt&2)&&!(was&2)){rAtk=1;atkHeld=1}if(!(bt&2)&&(was&2)){rAtk=0;if(!mmAtk)atkHeld=0}
+ if((bt&4)&&!(was&4))roll()}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){lastIn='touch';return}
- if(!hero||GM.on)return;lastIn='mouse';mouseW={cx:e.clientX,cy:e.clientY};e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}
- if(e.button===0){if(tapLoot(e))return;autoCancel();const w=gmWorld(e.clientX,e.clientY),m=mobAt(w);MM=m?{mob:m,hold:true}:{hold:true,x:w.x,y:w.y};if(!m)fx.push({k:'ring',x:w.x,y:w.y,r:16,c:'#ffd97a',t:.35,m:.35})}
- else if(e.button===2){rAtk=1;atkHeld=1}
- else if(e.button===1)roll()},true);
-cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;lastIn='mouse';if(hero&&!GM.on)cv.style.cursor='crosshair';if(MM&&MM.hold&&!MM.mob){const w=gmWorld(e.clientX,e.clientY);MM.x=w.x;MM.y=w.y}},true);
-cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;e.stopImmediatePropagation();
- if(e.button===2){rAtk=0;if(!mmAtk)atkHeld=0;return}
- if(e.button===0&&MM){MM.hold=false;if(!MM.mob&&Z){const d=Math.hypot(MM.x-P.x,MM.y-P.y);if(d>40&&!lineClear(P.x,P.y,MM.x,MM.y)){const p=bfs(MM.x,MM.y);if(p&&p.length){MM.path=p;MM.i=0}}}}},true);
+ if(!hero||GM.on)return;lastIn='mouse';mouseW={cx:e.clientX,cy:e.clientY};e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}mouseBtns(e,e.buttons)},true);
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;lastIn='mouse';if(hero&&!GM.on)cv.style.cursor='crosshair';if(e.buttons!==prevB)mouseBtns(e,e.buttons);if(MM&&MM.hold&&!MM.mob){const w=gmWorld(e.clientX,e.clientY);MM.x=w.x;MM.y=w.y}},true);
+cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;e.stopImmediatePropagation();mouseBtns(e,e.buttons)},true);
+addEventListener('blur',()=>{prevB=0;rAtk=0;if(MM)MM.hold=false});
 function mouseSteer(){if(!MM||!hero)return null;if(P.dead>0){MM=null;return null}
  if(MM.mob){const m=MM.mob;if(m.dead||!mobs.includes(m)&&m!==BM){MM=null;return null}const c=cs(),dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),rg=c.st==='m'?c.rng+(m.r||16)-8:c.rng-20;
   if(d>rg){if(mmAtk){mmAtk=0;if(!rAtk)atkHeld=0}return[dx/d,dy/d]}
@@ -318,8 +328,15 @@ const _updateM=update;update=function(dt,now){
  const dir=mouseSteer();if(dir){joy={id:'mouse',ox:0,oy:0,dx:dir[0]*56,dy:dir[1]*56}}else if(joy&&joy.id==='mouse')joy=null;
  return _updateM(dt,now)};
 function faceMouse(){if(!mouseW||!hero)return;const w=gmWorld(mouseW.cx,mouseW.cy);P.face=Math.atan2(w.y-P.y,w.x-P.x);P.lock=.35}
+const KBK={act:'Space',bAtk:'Space',bA0:'1',bA1:'2',bA2:'3',bA3:'4',bA4:'5',bRace:'T',bRoll:'Shift',bPar:'X',bUlt:'U',bQk:'Z',bPot:'E',bBag:'I',bMap:'M',bMount:'R',bForm:'G',bChat:'Enter',bEmo:'V',bSoc:'O'};
+function kbTick(){const pc=lastIn==='mouse'||lastIn==='key';document.body.classList.toggle('pc',pc);if(!pc)return;
+ for(const id in KBK){const b=document.getElementById(id);if(!b)continue;let k=b.querySelector(':scope>.kb');if(!k){k=el('span',{className:'kb',textContent:KBK[id]});b.append(k)}
+  }}
+try{if(matchMedia('(hover:hover) and (pointer:fine)').matches)lastIn='mouse'}catch(e){}
+setInterval(kbTick,1000);
 const _aimC=aim;aim=function(range){if(MM&&MM.mob&&!MM.mob.dead&&hero){P.face=Math.atan2(MM.mob.y-P.y,MM.mob.x-P.x);P.lock=.35;return MM.mob}if(mouseOn()&&hero&&P.dead<=0){faceMouse();return nearest(range)}if(lastIn==='pad'&&padAimDir!=null){P.face=padAimDir;P.lock=.35;return nearest(range)}return _aimC(range)};
-addEventListener('keydown',()=>{if(lastIn==='touch')lastIn=mouseW?'mouse':'touch'},true);
+addEventListener('keydown',()=>{if(lastIn==='touch'||lastIn==='pad'){lastIn=mouseW?'mouse':'key';kbTick()}},true);
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&lastIn!=='touch'){lastIn='touch';kbTick()}},true);
 /* handkontroll: höger spak siktar, fler knappar, B stänger menyer */
 let padPrev2=[];
 const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected){gp=p;break}}catch(e){}if(!gp||!hero)return;
@@ -330,6 +347,6 @@ const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.get
  if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse();
  padPrev2=gp.buttons.map(x=>x.pressed)};
 PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
- pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra · klicka på en fiende för att gå fram och anfalla'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp eller mellanslag (håll in)','Vanlig attack mot muspekaren'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift / C','Rulla undan'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
+ pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra · klicka på en fiende för att gå fram och anfalla'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp eller mellanslag (håll in)','Vanlig attack mot muspekaren · går att kombinera med vänster musknapp för att gå och slå samtidigt'),R('Mellanslag vid ört, fiskeplats, kista eller person','Plocka, fiska, öppna eller prata (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift / C','Rulla undan'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
  pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
 
