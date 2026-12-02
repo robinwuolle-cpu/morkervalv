@@ -580,12 +580,16 @@ PANELS.trade=T2=>{if(!TR){closePnl();return}T2.textContent='Handel med '+TR.name
 
 /* =================== chat form =================== */
 const chatF=$('#chat'),chatIn=$('#chatIn');
-function openChat(){chatF.hidden=false;chatIn.value='';const s=$('#chSel');s.value=chatCh;renderChatLog();chatIn.focus()}
+function placeChat(){if(!document.body.classList.contains('pc')){chatF.style.left=chatF.style.width=chatF.style.bottom='';return}const w=$('.chw');if(!w)return;const r=w.getBoundingClientRect();chatF.style.left=Math.round(r.left)+'px';chatF.style.width=Math.round(Math.max(r.width,300))+'px';chatF.style.bottom=Math.round(innerHeight-r.top+4)+'px'}
+function closeChat(){chatF.hidden=true;chatIn.blur();renderChatLog()}
+function openChat(){chatF.hidden=false;chatIn.value='';const s=$('#chSel');s.value=chatCh;renderChatLog();placeChat();requestAnimationFrame(placeChat);chatIn.focus()}
+addEventListener('resize',()=>{if(!chatF.hidden)placeChat()});
+chatIn.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeChat()}});
 $('#bChat').addEventListener('click',()=>{if(chatF.hidden)openChat();else{chatF.hidden=true;renderChatLog()}});
 $('#chSel').addEventListener('change',e=>{chatCh=e.target.value;if(chatCh==='w'&&!whisperTo)msg('Viska: välj en spelare och tryck "Viska"')});
 for(const b of document.querySelectorAll('#emoRow button'))b.addEventListener('click',()=>emote(b.dataset.e));
-chatF.addEventListener('submit',e=>{e.preventDefault();const s=chatIn.value;chatIn.value='';sendChat(s);chatIn.focus()});
-$('#chClose').addEventListener('click',()=>{chatF.hidden=true;chatIn.blur();renderChatLog()});
+chatF.addEventListener('submit',e=>{e.preventDefault();const s=chatIn.value;chatIn.value='';if(!clean(s)){closeChat();return}sendChat(s);chatIn.focus();requestAnimationFrame(placeChat)});
+$('#chClose').addEventListener('click',closeChat);
 
 /* =================== multiplayer + saving =================== */
 let room=null,saveRef=null,dirty=0,saving=false,lastJ='',myLab='me';
