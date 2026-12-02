@@ -136,7 +136,7 @@ function genZone(z){
 
 const ZONES={};
 let Z=null;
-const HOUSES=[[28,8,17,9,'Auktionshuset'],[8,29,10,12,'Smedjan'],[54,29,10,12,'Alkemisten'],[9,9,10,9,'Handlaren'],[50,8,12,8,'Banken'],[56,48,10,12,'Stugan vid dammen'],[8,50,12,10,'Väverskans hus'],[56,20,9,6,'Juveleraren'],[8,62,12,7,'Fiskarens hus'],[20,22,6,5,'Barberaren'],[46,22,6,5,'Krogen']];
+const HOUSES=[[30,12,12,6,'Auktionshuset'],[12,31,7,8,'Smedjan'],[53,31,7,8,'Alkemisten'],[13,13,7,6,'Handlaren'],[50,12,8,6,'Banken'],[55,48,7,8,'Stugan vid dammen'],[12,50,8,7,'Väverskans hus'],[55,19,6,4,'Juveleraren'],[12,60,8,5,'Fiskarens hus'],[19,24,5,4,'Barberaren'],[49,24,5,4,'Krogen']];
 const getZone=z=>ZONES[z]||(ZONES[z]=postGen(z.startsWith('hus:')?genInterior(+z.slice(4)):z==='ghall'?genHall():z.startsWith('hem:')?genHome(z):genZone(z)));
 const at=(x,y)=>x<0||y<0||x>=Z.N||y>=Z.N?1:Z.M[y*Z.N+x];
 const solid=(px,py)=>{const tx=Math.floor(px/T),ty=Math.floor(py/T),v=at(tx,ty);return v===1||v===2||(Z.fb&&Z.fb.has(ty*Z.N+tx))||(Z.wl&&Z.wl.size>0&&tx>=0&&ty>=0&&tx<Z.N&&ty<Z.N&&wallAt(ty*Z.N+tx))};

@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=40;let updShown=false,verOn=false,updLater=0;
+const BUILD=41;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -311,7 +311,7 @@ addEventListener('keydown',e=>{if(e.key!==' '||!hero||typing()||GM.on)return;if(
  if(e.preventDefault)e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();if(e.repeat)return;spAct=1;if(ACT&&ACT.k!=='mon')doAct();else{let best=null,bd=90;for(const l of loot){const d=Math.hypot(l.x-P.x,l.y-P.y);if(d<bd){bd=d;best=l}}if(best){if(pick(best)){best.gone=1;loot=loot.filter(l=>!l.gone)}else{fullMsg=0;pick(best)}}}},true);
 addEventListener('keyup',e=>{if(e.key===' ')spAct=0},true);
 
-function leftDown(e){if(tapLoot(e))return;autoCancel();const w=gmWorld(e.clientX,e.clientY);MM={hold:true,x:w.x,y:w.y};fx.push({k:'ring',x:w.x,y:w.y,r:16,c:'#ffd97a',t:.35,m:.35})}
+function leftDown(e){{const w0=gmWorld(e.clientX,e.clientY),q0=typeof peerAt==='function'?peerAt(w0.x,w0.y):null;if(q0){peerMenu(q0,e.clientX,e.clientY);return}}if(tapLoot(e))return;autoCancel();const w=gmWorld(e.clientX,e.clientY);MM={hold:true,x:w.x,y:w.y};fx.push({k:'ring',x:w.x,y:w.y,r:16,c:'#ffd97a',t:.35,m:.35})}
 function leftUp(){if(!MM)return;MM.hold=false;if(!MM.mob&&Z){const d=Math.hypot(MM.x-P.x,MM.y-P.y);if(d>40&&!lineClear(P.x,P.y,MM.x,MM.y)){const p=bfs(MM.x,MM.y);if(p&&p.length){MM.path=p;MM.i=0}}}}
 /* musknapparna kan tryckas samtidigt: vänster går, höger slår */
 function mouseBtns(e,bt){if(!hero||GM.on){prevB=bt;return}const was=prevB;prevB=bt;
@@ -622,13 +622,18 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // vridning
  let psi=tw;if(em==='vinka'||em==='jubla'||em==='buga'||em==='salut')psi=Math.max(-.6,Math.min(.6,psi));
  const sT=Math.sin(psi),sP=Math.abs(sT),cP=Math.cos(psi),ks=Math.max(-1,Math.min(1,sT*3)),back=cP<-.35,fa=Math.atan2(Math.sin(f),Math.abs(Math.cos(f))+.0001);
+ const RL=lk.rl!=null&&!mounted?lk.rl:null;if(RL!=null){const e=Math.sin(Math.min(1,RL)*Math.PI),fx2=sT,fy2=cP*.45;
+  // glidning: fartlinjer och efterbilder bakom, kroppen lutar fram och sänks
+  g.save();g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const yy=-36+i*7.5,len=18+e*26+(i%2)*8;g.strokeStyle='rgba(255,236,200,'+(.22*e)+')';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-fx2*8,yy-fy2*8);g.lineTo(-fx2*(8+len),yy-fy2*(8+len));g.stroke()}g.restore();
+  if(!lk._ghost&&e>.15){for(const k of [2,1]){const o=Object.assign({},lk,{rl:null,_ghost:1});g.save();g.globalAlpha*=.16*k*e;g.translate(-fx2*14*k,-fy2*14*k);drawHero(0,0,cls,race,o,f,wk,0,0,0,false,tm,null);g.restore()}}
+  g.translate(fx2*2*e,4*e);g.rotate(sT*.32*e);g.scale(1+.1*e,1-.14*e)}
  const bb=ap[5]|0;g.scale((bb===1?.9:bb===2?1.12:1)*(fem?.95:1),bb===1?1.03:1);
  const so=lk.set?SETC[lk.set]:null,stc=so?(so.t||c.col):null,W=hurt>0?'#ffffff':null;
  const wb=lk.w||c.w,wr=lk.w?lk.wr:0,melee=wb!=='Båge'&&wb!=='Stav',ranged=wb==='Båge',staff=wb==='Stav';
  const p=sw>0?Math.max(0,Math.min(1,1-sw/.27)):-1,att=p>=0;
  const run=mv&&!sk&&!mounted&&!sit&&!(sw>0)&&!(spin>0)&&!em&&!dead,ph=wk,bob=mv?-Math.abs(Math.sin(ph))*1.6:Math.sin(tm*2.2)*.5;
  g.translate(0,bob);if(sk){g.translate(0,3);g.rotate(-.25)}if(sit)g.translate(0,6);
- if(lk.rl!=null&&!mounted){const rp=lk.rl;g.translate(0,-14-Math.sin(rp*Math.PI)*6);g.rotate(rp*Math.PI*2);g.scale(.85,.85);g.translate(0,14)}
+
  if(spin>0)g.scale(Math.cos(spin*28),1);
  // färger
  const ac=so?so.a:lk.a==='Klädnad'?c.col:lk.a?ACOL[lk.a]:'#6e5440',acS=shadeC(ac,-.3),acH=shadeC(ac,.25),robe=lk.a==='Klädnad'&&!so;
@@ -791,4 +796,87 @@ PANELS.char=T2=>{const sp=specOf();T2.textContent=hero.name+' · nivå '+hero.lv
  else if(charTab==='rep'){pnlB.append(H3('Rykte'));for(const k in REP){const v=(hero.rep||{})[k]||0,li=repLv(v),nx=REPL[li+1],base=REPL[li][0];pnlB.append(el('div',{className:'sbar'},el('div',{className:'sbt'},el('span',{textContent:REP[k]}),el('b',{textContent:REPL[li][1]+' · '+v+(nx?' / '+nx[0]:'')})),el('div',{className:'sbg'},el('i',{style:'width:'+(nx?Math.min(100,(v-base)/(nx[0]-base)*100):100).toFixed(1)+'%;background:#4fa0d0'}))))}}
  else{pnlB.append(H3('Valuta'),el('div',{className:'list'},LI('Guld',String(hero.gold),'#f2d04a'),LI('Ära',String(hero.honor),'#ff9a9a'),LI('Arenarating',String(hero.ar),'#ffb0f0'),LI('Legendariska orbar',String(hero.mat.orb||0),'#ff8a1e'),LI('Magiskt stoft',String(hero.mat.stoft||0),'#c9b6ff'),LI('Magiska kristaller',String(hero.mat.kristall||0),'#9fe0ff'),LI('Läkedrycker',String(hero.pots),'#7dff9a')))}};
 addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='c'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();if(pnlK==='char')closePnl();else{charTab='char';openPnl('char')}}},true);
+
+/* =================== klicka på spelare: meny, inspektera, små förfrågningsrutor =================== */
+function peerAt(wx,wy){let best=null,bd=1e9;for(const q of peers.values()){if(q.z!==Z.z||q.lk&&q.lk.st)continue;const d=Math.hypot(q.x-wx,q.y-26-wy);if(d<30&&d<bd){bd=d;best=q}}return best}
+function pmClose(){const m=$('#pmenu');if(m)m.remove()}
+function peerMenu(q,sx,sy){pmClose();if(!q)return;const iv=q.iv||{};
+ const B2=(t,f,c)=>{const b=el('button',{type:'button',className:'btn'+(c?' '+c:''),textContent:t});b.onclick=e=>{e.stopPropagation();pmClose();f()};return b};
+ const items=[B2('Inspektera',()=>{inspSel=q.id;inspTab='char';openPnl('pinsp')},'gold'),B2('Bjud in i grupp',()=>partyInvite(q)),B2('Utmana till duell',()=>{if(!room)return;room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n+' till duell')}),
+  B2('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';openChat()}),B2('Handla',()=>tradeReq(q))];
+ if(q.by&&!hero.fr.some(f=>f.u===q.by))items.push(B2('Lägg till vän',()=>{hero.fr.push({u:q.by,n:q.n});msg(q.n+' är nu din vän');dirty=1}));
+ items.push(B2('Mer…',()=>{plrSel=q.id;_openPnlS('plr')}));
+ if(isAdmin())items.push(B2('Admin…',()=>{admSel=q.id;openPnl('adm')},'red'));
+ const m=el('div',{id:'pmenu'},el('div',{className:'pmh'},el('b',{textContent:q.n}),el('small',{textContent:'Nivå '+q.l+' '+(RC[q.r]?RC[q.r].n:'')+' '+(CL[q.c]?CL[q.c].n:'')+(iv.gu?' · <'+iv.gu+'>':'')})),...items);
+ document.body.append(m);const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(innerWidth-r.width-6,sx-r.width/2))+'px';m.style.top=Math.max(6,Math.min(innerHeight-r.height-6,sy-r.height-24))+'px'}
+addEventListener('pointerdown',e=>{const m=$('#pmenu');if(m&&!m.contains(e.target))pmClose()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')pmClose()},true);
+cv.addEventListener('pointerdown',e=>{if(!hero||GM.on||!Z)return;if(e.pointerType==='mouse'&&e.button!==0)return;const w=gmWorld(e.clientX,e.clientY),q=peerAt(w.x,w.y);if(!q)return;e.preventDefault();e.stopImmediatePropagation();peerMenu(q,e.clientX,e.clientY)},true);
+/* F/mellanslag vid en spelare öppnar menyn i stället för hela panelen */
+const _openPnlS=openPnl;
+openPnl=function(k){if(k==='plr'&&plrSel){const q=peers.get(plrSel);if(q){const sx=(q.x-camX)*ZOOM,sy=(q.y-60-camY)*ZOOM;peerMenu(q,sx,sy);return}}
+ if(k==='dreq'||k==='treq'||k==='pinv'){miniOpen(k);return}if(miniK)miniClose();return _openPnlS(k)};
+/* liten ruta mitt på skärmen för duell, handel och gruppinbjudan */
+let miniK=null;
+function miniOpen(k){miniK=k;let box=$('#askBox');if(!box){box=el('div',{id:'askBox'},el('div',{className:'mnh'}),el('div',{className:'mnb'}));document.body.append(box)}box.hidden=false;
+ const T2=box.querySelector('.mnh'),B=box.querySelector('.mnb');pnlB.replaceChildren();const f=PANELS[k];if(!f){miniClose();return}f(T2);const kids=[...(pnlB.children||[])];B.replaceChildren(...kids);if(!kids.length)miniClose()}
+function miniClose(){miniK=null;const b=$('#askBox');if(b)b.hidden=true}
+const _closePnlS=closePnl;closePnl=function(){if(miniK){miniClose();return}return _closePnlS()};
+/* inspektera en annan spelare som karaktärsfönstret */
+let inspSel=null,inspTab='char',inspF=Math.PI/2,inspDrag=null;
+function inspDraw(){const c=$('#inspCv'),q=peers.get(inspSel);if(!c||!q||!q.lk)return;const lk=Object.assign({},q.lk);delete lk.mo;delete lk.gx;delete lk.em;delete lk.rl;delete lk.st;delete lk.au;drawPrevOn(c,q.c,q.r,lk,inspF)}
+setInterval(()=>{if(pnlK==='pinsp')inspDraw()},50);
+PANELS.pinsp=T2=>{const q=peers.get(inspSel);if(!q){T2.textContent='Inspektera';pnlB.append(Pp('Spelaren är inte här längre.'));return}const iv=q.iv||{};
+ T2.textContent=q.n+' · nivå '+q.l+' '+(iv.sp?iv.sp+' ':'')+(CL[q.c]?CL[q.c].n:'');
+ const eq={};for(const e of iv.eq||[])eq[e[0]]=e;
+ const slot=k=>{const e=eq[k];const b=el('div',{className:'cell cslot'});if(e){b.append(el('span',{textContent:e[1],style:'font-weight:700;color:'+(RAR[e[2]]?RAR[e[2]].c:'#fff')}),el('small',{textContent:SLN[k]+' · nivå '+e[3]}));b.style.borderColor=(RAR[e[2]]?RAR[e[2]].c:'#555')+'88'}else b.append(el('small',{textContent:SLN[k]}));return b};
+ const cvs=el('canvas',{id:'inspCv',width:420,height:480});cvs.style.cssText='width:100%;max-width:340px;aspect-ratio:7/8;display:block;margin:0 auto;touch-action:none;cursor:grab';
+ cvs.addEventListener('pointerdown',e=>{e.preventDefault();inspDrag={x:e.clientX,f:inspF};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});cvs.addEventListener('pointermove',e=>{if(!inspDrag)return;inspF=inspDrag.f-(e.clientX-inspDrag.x)*.025;inspDraw()});const up=()=>{inspDrag=null};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+ const row=(a,b,c)=>el('div',{className:'crow2'},el('span',{textContent:a}),el('b',{textContent:String(b),style:c?'color:'+c:''})),box=(t,...r)=>el('div',{className:'cbox'},el('div',{className:'cbh',textContent:t}),...r);
+ const stats=el('div',{className:'cstats'},box('Gearscore',el('div',{className:'cil',textContent:String(iv.gs||0)})),box('Om spelaren',row('Ras',RC[q.r]?RC[q.r].n:''),row('Klass',CL[q.c]?CL[q.c].n:''),row('Inriktning',iv.sp||'Ingen'),row('Roll',ROLN[peerRole(q)]),row('Fraktion',FAN[q.fa]||''),row('Guild',iv.gu||'Ingen'),row('Arenarating',iv.ar||1500),row('Prestationspoäng',iv.ac||0)));
+ pnlB.append(el('div',{className:'cwin'},el('div',{className:'cpaper'},el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),el('div',{className:'cmid'},cvs,el('div',{className:'rotB'},Bt('⟲',()=>{inspF+=Math.PI/4;inspDraw()}),Bt('Framifrån',()=>{inspF=Math.PI/2;inspDraw()}),Bt('⟳',()=>{inspF-=Math.PI/4;inspDraw()}))),el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen'].map(slot))),stats));
+ pnlB.append(el('div',{className:'row'},Bt('Bjud in i grupp',()=>partyInvite(q)),Bt('Duell',()=>{if(room)room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()}),Bt('Handla',()=>{closePnl();tradeReq(q)})));
+ requestAnimationFrame(inspDraw)};
+/* =================== admins och /kommandon =================== */
+let ADMU=new Set(),admSel=null,admOn=0,admT=0,admRef=null;
+const isAdmin=()=>!!canGM||(!!uid&&ADMU.has(uid));
+function admLoad(){if(!db||admRef)return;try{admRef=db.doc('meta/admins');const f=d=>{const u=d&&Array.isArray(d.uids)?d.uids.map(String):[];ADMU=new Set(u);if(canGM&&uid&&!ADMU.has(uid)){const names=d&&d.names&&typeof d.names==='object'?d.names:{};names[uid]=hero?hero.name:'Admin';admRef.set({uids:[...ADMU,uid],names}).catch(()=>{})}};
+ if(admRef.onSnapshot)admRef.onSnapshot(s=>f(s&&s.exists?s.data():null),()=>{});else admRef.get().then(s=>f(s&&s.exists?s.data():null)).catch(()=>{})}catch(e){admRef=null}}
+function admTick(){if(!hero)return;if(!admOn&&room&&room.on){admOn=1;try{room.on('adm',onAdm,()=>{})}catch(e){}}if(db&&!admRef)admLoad()}
+setInterval(admTick,2000);
+const findPeer=n=>{n=String(n||'').toLowerCase();if(!n)return null;let best=null;for(const q of peers.values()){const nm=(q.n||'').toLowerCase();if(nm===n)return q;if(!best&&nm.startsWith(n))best=q}return best};
+function admSend(cmd,to,extra){if(!room){msg('Kräver uppkoppling');return}room.emit('adm',Object.assign({cmd,to:to||'*'},extra||{})).catch(()=>msg('Kunde inte skicka'))}
+function admSetList(add,q){if(!admRef||!q||!q.by){msg('Hittar inte spelarens konto');return}admRef.get().then(s=>{const d=s&&s.exists?s.data():{};const u=new Set((d.uids||[]).map(String)),names=d.names||{};if(add){u.add(q.by);names[q.by]=q.n}else{u.delete(q.by);delete names[q.by]}return admRef.set({uids:[...u],names})}).then(()=>{msg(q.n+(add?' är nu admin':' är inte längre admin'));admSend('info',q.id,{t:add?'Du är nu admin. Skriv /hjälp för kommandon.':'Du är inte längre admin.'})}).catch(()=>msg('Bara admins kan ändra admin-listan'))}
+function onAdm(m){const d=m.data||{};if(!hero||m.sameTab)return;if(!m.by||!ADMU.has(String(m.by)))return;if(d.to!=='*'&&d.to!==myLab)return;const who=(peers.get(m.peer)||{}).n||'Admin',t=clean(d.t).slice(0,200);
+ if(d.cmd==='ann'){addChat('s','Admin '+who,t);msg('📢 '+t)}
+ else if(d.cmd==='info'){addChat('s','Admin '+who,t);msg(t)}
+ else if(d.cmd==='summon'){const z=String(d.z||''),x=num(d.x),y=num(d.y);if(ZN[z]||z==='stad'){msg(who+' kallar dig till sig');if(Z.z!==z)travel(z,{x,y});else{P.x=x+30;P.y=y;P.px=P.x;P.py=P.y}}}
+ else if(d.cmd==='kick'){msg('Du blev utsparkad av en admin'+(t?': '+t:''));setTimeout(()=>{try{toStart()}catch(e){}},600)}
+ else if(d.cmd==='gold'){const n=Math.max(-1e6,Math.min(1e6,num(d.n)|0));hero.gold=Math.max(0,hero.gold+n);msg(who+' gav dig '+n+' guld');dirty=1}
+ else if(d.cmd==='heal'){P.hp=S.mhp;P.mp=S.mmp;msg(who+' läkte dig')}
+ else if(d.cmd==='lvl'){const n=Math.max(1,Math.min(60,num(d.n)|0));hero.lvl=n;hero.xp=0;recalc();P.hp=S.mhp;msg('En admin satte din nivå till '+n);dirty=1}}
+const ADMH=[['/hjälp','Visar kommandona'],['/admins','Visar alla admins'],['/admin lägg <namn>','Gör spelaren till admin'],['/admin ta <namn>','Tar bort admin'],['/ann <text>','Meddelande till alla'],['/tp <namn>','Teleportera dig till spelaren'],['/kalla <namn>','Kalla spelaren till dig'],['/kick <namn> [orsak]','Skicka spelaren till startskärmen'],['/guld <antal> [namn]','Ge guld (till dig eller spelaren)'],['/nivå <nivå> [namn]','Sätt nivå'],['/läk [namn]','Läk fullt'],['/gud','Odödlig på/av'],['/fart <1–5>','Ändra din fart']];
+function admCmd(c,args){const a=args.split(' ').filter(Boolean),self=()=>!a.length;
+ if(c==='hjälp'||c==='help'){for(const [k,d] of ADMH)addChat('s','Admin',k+' · '+d);openChat();return}
+ if(c==='admins'){admRef&&admRef.get().then(s=>{const d=s&&s.exists?s.data():{};const n=d.names||{};addChat('s','Admins',(d.uids||[]).map(u=>n[u]||u.slice(0,6)).join(', ')||'Inga')});return}
+ if(c==='admin'){const q=findPeer(a.slice(1).join(' '));if(!q){msg('Hittar ingen spelare med det namnet här');return}admSetList(a[0]==='lägg'||a[0]==='add',q);return}
+ if(c==='ann'){const t=args.trim();if(!t)return;admSend('ann','*',{t});addChat('s','Admin '+hero.name,t);return}
+ if(c==='tp'){const q=findPeer(args);if(!q){msg('Hittar ingen spelare med det namnet');return}if(q.z!==Z.z)travel(q.z,{x:q.x+30,y:q.y});else{P.x=q.x+30;P.y=q.y;P.px=P.x;P.py=P.y}msg('Teleporterade till '+q.n);return}
+ if(c==='kalla'||c==='summon'){const q=findPeer(args);if(!q){msg('Hittar ingen spelare med det namnet');return}admSend('summon',q.id,{z:Z.z,x:Math.round(P.x),y:Math.round(P.y)});msg('Kallade '+q.n);return}
+ if(c==='kick'){const q=findPeer(a[0]);if(!q){msg('Hittar ingen spelare med det namnet');return}admSend('kick',q.id,{t:a.slice(1).join(' ')});msg('Sparkade '+q.n);return}
+ if(c==='guld'||c==='gold'){const n=num(a[0])|0;if(a.length>1){const q=findPeer(a.slice(1).join(' '));if(!q){msg('Hittar ingen spelare med det namnet');return}admSend('gold',q.id,{n});msg('Gav '+q.n+' '+n+' guld')}else{hero.gold=Math.max(0,hero.gold+n);dirty=1;msg('+'+n+' guld')}return}
+ if(c==='nivå'||c==='lvl'||c==='level'){const n=Math.max(1,Math.min(60,num(a[0])|0));if(a.length>1){const q=findPeer(a.slice(1).join(' '));if(!q){msg('Hittar ingen spelare med det namnet');return}admSend('lvl',q.id,{n});msg('Satte '+q.n+' till nivå '+n)}else{hero.lvl=n;hero.xp=0;recalc();P.hp=S.mhp;dirty=1;msg('Nivå '+n)}return}
+ if(c==='läk'||c==='heal'){if(self()){P.hp=S.mhp;P.mp=S.mmp;msg('Läkt')}else{const q=findPeer(args);if(q){admSend('heal',q.id);msg('Läkte '+q.n)}}return}
+ if(c==='gud'||c==='god'){P.god=!P.god;msg('Odödlig: '+(P.god?'på':'av'));return}
+ if(c==='fart'||c==='speed'){const n=Math.max(1,Math.min(5,num(a[0])||1));admSpeed=n;recalc();msg('Fart ×'+n);return}
+ msg('Okänt kommando. Skriv /hjälp')}
+let admSpeed=1;
+const _v11StA=v11St;v11St=function(o){_v11StA(o);if(admSpeed>1&&isAdmin())o.spd*=admSpeed};
+const _sendChatA=sendChat;sendChat=function(t){const s=clean(t);if(s[0]==='/'&&hero){const sp=s.indexOf(' '),c=(sp<0?s.slice(1):s.slice(1,sp)).toLowerCase(),args=sp<0?'':s.slice(sp+1);
+  const ADMC=['hjälp','help','admins','admin','ann','tp','kalla','summon','kick','guld','gold','nivå','lvl','level','läk','heal','gud','god','fart','speed'];
+  if(ADMC.includes(c)){if(!isAdmin()){if(c==='hjälp'||c==='help'){addChat('s','Hjälp','/dansa /vinka /sitt /skratta /buga');return}msg('Bara admins kan använda det kommandot');return}admCmd(c,args);return}}
+ return _sendChatA(t)};
+PANELS.adm=T2=>{const q=peers.get(admSel);T2.textContent='Admin'+(q?' · '+q.n:'');if(!q){pnlB.append(Pp('Spelaren är inte här längre.'));return}
+ pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},Bt('Teleportera dit',()=>{closePnl();admCmd('tp',q.n)}),Bt('Kalla hit',()=>admCmd('kalla',q.n)),Bt('Läk',()=>admCmd('läk',q.n)),Bt('Ge 1000 guld',()=>admCmd('guld','1000 '+q.n)),Bt('Kicka',()=>admCmd('kick',q.n),'red'),
+  ADMU.has(q.by)?Bt('Ta bort admin',()=>admSetList(false,q),'red'):Bt('Gör till admin',()=>admSetList(true,q),'gold')),Pp('Skriv /hjälp i chatten för alla kommandon.','small'))};
 

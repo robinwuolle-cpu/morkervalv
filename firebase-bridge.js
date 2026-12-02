@@ -37,7 +37,7 @@ async function boot(){
  const u=await loginUI(F,auth);const UID=u.uid,MAIL=String(u.email||'').toLowerCase();
  const caps={};
  /* ---------- user ---------- */
- caps.user={id:async()=>UID,name:async()=>u.displayName||'',canEdit:async()=>!!MAIL&&ADMINS.includes(MAIL),signOut:()=>F.au.signOut(auth).then(()=>location.reload())};
+ caps.user={id:async()=>UID,name:async()=>u.displayName||'',canEdit:async()=>{if(MAIL&&ADMINS.includes(MAIL))return true;try{const d=await caps.db.doc('meta/admins').get();const v=d&&d.exists?d.data():null;return !!(v&&Array.isArray(v.uids)&&v.uids.includes(UID))}catch(e){return false}},signOut:()=>F.au.signOut(auth).then(()=>location.reload())};
  /* ---------- db ---------- */
  const fs=F.fs;
  const snapOf=s=>({id:s.id,exists:typeof s.exists==='function'?s.exists():!!s.exists,data:()=>{const d=s.data();return d?dec(d):undefined}});
