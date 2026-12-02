@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=39;let updShown=false,verOn=false,updLater=0;
+const BUILD=40;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -354,7 +354,7 @@ const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.get
  if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse();
  padPrev2=gp.buttons.map(x=>x.pressed)};
 PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
- pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp (håll in)','Slå mot muspekaren · håll in båda musknapparna för att gå och slå samtidigt'),R('Mellanslag','Plocka upp, plocka örter, bryta malm, fiska, öppna kistor och prata · slår aldrig (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift / C','Rulla undan'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
+ pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp (håll in)','Slå mot muspekaren · håll in båda musknapparna för att gå och slå samtidigt'),R('Mellanslag','Plocka upp, plocka örter, bryta malm, fiska, öppna kistor och prata · slår aldrig (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift','Rulla undan'),R('C','Karaktärsfönstret: utrustning, egenskaper, färdigheter, rykte och valuta'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
  pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
 
 /* =================== figurer i blockstil: framifrån, enkla former, tjocka konturer =================== */
@@ -745,4 +745,50 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  if(!wFar)weaponArm();
  if(mFront&&mT){g.save();g.setTransform(mT);mFront();g.restore()}
  g.restore()};
+
+/* =================== karaktärsfönster (C) som i WoW =================== */
+const WSKN={Svärd:'Svärd',Yxa:'Yxor',Klubba:'Klubbor',Dolk:'Dolkar',Glaiv:'Glaiver',Båge:'Bågar',Stav:'Stavar'};
+const _fixX11C=fixX11;fixX11=function(o){const r=_fixX11C(o);const w=o&&o.wsk&&typeof o.wsk==='object'?o.wsk:{};r.wsk={};for(const k in WSKN)r.wsk[k]=Math.max(1,Math.min(300,num(w[k],1)|0));r.dsk=Math.max(1,Math.min(300,num(o&&o.dsk,1)|0));return r};
+const wskCap=()=>Math.min(300,(hero?hero.lvl:1)*5),curWb=()=>{const it=hero&&hero.eq.vapen;return it&&WSKN[it.b]?it.b:(CL[hero.cls]||CL.krigare).w};
+function wskGet(k){const x=X11();if(!x.wsk)x.wsk={};return x.wsk[k]||1}
+function wskUp(k,cap){const x=X11();if(!x.wsk)x.wsk={};const v=x.wsk[k]||1;if(v>=cap)return;if(Math.random()<.22*(1-v/cap)+.03){x.wsk[k]=v+1;if((v+1)%25===0||v+1===cap)msg('Din färdighet med '+WSKN[k].toLowerCase()+' ökade till '+(v+1));dirty=1;recalc()}}
+const _hitMobC=hitMob;hitMob=function(m,d,o){_hitMobC(m,d,o);if(hero&&!(o&&o.dot)&&!m.dummy)wskUp(curWb(),wskCap())};
+const _hurtPC=hurtP;hurtP=function(d,pvp,src){const r=_hurtPC(d,pvp,src);if(hero&&!pvp&&d>0){const x=X11();const cap=wskCap();if((x.dsk||1)<cap&&Math.random()<.12*(1-(x.dsk||1)/cap)+.02){x.dsk=(x.dsk||1)+1;dirty=1;recalc()}}return r};
+const _v11StCh=v11St;v11St=function(o){_v11StCh(o);if(!hero)return;const cap=wskCap(),w=Math.min(1,wskGet(curWb())/cap),dsk=Math.min(1,(X11().dsk||1)/cap);o.dmg*=1+.05*w;o.dodge=Math.min(.45,(o.dodge||0)+.02*dsk);o.wsk=w;o.dskR=dsk};
+let charTab='char',charF=Math.PI/2,charDrag=null;
+function charLook(){const o=Object.assign({},typeof LKF==='object'&&LKF?LKF:look());delete o.mo;delete o.gx;delete o.em;delete o.rl;delete o.sk;delete o.st;delete o.au;o.ap=hero.app;return o}
+function charDraw(){const c=$('#charCv');if(!c||!hero)return;drawPrevOn(c,hero.cls,hero.race,charLook(),charF)}
+setInterval(()=>{if(pnlK==='char'&&charTab==='char')charDraw()},50);
+function ilvlAvg(){let s=0,n=0;for(const k of SLOTS){const it=hero.eq[k];if(it){s+=it.lv+(it.up||0)*2;n++}}return n?Math.round(s/SLOTS.length*10)/10:0}
+const pct=v=>(Math.round(v*1000)/10)+' %';
+PANELS.char=T2=>{const sp=specOf();T2.textContent=hero.name+' · nivå '+hero.lvl+' '+(sp?sp.n+' ':'')+CL[hero.cls].n;
+ pnlB.append(tabs(charTab,[['char','Karaktär'],['skill','Färdigheter'],['rep','Rykte'],['cur','Valuta']],k=>charTab=k));
+ if(charTab==='char'){
+  const slot=k=>{const it=hero.eq[k];const b=cell(it,SLN[k]);b.classList.add('cslot');if(!it)b.title=SLN[k]+' · tomt';return b};
+  const cv=el('canvas',{id:'charCv',width:420,height:480});cv.style.cssText='width:100%;max-width:340px;aspect-ratio:7/8;display:block;margin:0 auto;touch-action:none;cursor:grab';
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();charDrag={x:e.clientX,f:charF};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!charDrag)return;charF=charDrag.f-(e.clientX-charDrag.x)*.025;charDraw()});
+  const up=()=>{charDrag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  const mid=el('div',{className:'cmid'},cv,el('div',{className:'rotB'},Bt('⟲',()=>{charF+=Math.PI/4;charDraw()}),Bt('Framifrån',()=>{charF=Math.PI/2;charDraw()}),Bt('⟳',()=>{charF-=Math.PI/4;charDraw()})));
+  const L=el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),R=el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen'].map(slot));
+  const st=hero.st||{},row=(a,b,c)=>el('div',{className:'crow2'},el('span',{textContent:a}),el('b',{textContent:b,style:c?'color:'+c:''}));
+  const box=(t,...rows)=>el('div',{className:'cbox'},el('div',{className:'cbh',textContent:t}),...rows);
+  const stats=el('div',{className:'cstats'},
+   box('Föremålsnivå',el('div',{className:'cil',textContent:String(ilvlAvg())}),el('div',{className:'small ctr',textContent:'Gearscore '+gearScore()})),
+   box('Egenskaper',row('Styrka',(st.str|0)+(hero.cls==='krigare'?5:0)),row('Smidighet',(st.agi|0)+(hero.cls==='rogue'?10:0)),row('Intellekt',(st.int|0)+(hero.cls==='magiker'?10:hero.cls==='warlock'?5:0)),row('Uthållighet',st.sta|0),row('Skada',Math.round(S.dmg)),row('Rustning',S.def),row('Liv',S.mhp),row('Mana',S.mmp)),
+   box('Förbättringar',row('Kritisk träff',pct(S.crit)),row('Undvika',pct(S.dodge)),row('Blockera',pct(S.block||0)),row('Hastighet',pct((S.haste||1)-1)),row('Läkning',pct((S.healm||1)-1)),row('Rörelsefart',pct((S.spd||1)-1)),row('PvP-motstånd',S.res),row('Roll',ROLN?ROLN[myRole()]:'')));
+  pnlB.append(el('div',{className:'cwin'},el('div',{className:'cpaper'},L,mid,R),stats));
+  if(sel){const it=sel,worn=hero.eq[it.s]&&hero.eq[it.s].id===it.id;pnlB.append(itemDetail(it,[Bt(worn?'Ta av':'Utrusta',()=>equipToggle(it))]))}
+  else pnlB.append(Pp('Tryck på ett föremål för att se det. Dra i figuren för att vrida den.','small'));
+  requestAnimationFrame(charDraw)}
+ else if(charTab==='skill'){const bar=(n,v,mx,col,sub)=>el('div',{className:'sbar'},el('div',{className:'sbt'},el('span',{textContent:n}),el('b',{textContent:Math.floor(v)+' / '+mx})),el('div',{className:'sbg'},el('i',{style:'width:'+Math.min(100,v/mx*100).toFixed(1)+'%;background:'+(col||'#c9a26a')})),sub?el('small',{textContent:sub}):'');
+  const cap=wskCap();pnlB.append(H3('Vapenfärdigheter'),Pp('Ökar när du träffar fiender med vapnet. Taket är 5 per nivå. Full färdighet ger upp till +5 % skada med vapnet.','small'));
+  const cw=curWb();for(const k in WSKN){const own=(CLW[hero.cls]||[]).includes(k)||k===cw;if(!own)continue;pnlB.append(bar(WSKN[k]+(k===cw?' · i handen':''),wskGet(k),cap,k===cw?'#e2b53a':'#8a7a5a'))}
+  pnlB.append(H3('Strid'),bar('Försvar',X11().dsk||1,cap,'#7fb0ff','Ökar när du blir träffad. Full färdighet ger +2 % undvikande.'));
+  const PN=[['gruv','Gruvdrift'],['ort','Örtkunskap'],['fiske','Fiske'],['flan','Flå'],['smide','Smide'],['alkemi','Alkemi'],['matlag','Matlagning'],['juvel','Juvelslipning'],['fortr','Förtrollning']];
+  pnlB.append(H3('Yrken'));for(const [k,n] of PN)pnlB.append(bar(n,hero.prof[k]||1,100,'#7dd06a'));
+  if(sp)pnlB.append(H3('Inriktning'),bar(sp.n+' · '+(ROLN?ROLN[myRole()]:''),hero.lvl,60,'#c45cff'))}
+ else if(charTab==='rep'){pnlB.append(H3('Rykte'));for(const k in REP){const v=(hero.rep||{})[k]||0,li=repLv(v),nx=REPL[li+1],base=REPL[li][0];pnlB.append(el('div',{className:'sbar'},el('div',{className:'sbt'},el('span',{textContent:REP[k]}),el('b',{textContent:REPL[li][1]+' · '+v+(nx?' / '+nx[0]:'')})),el('div',{className:'sbg'},el('i',{style:'width:'+(nx?Math.min(100,(v-base)/(nx[0]-base)*100):100).toFixed(1)+'%;background:#4fa0d0'}))))}}
+ else{pnlB.append(H3('Valuta'),el('div',{className:'list'},LI('Guld',String(hero.gold),'#f2d04a'),LI('Ära',String(hero.honor),'#ff9a9a'),LI('Arenarating',String(hero.ar),'#ffb0f0'),LI('Legendariska orbar',String(hero.mat.orb||0),'#ff8a1e'),LI('Magiskt stoft',String(hero.mat.stoft||0),'#c9b6ff'),LI('Magiska kristaller',String(hero.mat.kristall||0),'#9fe0ff'),LI('Läkedrycker',String(hero.pots),'#7dff9a')))}};
+addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='c'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();if(pnlK==='char')closePnl();else{charTab='char';openPnl('char')}}},true);
 
