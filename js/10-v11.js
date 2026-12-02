@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=22;let updShown=false,verOn=false,updLater=0;
+const BUILD=23;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -288,6 +288,13 @@ let compK='',compT=0;
 function compTick(dt){compT-=dt;if(compT>0||!Z||!hero)return;compT=2;if(!isDung(Z.z)){compK='';return}const c=groupComp(),g2=groupMul(c),k=c.n+'|'+c.tank+'|'+c.heal+'|'+c.dmg;if(k===compK)return;
  const first=!compK;compK=k;for(const m of mobs){if(m.dead||!m.gmu||m.aggro)continue;const f=g2.hp/m.gmu.hp;m.mhp=Math.round(m.mhp*f);m.hp=Math.round(m.hp*f);m.dmg*=g2.dmg/m.gmu.dmg;m.xp=Math.round(m.xp*((g2.full?1.25:1)/(m.gmu.full?1.25:1)));m.fullG=g2.full;m.gmu=g2}
  msg(compTxt(c)+(c.full?' · Full grupp: +25 % loot och erfarenhet':' · Fienderna är '+(g2.dmg>1?'farligare':'tåliga')+(first?' utan full grupp':'')))}
+function gxState(){if(!hero||P.dead>0)return null;if(typeof FG!=='undefined'&&FG&&FG.f)return{gx:'reel',x:FG.f.x,y:FG.f.y};
+ if(chan&&chan.k==='node'&&chan.n)return{gx:chan.n.ore?'mine':'herb',x:chan.n.x,y:chan.n.y};if(chan&&chan.k==='fish'&&chan.f)return{gx:'fish',x:chan.f.x,y:chan.f.y};return null}
+let gxPh=0;
+const _lkFullGX=lkFull;lkFull=function(){const o=_lkFullGX();const st=gxState();if(st){o.gx=st.gx;o.gt=[Math.round(st.x-P.x),Math.round(st.y-P.y)];o.nw=1;P.face=Math.atan2(st.y-P.y,st.x-P.x);
+  if(st.gx==='mine'){const ph=(performance.now()/1000/.65)%1;if(gxPh<.72&&ph>=.72){snd('pick');addShake(1.5)}gxPh=ph}}return o};
+const _fixLookGX=fixLook;fixLook=function(l){const o=_fixLookGX(l);if(l&&typeof l==='object'&&['herb','mine','fish','reel'].includes(l.gx)){o.gx=l.gx;o.nw=1;const t=Array.isArray(l.gt)?l.gt:[0,0];o.gt=[Math.max(-300,Math.min(300,num(t[0]))),Math.max(-300,Math.min(300,num(t[1])))]}return o};
+const _sndGX=snd;snd=function(k){if(k!=='pick')return _sndGX(k);if(!AC||!SETG.sfx)return;try{const t=AC.currentTime;for(const [fq,f2,ty,v,d] of [[1900,900,'triangle',.08,.12],[260,120,'square',.05,.08]]){const o=AC.createOscillator(),gn=AC.createGain();o.type=ty;o.frequency.setValueAtTime(fq,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.05)}}catch(e){}};
 const _travelR=travel;travel=function(to,o){if(to==='larena'&&hero&&P.party){let h=myRole()==='heal'?1:0;for(const x of P.party.mem){if(x.p===myLab)continue;if(peerRole(peers.get(x.p))==='heal')h++}if(h>1){msg('Lagarenan: högst 1 helare per lag');return}}return _travelR(to,o)};
 const _rewardR=reward;reward=function(m,shared){const was=m.rewarded;_rewardR(m,shared);if(!was&&m.fullG&&Math.random()<.25){const j=()=>(Math.random()-.5)*(m.r*2+20);loot.push({x:m.x+j(),y:m.y+j(),k:'sak',it:mkItem(m.lv,.2,hero.cls)})}};
 const _v11StTickR=typeof v5Tick==='function'?v5Tick:null;
@@ -301,8 +308,7 @@ function lineClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/16
 let prevB=0,spAct=0;
 /* mellanslag: plocka ört, fiska, öppna kista och prata när du står vid något, annars anfall */
 addEventListener('keydown',e=>{if(e.key!==' '||!hero||typing()||GM.on)return;if(spAct){e.preventDefault();e.stopImmediatePropagation();return}
- if(e.repeat||!ACT||ACT.k==='mon')return;const fight=mobs.some(m=>!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<320);if(fight)return;
- e.preventDefault();e.stopImmediatePropagation();spAct=1;doAct()},true);
+ e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;spAct=1;if(ACT&&ACT.k!=='mon')doAct();else{let best=null,bd=90;for(const l of loot){const d=Math.hypot(l.x-P.x,l.y-P.y);if(d<bd){bd=d;best=l}}if(best){if(pick(best)){best.gone=1;loot=loot.filter(l=>!l.gone)}else{fullMsg=0;pick(best)}}}},true);
 addEventListener('keyup',e=>{if(e.key===' ')spAct=0},true);
 
 function leftDown(e){if(tapLoot(e))return;autoCancel();const w=gmWorld(e.clientX,e.clientY);MM={hold:true,x:w.x,y:w.y};fx.push({k:'ring',x:w.x,y:w.y,r:16,c:'#ffd97a',t:.35,m:.35})}
@@ -328,7 +334,7 @@ const _updateM=update;update=function(dt,now){
  const dir=mouseSteer();if(dir){joy={id:'mouse',ox:0,oy:0,dx:dir[0]*56,dy:dir[1]*56}}else if(joy&&joy.id==='mouse')joy=null;
  return _updateM(dt,now)};
 function faceMouse(){if(!mouseW||!hero)return;const w=gmWorld(mouseW.cx,mouseW.cy);P.face=Math.atan2(w.y-P.y,w.x-P.x);P.lock=.35}
-const KBK={act:'Space',bAtk:'Space',bA0:'1',bA1:'2',bA2:'3',bA3:'4',bA4:'5',bRace:'T',bRoll:'Shift',bPar:'X',bUlt:'U',bQk:'Z',bPot:'E',bBag:'I',bMap:'M',bMount:'R',bForm:'G',bChat:'Enter',bEmo:'V',bSoc:'O'};
+const KBK={act:'Space',bAtk:'H-klick',bA0:'1',bA1:'2',bA2:'3',bA3:'4',bA4:'5',bRace:'T',bRoll:'Shift',bPar:'X',bUlt:'U',bQk:'Z',bPot:'E',bBag:'I',bMap:'M',bMount:'R',bForm:'G',bChat:'Enter',bEmo:'V',bSoc:'O'};
 function kbTick(){try{kbTick0()}catch(e){}}
 function kbTick0(){const pc=lastIn==='mouse'||lastIn==='key';document.body.classList.toggle('pc',pc);if(!pc)return;
  for(const id in KBK){const b=$('#'+id);if(!b)continue;let k=b.querySelector(':scope>.kb');if(!k){k=el('span',{className:'kb',textContent:KBK[id]});b.append(k)}
@@ -348,6 +354,6 @@ const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.get
  if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse();
  padPrev2=gp.buttons.map(x=>x.pressed)};
 PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
- pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp eller mellanslag (håll in)','Slå mot muspekaren · håll in båda musknapparna för att gå och slå samtidigt'),R('Mellanslag vid ört, fiskeplats, kista eller person','Plocka, fiska, öppna eller prata (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift / C','Rulla undan'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
+ pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp (håll in)','Slå mot muspekaren · håll in båda musknapparna för att gå och slå samtidigt'),R('Mellanslag','Plocka upp, plocka örter, bryta malm, fiska, öppna kistor och prata · slår aldrig (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift / C','Rulla undan'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
  pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
 
