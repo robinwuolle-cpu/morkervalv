@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=42;let updShown=false,verOn=false,updLater=0;
+const BUILD=43;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -946,4 +946,45 @@ const _admCmdZE=admCmd;admCmd=function(c,args){if(c==='redigera'||c==='edit'){ze
 ADMH.push(['/redigera','Redigera zonen du står i (väggar, trappor, flytta portaler)']);
 const _sendChatZE=sendChat;sendChat=function(t){const s=clean(t);if(/^\/(redigera|edit)\b/i.test(s)){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}zeToggle(!ZE.on);return}return _sendChatZE(t)};
 const _onAdmZE=onAdm;onAdm=function(m){const d=m.data||{};if(d.cmd==='zone'&&m.by&&ADMU.has(String(m.by))&&!m.sameTab){const z=String(d.z||'');if(ZONES[z]&&ZESUB[z]&&ZESUB[z].get)ZESUB[z].get().then(s=>{const v=s&&s.exists?s.data():null;ZEDATA[z]=v;if(v)zeApply(ZONES[z],v)}).catch(()=>{});return}return _onAdmZE(m)};
+
+/* admin: /drop <namn> [nivå|antal] – skapa föremål, material, husdjur, riddjur */
+const dNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const DRR=[['vanlig',0],['magisk',1],['sallsynt',2],['legendarisk',3],['leg',3]];
+function admMk(s,b,r,lv,n){const rr=RAR[r],it={id:nid(),s,b,r,lv:Math.max(1,Math.min(60,lv|0)),dmg:0,def:0,hp:0,mp:0,res:0,n:b,v:0};
+ baseStats(it,(.9+Math.random()*.2)*rr.m);
+ for(let i=0;i<rr.a;i++){const k=['dmg','def','hp','mp'][Math.random()*4|0];it[k]+=Math.round((k==='dmg'?1+it.lv*.8:k==='def'?2+it.lv:4+it.lv*2.5)*(.6+Math.random()*.6))}
+ const low=b.toLowerCase();it.n=n||(r===2?PRE[Math.random()*PRE.length|0]+' '+low+' av '+SUF[Math.random()*SUF.length|0]:r===1?PRE[Math.random()*PRE.length|0]+' '+low:r===3?LEG[s][Math.random()*LEG[s].length|0]:b);
+ if(r>=3&&s==='vapen')it.fx=Object.keys(FXN)[Math.random()*4|0];if(r>=3)it.pw=randPw();it.v=value(it);return it}
+function dropCat(){const C=[],cls=hero.cls;
+ for(const s of SLOTS){if(s==='pet')continue;
+  for(const b of SL[s])C.push({n:b,t:'Föremål',g:(lv,r)=>admMk(s,b,r==null?2:r,lv)});
+  for(const n of (LEG[s]||[]))C.push({n,t:'Legendarisk',g:lv=>admMk(s,s==='vapen'&&CLW[cls]?CLW[cls][0]:SL[s][0],3,lv,n)})}
+ for(const k in SETS)for(const s of SETSLOTS){const b=SL[s][0];C.push({n:setName(k,cls)+' '+b.toLowerCase(),t:'Set',g:lv=>mkSet(k,s,Math.max(1,lv),cls)})}
+ C.push({n:'Odödlighetens mantel',t:'Odödlig',g:()=>mkImmortal()});
+ for(const k in PETS)C.push({n:PETS[k].n,t:'Husdjur',g:()=>mkPet(k)});
+ for(const k in MOUNTS)C.push({n:MOUNTS[k].n,t:'Riddjur',m:k});
+ for(const k in MATN)C.push({n:MATN[k],t:'Material',mat:k});
+ C.push({n:'Läkedryck',t:'Dryck',pot:1},{n:'Guld',t:'Guld',gold:1});
+ return C}
+function dropFind(q){const C=dropCat(),x=dNorm(q);if(!x)return{list:[]};
+ const ex=C.filter(c=>dNorm(c.n)===x);if(ex.length)return{hit:ex[0]};
+ const st=C.filter(c=>dNorm(c.n).startsWith(x)),inc=C.filter(c=>!st.includes(c)&&dNorm(c.n).includes(x));const all=[...st,...inc];
+ return all.length===1?{hit:all[0]}:{list:all}}
+function admDrop(args){let w=String(args||'').trim().split(/\s+/).filter(Boolean);
+ if(w[0]&&dNorm(w[0])==='item')w.shift();
+ if(!w.length){addChat('s','Admin','/drop <namn> [nivå eller antal] · t.ex. /drop svärd 20, /drop legendarisk yxa, /drop gravsång, /drop järnmalm 50, /drop häst');openChat();return}
+ let N=null;if(w.length>1&&/^\d+$/.test(w[w.length-1]))N=+w.pop();
+ let r=null;w=w.filter(t=>{const m=DRR.find(d=>d[0]===dNorm(t));if(m){r=m[1];return false}return true});
+ const q=w.join(' ');const f=q?dropFind(q):{list:[]};
+ if(!f.hit){if(!f.list.length){msg('Hittar inget som heter "'+q+'"');return}addChat('s','Admin','Flera träffar: '+f.list.slice(0,10).map(c=>c.n).join(', ')+(f.list.length>10?' …':''));openChat();return}
+ const c=f.hit,a=()=>Math.random()*6.28;
+ if(c.mat){const n=Math.max(1,Math.min(9999,N||10));hero.mat[c.mat]=(hero.mat[c.mat]||0)+n;msg('+'+n+' '+c.n);snd('coin');dirty=1;return}
+ if(c.pot){const n=Math.max(1,Math.min(99,N||5));hero.pots+=n;msg('+'+n+' läkedrycker');dirty=1;return}
+ if(c.gold){const n=Math.max(1,Math.min(1e7,N||1000));loot.push({x:P.x+40,y:P.y+10,k:'guld',v:n});msg(n+' guld på marken');return}
+ if(c.m){if(hero.mounts.includes(c.m)){msg('Du har redan '+c.n);return}hero.mounts.push(c.m);dirty=1;msg('Nytt riddjur: '+c.n);snd('coin');return}
+ const lv=N||hero.lvl;let it=c.g(lv,r);if(r!=null&&c.t==='Legendarisk')it.r=3;
+ it=fixItem(it)||it;const g=a();loot.push({x:P.x+Math.cos(g)*40,y:P.y+Math.sin(g)*25+20,k:'sak',it});
+ fx.push({k:'ring',x:P.x,y:P.y+20,r:50,c:RAR[it.r].c,t:.5,m:.5});snd('coin');msg('Släppte '+it.n+' (nivå '+it.lv+', '+RAR[it.r].n.toLowerCase()+')')}
+ADMH.push(['/drop <namn> [nivå|antal]','Skapa föremål, material, husdjur eller riddjur (t.ex. /drop legendarisk svärd 30)']);
+const _sendChatDR=sendChat;sendChat=function(t){const s=clean(t);const m=/^\/(drop|ge|item)\b\s*(.*)$/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}admDrop(m[2]);return}return _sendChatDR(t)};
 
