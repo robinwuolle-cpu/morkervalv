@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=50;let updShown=false,verOn=false,updLater=0;
+const BUILD=51;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -324,7 +324,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;lastIn='
 cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;e.stopImmediatePropagation();mouseBtns(e,e.buttons)},true);
 addEventListener('blur',()=>{prevB=0;rAtk=0;if(MM)MM.hold=false});
 function mouseSteer(){if(!MM||!hero)return null;if(P.dead>0){MM=null;return null}
- if(MM.mob){const m=MM.mob;if(m.dead||!mobs.includes(m)&&m!==BM&&m!==DM){MM=null;return null}const c=cs(),dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),rg=c.st==='m'?c.rng+(m.r||16)-8:c.rng-20;
+ if(MM.mob){const m=MM.mob;if(m.dead||!mobs.includes(m)&&!m.raidb){MM=null;return null}const c=cs(),dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),rg=c.st==='m'?c.rng+(m.r||16)-8:c.rng-20;
   if(d>rg){if(mmAtk){mmAtk=0;if(!rAtk)atkHeld=0}return[dx/d,dy/d]}
   P.face=Math.atan2(dy,dx);if(!mmAtk){mmAtk=1;atkHeld=1;if(MM.sw==null)MM.sw=P.swc}if(!MM.hold&&P.swc>MM.sw){MM=null;mmAtk=0;if(!rAtk)atkHeld=0}return null}
  let tx=MM.x,ty=MM.y;if(MM.path){const w=MM.path[MM.i];if(w){if(Math.hypot(w.x-P.x,w.y-P.y)<14){MM.i++;return mouseSteer()}tx=w.x;ty=w.y}}
@@ -1204,4 +1204,104 @@ function drOverlay(){if(!Z||Z.z!=='drake')return;const {now,a}=drNowE(),tm=now/1
   g.font='800 12px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';const ph=['','Fas 1','Fas 2 · i luften','Fas 3','Fas 4 · i luften','Fas 5'][DM.ph]||'';const t2=DM.dead?DRN+' är fälld':DRN+' · '+Math.ceil(f*100)+' % · '+ph+(DM.en?' · RASERI':'');g.strokeText(t2,W/2,y+26);g.fillStyle=DM.en?'#ff5a3a':'#ffd9a0';g.fillText(t2,W/2,y+26);
   if(drStack){const t3='Brännande klor ×'+drStack;g.strokeText(t3,W/2,y+42);g.fillStyle=drStack>=4?'#ff3a1a':'#ffb02a';g.fillText(t3,W/2,y+42)}}}
 {const _wDR=drawWeather;drawWeather=function(){_wDR();try{drOverlay()}catch(e){repErr&&repErr('drOverlay '+e.message,'')}}}
+
+/* =================== raid: facklor som kallar fram bossar =================== */
+const RTK=[6,7,8,9],RTC=['#e8e1cf','#8fd0ff','#a77de0','#ff3a2a'];// facklor från vänster och medurs
+const RA={init:0,lead:false,df:0,ts:[0,0,0,0],rit:0,bs:[],kl:[],emp:0,rs:0,aid:0};
+let raRemote=null,raOn=0,raMeleeCd={},raAddT=12;const raSeenK=new Set(),raAoe=new Map(),RAM={};
+const raMul=n=>({hp:Math.pow(10,n-1),dmg:Math.pow(3,n-1),arm:1+.25*(n-1)});
+{const _gzRA=genZone;genZone=function(z){const Zn=_gzRA(z);if(z==='raid'){Zn.rtorch=[];for(let i=0;i<4;i++){const a=RTK[i]/12*Math.PI*2,x=(20.5+Math.cos(a)*13)*T,y=(20.5+Math.sin(a)*13)*T;Zn.rtorch.push({x,y,i});Zn.torches=Zn.torches.filter(t=>Math.hypot(t.x-x,t.y-y)>4)}}return Zn}}
+const raPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='raid')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead});return a};
+function raOut(){return{df:RA.df,ts:RA.ts.slice(),rit:Math.round(RA.rit*10)/10,bs:RA.bs.map(b=>({i:b.i,h:Math.round(b.hp),m:b.mhp,x:Math.round(b.x),y:Math.round(b.y),tg:b.tg,n:b.n,ao:b.ao.slice(0,8)})),kl:RA.kl.slice(-6),rs:Math.round(RA.rs)}}
+function raIn(s){if(!s||typeof s!=='object'||!Array.isArray(s.ts))return null;const n=v=>Number.isFinite(+v)?+v:0;
+ return{df:Math.max(0,Math.min(2,n(s.df)|0)),ts:[0,1,2,3].map(i=>Math.max(0,Math.min(3,n(s.ts[i])|0))),rit:n(s.rit),rs:n(s.rs),
+  bs:(Array.isArray(s.bs)?s.bs:[]).slice(0,4).filter(b=>b&&typeof b==='object').map(b=>({i:Math.max(0,Math.min(3,n(b.i)|0)),h:n(b.h),m:n(b.m),x:n(b.x),y:n(b.y),tg:String(b.tg||'').slice(0,60),n:Math.max(1,Math.min(4,n(b.n)|0)),
+   ao:(Array.isArray(b.ao)?b.ao:[]).slice(0,10).filter(a=>a&&typeof a==='object').map(a=>({i:String(a.i||'').slice(0,30),x:n(a.x),y:n(a.y),t:n(a.t)}))})),
+  kl:(Array.isArray(s.kl)?s.kl:[]).slice(0,8).filter(k=>k&&typeof k==='object').map(k=>({i:Math.max(0,Math.min(3,n(k.i)|0)),n:Math.max(1,Math.min(4,n(k.n)|0)),k:n(k.k),df:Math.max(0,Math.min(2,n(k.df)|0))}))}}
+const raState=()=>RA.lead&&RA.init?raOut():raRemote;
+function raSummon(ps){const list=[0,1,2,3].filter(i=>RA.ts[i]===1),n=list.length,M=raMul(n),df=DIFF[RA.df];
+ for(const i of list){const rb=RB[i],t=Z.rtorch[i],mhp=Math.round(6000*(.6+.6*Math.max(1,ps.length))*rb.hp*df.hp*M.hp);RA.ts[i]=2;
+  RA.bs.push({i,n,hp:mhp,mhp,x:t.x+(20.5*T-t.x)*.35,y:t.y+(20.5*T-t.y)*.35,tg:'',aocd:3,ao:[],aid:0})}}
+function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
+ if(RA.rit>0){RA.rit-=dt;if(RA.rit<=0){RA.rit=0;raSummon(ps)}}
+ // wipe
+ if(RA.bs.length){const inA=alive.filter(p=>Math.hypot(p.x-20.5*T,p.y-20.5*T)<15*T);RA.emp=inA.length?0:RA.emp+dt;if(RA.emp>10){for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}
+ // allt klart → återställ efter en stund
+ if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
+ for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}b.tg=best?best.id:'';
+  const enr=b.hp<b.mhp*.3,ph2=b.i===3&&b.hp<b.mhp*.6;
+  if(best&&bd>85){const sp=(enr?100:70)*dt,nx=b.x+(best.x-b.x)/bd*sp,ny=b.y+(best.y-b.y)/bd*sp;let push=1;for(const o of RA.bs)if(o!==b&&Math.hypot(o.x-nx,o.y-ny)<80)push=0;if(push&&!blocked(nx,ny,30)){b.x=nx;b.y=ny}}
+  b.aocd-=dt;if(b.aocd<=0){b.aocd=enr?3.5:ph2?4.5:rb.aoe;for(const p of alive.slice(0,6))b.ao.push({i:b.i+'-'+(++b.aid)+'-'+String(myLab).slice(-3),x:Math.round(p.x),y:Math.round(p.y),t:1.6})}
+  for(const a of b.ao)a.t=Math.round((a.t-dt)*100)/100;b.ao=b.ao.filter(a=>a.t>-.3)}
+ for(const b of RA.bs)if(b.hp<=0){RA.ts[b.i]=3;RA.kl.push({i:b.i,n:b.n,k:Date.now()+b.i,df:RA.df});if(RA.kl.length>8)RA.kl.shift()}
+ RA.bs=RA.bs.filter(b=>b.hp>0)}
+function raLight(i){if(!Z||Z.z!=='raid')return;const s=raState();if(s&&s.ts[i]!==0){msg(s.ts[i]===3?RB[i].n+' är redan besegrad · den kommer inte tillbaka förrän raiden återställs':RB[i].n+' är redan framkallad');return}
+ if(RA.lead){RA.ts[i]=1;RA.rit=6}else if(room)room.emit('ral',{i}).catch(()=>{});msg('Facklan för '+RB[i].n+' tänds · ritualen börjar');snd('coin')}
+function raHit(d,m){if(!m||m.ri==null)return;m.hit=.12;const b=RA.lead?RA.bs.find(x=>x.i===m.ri):null;if(RA.lead){if(b)b.hp-=d/raMul(b.n).arm}else if(room){room.emit('rad',{i:m.ri,d:Math.round(d)}).catch(()=>{});m.hp-=d/raMul(m.n||1).arm}}
+function raTick(){if(!raOn&&room&&room.on){raOn=1;try{
+ room.on('ral',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0;if(i>=0&&i<4&&RA.ts[i]===0){RA.ts[i]=1;RA.rit=6}},()=>{});
+ room.on('rad',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0,d=Math.max(0,Math.min(5e6,num(m.data&&m.data.d)));const b=RA.bs.find(x=>x.i===i);if(b){b.hp-=d/raMul(b.n).arm;const mm=RAM[i];if(mm)mm.hit=.12}},()=>{})}catch(e){}}}
+function raReward(k){const i=k.i,n=k.n,df=k.df,rb=RB[i];cntAdd('rboss');const ilv=Math.max(26,hero.lvl)+DIFF[df].ilv+6*(n-1);
+ msg(rb.n+' har fallit!'+(n>1?' ('+n+' bossar samtidigt · starkare loot)':''));bossFx(RAM[i]?RAM[i].x:P.x,RAM[i]?RAM[i].y:P.y,true);
+ const orbs=((i===3?2:1)+df)*n*n;gainMat('orb',orbs);bpXp(40*n);pop(P.x,P.y-90,'+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb'),'#ff8a1e');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});
+ const boost=Math.min(.99,.35+df*.1+.15*(n-1)),drops=[];for(let j=0;j<n;j++)drops.push(mkItem(ilv,boost,hero.cls));if(Math.random()<Math.min(1,.5*n))drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));
+ if(i===3){hero.raids++;cntAdd('raids');if(df===1)cntAdd('raidH');if(df===2)cntAdd('raidM');const gd=250*(1+df)*n;hero.gold+=gd;pop(P.x,P.y-60,'+'+gd+' guld','#f2d04a');drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));
+  if(Math.random()<.3*n)drops.push(mkPet(['drake','spokkatt','kraka'][Math.random()*3|0]));if(Math.random()<(.25+df*.1)*n){drops.push(mkImmortal());setTimeout(()=>msg('Odödlighetens mantel föll!'),2700)}storyProg('raid')}
+ const bx=RAM[i]?RAM[i].x:P.x,by=RAM[i]?RAM[i].y:P.y;for(const it of drops){const a=Math.random()*6.28;loot.push({x:bx+Math.cos(a)*50,y:by+40+Math.sin(a)*30,k:'sak',it})}dirty=1;save()}
+raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
+ const ps=raPlayers(),lid=ps.map(p=>p.id).sort()[0],lead=lid===myLab;
+ if(lead&&!RA.lead){RA.lead=true;if(raRemote){Object.assign(RA,{df:raRemote.df,ts:raRemote.ts.slice(),rit:raRemote.rit,kl:raRemote.kl.slice(),init:1,bs:raRemote.bs.map(b=>({i:b.i,n:b.n,hp:b.h,mhp:b.m,x:b.x,y:b.y,tg:b.tg,aocd:3,ao:[],aid:0}))})}else if(!RA.init)RA.init=1}
+ if(!lead){RA.lead=false;const q=[...peers.values()].find(q=>q.id===lid);if(q&&q.ra)raRemote=q.ra}
+ if(RA.lead)raLead(dt,ps);
+ const s=raState();if(!s)return;
+ // klientbossar
+ const live=new Set();let cin=0;for(const b of s.bs){live.add(b.i);let m=RAM[b.i];if(!m){m=RAM[b.i]={x:b.x,y:b.y,r:46,boss:1,raidb:1,ri:b.i,st:b.i,t:RB[b.i].t,hp:b.h,mhp:b.m,lv:30,db:{},hit:0,lunge:0,ph:0,el:0,dead:0,n:b.n};if(!cin&&RA._ready){cin=1;const nn=s.bs.map(x=>RB[x.i].n);startCin(nn.join(' & '),s.bs.length>1?'Ni kallade på oss alla. Dumt.':BOSSL[b.i],b.x,b.y,2.5)}}
+  m.dead=0;m.n=b.n;m.mhp=b.m;if(RA.lead||m.hp>b.h||Math.abs(m.hp-b.h)>b.m*.02)m.hp=b.h;m.tg=b.tg;
+  if(RA.lead){m.x=b.x;m.y=b.y}else{m.x+=(b.x-m.x)*Math.min(1,dt*8);m.y+=(b.y-m.y)*Math.min(1,dt*8)}m.hit-=dt;m.lunge-=dt;
+  const rb=RB[b.i],M=raMul(b.n),dmul=DIFF[s.df].dmg*rb.dmg*M.dmg,enr=b.h<b.m*.3;
+  if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1))}}
+  for(const a of b.ao)if(!raAoe.has(a.i))raAoe.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul,c:RTC[b.i]});
+  if(rb.adds&&P.dead<=0){raAddT-=dt;if(raAddT<=0){raAddT=12;for(let j=0;j<2;j++){const a=Math.random()*6.28,mm=mkMobFrom(2,30,P.x+Math.cos(a)*220,P.y+Math.sin(a)*220,{local:1});mm.mhp*=DIFF[s.df].hp*b.n;mm.hp=mm.mhp;mobs.push(mm)}msg('Skuggor dyker upp!')}}}
+ for(const k in RAM)if(!live.has(+k)){RAM[k].dead=1;delete RAM[k]}
+ for(const [i,a] of raAoe){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Math.hypot(P.x-a.x,P.y-a.y)<78){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)raAoe.delete(i)}
+ // belöningar
+ for(const k of s.kl){const key=k.i+':'+k.k;if(raSeenK.has(key))continue;raSeenK.add(key);if(RA._ready)raReward(k)}RA._ready=1;
+ // ritual: kort filmsekvens när bossarna kommer
+ if(s.rit>0&&!RA._ritMsg){RA._ritMsg=1;msg('Ritualen börjar · fler facklor kan tändas i '+Math.ceil(s.rit)+' s')}if(!(s.rit>0))RA._ritMsg=0};
+{const _tgRA=targets;targets=function(){if(Z&&Z.z==='raid'){const a=Object.values(RAM).filter(m=>!m.dead);return a.length?[...a,...mobs]:mobs}return _tgRA()}}
+{const _hbRA=hitBoss;hitBoss=function(d,m){if(Z&&Z.z==='raid'){raHit(d,m);return}return _hbRA(d,m)}}
+{const _trRA=travel;travel=function(to,o){const r=_trRA(to,o);if(to==='raid'){raRemote=null;RA.init=0;RA.lead=false;RA.bs=[];RA.ts=[0,0,0,0];RA.rit=0;RA._ready=0;raSeenK.clear();raAoe.clear();for(const k in RAM)delete RAM[k]}return r}}
+{const _a10RA=act10;act10=function(){const r=_a10RA();if(r)return r;if(Z&&Z.z==='raid'&&Z.rtorch){const s=raState();for(const t of Z.rtorch)if(Math.hypot(t.x-P.x,t.y-P.y)<80){const st=s?s.ts[t.i]:0;if(st===0)return{k:'v10',l:'Tänd facklan · '+RB[t.i].n,f:()=>raLight(t.i)}}}return null}}
+addEventListener('pointerdown',e=>{if(!hero||!Z||Z.z!=='raid'||!Z.rtorch||e.target!==cv||P.dead>0)return;if(e.pointerType==='mouse'&&e.button!==0)return;const w=gmWorld(e.clientX,e.clientY);
+ for(const t of Z.rtorch)if(Math.hypot(w.x-t.x,w.y-(t.y-30))<42){if(Math.hypot(P.x-t.x,P.y-t.y)<190){e.preventDefault();e.stopImmediatePropagation();raLight(t.i)}return}},true);
+/* ---------- ritning ---------- */
+function drawRTorch(t,tm,st,rit){const c=RTC[t.i];g.save();g.translate(t.x,t.y);
+ g.strokeStyle=st===0?'rgba(200,180,150,.25)':c;g.globalAlpha=st===3?.35:1;g.lineWidth=2;g.beginPath();g.ellipse(0,2,34,15,0,0,7);g.stroke();
+ for(let k=0;k<6;k++){const a=k/6*6.28+tm*(st===1?2:.3);g.fillStyle=st===0?'rgba(200,180,150,.3)':c;g.fillRect(Math.cos(a)*34-2,2+Math.sin(a)*15-2,4,4)}g.globalAlpha=1;
+ g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,2,12,5,0,0,7);g.fill();g.fillStyle='#2e2018';g.fillRect(-4,-44,8,46);g.fillStyle='#5a4028';g.beginPath();g.moveTo(-14,-50);g.lineTo(14,-50);g.lineTo(9,-40);g.lineTo(-9,-40);g.closePath();g.fill();g.strokeStyle=OL;g.lineWidth=1.5;g.stroke();
+ g.translate(0,-50);
+ if(st===1||st===2){const f=Math.sin(tm*18+t.x)*2,big=st===2?1.5:1.1;g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(0,-10,2,0,-10,46*big);gr.addColorStop(0,c+'aa');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.beginPath();g.arc(0,-10,46*big,0,7);g.fill();
+  g.fillStyle=c;g.beginPath();g.moveTo(-10*big,0);g.quadraticCurveTo(0,-34*big-f*2,10*big,0);g.fill();g.fillStyle='#fff6d0';g.beginPath();g.moveTo(-5,0);g.quadraticCurveTo(0,-18*big-f,5,0);g.fill();g.globalCompositeOperation='source-over'}
+ else if(st===3){g.fillStyle='rgba(140,140,150,.5)';for(let k=0;k<3;k++){const p=(tm*.4+k/3)%1;g.globalAlpha=1-p;g.beginPath();g.arc(Math.sin(tm+k)*4,-p*40,4+p*6,0,7);g.fill()}g.globalAlpha=1}
+ else{g.fillStyle='#1a1210';g.beginPath();g.ellipse(0,0,9,3,0,0,7);g.fill()}
+ g.restore()}
+{const _flRA=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flRA(x0,x1,y0,y1,tm);try{if(Z&&Z.z==='raid'&&Z.rtorch){const s=raState();if(s&&s.rit>0){const cx=20.5*T,cy=20.5*T;g.save();g.globalCompositeOperation='lighter';for(const t of Z.rtorch)if(s.ts[t.i]===1){g.strokeStyle=RTC[t.i];g.lineWidth=3+Math.sin(tm*10)*1.5;g.globalAlpha=.7;g.beginPath();g.moveTo(t.x,t.y);g.lineTo(cx,cy);g.stroke()}
+  g.globalAlpha=.6;g.strokeStyle='#c45cff';g.lineWidth=3;g.beginPath();g.ellipse(cx,cy,90+Math.sin(tm*4)*8,44,0,0,7);g.stroke();g.restore()}
+  for(const [,a] of raAoe){if(a.done)continue;const p=Math.max(0,Math.min(1,1-(a.at-performance.now())/1600));g.fillStyle='rgba(255,40,40,'+(.1+.25*p)+')';g.strokeStyle=a.c||'#ff4040';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78,46,0,0,7);g.fill();g.stroke()}}}catch(e){}}}
+function raEnts(ents,tm){if(Z.z!=='raid'||!Z.rtorch)return;const s=raState();for(const t of Z.rtorch)ents.push({y:t.y,d:()=>drawRTorch(t,tm,s?s.ts[t.i]:0)});for(const m of Object.values(RAM))if(!m.dead)ents.push({y:m.y,d:()=>drawMob(m,tm)})}
+function raOverlay(){if(!Z||Z.z!=='raid'||!Z.rtorch)return;const s=raState();g.save();g.translate(-camX,-camY);
+ for(const t of Z.rtorch){const st=s?s.ts[t.i]:0;tag(t.x,t.y-112,(t.i+1)+'. '+RB[t.i].n,st===3?'#8a8a8a':RTC[t.i],null,'800 13px Cinzel,serif');if(st===0&&Math.hypot(t.x-P.x,t.y-P.y)<220)tag(t.x,t.y-96,'Tänd facklan för att kalla fram','#cfc3a8')}
+ for(const m of Object.values(RAM))if(!m.dead){const w=110,f=Math.max(0,m.hp/m.mhp),y=m.y-m.r*2-30;g.fillStyle='#000c';g.fillRect(m.x-w/2-2,y-2,w+4,9);g.fillStyle=RTC[m.ri];g.fillRect(m.x-w/2,y,w*f,5);tag(m.x,y-6,RB[m.ri].n+(m.n>1?' · ×'+m.n:''),RTC[m.ri])}
+ g.restore();
+ if(!s)return;let y=26;g.font='800 12px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';
+ if(s.rit>0){const t2='Ritualen · '+Math.ceil(s.rit)+' s · tänd fler facklor för att kalla fram fler bossar samtidigt';g.strokeText(t2,W/2,y+10);g.fillStyle='#e7a6ff';g.fillText(t2,W/2,y+10);y+=24}
+ for(const b of s.bs){const w=Math.min(W*.3,280),x=(W-w)/2,f=Math.max(0,(RAM[b.i]?RAM[b.i].hp:b.h)/b.m);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,13,4);g.fill();g.fillStyle=RTC[b.i];g.fillRect(x,y,w*f,7);
+  const t2=RB[b.i].n+' · '+DIFF[s.df].n+' · '+Math.ceil(f*100)+' %'+(b.n>1?' · '+b.n+' samtidigt':'');g.strokeText(t2,W/2,y+22);g.fillStyle='#ffd9a0';g.fillText(t2,W/2,y+22);y+=34}
+ if(s.ts.every(v=>v===3)){const t2='Alla bossar är fällda · raiden återställs om '+Math.max(0,Math.ceil(120-(s.rs||0)))+' s';g.strokeText(t2,W/2,y+10);g.fillStyle='#ffd9a0';g.fillText(t2,W/2,y+10)}}
+{const _wRA=drawWeather;drawWeather=function(){_wRA();try{raOverlay()}catch(e){}}}
+PANELS.raidd=T2=>{T2.textContent='Raidens väktare';const s=raState()||{df:0,ts:[0,0,0,0]};
+ pnlB.append(Pp('Varje fackla i salen kallar fram en boss. Börja från första facklan till vänster. Tänd en fackla genom att gå fram till den och trycka Space eller knappen, eller klicka på den. När en fackla tänds börjar en ritual på 6 sekunder. Tänds fler facklor under ritualen kommer alla de bossarna samtidigt.',''));
+ pnlB.append(H3('Flera bossar samtidigt'),el('div',{className:'list'},...[1,2,3,4].map(n=>{const M=raMul(n);return LI(n+(n>1?' bossar':' boss'),n===1?'Normal styrka':'×'+M.hp.toLocaleString('sv')+' liv · '+Math.round((M.arm-1)*100)+' % mer rustning · slår ×'+M.dmg+' hårdare · '+n*n+'× orber och '+n+' föremål var','#ffd9a0')})));
+ pnlB.append(H3('Bossarna'),el('div',{className:'list'},...RB.map((b,i)=>LI((i+1)+'. '+b.n,['Fackla ej tänd','Ritual pågår','I strid','Besegrad'][s.ts[i]],RTC[i]))),Pp('En besegrad boss kommer inte tillbaka förrän alla fyra är fällda och raiden har återställts (2 minuter).','small','margin-top:6px'));
+ const busy=s.ts.some(v=>v!==0);pnlB.append(H3('Svårighetsgrad'),Pp(RA.lead?'Du leder raiden. Svårighetsgraden kan bytas när inga facklor är tända.':'Bara raidens ledare kan byta svårighetsgrad.'),el('div',{className:'row'},...DIFF.map((d,i)=>Bt(d.n+(i?' · ×'+d.hp+' liv':''),()=>{if(!RA.lead||RA.ts.some(v=>v!==0))return;RA.df=i;msg('Svårighetsgrad: '+d.n);renderPnl()},i===s.df?'gold':'',!RA.lead||busy))))};
 
