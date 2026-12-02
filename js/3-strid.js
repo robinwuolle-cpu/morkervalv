@@ -588,7 +588,7 @@ chatIn.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.
 $('#bChat').addEventListener('click',()=>{if(chatF.hidden)openChat();else{chatF.hidden=true;renderChatLog()}});
 $('#chSel').addEventListener('change',e=>{chatCh=e.target.value;if(chatCh==='w'&&!whisperTo)msg('Viska: välj en spelare och tryck "Viska"')});
 for(const b of document.querySelectorAll('#emoRow button'))b.addEventListener('click',()=>emote(b.dataset.e));
-chatF.addEventListener('submit',e=>{e.preventDefault();const s=chatIn.value;chatIn.value='';if(!clean(s)){closeChat();return}sendChat(s);chatIn.focus();requestAnimationFrame(placeChat)});
+chatF.addEventListener('submit',e=>{e.preventDefault();const s=chatIn.value;chatIn.value='';if(!clean(s)){closeChat();return}sendChat(s);closeChat()});
 $('#chClose').addEventListener('click',closeChat);
 
 /* =================== multiplayer + saving =================== */
