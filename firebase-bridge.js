@@ -64,10 +64,15 @@ async function boot(){
  const peerMap=new Map();let peerCbs=[],peerT=0,lastPres={};
  const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true},...[...peerMap.entries()].filter(([k])=>k!==PEER).map(([k,v])=>({peer:k,by:v.by||null,kind:'viewer',presence:v.p?dec({p:v.p}).p:{},sameTab:false}))];
  const firePeers=()=>{if(peerT)return;peerT=setTimeout(()=>{peerT=0;const ch={peers:peerList()};for(const f of peerCbs)try{f(ch)}catch(e){console.error(e)}},60)};
- await rd.set(meRef,{by:UID,p:enc({p:{}}).p,t:rd.serverTimestamp()}).catch(()=>{});rd.onDisconnect(meRef).remove();
- rd.onChildAdded(peersRef,s=>{peerMap.set(s.key,s.val()||{});firePeers()});rd.onChildChanged(peersRef,s=>{peerMap.set(s.key,s.val()||{});firePeers()});rd.onChildRemoved(peersRef,s=>{peerMap.delete(s.key);firePeers()});
+ const meFull=()=>({by:UID,p:enc({p:lastPres}).p,t:rd.serverTimestamp()});
+ const meWrite=()=>rd.set(meRef,meFull()).catch(()=>{});
+ await meWrite();rd.onDisconnect(meRef).remove();
+ /* mobilen tappar ofta anslutningen (skärmlås, byte av nät): registrera dig igen när den kommer tillbaka */
+ if(rd.onValue)rd.onValue(rd.ref(rdb,'.info/connected'),s=>{if(s.val()===true){try{rd.onDisconnect(meRef).remove()}catch(e){}meWrite()}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')meWrite()});
+ rd.onChildAdded(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildChanged(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildRemoved(peersRef,s=>{peerMap.delete(s.key);firePeers()});
  let presQ=null,presT=0;const PRES_MS=120;
- const flushPres=()=>{presT=0;if(!presQ)return;const p=presQ;presQ=null;rd.update(meRef,{p:enc({p}).p,t:rd.serverTimestamp()}).catch(()=>{})};
+ const flushPres=()=>{presT=0;if(!presQ)return;const p=presQ;presQ=null;rd.update(meRef,{by:UID,p:enc({p}).p,t:rd.serverTimestamp()}).catch(()=>{})};
  const topicSubs={};
  function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
   rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000)return;let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}})}
@@ -78,7 +83,7 @@ async function boot(){
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   leave:()=>rd.remove(meRef)};
  /* städa bort gamla händelser och spöken då och då */
- setInterval(()=>{const now=Date.now();for(const [k,v] of peerMap)if(k!==PEER&&v.t&&now-v.t>90000){peerMap.delete(k);rd.remove(rd.ref(rdb,ROOM+'/peers/'+k)).catch(()=>{})}firePeers();rd.update(meRef,{t:rd.serverTimestamp()}).catch(()=>{})},30000);
+ setInterval(()=>{const now=Date.now();for(const [k,v] of peerMap)if(k!==PEER&&now-(v._rx||now)>150000){peerMap.delete(k);rd.remove(rd.ref(rdb,ROOM+'/peers/'+k)).catch(()=>{})}firePeers();meWrite()},30000);
  ok(caps)}
 /* uppdateringsruta: version.json på servern jämförs med spelets BUILD */
 function verCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{try{if(j&&typeof BUILD!=='undefined'&&(+j.v|0)>BUILD&&typeof showUpd==='function')showUpd(+j.v|0,String(j.note||'').slice(0,200))}catch(e){}}).catch(()=>{})}
