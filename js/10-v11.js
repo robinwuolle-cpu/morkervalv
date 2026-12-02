@@ -169,7 +169,7 @@ PANELS.hsida=T2=>{T2.textContent='Hjältesidor';if(!db||!uid){pnlB.append(Pp('Hj
 const _kill11=kill;kill=function(m){if(m.dummy){m.hp=m.mhp;return}const was=m.dead;_kill11(m);if(!was&&m.dead&&hero)try{v11Kill(m)}catch(e){repErr(e.message,'v11Kill')}};
 function v11Kill(m){const x=X11(),cid=String(m.cid||'');if(m.el&&!m.rare&&!m.boss){const dc=dcGet();dc.el++}gqPend++;if(gqPend>=25)gqFlush();
  if(m.night&&Math.random()<.02){gainMat('orb',1);pop(m.x,m.y-50,'+1 orb','#ff8a1e')}
- if(cid.startsWith('raid2:b')){const q=cid==='raid2:b2';gainMat('orb',q?6:3);bagAdd(mkItem(hero.lvl+3,.99,hero.cls));cntAdd('raid2b');if(q){cntAdd('raid2q');const s=SETSLOTS[Math.random()*SETSLOTS.length|0];bagAdd(mkSet('l',s,hero.lvl,hero.cls));msg('Isdrottningen har fallit! +6 orbar, ett legendariskt föremål och en del av det legendariska setet')}else msg(m.rare+' har fallit! +3 orbar och ett legendariskt föremål');snd('lvl')}
+ if(cid.startsWith('raid2:b')&&lkRaid2(cid,m)){const q=cid==='raid2:b2';gainMat('orb',q?6:3);bagAdd(mkItem(hero.lvl+3,.99,hero.cls));cntAdd('raid2b');if(q){cntAdd('raid2q');const s=SETSLOTS[Math.random()*SETSLOTS.length|0];bagAdd(mkSet('l',s,hero.lvl,hero.cls));msg('Isdrottningen har fallit! +6 orbar, ett legendariskt föremål och en del av det legendariska setet')}else msg(m.rare+' har fallit! +3 orbar och ett legendariskt föremål');snd('lvl')}
  if(cid.endsWith(':secb')){gainMat('orb',3);bagAdd(mkItem(hero.lvl+2,.99,hero.cls));msg('Runväktaren är besegrad! +3 orbar och ett legendariskt föremål')}
  if(cid.startsWith('wev:')){wevMine++;wevPend++;if(m.boss){gainMat('orb',1);msg('Meteorjätten är besegrad! +1 orb')}}
  const h=x.hunt;if(h&&h.d===dayKey()&&!h.done&&m.rare===h.r){h.done=1;hero.gold+=hero.lvl*150;gainMat('orb',2);cntAdd('hunt');msg('Bossjakten är klar! +'+hero.lvl*150+' guld och 2 orbar')}dirty=1}
@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=58;let updShown=false,verOn=false,updLater=0;
+const BUILD=59;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1622,4 +1622,96 @@ function hdWrapEmit(){if(!room||room._hd)return;room._hd=1;const em=room.emit.bi
 {const _paHD=peerAt;peerAt=function(x,y){const q=_paHD(x,y);return q&&q.dummy?null:q}}
 {const _wHD=drawWeather;drawWeather=function(){_wHD();try{const q=peers.get(HD.id);if(!q||Z.z!=='stad')return;const sum=HD.log.reduce((a,x)=>a+x.e,0),ov=HD.log.reduce((a,x)=>a+x.o,0);g.save();g.translate(-camX,-camY);
  tag(q.x,q.y-112,'Läkdocka · '+Math.round(HD.hp*100)+' %'+(HD.abs>0?' · sköld '+Math.round(HD.abs*100)+' %':''),'#7dff9a');if(HD.log.length)tag(q.x,q.y-126,'Läkt '+Math.round(sum*100)+' % senaste 10 s'+(ov>0?' · överläkning '+Math.round(ov*100)+' %':''),'#ffe9a0');g.restore()}catch(e){}}}
+
+/* =================== mål, gruppram, mätare, hemsten, sömlösa kanter, dungeon journal =================== */
+/* ---------- 4: målsystem ---------- */
+let TGT=null;
+const tgtOK=m=>!!m&&!m.dead&&targets().includes(m);
+function mobAt(wx,wy){let best=null,bd=1e9;for(const m of targets()){if(m.dead)continue;const hy=m.y-(m.r||16);const d=Math.hypot(m.x-wx,hy-wy);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
+function setTgt(m){TGT=m||null;tgtUI(true)}
+{const _nrT=nearest;nearest=function(range){if(tgtOK(TGT)&&Math.hypot(TGT.x-P.x,TGT.y-P.y)-(TGT.r||16)<range)return TGT;return _nrT(range)}}
+{const _hmT=hitMob;hitMob=function(m,d,o){const before=m&&m.hp;const r=_hmT(m,d,o);try{if(m&&!(o&&o.dot)&&(!tgtOK(TGT))&&!m.dead)setTgt(m);const dealt=Math.max(0,(before||0)-(m?m.hp:0));if(dealt>0&&!(o&&o.noMeter))mtAdd('d',dealt)}catch(e){}return r}}
+addEventListener('pointerdown',e=>{if(!hero||!Z||e.target!==cv||P.dead>0||(typeof ZE!=='undefined'&&ZE.on))return;const w=gmWorld(e.clientX,e.clientY),m=mobAt(w.x,w.y);if(m)setTgt(m);else if(e.pointerType==='mouse'&&e.button===0&&!e.shiftKey){/* klick på marken behåller målet */}},true);
+addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;const k=e.key.toLowerCase();if(k==='tab'){e.preventDefault();const list=targets().filter(m=>!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<600).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));if(!list.length){setTgt(null);return}const i=list.indexOf(TGT);setTgt(list[(i+1)%list.length])}},true);
+function tgtName(m){if(m===DM)return 'Nidhögg';if(m.raidb&&m.ri!=null)return RB[m.ri].n;if(m.raidb)return RB[m.st||0]?RB[m.st||0].n:'Boss';if(m.rare)return m.rare;return (m.el?'Mäster-':'')+(MT[m.t]?MT[m.t].n:'Fiende').toLowerCase().replace(/^./,c=>c.toUpperCase())}
+let tgtLast='';function tgtUI(force){let f=$('#tgtF');if(!tgtOK(TGT)){TGT=null;if(f)f.hidden=true;return}
+ if(!f){f=el('div',{id:'tgtF'},el('div',{className:'tn'}),el('div',{className:'tb'},el('i'),el('span')),el('div',{className:'td'}),el('button',{type:'button',className:'tx',textContent:'×',on:()=>setTgt(null)}));document.body.append(f)}
+ f.hidden=false;const m=TGT,fr=Math.max(0,m.hp/m.mhp),nm=tgtName(m)+' · nv '+(m.lv||'?'),db=Object.keys(m.db||{}).map(k=>DEBN[k]).join(' · ');const key=nm+'|'+Math.round(fr*200)+'|'+db;if(key===tgtLast&&!force)return;tgtLast=key;
+ f.querySelector('.tn').textContent=nm;f.querySelector('.tn').style.color=m.raidb||m.wb?'#ff5a3a':m.rare?'#ff8a1e':m.el?'#ffcf6a':'#f3ead8';f.querySelector('.tb i').style.width=(fr*100)+'%';f.querySelector('.tb span').textContent=Math.ceil(fr*100)+' %';f.querySelector('.td').textContent=db}
+{const _flT=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flT(x0,x1,y0,y1,tm);try{if(tgtOK(TGT)){const r=(TGT.r||16)+10;g.save();g.strokeStyle='rgba(255,70,50,.9)';g.lineWidth=2.5;g.setLineDash([8,5]);g.lineDashOffset=-tm*20;g.beginPath();g.ellipse(TGT.x,TGT.y+2,r,r*.45,0,0,7);g.stroke();g.restore()}if(allyF){const q=allyF==='me'?P:peers.get(allyF);if(q&&(allyF==='me'||q.z===Z.z)){g.save();g.strokeStyle='rgba(125,255,154,.85)';g.lineWidth=2;g.beginPath();g.ellipse(q.x,q.y+2,24,11,0,0,7);g.stroke();g.restore()}}}catch(e){}}}
+/* ---------- 3: gruppram och läkfokus ---------- */
+let allyF=null,pfLast='';
+function pfList(){const a=[{id:'me',n:hero.name,c:hero.cls,hp:P.hp/S.mhp,dead:P.dead>0,ro:myRole(),far:false}];
+ if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);a.push(q?{id:q.id,n:q.n,c:q.c,hp:num(q.hp,1),dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg',far:q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>450}:{id:x.p,n:x.n,c:'krigare',hp:0,dead:false,off:1,far:true})}
+ const d=peers.get('__lakdocka');if(d&&Z.z==='stad'&&Math.hypot(d.x-P.x,d.y-P.y)<700)a.push({id:d.id,n:d.n,c:'krigare',hp:d.hp,dead:false,ro:'tank',far:false,dummy:1});return a}
+function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2){if(f)f.hidden=true;return}
+ if(!f){f=el('div',{id:'partyF'});document.body.append(f)}f.hidden=false;
+ const key=L.map(x=>x.id+':'+Math.round(x.hp*100)+(x.dead?'d':'')+(x.far?'f':'')+(allyF===x.id?'*':'')).join('|');if(key===pfLast)return;pfLast=key;
+ f.replaceChildren(...L.map(x=>{const col=(CL[x.c]||{}).col||'#888',b=el('button',{type:'button',className:'pf'+(allyF===x.id?' sel':'')+(x.far?' far':'')+(x.dead?' dead':''),on:()=>{allyF=allyF===x.id?null:x.id;pfLast='';pfUI();if(allyF)msg('Läkfokus: '+x.n)}},
+  el('div',{className:'pn'},el('i',{style:'background:'+col}),el('span',{textContent:x.n}),el('em',{textContent:x.ro==='tank'?'🛡':x.ro==='heal'?'✚':''})),el('div',{className:'pb'},el('b',{style:'width:'+(x.dead?0:Math.max(0,Math.min(1,x.hp))*100)+'%;background:'+(x.hp<.35?'#ff3a3a':x.hp<.7?'#ffb02a':'#3fd07a')}),el('small',{textContent:x.dead?'Död':x.off?'Offline':Math.round(x.hp*100)+' %'})));return b}))}
+{const _saF=spAlly;spAlly=function(range,self){if(allyF){if(allyF==='me')return{self:1,hp:P.hp/S.mhp};const q=peers.get(allyF);if(q&&q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<=range)return q}return _saF(range,self)}}
+{const _caF=castAb;castAb=function(ab){if(ab.t==='allyheal'&&allyF){const q=spAlly(450,true);if(q&&q.self){heal(ab.f*S.healm);return}if(q&&room){room.emit('heal',{to:q.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'Läkt','#7dff9a');cntAdd('heals');return}}return _caF(ab)}}
+/* ---------- 6: mätare för skada, läkning och hot ---------- */
+const MTR={d:0,h:0,th:0,t0:0,last:0};let mtTab='d',mtOn=false,mtLast='';
+function mtAdd(k,v){const now=performance.now();if(now-MTR.last>12000){MTR.d=0;MTR.h=0;MTR.th=0;MTR.t0=now}MTR.last=now;MTR[k]+=v;MTR.th+=k==='d'?v*(myRole()==='tank'?4:1):v*.5}
+{const _heM=heal;heal=function(f){const b=P.hp;_heM(f);const v=P.hp-b;if(v>0)mtAdd('h',v)}}
+{const _hdM=hdHeal;hdHeal=function(f,w){_hdM(f,w);mtAdd('h',f*S.mhp)}}
+function mtWrapEmit(){if(!room||room._mt)return;room._mt=1;const em=room.emit.bind(room);room.emit=(topic,data)=>{try{if(topic==='heal'&&data&&data.to!==HD.id)mtAdd('h',num(data.f)*S.mhp*.95);if(topic==='spx'&&data&&data.k==='hot')mtAdd('h',num(data.v)*num(data.d||4)*.9)}catch(e){}return em(topic,data)}}
+function mtRows(){const dur=s=>Math.max(1,s/1000),rows=[];const me=MTR.last?{n:hero.name,c:hero.cls,d:MTR.d,h:MTR.h,th:MTR.th,t:dur(MTR.last-MTR.t0)}:null;if(me)rows.push(me);
+ for(const q of peers.values()){if(q.dummy||!q.mt||q.z!==Z.z)continue;if(P.party&&!P.party.mem.some(x=>x.p===q.id))continue;if(!P.party)continue;rows.push({n:q.n,c:q.c,d:q.mt[0],h:q.mt[1],th:q.mt[2],t:Math.max(1,q.mt[3]/10)})}
+ return rows.sort((a,b)=>b[mtTab]-a[mtTab])}
+function mtUI(){let f=$('#meterF');if(!mtOn){if(f)f.hidden=true;return}if(!f){f=el('div',{id:'meterF'});document.body.append(f)}f.hidden=false;const rows=mtRows(),mx=Math.max(1,...rows.map(r=>r[mtTab]));
+ const key=mtTab+'|'+rows.map(r=>r.n+Math.round(r[mtTab])).join(',');if(key===mtLast)return;mtLast=key;
+ const head=el('div',{className:'mh'},...[['d','Skada'],['h','Läkning'],['th','Hot']].map(([k,n])=>el('button',{type:'button',className:mtTab===k?'on':'',textContent:n,on:()=>{mtTab=k;mtLast='';mtUI()}})),el('button',{type:'button',textContent:'↺',title:'Nollställ',on:()=>{MTR.d=MTR.h=MTR.th=0;MTR.last=0;mtLast='';mtUI()}}),el('button',{type:'button',textContent:'×',on:()=>{mtOn=false;mtUI()}}));
+ f.replaceChildren(head,...(rows.length?rows.map(r=>el('div',{className:'mr'},el('b',{style:'width:'+(r[mtTab]/mx*100)+'%;background:'+((CL[r.c]||{}).col||'#888')}),el('span',{textContent:r.n}),el('em',{textContent:mtFmt(r[mtTab])+(mtTab==='th'?'':' · '+mtFmt(r[mtTab]/r.t)+'/s')}))):[el('div',{className:'mr0',textContent:'Ingen strid än'})]))}
+const mtFmt=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'k':v>=1e3?(v/1e3).toFixed(1)+'k':String(Math.round(v));
+addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='k'&&!e.ctrlKey){e.preventDefault();mtOn=!mtOn;mtLast='';mtUI()}},true);
+/* ---------- 2: hemsten ---------- */
+const hsHome=()=>hero.hs&&ZN[hero.hs.z]?hero.hs:{z:'stad',x:0,y:0,n:'Kronstad'};
+function hearth(){if(!hero)return;const left=(hero.hsT||0)+15*60e3-Date.now();if(left>0){msg('Hemstenen är inte redo · '+Math.ceil(left/60e3)+' min kvar');return}if(!canTp())return;const h=hsHome(),zn=getZone(h.z),x=h.x||zn.sx,y=h.y||zn.sy;closePnl();
+ chan={k:'mtp',to:{z:h.z,x,y,hs:1},t:6,m:6,x:P.x,y:P.y};fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#5ab0ff',t:.6,m:.6});msg('Hemstenen · reser hem till '+h.n+'…')}
+{const _fmH=finishMtp;finishMtp=function(to){_fmH(to);if(to&&to.hs){hero.hsT=Date.now();dirty=1}}}
+{const _a10H=act10;act10=function(){const r=_a10H();if(r)return r;if(!Z||!hero)return null;const w=(Z.wps||[]).find(w=>Math.hypot(w.x-P.x,w.y-P.y)<80),s=!w&&Z.z==='stad'?(Z.st||[]).find(s=>s.k==='wp'&&Math.hypot(s.x-P.x,s.y-P.y)<80):null,o=w||s;if(!o)return null;const h=hsHome();if(h.z===Z.z&&Math.hypot((h.x||0)-o.x,(h.y||0)-o.y)<120)return null;
+ return{k:'v10',l:'Gör till hem för hemstenen',f:()=>{hero.hs={z:Z.z,x:o.x+40,y:o.y+30,n:Z.z==='stad'?'Kronstad':ZN[Z.z]};dirty=1;msg('Din hemsten leder nu till '+hero.hs.n)}}}}
+addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='y'&&!e.ctrlKey){e.preventDefault();hearth()}},true);
+{const _fhH=fixHero;fixHero=function(h){const n=_fhH(h);if(n&&h){if(h.hs&&typeof h.hs==='object'&&ZN[h.hs.z])n.hs={z:String(h.hs.z),x:num(h.hs.x),y:num(h.hs.y),n:clean(h.hs.n||'').slice(0,30)};n.hsT=num(h.hsT);if(h.lk2&&typeof h.lk2==='object')n.lk2={w:String(h.lk2.w||''),b:(Array.isArray(h.lk2.b)?h.lk2.b:[]).map(String).slice(0,40)}}return n}}
+/* ---------- 1: sömlösa kanter ---------- */
+{const _flS=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flS(x0,x1,y0,y1,tm);try{if(!Z||!Z.exits)return;const N=Z.N,W2=N*T;
+ for(const e of Z.exits){if(!e.full)continue;const zt=getZone(e.to);if(!zt||!zt.mm)continue;const Nt=zt.N,s=T*N/Nt;
+  let dx=0,dy=0;if(e.d==='e')dx=W2;else if(e.d==='w')dx=-Nt*s;else if(e.d==='s')dy=W2;else dy=-Nt*s;
+  if(dx+Nt*s<camX||dx>camX+W/ZOOM+T||dy+Nt*s<camY||dy>camY+H/ZOOM+T)continue;
+  g.save();g.imageSmoothingEnabled=false;g.globalAlpha=.85;g.drawImage(zt.mm,dx,dy,Nt*s,Nt*s);g.globalAlpha=1;
+  const gx0=e.d==='e'?W2:e.d==='w'?0:0,gy0=e.d==='s'?W2:e.d==='n'?0:0,len=6*T,gr=e.d==='e'?g.createLinearGradient(W2,0,W2+len,0):e.d==='w'?g.createLinearGradient(0,0,-len,0):e.d==='s'?g.createLinearGradient(0,W2,0,W2+len):g.createLinearGradient(0,0,0,-len);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(dx,dy,Nt*s,Nt*s);g.restore()}}catch(e){}}}
+/* ---------- 8: raid-lås och dungeon journal ---------- */
+const NAMED={
+ 'raid:0':[['Gravvaktarens nyckel','ring','Ring'],['Benväktarens hjälm','hjalm','Hjälm'],['Kryptans klinga','vapen','Svärd']],
+ 'raid:1':[['Frostdrottningens krona','hjalm','Spetshatt'],['Iskall mantel','mantel','Mantel'],['Rimfrostens stav','vapen','Stav']],
+ 'raid:2':[['Själaslukarens klor','handskar','Klor'],['Skuggornas brynja','rustning','Läderrustning'],['Själsdolken','vapen','Dolk']],
+ 'raid:3':[['Ärkedemonens horn','hjalm','Hjälm'],['Helvetets axlar','axlar','Skallaxlar'],['Undergångens yxa','vapen','Yxa'],['Demonhjärtat','ring','Ring']],
+ 'raid2:b0':[['Frostväktarens sköld','skold','Tornsköld'],['Glaciärens stövlar','stovlar','Stövlar'],['Frostväktarens hammare','vapen','Klubba']],
+ 'raid2:b1':[['Isvävarens vingmantel','mantel','Mantel'],['Snöstormens båge','vapen','Båge'],['Isvävarens handskar','handskar','Handskar']],
+ 'raid2:b2':[['Isdrottningens tiara','hjalm','Spetshatt'],['Evig vinter','vapen','Stav'],['Drottningens isring','ring','Ring'],['Kristallbrynjan','rustning','Pansar']],
+ 'nid':[['Nidhöggs fjällsköld','skold','Drakfjällssköld'],['Världsträdets rot','vapen','Stav'],['Drakbanets klinga','vapen','Svärd'],['Nidhöggs öga','ring','Ring'],['Drakvingemantel','mantel','Mantel']]};
+const JRN=[{n:'Ärkedemonens sal',z:'raid',lv:'Raid · 4 bossar · nivå 26+',d:'Tänd facklorna för att kalla fram bossarna. Flera samtidigt ger ×10 liv, +25 % rustning och ×3 skada per extra boss, men starkare loot.',b:[
+  {id:'raid:0',n:'Gravvaktaren',d:'Röda cirklar faller under spelarna. Slå hårt i närstrid.'},{id:'raid:1',n:'Frostdrottningen',d:'Cirklar som fryser dig fast. Spring ur dem i tid.'},
+  {id:'raid:2',n:'Själaslukaren',d:'Kallar på skuggor med jämna mellanrum. Döda dem innan de blir för många.'},{id:'raid:3',n:'Ärkedemonen',d:'Blir farligare under 60 % liv och rasar under 30 %. Fler cirklar ju närmare döden.'}]},
+ {n:'Isdrottningens palats',z:'raid2',lv:'Raid · 3 bossar · nivå 58+',d:'Tre bossar i rad i det frusna palatset bakom Isborgen.',b:[{id:'raid2:b0',n:'Frostväktaren',d:'Stark närstridsboss med vakter.'},{id:'raid2:b1',n:'Isvävaren',d:'Snabb och svår att hålla fast.'},{id:'raid2:b2',n:'Isdrottningen',d:'Palatsets härskarinna. Släpper delar av det legendariska setet.'}]},
+ {n:'Nidhöggs näste',z:'drake',lv:'Raid · 1 boss · nivå 58+',d:'Draken som gnager på världens rötter. Portalen finns i Eldfjället.',b:[{id:'nid',n:'Nidhögg',d:'Fem faser: eldandning, klor som staplas på tanken (byt tank), istappar från taket, pentagram av eld, rök, grönt slem, förstening i 20 s och han förvandlas till någon i gruppen. Rasar efter 8 minuter.'}]}];
+const lkWeek=()=>weekKey();
+function lkHas(id){return!!(hero.lk2&&hero.lk2.w===lkWeek()&&hero.lk2.b.includes(id))}
+function lkTake(id){if(!hero.lk2||hero.lk2.w!==lkWeek())hero.lk2={w:lkWeek(),b:[]};if(hero.lk2.b.includes(id)){msg('Du har redan lootat den här bossen den här veckan · låset släpps på måndag');return false}hero.lk2.b.push(id);dirty=1;return true}
+function namedDrop(id,lv,x,y){const L=NAMED[id];if(!L)return;const [n,s,b]=L[Math.random()*L.length|0];let it=admMk(s,b,3,lv,n);it.named=1;it=fixItem(it)||it;const a=Math.random()*6.28;loot.push({x:(x||P.x)+Math.cos(a)*60,y:(y||P.y)+50+Math.sin(a)*30,k:'sak',it});setTimeout(()=>msg('Namngivet föremål: '+n+'!'),1800)}
+{const _rrL=raReward;raReward=function(k){const id='raid:'+k.i;if(!lkTake(id))return;_rrL(k);const m=RAM[k.i];namedDrop(id,Math.max(26,hero.lvl)+DIFF[k.df].ilv+6*(k.n-1)+2,m&&m.x,m&&m.y)}}
+{const _drL=drReward;drReward=function(){if(Z.z!=='drake')return;if(!lkTake('nid')){cntAdd('nid');return}_drL();namedDrop('nid',Math.max(60,hero.lvl)+6,DM.x,DM.y)}}
+function lkRaid2(cid,m){if(!lkTake(cid))return false;namedDrop(cid,Math.max(60,hero.lvl)+4,m.x,m.y);return true}
+function jrnDaysLeft(){const d=new Date(),day=(d.getDay()+6)%7;return 7-day}
+PANELS.journal=T2=>{T2.textContent='Dungeon Journal';pnlB.append(Pp('Alla raider, deras bossar och vad de kan släppa. Varje boss ger loot en gång per vecka. Låsen släpps på måndag (om '+jrnDaysLeft()+' dagar).','small'));
+ for(const r of JRN){pnlB.append(H3(r.n),Pp(r.lv+' · '+r.d,'small'));
+  pnlB.append(el('div',{className:'jgrid'},...r.b.map(b=>el('div',{className:'jcard'+(lkHas(b.id)?' done':'')},el('div',{className:'jh'},el('b',{textContent:b.n}),el('em',{textContent:lkHas(b.id)?'✓ Lootad denna vecka':'Tillgänglig'})),el('div',{className:'jd',textContent:b.d}),
+   el('div',{className:'jl'},...(NAMED[b.id]||[]).map(([n,s])=>el('span',{textContent:n+' · '+SLN[s],style:'color:'+RAR[3].c})))))))}};
+addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='l'&&!e.ctrlKey){e.preventDefault();if(pnlK==='journal')closePnl();else openPnl('journal')}},true);
+/* ---------- uppdatering ---------- */
+{const _uB6=update;update=function(dt,now){_uB6(dt,now);try{tgtUI();pfUI();mtWrapEmit();mtUI();if(allyF&&allyF!=='me'&&!peers.has(allyF))allyF=null}catch(e){}}}
+{const _trB6=travel;travel=function(to,o){const r=_trB6(to,o);TGT=null;tgtUI(true);return r}}
 
