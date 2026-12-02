@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=35;let updShown=false,verOn=false,updLater=0;
+const BUILD=36;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -536,6 +536,13 @@ function cbHat2(h,col,rare,tm,lk,face,fz,sT,sP,psi,W){const hc=W||rare||col,fv=f
   g.beginPath();g.moveTo(-11,-10);g.quadraticCurveTo(-6+lean*.3,-26,lean+2+swy,-36);g.quadraticCurveTo(lean+5,-30,lean*1.4+11+swy,-31);g.quadraticCurveTo(7+lean*.2,-24,11,-10);g.closePath();cbF(hc||'#5b3fa8',2);
   cbRR(-11.5,-14.5,23,5,1.6);cbF(W||'#e2b53a',1.6);if(fv){cbRR(face.x*.95-2.6*fw,-15,5.2*fw,6,1);cbF(W||'#5ad6c8',1.2)}}}
 const cP0=v=>v;
+/* hårkalott: hårlinjens höjd beror på var runt huvudet man är (lugg fram, tinningar på sidorna, nacke bak) så längden stämmer från alla vinklar */
+function cbHairY(l,hs){l=Math.atan2(Math.sin(l),Math.cos(l));const a=Math.abs(l),sm=(e0,e1,v)=>{const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0)));return t*t*(3-2*t)};
+ const fr=-4.6-3.2*Math.abs(Math.sin(l*5.2+.3)),tmp=-.2,nape=hs===1?9.5:6.2;let y=fr+(tmp-fr)*sm(.72,1.3,a);y=y+(nape-y)*sm(1.85,2.75,a);return y}
+function cbHairCap(psi,col,colH,hs,face){const R2=12.2,N=30,pts=[];for(let i=0;i<=N;i++){const v=Math.PI/2-i*Math.PI/N;pts.push([R2*Math.sin(v),cbHairY(v-psi,hs)])}
+ g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const q of pts)g.lineTo(q[0],q[1]);const yl=pts[N][1],yr=pts[0][1];g.quadraticCurveTo(-13.4,-13.6,0,-13.9);g.quadraticCurveTo(13.4,-13.6,R2,yr);g.closePath();cbF(col,2);
+ g.strokeStyle=colH;g.lineWidth=1.4;g.lineCap='round';g.beginPath();g.moveTo(-5+face.x*.3,-12);g.quadraticCurveTo(face.x*.3,-13.2,5+face.x*.3,-12);g.stroke()}
+
 /* skägg i blockstil: helskägg över käken, mustasch och en liten mun */
 function cbBeard2(bd,col,colS,colH,front){const strand=(pts)=>{g.strokeStyle=colS;g.lineWidth=1.1;g.lineCap='round';g.beginPath();for(const [x0,y0,x1,y1] of pts){g.moveTo(x0,y0);g.quadraticCurveTo((x0+x1)/2+.8,(y0+y1)/2,x1,y1)}g.stroke()};
  if(bd===1){g.beginPath();g.moveTo(-11.4,-2.5);g.lineTo(-11.4,4);g.quadraticCurveTo(-10,11.5,0,12);g.quadraticCurveTo(10,11.5,11.4,4);g.lineTo(11.4,-2.5);g.quadraticCurveTo(9.5,2.2,6,3.2);g.lineTo(-6,3.2);g.quadraticCurveTo(-9.5,2.2,-11.4,-2.5);g.closePath();cbF(col,1.9);strand([[-6,6,-5,10],[0,6.5,0,11],[6,6,5,10]])}
@@ -677,10 +684,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  if(lk.h){if(lk.h==='Hjälm'&&face.z<.25){const nz=Math.min(1,(.25-face.z)/.6);if(hs!==4){cbRR(-11.5,-6,23,6+9*nz,[0,0,7,7]);cbF(W||hcol,1.8)}else{g.fillStyle=skinS;g.globalAlpha*=.5;cbRR(-11.5,-2,23,12,[0,0,7,7]);g.fill();g.globalAlpha/=.5}}cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hrc,tm,lk,face,fz,sT,sP,psi,W)}
  else if(hs!==4){
   if(hs===3){g.save();g.scale(Math.max(.5,1-.5*Math.abs(fz)),1);g.beginPath();g.moveTo(-3,-12);for(let i=0;i<5;i++){g.lineTo(-4+i*2,-20-Math.sin(i*1.3)*2);g.lineTo(-3+i*2,-12.5)}g.closePath();cbF(W||hcol,1.6);g.restore()}
-  else{g.beginPath();g.moveTo(-12,-1);g.quadraticCurveTo(-13,-13.5,0,-13.8);g.quadraticCurveTo(13,-13.5,12,-1);
-   if(face.z>-.25){const fx2=face.x*.85,fw=Math.max(.45,fz);g.lineTo(fx2+10.5*fw,-2);g.lineTo(fx2+9.6*fw,-7);g.quadraticCurveTo(fx2+3*fw,-5,fx2+1*fw,-8.5);g.quadraticCurveTo(fx2-4*fw,-5,fx2-9.6*fw,-7);g.lineTo(fx2-10.5*fw,-2);if(sP>.4){g.lineTo(-12,-2)}}
-   else{g.lineTo(12,hs===1?6:2.5);g.quadraticCurveTo(0,hs===1?8:4.5,-12,hs===1?6:2.5)}
-   g.closePath();cbF(W||hcol,2);g.strokeStyle=hcolH;g.lineWidth=1.4;g.lineCap='round';g.beginPath();g.moveTo(-5+face.x*.3,-12);g.quadraticCurveTo(face.x*.3,-13.2,5+face.x*.3,-12);g.stroke();
+  else{cbHairCap(psi,W||hcol,hcolH,hs,face);
    if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<-.3)continue;cbRR(r.x-2.2,-6,4.4,17,2.2);cbF(W||hcol,1.8)}}
    if(hs===2){const pt=cbRot(Math.PI,psi,12);if(pt.z>=0){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6;g.beginPath();g.ellipse(pt.x+sw3,-1,4,8,.3,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x-1.5,-9,3,2.6)}}}}
  g.shadowBlur=0;if(ap[6]){g.save();g.scale(1.25,1.25);drawHorns(ap[6]);g.restore()}
