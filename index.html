@@ -46,6 +46,8 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 .cls small{font-size:12px;color:var(--mut);line-height:1.2}
 .cls i{width:14px;height:14px;border-radius:50%;display:block}
 .roster{display:grid;gap:8px}
+.mkh{display:flex;align-items:center;gap:12px;margin-bottom:4px}.mkh h2{font-family:Cinzel,serif;color:var(--gold);margin:0;font-size:22px}
+#start.mk .gate,#start.mk .sub{display:none}#start.mk h1{font-size:30px;margin-top:0}
 .rc{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#140d0dcc}
 .rc div{display:grid;line-height:1.25}
 .rc b{font-family:Cinzel,serif}
@@ -255,19 +257,26 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
   </svg>
   <h1>Mörkervalv</h1>
   <p class="sub">Sju zoner, dungeons, raider, slagfält, guilder, yrken och en hel berättelse. Börja i storstaden Kronstad.</p>
-  <div id="cont"></div>
-  <form id="newF" autocomplete="off">
-   <label for="nm">Skapa ny hjälte</label>
+  <div id="selP">
+   <div id="cont"></div>
+   <button class="go" type="button" id="bNew" style="margin-top:12px">Skapa ny hjälte</button>
+   <p id="warn" class="small ctr" style="margin-top:8px" hidden>Du kan ha upp till 8 hjältar.</p>
+   <div class="ctr" style="margin-top:10px"><button class="btn" type="button" id="bOut" hidden>Logga ut</button></div>
+  </div>
+  <form id="newF" autocomplete="off" hidden>
+   <div class="mkh"><button type="button" class="btn" id="bBack">← Tillbaka</button><h2>Skapa hjälte</h2></div>
+   <canvas id="prev" width="240" height="200" style="width:156px;height:130px;display:block;margin:10px auto 0"></canvas>
+   <label for="nm">Namn</label>
    <input id="nm" maxlength="16" placeholder="Hjältens namn" required>
-   <canvas id="prev" width="240" height="200" style="width:120px;height:100px;display:block;margin:10px auto 0"></canvas>
-   <h3 class="small" style="margin:6px 0">Ras</h3>
+   <h3 class="small" style="margin:12px 0 6px">Kön</h3>
+   <div class="tabs" id="genG"></div>
+   <h3 class="small" style="margin:12px 0 6px">Ras</h3>
    <div class="cls" role="radiogroup" aria-label="Ras" id="raceG"></div>
    <h3 class="small" style="margin:12px 0 6px">Klass</h3>
    <div class="cls" role="radiogroup" aria-label="Klass" id="clsG"></div>
    <h3 class="small" style="margin:12px 0 0">Utseende</h3>
    <div id="apG"></div>
-   <p id="warn" class="small ctr" style="margin-top:8px" hidden>Du kan ha upp till 8 hjältar.</p>
-   <button class="go" style="margin-top:12px">Gå in i valvet</button>
+   <button class="go" style="margin-top:14px">Gå in i valvet</button>
   </form>
   <p class="small ctr">Spela i liggande läge. Vänster tumme går, höger tumme slåss. Dra från en förmåga för att sikta (teleport, murar, hopp). Dator: WASD, mellanslag, 1–5 (5 siktar mot musen), T, E, F, I, O, M, R, Enter.</p>
  </div>
@@ -340,19 +349,19 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <form id="chat" hidden><div class="crow"><select id="chSel" aria-label="Kanal"><option value="a">Allmän</option><option value="h">Handel</option><option value="p">Grupp</option><option value="g">Guild</option><option value="w">Viska</option><option value="n">Nära</option></select><input id="chatIn" maxlength="120" placeholder="Skriv… (/dansa, /vinka)" enterkeyhint="send"><button class="btn gold">Skicka</button><button type="button" class="x" id="chClose" aria-label="Stäng chatten">✕</button></div>
 <div class="crow" id="emoRow"><button type="button" class="btn" data-e="dans">Dansa</button><button type="button" class="btn" data-e="vinka">Vinka</button><button type="button" class="btn" data-e="sitt">Sitt</button><button type="button" class="btn" data-e="skratta">Skratta</button><button type="button" class="btn" data-e="buga">Buga</button></div></form>
 
-<script src="firebase-config.js?v=12"></script>
-<script src="firebase-bridge.js?v=12"></script>
-<script src="js/1-grund.js?v=12"></script>
-<script src="js/2-regler.js?v=12"></script>
-<script src="js/3-strid.js?v=12"></script>
-<script src="js/4-system.js?v=12"></script>
-<script src="js/5-grafik.js?v=12"></script>
-<script src="js/6-v5.js?v=12"></script>
-<script src="js/7-v6.js?v=12"></script>
-<script src="js/8-v7-v9.js?v=12"></script>
-<script src="js/9-v10.js?v=12"></script>
-<script src="js/10-v11.js?v=12"></script>
-<script src="js/11-start.js?v=12"></script>
-<script src="js/12-hudfit.js?v=12"></script>
+<script src="firebase-config.js?v=13"></script>
+<script src="firebase-bridge.js?v=13"></script>
+<script src="js/1-grund.js?v=13"></script>
+<script src="js/2-regler.js?v=13"></script>
+<script src="js/3-strid.js?v=13"></script>
+<script src="js/4-system.js?v=13"></script>
+<script src="js/5-grafik.js?v=13"></script>
+<script src="js/6-v5.js?v=13"></script>
+<script src="js/7-v6.js?v=13"></script>
+<script src="js/8-v7-v9.js?v=13"></script>
+<script src="js/9-v10.js?v=13"></script>
+<script src="js/10-v11.js?v=13"></script>
+<script src="js/11-start.js?v=13"></script>
+<script src="js/12-hudfit.js?v=13"></script>
 </body>
 </html>

@@ -179,7 +179,8 @@ const TI={ododlig:{t:'Odödliga',pre:1,c:'#e7a6ff',req:'Få Odödlighetens mante
 const dispName=(n,t)=>TI[t]?(TI[t].pre?TI[t].t+' '+n:n+', '+TI[t].t):n;
 const HS=['Kort','Långt','Hästsvans','Mohikan','Kal'],HC=['#1a1a1a','#5a3a22','#8a4a22','#c0392b','#d9b26a','#e8e8e8','#2c3a7a','#3a6ad8','#7a3ab0'],BD=['Inget skägg','Kort','Långt','Flätat'],TP=['Ingen','Ränder','Runa','Skallmask'],EC=['#1a1010','#3a7ad8','#3f9f3f','#ffe14d','#ff3b3b','#c45cff','#dfe8f2'];
 const defAp=r=>[0,{human:1,dvarg:2,nattalf:6,orc:0,odod:0,troll:3}[r]??1,r==='dvarg'?2:0,r==='orc'||r==='troll'?1:0,{nattalf:6,odod:3}[r]??0];
-const fixAp=a=>[HS,HC,BD,TP,EC,BOD,HRN,TAIL,SCAR].map((L,i)=>Math.max(0,Math.min(L.length-1,num(a&&a[i])|0)));
+const GEN=['Man','Kvinna'];
+const fixAp=a=>[HS,HC,BD,TP,EC,BOD,HRN,TAIL,SCAR,GEN].map((L,i)=>Math.max(0,Math.min(L.length-1,num(a&&a[i])|0)));
 
 /* =================== hero =================== */
 const KEY='morkervalv-hjalte';
