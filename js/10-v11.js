@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=55;let updShown=false,verOn=false,updLater=0;
+const BUILD=56;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -216,7 +216,7 @@ const ROLI={tank:'🛡',heal:'✚',dmg:'⚔'},ROLN={tank:'Tank',heal:'Helare',dm
 const roleOfSpec=(cls,spec)=>{const s=(SPEC[cls]||[]).find(x=>x.k===spec);return s?(s.r==='tank'||s.r==='heal'?s.r:'dmg'):'dmg'};
 const myRole=()=>hero?roleOfSpec(hero.cls,hero.tal&&hero.tal.spec):'dmg';
 const peerRole=q=>q&&q.lk&&ROLN[q.lk.ro]?q.lk.ro:'dmg';
-const hasShield=()=>!!hero&&myRole()==='tank'&&(hero.cls==='krigare'||hero.cls==='paladin');
+const hasShield=()=>typeof shieldOK==='function'&&shieldOK();
 const THRM={tank:3,heal:.6,dmg:1};
 /* gruppens sammansättning i samma zon */
 function groupComp(){const r={n:1,tank:myRole()==='tank'?1:0,heal:myRole()==='heal'?1:0,dmg:myRole()==='dmg'?1:0};
@@ -1398,4 +1398,189 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
  c.onclick=e=>{const p=cpos(c,e,Wd,Hd),z=wmCellAt(p.x,p.y);if(!z)return;if(typeof isAdmin==='function'&&isAdmin()){const w=wmToWorld(z,p.x,p.y);if(z===Z.z){zoneTp(w.x,w.y);return}const Zt=getZone(z),s=openSpot(Zt,w.x,w.y);closePnl();travel(z,s?{x:s.x,y:s.y}:null);msg('Admin: teleporterade till '+ZN[z]);return}worldTp(z)};
  for(const [k,n] of Object.entries(WINST)){}
  pnlB.append(Pp(isAdmin()?'Admin: klicka var som helst på kartan för att teleportera exakt dit.':'Tryck på en zon för att resa till en upplåst waypoint där. Blå prickar är dina waypoints, romber är ingångar till dungeons och raider.','small','margin-top:6px;text-align:center'))}}
+
+/* =================== spellbok: 15 förmågor per klass, välj 5 till knapparna =================== */
+const SPN={
+ krigare:[
+  {n:'Hån',lvl:4,mp:5,cd:8,t:'taunt',e:'phys',g:'shout'},
+  {n:'Åskknall',lvl:6,mp:10,cd:6,t:'thunder',r:140,m:1.1,deb:'slow',dd:4,e:'earth',g:'quake'},
+  {n:'Storma',lvl:8,mp:8,cd:12,t:'charge',range:360,m:.8,e:'phys',g:'sword'},
+  {n:'Sköldslag',lvl:12,mp:10,cd:8,t:'target',range:110,m:2,deb:'stun',dd:1.5,e:'phys',g:'shield'},
+  {n:'Exekvera',lvl:15,mp:14,cd:10,t:'execute',range:110,m:3,e:'blood',g:'sword'},
+  {n:'Sköldblock',lvl:18,mp:8,cd:20,t:'buff',k:'dr',v:.5,dur:4,e:'phys',g:'shield'},
+  {n:'Sista striden',lvl:25,mp:10,cd:90,t:'buff',k:'dr',v:.7,dur:8,heal:.3,e:'blood',g:'drop'},
+  {n:'Skräckrop',lvl:30,mp:12,cd:30,t:'ring',r:170,m:.3,deb:'fear',dd:3,e:'shadow',g:'shout'},
+  {n:'Hjältemod',lvl:40,mp:15,cd:60,t:'buff',k:'haste',v:1.3,dur:10,e:'blood',g:'shout'}],
+ paladin:[
+  {n:'Hån',lvl:4,mp:5,cd:8,t:'taunt',e:'holy',g:'shout'},
+  {n:'Läkande hand',lvl:6,mp:14,cd:5,t:'allyheal',f:.3,e:'holy',g:'cross'},
+  {n:'Konsekrering',lvl:8,mp:14,cd:10,t:'thunder',r:130,m:1,deb:'burn',dd:5,e:'holy',g:'sun'},
+  {n:'Helig sköld',lvl:12,mp:16,cd:12,t:'absorb',v:1.2,e:'holy',g:'shield'},
+  {n:'Domens slag',lvl:15,mp:12,cd:8,t:'target',range:120,m:3,e:'holy',g:'hammer'},
+  {n:'Välsignelse',lvl:18,mp:12,cd:8,t:'hotally',v:1,dur:4,e:'holy',g:'sun'},
+  {n:'Försoning',lvl:30,mp:24,cd:20,t:'grpheal',f:.2,e:'holy',g:'cross'},
+  {n:'Hämnande vrede',lvl:40,mp:20,cd:90,t:'buff',k:'dmg',v:1.3,dur:12,wings:1,e:'holy',g:'sun'}],
+ prast:[
+  {n:'Förnyelse',lvl:2,mp:10,cd:2,t:'hotally',v:1,dur:4,e:'holy',g:'sun'},
+  {n:'Kraftord: Barriär',lvl:4,mp:14,cd:6,t:'absorb',v:1.4,e:'holy',g:'shield'},
+  {n:'Kedjeläkning',lvl:6,mp:18,cd:3,t:'chainheal',f:.28,jumps:4,e:'holy',g:'cross'},
+  {n:'Smärta',lvl:8,mp:10,cd:6,t:'dot',range:400,deb:'burn',m:.6,dd:10,e:'shadow',g:'eye'},
+  {n:'Bleknande',lvl:12,mp:8,cd:30,t:'buff',k:'dodge',v:1,dur:3,fade:1,e:'shadow',g:'eye'},
+  {n:'Psykiskt skrik',lvl:15,mp:14,cd:25,t:'ring',r:160,m:.3,deb:'fear',dd:3,e:'shadow',g:'shout'},
+  {n:'Helig nova',lvl:18,mp:18,cd:8,t:'nova',r:150,m:1,f:.12,e:'holy',g:'sun'},
+  {n:'Skyddande ande',lvl:30,mp:20,cd:60,t:'buff',k:'dr',v:.6,dur:8,e:'holy',g:'shield'},
+  {n:'Hymn',lvl:40,mp:35,cd:60,t:'grpheal',f:.5,e:'holy',g:'cross'}],
+ rogue:[
+  {n:'Ryggstöt',lvl:1,mp:10,cd:4,t:'target',range:110,m:2.2,e:'phys',g:'dagger'},
+  {n:'Dolkkast',lvl:6,mp:8,cd:5,t:'shot',m:1.8,e:'phys',g:'dagger'},
+  {n:'Njurstöt',lvl:8,mp:12,cd:15,t:'target',range:110,m:1.5,deb:'stun',dd:3,e:'phys',g:'dagger'},
+  {n:'Fläkta knivar',lvl:12,mp:14,cd:8,t:'ring',r:110,m:1.2,deb:'poison',dd:4,e:'poison',g:'whirl'},
+  {n:'Garrott',lvl:15,mp:12,cd:10,t:'dot',range:110,deb:'poison',m:.8,dd:8,e:'blood',g:'drop'},
+  {n:'Undanflykt',lvl:18,mp:10,cd:40,t:'buff',k:'dodge',v:1,dur:4,e:'shadow',g:'eye'},
+  {n:'Blind',lvl:25,mp:12,cd:30,t:'target',range:200,m:.1,deb:'fear',dd:5,e:'shadow',g:'eye'},
+  {n:'Smygattack',lvl:35,mp:16,cd:12,t:'target',range:110,m:3,deb:'stun',dd:2,e:'shadow',g:'dagger'},
+  {n:'Adrenalin',lvl:40,mp:15,cd:60,t:'buff',k:'haste',v:1.5,dur:8,e:'blood',g:'drop'}],
+ dh:[
+  {n:'Demonbett',lvl:1,mp:8,cd:4,t:'target',range:110,m:2,e:'fel',g:'dagger'},
+  {n:'Immolering',lvl:6,mp:12,cd:10,t:'ring',r:120,m:1,deb:'burn',dd:5,e:'fel',g:'sun'},
+  {n:'Fel-rus',lvl:8,mp:10,cd:10,t:'blink',d:200,e:'fel',g:'bolt'},
+  {n:'Kaosnova',lvl:12,mp:16,cd:30,t:'ring',r:140,m:.8,deb:'stun',dd:2,e:'fel',g:'quake'},
+  {n:'Själsklyvning',lvl:15,mp:14,cd:8,t:'target',range:110,m:3,e:'shadow',g:'sword'},
+  {n:'Glaivstorm',lvl:18,mp:16,cd:10,t:'volley',n2:5,spread:.25,k2:'glaiv',m:1,e:'phys',g:'whirl'},
+  {n:'Mörker',lvl:25,mp:12,cd:40,t:'buff',k:'dodge',v:1,dur:4,e:'shadow',g:'eye'},
+  {n:'Feleld',lvl:30,mp:14,cd:8,t:'dot',range:380,deb:'burn',m:.8,dd:8,e:'fel',g:'sun'},
+  {n:'Vredesbrand',lvl:40,mp:20,cd:60,t:'buff',k:'dmg',v:1.3,dur:10,e:'fel',g:'sun'}],
+ jagare:[
+  {n:'Arkant skott',lvl:1,mp:8,cd:4,t:'shot',m:2,e:'arcane',g:'bolt'},
+  {n:'Mångskott',lvl:6,mp:12,cd:8,t:'volley',n2:5,spread:.18,k2:'pil',m:.9,e:'phys',g:'bolt'},
+  {n:'Ormbett',lvl:8,mp:10,cd:8,t:'dot',range:420,deb:'poison',m:.7,dd:8,e:'poison',g:'drop'},
+  {n:'Avstånd',lvl:12,mp:8,cd:14,t:'blink',d:200,e:'nature',g:'bolt'},
+  {n:'Kallt öga',lvl:15,mp:12,cd:40,t:'buff',k:'crit',v:1,dur:5,e:'phys',g:'eye'},
+  {n:'Eldpil',lvl:18,mp:14,cd:9,t:'shot',m:3,deb:'burn',dd:5,e:'fire',g:'sun'},
+  {n:'Spikfälla',lvl:25,mp:14,cd:14,t:'ring',r:140,m:.8,deb:'slow',dd:5,e:'earth',g:'quake'},
+  {n:'Dödande skott',lvl:35,mp:20,cd:14,t:'shot',m:5,e:'blood',g:'bolt'},
+  {n:'Vilddjurets vrede',lvl:40,mp:20,cd:60,t:'buff',k:'dmg',v:1.3,dur:10,e:'nature',g:'shout'}],
+ magiker:[
+  {n:'Frostbult',lvl:1,mp:10,cd:3,t:'shot',m:2,deb:'slow',dd:3,e:'frost',g:'bolt'},
+  {n:'Arkan explosion',lvl:6,mp:14,cd:6,t:'ring',r:120,m:1.5,e:'arcane',g:'quake'},
+  {n:'Flamstråle',lvl:12,mp:16,cd:10,t:'beam',len:320,m:2.5,e:'fire',g:'bolt'},
+  {n:'Förvandla',lvl:15,mp:14,cd:25,t:'target',range:380,m:.05,deb:'fear',dd:6,e:'arcane',g:'eye'},
+  {n:'Isspjut',lvl:18,mp:16,cd:8,t:'shot',m:3,deb:'freeze',dd:1.5,e:'frost',g:'bolt'},
+  {n:'Isblock',lvl:25,mp:15,cd:90,t:'buff',k:'immune',v:1,dur:4,e:'frost',g:'shield'},
+  {n:'Manasköld',lvl:30,mp:20,cd:30,t:'absorb',v:1,self:1,e:'arcane',g:'shield'},
+  {n:'Meteor',lvl:40,mp:30,cd:30,t:'ring',r:180,m:3,deb:'burn',dd:6,e:'fire',g:'sun'}],
+ warlock:[
+  {n:'Skuggbult',lvl:1,mp:10,cd:3,t:'shot',m:2.2,e:'shadow',g:'bolt'},
+  {n:'Förbannelse',lvl:6,mp:10,cd:8,t:'dot',range:420,deb:'poison',m:.6,dd:10,e:'shadow',g:'eye'},
+  {n:'Eldsregn',lvl:8,mp:16,cd:10,t:'ring',r:140,m:1.2,deb:'burn',dd:5,e:'fire',g:'sun'},
+  {n:'Dödsspiral',lvl:12,mp:14,cd:20,t:'target',range:380,m:2,deb:'fear',dd:2,heal:.15,e:'shadow',g:'drop'},
+  {n:'Livstapp',lvl:15,mp:12,cd:15,t:'hot',f:.3,dur:6,e:'shadow',g:'drop'},
+  {n:'Själssköld',lvl:18,mp:14,cd:30,t:'absorb',v:1.2,self:1,e:'shadow',g:'shield'},
+  {n:'Skuggraseri',lvl:25,mp:18,cd:30,t:'ring',r:150,m:1,deb:'stun',dd:2,e:'shadow',g:'quake'},
+  {n:'Demonform',lvl:35,mp:20,cd:60,t:'buff',k:'dmg',v:1.3,dur:10,e:'fel',g:'sun'},
+  {n:'Helvetesbrand',lvl:40,mp:25,cd:20,t:'ring',r:170,m:2.5,deb:'burn',dd:6,e:'fel',g:'sun'}],
+ druid:[
+  {n:'Vrede',lvl:1,mp:10,cd:3,t:'shot',m:2,e:'nature',g:'sun'},
+  {n:'Månskott',lvl:6,mp:10,cd:8,t:'dot',range:400,deb:'burn',m:.7,dd:8,e:'arcane',g:'sun'},
+  {n:'Livsblom',lvl:8,mp:12,cd:3,t:'hotally',v:1,dur:4,e:'nature',g:'drop'},
+  {n:'Läkande beröring',lvl:10,mp:16,cd:5,t:'allyheal',f:.35,e:'nature',g:'cross'},
+  {n:'Barkhud',lvl:15,mp:12,cd:40,t:'buff',k:'dr',v:.6,dur:8,e:'earth',g:'shield'},
+  {n:'Tyfon',lvl:18,mp:16,cd:20,t:'ring',r:140,m:1,deb:'stun',dd:2,e:'nature',g:'whirl'},
+  {n:'Orkan',lvl:25,mp:22,cd:30,t:'ring',r:170,m:1.6,deb:'slow',dd:4,e:'nature',g:'whirl'},
+  {n:'Vildväxt',lvl:30,mp:24,cd:20,t:'grpheal',f:.25,e:'nature',g:'cross'}]};
+for(const c in SPN)for(const s of SPN[c])if(!ICON[s.n])ICON[s.n]=[s.e||'arcane',s.g||'bolt'];
+/* hela boken för en klass: grundförmågan, klassens gamla förmågor, de tre spec-förmågorna och de nya */
+function spBook(cls){cls=cls||hero.cls;const base=_abBaseSP(),out=[];out.push(Object.assign({},base[0],{lvl:1}));
+ for(const x of AB[cls]||[])out.push(x);if(UT[cls])out.push(UT[cls]);
+ for(const sp of SPEC[cls]||[])if(SAB[sp.k])out.push(Object.assign({lvl:10,spec:sp.k,specN:sp.n},SAB[sp.k]));
+ for(const x of SPN[cls]||[])if(!out.some(o=>o.n===x.n))out.push(x);
+ return out.slice(0,15)}
+const _abBaseSP=abBase;
+function spOK(ab){if(!ab)return 'Tom plats';if(hero.lvl<(ab.lvl||1))return 'Låses upp på nivå '+ab.lvl;if(ab.spec){const sp=specOf();if(!sp||sp.k!==ab.spec)return 'Kräver specen '+ab.specN;}return ''}
+abBase=function(){const def=_abBaseSP();if(!hero||!Array.isArray(hero.sbar))return def;const book=spBook();
+ return [0,1,2,3,4].map(i=>{const n=hero.sbar[i];const ab=n&&book.find(b=>b.n===n);if(!ab)return def[i]||{n:'Tom',lvl:1,t:'nospec',mp:0,cd:0};const why=spOK(ab);return why&&ab.spec?Object.assign({},ab,{t:'nospec',lockMsg:why}):ab})};
+// grundförmågan körs via sin typ, inte via plats 1
+{const _uaSP=useAb;useAb=function(i,tg){const ab=abList()[i];if(ab&&ab.lockMsg){msg(ab.lockMsg);return}return _uaSP(i,tg)}}
+/* nya förmågetyper */
+function spAlly(range,self){let best=self?{self:1,hp:P.hp/S.mhp}:null,bh=self?P.hp/S.mhp:1.01;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>range)continue;const h=num(q.hp,1);if(h<bh){bh=h;best=q}}return best}
+function spSend(q,o){if(room&&q&&q.id)room.emit('spx',Object.assign({to:q.id},o)).catch(()=>{})}
+function spAbsorbAmt(ab){return Math.round(S.mhp*.2*(ab.v||1)*S.healm)}
+function spHotAmt(ab){return Math.round(S.mhp*.05*(ab.v||1)*S.healm)}
+function spGiveAbsorb(v){P.absorb=Math.max(P.absorb||0,v);P.absT=performance.now()+15000;pop(P.x,P.y-90,'Sköld '+v,'#ffe9a0')}
+function spGiveHot(v,dur){P.hot={t:dur,f:v/S.mhp};pop(P.x,P.y-90,'+'+v+'/s','#7dff9a')}
+{const _caSP=castAb;castAb=function(ab){const D=dmgNow()*S.abm*(P.stealth?2:1);
+ switch(ab.t){
+ case 'taunt':taunt();fx.push({k:'ring',x:P.x,y:P.y,r:230,c:'#ff5a3a',t:.5,m:.5});for(const m of mobs)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<230){m.aggro=1}pop(P.x,P.y-74,ab.n,'#ff8a5a');return;
+ case 'thunder':actBreak();area(ab.r,ab.m*S.abm,(ELC[ab.e]||ELC.earth)[1],ab.deb,ab.dd);for(const m of mobs)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<ab.r+m.r){m.lth=(m.lth||0)+D*2;m.aggro=1}fx.push({k:'shock',x:P.x,y:P.y,r:ab.r,t:.4,m:.4});return;
+ case 'charge':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();const a=Math.atan2(t.y-P.y,t.x-P.x),d=Math.max(0,Math.hypot(t.x-P.x,t.y-P.y)-(t.r||16)-24);fx.push({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.4,m:.4});for(let s=0;s<d;s+=16)move(P,Math.cos(a)*Math.min(16,d-s),Math.sin(a)*Math.min(16,d-s));P.face=a;if(t.id){pvpHit(t,D*ab.m);return}hitMob(t,D*ab.m);if(!t.dead)applyDeb(t,'stun',1,0);return}
+ case 'execute':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);const low=t.hp/t.mhp<.35;if(t.id){pvpHit(t,D*ab.m*(low?2:1));return}hitMob(t,D*ab.m*(low?2:1));if(low)pop(t.x,t.y-60,'Exekvera!','#ff3a4a');return}
+ case 'chainheal':{let cur=spAlly(450,true);if(!cur){heal(ab.f*S.healm);return}let f=ab.f*S.healm,px=P.x,py=P.y;const done=new Set();
+  for(let j=0;j<(ab.jumps||4)&&cur;j++){const cx=cur.self?P.x:cur.x,cy=cur.self?P.y:cur.y;fx.push({k:'beam',x1:px,y1:py-20,x2:cx,y2:cy-20,c:'#fff3b0',t:.5,m:.5});
+   if(cur.self)heal(f);else{room&&room.emit('heal',{to:cur.id,f:Math.min(.8,f)}).catch(()=>{});pop(cx,cy-70,'+','#7dff9a')}done.add(cur.self?'me':cur.id);px=cx;py=cy;f*=.7;
+   let nx=null,bd=240;const cand=[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&!enemyPeer(q)&&!done.has(q.id));if(!done.has('me'))cand.push({self:1,x:P.x,y:P.y});for(const q of cand){const d=Math.hypot(q.x-cx,q.y-cy);if(d<bd){bd=d;nx=q}}cur=nx}
+  cntAdd('heals');thrHeal&&thrHeal(S.mhp*ab.f*S.healm);return}
+ case 'absorb':{const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v);else{spSend(q,{k:'abs',v});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}
+ case 'hotally':{const q=spAlly(450,true),v=spHotAmt(ab);if(!q||q.self)spGiveHot(v,ab.dur);else{spSend(q,{k:'hot',v,d:ab.dur});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'+'+v+'/s','#7dff9a')}return}
+ case 'nova':area(ab.r,ab.m*S.abm,'#fff3b0');heal(ab.f*S.healm);healParty(ab.f*S.healm,1);return;
+ case 'stealth':if(P.stealth){P.stealth=false;pop(P.x,P.y-72,'Synlig','#d6d6e6');return}P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});pop(P.x,P.y-72,'Osynlig','#d6d6e6');return}
+ const r=_caSP(ab);if(r!==false&&ab.heal&&ab.t==='target')heal(ab.heal*S.healm);if(r!==false&&ab.fade)for(const m of mobs)if(m.lth)m.lth*=.3;return r}}
+// osynlighet: rogues smyger inte längre av sig själva
+AB.rogue[1]=Object.assign({},AB.rogue[1],{n:'Osynlighet',cd:2,mp:5});if(ICON['Försvinna'])ICON['Osynlighet']=ICON['Försvinna'];
+// absorbering
+{const _hpSP=hurtP;hurtP=function(d,pvp,src){if(!(P.absorb>0)||P.dead>0)return _hpSP(d,pvp,src);if(performance.now()>(P.absT||0)){P.absorb=0;return _hpSP(d,pvp,src)}
+ const H=P.hp,A=P.absorb;P.hp=H+A;const r=_hpSP(d,pvp,src);if(P.dead>0){P.absorb=0;return r}const L=H+A-P.hp,used=Math.min(A,L);P.absorb=A-used;P.hp=Math.min(S.mhp,P.hp-P.absorb);if(used>0)pop(P.x,P.y-54,'Absorberat '+Math.round(used),'#ffe9a0');return r}}
+let spOn=0;function spTick(){if(!spOn&&room&&room.on){spOn=1;try{room.on('spx',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=peers.get(m.peer);
+ if(d.k==='abs'){spGiveAbsorb(Math.max(0,Math.min(20000,num(d.v)|0)));if(q)msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(5000,num(d.v)|0)),Math.max(1,Math.min(10,num(d.d)||4)))}},()=>{})}catch(e){}}}
+{const _uSP=update;update=function(dt,now){_uSP(dt,now);spTick()}}
+/* spellboken */
+let spSel=null;
+PANELS.spb=T2=>{T2.textContent='Spellbok · '+CL[hero.cls].n;const book=spBook(),bar=abList();
+ pnlB.append(Pp('Din klass har '+book.length+' förmågor. Välj vilka fem som ska ligga på knapparna 1–5: tryck på en förmåga och sedan på en plats.','small'));
+ pnlB.append(H3('Dina knappar'),el('div',{className:'spbar'},...bar.map((ab,i)=>{const b=el('button',{type:'button',className:'spslot'+(spSel?' pick':''),on:()=>{if(!spSel)return;spPlace(i,spSel)}},el('b',{textContent:String(i+1)}),el('span',{textContent:ab.lockMsg?ab.n+' (låst)':ab.n}));return b})));
+ if(spSel)pnlB.append(Pp('Välj en plats för '+spSel.n+' · eller tryck på förmågan igen för att avbryta.','','color:#ffd97a'));
+ pnlB.append(H3('Alla förmågor'),el('div',{className:'spgrid'},...book.map(ab=>{const why=spOK(ab),el2=(ICON[ab.n]||['arcane'])[0],col=(ELC[el2]||ELC.arcane)[1],onBar=bar.some(x=>x.n===ab.n);
+  return el('button',{type:'button',className:'spcard'+(why?' lock':'')+(spSel&&spSel.n===ab.n?' sel':''),style:'border-color:'+col+'66',on:()=>{if(why&&!ab.spec){msg(why);return}spSel=spSel&&spSel.n===ab.n?null:ab;renderPnl()}},
+   el('div',{className:'sph'},el('i',{style:'background:'+col}),el('b',{textContent:ab.n,style:'color:'+col}),onBar?el('em',{textContent:'På knapp'}):null),
+   el('div',{className:'spd',textContent:spDesc(ab)}),
+   el('div',{className:'spm',textContent:(ab.t==='basic'?'Grundförmåga':(ab.mp?ab.mp+' mana':'')+(ab.cd?' · '+ab.cd+' s':''))+(why?' · '+why:' · nivå '+(ab.lvl||1))}))})));
+ pnlB.append(el('div',{className:'row',style:'margin-top:8px'},Bt('Återställ standard',()=>{delete hero.sbar;dirty=1;spSel=null;msg('Knapparna återställda');renderPnl()})))};
+function spPlace(i,ab){if(!Array.isArray(hero.sbar))hero.sbar=abList().map(a=>a.n);const j=hero.sbar.indexOf(ab.n);if(j>=0&&j!==i){hero.sbar[j]=hero.sbar[i];const t=P.acd[j];P.acd[j]=P.acd[i];P.acd[i]=t}else{P.acd[i]=Math.max(P.acd[i]||0,3)}hero.sbar[i]=ab.n;spSel=null;dirty=1;msg(ab.n+' ligger nu på knapp '+(i+1));renderPnl()}
+const SPBK={dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'};
+function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger '+DEBN[ab.deb].toLowerCase()+(ab.dd?' i '+ab.dd+' s':''):'';
+ switch(ab.t){case 'basic':return CL[hero.cls].d;
+ case 'buff':return SPBK[ab.k]+(ab.k==='dr'?' ('+Math.round((1-ab.v)*100)+' %)':'')+' i '+ab.dur+' s'+(ab.heal?' och läker '+pc(ab.heal)+' av ditt liv':'')+(ab.fade?'. Monstren glömmer dig':'');
+ case 'ring':return 'Skadar alla runt dig ('+pc(ab.m)+' av din skada)'+deb;
+ case 'thunder':return 'Skadar alla runt dig ('+pc(ab.m)+')'+deb+'. Drar till sig monstrens hot';
+ case 'target':return 'Slag mot ett mål ('+pc(ab.m)+' av din skada)'+deb+(ab.heal?' och läker dig '+pc(ab.heal):'');
+ case 'dot':return 'Skada över tid på ett mål'+deb;
+ case 'shot':return 'Kraftig projektil ('+pc(ab.m)+')'+deb;
+ case 'volley':return ab.n2+' projektiler ('+pc(ab.m)+' var)';
+ case 'beam':return 'Stråle som skadar allt i en linje ('+pc(ab.m)+')';
+ case 'blink':return 'Teleporterar dig framåt';
+ case 'stealth':return 'Bli osynlig · tryck igen för att synas. Första slaget ur osynlighet gör dubbel skada';
+ case 'hot':return 'Läker dig '+pc(ab.f)+' av ditt liv under '+ab.dur+' s';
+ case 'allyheal':return 'Läker den i gruppen som behöver det mest ('+pc(ab.f)+' av deras liv)';
+ case 'grpheal':return 'Läker dig och hela gruppen runt dig ('+pc(ab.f)+')';
+ case 'taunt':return 'Hånar alla fiender runt dig så att de anfaller dig';
+ case 'charge':return 'Stormar fram till närmaste fiende, slår och bedövar 1 s';
+ case 'execute':return 'Kraftigt slag ('+pc(ab.m)+'), dubbel skada mot mål under 35 % liv';
+ case 'chainheal':return 'Läker den som behöver det mest och studsar vidare till '+((ab.jumps||4)-1)+' till i närheten, 30 % svagare för varje studs';
+ case 'absorb':return 'Sköld som tar upp '+(hero?spAbsorbAmt(ab):'')+' skada på '+(ab.self?'dig':'den i gruppen som behöver det mest')+' (15 s)';
+ case 'hotally':return 'Läker +'+(hero?spHotAmt(ab):'')+' liv per sekund i '+ab.dur+' s på den som behöver det mest';
+ case 'nova':return 'Skadar alla runt dig och läker dig och gruppen '+pc(ab.f);
+ case 'leap':return 'Hoppar dit du siktar'+(ab.m?' och skadar alla där du landar ('+pc(ab.m)+')':'');case 'tele':return 'Teleporterar dig dit du siktar';case 'gate':return 'Öppnar en portal dit du siktar';
+ case 'wall':return 'Bygger en mur där du siktar';case 'tame':return 'Tämj ett vilddjur som slåss för dig';case 'summon':return 'Frammanar en demon som slåss för dig';case 'gate':return 'Öppnar en portal';case 'grpheal2':return '';
+ default:return ab.d||''}}
+addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='p'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();if(pnlK==='spb')closePnl();else{spSel=null;openPnl('spb')}}},true);
+/* sköldar */
+SL.skold=['Rundsköld','Tornsköld','Drakfjällssköld'];SLN.skold='Sköld';LEG.skold=['Bastionen','Ekovalvet','Gryningsmuren'];
+const TWOH=['Stav','Båge','Glaiv'],shieldCls=()=>!!hero&&(hero.cls==='krigare'||hero.cls==='paladin');
+const shieldOK=()=>shieldCls()&&!!hero.eq.skold&&!(hero.eq.vapen&&TWOH.includes(hero.eq.vapen.b));
+{const _mkSK=mkItem;mkItem=function(lv,boost,cls,slot){if(!slot&&Math.random()<.07)slot='skold';return _mkSK(lv,boost,cls,slot)}}
+{const _etSK=equipToggle;equipToggle=function(it){if(it&&it.s==='skold'){const worn=hero.eq.skold&&hero.eq.skold.id===it.id;if(!worn){if(!shieldCls()){msg('Bara Warriors och Paladins kan bära sköld');return}if(hero.eq.vapen&&TWOH.includes(hero.eq.vapen.b)){msg('Du behöver ett enhandsvapen för att bära sköld');return}}
+  if(worn){if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.eq.skold=null;hero.bag.push(it)}else{const old=hero.eq.skold;hero.eq.skold=it;hero.bag=hero.bag.filter(x=>x.id!==it.id);if(old)hero.bag.push(old);try{collect(it)}catch(e){}}
+  sel=null;recalc();LK=look();LKF=lkFull();dirty=1;renderPnl();return}
+ const r=_etSK(it);if(it&&it.s==='vapen'&&hero.eq.vapen===it&&TWOH.includes(it.b)&&hero.eq.skold){if(hero.bag.length<BAG){hero.bag.push(hero.eq.skold);hero.eq.skold=null;msg('Tvåhandsvapen · skölden lades i väskan');recalc();LKF=lkFull()}}return r}}
+{const _fhSK=fixHero;fixHero=function(h){const n=_fhSK(h);if(n&&h){const it=fixItem(h.eq&&h.eq.skold);if(it&&it.s==='skold')n.eq.skold=it;if(Array.isArray(h.sbar))n.sbar=h.sbar.slice(0,5).map(x=>String(x||'').slice(0,40))}return n}}
+{const _v11SK=v11St;v11St=function(o){_v11SK(o);if(shieldOK())o.block=Math.min(.6,(o.block||0)+.12)}}
 

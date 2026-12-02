@@ -34,7 +34,7 @@ function skill(ab){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tyst
 function abList(){return abBase().map((x,i)=>abMod(x,i))}
 function abBase(){const a=[{n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9}];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
 function useAb(i,tg){if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return;const ab=abList()[i];if(!ab)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
- if(i===0){ABX=ab.dmx||1;try{skill(ab)}finally{ABX=1}return}if(P.db.silence){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
+ if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab)}finally{ABX=1}return}if(P.db.silence){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
  if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}
  let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
 function castAb(ab){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
@@ -222,7 +222,7 @@ PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl+(h
  pnlB.append(el('div',{className:'stats'},...[['Skada',Math.round(S.dmg)],['Försvar',S.def],['Liv',S.mhp],['Mana',S.mmp],['PvP-mot.',S.res]].map(([a,b])=>el('div',null,el('b',{textContent:b}),a))));
  pnlB.append(tabs(invTab,[['eq','Utrustning'],['tal','Talanger'+(hero.sp||talPts()>talUsed()?' •':'')],['trad','Förmågeträd'+(skPts()>skUsed()?' •':'')],['mat','Material'],['quest','Uppdrag'],['stil','Stil'],['inst','Inställningar']],k=>invTab=k));
  if(invTab==='eq'){
-  pnlB.append(H3('Utrustat'),el('div',{className:'grid'},...SLOTS.map(k=>cell(hero.eq[k],SLN[k]))));
+  pnlB.append(H3('Utrustat'),el('div',{className:'grid'},...[...SLOTS,...(hero.cls==='krigare'||hero.cls==='paladin'?['skold']:[])].map(k=>cell(hero.eq[k],SLN[k]))));
   pnlB.append(H3('Väska '+hero.bag.length+'/'+BAG),bagSearch(),bagGrid(),el('div',{className:'row',style:'margin-top:6px'},Bt('Sortera: sällsynthet',()=>bagSort('r')),Bt('Plats',()=>bagSort('s')),Bt('Uppgraderingar först',()=>bagSort('u'))));
   if(sel&&sel.s==='pet'){const it=sel,has=hero.pets.includes(it.pk);pnlB.append(itemDetail(it,[Bt(has?'Du har redan den':'Lär dig husdjuret',()=>{hero.pets.push(it.pk);hero.pet=it.pk;hero.bag=hero.bag.filter(x=>x.id!==it.id);sel=null;msg(PETS[it.pk].n+' följer dig nu');dirty=1;renderPnl()},'gold',has),Bt(nearVendor()?'Sälj · '+it.v+' guld':'Sälj hos Handlaren',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!nearVendor()){startSellTrip(it);return}hero.bag=hero.bag.filter(x=>x.id!==it.id);hero.gold+=it.v;sel=null;dirty=1;renderPnl()},'red')]))}
   else if(sel){const worn=hero.eq[sel.s]&&hero.eq[sel.s].id===sel.id;const it=sel;

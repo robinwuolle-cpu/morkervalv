@@ -150,6 +150,7 @@ function baseStats(it,q){const lv=it.lv;
  else if(it.s==='handskar'){it.dmg=Math.round((1+lv*.5)*q);it.def=Math.round((1+lv*.6)*q)}
  else if(it.s==='stovlar')it.def=Math.round((1+lv)*q);
  else if(it.s==='mantel'){it.def=Math.round((1+lv*.8)*q);it.mp=Math.round(lv*1.5*q)}
+ else if(it.s==='skold'){it.def=Math.round((3+lv*2)*q);it.hp=Math.round(lv*1.2*q)}
  else{it.hp=Math.round((4+lv*3)*q*.6);it.mp=Math.round((3+lv*2)*q*.6)}}
 function value(it){return Math.max(1,Math.round((it.dmg*3+it.def*2+it.hp+it.mp+it.res*2)*(1+it.r*.6)/2))}
 function mkItem(lv,boost,cls,slot){
@@ -227,7 +228,7 @@ const talUsed=()=>Object.values(hero.tal.p).reduce((a,b)=>a+b,0);
 function buffV(k){const b=P.buffs[k];return b&&b.until>performance.now()?b.v:0}
 let fortMine=false;
 function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0;
- for(const k of SLOTS){const it=hero.eq[k];if(it){d+=itemStat(it,'dmg');df+=itemStat(it,'def');hp+=itemStat(it,'hp');mp+=itemStat(it,'mp');res+=itemStat(it,'res')}}
+ for(const k of [...SLOTS,'skold']){const it=hero.eq[k];if(k==='skold'&&!(typeof shieldOK==='function'&&shieldOK()))continue;if(it){d+=itemStat(it,'dmg');df+=itemStat(it,'def');hp+=itemStat(it,'hp');mp+=itemStat(it,'mp');res+=itemStat(it,'res')}}
  const now=performance.now(),rc=hero.race,sp=specOf(),role=sp?sp.r:'',cl=hero.cls,s=Object.assign({},hero.st),melee=c.st==='m',par=1+.01*Math.min(100,hero.par);if(cl==='krigare')s.str+=5;if(cl==='rogue')s.agi+=10;if(cl==='magiker')s.int+=10;if(cl==='warlock')s.int+=5;
  let dm=(c.dmg+(l-1)*2.2+d+(melee?s.str:s.int)*.35)*(P.bE>now?1.25:1)*(rc==='orc'?1.08:1)*(1+.03*talR(0))*(role==='dmg'?1.1:1)*par;
  let de=(df*(P.bF>now?1.25:1)*(rc==='dvarg'?1.15:1)+(rc==='dvarg'?3:0))*(1+(role==='tank'?.06*talR(3):0))*(role==='tank'?1.15:1);
