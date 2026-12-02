@@ -78,7 +78,7 @@ function update(dt,now){padPoll();v10Upd(dt,now);v11Upd(dt);
  loot=loot.filter(l=>!l.gone);if(loot.length>80)loot.splice(0,loot.length-80);
  for(const f of fx){f.t-=dt;if(f.k==='spark'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt}}fx=fx.filter(f=>f.t>0);
  for(const t of txt){t.t-=dt*.9;t.y-=dt*34}txt=txt.filter(t=>t.t>0);
- for(const q of peers.values()){if(q.z!==Z.z)continue;const k=Math.min(1,dt*10),ox=q.x,oy=q.y;q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;if(Math.hypot(q.tx-q.x,q.ty-q.y)>400){q.x=q.tx;q.y=q.ty}const mv=Math.hypot(q.x-ox,q.y-oy);q.wk+=mv*.12;q.swing-=dt;if(mv>1&&Math.random()<(q.lk.mo?.4:SETG.lowfx?0:.1)&&!(q.lk.mo&&MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly))fx.push({k:'dust',x:q.x,y:q.y+2,t:.6,m:.6});petFollow(q,q.f,dt);
+ for(const q of peers.values()){if(q.z!==Z.z)continue;const ox=q.x,oy=q.y;peerInterp(q,dt);const mv=Math.hypot(q.x-ox,q.y-oy);q.wk+=mv*.12;q.swing-=dt;if(mv>1&&Math.random()<(q.lk.mo?.4:SETG.lowfx?0:.1)&&!(q.lk.mo&&MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly))fx.push({k:'dust',x:q.x,y:q.y+2,t:.6,m:.6});petFollow(q,q.f,dt);
   if(q.lk.cp){q.cpx=q.cpx==null?q.x:q.cpx+(q.x+30-q.cpx)*Math.min(1,dt*3);q.cpy=q.cpy==null?q.y:q.cpy+(q.y+16-q.cpy)*Math.min(1,dt*3)}}
  if(P.duel){const q=peers.get(P.duel.with);if(!q||q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>900){P.duel=null;msg('Duellen avbröts')}}
  P.wg-=dt;if(hero.cls==='rogue'&&P.dead<=0&&!P.stealth&&now-P.lastAct>4000&&!chan){P.stealth=true;pop(P.x,P.y-72,'Smyger','#d6d6e6')}

@@ -71,15 +71,15 @@ async function boot(){
  if(rd.onValue)rd.onValue(rd.ref(rdb,'.info/connected'),s=>{if(s.val()===true){try{rd.onDisconnect(meRef).remove()}catch(e){}meWrite()}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')meWrite()});
  rd.onChildAdded(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildChanged(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildRemoved(peersRef,s=>{peerMap.delete(s.key);firePeers()});
- let presQ=null,presT=0;const PRES_MS=120;
- const flushPres=()=>{presT=0;if(!presQ)return;const p=presQ;presQ=null;rd.update(meRef,{by:UID,p:enc({p}).p,t:rd.serverTimestamp()}).catch(()=>{})};
+ let presQ=null,presT=0,presL=0;const PRES_MS=100;
+ const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;rd.update(meRef,{by:UID,p:enc({p}).p,t:rd.serverTimestamp()}).catch(()=>{})};
  const topicSubs={};
  function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
   rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000)return;let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}})}
  caps.room={
   emit:async(topic,data)=>{const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
-  presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,PRES_MS)},
+  presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,Math.max(0,PRES_MS-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   leave:()=>rd.remove(meRef)};
  /* städa bort gamla händelser och spöken då och då */

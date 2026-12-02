@@ -602,10 +602,21 @@ async function cloud(){
   for(const id of ids){try{const s=await Promise.race([col.doc('h-'+id.replace(/[^A-Za-z0-9_.~:@+-]/g,'')).get(),to()]);if(s&&s.exists){const h=fixHero(s.data().hero);if(h)list.push(h)}}catch(e){}}
   if(b&&b.exists){const d=b.data();const h=d&&fixHero(d.hero);if(h){h.id='gammal';list.push(h)}}return{list,del}}}catch(e){}
  return null}
+/* mjuk rörelse för andra spelare: tidsstämplade punkter som spelas upp med en liten fördröjning */
+function peerSample(q,s){const ar=performance.now();let t=ar;if(typeof s.ts==='number'&&isFinite(s.ts)){const off=ar-s.ts;q.off=q.off==null?off:Math.min(off,q.off+(ar-(q.offT||ar))*.02);q.offT=ar;t=s.ts+q.off}
+ const sm=q.sm||(q.sm=[]),l=sm[sm.length-1];if(l&&l.x===s.x&&l.y===s.y){l.h=t;return}if(l&&t<=l.t)return;
+ if(l&&Math.hypot(s.x-l.x,s.y-l.y)>500){sm.length=0;q.x=s.x;q.y=s.y}sm.push({t,x:s.x,y:s.y,h:t});if(sm.length>10)sm.shift()}
+function peerInterp(q,dt){const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;return}
+ const n=sm.length,now=performance.now();let gap=150;if(n>1){gap=0;for(let i=1;i<n;i++)gap+=sm[i].t-sm[i-1].t;gap/=n-1}
+ const rt=now-Math.max(90,Math.min(380,gap*1.4+40));let x,y;
+ if(rt<=sm[0].t){x=sm[0].x;y=sm[0].y}
+ else{const l=sm[n-1];if(rt>=l.t){x=l.x;y=l.y;const p=sm[n-2];if(p&&rt-l.t<110&&l.t-p.t<450&&l.h===l.t){const f=(rt-l.t)/(l.t-p.t||1);x=l.x+(l.x-p.x)*f;y=l.y+(l.y-p.y)*f}}
+  else for(let i=n-2;i>=0;i--){const a=sm[i],b=sm[i+1];if(rt>=a.t){const f=(rt-a.t)/((b.t-a.t)||1);x=a.x+(b.x-a.x)*f;y=a.y+(b.y-a.y)*f;break}}}
+ if(Math.hypot(x-q.x,y-q.y)>500){q.x=x;q.y=y}else{const k=Math.min(1,dt*30);q.x+=(x-q.x)*k;q.y+=(y-q.y)*k}}
 function onPeers(ch){const now=performance.now(),seen=new Set();
  for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
   let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',bub:-1e9};peers.set(p.peer,q)}
-  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.tx=s.x;q.ty=s.y;q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'human';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'human';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;q.lk=fixLook(s.lk);q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;
@@ -623,7 +634,7 @@ function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now
  const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
  if(Z.z==='bg'&&bgL)o.bgs=bgS;
- const k=JSON.stringify(o);if(k===presK)return;presK=k;room.presence(o).catch(()=>{})}
+ const k=JSON.stringify(o);if(k===presK)return;presK=k;o.ts=Math.round(now);room.presence(o).catch(()=>{})}
 const RKEY='morkervalv-hjaltar';let roster=[],rosterDel=[],pendingW=0,heroW={},rosterJ='';
 function persistRoster(){if(!hero)return;const i=roster.findIndex(h=>h.id===hero.id);if(i>=0)roster[i]=hero;else roster.unshift(hero)}
 const hdoc=id=>'h-'+String(id).replace(/[^A-Za-z0-9_.~:@+-]/g,'');
