@@ -1,7 +1,13 @@
 /* Mörkervalv · 11-start */
 /* =================== start, characters =================== */
 let cls='krigare',race='human',app=fixAp(defAp('human')),rReady=0;
-function drawPrev(){drawPrevOn($('#prev'),cls,race,{w:CL[cls].w,ap:app})}
+let prevF=Math.PI/2,prevDrag=null;
+function drawPrev(){drawPrevOn($('#prev'),cls,race,{w:CL[cls].w,ap:app},prevF)}
+{const pv=$('#prev');if(pv){pv.style.touchAction='none';pv.style.cursor='grab';
+ pv.addEventListener('pointerdown',e=>{e.preventDefault();prevDrag={x:e.clientX,f:prevF};try{pv.setPointerCapture(e.pointerId)}catch(_){}pv.style.cursor='grabbing'});
+ pv.addEventListener('pointermove',e=>{if(!prevDrag)return;prevF=prevDrag.f-(e.clientX-prevDrag.x)*.025;drawPrev()});
+ const up=()=>{prevDrag=null;pv.style.cursor='grab'};pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)}
+ const rl=$('#rotL'),rr=$('#rotR'),rf=$('#rotF');if(rl)rl.onclick=()=>{prevF+=Math.PI/4;drawPrev()};if(rr)rr.onclick=()=>{prevF-=Math.PI/4;drawPrev()};if(rf)rf.onclick=()=>{prevF=Math.PI/2;drawPrev()}}
 let mkOpen='';
 function picker(){const cats=$('#mkCats');if(!cats)return;const K=Object.keys(RC),C=Object.keys(CL),fem=(app[9]|0)===1;
  const sw=c=>el('i',{className:'sw',style:'background:'+c});
@@ -23,7 +29,7 @@ function picker(){const cats=$('#mkCats');if(!cats)return;const K=Object.keys(RC
 (function prevLoop(){if(!$('#newF').hidden&&!$('#start').hidden)drawPrev();setTimeout(()=>requestAnimationFrame(prevLoop),40)})();
 function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get(h.id);if(!o||h.t>o.t)m.set(h.id,h)}return[...m.values()]}
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
-function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';picker()}else renderRoster()}
+function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';prevF=Math.PI/2;picker()}else renderRoster()}
 function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=roster.length>=8;if(!roster.length){c.append(el('p',{className:'small ctr',textContent:rReady?'Du har inga hjältar än. Skapa din första!':'Hämtar dina hjältar …'}));return}
  c.append(el('h3',{className:'small',textContent:'Dina hjältar',style:'margin-bottom:6px'}),el('div',{className:'roster'},...roster.map(h=>{const del=el('button',{className:'btn',type:'button',textContent:'Radera'});
   del.onclick=()=>{if(del.dataset.s){roster=roster.filter(x=>x.id!==h.id);rosterDel.push(h.id);writeRoster();renderRoster()}else{del.dataset.s='1';del.textContent='Säkert?';del.classList.add('red');setTimeout(()=>{if(del.isConnected){delete del.dataset.s;del.textContent='Radera';del.classList.remove('red')}},3000)}};
