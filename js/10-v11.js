@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=18;let updShown=false,verOn=false,updLater=0;
+const BUILD=19;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -292,4 +292,29 @@ const _travelR=travel;travel=function(to,o){if(to==='larena'&&hero&&P.party){let
 const _rewardR=reward;reward=function(m,shared){const was=m.rewarded;_rewardR(m,shared);if(!was&&m.fullG&&Math.random()<.25){const j=()=>(Math.random()-.5)*(m.r*2+20);loot.push({x:m.x+j(),y:m.y+j(),k:'sak',it:mkItem(m.lv,.2,hero.cls)})}};
 const _v11StTickR=typeof v5Tick==='function'?v5Tick:null;
 if(_v11StTickR)v5Tick=function(dt){_v11StTickR(dt);try{compTick(dt)}catch(e){}};
+
+/* =================== mus + tangentbord på dator, bättre handkontroll =================== */
+let lastIn='touch',padAimDir=null;
+const mouseOn=()=>lastIn==='mouse'&&!!mouseW;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){lastIn='touch';return}
+ if(!hero||GM.on)return;lastIn='mouse';mouseW={cx:e.clientX,cy:e.clientY};e.preventDefault();e.stopImmediatePropagation();
+ if(e.button===0){if(tapLoot(e))return;atkPtr=e.pointerId;atkHeld=1;try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+ else if(e.button===2){faceMouse();useAb(0)}
+ else if(e.button===1)roll()},true);
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){lastIn='mouse';if(hero&&!GM.on)cv.style.cursor='crosshair'}},true);
+function faceMouse(){if(!mouseW||!hero)return;const w=gmWorld(mouseW.cx,mouseW.cy);P.face=Math.atan2(w.y-P.y,w.x-P.x);P.lock=.35}
+const _aimC=aim;aim=function(range){if(mouseOn()&&hero&&P.dead<=0){faceMouse();return nearest(range)}if(lastIn==='pad'&&padAimDir!=null){P.face=padAimDir;P.lock=.35;return nearest(range)}return _aimC(range)};
+addEventListener('keydown',()=>{if(lastIn==='touch')lastIn=mouseW?'mouse':'touch'},true);
+/* handkontroll: höger spak siktar, fler knappar, B stänger menyer */
+let padPrev2=[];
+const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected){gp=p;break}}catch(e){}if(!gp||!hero)return;
+ const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),edge=i=>b(i)&&!padPrev2[i],any=gp.buttons.some(x=>x.pressed)||Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.3;if(any)lastIn='pad';
+ const rx=gp.axes[2]||0,ry=gp.axes[3]||0;padAimDir=Math.hypot(rx,ry)>.35?Math.atan2(ry,rx):null;if(padAimDir!=null&&!(atkHeld||P.swing>0)){P.face=padAimDir;P.lock=.2}
+ if(pnlK&&edge(1)){closePnl();padPrev2=gp.buttons.map(x=>x.pressed);gp.buttons[1]&&(padPrev[1]=true);return}
+ _padPollC();
+ if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse();
+ padPrev2=gp.buttons.map(x=>x.pressed)};
+PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
+ pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå'),R('Vänster musknapp (håll in)','Anfall mot muspekaren · klicka på föremål för att plocka upp'),R('Höger musknapp','Klassförmågan mot muspekaren'),R('Mittenknapp eller Shift / C','Rulla undan'),R('1–5 eller Q','Förmågor · siktade förmågor hamnar vid muspekaren'),R('Mellanslag','Anfall'),R('U','Ultimat förmåga'),R('X','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('R','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
+ pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
 
