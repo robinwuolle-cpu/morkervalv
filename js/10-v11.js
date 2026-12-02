@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=56;let updShown=false,verOn=false,updLater=0;
+const BUILD=57;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1533,6 +1533,8 @@ let spOn=0;function spTick(){if(!spOn&&room&&room.on){spOn=1;try{room.on('spx',m
  if(d.k==='abs'){spGiveAbsorb(Math.max(0,Math.min(20000,num(d.v)|0)));if(q)msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(5000,num(d.v)|0)),Math.max(1,Math.min(10,num(d.d)||4)))}},()=>{})}catch(e){}}}
 {const _uSP=update;update=function(dt,now){_uSP(dt,now);spTick()}}
 /* spellboken */
+const mpCost=ab=>!ab||!ab.mp||ab.t==='basic'||!S?(ab&&ab.mp||0):Math.round(Math.max(ab.mp,ab.mp*S.mmp/220));
+{const _alMP=abList;abList=function(){return _alMP().map(a=>a&&a.mp&&a.t!=='basic'?Object.assign({},a,{mp:mpCost(a)}):a)}}
 let spSel=null;
 PANELS.spb=T2=>{T2.textContent='Spellbok · '+CL[hero.cls].n;const book=spBook(),bar=abList();
  pnlB.append(Pp('Din klass har '+book.length+' förmågor. Välj vilka fem som ska ligga på knapparna 1–5: tryck på en förmåga och sedan på en plats.','small'));
@@ -1542,7 +1544,7 @@ PANELS.spb=T2=>{T2.textContent='Spellbok · '+CL[hero.cls].n;const book=spBook()
   return el('button',{type:'button',className:'spcard'+(why?' lock':'')+(spSel&&spSel.n===ab.n?' sel':''),style:'border-color:'+col+'66',on:()=>{if(why&&!ab.spec){msg(why);return}spSel=spSel&&spSel.n===ab.n?null:ab;renderPnl()}},
    el('div',{className:'sph'},el('i',{style:'background:'+col}),el('b',{textContent:ab.n,style:'color:'+col}),onBar?el('em',{textContent:'På knapp'}):null),
    el('div',{className:'spd',textContent:spDesc(ab)}),
-   el('div',{className:'spm',textContent:(ab.t==='basic'?'Grundförmåga':(ab.mp?ab.mp+' mana':'')+(ab.cd?' · '+ab.cd+' s':''))+(why?' · '+why:' · nivå '+(ab.lvl||1))}))})));
+   el('div',{className:'spm',textContent:(ab.t==='basic'?'Grundförmåga':(ab.mp?mpCost(ab)+' mana':'')+(ab.cd?' · '+ab.cd+' s':''))+(why?' · '+why:' · nivå '+(ab.lvl||1))}))})));
  pnlB.append(el('div',{className:'row',style:'margin-top:8px'},Bt('Återställ standard',()=>{delete hero.sbar;dirty=1;spSel=null;msg('Knapparna återställda');renderPnl()})))};
 function spPlace(i,ab){if(!Array.isArray(hero.sbar))hero.sbar=abList().map(a=>a.n);const j=hero.sbar.indexOf(ab.n);if(j>=0&&j!==i){hero.sbar[j]=hero.sbar[i];const t=P.acd[j];P.acd[j]=P.acd[i];P.acd[i]=t}else{P.acd[i]=Math.max(P.acd[i]||0,3)}hero.sbar[i]=ab.n;spSel=null;dirty=1;msg(ab.n+' ligger nu på knapp '+(i+1));renderPnl()}
 const SPBK={dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'};
