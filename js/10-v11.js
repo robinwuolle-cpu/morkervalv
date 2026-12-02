@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=52;let updShown=false,verOn=false,updLater=0;
+const BUILD=53;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1040,6 +1040,8 @@ function drLead(dt,ps){const now=Date.now(),alive=ps.filter(p=>!p.dead);
  if(DR.dd){DR.rt-=dt;if(DR.rt<=0)drReset(ps.length);return}
  // dra igång striden
  if(!DR.ph){let near=false;for(const p of alive)if(Math.hypot(p.x-DR.x,p.y-DR.y)<430)near=true;if(near||DR.hp<DR.mhp){DR.ph=1;DR.pt=now;DR.cd={}}else return}
+ // wipe: hela gruppen död
+ if(ps.length&&ps.every(p=>p.dead)){DR.wipeT=(DR.wipeT||0)+dt;if(DR.wipeT>1.5){DR.wipeT=0;drReset(ps.length);return}}else DR.wipeT=0;
  // wipe: ingen lever i salen
  const inArena=alive.filter(p=>Math.hypot(p.x-Z.drC.x,p.y-Z.drC.y)<20*T);DR.emp=inArena.length?0:DR.emp+dt;if(DR.emp>8){drReset(ps.length);return}
  if(!DR.en&&now-DR.pt>8*60e3){DR.en=1}
@@ -1075,7 +1077,7 @@ function drUpdate(dt,now){if(!Z.drHome)return;drTick();
  DM.mv=Math.hypot(DM.x-ox,DM.y-oy)>.3||DM.fly;DM.wk+=dt*(DM.mv?4:0);DM.f+=Math.atan2(Math.sin(s.f-DM.f),Math.cos(s.f-DM.f))*Math.min(1,dt*5);DM.hit-=dt;DM.lunge=(DM.lunge||0)-dt;
  if(drLastK===null)drLastK=s.k||0;
  if(s.dd&&s.k&&s.k!==drLastK){drLastK=s.k;drReward()}
- if(s.ph!==drLastPh){if(drLastPh>=0&&!s.dd){if(s.ph===1)startCin(DRN,'Ni vågar störa mig i mitt näste? Jag gnager på världens rötter – och nu på era ben!',DM.x,DM.y,3);
+ if(s.ph!==drLastPh){if(drLastPh>0&&s.ph===0&&!s.dd){msg('Gruppen föll · Nidhögg återfår allt sitt liv');DEV.clear();mobs=mobs.filter(m=>!m.drAdd);drStack=0}if(drLastPh>=0&&!s.dd){if(s.ph===1)startCin(DRN,'Ni vågar störa mig i mitt näste? Jag gnager på världens rötter – och nu på era ben!',DM.x,DM.y,3);
    else if(s.ph===2)msg('Nidhögg lyfter! Se upp för istappar från taket');else if(s.ph===3)msg('Nidhögg landar – mörkret vaknar');else if(s.ph===4)msg('Nidhögg fyller salen med rök!');else if(s.ph===5)msg('Nidhögg är vansinnig – sista fasen!')}drLastPh=s.ph}
  if(s.en&&!DR._enMsg){DR._enMsg=1;msg('Nidhögg blir rasande!')}if(!s.en)DR._enMsg=0;
  // närstrid mot målet
@@ -1099,7 +1101,7 @@ function drFire(e){const d=Math.hypot(P.x-e.x,P.y-e.y),alive=P.dead<=0;
  else if(e.k==='cone'){if(alive&&d<e.r){const a=Math.atan2(P.y-e.y,P.x-e.x);if(Math.abs(Math.atan2(Math.sin(a-e.a),Math.cos(a-e.a)))<.5){drTrue(DRP.cone,'Eldandning');applyPDeb('burn')}}}
  else if(e.k==='ice'){fx.push({k:'boom',x:e.x,y:e.y,r:e.r,t:.4,m:.4,c:'frost'});if(alive&&d<e.r){drTrue(DRP.ice);applyPDeb('slow')}}
  else if(e.k==='stun'){if(e.id===myLab&&alive){P.db.stun={t:20,dps:0,tk:.5,dr:1};msg('Nidhöggs blick förstenar dig i 20 s · gruppen kan bryta loss dig genom att stå bredvid');pop(P.x,P.y-90,'Förstenad!','#ffcf3a')}else{const q=peers.get(e.id);if(q)msg((q.n||'En spelare')+' är förstenad · ställ dig bredvid för att bryta loss')}}
- else if(e.k==='adds'){if(alive)for(let i=0;i<2;i++){const a=Math.random()*6.28;const m=mkMobFrom(3,60,P.x+Math.cos(a)*240,P.y+Math.sin(a)*240,{local:1});m.night=0;m.mhp*=30;m.hp=m.mhp;m.dmg*=14;m.tint='#ff5a1a';m.r*=.85;m.aggro=1;mobs.push(m)}msg('Drakungar kläcks!')}
+ else if(e.k==='adds'){if(alive)for(let i=0;i<2;i++){const a=Math.random()*6.28;const m=mkMobFrom(3,60,P.x+Math.cos(a)*240,P.y+Math.sin(a)*240,{local:1});m.night=0;m.drAdd=1;m.mhp*=30;m.hp=m.mhp;m.dmg*=14;m.tint='#ff5a1a';m.r*=.85;m.aggro=1;mobs.push(m)}msg('Drakungar kläcks!')}
  else if(e.k==='smoke')msg('Röken fyller salen…');
  else if(e.k==='morph'){const q=e.id===myLab?null:peers.get(e.id);msg('Nidhögg tar skepnad av '+(e.id===myLab?'dig':(q&&q.n)||'någon i gruppen')+'!')}}
 function drHit(d){if(!drTargetable())return;DM.hit=.12;const th=d*(myRole()==='tank'?4:1);if(DR.lead){DR.hp-=d;DR.thr[myLab]=(DR.thr[myLab]||0)+th}else if(room){room.emit('drd',{d:Math.round(d),th:Math.round(th)}).catch(()=>{});DM.hp-=d}}
@@ -1224,7 +1226,8 @@ function raSummon(ps){const list=[0,1,2,3].filter(i=>RA.ts[i]===1),n=list.length
   RA.bs.push({i,n,hp:mhp,mhp,x:t.x+(20.5*T-t.x)*.35,y:t.y+(20.5*T-t.y)*.35,tg:'',aocd:3,ao:[],aid:0})}}
 function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.rit>0){RA.rit-=dt;if(RA.rit<=0){RA.rit=0;raSummon(ps)}}
- // wipe
+ // wipe: hela gruppen död
+ if(RA.bs.length&&ps.length&&ps.every(p=>p.dead)){RA.wipeT=(RA.wipeT||0)+dt;if(RA.wipeT>1.5){RA.wipeT=0;for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}else RA.wipeT=0;
  if(RA.bs.length){const inA=alive.filter(p=>Math.hypot(p.x-20.5*T,p.y-20.5*T)<15*T);RA.emp=inA.length?0:RA.emp+dt;if(RA.emp>10){for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}
  // allt klart → återställ efter en stund
  if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
@@ -1262,7 +1265,7 @@ raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
   if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1))}}
   for(const a of b.ao)if(!raAoe.has(a.i))raAoe.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul,c:RTC[b.i]});
   if(rb.adds&&P.dead<=0){raAddT-=dt;if(raAddT<=0){raAddT=12;for(let j=0;j<2;j++){const a=Math.random()*6.28,mm=mkMobFrom(2,30,P.x+Math.cos(a)*220,P.y+Math.sin(a)*220,{local:1});mm.mhp*=DIFF[s.df].hp*b.n;mm.hp=mm.mhp;mobs.push(mm)}msg('Skuggor dyker upp!')}}}
- for(const k in RAM)if(!live.has(+k)){RAM[k].dead=1;delete RAM[k]}
+ {let wiped=0;for(const k in RAM)if(!live.has(+k)){if(s.ts[+k]===0)wiped=1;RAM[k].dead=1;delete RAM[k]}if(wiped){msg('Gruppen föll · bossarna försvinner och facklorna slocknar');raAoe.clear()}}
  for(const [i,a] of raAoe){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Math.hypot(P.x-a.x,P.y-a.y)<78){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)raAoe.delete(i)}
  // belöningar
  for(const k of s.kl){const key=k.i+':'+k.k;if(raSeenK.has(key))continue;raSeenK.add(key);if(RA._ready)raReward(k)}RA._ready=1;
