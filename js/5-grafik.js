@@ -131,9 +131,9 @@ function drawShoulders(t,col,pts){for(const [px,py] of pts||[[-11,-30],[11,-30]]
  g.restore()}}
 const WINGC=['#ff3a2a','#ff7a1e','#7dff4a','#c45cff','#ffd34d'];
 const WF=[[54,-31],[55,-15],[47,-2],[33,7]],WW=[34,-40];
-function drawWings(t,tm,boost,mv,ws){t=Math.max(1,t|0);const SK=WSKIN[ws]||WSKIN.demon,c=SK.c||WINGC[Math.min(5,t)-1],ts=Math.min(10,t),s=.75+ts*.14,sp=mv?7:2.2,fl=Math.sin(tm*sp)*(mv?.2:.11),pul=.7+Math.sin(tm*3)*.3,ga=g.globalAlpha,lo=SETG.lowfx,bw=boost?1.5:1,W=WW,mem=SK.mem==null?.95:SK.mem,bo=SK.bo||['#100505','#4a2c26'],bwid=SK.bw||1;g.save();g.translate(-1,-31);
- g.globalCompositeOperation='lighter';g.globalAlpha=ga*.3*pul*bw;const R=48*s;g.drawImage(spr(c),-R*1.2,-R*1.25,R*2.4,R*1.8);g.globalCompositeOperation='source-over';g.globalAlpha=ga;
- for(const sd of [-1,1]){g.save();g.scale(sd*s,s);g.rotate(-.12-fl+(mv?.1:0));
+function drawWings(t,tm,boost,mv,ws,K){K=K||{sides:[-1,1],kx:{'-1':-1,'1':1},ox:{'-1':0,'1':0},glow:1};t=Math.max(1,t|0);const SK=WSKIN[ws]||WSKIN.demon,c=SK.c||WINGC[Math.min(5,t)-1],ts=Math.min(10,t),s=.75+ts*.14,sp=mv?7:2.2,fl=Math.sin(tm*sp)*(mv?.2:.11),pul=.7+Math.sin(tm*3)*.3,ga=g.globalAlpha,lo=SETG.lowfx,bw=boost?1.5:1,W=WW,mem=SK.mem==null?.95:SK.mem,bo=SK.bo||['#100505','#4a2c26'],bwid=SK.bw||1;g.save();g.translate(-1,-31);
+ if(K.glow){const gk=(Math.abs(K.kx['-1'])+Math.abs(K.kx['1']))/2;g.save();g.scale(Math.max(.35,gk),1);g.globalCompositeOperation='lighter';g.globalAlpha=ga*.3*pul*bw;const R=48*s;g.drawImage(spr(c),-R*1.2,-R*1.25,R*2.4,R*1.8);g.restore()}g.globalCompositeOperation='source-over';g.globalAlpha=ga;
+ for(const sd of K.sides){g.save();g.translate(K.ox[sd]||0,0);g.scale(K.kx[sd]*s,s);g.rotate(-.12-fl+(mv?.1:0));
   const tips=WF.map(([a,b],i)=>[a+Math.sin(tm*sp+i*.8)*1.4,b+Math.sin(tm*sp+i*.8+1)*2.2]);
   const edge=()=>{g.moveTo(W[0],W[1]);g.lineTo(tips[0][0],tips[0][1]);for(let i=1;i<tips.length;i++){const p0=tips[i-1],p1=tips[i];g.quadraticCurveTo((p0[0]+p1[0])/2-7,(p0[1]+p1[1])/2-1.5,p1[0],p1[1])}};
   if(SK.feather){const fea=(x,y,a,len,w,col)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(len*.5,-w,len,0);g.quadraticCurveTo(len*.5,w,0,0);g.fillStyle=col;g.fill();g.strokeStyle='rgba(140,100,40,.45)';g.lineWidth=.5/s;g.stroke();g.beginPath();g.moveTo(1,0);g.lineTo(len*.9,0);g.stroke();g.restore()};
@@ -163,7 +163,7 @@ function drawWings(t,tm,boost,mv,ws){t=Math.max(1,t|0);const SK=WSKIN[ws]||WSKIN
   if(t>=3){g.beginPath();g.moveTo(16,-27);g.quadraticCurveTo(12,-33,13,-38);g.lineTo(20,-27.5);g.closePath();g.fill()}
   if(t>=6){g.beginPath();g.moveTo(8,-12);g.quadraticCurveTo(3,-16,3,-21);g.lineTo(10,-14);g.closePath();g.fill()}
   g.restore()}
- if(!lo){g.globalCompositeOperation='lighter';const n=ts*3;for(let i=0;i<n;i++){const ph=(tm*.6+i*.37)%1,x=(i%2?1:-1)*(8+(i*13)%46)*s,y=(-12+(i*7)%22)*s-ph*44;g.globalAlpha=ga*(1-ph)*.9;g.fillStyle=i%3?c:SK.feather?'#ffffff':'#ffcf6a';g.fillRect(x-1,y-1,2,2.6)}}
+ if(!lo){g.globalCompositeOperation='lighter';const n=ts*3;for(let i=0;i<n;i++){const sd2=i%2?1:-1;if(!K.sides.includes(sd2))continue;const ph=(tm*.6+i*.37)%1,x=(K.ox[sd2]||0)+K.kx[sd2]*(8+(i*13)%46)*s,y=(-12+(i*7)%22)*s-ph*44;g.globalAlpha=ga*(1-ph)*.9;g.fillStyle=i%3?c:SK.feather?'#ffffff':'#ffcf6a';g.fillRect(x-1,y-1,2,2.6)}}
  g.restore()}
 function wfx(k,pts,tm){const C=FXC[k];if(!C)return;g.save();const ga=g.globalAlpha;for(let i=0;i<pts.length;i++){const px=pts[i][0],py=pts[i][1],t=(tm*1.5+i*.37)%1;
  if(k==='eld'){g.fillStyle=t<.5?C[1]:C[0];g.globalAlpha=ga*(1-t);g.fillRect(px-1.5,py-1.5-t*10,3,3)}
