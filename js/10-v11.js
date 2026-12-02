@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=57;let updShown=false,verOn=false,updLater=0;
+const BUILD=58;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1570,6 +1570,7 @@ function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger
  case 'absorb':return 'Sköld som tar upp '+(hero?spAbsorbAmt(ab):'')+' skada på '+(ab.self?'dig':'den i gruppen som behöver det mest')+' (15 s)';
  case 'hotally':return 'Läker +'+(hero?spHotAmt(ab):'')+' liv per sekund i '+ab.dur+' s på den som behöver det mest';
  case 'nova':return 'Skadar alla runt dig och läker dig och gruppen '+pc(ab.f);
+ case 'hz':return ab.dur?'Lägger en ring av ljus på marken där du siktar. Alla i ringen läks '+pc(ab.f)+' varje sekund i '+ab.dur+' s':'Läker alla i en stor ring där du siktar ('+pc(ab.f)+' av deras liv)';
  case 'leap':return 'Hoppar dit du siktar'+(ab.m?' och skadar alla där du landar ('+pc(ab.m)+')':'');case 'tele':return 'Teleporterar dig dit du siktar';case 'gate':return 'Öppnar en portal dit du siktar';
  case 'wall':return 'Bygger en mur där du siktar';case 'tame':return 'Tämj ett vilddjur som slåss för dig';case 'summon':return 'Frammanar en demon som slåss för dig';case 'gate':return 'Öppnar en portal';case 'grpheal2':return '';
  default:return ab.d||''}}
@@ -1585,4 +1586,40 @@ const shieldOK=()=>shieldCls()&&!!hero.eq.skold&&!(hero.eq.vapen&&TWOH.includes(
  const r=_etSK(it);if(it&&it.s==='vapen'&&hero.eq.vapen===it&&TWOH.includes(it.b)&&hero.eq.skold){if(hero.bag.length<BAG){hero.bag.push(hero.eq.skold);hero.eq.skold=null;msg('Tvåhandsvapen · skölden lades i väskan');recalc();LKF=lkFull()}}return r}}
 {const _fhSK=fixHero;fixHero=function(h){const n=_fhSK(h);if(n&&h){const it=fixItem(h.eq&&h.eq.skold);if(it&&it.s==='skold')n.eq.skold=it;if(Array.isArray(h.sbar))n.sbar=h.sbar.slice(0,5).map(x=>String(x||'').slice(0,40))}return n}}
 {const _v11SK=v11St;v11St=function(o){_v11SK(o);if(shieldOK())o.block=Math.min(.6,(o.block||0)+.12)}}
+
+/* läkringar på marken */
+const HZL=[],HZV=[];
+AB.prast[0]={n:'Ljusbrunn',lvl:10,mp:20,cd:16,t:'hz',aim:1,range:420,r:130,f:.06,dur:6,e:'holy'};AB.prast[1]={n:'Bön om läkning',lvl:20,mp:24,cd:12,t:'hz',aim:1,range:420,r:140,f:.3,e:'holy'};
+ICON['Ljusbrunn']=['holy','sun'];
+SPN.prast=SPN.prast.filter(x=>x.n!=='Hymn');
+for(const x of SPN.paladin)if(x.n==='Försoning')Object.assign(x,{t:'hz',aim:1,range:400,r:140,f:.25});
+for(const x of SPN.druid)if(x.n==='Vildväxt')Object.assign(x,{t:'hz',aim:1,range:400,r:140,f:.05,dur:6});
+function hzAllies(x,y,r){const a=[];if(Math.hypot(P.x-x,P.y-y)<r&&P.dead<=0)a.push(null);for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-x,q.y-y)<r)a.push(q);return a}
+function hzHeal(x,y,r,f){let n=0;for(const q of hzAllies(x,y,r)){n++;if(!q)heal(f);else{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});pop(q.x,q.y-70,'+','#7dff9a')}}if(n)cntAdd('heals');try{thrHeal(S.mhp*f*n)}catch(e){}return n}
+{const _caHZ=castAim;castAim=function(ab,t){if(ab.t!=='hz')return _caHZ(ab,t);const c=clampAim(ab,t.x,t.y),f=ab.f*S.healm;P.face=Math.atan2(c.y-P.y,c.x-P.x);
+ const z={x:c.x,y:c.y,r:ab.r,t:ab.dur||.9,m:ab.dur||.9,dur:!!ab.dur,c:hero.cls==='druid'?'nature':'holy'};HZV.push(z);
+ if(ab.dur)HZL.push({x:c.x,y:c.y,r:ab.r,t:ab.dur,tk:0,f});else hzHeal(c.x,c.y,ab.r,f);
+ if(room)room.emit('spx',{to:'*',k:'hz',z:Z.z,x:Math.round(c.x),y:Math.round(c.y),r:ab.r,d:ab.dur||.9,c:z.c}).catch(()=>{});
+ fx.push({k:'ring',x:c.x,y:c.y,r:ab.r,c:'#ffe9a0',t:.5,m:.5});pop(c.x,c.y-30,ab.n,'#ffe9a0');return}}
+{const _uHZ=update;update=function(dt,now){_uHZ(dt,now);for(let i=HZL.length-1;i>=0;i--){const z=HZL[i];z.t-=dt;z.tk-=dt;if(z.tk<=0){z.tk=1;hzHeal(z.x,z.y,z.r,z.f)}if(z.t<=0)HZL.splice(i,1)}for(let i=HZV.length-1;i>=0;i--){HZV[i].t-=dt;if(HZV[i].t<=0)HZV.splice(i,1)}}}
+{const _flHZ=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flHZ(x0,x1,y0,y1,tm);try{for(const z of HZV){const a=Math.min(1,z.t/.5,(z.m-z.t)/.25+.2),col=z.c==='nature'?['125,255,106','200,255,170']:['255,233,160','255,250,220'];
+ g.save();g.globalAlpha=Math.max(0,Math.min(1,a));const gr=g.createRadialGradient(z.x,z.y,4,z.x,z.y,z.r);gr.addColorStop(0,'rgba('+col[1]+',.35)');gr.addColorStop(.7,'rgba('+col[0]+',.18)');gr.addColorStop(1,'rgba('+col[0]+',.05)');g.fillStyle=gr;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.6,0,0,7);g.fill();
+ g.strokeStyle='rgba('+col[0]+',.9)';g.lineWidth=3;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.6,0,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.ellipse(z.x,z.y,z.r*.8,z.r*.48,tm*.5,0,7);g.stroke();
+ g.globalCompositeOperation='lighter';for(let k=0;k<10;k++){const p=(tm*.7+k*.1)%1,an=k*2.4+z.x,rr=z.r*(.2+.7*((k*37)%10)/10);g.fillStyle='rgba('+col[1]+','+(1-p)*.8+')';g.beginPath();g.arc(z.x+Math.cos(an)*rr,z.y+Math.sin(an)*rr*.6-p*40,2.5,0,7);g.fill()}g.restore()}}catch(e){}}}
+{const _spxOn=spTick;spTick=function(){const was=spOn;_spxOn();if(!was&&spOn&&room&&room.on){try{room.on('spx',m=>{const d=m.data||{};if(d.to!=='*'||d.k!=='hz'||m.sameTab||!Z||d.z!==Z.z)return;const dur=Math.max(.5,Math.min(10,num(d.d)||1));HZV.push({x:num(d.x),y:num(d.y),r:Math.max(40,Math.min(200,num(d.r)||130)),t:dur,m:dur,dur:dur>1,c:d.c==='nature'?'nature':'holy'})},()=>{})}catch(e){}}}}
+
+/* läkdocka i Kronstad */
+const HD={id:'__lakdocka',hp:.55,abs:0,hot:null,log:[],burstT:6};
+function hdPeer(){const st=Z.st&&Z.st.find(s=>s.k==='dummy'),bx=st?st.x+110:30*T,by=st?st.y+70:36*T;
+ return{id:HD.id,dummy:1,z:'stad',x:bx,y:by,tx:bx,ty:by,px:bx,py:by,n:'Skadad rekryt',c:'krigare',r:'human',fa:FA(hero.race),l:hero.lvl,hp:HD.hp,lk:{h:'Hjälm',a:'Brynja',w:'Svärd',sh:1,ap:fixAp(defAp('human'))},f:Math.PI/2,wk:0,swing:0,dead:0,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',sw:0}}
+function hdHeal(f,who){const before=HD.hp;HD.hp=Math.min(1,HD.hp+f);const eff=HD.hp-before;HD.log.push({t:performance.now(),e:eff,o:f-eff});const q=peers.get(HD.id);if(q)pop(q.x,q.y-70,'+'+Math.round(eff*100)+' %','#7dff9a')}
+function hdTick(dt){if(!hero||!Z||Z.z!=='stad'){peers.delete(HD.id);return}
+ HD.hp=Math.max(.08,HD.hp-.03*dt);HD.burstT-=dt;if(HD.burstT<=0){HD.burstT=7+Math.random()*4;let d=.22;if(HD.abs>0){const u=Math.min(HD.abs,d);HD.abs-=u;d-=u}HD.hp=Math.max(.05,HD.hp-d);const q0=peers.get(HD.id);if(q0){pop(q0.x,q0.y-60,d>0?'-'+Math.round(d*100)+' %':'Absorberat','#ff6a5a');fx.push({k:'boom',x:q0.x,y:q0.y,r:40,t:.3,m:.3})}}
+ if(HD.hot){HD.hot.t-=dt;hdHeal(HD.hot.f*dt);if(HD.hot.t<=0)HD.hot=null}
+ const now=performance.now();HD.log=HD.log.filter(x=>now-x.t<10000);const q=hdPeer();q.hp=HD.hp;peers.set(HD.id,q)}
+{const _uHD=update;update=function(dt,now){_uHD(dt,now);try{hdTick(dt);hdWrapEmit()}catch(e){}}}
+function hdWrapEmit(){if(!room||room._hd)return;room._hd=1;const em=room.emit.bind(room);room.emit=(topic,data)=>{if(data&&data.to===HD.id){if(topic==='heal')hdHeal(Math.max(0,Math.min(.8,num(data.f))));else if(topic==='spx'){if(data.k==='abs')HD.abs=Math.max(HD.abs,num(data.v)/S.mhp);if(data.k==='hot')HD.hot={t:num(data.d)||4,f:num(data.v)/S.mhp}}return Promise.resolve()}return em(topic,data)}}
+{const _paHD=peerAt;peerAt=function(x,y){const q=_paHD(x,y);return q&&q.dummy?null:q}}
+{const _wHD=drawWeather;drawWeather=function(){_wHD();try{const q=peers.get(HD.id);if(!q||Z.z!=='stad')return;const sum=HD.log.reduce((a,x)=>a+x.e,0),ov=HD.log.reduce((a,x)=>a+x.o,0);g.save();g.translate(-camX,-camY);
+ tag(q.x,q.y-112,'Läkdocka · '+Math.round(HD.hp*100)+' %'+(HD.abs>0?' · sköld '+Math.round(HD.abs*100)+' %':''),'#7dff9a');if(HD.log.length)tag(q.x,q.y-126,'Läkt '+Math.round(sum*100)+' % senaste 10 s'+(ov>0?' · överläkning '+Math.round(ov*100)+' %':''),'#ffe9a0');g.restore()}catch(e){}}}
 
