@@ -1,0 +1,176 @@
+/* Mörkervalv · 1-grund */
+const $=s=>document.querySelector(s);
+const el=(t,props,...kids)=>{const e=document.createElement(t);if(props)for(const k in props){if(k==='on')e.onclick=props.on;else if(k==='style')e.style.cssText=props.style;else e[k]=props[k]}for(const c of kids)if(c!=null)e.append(c);return e};
+const cv=$('#cv');let g=cv.getContext('2d');
+const fog=document.createElement('canvas'),fg=fog.getContext('2d');
+const FS=4;let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(typeof SETG!=='undefined'&&SETG.lowfx?1.25:2,window.devicePixelRatio||1);ZOOM=Math.max(.62,Math.min(1.25,Math.min(innerHeight/430,innerWidth/880)))*(GM.on?GM.z:Z&&Z.inside?.8:1)*(PHOTO?1.35:1);W=innerWidth/ZOOM;H=innerHeight/ZOOM;cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);fog.width=Math.ceil(W/FS);fog.height=Math.ceil(H/FS)}
+addEventListener('resize',()=>resize());
+const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g,'').trim();
+
+/* =================== world: zones (same seeds for everyone) =================== */
+const T=48;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const PAL={
+ stad:{f:['#3d342d','#3a312b','#3f362e','#38302a'],w:['#5a4a3e','#55463b','#5e4e41','#584839'],top:'#6e5c4c',face:'#2a201b',fog:.38},
+ aska:{f:['#231c1a','#251d1a','#221b19','#261e1b'],w:['#43372f','#3f342d','#463a31','#41352e'],top:'#57483d',face:'#1d1614',fog:.93},
+ frost:{f:['#1d2830','#1f2b34','#1b252d','#213039'],w:['#5d7385','#587082','#62798b','#5a7183'],top:'#b9d3e6',face:'#2a3844',fog:.88},
+ helv:{f:['#26110f','#2a1310','#24100e','#2c1411'],w:['#3a1a14','#371812','#3e1c16','#3a1913'],top:'#5a2a1e',face:'#1a0907',fog:.9},
+ trask:{f:['#1e2418','#202a1a','#1c2216','#222c1c'],w:['#2e3a24','#2a3522','#33402a','#2c3824'],top:'#4a5a34',face:'#141a10',fog:.9,wat:'#1f3a34'},
+ oken:{f:['#a8875a','#b08f60','#a38256','#b59563'],w:['#8a6a44','#85663f','#92714a','#8c6c45'],top:'#c9a678',face:'#5a4228',fog:.3},
+ sjunken:{f:['#16303a','#18343f','#142c36','#1a3742'],w:['#2a5560','#27505a','#2e5a66','#29535e'],top:'#5aa6a6',face:'#10262e',fog:.85,wat:'#1a4a5a'},
+ himmel:{f:['#cfc6e8','#d6cdef','#c8bfe2','#ddd5f3'],w:['#8a7fb0','#857aab','#9086b8','#877db0'],top:'#ffffff',face:'#5a4f80',fog:.15,sky:1},
+ vulkan:{f:['#2a1210','#2c1311','#281110','#2e1512'],w:['#4a2018','#451d16','#4e231a','#481f17'],top:'#6a2a1a',face:'#1a0806',fog:.82,wat:'#c8400e'},
+ borg:{f:['#2a3440','#2c3644','#28323e','#2e3846'],w:['#5a6a7a','#566676','#5e6e7e','#586878'],top:'#9fb8cc',face:'#1a2430',fog:.6,wat:'#7fc8f0'},
+ dung:{f:['#1a1614','#1c1816','#181412','#1e1a17'],w:['#3a302a','#362d27','#3e342d','#382f29'],top:'#4e4238',face:'#120e0c',fog:.95},
+ bg:{f:['#2f3a22','#33402a','#2b361f','#36432c'],w:['#4a4038','#463c34','#4e443b','#483e36'],top:'#6a5c50',face:'#221c18',fog:.3},
+ raid:{f:['#1a0f14','#1c1016','#180d12','#1e1118'],w:['#2e1c26','#2b1a24','#311e29','#2d1b25'],top:'#4a2c3c',face:'#140a10',fog:.78}};
+const ZN={stad:'Kronstad',aska:'Askheden',frost:'Frostdalen',helv:'Helvetesporten',trask:'Dimträsket',oken:'Brännöknen',sjunken:'Sjunkna staden',himmel:'Himmelsön',dung1:'Valvets djup · våning 1',dung2:'Valvets djup · våning 2',dung3:'Valvets djup · våning 3',dung4:'Valvets djup · våning 4',dung5:'Valvets djup · våning 5',vulkan:'Glödberget',borg:'Frusna borgen',bg:'Slagfältet',raid:'Ärkedemonens sal'};
+const WILD=['aska','frost','helv','trask','oken','sjunken','himmel','vulkan','borg'];
+const ZLV={aska:[1,8],frost:[8,16],helv:[16,28],trask:[28,36],oken:[36,44],sjunken:[44,52],himmel:[52,60],vulkan:[55,60],borg:[58,60]};
+const ZMOB={aska:[0,1,2],frost:[2,4,0],helv:[3,5,1],trask:[6,1,2],oken:[7,5,0],sjunken:[8,2,6],himmel:[9,3,4],dung1:[0,1,2],dung2:[1,2,5],dung3:[3,0,5],dung4:[5,3,8],dung5:[3,5,9],vulkan:[5,3,7],borg:[4,2,8]};
+const ZTIER={aska:0,frost:1,helv:2,trask:2,oken:2,sjunken:2,himmel:2,vulkan:2,borg:2};
+const NXT={aska:'frost',frost:'helv',helv:'trask',trask:'oken',oken:'sjunken',sjunken:'himmel',himmel:'vulkan',vulkan:'borg'};
+const NXD={aska:[1,0],frost:[0,1],helv:[-1,0],trask:[0,-1],oken:[1,0],sjunken:[0,1],himmel:[-1,0],vulkan:[0,-1]};
+const ZREP={aska:'aska',helv:'aska',trask:'aska',frost:'jagare',oken:'jagare',sjunken:'djup',himmel:'djup',dung1:'djup',dung2:'djup',dung3:'djup',dung4:'djup',dung5:'djup',vulkan:'aska',borg:'jagare'};
+const PCOL={stad:'#e8c46a',aska:'#ff9a4a',frost:'#8fd0ff',helv:'#ff4a3a',trask:'#7ad06a',oken:'#ffcf6a',sjunken:'#4fd0d0',himmel:'#ffffff',dung1:'#c8a070',dung2:'#c8a070',dung3:'#c8a070',dung4:'#c8a070',dung5:'#c8a070',vulkan:'#ff5a1e',borg:'#bfe8ff',bg:'#ff6a6a',raid:'#c45cff'};
+const isDung=z=>!!z&&z.startsWith('dung');
+const palOf=z=>PAL[z]||PAL[isDung(z)?'dung':'aska'];
+const ORE=['jarn','silver','mork'],HERB=['lakeort','frostblomma','eldrot'];
+const MATN={jarn:'Järnmalm',silver:'Silvermalm',mork:'Mörkmalm',lakeort:'Läkeört',frostblomma:'Frostblomma',eldrot:'Eldrot',gadda:'Gädda',al:'Träskål',djupfisk:'Djuphavsfisk',lader:'Läder',rubin:'Rubin',safir:'Safir',smaragd:'Smaragd',topas:'Topas',stoft:'Magiskt stoft',kristall:'Magisk kristall',orb:'Legendarisk orb'};
+const GEMS={rubin:{n:'Rubin',k:'dmg',v:8,c:'#ff3b5a'},safir:{n:'Safir',k:'mp',v:25,c:'#3a7aff'},smaragd:{n:'Smaragd',k:'hp',v:35,c:'#3fd07a'},topas:{n:'Topas',k:'def',v:10,c:'#ffcf3a'}};
+const NEEDP=[1,25,60];
+const RARES={aska:['Gamle Benbrytaren','Askvargen Grå'],frost:['Isklo','Frostjätten Hrimm'],helv:['Glödögat','Kedjemästaren'],trask:['Sumpmodern','Den ruttne'],oken:['Sandkungen','Gadd-Ragna'],sjunken:['Tångprästen','Den drunknade kaptenen'],himmel:['Stormfursten','Molnormen'],vulkan:['Magmaherren','Askdraken Vyr'],borg:['Isdrottningen','Den frusne kungen']};
+const DECOR={stad:'barr',aska:'dodtrad',frost:'gran',helv:'sten',trask:'pil',oken:'kaktus',sjunken:'korall',himmel:'kristall',vulkan:'sten',borg:'gran',bg:'barr'};
+const month=new Date().getMonth(),JUL=month===11,HALLOWEEN=month===9;
+function genZone(z){
+ const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,bg:1111,raid:1212,raid2:1717,torn:1818,larena:1919}[z]||1;
+ const R=rng(seed);
+ const N=z==='stad'?72:z==='raid'?40:z==='raid2'?64:z==='torn'||z==='larena'?30:z==='bg'?50:isDung(z)?64:150,M=new Uint8Array(N*N),V=new Uint8Array(N*N);
+ const Z={z,N,M,V,pal:palOf(z),torches:[],portals:[],nodes:[],st:[],labels:[],npcs:[],camps:[],cs:{},wps:[],chests:[],decor:[],fish:[],plots:[],C:N/2|0,safe:null};
+ for(let i=0;i<N*N;i++)V[i]=R()*4|0;
+ const at0=(x,y)=>x<0||y<0||x>=N||y>=N?1:M[y*N+x];
+ const carve=(x0,y0,r,v=0)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r){const X=x0+x,Y=y0+y;if(X>0&&Y>0&&X<N-1&&Y<N-1)M[Y*N+X]=v}};
+ const P2=(x,y)=>({x:x*T,y:y*T});
+ const cave=(dens,iters)=>{for(let i=0;i<N*N;i++)M[i]=R()<dens?1:0;for(let k=0;k<iters;k++){const n=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let c=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)c+=at0(x+i,y+j);n[y*N+x]=c>=5?1:0}M.set(n)}};
+ const floorSpot=(minD,cx,cy)=>{for(let t=0;t<400;t++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]===0&&Math.hypot(x-cx,y-cy)>=minD)return[x,y]}return null};
+ const addCamps=(n,cx,cy,minD,types,lvf,rareNames)=>{for(let i=0;i<n;i++){const p=floorSpot(minD,cx,cy);if(!p)continue;const t=types[(R()*types.length)|0];Z.camps.push({id:z+':'+i,x:(p[0]+.5)*T,y:(p[1]+.5)*T,t,lv:lvf(p[0],p[1])})}
+  if(rareNames)rareNames.forEach((nm,i)=>{const p=floorSpot(minD+20,cx,cy);if(p)Z.camps.push({id:z+':r'+i,x:(p[0]+.5)*T,y:(p[1]+.5)*T,t:types[i%types.length],lv:lvf(p[0],p[1])+2,rare:nm})})};
+ const addDecor=(n,minD,cx,cy)=>{for(let i=0;i<n;i++){const p=floorSpot(minD,cx,cy);if(p)Z.decor.push({x:(p[0]+.5)*T+(R()-.5)*20,y:(p[1]+.5)*T,k:DECOR[z]||'dodtrad',s:.8+R()*.5,ph:R()*6})}};
+ if(z==='stad'){
+  const HS=HOUSES;
+  for(const [x0,y0,w,h,n] of HS){for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)M[y*N+x]=2;if(n)Z.labels.push({x:(x0+w/2)*T,y:y0*T-26,t:n})}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-36.5,y+.5-57.5);if(d>=9&&d<10.2&&!(y<57&&Math.abs(x+.5-36.5)<2.6))M[y*N+x]=1}
+  for(let y=62;y<=66;y++)for(let x=49;x<=54;x++)if(Math.hypot(x-51.5,y-64)<2.9)M[y*N+x]=3;
+  Z.labels.push({x:36.5*T,y:46.2*T,t:'Arenan · PvP'},{x:23*T,y:47.2*T,t:'Marknaden'},{x:51.5*T,y:60.6*T,t:'Dammen'});
+  Z.st=[{k:'pvpv',...P2(41.5,45.8),n:'Gladiatormästaren'},{k:'fortr',...P2(12.5,44),n:'Förtrollerskan'},{k:'story',...P2(40.6,40.6),n:'Ärkemagikern Ilvara'},{k:'board',...P2(32.4,40.6),n:'Anslagstavlan'},{k:'qm',...P2(31.5,44.6),n:'Kvartermästaren'},{k:'dmaster',...P2(45,41.5),n:'Valvväktaren'},{k:'wp',...P2(28,36.5),n:'Waypointsten'}];
+  if(JUL)Z.st.push({k:'tomte',...P2(34,32.4),n:'Tomten'});
+  Z.st.push({k:'gmp',...P2(39,32.4),n:'Kartvaktaren'});
+  Z.portals=[{...P2(29.5,41.5),to:'aska'},{...P2(43.5,41.5),to:'frost'},{...P2(29.5,30.5),to:'helv'},{...P2(43.5,30.5),to:'raid'}];
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.39;Z.torches.push({x:(36.5+Math.cos(a)*4.2)*T,y:(36.5+Math.sin(a)*4.2)*T,post:1})}
+  for(const [x,y] of [[24,20],[48,20],[22,46],[50,46],[36,24],[26,36],[46,36],[30,54],[43,54],[36,66],[14,26],[58,26],[14,47],[60,46],[36,5]])Z.torches.push({x:(x+.5)*T,y:(y+.5)*T,post:1});
+  for(const [x,y] of [[21.5,49.2],[24.5,49.2],[21.5,52.6],[24.5,52.6],[21.5,56],[24.5,56],[48.5,50],[51.5,50]])Z.plots.push({x:x*T,y:y*T});
+  for(const [x,y] of [[49,62],[54,62],[49.5,66.2],[53.8,66]])Z.fish.push({x:x*T,y:y*T,f:'gadda',cd:0});
+  if(JUL)Z.decor.push({x:40.5*T,y:33*T,k:'julgran',s:1.6,ph:0});
+  if(HALLOWEEN)for(const [x,y] of [[33,33],[40,33],[33,40],[40,40]])Z.decor.push({x:x*T,y:y*T,k:'pumpa',s:1,ph:x});
+  for(const [x,y] of [[26,26],[47,26],[26,47],[47,47],[16,46],[57,46]])Z.decor.push({x:x*T,y:y*T,k:'barr',s:1.1,ph:x});
+  Z.shrine={x:36.5*T,y:36.5*T};Z.sx=36.5*T;Z.sy=39.5*T;Z.npcs=NPCS.map(mkNpc);
+  Z.wps=[{id:'stad',x:28*T,y:36.5*T,z}];
+  Z.doors=HOUSES.map(([x0,y0,w,h,n],i)=>({x:(x0+Math.floor(w/2)+.5)*T,y:(y0+h)*T+10,to:'hus:'+i,l:'Gå in · '+n,n,i}));
+ }else if(GEN11[z]){GEN11[z](Z,R,carve,P2);
+ }else if(z==='raid'){
+  M.fill(1);carve(20,20,15);for(let k=0;k<12;k++){const a=k/12*Math.PI*2;Z.torches.push({x:(20.5+Math.cos(a)*13)*T,y:(20.5+Math.sin(a)*13)*T,post:1})}
+  Z.portals=[{...P2(20.5,34),to:'stad'}];Z.sx=20.5*T;Z.sy=31.5*T;Z.boss={x:20.5*T,y:16*T};Z.st=[{k:'raidd',...P2(24.5,31.5),n:'Raidens väktare'}];
+ }else if(z==='bg'){
+  for(let i=0;i<N;i++){M[i]=1;M[(N-1)*N+i]=1;M[i*N]=1;M[i*N+N-1]=1}
+  for(let k=0;k<26;k++){const x=4+R()*(N-8)|0,y=10+R()*(N-20)|0;if(Math.abs(y-25)<4)continue;carve(x,y,1,1)}
+  Z.bgp=[{x:12.5*T,y:25.5*T,n:'Kvarnen'},{x:25.5*T,y:25.5*T,n:'Smedjan'},{x:38.5*T,y:25.5*T,n:'Gården'}];
+  Z.base={a:{x:25.5*T,y:44*T},h:{x:25.5*T,y:7*T}};Z.portals=[{...P2(22,46.5),to:'stad'},{...P2(22,4.5),to:'stad'}];
+  for(const p of Z.bgp)Z.torches.push({x:p.x-60,y:p.y,post:1},{x:p.x+60,y:p.y,post:1});
+  Z.sx=Z.base.a.x;Z.sy=Z.base.a.y;addDecor(30,0,0,0);
+ }else if(isDung(z)){
+  const fl=+z.slice(4);cave(.47,4);const sxT=6,syT=N/2|0,exT=N-7,eyT=N/2|0;
+  for(let s=0;s<=80;s++){const t=s/80;carve(Math.round(sxT+(exT-sxT)*t),Math.round(syT+Math.sin(t*8+fl)*12),2)}
+  for(let k=0;k<26;k++)carve(4+R()*(N-8)|0,4+R()*(N-8)|0,2+R()*3|0);
+  carve(sxT,syT,4);carve(exT,eyT,5);
+  Z.sx=(sxT+.5)*T;Z.sy=(syT+.5)*T;Z.safe={x:sxT+.5,y:syT+.5,r:3.5};
+  Z.portals.push({...P2(sxT-1.5,syT+.5),to:'stad'});
+  if(fl<3||fl===4)Z.portals.push({...P2(exT+1.5,eyT+.5),to:'dung'+(fl+1)});
+  else{Z.camps.push({id:z+':boss',x:(exT+.5)*T,y:(eyT+.5)*T,t:fl===5?5:3,lv:0,rare:fl===5?'Askdrottningen':'Gravkungen',boss:1});if(fl===3)Z.portals.push({...P2(exT+.5,eyT-3.5),to:'dung4'})}
+  const lvf=()=>0;addCamps(38,sxT,syT,10,ZMOB[z],lvf,null);
+  for(let k=0;k<120;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1))Z.torches.push({x:x*T+T/2,y:y*T+4})}
+ }else{
+  const C=Z.C,p=palOf(z);cave(z==='oken'?.4:z==='himmel'?.5:.45,4);
+  for(let k=0;k<80;k++)carve(4+R()*(N-8)|0,4+R()*(N-8)|0,2+R()*4|0);
+  for(let k=0;k<10;k++){let x=C,y=C,a=k*Math.PI/5;for(let s=0;s<95;s++){a+=(R()-.5)*.6;x+=Math.cos(a);y+=Math.sin(a);carve(Math.round(x),Math.round(y),1)}}
+  carve(C,C,7);
+  if(p.wat){for(let k=0;k<30;k++){const q=floorSpot(12,C,C);if(q)carve(q[0],q[1],2+R()*3|0,3)}}
+  const nx=NXT[z];
+  if(nx){const [dx,dy]=NXD[z],ex=C+dx*(C-11),ey=C+dy*(C-11);for(let s=0;s<=60;s++){const t=s/60;carve(Math.round(C+(ex-C)*t+Math.sin(t*9)*3),Math.round(C+(ey-C)*t+Math.cos(t*7)*3),1)}carve(ex,ey,4);Z.portals.push({...P2(ex+.5,ey+.5),to:nx})}
+  Z.portals.push({...P2(C+.5,C-1.5),to:'stad'});
+  if(z==='aska'){carve(C-6,C+4,2);Z.portals.push({...P2(C-6+.5,C+4+.5),to:'dung1'})}
+  if(z==='helv'){carve(C,C-30,5);Z.fort={x:(C+.5)*T,y:(C-30+.5)*T}}
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.5;Z.torches.push({x:(C+.5+Math.cos(a)*5)*T,y:(C+.5+Math.sin(a)*5)*T,post:1})}
+  if(!p.sky)for(let k=0;k<300;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1)===1&&Math.hypot(x-C,y-C)>8)Z.torches.push({x:x*T+T/2,y:y*T+4})}
+  const tier=ZTIER[z];
+  for(let k=0,tries=0;k<70&&tries<4000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<10)continue;const ore=k%2===0;Z.nodes.push({x:(x+.5)*T,y:(y+.5)*T,ore,m:ore?ORE[tier]:HERB[tier],tier,cd:0,v:R()*6});k++}
+  if(p.wat)for(let k=0,tries=0;k<14&&tries<6000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]!==0)continue;if(at0(x+1,y)===3||at0(x-1,y)===3||at0(x,y+1)===3||at0(x,y-1)===3){Z.fish.push({x:(x+.5)*T,y:(y+.5)*T,f:z==='trask'?'al':'djupfisk',cd:0});k++}}
+  const r=ZLV[z];const lvf=(x,y)=>Math.min(r[1],r[0]+Math.floor(Math.min(1,Math.hypot(x-C,y-C)/68)*(r[1]-r[0]+.99)));
+  addCamps(170,C,C,9,ZMOB[z],lvf,RARES[z]);
+  if(z==='aska'&&JUL){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:krampus',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:3,lv:10,rare:'Krampus',ev:1})}
+  if(z==='aska'&&HALLOWEEN){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:pumpkung',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:1,lv:12,rare:'Pumpkungen',ev:1})}
+  Z.wps.push({id:z+':0',x:(C+3.5)*T,y:(C+.5)*T,z});for(let i=1;i<3;i++){const q=floorSpot(35,C,C);if(q)Z.wps.push({id:z+':'+i,x:(q[0]+.5)*T,y:(q[1]+.5)*T,z})}
+  for(let i=0,tries=0;i<5&&tries<5000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<25)continue;let w=0;for(let j=-1;j<=1;j++)for(let k2=-1;k2<=1;k2++)w+=at0(x+k2,y+j)===1;if(w>=5){Z.chests.push({id:z+':c'+i,x:(x+.5)*T,y:(y+.5)*T,lv:lvf(x,y)});i++}}
+  addDecor(160,8,C,C);
+  Z.st.push({k:'qg',...P2(C+3.5,C+3.5),n:{aska:'Spejaren Edda',frost:'Jägaren Halvar',helv:'Demonjägaren Vex',trask:'Häxan Murk',oken:'Karavanledaren Sefa',sjunken:'Dykaren Tor',himmel:'Stormprästen Aira',vulkan:'Smeden Brand',borg:'Riddaren Frej'}[z],zq:z});
+  Z.sx=(C+.5)*T;Z.sy=(C+2.5)*T;Z.safe={x:C+.5,y:C+.5,r:7.5};
+ }
+ for(let i=0;i<N;i++){M[i]=M[i]===3?1:M[i]||1;M[(N-1)*N+i]=M[(N-1)*N+i]||1;M[i*N]=M[i*N]||1;M[i*N+N-1]=M[i*N+N-1]||1}
+ const mm=document.createElement('canvas');mm.width=mm.height=N;const c=mm.getContext('2d'),d=c.createImageData(N,N);
+ const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const pl=Z.pal;const F=hx(pl.f[0]).map(v=>Math.min(255,v*(pl.fog<.5?1:2.2))),Wc=hx(pl.w[0]).map(v=>v*.6),Hc=[150,60,50],Wa=[40,90,120];
+ for(let i=0;i<N*N;i++){const o=i*4,col=M[i]===2?Hc:M[i]===3?Wa:M[i]?Wc:F;d.data[o]=col[0];d.data[o+1]=col[1];d.data[o+2]=col[2];d.data[o+3]=255}c.putImageData(d,0,0);Z.mm=mm;
+ return Z}
+
+const ZONES={};
+let Z=null;
+const HOUSES=[[28,8,17,9,'Auktionshuset'],[8,29,10,12,'Smedjan'],[54,29,10,12,'Alkemisten'],[9,9,10,9,'Handlaren'],[50,8,12,8,'Banken'],[56,48,10,12,'Stugan vid dammen'],[8,50,12,10,'Väverskans hus'],[56,20,9,6,'Juveleraren'],[8,62,12,7,'Fiskarens hus'],[20,22,6,5,'Barberaren'],[46,22,6,5,'Krogen']];
+const getZone=z=>ZONES[z]||(ZONES[z]=postGen(z.startsWith('hus:')?genInterior(+z.slice(4)):z==='ghall'?genHall():z.startsWith('hem:')?genHome(z):genZone(z)));
+const at=(x,y)=>x<0||y<0||x>=Z.N||y>=Z.N?1:Z.M[y*Z.N+x];
+const solid=(px,py)=>{const tx=Math.floor(px/T),ty=Math.floor(py/T),v=at(tx,ty);return v===1||v===2||(Z.fb&&Z.fb.has(ty*Z.N+tx))||(Z.wl&&Z.wl.size>0&&tx>=0&&ty>=0&&tx<Z.N&&ty<Z.N&&wallAt(ty*Z.N+tx))};
+const inWater=(px,py)=>at(Math.floor(px/T),Math.floor(py/T))===3;
+const blocked=(x,y,r)=>solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r);
+const wild=()=>!!ZLV[Z.z]||isDung(Z.z)||!!Z.gm||invOn();
+const safeAt=(x,y)=>Z.safe?Math.hypot(x/T-Z.safe.x,y/T-Z.safe.y)<Z.safe.r:invOn()?Math.hypot(x/T-36.5,y/T-36.5)<7:!wild();
+const inArena=(x,y)=>Z.z==='stad'&&Math.hypot(x/T-36.5,y/T-57.5)<9;
+const FA=r=>['human','dvarg','nattalf'].includes(r)?'a':'h';
+const FAN={a:'Alliansen',h:'Horden'};
+const pvpOn=()=>(Z.gm&&Z.pvp&&!safeAt(P.x,P.y))||Z.z==='bg'||(Z.z==='helv'&&!safeAt(P.x,P.y))||inArena(P.x,P.y);
+function flying(){return !!(P.mounted&&hero&&MOUNTS[hero.mount]&&MOUNTS[hero.mount].fly&&!isDung(Z.z)&&Z.z!=='raid'&&Z.z!=='bg')}
+function move(e,dx,dy,mob){if(e===P&&flying()){e.x=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.x+dx));e.y=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.y+dy));return}
+ if(inWater(e.x,e.y)){dx*=.6;dy*=.6}
+ const nx=e.x+dx;if(!blocked(nx,e.y,e.r)&&!(mob&&safeAt(nx,e.y)))e.x=nx;const ny=e.y+dy;if(!blocked(e.x,ny,e.r)&&!(mob&&safeAt(e.x,ny)))e.y=ny}
+const dungLv=()=>Math.max(5,hero?hero.lvl:5)+(isDung(Z.z)?+Z.z.slice(4)-1:0);
+const lvAt=(x,y)=>{if(isDung(Z.z))return dungLv();const r=ZLV[Z.z];if(!r)return 1;const d=Math.hypot(x/T-Z.C,y/T-Z.C);return Math.min(r[1],r[0]+Math.floor(Math.min(1,d/68)*(r[1]-r[0]+.99)))};
+
+const NPCL={vakt:['Håll ordning i Kronstad.','Portalerna leder till farliga platser. Var försiktig.','Jag såg en mäster-demon nära Helvetesporten…','Arenan ligger söderut, om du vill mäta dig mot andra.','Inga monster kommer in i staden så länge jag står här.'],
+ folk:['Har du hört? Någon sålde en legendarisk yxa på auktionshuset!','Smeden behöver mer järnmalm från Askheden.','Frostdalen är kall som en grav.','Har du sett min katt? Hon är grå och heter Sot.','Läkeört växer i Askheden, sägs det.','Odödlighetens mantel… finns den på riktigt?','Min kusin gick in i den lila portalen och kom aldrig tillbaka.','Bröd! Färskt bröd!','Alkemisten säger att eldrot bara växer i Helvetesporten.'],
+ utropare:['Hör, hör! Ärkedemonen hotar Kronstad! Samla en grupp och gå genom den lila portalen!','Hör, hör! Gladiatormästaren belönar segrar i arenan med ära!','Hör, hör! Handla säkert på auktionshuset i norr!','Hör, hör! Nya äventyrare välkomnas, börja i Askheden genom den orange portalen!'],
+ bard:['La-la-la… en visa om Valvets hjältar!','Hjältar kommer, hjältar går, men guldet stannar på auktionshuset.','Sjung med nu, alla!','En sång om manteln som aldrig dör…']};
+const NPCS=[['Vakt Brann','vakt','human',35,47.6,1.5],['Vakt Hilda','vakt','dvarg',38,47.6,1.5],['Vakt Torvald','vakt','human',36.5,25.5,6],['Vakt Grosh','vakt','orc',24,36.5,5],['Vakt Ilyra','vakt','nattalf',49,36.5,5],
+ ['Ylva','folk','human',33,34,7],['Gorm','folk','dvarg',40,39,7],['Saga','folk','nattalf',30,24,5],['Holger','folk','human',22,44,6],["Zul'kai",'folk','troll',50,44,6],['Mira','folk','human',44,20,4],['Bertil','folk','odod',16,24,5],['Thrak','folk','orc',58,43,4],
+ ['Utroparen Ansgar','utropare','human',36.5,33.6,1],['Barden Lirka','bard','nattalf',41,20.5,2]];
+function mkNpc([n,k,race,x,y,rad]){const pick=a=>a[Math.random()*a.length|0];let cls=pick(['krigare','druid','magiker','paladin','rogue']),lk;
+ if(k==='vakt'){cls='krigare';lk={w:'Svärd',wr:1,h:'Hjälm',hr:0,a:'Pansar',ar:1,b:1,m:1}}
+ else if(k==='utropare'){cls='paladin';lk={a:'Klädnad',h:'Spetshatt',hr:2,nw:1,m:2}}
+ else if(k==='bard'){cls='druid';lk={a:'Klädnad',h:'Huva',hr:1,nw:1,m:1}}
+ else{lk={nw:1};const a=pick(['Klädnad','Läderrustning','']);if(a){lk.a=a;lk.ar=0}if(Math.random()<.4){lk.h='Huva';lk.hr=0}}
+ lk.ap=[Math.random()*5|0,Math.random()*6|0,race==='dvarg'?2:Math.random()<.35?1:0,0,defAp(race)[4]];
+ return{n,k,race,cls,lk,x:x*T,y:y*T,hx:x*T,hy:y*T,tx:x*T,ty:y*T,rad:rad*T,r:12,wait:Math.random()*4,wk:0,f:Math.PI/2,ns:3+Math.random()*14,say:'',bub:-1e9}}
+function npcSay(n,now){const L=n.lines||NPCL[n.k]||NPCL.vakt;n.say=L[Math.random()*L.length|0];n.bub=now;n.ns=(n.k==='utropare'?9:14)+Math.random()*16}
+function npcUpdate(dt,now){for(const n of Z.npcs){n.ns-=dt;const dp=Math.hypot(P.x-n.x,P.y-n.y);if(n.ns<=0){if(dp<420)npcSay(n,now);else n.ns=4}
+ if(now-n.bub<2500&&dp<200){n.f=Math.atan2(P.y-n.y,P.x-n.x);continue}
+ if(n.wait>0){n.wait-=dt;continue}const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);
+ if(d<4){n.wait=2+Math.random()*5;for(let i=0;i<8;i++){const a=Math.random()*6.283,r=Math.random()*n.rad,tx=n.hx+Math.cos(a)*r,ty=n.hy+Math.sin(a)*r;if(!blocked(tx,ty,14)&&(n.k==='vakt'||!inArena(tx,ty))){n.tx=tx;n.ty=ty;break}}continue}
+ const ox=n.x,oy=n.y;move(n,dx/d*45*dt,dy/d*45*dt);n.f=Math.atan2(dy,dx);n.wk+=dt*8;if(Math.hypot(n.x-ox,n.y-oy)<.01){n.tx=n.x;n.ty=n.y}}}

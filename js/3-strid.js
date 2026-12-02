@@ -1,0 +1,639 @@
+/* Mörkervalv · 3-strid */
+/* =================== combat =================== */
+function targets(){return Z.z==='raid'?(BM.dead?mobs:[BM,...mobs]):mobs}
+const enemyPeer=q=>q.z===Z.z&&!q.dead&&((P.duel&&P.duel.with===q.id)||gwOn(q)||laEnemy(q)||(pvpOn()&&q.pv&&(inArena(P.x,P.y)||q.fa!==FA(hero.race))));
+const pvpTargets=()=>[...peers.values()].filter(enemyPeer);
+function nearest(range){let b=null,bd=range;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd){bd=d;b=m}}
+ for(const q of pvpTargets()){const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd){bd=d;b=q}}return b}
+function aim(range){const t=nearest(range);if(t)P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;return t}
+function shoot(a,k,d,c,gc,deb){const sp=k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480;shots.push({x:P.x+Math.cos(a)*16,y:P.y-10+Math.sin(a)*16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,l:1.1,a,c:c||'#9fb8ff',gc:gc||'#5a7dff',deb})}
+function pvpHit(q,d){if(!room)return;pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');room.emit('pvp',{to:q.id,d:Math.round(d)}).catch(()=>{})}
+function heal(f){const v=S.mhp*f;P.hp=Math.min(S.mhp,P.hp+v);pop(P.x,P.y-60,'+'+Math.round(v),'#7dff9a')}
+function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
+const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
+function area(r,mult,col,deb,dd){fx.push({k:'ring',x:P.x,y:P.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<r+m.r){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<r)pvpHit(q,dmgNow()*mult)}
+function cs(){const c=CL[hero.cls];if(hero.cls==='druid'&&P.form===1)return Object.assign({},c,{st:'m',rng:62,cd:.55});if(hero.cls==='druid'&&P.form===2)return Object.assign({},c,{st:'m',rng:54,cd:.3});return c}
+function actBreak(){P.lastAct=performance.now();P.stealth=false;if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
+function attack(){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();const MM=mountMul();P.cd=c.cd*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;if(P.stealth)pop(P.x,P.y-72,'Bakhåll!','#d6d6e6');actBreak();aim(c.rng+40);P.swing=.25;P.swc++;let D=dmgNow()*mult*MM.d;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
+ if(c.st==='m'){fx.push({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
+  for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fx.push({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14))pvpHit(q,D*(.85+Math.random()*.3))}
+ else{shoot(P.face,c.st,D,c.bc,c.gc);if(fin){shoot(P.face-.14,c.st,D*.6,c.bc,c.gc);shoot(P.face+.14,c.st,D*.6,c.bc,c.gc)}}}
+function skill(ab){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const c0=CL[hero.cls],k=hero.cls,c=ab?Object.assign({},c0,{sc:ab.mp}):c0;if(P.mp<c.sc){msg('Inte nog med mana');P.scd=.4;return}
+ let t=null;if(k==='warlock'){t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}
+ const mult=P.stealth?2:1;actBreak();P.mp-=c.sc;P.scd=(ab?ab.cd:.9)*S.cdm;aim(500);P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
+ if(k==='krigare'){P.spin=.45;area(125,1.8*S.abm,'#ffb1a1')}
+ else if(k==='paladin'){heal(.3*S.healm);area(115,1.4*S.abm,'#ffd97a')}
+ else if(k==='druid'){heal(.25*S.healm);area(140,1.5*S.abm,'#9be07a')}
+ else if(k==='rogue'){t=nearest(330);if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),rr=(t.r||14)+18,nx=t.x+Math.cos(a)*rr,ny=t.y+Math.sin(a)*rr;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}P.face=a+Math.PI;P.lock=.5;if(t.id)pvpHit(t,D*3*mult);else hitMob(t,D*3*mult)}
+  else{for(let i=0;i<6;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20)}}
+ else if(k==='dh'){P.wg=.7;const hit=new Set(),a=P.face,ox=P.x,oy=P.y;for(let i=0;i<10;i++){move(P,Math.cos(a)*20,Math.sin(a)*20);for(const m of targets())if(!m.dead&&!hit.has(m)&&Math.hypot(m.x-P.x,m.y-P.y)<50+m.r){hit.add(m);hitMob(m,D*2)}for(const q of pvpTargets())if(!hit.has(q)&&Math.hypot(q.x-P.x,q.y-P.y)<50){hit.add(q);pvpHit(q,D*2)}}
+  fx.push({k:'beam',x1:ox,y1:oy-18,x2:P.x,y2:P.y-18,c:'#7dff6a',t:.35,m:.35})}
+ else if(k==='warlock'){const d=D*2.4;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#c77dff',t:.45,m:.45});if(t.id)pvpHit(t,d);else hitMob(t,d);heal(d*.5/S.mhp)}
+ else if(k==='jagare'){for(let i=-2;i<=2;i++)shoot(P.face+i*.17,'pil',D*.9)}
+ else shoot(P.face,'eld',D*2.3)}
+function abList(){return abBase().map((x,i)=>abMod(x,i))}
+function abBase(){const a=[{n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9}];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
+function useAb(i,tg){if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return;const ab=abList()[i];if(!ab)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
+ if(i===0){ABX=ab.dmx||1;try{skill(ab)}finally{ABX=1}return}if(P.db.silence){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
+ if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}
+ let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
+function castAb(ab){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
+ switch(ab.t){
+ case 'buff':setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;
+ case 'ring':actBreak();area(ab.r,ab.m*S.abm*mult,(ELC[(ICON[ab.n]||['phys'])[0]]||ELC.phys)[1],ab.deb,ab.dd);return;
+ case 'target':case 'dot':t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
+  if(t.id){pvpHit(t,D*ab.m);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead)applyDeb(t,ab.deb,ab.dd,D*ab.m*(ab.t==='dot'?.6:.25));return;
+ case 'shot':actBreak();aim(500);shoot(P.face,'big',D*ab.m,CL[hero.cls].bc||'#ffd97a',CL[hero.cls].gc||'#ff8a2e',ab.deb?{k:ab.deb,dd:ab.dd,dps:D*.3}:null);return;
+ case 'volley':actBreak();aim(500);for(let i=0;i<ab.n2;i++)shoot(P.face+(i-(ab.n2-1)/2)*ab.spread,ab.k2,D*ab.m,CL[hero.cls].bc,CL[hero.cls].gc);return;
+ case 'beam':{actBreak();aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:'#7dff6a',t:.5,m:.5});
+  const segD=(px,py)=>{const vx=x2-P.x,vy=y2-P.y,l2=vx*vx+vy*vy,tt=Math.max(0,Math.min(1,((px-P.x)*vx+(py-P.y)*vy)/l2));return Math.hypot(P.x+vx*tt-px,P.y+vy*tt-py)};
+  for(const m of targets())if(!m.dead&&segD(m.x,m.y)<30+m.r)hitMob(m,D*ab.m);for(const q of pvpTargets())if(segD(q.x,q.y)<30)pvpHit(q,D*ab.m);return}
+ case 'blink':fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});for(let i=0;i<11;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20);fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});return;
+ case 'stealth':P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});return;
+ case 'hot':P.hot={t:ab.dur,f:ab.f*S.healm/ab.dur};fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#7dff9a',t:.5,m:.5});return;
+ case 'allyheal':{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>450)continue;if(q.hp<bh){bh=q.hp;best=q}}
+  if(best&&room&&(P.hp/S.mhp>bh)){room.emit('heal',{to:best.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:best.x,y2:best.y-20,c:'#7dff9a',t:.5,m:.5});pop(best.x,best.y-70,'Läkt','#7dff9a');cntAdd('heals')}
+  else heal(ab.f*S.healm);return}
+ case 'tame':{let best=null,bd=240;for(const m of mobs){if(m.dead||!MT[m.t].beast||m.rare||m.wb)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
+  if(best){if(best.hp/best.mhp>.6){msg('Skada djuret under 60 % liv först');return false}best.dead=1;if(best.cid){(Z.cs[best.cid]=Z.cs[best.cid]||{}).dead=Date.now()+60000;if(room)room.emit('mob',{z:Z.z,c:best.cid,k:1,x:0}).catch(()=>{})}
+   hero.beast=best.t;hero.tamed=1;hero.useTamed=1;P.cp={k:'beast',t:best.t,x:best.x,y:best.y,acd:0};msg('Du tämjde '+MT[best.t].n.toLowerCase()+'!');dirty=1;return}
+  if(hero.tamed&&hero.beast>=0){hero.useTamed=1;P.cp={k:'beast',t:hero.beast,x:P.x,y:P.y,acd:0};msg('Ditt tämjda djur är här');return}msg('Inget vilddjur i närheten');return false}
+ case 'summon':P.cp={k:'imp',t:0,x:P.x,y:P.y,acd:0};fx.push({k:'puff',x:P.x+30,y:P.y,c:'#c77dff',t:.6,m:.6});msg('En demon lyder dig');return}}
+function useRacial(){if(!hero||P.dead>0)return;if(P.rcd>0){msg(RACIAL[hero.race].n+' är inte redo');return}const r=hero.race;P.rcd=RACIAL[r].cd;
+ if(r==='human'){P.db={}}else if(r==='dvarg'){setBuff('def',1.5,8);P.db={}}else if(r==='nattalf'){P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0}else if(r==='orc')setBuff('dmg',1.25,10);else if(r==='odod'){P.db={};setBuff('pimm',1,5)}else setBuff('haste',1.3,10);
+ fx.push({k:'ring',x:P.x,y:P.y,r:80,c:'#f2d04a',t:.6,m:.6});pop(P.x,P.y-74,RACIAL[r].n,'#f2d04a')}
+function applyDeb(m,k,dur,dps){if(m.dead||m.wb&&(k==='stun'||k==='freeze'||k==='fear'))return;m.db=m.db||{};m.db[k]={t:dur,dps:dps||0,tk:.5}}
+function applyPDeb(k){if(P.dead>0||buffV('pimm')||buffV('immune')||rollImm()||CIN)return;const d={poison:[5,.025],burn:[3,.04],slow:[3,0],freeze:[1.2,0],silence:[3,0],stun:[1,0]}[k];if(!d)return;P.db[k]={t:d[0],dps:d[1]*S.mhp,tk:.5};pop(P.x,P.y-84,DEBN[k],DEBC[k])}
+function potion(){if(P.dead>0)return;if(hero.pots<=0){msg('Inga läkedrycker kvar');return}if(P.hp>=S.mhp){msg('Du har redan fullt liv');return}
+ hero.pots--;P.hp=Math.min(S.mhp,P.hp+S.mhp*.45);fx.push({k:'ring',x:P.x,y:P.y,r:50,c:'#ff4d4d',t:.4,m:.4});dirty=1}
+function hitMob(m,d,o){if(m.dead)return;o=o||{};const crit=!o.nocrit&&(buffV('crit')||Math.random()<S.crit);if(!o.dot)d*=(.85+Math.random()*.3);if(crit)d*=2;if(crit&&!o.dot){hitStop=Math.max(hitStop,.035);critFx(m,d)}
+ pop(m.x,m.y-m.r*2-14,Math.round(d)+(crit?'!':''),o.dot?'#c9f2a0':crit?'#ffd34d':'#ffffff');for(let i=0;i<(crit?5:2);i++)fx.push({k:'spark',x:m.x+(Math.random()-.5)*16,y:m.y-14,vx:(Math.random()-.5)*160,vy:-Math.random()*140,t:.35,m:.35,c:crit?'#ffd34d':'#fff3c0'});
+ const w=hero.eq.vapen;if(w&&w.en&&!o.dot){if(w.en==='eld'&&Math.random()<.15)applyDeb(m,'burn',3,S.dmg*.2);if(w.en==='frost'&&Math.random()<.15)applyDeb(m,'slow',2);if(w.en==='liv')P.hp=Math.min(S.mhp,P.hp+d*.04)}
+ dlogH(m,d,crit,o);legHit(m,d,crit,o);if(m.raidb){hitBoss(d);return}
+ if(m.sh>0){const ab=Math.min(m.sh,d*.7);m.sh-=ab;d-=ab;if(m.sh<=0)pop(m.x,m.y-60,'Skölden bröts!','#7fd0ff')}m.hp-=d;m.myDmg+=d;m.hit=.12;m.aggro=1;shareDmg(m,d);if(hero.cls==='warlock'&&!o.pet)P.hp=Math.min(S.mhp,P.hp+d*.05);if(!m.wb&&!m.boss&&!o.dot){const a=Math.atan2(m.y-P.y,m.x-P.x);move(m,Math.cos(a)*7,Math.sin(a)*7,1)}if(m.hp<=0)kill(m)}
+function kill(m){if(m.dead)return;m.dead=1;gibs(m);splitMob(m);legKill(m);fx.push({k:'puff',x:m.x,y:m.y,c:MT[m.t].col,t:.5,m:.5});
+ if(m.cid){(Z.cs[m.cid]=Z.cs[m.cid]||{}).dead=Date.now()+respawnMs(m.cid);flushDmg();if(room)room.emit('mob',{z:Z.z,c:m.cid,k:1,x:Math.round(m.xp)}).catch(()=>{})}reward(m,0)}
+function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=shared&&m.myDmg<m.mhp*.1;
+ gainXp(Math.round(m.xp*(lowShare?.5:1)));hero.kills++;cntAdd('kills');gxBuf++;riftKill(m);evKill(m);bpXp(1);if(m.el&&!m.boss&&!m.rare&&Math.random()<.03){gainMat('orb',1);pop(m.x,m.y-50,'+1 orb','#ff8a1e')}questKill(m);
+ const rk=ZREP[Z.z];if(rk)addRep(rk,m.wb?200:m.rare||m.boss?50:m.el?15:5);
+ if(MT[m.t].beast&&Math.random()<.6){hero.mat.lader=(hero.mat.lader||0)+1;pop(m.x,m.y-40,'+1 läder','#c9f2a0');profUp('flan',1)}
+ if(m.rare){cntAdd('rares');storyProg('rare')}if(m.wb){cntAdd('wb');gainMat('orb',3);msg('Jättedraken är besegrad! +3 orber')}
+ if(m.wb||m.boss)bossFx(m.x,m.y,true);else if(m.el)bossFx(m.x,m.y,false);
+ if(m.aff==='brinn'){fx.push({k:'boom',x:m.x,y:m.y,r:90,t:.45,m:.45});if(Math.hypot(P.x-m.x,P.y-m.y)<90)hurtP(m.dmg*1.2)}
+ if(m.rg)riftDone();else if(m.boss&&isDung(Z.z)&&!(P.dm&&P.dm.rift))dungDone();
+ const night=isNight()?.05:0;const n=m.wb?6:m.boss?5:m.rare?4:m.el?3:1,boost=(m.wb?.5:m.boss?.4:m.rare?.35:m.el?.15:0)+night+(P.dm&&P.dm.lvl?.02*P.dm.lvl:0);
+ for(let i=0;i<n;i++){const j=()=>(Math.random()-.5)*(m.r*2+20);
+  if(Math.random()<.65)loot.push({x:m.x+j(),y:m.y+j(),k:'guld',v:Math.max(1,Math.round((2+m.lv*3)*(.5+Math.random())*(m.wb?5:1)))});
+  if(Math.random()<.1)loot.push({x:m.x+j(),y:m.y+j(),k:'dryck'});
+  if(Math.random()<(m.el?.9:m.t>=3?.3:.14))loot.push({x:m.x+j(),y:m.y+j(),k:'sak',it:mkItem(m.lv,boost,hero.cls)})}
+ if(Math.random()<(m.wb?.2:m.rare||m.boss?.1:m.el?.06:.004))loot.push({x:m.x,y:m.y,k:'sak',it:mkPet(['drake','spokkatt','kraka'][Math.random()*3|0])});
+ if(m.rare==='Krampus'&&Math.random()<.5)loot.push({x:m.x,y:m.y,k:'sak',it:Object.assign(mkItem(Math.max(10,hero.lvl),.99,null,'hjalm'),{b:'Spetshatt',n:'Tomteluva'})});
+ if(m.rare==='Pumpkungen'&&Math.random()<.5)loot.push({x:m.x,y:m.y,k:'sak',it:Object.assign(mkItem(Math.max(10,hero.lvl),.99,null,'hjalm'),{b:'Hjälm',n:'Pumphuvudet'})});
+ dirty=1}
+let gxBuf=0;
+function gainXp(x){x*=mentorXp()*(hero.race==='human'?1.1:1)*(S&&S.xpm||1)*(1+.01*Math.min(10,guildLv()))*(gData&&gData.up&&gData.up.alt?1.05:1);
+ if(hero.lvl>=60){hero.pxp+=x;while(hero.pxp>=parNeed()){hero.pxp-=parNeed();hero.par++;recalc();fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});snd('lvl');msg('Paragon '+hero.par+'!')}return}
+ hero.xp+=x;while(hero.lvl<60&&hero.xp>=need(hero.lvl)){hero.xp-=need(hero.lvl);hero.lvl++;hero.sp+=5;recalc();P.hp=S.mhp;P.mp=S.mmp;fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});fx.push({k:'ring',x:P.x,y:P.y,r:140,c:'#ffd66b',t:.8,m:.8});snd('lvl');msg('Nivå '+hero.lvl+'! +5 statpoäng');storyProg('lvl');save()}}
+function addRep(k,v){const before=repLv(hero.rep[k]||0);hero.rep[k]=Math.min(99999,(hero.rep[k]||0)+v);const after=repLv(hero.rep[k]);if(after>before)msg(REP[k]+': '+REPL[after][1])}
+function profUp(k,v){hero.prof[k]=Math.min(100,Math.round((hero.prof[k]+v)*10)/10)}
+let slow=0,flash=0,bolts=[],AC=null;
+function bossFx(x,y,big){slow=big?1.3:.6;flash=big?.9:.45;bolts=[];for(let i=0;i<(big?3:1);i++){const pts=[];const sx=x+(Math.random()-.5)*240,sy=y-520;for(let k=0;k<=10;k++){const t=k/10;pts.push([sx+(x-sx)*t+(Math.random()-.5)*36*(1-t),sy+(y-sy)*t])}bolts.push({pts,t:.55})}snd(big?'boss':'elite')}
+function hurtP(d,pvp,src){if(P.dead>0||buffV('immune')||CIN)return 0;if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}P.lastAct=performance.now();P.stealth=false;if(P.mounted&&!ELEM(hero.mount)){P.mounted=false;msg('Du ramlade av riddjuret')}if(P.em)P.em=null;
+ if(buffV('dodge')||Math.random()<S.dodge){pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}
+ let dd=d*(1-S.def/(S.def+60))*(.85+Math.random()*.3);if(S.block&&Math.random()<S.block){dd*=.5;pop(P.x,P.y-64,'Blockerat','#d9d9d9')}
+ if(pvp)dd*=1-S.res/(S.res+80);const dr=buffV('dr');if(dr)dd*=dr;const df=buffV('def');if(df)dd/=df;
+ if(P.duel&&pvp&&src===P.duel.with&&P.hp-dd<=1){P.hp=1;duelLost();return 0}
+ P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+Math.round(dd),pvp?'#ff9ce8':'#ff6b6b');snd('hurt');
+ if(P.hp<=0){const cape=hero.eq.mantel;if(cape&&cape.imm&&performance.now()>P.immCd){P.immCd=performance.now()+300000;P.hp=S.mhp*.35;fx.push({k:'ring',x:P.x,y:P.y,r:120,c:'#e7a6ff',t:.9,m:.9});msg('Odödlighetens mantel räddade dig!');return 0}die(pvp);return 1}return 0}
+function die(pvp){P.hp=0;P.dead=3;P.pvpDeath=!!pvp;P.db={};P.cp=null;cancelChan();cntAdd('deaths');let lost=0;if(!pvp&&Z.z!=='raid'&&!isDung(Z.z)){lost=Math.floor(hero.gold*.1);hero.gold-=lost}msg(pvp?'Du blev besegrad':'Du har fallit'+(lost?' och tappat '+lost+' guld':''));dirty=1}
+function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[FA(hero.race)];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid);shots=[];0;save()}
+function bagAdd(it){if(hero.bag.length>=BAG)return false;hero.bag.push(it);collect(it);return true}
+function collect(it){if(!it||it.s==='pet'||it.s==='ring')return;const k=it.s+'|'+it.b+'|'+it.r;if(!hero.coll.includes(k)){hero.coll.push(k);if(hero.coll.length>400)hero.coll.shift()}}
+function pick(l){if(l.k==='guld'){l.v=Math.round(l.v*goldMul());hero.gold+=l.v;pop(l.x,l.y-20,'+'+l.v+' guld','#f2d04a');snd('coin')}
+ else if(l.k==='dryck'){hero.pots++;pop(l.x,l.y-20,'Läkedryck','#ff7b7b')}
+ else{if(!bagAdd(l.it)){if(performance.now()-fullMsg>4000){fullMsg=performance.now();msg('Väskan är full')}return false}pop(l.x,l.y-30,l.it.n,RAR[l.it.r].c);if(l.it.r>=2)msg('Hittade: '+l.it.n);if(pnlK==='inv')renderPnl()}
+ dirty=1;return true}
+
+/* =================== travel, gathering, world objects =================== */
+function travel(to,o){o=o||{};v10Travel(to);const from=Z&&Z.z;
+ if(isDung(to)&&!isDung(from)&&!P.dm)P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};if(!isDung(to)&&P.dm&&!o.keepDm)P.dm=null;
+ Z=getZone(to);P.x=o.x||Z.sx;P.y=o.y||Z.sy;if(to==='bg'){const b=Z.base[FA(hero.race)];P.x=b.x;P.y=b.y}
+ P.skid=null;P.auto=null;P.roll=null;P.leap=null;P.lh=0;GZ=[];TRAIL=[];P.px=P.x;P.py=P.y;if(P.cp){P.cp.x=P.x;P.cp.y=P.y}mobs=[];shots=[];loot=[];fx=[];txt=[];P.town=null;portalCd=1.2;cancelChan();closePnl();
+ if(to==='raid'){lastK=null;aoeSeen.clear();remoteB=null;B.init=0;B.st=0;leaderNow=false;BM.dead=1}
+ if(to==='bg'){bgLast=null}
+ if(to==='helv')fortTax();
+ msg(ZN[to]+(ZLV[to]?' · nivå '+ZLV[to][0]+'–'+ZLV[to][1]:''));storyProg('zone');hud(true);resize()}
+function cancelChan(){chan=null}
+function startGather(n){const pk=n.ore?'gruv':'ort',req=NEEDP[n.tier];if(hero.prof[pk]<req){msg('Kräver '+(n.ore?'gruvdrift':'örtkunskap')+' '+req);return}chan={k:'node',n,t:1.3,m:1.3,x:P.x,y:P.y}}
+function finishGather(n){const pk=n.ore?'gruv':'ort',req=NEEDP[n.tier],sk=hero.prof[pk];const amt=1+(Math.random()*2|0)+(sk>req+30?1:0);gainMat(n.m,amt);
+ const gain=sk<req+40?1:.3;profUp(pk,gain);n.cd=performance.now()+90000;pop(n.x,n.y-30,'+'+amt+' '+MATN[n.m],'#c9f2a0');gainXp(3+n.tier*4);cntAdd('gather');
+ if(n.ore&&Math.random()<.12){const gk=Object.keys(GEMS)[Math.random()*4|0];gainMat(gk,1);pop(n.x,n.y-50,'+1 '+GEMS[gk].n,GEMS[gk].c);profUp('juvel',.5)}dirty=1}
+function gainMat(k,v){hero.mat[k]=(hero.mat[k]||0)+v;questMat(k,v)}
+function startFish(f){chan={k:'fish',f,t:3,m:3,x:P.x,y:P.y}}
+function finishFish(f){const ok=Math.random()<.55+hero.prof.fiske/250;f.cd=performance.now()+20000;cntAdd('fish');profUp('fiske',ok?1:.4);if(!ok){pop(P.x,P.y-60,'Den slank undan','#8fd0ff');return}gainMat(f.f,1);pop(P.x,P.y-60,'+1 '+MATN[f.f],'#8fd0ff');gainXp(6);dirty=1}
+function openChest(c){if(hero.ch.includes(c.id))return;hero.ch.push(c.id);cntAdd('chests');const g2=Math.round(c.lv*20*(.7+Math.random()*.6));hero.gold+=g2;pop(c.x,c.y-40,'+'+g2+' guld','#f2d04a');
+ const it=mkItem(c.lv,.3,hero.cls);if(!bagAdd(it))loot.push({x:c.x,y:c.y+30,k:'sak',it});else msg('Kistan innehöll: '+it.n);if(Math.random()<.1)loot.push({x:c.x,y:c.y+30,k:'sak',it:mkPet(['drake','spokkatt','kraka'][Math.random()*3|0])});fx.push({k:'ring',x:c.x,y:c.y,r:60,c:'#f2d04a',t:.6,m:.6});snd('coin');dirty=1}
+function wpTravel(w){if(!hero.wps.includes(w.id))return;const zone=getZone(w.z);const wp=zone.wps.find(x=>x.id===w.id);if(!wp)return;travel(w.z,{x:wp.x+40,y:wp.y+30})}
+/* =================== quests, story, daily, reputation =================== */
+function questKill(m){for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(!q||q.z!==Z.z)continue;if((q.ty==='kill'&&q.t===m.t)||(q.ty==='rare'&&m.rare))hero.qa[id]=Math.min(q.c,hero.qa[id]+1)}storyProg('kill',m)}
+function questMat(k,v){for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(q&&q.ty==='mat'&&q.t===k)hero.qa[id]=Math.min(q.c,hero.qa[id]+v)}}
+function questDone(q){const lvl=Math.max(hero.lvl,ZLV[q.z]?ZLV[q.z][0]:1);delete hero.qa[q.id];hero.qd.push(q.id);gainXp(Math.round(need(Math.min(59,lvl))*.25));const g2=lvl*15;hero.gold+=g2;addRep(ZREP[q.z]||'vakt',250);cntAdd('quests');bpXp(20);
+ if(Math.random()<.5)bagAdd(mkItem(lvl,.2,hero.cls));msg('Uppdrag klart: '+q.n+' · +'+g2+' guld');snd('lvl');dirty=1}
+function storyProg(ev,m){const s=STORY[hero.story];if(!s||s.ty==='done')return;let p=hero.sb;
+ if(s.ty==='killz'&&ev==='kill'&&Z.z===s.z)p++;else if(s.ty==='kill'&&ev==='kill'&&m&&m.t===s.t)p++;else if(s.ty==='lvl'&&hero.lvl>=s.c)p=s.c;else if(s.ty==='dung'&&ev==='dung')p++;else if(s.ty==='rare'&&ev==='rare')p++;else if(s.ty==='zone'&&Z&&Z.z===s.z)p=1;else if(s.ty==='raid'&&ev==='raid')p++;
+ if(p!==hero.sb){hero.sb=Math.min(s.c,p);if(hero.sb>=s.c)msg('Berättelsen: gå tillbaka till Ilvara')}}
+function ensureDaily(){const d=dayKey(),w=weekKey();const pick=(n,len,seed)=>{const a=[];let s=hash(seed);while(a.length<n){const v=s%len;if(!a.includes(v))a.push(v);s=hash(s+'x')}return a};
+ if(!hero.dq||hero.dq.d!==d)hero.dq={d,ix:pick(3,DAILY.length,d+hero.id),b:Object.assign({},hero.cnt),done:[]};
+ if(!hero.wq||hero.wq.d!==w)hero.wq={d:w,ix:pick(2,WEEKLY.length,w+hero.id),b:Object.assign({},hero.cnt),done:[]}}
+const qProg=(q,o,k)=>{const base=k==='pvpk'?(o.b.pvpk||0):(o.b[k]||0);const now=k==='pvpk'?hero.pvpk:(hero.cnt[k]||0);return Math.max(0,now-(k==='pvpk'?(o.b.pvpkH||o.b.pvpk||0):base))};
+/* =================== input =================== */
+const keys=new Set();let joy=null,atkHeld=0,atkPtr=null;
+const typing=()=>document.activeElement&&(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='SELECT');
+addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();keys.add(k);
+ if(k===' '||k==='j'){atkHeld=1;e.preventDefault()}if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='t')useRacial();if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='r')toggleMount();if(k==='g')toggleForm();if(k==='c'||k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k===' '||k==='j')atkHeld=0});
+addEventListener('blur',()=>{keys.clear();atkHeld=0;joy=null});
+cv.addEventListener('pointerdown',e=>{if(!hero||GM.on)return;e.preventDefault();if(!joy&&tapLoot(e))return;if(e.clientX<innerWidth*.45&&!joy)joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};else if(atkPtr===null){atkPtr=e.pointerId;atkHeld=1}});
+cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>56){dx*=56/d;dy*=56/d}joy.dx=dx;joy.dy=dy}});
+const endPtr=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerId===atkPtr){atkPtr=null;atkHeld=0}};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('contextmenu',e=>e.preventDefault());
+const bAtk=$('#bAtk');
+bAtk.addEventListener('pointerdown',e=>{e.preventDefault();atkHeld=1;bAtk.classList.add('on')});
+for(const ev of ['pointerup','pointercancel','pointerleave'])bAtk.addEventListener(ev,()=>{atkHeld=0;bAtk.classList.remove('on')});
+$('#bRace').addEventListener('pointerdown',e=>{e.preventDefault();useRacial()});
+$('#bPot').addEventListener('pointerdown',e=>{e.preventDefault();potion()});
+$('#bBag').addEventListener('click',()=>toggleInv());$('#bSoc').addEventListener('click',()=>pnlK==='soc'?closePnl():openPnl('soc'));$('#bMap').addEventListener('click',()=>pnlK==='map'?closePnl():openPnl('map'));
+
+/* context action (button at the top) */
+const actB=$('#act');let ACT=null,actK='';
+const STL={gmp:'Kartportalen · GM-världar',ah:'Öppna auktionshuset',bank:'Öppna banken',smith:'Smedjan',alch:'Brygga hos alkemisten',vendor:'Handla hos handlaren',pvpv:'Gladiatormästaren',barber:'Barberaren och transmog',kock:'Laga mat hos kocken',juvel:'Juveleraren',fortr:'Förtrollerskan',story:'Prata med Ilvara',board:'Dagliga uppdrag',qm:'Kvartermästaren',dmaster:'Valvets djup och Mytisk+',wp:'Använd waypointstenen',tomte:'Prata med Tomten',qg:'Uppdrag',raidd:'Raidens svårighetsgrad'};
+function findAct(){if(P.dead>0||chan)return null;const now=performance.now();if(Z.mon&&Math.hypot(Z.mon.x-P.x,Z.mon.y-P.y)<130)return{k:'mon',l:'Salutera monumentet'};{const a10=act10();if(a10)return a10}
+ if(Z.doors)for(const d of Z.doors)if(Math.hypot(d.x-P.x,d.y-P.y)<52)return{k:'door',d,l:d.l};
+ for(const s of Z.st)if(Math.hypot(s.x-P.x,s.y-P.y)<70)return{k:'st',s,l:s.k==='qg'?'Uppdrag hos '+s.n:STL[s.k]};
+ for(const w of Z.wps)if(Math.hypot(w.x-P.x,w.y-P.y)<60)return{k:'wp',l:'Använd waypointen'};
+ for(const c of Z.chests)if(!hero.ch.includes(c.id)&&Math.hypot(c.x-P.x,c.y-P.y)<55)return{k:'chest',c,l:'Öppna den dolda kistan'};
+ for(const f of Z.fish)if(now>=f.cd&&Math.hypot(f.x-P.x,f.y-P.y)<55)return{k:'fish',f,l:'Fiska'};
+ for(const n of Z.npcs)if(!npcAsleep(n)&&Math.hypot(n.x-P.x,n.y-P.y)<60)return{k:'npc',n,l:'Prata med '+n.n};
+ for(const n of Z.nodes)if(now>=n.cd&&Math.hypot(n.x-P.x,n.y-P.y)<40)return{k:'node',n,l:(n.ore?'Bryt ':'Plocka ')+MATN[n.m].toLowerCase()};
+ for(const p of Z.plots)if(p.seller&&Math.hypot(p.x-P.x,p.y-P.y)<55)return{k:'plot',p,l:'Titta i '+p.sn+'s stånd'};
+ if(Z.fort&&Math.hypot(Z.fort.x-P.x,Z.fort.y-P.y)<130)return{k:'fort',l:hero.guild?'Erövra Askfortet':'Askfortet (kräver guild)'};
+ let bq=null,bd=95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||q.lk.st)continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;bq=q}}
+ if(bq)return{k:'peer',q:bq,l:bq.n+' · alternativ'};return null}
+function doAct(){const a=ACT;if(!a)return;if(a.k==='mon'){salute();return}if(a.k==='v10'){a.f();return}if(a.k==='st'){if(a.s.k==='qg')qgZone=a.s.zq;openPnl(a.s.k)}else if(a.k==='node')startGather(a.n);else if(a.k==='fish')startFish(a.f);else if(a.k==='chest')openChest(a.c);else if(a.k==='wp')openPnl('wp');
+ else if(a.k==='peer'){plrSel=a.q.id;openPnl('plr')}else if(a.k==='npc')npcSay(a.n,performance.now());else if(a.k==='plot'){ahSeller=a.p.seller;ahTab='kop';openPnl('ah')}else if(a.k==='fort')fortStart();else if(a.k==='door')useDoor(a.d)}
+actB.addEventListener('click',doAct);
+let qgZone='aska',plrSel=null,ahSeller='';
+
+/* =================== panels =================== */
+const pnl=$('#pnl'),pnlB=$('#pnlB');let pnlK=null,sel=null,invTab='eq',ahTab='kop',ahSlot='alla',smTab='smide',barbTab='ut',socTab='van',bankTab='bank',topTab='l';
+function openPnl(k){pnlK=k;sel=null;if(k==='barber')barbAp=null;pnl.hidden=false;renderPnl()}
+function closePnl(){if(pnlK==='trade'&&TR)tradeCancel(true);if(pnlK==='ah')ahSeller='';pnlK=null;pnl.hidden=true}
+function toggleInv(){if(pnlK==='inv')closePnl();else openPnl('inv')}
+$('#pnlX').addEventListener('click',closePnl);
+const iname=it=>it.n+(it.lp?' '+'★'.repeat(it.lp):'')+(it.up?' +'+it.up:'');
+function statLines(it){return['dmg','def','hp','mp','res'].filter(k=>itemStat(it,k)).map(k=>'+'+itemStat(it,k)+' '+STN[k])}
+function cell(it,label,onSel,off){const b=el('button',{type:'button',className:'cell'+(sel&&it&&sel.id===it.id?' sel':'')+(off?' off':'')});
+ if(it){b.append(el('span',{textContent:it.b+(it.up?' +'+it.up:''),style:'font-weight:700;color:'+RAR[it.r].c}),el('small',{textContent:it.s==='pet'?it.n:statLines(it)[0]||''}));if(it.lk)b.append(el('span',{className:'lkd',textContent:'🔒'}));if(isUpg(it))b.append(el('span',{className:'upg',textContent:'▲',title:'Bättre än det du bär'}));b.style.borderColor=RAR[it.r].c+'88';b.onclick=()=>{sel=it;if(onSel)onSel(it);renderPnl()}}
+ else{b.append(el('small',{textContent:label||''}));b.disabled=true}return b}
+function bagGrid(onSel,mark,list,size){list=list||hero.bag;size=size||BAG;const cells=[];for(let i=0;i<size;i++)cells.push(cell(list[i],'',onSel,mark&&list[i]&&mark(list[i])));return el('div',{className:'grid bag'},...cells)}
+function tabs(cur,list,set){return el('div',{className:'tabs'},...list.map(([k,l])=>el('button',{type:'button',textContent:l,ariaPressed:String(cur===k),on:()=>{set(k);sel=null;renderPnl()}})))}
+function kv(pairs){return el('div',{className:'kv'},...pairs.flatMap(([a,b])=>[el('span',{textContent:a}),el('span',{textContent:String(b)})]))}
+const Bt=(t,on,cls,dis)=>el('button',{className:'btn'+(cls?' '+cls:''),type:'button',textContent:t,on,disabled:!!dis});
+const LI=(title,sub,col,...btns)=>el('div',{className:'li'},el('div',null,el('b',{textContent:title,style:col?'color:'+col:''}),el('small',{textContent:sub||''})),btns.length?el('span',{style:'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end'},...btns):null);
+const Pp=(t,cls,st)=>el('p',{className:cls===undefined?'small':cls,textContent:t,style:st||''});
+const H3=t=>el('h3',{textContent:t});
+const bar=(v,c)=>el('div',{className:'xp',style:'height:8px;margin:4px 0'},el('i',{style:'width:'+Math.max(0,Math.min(100,v*100))+'%;background:'+(c||'var(--gold)')}));
+const PANELS={};
+function renderPnl(){if(!hero||!pnlK)return;pnlB.replaceChildren();const T2=$('#pnlT');const f=PANELS[pnlK];if(f)f(T2);else closePnl()}
+function itemDetail(it,buttons){const d=el('div',{className:'det'});if(!it){d.append(Pp('Tryck på ett föremål för att se det.'));return d}
+ d.append(el('p',{textContent:iname(it),style:'font-weight:700;font-size:18px;color:'+RAR[it.r].c}),Pp(RAR[it.r].n+' '+SLN[it.s].toLowerCase()+' ('+it.b.toLowerCase()+') · nivå '+it.lv+(it.pvp?' · PvP':'')));
+ if(it.s==='pet')d.append(Pp('Ett husdjur som följer dig. Kan handlas och säljas tills du lär dig det.',''));
+ for(const l of statLines(it))d.append(Pp(l,''));{const c10=cmpBox(it);if(c10)d.append(c10)}if(it.fx)d.append(Pp('Vapeneffekt: '+FXN[it.fx],'','color:'+FXC[it.fx][0]));if(it.pw&&PWS[it.pw])d.append(Pp('Legendarisk kraft: '+PWS[it.pw].n+' – '+PWS[it.pw].d,'','color:#ff9a2e'));
+ if(it.en)d.append(Pp('Förtrollning: '+{eld:'Eld (brännskada)',frost:'Frost (saktar ner)',liv:'Livsstöld',skydd:'Skydd (+10 % försvar)'}[it.en],'','color:#c77dff'));
+ if(it.so)d.append(Pp('Socklar: '+it.so.map(x=>x?GEMS[x].n:'tom').join(', '),'','color:#8fd0ff'));
+ if(it.set)d.append(Pp('Set: '+setName(it.set,hero.cls)+' ('+(setCount()[it.set]||0)+'/'+(it.set==='l'?8:5)+' på dig) · 2 delar: '+SETS[it.set].b2+' · 4 delar: '+SETS[it.set].bonus+(it.set==='l'?' · 6 delar: '+SETS.l.b6+' · 8 delar: '+SETS.l.b8:''),'small','color:#9fe39a'));if(it.r>=3&&it.s!=='pet'&&it.s!=='ring')d.append(Pp('Lyser på din gubbe när du bär det.','small','color:#ff9a2e'));if(it.imm)d.append(Pp('Odödlig: överlever ett dödligt slag var femte minut.','','color:#e7a6ff'));
+ const cur=hero.eq[it.s];if(cur&&cur.id!==it.id)d.append(Pp('Bär nu: '+iname(cur)+' ('+(statLines(cur).join(', ')||'inget')+')'));
+ if(it.s==='vapen'&&!CLW[hero.cls].includes(it.b))d.append(Pp(CL[hero.cls].n+' kan inte bära '+it.b.toLowerCase()+'.','small','color:#ff8a8a'));
+ if(buttons&&buttons.length)d.append(el('div',{className:'row'},...buttons));if(pnlK==='inv'&&it.s!=='pet')d.append(el('div',{className:'row'},Bt(it.lk?'Lås upp':'Lås (kan inte säljas)',()=>{if(it.lk)delete it.lk;else it.lk=1;dirty=1;renderPnl()})));return d}
+function equipToggle(it){const worn=hero.eq[it.s]&&hero.eq[it.s].id===it.id;if(worn){if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.eq[it.s]=null;hero.bag.push(it)}else{if(it.s==='vapen'&&!CLW[hero.cls].includes(it.b)){msg('Din klass kan inte bära det');return}const old=hero.eq[it.s];hero.eq[it.s]=it;hero.bag=hero.bag.filter(x=>x.id!==it.id);if(old)hero.bag.push(old);collect(it)}recalc();LK=look();dirty=1;renderPnl()}
+const SETG=(()=>{try{return Object.assign({mus:1,sfx:1},JSON.parse(localStorage.getItem('mv-set')||'{}'))}catch(e){return{mus:1,sfx:1}}})();
+const saveSet=()=>{try{localStorage.setItem('mv-set',JSON.stringify(SETG))}catch(e){}};
+PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl+(hero.par?' · P'+hero.par:'');
+ pnlB.append(el('div',{className:'stats'},...[['Skada',Math.round(S.dmg)],['Försvar',S.def],['Liv',S.mhp],['Mana',S.mmp],['PvP-mot.',S.res]].map(([a,b])=>el('div',null,el('b',{textContent:b}),a))));
+ pnlB.append(tabs(invTab,[['eq','Utrustning'],['tal','Talanger'+(hero.sp||talPts()>talUsed()?' •':'')],['trad','Förmågeträd'+(skPts()>skUsed()?' •':'')],['mat','Material'],['quest','Uppdrag'],['stil','Stil'],['inst','Inställningar']],k=>invTab=k));
+ if(invTab==='eq'){
+  pnlB.append(H3('Utrustat'),el('div',{className:'grid'},...SLOTS.map(k=>cell(hero.eq[k],SLN[k]))));
+  pnlB.append(H3('Väska '+hero.bag.length+'/'+BAG),bagSearch(),bagGrid(),el('div',{className:'row',style:'margin-top:6px'},Bt('Sortera: sällsynthet',()=>bagSort('r')),Bt('Plats',()=>bagSort('s')),Bt('Uppgraderingar först',()=>bagSort('u'))));
+  if(sel&&sel.s==='pet'){const it=sel,has=hero.pets.includes(it.pk);pnlB.append(itemDetail(it,[Bt(has?'Du har redan den':'Lär dig husdjuret',()=>{hero.pets.push(it.pk);hero.pet=it.pk;hero.bag=hero.bag.filter(x=>x.id!==it.id);sel=null;msg(PETS[it.pk].n+' följer dig nu');dirty=1;renderPnl()},'gold',has),Bt(nearVendor()?'Sälj · '+it.v+' guld':'Sälj hos Handlaren',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!nearVendor()){startSellTrip(it);return}hero.bag=hero.bag.filter(x=>x.id!==it.id);hero.gold+=it.v;sel=null;dirty=1;renderPnl()},'red')]))}
+  else if(sel){const worn=hero.eq[sel.s]&&hero.eq[sel.s].id===sel.id;const it=sel;
+   pnlB.append(itemDetail(it,[Bt(worn?'Ta av':'Utrusta',()=>equipToggle(it)),Bt(nearVendor()?'Sälj · '+it.v+' guld':'Sälj hos Handlaren',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!nearVendor()){startSellTrip(it);return}if(worn)hero.eq[it.s]=null;else hero.bag=hero.bag.filter(x=>x.id!==it.id);hero.gold+=it.v;sel=null;recalc();LK=look();dirty=1;renderPnl()},'red')]))}else pnlB.append(itemDetail(null));
+  pnlB.append(Pp('Guld: '+hero.gold+' · läkedrycker: '+hero.pots+' · ära: '+hero.honor+' · '+FAN[FA(hero.race)],'small','margin-top:10px'));
+ }else if(invTab==='tal')pTal();else if(invTab==='trad'){hero.sk=hero.sk||{};pSkill()}
+ else if(invTab==='stil'){pStil();pStil6()}
+ else if(invTab==='quest')pQuestLog();
+ else if(invTab==='inst'){
+  pnlB.append(H3('Ljud'),el('div',{className:'row',style:'margin-top:0'},Bt('Musik: '+(SETG.mus?'på':'av'),()=>{SETG.mus=SETG.mus?0:1;saveSet();music();renderPnl()}),Bt('Ljudeffekter: '+(SETG.sfx?'på':'av'),()=>{SETG.sfx=SETG.sfx?0:1;saveSet();renderPnl()})));
+  {const fm=SETG.fxm||'auto';pnlB.append(H3('Grafik'),el('div',{className:'row',style:'margin-top:0'},Bt('Effekter: '+({auto:'automatiska',hi:'höga',lo:'låga'}[fm])+(fm==='auto'?(SETG.lowfx?' (just nu låga)':' (just nu höga)'):''),()=>{const n={auto:'hi',hi:'lo',lo:'auto'}[fm];SETG.fxm=n;SETG.lowfx=n==='lo'?1:0;fpsLowT=0;saveSet();resize();renderPnl()}),Bt('Visa FPS: '+(SETG.fps?'på':'av'),()=>{SETG.fps=SETG.fps?0:1;saveSet();renderPnl()})),Pp('Automatiska effekter sänks själva om spelet börjar hacka. Låga effekter sparar batteri.','small'))}
+  pnlB.append(H3('Lägg spelet på hemskärmen'),Pp('Android (Chrome): öppna menyn med tre prickar och välj "Lägg till på startskärmen". iPhone (Safari): tryck på dela-knappen och välj "Lägg till på hemskärmen". Spelet öppnas då i helskärm som en app.',''));
+  pnlB.append(H3('Kontroller'),Pp('Vänster tumme: gå. Höger tumme: attack och fem förmågor. Dra från en förmåga med blått eller guld ljus för att sikta (teleport, murar, hopp) och släpp för att kasta. Ett snabbt tryck kastar framåt. Dator: WASD, mellanslag, 1–5 (siktar mot muspekaren), T, E, F, I, O, M, R, Enter.',''));
+  pnlB.append(el('div',{className:'row'},Bt('Byt hjälte',toStart)));
+ }else{
+  pnlB.append(H3('Material'),kv(Object.keys(MATN).map(k=>[MATN[k],hero.mat[k]||0])));
+  pnlB.append(H3('Yrken (max 100)'),kv([['Gruvdrift',hero.prof.gruv],['Örtkunskap',hero.prof.ort],['Smide',hero.prof.smide],['Alkemi',hero.prof.alkemi],['Fiske',hero.prof.fiske],['Matlagning',hero.prof.matlag],['Flå',hero.prof.flan],['Juvelslipning',hero.prof.juvel],['Förtrollning',hero.prof.fortr]].map(([a,b])=>[a,Math.floor(b)])));
+  pnlB.append(Pp('Askheden kräver 1, Frostdalen 25 och Helvetesporten med zonerna bortom 60 i gruvdrift eller örtkunskap. Vilddjur ger läder automatiskt.'));
+  pnlB.append(H3('Elixir och mat'));const now=performance.now(),fo=hero.food&&hero.food.until>Date.now()?hero.food:null;
+  if(fo)pnlB.append(Pp('Mätt: '+FOODD[fo.k]+' i '+Math.ceil((fo.until-Date.now())/60000)+' min till','','color:#9fe39a'));
+  pnlB.append(el('div',{className:'row',style:'margin-top:0'},
+   Bt('Frostelixir ('+hero.elix.frost+')'+(P.bF>now?' · aktiv':''),()=>{hero.elix.frost--;P.bF=performance.now()+300000;recalc();msg('+25 % försvar i 5 minuter');dirty=1;renderPnl()},'',!hero.elix.frost),
+   Bt('Eldelixir ('+hero.elix.eld+')'+(P.bE>now?' · aktiv':''),()=>{hero.elix.eld--;P.bE=performance.now()+300000;recalc();msg('+25 % skada i 5 minuter');dirty=1;renderPnl()},'',!hero.elix.eld),
+   ...FOODK.map(k=>Bt(FOODN[k]+' ('+(hero.elix[k]||0)+')',()=>{hero.elix[k]--;hero.food={k,until:Date.now()+900000};recalc();msg('Mums! Effekten varar i 15 minuter');dirty=1;renderPnl()},'',!hero.elix[k]))));
+  pnlB.append(H3('Meriter'),kv([['Dödade monster',hero.kills],['Ära',hero.honor],['PvP-segrar',hero.pvpk],['Arenarating',hero.ar],['Fällda Ärkedemoner',hero.raids],['Mytisk+ nyckel',hero.key],['Prestationspoäng',achPts()]]));
+ }};
+function pTal(){const sp=specOf(),s=hero.st;hero.sk=hero.sk||{};
+ pnlB.append(H3('Klassbonus'),el('div',{className:'list'},LI(CLP[hero.cls].n,CLP[hero.cls].d,'')));
+ if(hero.cls==='jagare'){pnlB.append(H3('Ditt djur'),el('div',{className:'tabs'},...[['varg','Varg · snabba bett'],['bjorn','Björn · tunga slag']].concat(hero.tamed&&hero.beast>=0?[['tamd',MT[hero.beast].n+' (tämjd)']]:[]).map(([k,n])=>el('button',{type:'button',textContent:n,ariaPressed:String(k==='tamd'?!!hero.useTamed:(!hero.useTamed&&(hero.pk||'varg')===k)),on:()=>{if(k==='tamd')hero.useTamed=1;else{hero.useTamed=0;hero.pk=k}P.cp=null;dirty=1;renderPnl()}}))))}
+ const SN={str:['Styrka','Mer närstridsskada'],agi:['Smidighet','Kritisk chans och undvika'],int:['Intellekt','Mer magiskada och mana'],sta:['Uthållighet','Mer liv']};
+ pnlB.append(H3('Statpoäng · '+hero.sp+' kvar (5 per nivå)'),el('div',{className:'list'},...Object.keys(SN).map(k=>LI(SN[k][0]+': '+s[k],SN[k][1],'',Bt('+1',()=>{if(hero.sp<1)return;hero.sp--;s[k]++;recalc();dirty=1;renderPnl()},'',hero.sp<1),Bt('+5',()=>{const n=Math.min(5,hero.sp);hero.sp-=n;s[k]+=n;recalc();dirty=1;renderPnl()},'',hero.sp<1)))));
+ pnlB.append(kv([['Kritisk chans',Math.round(S.crit*100)+' %'],['Undvika',Math.round(S.dodge*100)+' %'],['Blockera',Math.round(S.block*100)+' %']]));
+ pnlB.append(Bt('Återställ statpoäng · 100 guld',()=>{if(hero.gold<100){msg('Inte nog med guld');return}hero.gold-=100;const t=s.str+s.agi+s.int+s.sta;s.str=s.agi=s.int=s.sta=0;hero.sp+=t;recalc();dirty=1;renderPnl()},'',hero.gold<100));
+ pnlB.append(H3('Specialisering'));
+ if(hero.lvl<10)pnlB.append(Pp('Du väljer specialisering på nivå 10.'));
+ else pnlB.append(el('div',{className:'list'},...SPEC[hero.cls].map(x=>LI(x.n+' · '+ROLEN[x.r],'Ger förmågan '+SAB[x.k].n+(x.r==='heal'?' som läker dina vänner':'')+'. '+{dmg:'+10 % skada',tank:'+20 % liv och +15 % försvar',heal:'+30 % läkning',speed:'+10 % attackfart'}[x.r],x.k===hero.tal.spec?'#f2d04a':'',
+   Bt(x.k===hero.tal.spec?'Vald':hero.tal.spec?'Byt · 50 guld':'Välj',()=>{if(hero.tal.spec&&hero.gold<50){msg('Inte nog med guld');return}if(hero.tal.spec)hero.gold-=50;hero.tal={spec:x.k,p:{}};P.cp=null;recalc();msg('Du är nu '+x.n);dirty=1;renderPnl()},x.k===hero.tal.spec?'gold':'',x.k===hero.tal.spec)))));
+ if(sp){const left=talPts()-talUsed();pnlB.append(H3('Talanger · '+left+' poäng kvar (1 var femte nivå)'));
+  const L=[...TALT,TAL4[sp.r]];pnlB.append(el('div',{className:'list'},...L.map((t,i)=>{const r=talR(i);return LI(sp.n+': '+t.n+' '+r+'/3',t.d,'',Bt('+1',()=>{if(talPts()-talUsed()<1||r>=3)return;hero.tal.p[sp.k+':'+i]=r+1;recalc();dirty=1;renderPnl()},'',left<1||r>=3))})));
+  pnlB.append(Bt('Återställ talanger · 50 guld',()=>{if(hero.gold<50){msg('Inte nog med guld');return}hero.gold-=50;hero.tal.p={};recalc();dirty=1;renderPnl()},'',hero.gold<50||!talUsed()))}
+ pnlB.append(H3('Förmågor'),el('div',{className:'list'},...abList().map((a,i)=>LI((i+1)+'. '+a.n,(hero.lvl<a.lvl?'Låses upp på nivå '+a.lvl+' · ':'')+abDesc(a,i),hero.lvl<a.lvl?'#7a6a5a':'')),LI('Rasförmåga: '+RACIAL[hero.race].n,RACIAL[hero.race].d+' · nedkylning '+RACIAL[hero.race].cd+' s','#f2d04a')))}
+function abDesc(a,i){if(i===0)return CL[hero.cls].d+' · '+a.mp+' mana';if(a.t==='nospec')return 'Välj en specialisering först';const p=a.mp+' mana · '+a.cd+' s';
+ const d={buff:{dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'}[a.k]+' i '+a.dur+' s',ring:(a.ground?(a.dur?'Storm du placerar på marken, skadar och saktar ner i '+a.dur+' s':'Placera på marken, skadar alla i området'):'Skadar alla runt dig')+(a.deb?' och gör dem '+DEBN[a.deb].toLowerCase():''),target:'Kraftigt slag mot ett mål'+(a.deb?', '+DEBN[a.deb].toLowerCase():''),dot:'Skada över tid ('+(DEBN[a.deb]||'').toLowerCase()+')',shot:'Kraftig projektil',volley:a.n2+' projektiler',beam:'Skadar allt i en linje',blink:'Teleporterar dig framåt',stealth:'Smyg direkt och tappa fiendernas uppmärksamhet',hot:'Läker dig över tid',allyheal:'Läker den skadade vän som står närmast, annars dig',tame:'Tämj ett skadat vilddjur, eller kalla på ditt djur',summon:'Frammanar en demon som slåss för dig'}[a.t]||'';return d+' · '+p}
+function pStil(){const row=(name,col,req,ok,active,on)=>LI(name,ok?'Upplåst':req,col,Bt(active?'Vald':'Välj',on,active?'gold':'',!ok));
+ const set=(k,v)=>()=>{hero[k]=v;dirty=1;renderPnl()};
+ pnlB.append(H3('Titel'),el('div',{className:'list'},row('Ingen titel','','',true,!hero.title,set('title','')),...Object.keys(TI).map(k=>row(dispName(hero.name,k),TI[k].c,TI[k].req,hero.unl.includes('ti:'+k),hero.title===k,set('title',k)))));
+ pnlB.append(H3('Aura'),el('div',{className:'list'},row('Ingen aura','','',true,!hero.aura,set('aura','')),...Object.keys(AU).map(k=>row(AU[k].n,AU[k].c,AU[k].req,hero.unl.includes('au:'+k),hero.aura===k,set('aura',k)))));
+ pnlB.append(H3('Riddjur (hästknappen eller R) · du kan slåss från riddjuret'),el('div',{className:'list'},...['eld','moln'].map(k=>row(MOUNTS[k].n+(MOUNTS[k].fly?' · flyger':''),'',MOUNTS[k].d,hero.mounts.includes(k),hero.mount===k,set('mount',k)))));
+ pnlB.append(H3('Husdjur'),el('div',{className:'list'},row('Inget husdjur','','',true,!hero.pet,set('pet','')),...Object.keys(PETS).map(k=>row(PETS[k].n,'',PETS[k].d,hero.pets.includes(k),hero.pet===k,set('pet',k)))));
+ const sc=setCount();pnlB.append(H3('Set'),kv(Object.keys(SETS).map(k=>[setName(k,hero.cls)+' set',(sc[k]||0)+'/'+(k==='l'?8:5)])),Pp('2 och 4 delar ger bonusar, 4 delar ger också ett nytt utseende. Nybörjarens set köper du hos handlaren, Gladiatorns för ära och '+RSET[hero.cls]+' set får du i raiden. '+LSET[hero.cls]+' set smids av legendariska orber i smedjan och ger bonusar vid 2, 4, 6 och 8 delar.','small','margin-top:6px'));
+ if(hero.wing)pnlB.append(H3('Vingar · nivå '+hero.wing),el('div',{className:'row',style:'margin-top:0'},Bt(hero.wingHide?'Visa vingarna':'Dölj vingarna',()=>{hero.wingHide=!hero.wingHide;dirty=1;renderPnl()})))}
+function pQuestLog(){ensureDaily();const s=STORY[hero.story];pnlB.append(H3('Berättelsen'),LI(s.n,s.ty==='done'?'Klar':'Framsteg '+hero.sb+'/'+s.c+' · prata med Ilvara i Kronstad','#e7a6ff'));
+ const ids=Object.keys(hero.qa);pnlB.append(H3('Aktiva uppdrag ('+ids.length+'/6)'));if(!ids.length)pnlB.append(Pp('Inga. Uppdragsgivare står vid lägret i varje zon.'));
+ pnlB.append(el('div',{className:'list'},...ids.map(id=>{const q=Q.find(x=>x.id===id);return LI(q.n+' · '+ZN[q.z],q.d+' '+hero.qa[id]+'/'+q.c,hero.qa[id]>=q.c?'#9fe39a':'',Bt('Avbryt',()=>{delete hero.qa[id];dirty=1;renderPnl()}))})));
+ pnlB.append(H3('Dagliga och veckouppdrag'),Pp('Hämtas på anslagstavlan i Kronstad.'))}
+function dailyRows(o,list,kind){return o.ix.map(i=>{const q=list[i],k=q.k,cur=k==='pvpk'?hero.pvpk:(hero.cnt[k]||0),p=Math.max(0,cur-(o.b[k]||0)),done=o.done.includes(i);
+ return LI(q.n,done?'Hämtad':Math.min(p,q.c)+'/'+q.c,done?'#7a6a5a':p>=q.c?'#9fe39a':'',Bt(done?'Klar':'Hämta',()=>{if(done||p<q.c)return;o.done.push(i);const lv=hero.lvl;if(kind==='d'){hero.gold+=lv*30;gainXp(need(Math.min(59,lv))*.15);addRep('vakt',100);cntAdd('dailies');bpXp(30);msg('+'+lv*30+' guld')}else{hero.gold+=lv*100;hero.honor+=50;gainMat('orb',3);bagAdd(mkItem(lv,.5,hero.cls));msg('+'+lv*100+' guld, 50 ära, 3 orber och ett föremål')}snd('coin');dirty=1;renderPnl()},'gold',done||p<q.c))})}
+PANELS.board=T2=>{T2.textContent='Anslagstavlan';ensureDaily();pnlB.append(H3('Dagens uppdrag'),el('div',{className:'list'},...dailyRows(hero.dq,DAILY,'d')),H3('Veckans uppdrag'),el('div',{className:'list'},...dailyRows(hero.wq,WEEKLY,'w')),Pp('Nya dagliga uppdrag varje dag och nya veckouppdrag varje måndag.','small','margin-top:8px'))};
+PANELS.story=T2=>{T2.textContent='Ärkemagikern Ilvara';const s=STORY[hero.story];pnlB.append(el('p',{textContent:s.txt,style:'font-style:italic;font-size:17px'}));
+ if(s.ty!=='done'){pnlB.append(Pp('Kapitel '+(hero.story+1)+': '+s.n+' · '+hero.sb+'/'+s.c),bar(hero.sb/s.c,'#e7a6ff'));
+  if(hero.sb>=s.c)pnlB.append(el('div',{className:'row'},Bt('Fortsätt berättelsen',()=>{const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.4);hero.gold+=lv*40;bagAdd(mkItem(lv,.4,hero.cls));hero.story++;hero.sb=0;storyProg('check');msg('Kapitel klart! +'+lv*40+' guld');snd('lvl');dirty=1;closePnl();{const st3=Z.st.find(x=>x.k==='story');startCin('Ärkemagikern Ilvara',STORY[hero.story].txt.replace(/^Ilvara: /,''),st3?st3.x:P.x,st3?st3.y:P.y,5)}},'gold')))}};
+PANELS.qg=T2=>{const z=qgZone;T2.textContent='Uppdrag · '+ZN[z];const L=Q.filter(q=>q.z===z);
+ pnlB.append(el('div',{className:'list'},...L.map(q=>{const done=hero.qd.includes(q.id),act=hero.qa[q.id]!=null,p=hero.qa[q.id]||0;
+  if(done)return LI(q.n,'Klart','#7a6a5a');if(act)return LI(q.n,q.d+' '+p+'/'+q.c,p>=q.c?'#9fe39a':'',Bt(p>=q.c?'Lämna in':'Pågår',()=>{if(p>=q.c){questDone(q);renderPnl()}},'gold',p<q.c));
+  return LI(q.n,q.d,'',Bt('Acceptera',()=>{if(Object.keys(hero.qa).length>=6){msg('Du kan ha 6 uppdrag samtidigt');return}hero.qa[q.id]=0;if(q.ty==='mat')hero.qa[q.id]=0;msg('Nytt uppdrag: '+q.n);dirty=1;renderPnl()},'gold'))})),Pp('Belöning: erfarenhet, guld, rykte och ibland ett föremål.','small','margin-top:8px'))};
+PANELS.qm=T2=>{T2.textContent='Kvartermästaren';pnlB.append(Pp('Rykte får du genom att döda monster och göra uppdrag i fraktionens zoner. Dagliga uppdrag ger rykte hos Kronstads vakt.'));
+ for(const k in REP){const v=hero.rep[k]||0,l=repLv(v),next=REPL[l+1];pnlB.append(H3(REP[k]+' · '+REPL[l][1]),bar(next?(v-REPL[l][0])/(next[0]-REPL[l][0]):1,'#7dd04a'),Pp(next?v+' / '+next[0]+' till '+next[1]:'Max'));
+  pnlB.append(el('div',{className:'list'},...QMI[k].map(o=>{const ok=l>=o.lv,price=[0,0,500,1500,5000][o.lv],own=(o.m&&hero.mounts.includes(o.m))||(o.tr&&X10().tr.includes(o.tr));return LI(o.n,(ok?'':'Kräver '+REPL[o.lv][1]+' · ')+price+' guld','',Bt(own?'Ägd':'Köp',()=>{if(!ok||hero.gold<price)return;if(o.tr)trailGive(o.tr);else if(o.m){hero.mounts.push(o.m);hero.mount=o.m}else{const it=o.it();it.v=value(it);if(!bagAdd(it)){msg('Väskan är full');return}}hero.gold-=price;msg('Köpte '+o.n);dirty=1;renderPnl()},'gold',!ok||hero.gold<price||own))})))}};
+PANELS.dmaster=T2=>{T2.textContent='Valvväktaren';const a=curAff();pnlB.append(Pp('Valvets djup har tre våningar. Gravkungen väntar längst ner. Ta med en grupp om du kan.',''));
+ pnlB.append(el('div',{className:'list'},LI('Normal','Monster på din nivå. Ingen tidsgräns.','',Bt('Gå ner',()=>{P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};travel('dung1',{keepDm:1})},'gold')),
+  LI('Mytisk+ '+hero.key,'Monster +'+(12*hero.key)+' % liv. 15 minuter. Veckans effekt: '+a.n+' – '+a.d+'. Klarar du i tid uppgraderas nyckeln.','#ff8a1e',Bt('Starta',()=>{P.dm={lvl:hero.key,aff:a.k,t0:Date.now(),lim:900000};travel('dung1',{keepDm:1});msg('Mytisk+ '+hero.key+' · klockan tickar!')},'gold'))))};
+function dungDone(){cntAdd('dung');gainMat('orb',1);pop(P.x,P.y-90,'+1 legendarisk orb','#ff8a1e');storyProg('dung');const dm=P.dm;if(dm&&dm.lvl>0&&!dm.done&&!dm.rift){dm.done=1;const ok=Date.now()-dm.t0<=dm.lim;if(ok){hero.key=Math.min(30,hero.key+1);cntAdd('mplus');msg('Mytisk+ '+dm.lvl+' klarad i tid! Nyckeln är nu '+hero.key);for(let i=0;i<2;i++)bagAdd(mkItem(hero.lvl+Math.floor(dm.lvl/2),.4,hero.cls))}else{hero.key=Math.max(2,hero.key-1);msg('Tiden tog slut. Nyckeln sjönk till '+hero.key)}}else msg('Gravkungen är besegrad!');dirty=1}
+PANELS.tomte=T2=>{T2.textContent='Tomten';const ok=hero.gift!==dayKey();pnlB.append(el('p',{textContent:ok?'Ho ho ho! God jul, '+hero.name+'! Här är dagens julklapp.':'Kom tillbaka i morgon för en ny julklapp!',style:'font-style:italic;font-size:17px'}));
+ if(ok)pnlB.append(el('div',{className:'row'},Bt('Öppna julklappen',()=>{hero.gift=dayKey();cntAdd('gift');const g2=100+hero.lvl*10;hero.gold+=g2;bagAdd(mkItem(hero.lvl,.3,hero.cls));if(Math.random()<.15)bagAdd(Object.assign(mkItem(Math.max(10,hero.lvl),.99,null,'hjalm'),{b:'Spetshatt',n:'Tomteluva'}));msg('+'+g2+' guld och en julklapp i väskan');snd('lvl');dirty=1;renderPnl()},'gold')));pnlB.append(Pp('Krampus härjar i Askheden under julen. Han kan släppa en tomteluva.','small','margin-top:8px'))};
+PANELS.raidd=T2=>{T2.textContent='Raidens väktare';const s=bossState()||{st:0,df:0};pnlB.append(Pp('Raiden har fyra bossar i rad: '+RB.map(b=>b.n).join(', ')+'. Nästa boss kommer 15 sekunder efter att den förra fallit. Varje boss släpper alltid legendariska orber till alla i raiden (Ärkedemonen 2, +1 på Heroisk och +2 på Mytisk).',''));
+ pnlB.append(kv([['Nuvarande boss',RB[s.st||0].n],['Svårighetsgrad',DIFF[s.df||0].n]]));
+ pnlB.append(H3('Svårighetsgrad'),Pp(leaderNow?'Du leder raiden. Du kan byta innan första bossen har tagit skada.':'Bara raidens ledare kan byta svårighetsgrad.'),el('div',{className:'row'},...DIFF.map((d,i)=>Bt(d.n+(i?' · ×'+d.hp+' liv':''),()=>{if(!leaderNow||B.st!==0||B.hp<B.mhp)return;B.df=i;initBoss(raidPlayers().length);msg('Svårighetsgrad: '+d.n);renderPnl()},i===(s.df||0)?'gold':'',!leaderNow||B.st!==0||B.hp<B.mhp))),Pp('Heroisk och Mytisk ger bättre utrustning och större chans till Odödlighetens mantel.','small','margin-top:8px'))};
+PANELS.wp=T2=>{T2.textContent='Waypoints';const inCombat=performance.now()-P.lastAct<5000;pnlB.append(Pp(inCombat?'Du kan inte resa mitt i strid.':'Rör vid waypointstenar i zonerna för att låsa upp dem.'));
+ for(const z of ['stad',...WILD]){const zone=getZone(z);const ws=zone.wps;if(!ws.length)continue;pnlB.append(H3(ZN[z]),el('div',{className:'row',style:'margin-top:0'},...ws.map((w,i)=>{const ok=hero.wps.includes(w.id);return Bt(ok?(i===0?'Lägret':'Sten '+(i+1)):'Låst',()=>{if(!ok||inCombat)return;chan={k:'tp',w,t:2.5,m:2.5,x:P.x,y:P.y};closePnl();msg('Reser…')},ok?'':'',!ok||inCombat)})))}};
+PANELS.bank=T2=>{T2.textContent='Banken';pnlB.append(tabs(bankTab,[['bank','Min bank'],['stash','Kontoförråd']],k=>bankTab=k));const isStash=bankTab==='stash',list=isStash?stash:hero.bank,cap=isStash?24:48;
+ pnlB.append(Pp(isStash?'Kontoförrådet delas mellan alla dina hjältar.':'Tryck på ett föremål i väskan för att lägga in det, eller i banken för att ta ut det.'));
+ pnlB.append(H3((isStash?'Förråd ':'Bank ')+list.length+'/'+cap),bagGrid(it=>{if(hero.bag.length>=BAG){msg('Väskan är full');sel=null;return}const i=list.indexOf(it);if(i>=0)list.splice(i,1);hero.bag.push(it);sel=null;dirty=1;if(isStash)stashDirty=1},null,list,cap));
+ pnlB.append(H3('Väska'),bagGrid(it=>{if(list.length>=cap){msg('Fullt');sel=null;return}hero.bag=hero.bag.filter(x=>x.id!==it.id);list.push(it);sel=null;dirty=1;if(isStash)stashDirty=1}))};
+let stash=[],stashDirty=0;
+const COOK=[{n:'Grillad gädda',cost:{gadda:2},k:'liv',d:'+10 % liv i 15 min',req:1},{n:'Ålstuvning',cost:{al:2},k:'skada',d:'+8 % skada i 15 min',req:20},{n:'Djuphavsgryta',cost:{djupfisk:2,lakeort:1},k:'regen',d:'Snabb återhämtning i 15 min',req:40}];
+PANELS.kock=T2=>{T2.textContent='Kocken';pnlB.append(Pp('Matlagning: '+Math.floor(hero.prof.matlag)+'. Fisk får du genom att fiska vid vatten, till exempel dammen i Kronstad.'));
+ pnlB.append(el('div',{className:'list'},...COOK.map(r=>{const ok=hero.prof.matlag>=r.req&&canPay(r.cost);return LI(r.n,r.d+' · '+costTxt(r.cost)+(hero.prof.matlag<r.req?' · kräver '+r.req:''),'',Bt('Laga',()=>{pay(r.cost);hero.elix[r.k]=(hero.elix[r.k]||0)+1;skillUp('matlag',r.req);cntAdd('craft');msg('Lagade '+r.n+' (ät den i väskan)');dirty=1;renderPnl()},'gold',!ok))})))};
+PANELS.juvel=T2=>{T2.textContent='Juveleraren';const pool=[...Object.values(hero.eq).filter(Boolean),...hero.bag].filter(i=>i.s!=='pet');
+ pnlB.append(Pp('Juvelslipning: '+Math.floor(hero.prof.juvel)+'. Ädelstenar hittar du ibland när du bryter malm. Sällsynta föremål kan få en sockel, legendariska två.'));
+ pnlB.append(kv(Object.keys(GEMS).map(k=>[GEMS[k].n+' (+'+GEMS[k].v+' '+STN[GEMS[k].k]+')',hero.mat[k]||0])));
+ pnlB.append(H3('Välj föremål'),el('div',{className:'grid bag'},...pool.map(it=>cell(it,''))));
+ if(sel&&pool.includes(sel)){const it=sel,max=it.r>=3?2:it.r>=2?1:0,so=it.so||[];const bt=[];
+  if(so.length<max)bt.push(Bt('Gör sockel · 150 guld',()=>{if(hero.gold<150)return;hero.gold-=150;it.so=[...so,''];profUp('juvel',2);cntAdd('craft');recalc();dirty=1;renderPnl()},'gold',hero.gold<150));
+  if(so.includes(''))for(const gk in GEMS)if(hero.mat[gk])bt.push(Bt('Sätt in '+GEMS[gk].n,()=>{const i=it.so.indexOf('');if(i<0)return;it.so[i]=gk;hero.mat[gk]--;profUp('juvel',2);recalc();dirty=1;renderPnl()}));
+  if(!max)pnlB.append(Pp('Bara sällsynta och legendariska föremål kan få socklar.','small','color:#ff8a8a'));pnlB.append(itemDetail(it,bt))}
+ pnlB.append(H3('Tillverka'),LI('Ädelstensring','1 valfri ädelsten och 4 silvermalm ('+(hero.mat.silver||0)+')','',Bt('Tillverka',()=>{const gk=Object.keys(GEMS).find(k=>hero.mat[k]);if(!gk||(hero.mat.silver||0)<4||hero.bag.length>=BAG)return;hero.mat[gk]--;hero.mat.silver-=4;const it=mkItem(Math.max(10,hero.lvl),.1+hero.prof.juvel/300,null,'ring');if(it.r<2)it.r=2;it.so=[gk];it.n=GEMS[gk].n+'ring';it.v=value(it);bagAdd(it);profUp('juvel',3);cntAdd('craft');msg('Tillverkade '+it.n);dirty=1;renderPnl()},'gold',!Object.keys(GEMS).some(k=>hero.mat[k])||(hero.mat.silver||0)<4)))};
+const ENCH=[{k:'eld',n:'Eld',slot:'vapen',cost:{stoft:6},d:'15 % chans att bränna fienden'},{k:'frost',n:'Frost',slot:'vapen',cost:{stoft:6},d:'15 % chans att sakta ner fienden'},{k:'liv',n:'Livsstöld',slot:'vapen',cost:{stoft:10,kristall:1},d:'Läker 4 % av skadan du gör'},{k:'skydd',n:'Skydd',slot:'rustning',cost:{stoft:8},d:'+10 % försvar på rustningen'}];
+PANELS.fortr=T2=>{T2.textContent='Förtrollerskan';pnlB.append(Pp('Förtrollning: '+Math.floor(hero.prof.fortr)+'. Plocka isär magiska föremål till stoft och förtrolla din utrustning.'),kv([['Magiskt stoft',hero.mat.stoft||0],['Magisk kristall',hero.mat.kristall||0]]));
+ pnlB.append(H3('Plocka isär (tryck på ett magiskt föremål i väskan)'),bagGrid(it=>{if(it.lk){msg('Föremålet är låst');sel=null;return}if(it.r<1||it.s==='pet'){msg('Bara magiska föremål');sel=null;return}hero.bag=hero.bag.filter(x=>x.id!==it.id);const n=it.r+(Math.random()*2|0);gainMat('stoft',n);if(it.r>=3)gainMat('kristall',1);profUp('fortr',1);msg('+'+n+' stoft'+(it.r>=3?' och en kristall':''));sel=null;dirty=1},it=>it.r<1||it.s==='pet'));
+ pnlB.append(H3('Förtrolla'),el('div',{className:'list'},...ENCH.map(e=>{const it=hero.eq[e.slot];return LI(e.n+' · '+SLN[e.slot],e.d+' · '+costTxt(e.cost)+(it?'':' · bär inget '+SLN[e.slot].toLowerCase()),'',Bt('Förtrolla',()=>{if(!it||!canPay(e.cost))return;pay(e.cost);it.en=e.k;profUp('fortr',3);cntAdd('craft');recalc();LK=look();msg(iname(it)+' är förtrollat: '+e.n);dirty=1;renderPnl()},'gold',!it||!canPay(e.cost)))})))};
+PANELS.barber=T2=>{T2.textContent='Barberaren';pnlB.append(tabs(barbTab,[['ut','Utseende'],['tm','Transmog']],k=>barbTab=k));
+ if(barbTab==='ut'){if(!barbAp)barbAp=hero.app.slice();const c2=el('canvas',{width:240,height:200,style:'width:120px;height:100px;display:block;margin:0 auto'});pnlB.append(c2);drawPrevOn(c2,hero.cls,hero.race,Object.assign({},LK,{ap:barbAp}));
+  pnlB.append(apControls(barbAp,()=>renderPnl()));pnlB.append(el('div',{className:'row'},Bt('Spara · 50 guld',()=>{if(hero.gold<50){msg('Inte nog med guld');return}hero.gold-=50;hero.app=barbAp.slice();barbAp=null;dirty=1;msg('Snyggt!');closePnl()},'gold'),Bt('Avbryt',()=>{barbAp=null;closePnl()})));return}
+ pnlB.append(Pp('Transmog låter föremålen du bär se ut som andra föremål du någon gång haft. Kostar 20 guld per byte.'));
+ for(const s of ['vapen','hjalm','axlar','rustning','handskar','stovlar','mantel']){const opts=hero.coll.filter(c=>c.startsWith(s+'|')).map(c=>c.slice(s.length+1));if(!opts.length)continue;
+  pnlB.append(H3(SLN[s]+(hero.tm[s]?' · '+hero.tm[s].split('|')[0]:'')),el('div',{className:'tabs'},Bt('Eget',()=>{delete hero.tm[s];LK=look();dirty=1;renderPnl()},!hero.tm[s]?'gold':''),...opts.slice(-12).map(o=>{const [b,r]=o.split('|');const btn=Bt(b,()=>{if(hero.gold<20){msg('Inte nog med guld');return}hero.gold-=20;hero.tm[s]=o;LK=look();dirty=1;renderPnl()},hero.tm[s]===o?'gold':'');btn.style.color=RAR[+r].c;return btn})))}};
+function pVendor(T2){T2.textContent='Handlaren';
+ pnlB.append(Pp('Guld: '+hero.gold+' · läkedrycker: '+hero.pots));
+ const junk=hero.bag.filter(i=>i.r===0&&i.s!=='pet'&&!i.lk);
+ pnlB.append(el('div',{className:'row'},Bt('Sälj ur väskan',()=>{sellSel=null;openPnl('sell')},'gold'),Bt('Köp läkedryck · 20 guld',()=>{if(hero.gold<20){msg('Inte nog med guld');return}hero.gold-=20;hero.pots++;dirty=1;renderPnl()},'gold'),Bt('Sälj alla vanliga ('+junk.length+')',()=>{let s=0;for(const i of junk)s+=i.v;hero.bag=hero.bag.filter(i=>!junk.includes(i));hero.gold+=s;msg('+'+s+' guld');dirty=1;renderPnl()},'',!junk.length)));
+ pnlB.append(H3('Nybörjarens set · 40 guld per del'),el('div',{className:'row',style:'margin-top:0'},...SETSLOTS.map(k=>Bt(SLN[k],()=>{if(hero.gold<40){msg('Inte nog med guld');return}if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.gold-=40;bagAdd(mkSet('n',k,Math.max(5,Math.min(12,hero.lvl)),hero.cls));msg('Köpte '+SLN[k].toLowerCase()+' ur Nybörjarens set');dirty=1;renderPnl()}))));
+ pnlB.append(H3('Stallet'),el('div',{className:'list'},...['skelett','raptor','grip'].map(k=>{const m=MOUNTS[k],own=hero.mounts.includes(k),lvOk=!m.lvl||hero.lvl>=m.lvl;return LI(m.n+(m.fly?' · flyger':''),own?'Du äger den':m.d,'',Bt(own?'Ägd':m.cost+' guld',()=>{if(own||!lvOk||hero.gold<m.cost)return;hero.gold-=m.cost;hero.mounts.push(k);hero.mount=k;msg('Nytt riddjur: '+m.n);dirty=1;renderPnl()},'gold',own||!lvOk||hero.gold<m.cost))})));
+ pnlB.append(H3('Husdjur'),LI('Flygande lykta','Lyser upp mörkret runt dig','',Bt('500 guld',()=>{if(hero.gold<500)return;if(!bagAdd(mkPet('lykta'))){msg('Väskan är full');return}hero.gold-=500;msg('Lyktan ligger i väskan');dirty=1;renderPnl()},'gold',hero.gold<500)))}
+PANELS.vendor=pVendor;
+let barbAp=null;
+function drawPrevOn(c2,cls2,race2,lk){const pc=c2.getContext('2d'),old=g;g=pc;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,c2.width,c2.height);pc.setTransform(2.6,0,0,2.6,0,0);try{drawHero(46,72,cls2,race2,lk,0,0,0,0,0,false,performance.now()/1000)}finally{g=old}}
+function apControls(ap,onCh){const wrap=el('div');const row=(label,list,i,sw)=>{wrap.append(el('h3',{className:'small',textContent:label,style:'margin:10px 0 6px'}),el('div',{className:'tabs'},...list.map((v,j)=>{const b=el('button',{type:'button',on:()=>{ap[i]=j;onCh()}});b.setAttribute('aria-pressed',String(ap[i]===j));if(sw){b.style.cssText='width:40px;min-height:40px;padding:0;background:'+v;b.setAttribute('aria-label',label+' '+(j+1))}else b.textContent=v;return b})))};
+ row('Frisyr',HS,0);row('Hårfärg',HC,1,1);row('Skägg',BD,2);row('Krigsmålning',TP,3);row('Ögon',EC,4,1);row('Kropp',BOD,5);row('Horn',HRN,6);row('Svans',TAIL,7);row('Ärr',SCAR,8);return wrap}
+const SMR=[{n:'Järnsmide',req:1,ilv:6,cost:{jarn:6}},{n:'Silversmide',req:25,ilv:14,cost:{silver:6,jarn:2}},{n:'Mörkstålssmide',req:60,ilv:25,cost:{mork:6,silver:2}},{n:'Mästersmide',req:85,ilv:45,cost:{mork:10,rubin:1}}];
+const ALR=[{n:'Läkedrycker ×2',req:1,cost:{lakeort:2},f:()=>{hero.pots+=2}},{n:'Frostelixir (+25 % försvar)',req:20,cost:{frostblomma:2},f:()=>{hero.elix.frost++}},{n:'Eldelixir (+25 % skada)',req:45,cost:{eldrot:2,frostblomma:1},f:()=>{hero.elix.eld++}}];
+const costTxt=c=>Object.keys(c).map(k=>c[k]+' '+MATN[k].toLowerCase()+' ('+(hero.mat[k]||0)+')').join(', ');
+const canPay=c=>Object.keys(c).every(k=>(hero.mat[k]||0)>=c[k]);
+const pay=c=>{for(const k in c)hero.mat[k]-=c[k]};
+function skillUp(k,req){const s=hero.prof[k];hero.prof[k]=Math.min(100,Math.round((s+(s<req+30?3:1))*10)/10)}
+let smSlot='vapen';
+const UPC=[100,95,90,80,70,60,50,40,30,20];
+let smSlotL='vapen';
+const LSETC=()=>LSET[hero.cls]||'Titanens',legLv=()=>Math.min(65,Math.max(30,hero.lvl+3)),LCOST=s=>({orb:s==='vapen'||s==='rustning'?3:2,mork:4}),WCOST=t=>({orb:100*2**(t-1)});
+function wingPrev(c2,t){const pc2=c2.getContext('2d'),old=g;g=pc2;try{pc2.setTransform(1,0,0,1,0,0);pc2.clearRect(0,0,c2.width,c2.height);const k2=1.3*Math.min(1,1.45/(.75+Math.min(10,t)*.14));pc2.setTransform(k2,0,0,k2,0,0);drawHero(120/k2,188/k2,hero.cls,hero.race,Object.assign({},LKF,{wt:t,mo:undefined,fo:undefined,st:undefined,em:undefined}),Math.PI/2,0,0,0,0,false,performance.now()/1000)}catch(e){}finally{g=old}}
+function legendify(it){const m=RAR[3].m/RAR[it.r].m;for(const k of ['dmg','def','hp','mp','res'])it[k]=Math.round((it[k]||0)*m);for(let i=it.r;i<3;i++){const k=['dmg','def','hp','mp'][Math.random()*4|0];it[k]+=Math.round((k==='dmg'?1+it.lv*.8:k==='def'?2+it.lv:4+it.lv*2.5)*(.6+Math.random()*.6))}if(!it.set&&LEG[it.s])it.n=LEG[it.s][Math.random()*LEG[it.s].length|0];if(it.s==='vapen'&&!it.fx)it.fx=Object.keys(FXN)[Math.random()*4|0];if(!it.pw)it.pw=randPw();it.r=3}
+function pLeg(){const t=hero.wing|0,sc=setCount().l||0;
+ pnlB.append(Pp('Legendariska orber: '+(hero.mat.orb||0)+'. Varje raidboss släpper alltid orber (Ärkedemonen fler, och mer på Heroisk och Mytisk). Med dem smider du '+LSETC()+' set och lysande vingar.'));
+ pnlB.append(H3('Setbonus · '+sc+'/8 på dig'),el('div',{className:'list'},...[[2,SETS.l.b2],[4,SETS.l.bonus],[6,SETS.l.b6],[8,SETS.l.b8]].map(([n,d])=>LI(n+' delar',d,sc>=n?'#ff8a1e':'#7a6a5a'))));
+ const c=LCOST(smSlotL),lv=legLv(),b=smSlotL==='vapen'?CLW[hero.cls][0]:SL[smSlotL][0],ok=canPay(c)&&hero.gold>=300;
+ pnlB.append(H3('Smid legendariskt'),tabs(smSlotL,SLOTS.map(k=>[k,SLN[k]]),k=>smSlotL=k),LI(LSETC()+' '+b.toLowerCase()+' · nivå '+lv,costTxt(c)+', 300 guld · lyser på din gubbe','#ff8a1e',Bt('Smid',()=>{if(!(canPay(c)&&hero.gold>=300))return;if(hero.bag.length>=BAG){msg('Väskan är full');return}pay(c);hero.gold-=300;const it=mkSet('l',smSlotL,lv,hero.cls);bagAdd(it);skillUp('smide',60);cntAdd('craft');msg('Smidde: '+it.n+'!');snd('lvl');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});dirty=1;renderPnl()},'gold',!ok)));
+ pnlB.append(H3('Uppgradera befintlig gear'),Pp('Gör ett föremål du redan har legendariskt, eller upphöj ett legendariskt föremål upp till ★★★ (+12 % på alla värden per stjärna). Set, socklar, förtrollningar och +nivåer behålls.','small'));
+ {const pool=[...Object.values(hero.eq).filter(Boolean),...hero.bag].filter(i=>i.s!=='pet'&&!i.imm);pnlB.append(el('div',{className:'grid bag'},...pool.map(it=>cell(it,''))));
+  if(sel&&pool.includes(sel)){const it=sel,leg=it.r>=3,lp=it.lp|0;
+   if(leg&&lp>=3)pnlB.append(itemDetail(it,[Pp('Max ★★★','')]));
+   else{const oc=leg?2:[4,3,2][it.r],gc=leg?300*(lp+1):200,ok=(hero.mat.orb||0)>=oc&&hero.gold>=gc;
+    pnlB.append(itemDetail(it,[Pp((leg?'Upphöj till '+'★'.repeat(lp+1):'Gör legendariskt')+': '+oc+' orber ('+(hero.mat.orb||0)+') · '+gc+' guld',''),Bt(leg?'Upphöj':'Gör legendariskt',()=>{if((hero.mat.orb||0)<oc||hero.gold<gc)return;hero.mat.orb-=oc;hero.gold-=gc;if(leg)it.lp=lp+1;else legendify(it);it.v=value(it);collect(it);recalc();LK=look();skillUp('smide',60);cntAdd('craft');msg(iname(it)+'!');snd('lvl');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});dirty=1;renderPnl()},'gold',!ok)]))}}}
+ pnlB.append(H3('Demonvingar · '+(t?'nivå '+t:'inga ännu')));const cw=el('canvas',{width:240,height:200,style:'width:180px;height:150px;display:block;margin:0 auto'});pnlB.append(cw);wingPrev(cw,Math.min(30,t+1));
+ pnlB.append(Pp((t?'Nu: +'+2*t+' % på alla värden. Förhandsvisning av nivå '+(t+1)+'. ':'')+'Varje nivå ger +2 % på alla värden (skada, liv, mana, försvar och PvP-motstånd). Vingarna växer och glöder starkare för varje nivå. Priset dubblas varje gång.','small'));
+ if(t<30){const n=t+1,wc=WCOST(n),ok2=canPay(wc);pnlB.append(LI(t?'Förstärk vingarna till nivå '+n:'Skapa demonvingar',costTxt(wc),'#ff5a2a',Bt(t?'Förstärk':'Skapa',()=>{if(!canPay(wc)||(hero.wing|0)!==t)return;pay(wc);hero.wing=n;hero.wingHide=false;recalc();msg(n===1?'Demonvingar växer ur din rygg!':'Vingarna växer · nivå '+n);snd('boss');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6},{k:'boom',x:P.x,y:P.y,r:90,t:.45,m:.45});dirty=1;renderPnl()},'gold',!ok2)))}}
+PANELS.smith=T2=>{T2.textContent='Smedjan';pnlB.append(tabs(smTab,[['smide','Smide'],['leg','Legendariskt'],['lader','Läder'],['upp','Uppgradera']],k=>smTab=k));
+ if(smTab==='smide'){pnlB.append(Pp('Smide: '+Math.floor(hero.prof.smide)+' · högre färdighet ger bättre chans till sällsynt utrustning.'));
+  pnlB.append(H3('Vad ska smidas?'),tabs(smSlot,['vapen','hjalm','axlar','rustning','handskar','stovlar'].map(k=>[k,SLN[k]]),k=>smSlot=k));
+  pnlB.append(el('div',{className:'list'},...SMR.map(r=>{const ok=hero.prof.smide>=r.req&&canPay(r.cost);return LI(r.n+' · nivå '+r.ilv,costTxt(r.cost)+(hero.prof.smide<r.req?' · kräver smide '+r.req:''),'',Bt('Smid',()=>{if(hero.bag.length>=BAG){msg('Väskan är full');return}pay(r.cost);const it=mkItem(r.ilv,.05+hero.prof.smide/400,hero.cls,smSlot);bagAdd(it);skillUp('smide',r.req);cntAdd('craft');msg('Smidde: '+it.n);dirty=1;renderPnl()},'gold',!ok))})))}
+ else if(smTab==='leg'){pLeg();pMountUp()}
+ else if(smTab==='lader'){pnlB.append(Pp('Läder får du när du dödar vilddjur. Flå: '+Math.floor(hero.prof.flan)),LI('Läderutrustning · nivå '+hero.lvl,'6 läder ('+(hero.mat.lader||0)+')','',Bt('Tillverka',()=>{if(hero.bag.length>=BAG||(hero.mat.lader||0)<6)return;hero.mat.lader-=6;const it=mkItem(hero.lvl,.08+hero.prof.flan/300,hero.cls,['rustning','handskar','stovlar','axlar'][Math.random()*4|0]);bagAdd(it);profUp('flan',2);cntAdd('craft');msg('Tillverkade: '+it.n);dirty=1;renderPnl()},'gold',(hero.mat.lader||0)<6)))}
+ else{const pool=[...Object.values(hero.eq).filter(Boolean),...hero.bag].filter(i=>i.s!=='pet');pnlB.append(Pp('Uppgradera ett föremål upp till +10. Varje nivå ger +8 % på alla värden. Från +4 kan ett misslyckande sänka nivån.'),el('div',{className:'grid bag'},...pool.map(it=>cell(it,''))));
+  if(sel&&pool.includes(sel)){const it=sel,up=it.up||0;if(up>=10)pnlB.append(itemDetail(it,[Pp('Max nivå','')]));else{const ore=it.lv<14?'jarn':it.lv<25?'silver':'mork',gc=Math.round(40*(up+1)*(1+it.lv/20)),ch=UPC[up];
+   pnlB.append(itemDetail(it,[Pp('+'+(up+1)+': '+ch+' % chans · '+gc+' guld · 2 '+MATN[ore].toLowerCase()+' ('+(hero.mat[ore]||0)+')',''),Bt('Uppgradera',()=>{if(hero.gold<gc||(hero.mat[ore]||0)<2)return;hero.gold-=gc;hero.mat[ore]-=2;if(Math.random()*100<ch){it.up=up+1;if(it.up>=7)cntAdd('up7');msg(iname(it)+'!');snd('lvl');fx.push({k:'ring',x:P.x,y:P.y,r:80,c:'#ffd34d',t:.6,m:.6})}else if(up>=4){it.up=up-1;msg('Misslyckades! Föremålet tappade en nivå');snd('hurt')}else{msg('Misslyckades');snd('hurt')}skillUp('smide',1);recalc();dirty=1;renderPnl()},'gold',hero.gold<gc||(hero.mat[ore]||0)<2)]))}}}};
+PANELS.alch=T2=>{T2.textContent='Alkemisten';pnlB.append(Pp('Alkemi: '+Math.floor(hero.prof.alkemi)));
+ pnlB.append(el('div',{className:'list'},...ALR.map(r=>{const ok=hero.prof.alkemi>=r.req&&canPay(r.cost);return LI(r.n,costTxt(r.cost)+(hero.prof.alkemi<r.req?' · kräver alkemi '+r.req:''),'',Bt('Brygg',()=>{pay(r.cost);r.f();skillUp('alkemi',r.req);cntAdd('craft');msg('Bryggde: '+r.n);dirty=1;renderPnl()},'gold',!ok))})));
+ pnlB.append(Pp('Elixiren dricker du i väskan under Material.','small','margin-top:8px'))};
+PANELS.pvpv=T2=>{T2.textContent='Gladiatormästaren';const lv=Math.max(10,hero.lvl);pnlB.append(Pp('Ära: '+hero.honor+' · Arenarating: '+hero.ar+' (säsong '+hero.arS+') · '+FAN[FA(hero.race)]+'. I Helvetesporten och på Slagfältet kan du bara anfalla den andra fraktionen. I arenan får alla slåss mot alla.'));
+ pnlB.append(el('div',{className:'row'},Bt('Gå till Slagfältet',()=>travel('bg'),'gold')));
+ pnlB.append(H3('PvP-utrustning'),el('div',{className:'list'},...SLOTS.map(k=>LI('Gladiatorns '+(k==='vapen'?CL[hero.cls].w:SL[k][0]).toLowerCase()+' · nivå '+lv,PVPCOST[k]+' ära',RAR[2].c,Bt('Köp',()=>{if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.honor-=PVPCOST[k];bagAdd(mkPvp(k,lv,hero.cls));msg('Köpte PvP-utrustning');dirty=1;renderPnl()},'gold',hero.honor<PVPCOST[k])))));
+ const own=hero.mounts.includes('varg');pnlB.append(H3('Riddjur'),LI('Demonvarg',own?'Du äger den':'300 ära','#ff7a5a',Bt(own?'Ägd':'Köp',()=>{hero.honor-=300;hero.mounts.push('varg');hero.mount='varg';msg('Nytt riddjur: Demonvarg');dirty=1;renderPnl()},'gold',own||hero.honor<300)));
+ pnlB.append(H3('Prislistan'));bountyList(pnlB)};
+
+/* =================== chat, emotes =================== */
+const CHN={a:'Allmän',h:'Handel',p:'Grupp',g:'Guild',w:'Viska',s:'System'},CHC={a:'#f3ead8',h:'#ffcf6a',p:'#8fd0ff',g:'#7dff9a',w:'#ff9ce8',s:'#f2d04a'};
+const chatLog=[];let chatCh='a',whisperTo='',whisperName='';
+function addChat(ch,n,t){chatLog.push({ch,n,t,at:performance.now()});if(chatLog.length>80)chatLog.shift();renderChatLog()}
+function renderChatLog(){const c=$('#clog');if(!c)return;const open=!chatF.hidden,now=performance.now();const L=chatLog.slice(open?-30:-12);
+ c.replaceChildren(...L.map(l=>{const d=el('div');const b=el('b',{textContent:'['+CHN[l.ch]+'] '+l.n+': '});b.style.color=CHC[l.ch];d.append(b,document.createTextNode(l.t));return d}));c.classList.toggle('open',open);c.scrollTop=c.scrollHeight}
+setInterval(()=>{if(chatLog.length)renderChatLog()},3000);
+function sendChat(t){t=clean(t).slice(0,120);if(!t||!hero)return;if(t[0]==='/'){const c=t.slice(1).split(' ')[0].toLowerCase();const map={dansa:'dans',dans:'dans',vinka:'vinka',sitt:'sitt',skratta:'skratta',buga:'buga'};if(map[c]){emote(map[c]);return}}
+ if(chatCh==='p'&&!P.party){msg('Du är inte i en grupp');return}if(chatCh==='g'&&!hero.guild){msg('Du är inte med i en guild');return}if(chatCh==='w'&&!whisperTo){msg('Välj vem du viskar till');return}
+ if(chatCh==='a'||chatCh==='n'){P.say=t.slice(0,60);P.bub=performance.now()}
+ addChat(chatCh,hero.name+(chatCh==='w'?' → '+whisperName:''),t);
+ if(room)room.emit('chat',{ch:chatCh,t,n:hero.name,z:Z.z,pid:P.party?P.party.id:'',g:hero.guild?hero.guild.id:'',to:whisperTo}).catch(()=>{})}
+function onChat(m){if(m.sameTab||!hero)return;if(!nearOk(m))return;ttsChat(m);const d=m.data||{},ch=d.ch;const t=clean(d.t).slice(0,120),n=clean(d.n).slice(0,16)||'Någon';if(!t||!CHN[ch]||ch==='s')return;
+ if(ch==='a'&&(!Z||d.z!==Z.z))return;if(ch==='p'&&(!P.party||d.pid!==P.party.id))return;if(ch==='g'&&(!hero.guild||d.g!==hero.guild.id))return;if(ch==='w'&&d.to!==myLab)return;
+ if(ch==='w'){whisperTo=m.peer;whisperName=n}addChat(ch,n,t)}
+function emote(k){if(!EMO[k])return;P.em={k,t:performance.now()};if(k==='skratta'){P.say='Haha!';P.bub=performance.now()}if(k==='vinka'){P.say='Hej!';P.bub=performance.now()}}
+/* =================== party =================== */
+let pinv=null;
+function partyInvite(q){if(!room){msg('Kräver uppkoppling');return}if(P.party&&P.party.lead!==myLab){msg('Bara gruppledaren kan bjuda in');return}if(P.party&&P.party.mem.length>=5){msg('Gruppen är full');return}
+ if(!P.party)P.party={id:myLab+'-'+Date.now().toString(36),lead:myLab,mem:[{p:myLab,n:hero.name}]};room.emit('party',{to:q.id,op:'inv',pid:P.party.id,n:hero.name}).catch(()=>{});msg('Bjöd in '+q.n+' i gruppen')}
+function partyBroadcast(){if(!P.party||!room)return;for(const m of P.party.mem)if(m.p!==myLab)room.emit('party',{to:m.p,op:'st',pid:P.party.id,lead:P.party.lead,mem:P.party.mem}).catch(()=>{})}
+function partyLeave(){if(!P.party)return;if(room){if(P.party.lead===myLab){for(const m of P.party.mem)if(m.p!==myLab)room.emit('party',{to:m.p,op:'dis',pid:P.party.id}).catch(()=>{})}else room.emit('party',{to:P.party.lead,op:'lv',pid:P.party.id}).catch(()=>{})}P.party=null;msg('Du lämnade gruppen')}
+function onParty(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;
+ if(d.op==='inv'){if(P.party&&P.party.mem.length>1){room.emit('party',{to:m.peer,op:'no'}).catch(()=>{});return}pinv={from:m.peer,pid:String(d.pid).slice(0,60),n:clean(d.n).slice(0,16)};openPnl('pinv')}
+ else if(d.op==='acc'){if(!P.party||P.party.lead!==myLab||d.pid!==P.party.id||P.party.mem.length>=5)return;if(!P.party.mem.some(x=>x.p===m.peer))P.party.mem.push({p:m.peer,n:clean(d.n).slice(0,16)});partyBroadcast();msg(clean(d.n)+' gick med i gruppen')}
+ else if(d.op==='st'){if(m.peer!==d.lead)return;const mem=(Array.isArray(d.mem)?d.mem:[]).slice(0,5).map(x=>({p:String(x&&x.p),n:clean(x&&x.n).slice(0,16)}));if(!mem.some(x=>x.p===myLab))return;P.party={id:String(d.pid).slice(0,60),lead:String(d.lead),mem}}
+ else if(d.op==='lv'){if(P.party&&P.party.lead===myLab){P.party.mem=P.party.mem.filter(x=>x.p!==m.peer);partyBroadcast();if(P.party.mem.length<=1)P.party=null}}
+ else if(d.op==='dis'){if(P.party&&P.party.id===d.pid){P.party=null;msg('Gruppen upplöstes')}}
+ else if(d.op==='no')msg('Personen är redan i en grupp')}
+PANELS.pinv=T2=>{T2.textContent='Gruppinbjudan';if(!pinv){closePnl();return}pnlB.append(Pp(pinv.n+' bjuder in dig i en grupp. I grupp delar ni erfarenhet och har en egen chattkanal.',''),el('div',{className:'row'},
+ Bt('Gå med',()=>{room.emit('party',{to:pinv.from,op:'acc',pid:pinv.pid,n:hero.name}).catch(()=>{});P.party=null;pinv=null;closePnl()},'gold'),Bt('Nej tack',()=>{pinv=null;closePnl()})))};
+/* =================== guild (db) =================== */
+let gUnsub=null,gData=null,gInv=null;
+const guildLv=()=>gData?Math.min(20,Math.floor(Math.sqrt((gData.xp||0)/300))+1):0;
+function guildSub(){if(gUnsub){gUnsub();gUnsub=null}gData=null;if(!db||!uid||!hero||!hero.guild)return;
+ gUnsub=db.doc('guilds/'+hero.guild.id).onSnapshot(s=>{if(!hero||!hero.guild)return;if(!s.exists){gData=null;return}const d=s.data()||{};const m={};for(const k in (d.m||{})){const v=d.m[k];if(v&&typeof v==='object')m[k]={n:clean(v.n).slice(0,16),r:v.r==='Mästare'?'Mästare':'Medlem',t:num(v.t)}}
+  gData={n:clean(d.n).slice(0,20),o:String(d.o||''),m,xp:Math.max(0,num(d.xp)),g:Math.max(0,num(d.g)|0),bank:fixList(d.bank,40),up:Object.fromEntries(Object.keys(GUP).map(k=>[k,!!(d.up&&d.up[k])])),log:(Array.isArray(d.log)?d.log:[]).slice(-30).map(x=>clean(x).slice(0,90)),gq:d.gq&&typeof d.gq==='object'?{wk:String(d.gq.wk||''),k:Math.max(0,num(d.gq.k)|0)}:null};
+  if(!m[uid]&&s.metadata&&!s.metadata.fromCache){hero.guild=null;gData=null;msg('Du är inte längre med i guilden');dirty=1}if(pnlK==='soc'&&socTab==='guild')renderPnl()},()=>{gUnsub=null})}
+async function guildCreate(name){name=clean(name).slice(0,20);if(name.length<3){msg('Namnet måste ha minst 3 tecken');return}if(!db||!uid){msg('Guilder kräver att du är inloggad');return}if(hero.gold<100){msg('Det kostar 100 guld');return}
+ const id='g'+nid();try{await db.doc('guilds/'+id).set({n:name,o:uid,m:{[uid]:{n:hero.name,r:'Mästare',t:Date.now()}},xp:0,g:0,bank:[]});hero.gold-=100;hero.guild={id,n:name};guildSub();msg('Guilden '+name+' är grundad!');save();renderPnl()}catch(e){msg('Det gick inte att skapa guilden')}}
+async function guildJoin(id,n){if(!db||!uid)return;try{await db.doc('guilds/'+id).update({m:{[uid]:{n:hero.name,r:'Medlem',t:Date.now()}}});hero.guild={id,n};guildSub();msg('Välkommen till '+n+'!');save()}catch(e){msg('Det gick inte att gå med')}}
+async function guildLeave(){if(!hero.guild||!db)return;const id=hero.guild.id;try{await db.doc('guilds/'+id).update({m:{[uid]:null}})}catch(e){}hero.guild=null;guildSub();msg('Du lämnade guilden');save();renderPnl()}
+async function guildMod(fn){if(!db||!hero.guild)return false;const ref=db.doc('guilds/'+hero.guild.id);try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return false}const s=await ref.get();if(!s.exists)return false;const d=s.data();const patch=fn(d);if(!patch)return false;await ref.update(patch);return true}catch(e){msg('Försök igen');return false}}
+async function guildAddGold(gid,v){if(!db||!uid)return;const ref=db.doc('guilds/'+gid);try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired)return;const s=await ref.get();if(s.exists)await ref.update({g:Math.max(0,num(s.data().g))+v})}catch(e){}}
+setInterval(()=>{if(gxBuf>0&&hero&&hero.guild&&db){const v=gxBuf;gxBuf=0;guildMod(d=>({xp:Math.max(0,num(d.xp))+v}))}},60000);
+/* =================== friends, duel, inspect, social events =================== */
+let dreq=null;
+function onSocial(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;if(d.op==='lak'){const q=peers.get(m.peer);if(q&&laEnemy(q))laResult(true);return}if(d.op==='gwk'){const q=peers.get(m.peer);if(q&&gwOn(q)){onGwKill();msg('Seger i guildkriget!')}return}
+ if(d.op==='ginv'){gInv={gid:clean(d.gid).slice(0,40),gn:clean(d.gn).slice(0,20),n:clean(d.n).slice(0,16)};openPnl('ginv')}
+ else if(d.op==='duel'){if(P.duel){room.emit('social',{to:m.peer,op:'dno'}).catch(()=>{});return}dreq={from:m.peer,n:clean(d.n).slice(0,16)};openPnl('dreq')}
+ else if(d.op==='dacc'){const q=peers.get(m.peer);P.duel={with:m.peer,n:q?q.n:'Någon'};msg('Duell mot '+P.duel.n+'! Den som först når 1 liv förlorar')}
+ else if(d.op==='dend'){if(P.duel&&P.duel.with===m.peer){msg('Du vann duellen mot '+P.duel.n+'!');cntAdd('duels');P.duel=null;snd('lvl')}}
+ else if(d.op==='dno')msg('Personen är upptagen')}
+function duelLost(){if(!P.duel)return;if(room)room.emit('social',{to:P.duel.with,op:'dend'}).catch(()=>{});msg('Du förlorade duellen mot '+P.duel.n);P.duel=null}
+PANELS.ginv=T2=>{T2.textContent='Guildinbjudan';if(!gInv){closePnl();return}pnlB.append(Pp(gInv.n+' bjuder in dig till guilden '+gInv.gn+'.',''),el('div',{className:'row'},Bt('Gå med',()=>{if(hero.guild){msg('Lämna din guild först');return}const g2=gInv;gInv=null;closePnl();guildJoin(g2.gid,g2.gn)},'gold'),Bt('Nej tack',()=>{gInv=null;closePnl()})))};
+PANELS.dreq=T2=>{T2.textContent='Duell';if(!dreq){closePnl();return}pnlB.append(Pp(dreq.n+' utmanar dig på duell. Ingen dör, den som når 1 liv förlorar.',''),el('div',{className:'row'},Bt('Anta',()=>{room.emit('social',{to:dreq.from,op:'dacc'}).catch(()=>{});P.duel={with:dreq.from,n:dreq.n};dreq=null;closePnl();msg('Duell! Kämpa!')},'gold'),Bt('Nej tack',()=>{room.emit('social',{to:dreq.from,op:'dno'}).catch(()=>{});dreq=null;closePnl()})))};
+function gearScore(){let s=0;for(const k of SLOTS){const it=hero.eq[k];if(it)s+=Math.round(it.lv*(1+it.r*.25)+(it.up||0)*3)}return s}
+function inspectData(){return{gs:gearScore(),sp:specOf()?specOf().n:'',gu:hero.guild?hero.guild.n:'',ac:achPts(),ar:hero.ar,eq:SLOTS.map(k=>{const it=hero.eq[k];return it?[k,iname(it).slice(0,30),it.r,it.lv]:null}).filter(Boolean)}}
+PANELS.plr=T2=>{const q=peers.get(plrSel);if(!q){T2.textContent='Spelare';pnlB.append(Pp('Spelaren är inte här längre.'));return}T2.textContent=dispName(q.n,q.lk.ti);const iv=q.iv||{};
+ pnlB.append(Pp(RC[q.r].n+' '+CL[q.c].n+' · nivå '+q.l+' · '+FAN[q.fa]+(iv.gu?' · <'+iv.gu+'>':'')+(iv.sp?' · '+iv.sp:''),''));
+ const bts=[Bt('Handla',()=>{closePnl();tradeReq(q)}),Bt('Bjud in i grupp',()=>partyInvite(q)),Bt('Utmana till duell',()=>{if(!room)return;room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()})];
+ if(hero.guild)bts.push(Bt('Bjud in i guild',()=>{if(!room)return;room.emit('social',{to:q.id,op:'ginv',gid:hero.guild.id,gn:hero.guild.n,n:hero.name}).catch(()=>{});msg('Bjöd in '+q.n+' till guilden')}));
+ if(q.by&&!hero.fr.some(f=>f.u===q.by))bts.push(Bt('Lägg till vän',()=>{hero.fr.push({u:q.by,n:q.n});msg(q.n+' är nu din vän');dirty=1;renderPnl()}));
+ pnlB.append(el('div',{className:'row'},...bts));
+ pnlB.append(H3('Inspektera · gearscore '+(iv.gs||0)),kv([['Arenarating',iv.ar||1500],['Prestationspoäng',iv.ac||0]]),el('div',{className:'list',style:'margin-top:8px'},...(iv.eq||[]).map(e=>LI(e[1],SLN[e[0]]+' · nivå '+e[3],RAR[e[2]]?RAR[e[2]].c:''))));
+ if(q.by&&db){const inp=el('input',{type:'number',inputMode:'numeric',min:10,value:'100',style:'width:120px'});pnlB.append(H3('Sätt pris på huvudet'),Pp('Den som besegrar '+q.n+' i PvP får guldet.'),el('div',{className:'row'},inp,Bt('Sätt pris',()=>placeBounty(q,Math.max(10,num(inp.value)|0)),'red')))}};
+/* =================== bounty (db) =================== */
+let bList=[],bLoadT=0;
+async function placeBounty(q,amt){if(!db||!uid||!q.by)return;if(hero.gold<amt){msg('Inte nog med guld');return}const ref=db.doc('bounty/b'+hash(q.by));
+ try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return}const s=await ref.get();const d=s.exists?s.data():null;await ref.set({tn:q.n,g:(d?Math.max(0,num(d.g)|0):0)+amt,t:Date.now()});hero.gold-=amt;msg('Pris satt på '+q.n+': '+amt+' guld');save()}catch(e){msg('Det gick inte')}}
+async function claimBounty(by){if(!db||!uid||!by)return;const ref=db.doc('bounty/b'+hash(by));try{const s0=await ref.get();if(!s0.exists)return;const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired)return;const s=await ref.get();if(!s.exists)return;const g2=Math.max(0,num(s.data().g)|0);await ref.delete();hero.gold+=g2;msg('Du tog priset på huvudet: '+g2+' guld!');snd('coin');save()}catch(e){}}
+function bountyList(box){if(!db){box.append(Pp('Prislistan kräver inloggning.'));return}if(performance.now()-bLoadT>15000){bLoadT=performance.now();db.collection('bounty').limit(30).get().then(s=>{bList=s.docs.map(d=>{const v=d.data()||{};return{n:clean(v.tn).slice(0,16),g:Math.max(0,num(v.g)|0)}}).filter(x=>x.g>0).sort((a,b)=>b.g-a.g);if(pnlK==='pvpv')renderPnl()}).catch(()=>{})}
+ if(!bList.length)box.append(Pp('Inga priser just nu. Sätt ett pris via en spelares alternativ.'));else box.append(el('div',{className:'list'},...bList.map(b=>LI(b.n,b.g+' guld','#ff7a7a'))))}
+/* =================== fort (helv) =================== */
+let fortD=null;
+async function fortLoad(){if(!db)return null;try{const s=await db.doc('fort/helv').get();fortD=s.exists?{g:String(s.data().g||''),gn:clean(s.data().gn).slice(0,20),t:num(s.data().t)}:null}catch(e){}fortMine=!!(fortD&&hero&&hero.guild&&fortD.g===hero.guild.id);recalc();return fortD}
+async function fortTax(){const f=await fortLoad();if(!f||!f.g||(hero.guild&&hero.guild.id===f.g)||hero.gold<5)return;hero.gold-=5;guildAddGold(f.g,5);msg('Tull till '+f.gn+': 5 guld');dirty=1}
+function fortStart(){if(!hero.guild){msg('Du behöver en guild');return}if(!db){msg('Kräver inloggning');return}if(fortD&&fortD.g===hero.guild.id){msg('Din guild äger redan fortet');return}chan={k:'fort',t:30,m:30,x:P.x,y:P.y};msg('Erövrar fortet… stå kvar i 30 sekunder')}
+async function fortDone(){try{await db.doc('fort/helv').set({g:hero.guild.id,gn:hero.guild.n,t:Date.now()});msg(hero.guild.n+' äger nu Askfortet!');cntAdd('fort');fortLoad()}catch(e){msg('Det gick inte')}}
+/* =================== battleground =================== */
+let bgL=null,bgS=null,bgLast=null;
+function bgUpdate(dt){const ps=[{id:myLab,fa:FA(hero.race),x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='bg')ps.push({id:q.id,fa:q.fa,x:q.x,y:q.y,dead:q.dead});
+ const lid=ps.map(p=>p.id).sort()[0];
+ if(lid===myLab){if(!bgL)bgL=bgS&&bgS.k?{p:bgS.p.slice(),s:bgS.s.slice(),w:bgS.w,k:bgS.k,wt:10}:{p:[0,0,0],s:[0,0],w:'',k:Date.now(),wt:0};
+  if(bgL.w){bgL.wt-=dt;if(bgL.wt<=0)bgL={p:[0,0,0],s:[0,0],w:'',k:Date.now(),wt:0}}
+  else{Z.bgp.forEach((pt,i)=>{let a=0,h=0;for(const p of ps){if(p.dead)continue;if(Math.hypot(p.x-pt.x,p.y-pt.y)<3.5*T){if(p.fa==='a')a++;else h++}}if(a>h)bgL.p[i]=Math.min(100,bgL.p[i]+20*dt);else if(h>a)bgL.p[i]=Math.max(-100,bgL.p[i]-20*dt)});
+   const oa=bgL.p.filter(v=>v>=100).length,oh=bgL.p.filter(v=>v<=-100).length;bgL.s[0]+=oa*dt*2;bgL.s[1]+=oh*dt*2;if(bgL.s[0]>=300)bgL.w='a';else if(bgL.s[1]>=300)bgL.w='h';if(bgL.w)bgL.wt=15}
+  bgS={p:bgL.p.map(v=>Math.round(v)),s:bgL.s.map(v=>Math.floor(v)),w:bgL.w,k:bgL.k}}
+ else{bgL=null;const q=[...peers.values()].find(q=>q.id===lid);if(q&&q.bgs)bgS=q.bgs}
+ if(bgS&&bgS.w&&bgS.k!==bgLast){if(bgLast!==null||true){bgLast=bgS.k;if(bgS.w===FA(hero.race)){hero.honor+=60;cntAdd('bgw');msg('Seger på Slagfältet! +60 ära');snd('lvl')}else{hero.honor+=20;msg('Förlust. +20 ära')}dirty=1}}}
+/* =================== leaderboards, achievements =================== */
+let topK='',topData={},topLoadT={};
+const achPts=()=>hero?hero.ach.reduce((s,id)=>{const a=ACH.find(x=>x[0]===id);return s+(a?a[3]:0)},0):0;
+function checkAch(){for(const a of ACH){if(hero.ach.includes(a[0]))continue;let ok=false;try{ok=a[4](hero)}catch(e){}if(ok){hero.ach.push(a[0]);msg('Prestation: '+a[1]+' (+'+a[3]+')');snd('lvl');dirty=1}}}
+async function topWrite(){if(!db||!uid||!hero)return;const d={n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl+Math.min(99,hero.par)/100,g:hero.gold,pv:hero.pvpk,ar:hero.ar,ac:achPts(),rt:hero.cnt.rt||0,rf:hero.riftBest||0,rs:hero.x10&&hero.x10.rsk===monthKey()?hero.x10.rsb|0:0,rsk:monthKey(),tw:hero.x11?hero.x11.twb|0:0,la:hero.x11?hero.x11.lar|0:0,pw:pvpWeek(),pwk:weekKey(),gu:hero.guild?hero.guild.n:''};const k=JSON.stringify(d);if(k===topK)return;topK=k;d.t=Date.now();try{await db.doc('top/h'+hash(uid+':'+hero.id)).set(d)}catch(e){}}
+setInterval(()=>{if(hero)topWrite()},120000);
+function topLoad(f){if(!db)return;if(performance.now()-(topLoadT[f]||-1e9)<20000)return;topLoadT[f]=performance.now();
+ const q=f==='rt'?db.collection('top').where('rt','>',0).orderBy('rt','asc').limit(20):db.collection('top').orderBy(f,'desc').limit(20);
+ q.get().then(s=>{topData[f]=s.docs.map(d=>{const v=d.data()||{};return{n:clean(v.n).slice(0,16),c:CL[v.c]?v.c:'krigare',v:num(v[f]),gu:clean(v.gu).slice(0,20)}});if(pnlK==='soc'&&socTab==='top')renderPnl()}).catch(()=>{topData[f]=[]})}
+const TOPF={l:'Nivå',g:'Guld',pv:'PvP-segrar',ar:'Arenarating',ac:'Prestationer',rt:'Snabbaste raid',rf:'Högsta rift'};
+PANELS.soc=T2=>{T2.textContent='Socialt';pnlB.append(tabs(socTab,[['van','Vänner'],['grp','Grupp'],['guild','Guild'],['top','Topplista'],['ach','Prestationer']],k=>socTab=k));
+ if(socTab==='van'){if(!hero.fr.length)pnlB.append(Pp('Inga vänner ännu. Gå fram till en spelare och välj "Lägg till vän".'));
+  pnlB.append(el('div',{className:'list'},...hero.fr.map(f=>{const q=[...peers.values()].find(x=>x.by===f.u);return LI(f.n,q?'Online · '+ZN[q.z]:'Offline',q?'#7dff9a':'#7a6a5a',...(q?[Bt('Res dit',()=>{if(performance.now()-P.lastAct<5000){msg('Inte i strid');return}if(q.z==='raid'||q.z==='bg'||isDung(q.z)){travel(q.z)}else travel(q.z,{x:q.x+40,y:q.y});closePnl()},'gold'),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()})]:[]),Bt('Ta bort',()=>{hero.fr=hero.fr.filter(x=>x!==f);dirty=1;renderPnl()}))})))}
+ else if(socTab==='grp'){if(!P.party)pnlB.append(Pp('Du är inte i en grupp. Gå fram till en spelare och välj "Bjud in i grupp". Upp till 5 i en grupp, ni delar erfarenhet.'));
+  else{pnlB.append(el('div',{className:'list'},...P.party.mem.map(x=>{const q=peers.get(x.p);return LI(x.n+(x.p===P.party.lead?' · ledare':''),x.p===myLab?'Du':q?ZN[q.z]+' · nivå '+q.l:'Inte här','',...(P.party.lead===myLab&&x.p!==myLab?[Bt('Sparka',()=>{P.party.mem=P.party.mem.filter(y=>y!==x);if(room)room.emit('party',{to:x.p,op:'dis',pid:P.party.id}).catch(()=>{});partyBroadcast();if(P.party.mem.length<=1)P.party=null;renderPnl()})]:[]))})),el('div',{className:'row'},Bt('Lämna gruppen',()=>{partyLeave();renderPnl()},'red')))}}
+ else if(socTab==='guild'){if(!hero.guild){const inp=el('input',{maxLength:20,placeholder:'Guildens namn'});pnlB.append(Pp('Du är inte med i en guild. Grunda en egen för 100 guld, eller be någon bjuda in dig.'),inp,el('div',{className:'row'},Bt('Grunda guild · 100 guld',()=>guildCreate(inp.value),'gold',!db)));if(!db)pnlB.append(Pp('Guilder kräver att du är inloggad på Claude.'));return}
+  if(!gData){pnlB.append(Pp('Hämtar guilden…'));guildSub();return}const mem=Object.entries(gData.m),lv=guildLv(),isO=gData.o===uid;
+  pnlB.append(H3('<'+gData.n+'> · nivå '+lv),Pp('+'+Math.min(10,lv)+' % erfarenhet för alla medlemmar. Guildens guld: '+gData.g+(fortD&&fortD.g===hero.guild.id?' · äger Askfortet (+5 % skada i Helvetesporten)':'')));
+  pnlB.append(H3('Medlemmar ('+mem.length+')'),el('div',{className:'list'},...mem.map(([u,v])=>{const on=[...peers.values()].some(q=>q.by===u)||u===uid;return LI(v.n+' · '+v.r,on?'Online':'Offline',on?'#7dff9a':'',...(isO&&u!==uid?[Bt('Sparka',()=>{db.doc('guilds/'+hero.guild.id).update({m:{[u]:null}}).catch(()=>{})})]:[]))})));
+  const gi=el('input',{type:'number',inputMode:'numeric',min:1,value:'50',style:'width:110px'});pnlB.append(H3('Guildbanken'),el('div',{className:'row',style:'margin-top:0'},gi,Bt('Sätt in guld',async()=>{const v=Math.max(1,num(gi.value)|0);if(hero.gold<v)return;if(await guildMod(d=>({g:Math.max(0,num(d.g))+v,log:glogAdd(d,'satte in '+v+' guld')}))){hero.gold-=v;dirty=1;renderPnl()}}),Bt('Ta ut guld',async()=>{const v=Math.max(1,num(gi.value)|0);if(!isO){msg('Bara guildmästaren kan ta ut guld');return}let ok=0;if(await guildMod(d=>{if(num(d.g)<v)return null;ok=1;return{g:num(d.g)-v,log:glogAdd(d,'tog ut '+v+' guld')}})&&ok){hero.gold+=v;dirty=1;renderPnl()}})));
+  pnlB.append(Pp('Tryck på ett föremål i guildbanken för att ta ut det, eller i väskan för att sätta in det.'),bagGrid(async it=>{sel=null;if(hero.bag.length>=BAG){msg('Väskan är full');return}let got=null;if(await guildMod(d=>{const b=fixList(d.bank,40);const i=b.findIndex(x=>x.id===it.id);if(i<0)return null;got=b.splice(i,1)[0];return{bank:b,log:glogAdd(d,'tog '+got.n)}})&&got){hero.bag.push(got);dirty=1;save()}},null,gData.bank,40));
+  pnlB.append(H3('Väska'),bagGrid(async it=>{sel=null;if(it.s==='pet'&&false)return;const copy=JSON.parse(JSON.stringify(it));hero.bag=hero.bag.filter(x=>x.id!==it.id);if(!(await guildMod(d=>{const b=fixList(d.bank,40);if(b.length>=40)return null;b.push(copy);return{bank:b,log:glogAdd(d,'satte in '+copy.n)}}))){hero.bag.push(it);msg('Det gick inte')}dirty=1;save();renderPnl()}));
+  pnlB.append(el('div',{className:'row'},Bt('Lämna guilden',guildLeave,'red')))}
+ else if(socTab==='top'){pnlB.append(tabs(topTab,Object.entries(TOPF),k=>topTab=k));if(!db){pnlB.append(Pp('Topplistan kräver inloggning.'));return}topLoad(topTab);const L=topData[topTab];
+  if(!L){pnlB.append(Pp('Hämtar…'));return}if(!L.length)pnlB.append(Pp('Ingen på listan ännu.'));
+  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:topTab==='rt'?Math.floor(r.v/60000)+':'+String(Math.floor(r.v/1000)%60).padStart(2,'0'):topTab==='l'?Math.floor(r.v)+(r.v%1?' · P'+Math.round(r.v%1*100):''):String(Math.floor(r.v))})))))}
+ else{pnlB.append(Pp('Poäng: '+achPts()+' · '+hero.ach.length+'/'+ACH.length+' klara'),el('div',{className:'list'},...ACH.map(a=>{const ok=hero.ach.includes(a[0]);return LI(a[1]+' · '+a[3],a[2],ok?'#f2d04a':'#7a6a5a')})))}};
+
+/* =================== auction house (db) =================== */
+let db=null,uid=null,ahList=[],ahUnsub=null,ahLoad=1,ahKey='',ahMat='jarn';
+function ahInit(){if(!db||!uid||ahUnsub)return;ahUnsub=db.collection('ah').limit(400).onSnapshot(s=>{const first=ahLoad;ahLoad=0;if(first)ahKey='-';
+ ahList=s.docs.map(d=>{const v=d.data()||{};const mt=v.mt&&MATN[v.mt.m]?{m:v.mt.m,q:Math.max(1,Math.min(999,num(v.mt.q)|0))}:null;return{id:d.id,s:String(v.s||''),sn:clean(v.sn).slice(0,16)||'Någon',it:mt?null:fixItem(v.it),mt,p:Math.max(1,Math.min(1e7,num(v.p,1)|0)),t:num(v.t),sold:!!v.sold}}).filter(l=>l.it||l.mt);ahNotify(first);
+ const k=JSON.stringify(ahList);if(k===ahKey)return;ahKey=k;updatePlots();if(pnlK==='ah'&&ahTab!=='salj')renderPnl()},()=>{ahUnsub=null;ahLoad=0;if(pnlK==='ah')renderPnl()})}
+function updatePlots(){const z=ZONES.stad;if(!z)return;for(const p of z.plots)p.seller='';const sellers=[...new Set(ahList.filter(l=>!l.sold).map(l=>l.s))];for(const s of sellers){const i=hash(s)%z.plots.length;for(let k=0;k<z.plots.length;k++){const p=z.plots[(i+k)%z.plots.length];if(!p.seller){p.seller=s;p.sn=(ahList.find(l=>l.s===s)||{}).sn||'Någon';break}}}}
+const lname=l=>l.mt?l.mt.q+' × '+MATN[l.mt.m]:iname(l.it);
+PANELS.ah=T2=>{T2.textContent=ahSeller?'Marknadsstånd':'Auktionshuset';
+ if(!db||!uid){pnlB.append(Pp('Auktionshuset behöver att du är inloggad på Claude och har sidan delad med dig som deltagare.',''));return}
+ ahInit();pnlB.append(Pp('Guld: '+hero.gold+' · huset tar 5 % av försäljningen. Dina varor syns också i ett stånd på Marknaden i Kronstad.'));
+ if(!ahSeller)pnlB.append(tabs(ahTab,[['kop','Köp'],['salj','Sälj'],['mina','Mina auktioner'],['ord','Köpordrar']],k=>ahTab=k));
+ if(ahLoad){pnlB.append(Pp('Hämtar auktioner…'));return}
+ if(ahTab==='kop'||ahSeller){
+  pnlB.append(ahSearch());if(!ahSeller)pnlB.append(tabs(ahSlot,[['alla','Alla'],...SLOTS.map(k=>[k,SLN[k]]),['pet','Husdjur'],['mat','Material']],k=>ahSlot=k));
+  const L=ahList.filter(l=>ahMatch(l)&&!l.sold&&l.s!==uid&&(!ahSeller||l.s===ahSeller)&&(ahSeller||ahSlot==='alla'||(ahSlot==='mat'?!!l.mt:l.it&&l.it.s===ahSlot))).sort((a,b)=>b.t-a.t).slice(0,60);
+  if(ahSeller){const mine=ahSeller===uid;pnlB.append(H3((ahList.find(l=>l.s===ahSeller)||{}).sn+'s stånd'));if(mine)pnlB.append(Pp('Det här är ditt stånd.'))}
+  if(!L.length)pnlB.append(Pp('Inget till salu just nu.'));
+  pnlB.append(el('div',{className:'list'},...L.map(l=>LI(lname(l),l.mt?'Material':SLN[l.it.s]+' · nivå '+l.it.lv+' · '+(statLines(l.it).join(', ')||'')+' · säljs av '+l.sn,l.mt?'#c9f2a0':RAR[l.it.r].c,Bt(l.p+' guld',()=>ahBuy(l),'gold',hero.gold<l.p)))))}
+ else if(ahTab==='salj'){
+  pnlB.append(H3('Sälj ett föremål ur väskan'),bagGrid());
+  if(sel){const it=sel;const inp=el('input',{type:'number',inputMode:'numeric',min:1,value:String(Math.max(it.v*2,10)),style:'width:130px'});pnlB.append(itemDetail(it,[inp,Bt('Lägg ut',()=>ahSell({it},Math.max(1,Math.min(1e7,num(inp.value)|0))),'gold')]))}
+  const ms=Object.keys(MATN).filter(k=>hero.mat[k]>0);pnlB.append(H3('Sälj material'));
+  if(!ms.length)pnlB.append(Pp('Du har inga material.'));else{if(!ms.includes(ahMat))ahMat=ms[0];const sl=el('select',{style:'min-height:44px;font-size:16px;background:#0f0a0a;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 8px'});for(const k of ms){const o=el('option',{value:k,textContent:MATN[k]+' ('+hero.mat[k]+')'});if(k===ahMat)o.selected=true;sl.append(o)}sl.onchange=()=>{ahMat=sl.value};
+   const qi=el('input',{type:'number',inputMode:'numeric',min:1,value:'5',style:'width:80px'}),pi=el('input',{type:'number',inputMode:'numeric',min:1,value:'50',style:'width:100px'});
+   pnlB.append(el('div',{className:'row',style:'margin-top:0'},sl,el('span',{textContent:'Antal'}),qi,el('span',{textContent:'Pris'}),pi,Bt('Lägg ut',()=>{const q=Math.max(1,num(qi.value)|0);if((hero.mat[ahMat]||0)<q){msg('Du har inte så många');return}ahSell({mt:{m:ahMat,q}},Math.max(1,Math.min(1e7,num(pi.value)|0)))},'gold')));ahHistShow('m:'+ahMat)}}
+ else if(ahTab==='ord')pOrders();
+ else{const mine=ahList.filter(l=>l.s===uid);if(!mine.length)pnlB.append(Pp('Du har inget ute på auktion.'));
+  pnlB.append(el('div',{className:'list'},...mine.map(l=>LI(lname(l),l.sold?'Såld för '+l.p+' guld':'Till salu för '+l.p+' guld',l.mt?'#c9f2a0':RAR[l.it.r].c,l.sold?Bt('Hämta '+Math.floor(l.p*.95)+' guld',()=>ahCollect(l),'gold'):Bt('Ta tillbaka',()=>ahCancel(l))))))}};
+let ahBusy=0;
+async function ahBuy(l){if(ahBusy)return;if(hero.gold<l.p){msg('Inte nog med guld');return}if(l.it&&hero.bag.length>=BAG){msg('Väskan är full');return}ahBusy=1;const ref=db.collection('ah').doc(l.id);
+ try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Någon annan köper just nu');return}const s=await ref.get();const d=s.exists?s.data():null;if(!d||d.sold){msg('Redan såld');return}
+  const p=Math.max(1,num(d.p,1)|0);if(hero.gold<p)return;
+  if(d.mt&&MATN[d.mt.m]){const q=Math.max(1,Math.min(999,num(d.mt.q)|0));await ref.update({sold:1,b:uid});hero.gold-=p;hero.mat[d.mt.m]=(hero.mat[d.mt.m]||0)+q;msg('Köpt: '+q+' '+MATN[d.mt.m]);ahHistAdd('m:'+d.mt.m,p/q)}
+  else{const it=fixItem(d.it);if(!it)return;await ref.update({sold:1,b:uid});hero.gold-=p;it.id=nid();bagAdd(it);msg('Köpt: '+it.n);ahHistAdd('i:'+it.s+'|'+it.r,p)}save()}
+ catch(e){msg('Köpet gick inte igenom')}finally{ahBusy=0;renderPnl()}}
+async function ahSell(o,p){if(ahBusy)return;ahBusy=1;const doc={s:uid,sn:hero.name,p,t:Date.now(),sold:0,b:''};
+ if(o.it){hero.bag=hero.bag.filter(x=>x.id!==o.it.id);doc.it=JSON.parse(JSON.stringify(o.it))}else{hero.mat[o.mt.m]-=o.mt.q;doc.mt=o.mt}sel=null;
+ try{await db.collection('ah').doc().set(doc);msg('Utlagd för '+p+' guld');save()}
+ catch(e){if(o.it)hero.bag.push(o.it);else hero.mat[o.mt.m]+=o.mt.q;msg(e&&e.code==='quota_exceeded'?'Auktionshuset är fullt':'Det gick inte att lägga ut')}finally{ahBusy=0;renderPnl()}}
+async function ahCollect(l){if(ahBusy)return;ahBusy=1;try{const ref=db.collection('ah').doc(l.id);const s=await ref.get();const d=s.exists?s.data():null;if(!d||!d.sold||d.s!==uid)return;await ref.delete();const g2=Math.floor(Math.max(1,num(d.p,1)|0)*.95);hero.gold+=g2;msg('+'+g2+' guld');save()}catch(e){msg('Försök igen')}finally{ahBusy=0;renderPnl()}}
+async function ahCancel(l){if(ahBusy)return;if(l.it&&hero.bag.length>=BAG){msg('Väskan är full');return}ahBusy=1;const ref=db.collection('ah').doc(l.id);
+ try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return}const s=await ref.get();const d=s.exists?s.data():null;if(!d||d.sold||d.s!==uid){msg('Den hann säljas');return}await ref.delete();
+  if(d.mt&&MATN[d.mt.m])hero.mat[d.mt.m]=(hero.mat[d.mt.m]||0)+Math.max(1,num(d.mt.q)|0);else{const it=fixItem(d.it);if(it)hero.bag.push(it)}save()}
+ catch(e){msg('Försök igen')}finally{ahBusy=0;renderPnl()}}
+
+/* =================== trade (room events) =================== */
+let TR=null,treq=null;
+function tradeReq(q){if(!room){msg('Handel kräver att ni är uppkopplade');return}room.emit('trade',{to:q.id,op:'req',n:hero.name}).then(()=>msg('Frågade '+q.n+' om handel')).catch(()=>msg('Du får inte handla här'))}
+function trSend(op,extra){if(room&&TR)room.emit('trade',Object.assign({to:TR.with,op},extra||{})).catch(()=>{})}
+function trOffer(){TR.myOk='';TR.thOk='';trSend('offer',{items:TR.mine.ids.map(id=>hero.bag.find(i=>i.id===id)).filter(Boolean),gold:TR.mine.gold})}
+function trHash(){const a={i:TR.mine.ids.slice().sort(),g:TR.mine.gold},b={i:TR.theirs.items.map(x=>x.id).sort(),g:TR.theirs.gold};return JSON.stringify(myLab<TR.with?[a,b]:[b,a])}
+function trTry(){if(!TR)return;const h=trHash();if(TR.myOk===h&&TR.thOk===h){const mine=TR.mine.ids.map(id=>hero.bag.find(i=>i.id===id));if(mine.some(x=>!x)||hero.gold<TR.mine.gold||hero.bag.length-mine.length+TR.theirs.items.length>BAG){tradeCancel();msg('Handeln avbröts');return}
+ hero.bag=hero.bag.filter(i=>!TR.mine.ids.includes(i.id));hero.gold+=TR.theirs.gold-TR.mine.gold;for(const it of TR.theirs.items){const c=fixItem(it);if(c){c.id=nid();bagAdd(c)}}msg('Handeln med '+TR.name+' är klar');TR=null;closePnl();recalc();save()}}
+function tradeCancel(silent){if(TR)trSend('x');TR=null;if(!silent){pnlK=null;pnl.hidden=true}}
+function onTrade(m){const d=m.data||{};if(!d||d.to!==myLab||m.sameTab||!hero)return;const q=peers.get(m.peer);
+ if(d.op==='req'){if(TR){room.emit('trade',{to:m.peer,op:'x'}).catch(()=>{});return}treq={from:m.peer,n:clean(d.n).slice(0,16)||'Någon'};openPnl('treq')}
+ else if(d.op==='acc'){TR={with:m.peer,name:q?q.n:'Någon',mine:{ids:[],gold:0},theirs:{items:[],gold:0},myOk:'',thOk:''};openPnl('trade')}
+ else if(!TR||TR.with!==m.peer)return;
+ else if(d.op==='offer'){TR.theirs={items:(Array.isArray(d.items)?d.items:[]).slice(0,4).map(fixItem).filter(Boolean),gold:Math.max(0,num(d.gold)|0)};TR.myOk='';TR.thOk='';if(pnlK==='trade')renderPnl()}
+ else if(d.op==='ok'){TR.thOk=String(d.h||'');if(pnlK==='trade')renderPnl();trTry()}
+ else if(d.op==='x'){TR=null;if(pnlK==='trade'){pnlK=null;pnl.hidden=true}msg('Handeln avbröts')}}
+PANELS.treq=T2=>{T2.textContent='Handel';if(!treq){closePnl();return}pnlB.append(Pp(treq.n+' vill handla med dig.',''),el('div',{className:'row'},
+ Bt('Handla',()=>{const f=treq;treq=null;room.emit('trade',{to:f.from,op:'acc'}).catch(()=>{});TR={with:f.from,name:f.n,mine:{ids:[],gold:0},theirs:{items:[],gold:0},myOk:'',thOk:''};openPnl('trade')},'gold'),
+ Bt('Nej tack',()=>{room.emit('trade',{to:treq.from,op:'x'}).catch(()=>{});treq=null;closePnl()})))};
+PANELS.trade=T2=>{if(!TR){closePnl();return}T2.textContent='Handel med '+TR.name;const h=trHash();
+ pnlB.append(H3('Du ger (högst 4 föremål)'),bagGrid(it=>{const i=TR.mine.ids.indexOf(it.id);if(i>=0)TR.mine.ids.splice(i,1);else if(TR.mine.ids.length<4)TR.mine.ids.push(it.id);sel=null;trOffer()},it=>!TR.mine.ids.includes(it.id)));
+ const gi=el('input',{type:'number',inputMode:'numeric',min:0,value:String(TR.mine.gold),style:'width:130px'});gi.onchange=()=>{TR.mine.gold=Math.max(0,Math.min(hero.gold,num(gi.value)|0));trOffer();renderPnl()};
+ pnlB.append(el('div',{className:'row'},el('span',{textContent:'Guld:'}),gi),H3(TR.name+' ger'));
+ if(!TR.theirs.items.length&&!TR.theirs.gold)pnlB.append(Pp('Inget ännu.'));
+ pnlB.append(el('div',{className:'list'},...TR.theirs.items.map(it=>LI(iname(it),SLN[it.s]+' · nivå '+it.lv+' · '+statLines(it).join(', '),RAR[it.r].c)),...(TR.theirs.gold?[LI(TR.theirs.gold+' guld','','#f2d04a')]:[])));
+ pnlB.append(Pp((TR.myOk===h?'Du har godkänt. ':'')+(TR.thOk===h?TR.name+' har godkänt.':'Väntar på att båda godkänner.'),'small','margin-top:10px'));
+ pnlB.append(el('div',{className:'row'},Bt('Godkänn',()=>{TR.myOk=trHash();trSend('ok',{h:TR.myOk});renderPnl();trTry()},'gold',TR.myOk===h),Bt('Avbryt',()=>tradeCancel(),'red')))};
+
+/* =================== chat form =================== */
+const chatF=$('#chat'),chatIn=$('#chatIn');
+function openChat(){chatF.hidden=false;chatIn.value='';const s=$('#chSel');s.value=chatCh;renderChatLog();chatIn.focus()}
+$('#bChat').addEventListener('click',()=>{if(chatF.hidden)openChat();else{chatF.hidden=true;renderChatLog()}});
+$('#chSel').addEventListener('change',e=>{chatCh=e.target.value;if(chatCh==='w'&&!whisperTo)msg('Viska: välj en spelare och tryck "Viska"')});
+for(const b of document.querySelectorAll('#emoRow button'))b.addEventListener('click',()=>emote(b.dataset.e));
+chatF.addEventListener('submit',e=>{e.preventDefault();const s=chatIn.value;chatIn.value='';sendChat(s);chatIn.focus()});
+$('#chClose').addEventListener('click',()=>{chatF.hidden=true;chatIn.blur();renderChatLog()});
+
+/* =================== multiplayer + saving =================== */
+let room=null,saveRef=null,dirty=0,saving=false,lastJ='',myLab='me';
+const peers=new Map();
+async function cloud(){
+ const cl=window.claude;if(!cl||!cl.use)return null;
+ try{room=await cl.use('room');if(room){room.onPeers(onPeers,()=>{room=null;peers.clear()});
+  room.on('pvp',onPvp,()=>{});room.on('pvpkill',onPvpKill,()=>{});room.on('trade',onTrade,()=>{});room.on('mob',onMob,()=>{});room.on('party',onParty,()=>{});room.on('social',onSocial,()=>{});room.on('chat',onChat,()=>{});room.on('fx',onFx,()=>{});
+  room.on('heal',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const f=Math.max(0,Math.min(.8,num(d.f)));const q=peers.get(m.peer);heal(f);if(q)pop(P.x,P.y-90,q.n+' läkte dig','#7dff9a')},()=>{});
+  room.on('rdmg',m=>{if(leaderNow&&Z&&Z.z==='raid'&&!m.sameTab&&!B.dead){const d=Math.max(0,Math.min(60000,num(m.data&&m.data.d)));B.hp-=d;BM.hit=.12}},()=>{})}}catch(e){room=null}
+ try{const user=await cl.use('user');uid=user?await user.id():null;try{canGM=!!(user&&user.canEdit&&await user.canEdit())}catch(e){canGM=false}const gb=$('#bGm');if(gb)gb.hidden=!canGM;db=await cl.use('db');if(db&&uid){const col=db.collection('data/users/'+uid);saveRef=col.doc('roster');
+  const to=()=>new Promise(r=>setTimeout(()=>r(null),10000));const [a,b]=await Promise.all([Promise.race([saveRef.get(),to()]),Promise.race([col.doc('hjalte').get(),to()])]);
+  let list=[],del=[],ids=[];if(a&&a.exists){const d=a.data()||{};if(Array.isArray(d.c))list=d.c.map(fixHero).filter(Boolean);del=Array.isArray(d.del)?d.del.map(String):[];ids=Array.isArray(d.ids)?d.ids.map(String).slice(0,8):[];if(Array.isArray(d.stash))stash=fixList(d.stash,24)}
+  for(const id of ids){try{const s=await Promise.race([col.doc('h-'+id.replace(/[^A-Za-z0-9_.~:@+-]/g,'')).get(),to()]);if(s&&s.exists){const h=fixHero(s.data().hero);if(h)list.push(h)}}catch(e){}}
+  if(b&&b.exists){const d=b.data();const h=d&&fixHero(d.hero);if(h){h.id='gammal';list.push(h)}}return{list,del}}}catch(e){}
+ return null}
+function onPeers(ch){const now=performance.now(),seen=new Set();
+ for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind!=='viewer')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
+  let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',bub:-1e9};peers.set(p.peer,q)}
+  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.tx=s.x;q.ty=s.y;q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'human';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;q.lk=fixLook(s.lk);q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
+  const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
+  q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;
+  q.bgs=s.bgs&&typeof s.bgs==='object'&&Array.isArray(s.bgs.p)?{p:s.bgs.p.slice(0,3).map(v=>Math.max(-100,Math.min(100,num(v)))),s:(Array.isArray(s.bgs.s)?s.bgs.s:[0,0]).slice(0,2).map(v=>Math.max(0,Math.min(400,num(v)))),w:s.bgs.w==='a'||s.bgs.w==='h'?s.bgs.w:'',k:num(s.bgs.k)}:null;
+  if(s.sw!==q.lsw){q.lsw=s.sw;q.swing=.25}
+  if(typeof s.s==='string'&&s.s&&s.s!==q.say){q.say=clean(s.s).slice(0,60);q.bub=now}}
+ for(const k of [...peers.keys()])if(!seen.has(k)){peers.delete(k);if(P.party){if(P.party.lead===myLab&&P.party.mem.some(x=>x.p===k)){P.party.mem=P.party.mem.filter(x=>x.p!==k);partyBroadcast();if(P.party.mem.length<=1)P.party=null}else if(P.party.lead===k){P.party=null;msg('Gruppledaren lämnade, gruppen upplöstes')}}if(P.duel&&P.duel.with===k)P.duel=null}}
+function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero)return;const q=peers.get(m.peer);if(!q||q.z!==Z.z)return;const duel=P.duel&&P.duel.with===m.peer;
+ if(!duel&&!gwOn(q)&&!laEnemy(q)){if(!pvpOn()||!q.pv)return;if(!inArena(P.x,P.y)&&q.fa===FA(hero.race))return}
+ const died=hurtP(Math.max(0,Math.min(800,num(d.d))),true,m.peer);if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
+function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;hero.honor+=15;hero.pvpk++;if(!hero.pvw||hero.pvw.w!==weekKey())hero.pvw={w:weekKey(),k:0};hero.pvw.k++;topK='';topWrite();MON=null;const q=peers.get(m.peer);msg('Du besegrade '+(q?q.n:'en spelare')+' · +15 ära');
+ if(inArena(P.x,P.y)){const opp=Math.max(0,Math.min(4000,num(d.ar,1500)));const E=1/(1+10**((opp-hero.ar)/400));hero.ar=Math.round(hero.ar+32*(1-E));msg('Seger! Arenarating: '+hero.ar)}if(q&&q.by)claimBounty(q.by);dirty=1}
+let presT=0,presK='',ivT=0,ivC=null;
+function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
+ const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
+ if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
+ if(Z.z==='bg'&&bgL)o.bgs=bgS;
+ const k=JSON.stringify(o);if(k===presK)return;presK=k;room.presence(o).catch(()=>{})}
+const RKEY='morkervalv-hjaltar';let roster=[],rosterDel=[],pendingW=0,heroW={},rosterJ='';
+function persistRoster(){if(!hero)return;const i=roster.findIndex(h=>h.id===hero.id);if(i>=0)roster[i]=hero;else roster.unshift(hero)}
+const hdoc=id=>'h-'+String(id).replace(/[^A-Za-z0-9_.~:@+-]/g,'');
+async function writeRoster(){const data={c:JSON.parse(JSON.stringify(roster.slice(0,8))),del:rosterDel.slice(-50),stash:JSON.parse(JSON.stringify(stash))};try{localStorage.setItem(RKEY,JSON.stringify(data))}catch(e){}
+ if(!saveRef)return;if(saving){pendingW=1;return}saving=true;
+ try{const col=db.collection('data/users/'+uid);for(const h of roster.slice(0,8)){const j=JSON.stringify(h);if(heroW[h.id]!==j){await col.doc(hdoc(h.id)).set({hero:JSON.parse(j)});heroW[h.id]=j}}
+  const idx={ids:roster.slice(0,8).map(h=>h.id),del:data.del,stash:data.stash,v:4};const ij=JSON.stringify(idx);if(ij!==rosterJ){await saveRef.set(idx);rosterJ=ij}}
+ catch(e){if(e&&e.code==='invalid_argument')saveRef=null}saving=false;if(pendingW){pendingW=0;writeRoster()}}
+const okZ=z=>z==='stad'||WILD.includes(z)||/^hus:\d+$/.test(String(z));
+function locNow(){return Z&&!GM.on&&!GM.test&&okZ(Z.z)?{z:Z.z,x:Math.round(P.x),y:Math.round(P.y)}:hero.loc||null}
+setInterval(()=>{if(!hero||!Z)return;const l=locNow();if(l&&(!hero.loc||hero.loc.z!==l.z||Math.hypot(l.x-hero.loc.x,l.y-hero.loc.y)>96)){hero.loc=l;dirty=1}},5000);
+async function save(){if(!hero)return;hero.loc=locNow();const j=JSON.stringify(hero);if(j===lastJ&&!stashDirty)return;stashDirty=0;lastJ=j;hero.t=Date.now();persistRoster();await writeRoster()}
+setInterval(()=>{if(dirty||stashDirty){dirty=0;save()}},6000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+

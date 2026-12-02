@@ -1,0 +1,87 @@
+/* Mörkervalv · Firebase-brygga
+   Ersätter Claudes window.claude.use('room' | 'db' | 'user') med Firebase:
+   - user: Firebase Authentication (Google eller gäst)
+   - db:   Cloud Firestore (samma doc/collection-anrop som spelet redan använder)
+   - room: Realtime Database (närvaro + händelser i realtid)
+   Måste laddas FÖRE spelets egna skript. */
+(function(){
+'use strict';
+const CFG=window.MV_FIREBASE||{};
+const ADMINS=(window.MV_ADMINS||[]).map(s=>String(s).toLowerCase());
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+let ok,fail;const ready=new Promise((a,b)=>{ok=a;fail=b});
+window.claude={use:async name=>{try{const c=await ready;return c[name]||null}catch(e){return null}}};
+
+/* Firestore tål inte undefined eller listor i listor: objekt och listor sparas som JSON-text */
+const PFX='\u0001J';
+const enc=o=>{const r={};for(const k in o){const v=o[k];if(v===undefined||typeof v==='function')continue;r[k]=v!==null&&typeof v==='object'?PFX+JSON.stringify(v):v}return r};
+const dec=o=>{if(!o)return o;const r={};for(const k in o){const v=o[k];if(typeof v==='string'&&v.startsWith(PFX)){try{r[k]=JSON.parse(v.slice(PFX.length))}catch(e){r[k]=null}}else r[k]=v}return r};
+const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const deep=(a,b)=>{const r=isObj(a)?Object.assign({},a):{};for(const k in b){const v=b[k];if(v===undefined)continue;r[k]=isObj(v)&&isObj(r[k])?deep(r[k],v):v}return r};
+const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+
+function loginUI(F,auth){return new Promise(res=>{
+ const css='#mvLogin{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#3a1414,#0b0606);font-family:system-ui,sans-serif;color:#f3ead8}#mvLogin .b{width:min(380px,90vw);text-align:center;padding:22px;border:2px solid #8a6a3a;border-radius:14px;background:#140c0aee}#mvLogin h1{font:800 30px Georgia,serif;color:#e9b85a;margin:0 0 6px;letter-spacing:1px}#mvLogin p{margin:6px 0 14px;opacity:.85;line-height:1.4}#mvLogin button{display:block;width:100%;margin:8px 0;padding:13px;border-radius:10px;border:1px solid #c9a26a;font:700 16px system-ui;cursor:pointer}#mvLogin .g{background:#e9b85a;color:#2a1608}#mvLogin .a{background:#2a1a14;color:#f3ead8}#mvLogin .e{color:#ff9c9c;min-height:1.2em;font-size:14px}';
+ const st=document.createElement('style');st.textContent=css;document.head.append(st);
+ const box=document.createElement('div');box.id='mvLogin';box.innerHTML='<div class="b"><h1>MÖRKERVALV</h1><p>Logga in för att spela online med andra. Som gäst sparas hjälten på den här enheten.</p><button class="g" type="button">Logga in med Google</button><button class="a" type="button">Spela som gäst</button><div class="e"></div></div>';
+ const err=t=>{box.querySelector('.e').textContent=t};
+ box.querySelector('.g').onclick=async()=>{err('');const p=new F.au.GoogleAuthProvider();try{await F.au.signInWithPopup(auth,p)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))try{await F.au.signInWithRedirect(auth,p);return}catch(e2){}err('Inloggningen avbröts')}};
+ box.querySelector('.a').onclick=async()=>{err('');try{await F.au.signInAnonymously(auth)}catch(e){err('Gästläget är inte påslaget')}};
+ let shown=false;F.au.onAuthStateChanged(auth,u=>{if(u){if(shown)box.remove();res(u)}else if(!shown){shown=true;(document.body||document.documentElement).append(box)}});
+})}
+
+async function boot(){
+ if(!CFG.apiKey||!CFG.projectId){console.warn('Mörkervalv: ingen Firebase-konfiguration, spelar offline');ok({});return}
+ const F=window.MV_FB_MOCK||{app:await import(SDK+'firebase-app.js'),au:await import(SDK+'firebase-auth.js'),fs:await import(SDK+'firebase-firestore.js'),rd:await import(SDK+'firebase-database.js')};
+ const app=F.app.initializeApp(CFG),auth=F.au.getAuth(app),fdb=F.fs.getFirestore(app),rdb=F.rd.getDatabase(app);
+ const u=await loginUI(F,auth);const UID=u.uid,MAIL=String(u.email||'').toLowerCase();
+ const caps={};
+ /* ---------- user ---------- */
+ caps.user={id:async()=>UID,name:async()=>u.displayName||'',canEdit:async()=>!!MAIL&&ADMINS.includes(MAIL),signOut:()=>F.au.signOut(auth).then(()=>location.reload())};
+ /* ---------- db ---------- */
+ const fs=F.fs;
+ const snapOf=s=>({id:s.id,exists:typeof s.exists==='function'?s.exists():!!s.exists,data:()=>{const d=s.data();return d?dec(d):undefined}});
+ function docRef(path){const r=fs.doc(fdb,path);const me={id:path.split('/').pop(),path,
+   get:async()=>snapOf(await fs.getDoc(r)),
+   set:async d=>{await fs.setDoc(r,enc(clone(d)||{}))},
+   update:async d=>{await fs.runTransaction(fdb,async tx=>{const s=await tx.get(r);const ex=typeof s.exists==='function'?s.exists():s.exists;if(!ex)throw new Error('not-found');tx.set(r,enc(deep(dec(s.data()),clone(d))))})},
+   delete:async()=>{await fs.deleteDoc(r)},
+   onSnapshot:(cb,er)=>fs.onSnapshot(r,s=>{try{cb(snapOf(s))}catch(e){console.error(e)}},e=>{if(er)er(e)}),
+   acquire:async o=>{const lk=fs.doc(fdb,'locks/'+path.replace(/\//g,'~'));const h=String(o&&o.holder||UID),ttl=Math.max(500,Math.min(60000,+(o&&o.ttlMs)||4000));
+    try{return await fs.runTransaction(fdb,async tx=>{const s=await tx.get(lk);const ex=typeof s.exists==='function'?s.exists():s.exists;const d=ex?s.data():null;if(d&&d.u>Date.now()&&d.h!==h)return{acquired:false};tx.set(lk,{h,u:Date.now()+ttl});return{acquired:true}})}catch(e){return{acquired:false}}}};return me}
+ function query(path,cons){const me={
+   where:(f,op,v)=>query(path,cons.concat([fs.where(f,op,v)])),
+   orderBy:(f,dir)=>query(path,cons.concat([fs.orderBy(f,dir==='desc'?'desc':'asc')])),
+   limit:n=>query(path,cons.concat([fs.limit(n)])),
+   get:async()=>{const s=await fs.getDocs(fs.query(fs.collection(fdb,path),...cons));return{docs:s.docs.map(snapOf),size:s.size,empty:s.empty}},
+   onSnapshot:(cb,er)=>fs.onSnapshot(fs.query(fs.collection(fdb,path),...cons),s=>{try{cb({docs:s.docs.map(snapOf),size:s.size,empty:s.empty})}catch(e){console.error(e)}},e=>{if(er)er(e)}),
+   doc:id=>docRef(path+'/'+(id||Math.random().toString(36).slice(2)+Date.now().toString(36))),
+   add:async d=>{const r=me.doc();await r.set(d);return r}};return me}
+ caps.db={doc:p=>docRef(String(p)),collection:p=>query(String(p),[])};
+ /* ---------- room ---------- */
+ const rd=F.rd,ROOM='rooms/main',PEER='p'+Math.random().toString(36).slice(2,10),JOIN=Date.now();
+ const peersRef=rd.ref(rdb,ROOM+'/peers'),meRef=rd.ref(rdb,ROOM+'/peers/'+PEER);
+ const peerMap=new Map();let peerCbs=[],peerT=0,lastPres={};
+ const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true},...[...peerMap.entries()].filter(([k])=>k!==PEER).map(([k,v])=>({peer:k,by:v.by||null,kind:'viewer',presence:v.p?dec({p:v.p}).p:{},sameTab:false}))];
+ const firePeers=()=>{if(peerT)return;peerT=setTimeout(()=>{peerT=0;const ch={peers:peerList()};for(const f of peerCbs)try{f(ch)}catch(e){console.error(e)}},60)};
+ await rd.set(meRef,{by:UID,p:enc({p:{}}).p,t:rd.serverTimestamp()}).catch(()=>{});rd.onDisconnect(meRef).remove();
+ rd.onChildAdded(peersRef,s=>{peerMap.set(s.key,s.val()||{});firePeers()});rd.onChildChanged(peersRef,s=>{peerMap.set(s.key,s.val()||{});firePeers()});rd.onChildRemoved(peersRef,s=>{peerMap.delete(s.key);firePeers()});
+ let presQ=null,presT=0;const PRES_MS=120;
+ const flushPres=()=>{presT=0;if(!presQ)return;const p=presQ;presQ=null;rd.update(meRef,{p:enc({p}).p,t:rd.serverTimestamp()}).catch(()=>{})};
+ const topicSubs={};
+ function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
+  rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000)return;let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}})}
+ caps.room={
+  emit:async(topic,data)=>{const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
+  on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
+  presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,PRES_MS)},
+  onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
+  leave:()=>rd.remove(meRef)};
+ /* städa bort gamla händelser och spöken då och då */
+ setInterval(()=>{const now=Date.now();for(const [k,v] of peerMap)if(k!==PEER&&v.t&&now-v.t>90000){peerMap.delete(k);rd.remove(rd.ref(rdb,ROOM+'/peers/'+k)).catch(()=>{})}firePeers();rd.update(meRef,{t:rd.serverTimestamp()}).catch(()=>{})},30000);
+ ok(caps)}
+/* uppdateringsruta: version.json på servern jämförs med spelets BUILD */
+function verCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{try{if(j&&typeof BUILD!=='undefined'&&(+j.v|0)>BUILD&&typeof showUpd==='function')showUpd(+j.v|0,String(j.note||'').slice(0,200))}catch(e){}}).catch(()=>{})}
+setTimeout(verCheck,20000);setInterval(verCheck,5*60000);
+boot().catch(e=>{console.error('Mörkervalv: Firebase kunde inte starta',e);ok({})});
+})();
