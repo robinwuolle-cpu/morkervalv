@@ -3,7 +3,7 @@
 let hitStop=0,PHOTO=false,CIN=null,EV={k:-1,kills:0,boss:0,done:0},evT=0,riftT=0,SHD=[],TRAIL=[],trailT=0,trailDT=0,GZ=[],stepPh=0,lastBossSt=-1,wbSeen=-1,evWarned=-1,monT=0,MON=null;
 /* ---------- 1 roll ---------- */
 function roll(){if(!hero||P.dead>0||P.roll||P.leap||(P.rollCd||0)>0||P.db.freeze||P.db.stun||CIN)return;let mx=0,my=0;if(joy){mx=joy.dx;my=joy.dy}if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
- const a=Math.hypot(mx,my)>.1?Math.atan2(my,mx):P.face,now=performance.now();P.skid=null;P.roll={t:0,m:.38,a};P.rollCd=1.1;P.face=a;P.rollImm=now+1000;P.rollSpd=now+2000;delete P.db.slow;delete P.db.freeze;P.lastAct=now;P.stealth=false;if(P.em&&P.em.k==='sitt')P.em=null;snd('swing');emit(P.x,P.y-6,10,{e:'earth',sp:90,life:.45,size:8,smoke:1,add:false,flat:1})}
+ const a=Math.hypot(mx,my)>.1?Math.atan2(my,mx):P.face,now=performance.now();P.skid=null;P.roll={t:0,m:.38,a};P.rollCd=1.1;P.face=a;P.rollImm=now+1000;P.rollSpd=now+680;delete P.db.slow;delete P.db.freeze;P.lastAct=now;P.stealth=false;if(P.em&&P.em.k==='sitt')P.em=null;snd('swing');emit(P.x,P.y-6,10,{e:'earth',sp:90,life:.45,size:8,smoke:1,add:false,flat:1})}
 const rollImm=()=>!!P.rollImm&&performance.now()<P.rollImm;
 /* ---------- 3 gibs ---------- */
 function gibs(m){if(SETG.lowfx)return;const c=m.raidb?'#b3122a':(m.tint||MT[m.t].col);emit(m.x,m.y-m.r,10+(m.el?8:0),{col:c,sp:230,life:.75,size:5,smoke:1,add:false,g:700,up:170,drag:1});emit(m.x,m.y-m.r,6,{col:'#7a0a14',sp:170,life:.6,size:4,smoke:1,add:false,g:650,up:120,drag:1});addShake(m.boss||m.wb?8:m.el?3:1,m.x,m.y)}
