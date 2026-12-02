@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=31;let updShown=false,verOn=false,updLater=0;
+const BUILD=32;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -566,14 +566,15 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  let gph=0;if(GX==='herb'){a=.95+Math.sin(tm*7)*.22}else if(GX==='mine'){gph=(tm/.65)%1;a=gph<.62?.5+3*Math.pow(gph/.62,1.4):gph<.74?3.5-2.5*((gph-.62)/.12):1}else if(GX==='fish'||GX==='reel'){a=1.25+(GX==='reel'?Math.sin(tm*16)*.12:Math.sin(tm*1.5)*.05)}
  let ba=run?.2-Math.sin(ph)*.45:.2-armSw;if(em==='jubla')ba=Math.PI-.4+Math.sin(tm*10)*.15;if(GX==='herb')ba=.6;if(att&&ranged)ba=1.4;if(spin>0)ba=Math.PI/2;
  const wv=proj(a,8),sv=proj(ba,8);
- const wHand=[wS.x+wv[0],shY+wv[1]],sHand=[sS.x+sv[0],shY+sv[1]],aS=Math.atan2(wv[0],wv[1]),armDir=Math.atan2(wv[1],wv[0]);
- let wa=waFix!=null?(sT<0?-Math.PI-waFix:waFix):off!=null?armDir+off*ks:-Math.PI/2+.3*sT-.18*cP;
- const armL=(sx,hand,col,hc,r)=>{g.lineCap='round';g.strokeStyle=OL;g.lineWidth=8.6;g.beginPath();g.moveTo(sx,shY);g.lineTo(hand[0],hand[1]);g.stroke();g.strokeStyle=col;g.lineWidth=4.6;g.stroke();g.beginPath();g.arc(hand[0],hand[1],r,0,7);cbF(hc,2)};
+ const hOut=(wS.x>=0?1:-1)*2.6*Math.abs(cP)*(att||GX?0:1),wHand=[wS.x+wv[0]+hOut,shY+wv[1]],sHand=[sS.x+sv[0],shY+sv[1]],aS=Math.atan2(wv[0],wv[1]),armDir=Math.atan2(wv[1],wv[0]);
+ let wa=waFix!=null?(sT<0?-Math.PI-waFix:waFix):off!=null?armDir+off*ks:-Math.PI/2+.3*sT+.5*(wS.x>=0?1:-1)*Math.abs(cP);
+ const armLine=(sx,hand,col)=>{g.lineCap='round';g.strokeStyle=OL;g.lineWidth=8.6;g.beginPath();g.moveTo(sx,shY);g.lineTo(hand[0],hand[1]);g.stroke();g.strokeStyle=col;g.lineWidth=4.6;g.stroke()},handDot=(hand,hc,r)=>{g.beginPath();g.arc(hand[0],hand[1],r,0,7);cbF(hc,2)},armL=(sx,hand,col,hc,r)=>{armLine(sx,hand,col);handDot(hand,hc,r)};
  const weaponArm=()=>{
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.7;g.strokeStyle=tc;g.lineWidth=7;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=armDir;g.arc(wS.x,shY,26,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
   const showW=!lk.nw&&!GX&&em!=='vinka';
+  armLine(wS.x,wHand,W||(robe?ac:acH));
   if(showW&&!(ranged&&!att)){g.save();g.translate(wHand[0],wHand[1]);g.rotate(wa);GW(16);cbWeapon(wb,wr,lk,tm,c);g.shadowBlur=0;g.restore()}
-  armL(wS.x,wHand,W||(robe?ac:acH),W||glove,3.6);
+  handDot(wHand,W||glove,3.6);
   if(showW&&ranged&&!att){g.save();g.translate(wHand[0],wHand[1]);g.rotate(-.2*sT);cbWeapon(wb,wr,lk,tm,c);g.restore()}
   if(GX){if(sT<0&&GX!=='mine'){g.save();g.translate(wHand[0],wHand[1]);g.scale(-1,1);gxTool(GX,0,0,-aS,tm,gph,lk,GX0);g.restore()}else gxTool(GX,wHand[0],wHand[1],aS,tm,gph,lk,GX0)}
   if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.3;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(wHand[0]+2,wHand[1]+i*2);g.lineTo(wHand[0]+8,wHand[1]+i*3);g.stroke()}}};
@@ -648,7 +649,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if(hs===3){g.save();g.scale(Math.max(.5,1-.5*Math.abs(fz)),1);g.beginPath();g.moveTo(-3,-12);for(let i=0;i<5;i++){g.lineTo(-4+i*2,-20-Math.sin(i*1.3)*2);g.lineTo(-3+i*2,-12.5)}g.closePath();cbF(W||hcol,1.6);g.restore()}
   else{g.beginPath();g.moveTo(-12,-1);g.quadraticCurveTo(-13,-13.5,0,-13.8);g.quadraticCurveTo(13,-13.5,12,-1);
    if(face.z>-.25){const fx2=face.x*.85,fw=Math.max(.45,fz);g.lineTo(fx2+10.5*fw,-2);g.lineTo(fx2+9.6*fw,-7);g.quadraticCurveTo(fx2+3*fw,-5,fx2+1*fw,-8.5);g.quadraticCurveTo(fx2-4*fw,-5,fx2-9.6*fw,-7);g.lineTo(fx2-10.5*fw,-2);if(sP>.4){g.lineTo(-12,-2)}}
-   else{g.lineTo(12,6);g.lineTo(-12,6)}
+   else{g.lineTo(12,hs===1?6:2.5);g.quadraticCurveTo(0,hs===1?8:4.5,-12,hs===1?6:2.5)}
    g.closePath();cbF(W||hcol,2);g.strokeStyle=hcolH;g.lineWidth=1.4;g.lineCap='round';g.beginPath();g.moveTo(-5+face.x*.3,-12);g.quadraticCurveTo(face.x*.3,-13.2,5+face.x*.3,-12);g.stroke();
    if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<-.3)continue;cbRR(r.x-2.2,-6,4.4,17,2.2);cbF(W||hcol,1.8)}}
    if(hs===2){const pt=cbRot(Math.PI,psi,12);if(pt.z>=0){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6;g.beginPath();g.ellipse(pt.x+sw3,-1,4,8,.3,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x-1.5,-9,3,2.6)}}}}
