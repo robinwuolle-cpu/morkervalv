@@ -1,7 +1,7 @@
 /* Mörkervalv · 3-strid */
 /* =================== combat =================== */
 function targets(){return Z.z==='raid'?(BM.dead?mobs:[BM,...mobs]):mobs}
-const enemyPeer=q=>q.z===Z.z&&!q.dead&&((P.duel&&P.duel.with===q.id)||gwOn(q)||laEnemy(q)||(pvpOn()&&q.pv&&(inArena(P.x,P.y)||q.fa!==FA(hero.race))));
+const enemyPeer=q=>q.z===Z.z&&!q.dead&&((P.duel&&P.duel.with===q.id)||gwOn(q)||laEnemy(q)||(pvpOn()&&q.pv&&(inArena(P.x,P.y)||(Z.z==='bg'?bgEnemy(q):q.fa!==FA(hero.race)))));
 const pvpTargets=()=>[...peers.values()].filter(enemyPeer);
 function nearest(range){let b=null,bd=range;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd){bd=d;b=m}}
  for(const q of pvpTargets()){const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd){bd=d;b=q}}return b}
@@ -106,7 +106,7 @@ function hurtP(d,pvp,src){if(P.dead>0||buffV('immune')||CIN)return 0;if(P.god)re
  P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+Math.round(dd),pvp?'#ff9ce8':'#ff6b6b');snd('hurt');
  if(P.hp<=0){const cape=hero.eq.mantel;if(cape&&cape.imm&&performance.now()>P.immCd){P.immCd=performance.now()+300000;P.hp=S.mhp*.35;fx.push({k:'ring',x:P.x,y:P.y,r:120,c:'#e7a6ff',t:.9,m:.9});msg('Odödlighetens mantel räddade dig!');return 0}die(pvp);return 1}return 0}
 function die(pvp){P.hp=0;P.dead=3;P.pvpDeath=!!pvp;P.db={};P.cp=null;cancelChan();cntAdd('deaths');let lost=0;if(!pvp&&Z.z!=='raid'&&!isDung(Z.z)){lost=Math.floor(hero.gold*.1);hero.gold-=lost}msg(pvp?'Du blev besegrad':'Du har fallit'+(lost?' och tappat '+lost+' guld':''));dirty=1}
-function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[FA(hero.race)];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid);shots=[];0;save()}
+function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[hash(bgTeam())%2?'h':'a'];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid);shots=[];0;save()}
 function bagAdd(it){if(hero.bag.length>=BAG)return false;hero.bag.push(it);collect(it);return true}
 function collect(it){if(!it||it.s==='pet'||it.s==='ring')return;const k=it.s+'|'+it.b+'|'+it.r;if(!hero.coll.includes(k)){hero.coll.push(k);if(hero.coll.length>400)hero.coll.shift()}}
 function pick(l){if(l.k==='guld'){l.v=Math.round(l.v*goldMul());hero.gold+=l.v;pop(l.x,l.y-20,'+'+l.v+' guld','#f2d04a');snd('coin')}
@@ -381,10 +381,10 @@ PANELS.smith=T2=>{T2.textContent='Smedjan';pnlB.append(tabs(smTab,[['smide','Smi
 PANELS.alch=T2=>{T2.textContent='Alkemisten';pnlB.append(Pp('Alkemi: '+Math.floor(hero.prof.alkemi)));
  pnlB.append(el('div',{className:'list'},...ALR.map(r=>{const ok=hero.prof.alkemi>=r.req&&canPay(r.cost);return LI(r.n,costTxt(r.cost)+(hero.prof.alkemi<r.req?' · kräver alkemi '+r.req:''),'',Bt('Brygg',()=>{pay(r.cost);r.f();skillUp('alkemi',r.req);cntAdd('craft');msg('Bryggde: '+r.n);dirty=1;renderPnl()},'gold',!ok))})));
  pnlB.append(Pp('Elixiren dricker du i väskan under Material.','small','margin-top:8px'))};
-PANELS.pvpv=T2=>{T2.textContent='Gladiatormästaren';const lv=Math.max(10,hero.lvl);pnlB.append(Pp('Ära: '+hero.honor+' · Arenarating: '+hero.ar+' (säsong '+hero.arS+') · '+FAN[FA(hero.race)]+'. I Helvetesporten och på Slagfältet kan du bara anfalla den andra fraktionen. I arenan får alla slåss mot alla.'));
+PANELS.pvpv=T2=>{T2.textContent='Gladiatormästaren';const lv=Math.max(10,hero.lvl);pnlB.append(el('div',{className:'row',style:'font:800 18px Cinzel,serif;color:var(--gold);margin:2px 0 6px'},'Din ära: '+hero.honor),Pp('Ära får du genom att vinna slagfält (+60, förlust +20) och besegra spelare i PvP (+15).'),Pp('Arenarating: '+hero.ar+' (säsong '+hero.arS+') · '+FAN[FA(hero.race)]+'. I Helvetesporten kan du bara anfalla den andra fraktionen. På Slagfältet slåss din grupp mot alla andra, oavsett fraktion. I arenan får alla slåss mot alla.'));
  pnlB.append(el('div',{className:'row'},Bt('Gå till Slagfältet',()=>travel('bg'),'gold')));
- pnlB.append(H3('PvP-utrustning'),el('div',{className:'list'},...SLOTS.map(k=>LI('Gladiatorns '+(k==='vapen'?CL[hero.cls].w:SL[k][0]).toLowerCase()+' · nivå '+lv,PVPCOST[k]+' ära',RAR[2].c,Bt('Köp',()=>{if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.honor-=PVPCOST[k];bagAdd(mkPvp(k,lv,hero.cls));msg('Köpte PvP-utrustning');dirty=1;renderPnl()},'gold',hero.honor<PVPCOST[k])))));
- const own=hero.mounts.includes('varg');pnlB.append(H3('Riddjur'),LI('Demonvarg',own?'Du äger den':'300 ära','#ff7a5a',Bt(own?'Ägd':'Köp',()=>{hero.honor-=300;hero.mounts.push('varg');hero.mount='varg';msg('Nytt riddjur: Demonvarg');dirty=1;renderPnl()},'gold',own||hero.honor<300)));
+ pnlB.append(H3('PvP-utrustning'),el('div',{className:'list'},...SLOTS.map(k=>LI('Gladiatorns '+(k==='vapen'?CL[hero.cls].w:SL[k][0]).toLowerCase()+' · nivå '+lv,PVPCOST[k]+' ära',RAR[2].c,Bt('Köp',()=>{if(hero.honor<PVPCOST[k]){msg('Du behöver '+(PVPCOST[k]-hero.honor)+' ära till · du har '+hero.honor);return}if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.honor-=PVPCOST[k];bagAdd(mkPvp(k,lv,hero.cls));msg('Köpte PvP-utrustning');dirty=1;renderPnl()},hero.honor<PVPCOST[k]?'':'gold')))));
+ const own=hero.mounts.includes('varg');pnlB.append(H3('Riddjur'),LI('Demonvarg',own?'Du äger den':'300 ära','#ff7a5a',Bt(own?'Ägd':'Köp',()=>{if(hero.honor<300){msg('Du behöver '+(300-hero.honor)+' ära till · du har '+hero.honor);return}hero.honor-=300;hero.mounts.push('varg');hero.mount='varg';msg('Nytt riddjur: Demonvarg');dirty=1;renderPnl()},own||hero.honor<300?'':'gold',own)));
  pnlB.append(H3('Prislistan'));bountyList(pnlB)};
 
 /* =================== chat, emotes =================== */
@@ -468,15 +468,22 @@ function fortStart(){if(!hero.guild){msg('Du behöver en guild');return}if(!db){
 async function fortDone(){try{await db.doc('fort/helv').set({g:hero.guild.id,gn:hero.guild.n,t:Date.now()});msg(hero.guild.n+' äger nu Askfortet!');cntAdd('fort');fortLoad()}catch(e){msg('Det gick inte')}}
 /* =================== battleground =================== */
 let bgL=null,bgS=null,bgLast=null;
-function bgUpdate(dt){const ps=[{id:myLab,fa:FA(hero.race),x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='bg')ps.push({id:q.id,fa:q.fa,x:q.x,y:q.y,dead:q.dead});
- const lid=ps.map(p=>p.id).sort()[0];
- if(lid===myLab){if(!bgL)bgL=bgS&&bgS.k?{p:bgS.p.slice(),s:bgS.s.slice(),w:bgS.w,k:bgS.k,wt:10}:{p:[0,0,0],s:[0,0],w:'',k:Date.now(),wt:0};
-  if(bgL.w){bgL.wt-=dt;if(bgL.wt<=0)bgL={p:[0,0,0],s:[0,0],w:'',k:Date.now(),wt:0}}
-  else{Z.bgp.forEach((pt,i)=>{let a=0,h=0;for(const p of ps){if(p.dead)continue;if(Math.hypot(p.x-pt.x,p.y-pt.y)<3.5*T){if(p.fa==='a')a++;else h++}}if(a>h)bgL.p[i]=Math.min(100,bgL.p[i]+20*dt);else if(h>a)bgL.p[i]=Math.max(-100,bgL.p[i]-20*dt)});
-   const oa=bgL.p.filter(v=>v>=100).length,oh=bgL.p.filter(v=>v<=-100).length;bgL.s[0]+=oa*dt*2;bgL.s[1]+=oh*dt*2;if(bgL.s[0]>=300)bgL.w='a';else if(bgL.s[1]>=300)bgL.w='h';if(bgL.w)bgL.wt=15}
-  bgS={p:bgL.p.map(v=>Math.round(v)),s:bgL.s.map(v=>Math.floor(v)),w:bgL.w,k:bgL.k}}
- else{bgL=null;const q=[...peers.values()].find(q=>q.id===lid);if(q&&q.bgs)bgS=q.bgs}
- if(bgS&&bgS.w&&bgS.k!==bgLast){if(bgLast!==null||true){bgLast=bgS.k;if(bgS.w===FA(hero.race)){hero.honor+=60;cntAdd('bgw');msg('Seger på Slagfältet! +60 ära');snd('lvl')}else{hero.honor+=20;msg('Förlust. +20 ära')}dirty=1}}}
+const bgTeam=()=>P.party?P.party.id:myLab;
+const bgEnemy=q=>!!q&&!inParty(q.id)&&(q.bt||q.id)!==bgTeam();
+const bgOk=b=>!!(b&&Array.isArray(b.p)&&b.p.length===3&&b.p.every(x=>x&&typeof x==='object')&&b.s&&typeof b.s==='object');
+const bgOut=L=>({p:L.p.map(x=>({o:String(x.o||'').slice(0,60),v:Math.round(x.v)})),s:Object.fromEntries(Object.entries(L.s).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([k,v])=>[k,Math.floor(v)])),w:L.w,k:L.k});
+function bgUpdate(dt){const ps=[{t:bgTeam(),x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='bg')ps.push({id:q.id,t:q.bt||q.id,x:q.x,y:q.y,dead:q.dead});
+ const lid=[myLab,...ps.slice(1).map(p=>p.id)].sort()[0];
+ if(lid===myLab){if(!bgL)bgL=bgOk(bgS)&&bgS.k?{p:bgS.p.map(x=>({o:x.o,v:+x.v||0})),s:Object.assign({},bgS.s),w:bgS.w,k:bgS.k,wt:10}:{p:[0,0,0].map(()=>({o:'',v:0})),s:{},w:'',k:Date.now(),wt:0};
+  if(bgL.w){bgL.wt-=dt;if(bgL.wt<=0)bgL={p:[0,0,0].map(()=>({o:'',v:0})),s:{},w:'',k:Date.now(),wt:0}}
+  else{Z.bgp.forEach((pt,i)=>{const c={};for(const p of ps){if(p.dead)continue;if(Math.hypot(p.x-pt.x,p.y-pt.y)<3.5*T)c[p.t]=(c[p.t]||0)+1}
+    const e=Object.entries(c).sort((x,y)=>y[1]-x[1]);if(!e.length||(e[1]&&e[1][1]===e[0][1]))return;const t=e[0][0],X=bgL.p[i];
+    if(X.o===t)X.v=Math.min(100,X.v+20*dt);else if(X.v>0)X.v=Math.max(0,X.v-20*dt);else{X.o=t;X.v=20*dt}});
+   for(const X of bgL.p)if(X.o&&X.v>=100)bgL.s[X.o]=(bgL.s[X.o]||0)+dt*2;
+   for(const k in bgL.s)if(bgL.s[k]>=300){bgL.w=k;bgL.wt=15;break}}
+  bgS=bgOut(bgL)}
+ else{bgL=null;const q=[...peers.values()].find(q=>q.id===lid);if(q&&bgOk(q.bgs))bgS=q.bgs}
+ if(bgS&&bgS.w&&bgS.k!==bgLast){if(bgLast!==null||true){bgLast=bgS.k;if(bgS.w===bgTeam()){hero.honor+=60;cntAdd('bgw');msg('Seger på Slagfältet! +60 ära');snd('lvl')}else{hero.honor+=20;msg('Förlust. +20 ära')}dirty=1}}}
 /* =================== leaderboards, achievements =================== */
 let topK='',topData={},topLoadT={};
 const achPts=()=>hero?hero.ach.reduce((s,id)=>{const a=ACH.find(x=>x[0]===id);return s+(a?a[3]:0)},0):0;
@@ -620,7 +627,7 @@ function peerInterp(q,dt){const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,d
 function onPeers(ch){const now=performance.now(),seen=new Set();
  for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
   let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',bub:-1e9};peers.set(p.peer,q)}
-  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'human';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'human';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;q.lk=fixLook(s.lk);q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;
@@ -629,7 +636,7 @@ function onPeers(ch){const now=performance.now(),seen=new Set();
   if(typeof s.s==='string'&&s.s&&s.s!==q.say){q.say=clean(s.s).slice(0,60);q.bub=now}}
  for(const k of [...peers.keys()])if(!seen.has(k)){peers.delete(k);if(P.party){if(P.party.lead===myLab&&P.party.mem.some(x=>x.p===k)){P.party.mem=P.party.mem.filter(x=>x.p!==k);partyBroadcast();if(P.party.mem.length<=1)P.party=null}else if(P.party.lead===k){P.party=null;msg('Gruppledaren lämnade, gruppen upplöstes')}}if(P.duel&&P.duel.with===k)P.duel=null}}
 function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero)return;const q=peers.get(m.peer);if(!q||q.z!==Z.z)return;const duel=P.duel&&P.duel.with===m.peer;
- if(!duel&&!gwOn(q)&&!laEnemy(q)){if(!pvpOn()||!q.pv)return;if(!inArena(P.x,P.y)&&q.fa===FA(hero.race))return}
+ if(!duel&&!gwOn(q)&&!laEnemy(q)){if(!pvpOn()||!q.pv)return;if(!inArena(P.x,P.y)&&(Z.z==='bg'?!bgEnemy(q):q.fa===FA(hero.race)))return}
  const died=hurtP(Math.max(0,Math.min(800,num(d.d))),true,m.peer);if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
 function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;hero.honor+=15;hero.pvpk++;if(!hero.pvw||hero.pvw.w!==weekKey())hero.pvw={w:weekKey(),k:0};hero.pvw.k++;topK='';topWrite();MON=null;const q=peers.get(m.peer);msg('Du besegrade '+(q?q.n:'en spelare')+' · +15 ära');
  if(inArena(P.x,P.y)){const opp=Math.max(0,Math.min(4000,num(d.ar,1500)));const E=1/(1+10**((opp-hero.ar)/400));hero.ar=Math.round(hero.ar+32*(1-E));msg('Seger! Arenarating: '+hero.ar)}if(q&&q.by)claimBounty(q.by);dirty=1}
@@ -637,7 +644,7 @@ let presT=0,presK='',ivT=0,ivC=null;
 function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
  const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
- if(Z.z==='bg'&&bgL)o.bgs=bgS;
+ if(Z.z==='bg'){o.bt=bgTeam();if(bgL)o.bgs=bgS}
  const k=JSON.stringify(o);if(k===presK)return;presK=k;o.ts=Math.round(now);room.presence(o).catch(()=>{})}
 const RKEY='morkervalv-hjaltar';let roster=[],rosterDel=[],pendingW=0,heroW={},rosterJ='';
 function persistRoster(){if(!hero)return;const i=roster.findIndex(h=>h.id===hero.id);if(i>=0)roster[i]=hero;else roster.unshift(hero)}
