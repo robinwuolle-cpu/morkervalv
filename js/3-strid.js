@@ -338,7 +338,7 @@ function pVendor(T2){T2.textContent='Handlaren';
  pnlB.append(H3('Husdjur'),LI('Flygande lykta','Lyser upp mörkret runt dig','',Bt('500 guld',()=>{if(hero.gold<500)return;if(!bagAdd(mkPet('lykta'))){msg('Väskan är full');return}hero.gold-=500;msg('Lyktan ligger i väskan');dirty=1;renderPnl()},'gold',hero.gold<500)))}
 PANELS.vendor=pVendor;
 let barbAp=null;
-function drawPrevOn(c2,cls2,race2,lk){const pc=c2.getContext('2d'),old=g,K=2.6*c2.width/240;g=pc;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,c2.width,c2.height);pc.setTransform(K,0,0,K,0,0);try{drawHero(46,72,cls2,race2,lk,0,0,0,0,0,false,performance.now()/1000)}finally{g=old}}
+function drawPrevOn(c2,cls2,race2,lk){const pc=c2.getContext('2d'),old=g,K=2.25*c2.width/240;g=pc;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,c2.width,c2.height);pc.setTransform(K,0,0,K,0,0);try{drawHero(53,86,cls2,race2,lk,0,0,0,0,0,false,performance.now()/1000)}finally{g=old}}
 function setGen(ap,j){ap[9]=j;if(j===1){ap[2]=0;if(!ap[0]||ap[0]===4)ap[0]=1}}
 function genButtons(ap,onCh){return el('div',{className:'tabs'},...GEN.map((v,j)=>{const b=el('button',{type:'button',textContent:v,on:()=>{setGen(ap,j);onCh()}});b.setAttribute('aria-pressed',String((ap[9]|0)===j));return b}))}
 function apControls(ap,onCh){const wrap=el('div');const row=(label,list,i,sw)=>{wrap.append(el('h3',{className:'small',textContent:label,style:'margin:10px 0 6px'}),el('div',{className:'tabs'},...list.map((v,j)=>{const b=el('button',{type:'button',on:()=>{ap[i]=j;onCh()}});b.setAttribute('aria-pressed',String((ap[i]|0)===j));if(sw){b.style.cssText='width:40px;min-height:40px;padding:0;background:'+v;b.setAttribute('aria-label',label+' '+(j+1))}else b.textContent=v;return b})))};

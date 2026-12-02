@@ -173,7 +173,7 @@ function wfx(k,pts,tm){const C=FXC[k];if(!C)return;g.save();const ga=g.globalAlp
 function shadeC(c,k){if(typeof c!=='string'||c[0]!=='#'||c.length<7)return c;const n=parseInt(c.slice(1,7),16);let r=n>>16,gg=n>>8&255,b=n&255;if(k<0){r*=1+k;gg*=1+k;b*=1+k}else{r+=(255-r)*k;gg+=(255-gg)*k;b+=(255-b)*k}return'#'+((1<<24)|(Math.round(r)<<16)|(Math.round(gg)<<8)|Math.round(b)).toString(16).slice(1)}
 const OL='#140c0a';
 const CHIBI_GRAD=false;
-function fs(fill,lw){g.fillStyle=fill;g.fill();g.strokeStyle=OL;g.lineWidth=(lw||1.1)*1.35;g.stroke()}
+function fs(fill,lw){g.fillStyle=fill;g.fill();g.strokeStyle=OL;g.lineWidth=(lw||1.1)*1.75;g.stroke()}
 function limb(x1,y1,a1,l1,a2,l2,w,col){const kx=x1+Math.sin(a1)*l1,ky=y1+Math.cos(a1)*l1,fx2=kx+Math.sin(a2)*l2,fy=ky+Math.cos(a2)*l2;g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(x1,y1);g.lineTo(kx,ky);g.lineTo(fx2,fy);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke();g.lineWidth=w*.32;g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(x1+w*.22,y1);g.lineTo(kx+w*.22,ky);g.lineTo(fx2+w*.22,fy);g.stroke();g.strokeStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(x1-w*.25,y1);g.lineTo(kx-w*.25,ky);g.lineTo(fx2-w*.25,fy);g.stroke();return[fx2,fy,kx,ky]}
 /* animationer: plocka örter, bryta malm, fiska */
 function gxInv(m,x,y){const det=m.a*m.d-m.b*m.c||1,X=x-m.e,Y=y-m.f;return{x:(m.d*X-m.c*Y)/det,y:(-m.b*X+m.a*Y)/det}}
@@ -209,7 +209,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(rc.sh)g.scale(rc.sh>1?1.03:1.1,rc.sh);
  const back=Math.sin(f)<-.55&&!mounted,fa=Math.atan2(Math.sin(f),Math.abs(Math.cos(f))+.0001);
  const sv=Math.abs(Math.cos(f)),front=Math.sin(f)>.55&&!mounted,fz=mounted?0:1-Math.min(1,sv*1.4),ka=.3+.7*(1-fz);
- g.scale(L*1.1,1);{const bb=(lk.ap||[])[5]|0;if(bb===1)g.scale(.9,1.04);else if(bb===2)g.scale(1.14,.98);if(fem)g.scale(.92,1)}
+ g.scale(L*1.16,1);{const bb=(lk.ap||[])[5]|0;if(bb===1)g.scale(.9,1.04);else if(bb===2)g.scale(1.14,.98);if(fem)g.scale(.92,1)}
  const so=lk.set?SETC[lk.set]:null,stc=so?(so.t||c.col):null;
  const wb=lk.w||c.w,wr=lk.w?lk.wr:0,melee=wb!=='Båge'&&wb!=='Stav',ranged=wb==='Båge',staff=wb==='Stav';
  const p=sw>0?Math.max(0,Math.min(1,1-sw/.27)):-1,att=p>=0;
@@ -238,21 +238,21 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   else if(hs===2){const hw=mv?Math.sin(tm*11)*3:Math.sin(tm*2)*1;g.beginPath();g.moveTo(-7,-48);g.quadraticCurveTo(-16+hw,-44,-15+hw,-30);g.quadraticCurveTo(-11+hw,-34,-8,-44);g.closePath();fs(hcol);g.fillStyle='#d9a441';g.fillRect(-10,-47,3,3)}}
  if(ap[7])drawTail(ap[7],hcol,tm,mv);
  // ---------- legs ----------
- const hipY=-10;let ll=[0,0],rl=[0,0];g.save();if(RL){g.translate(0,-13);g.rotate(-RL);g.translate(0,13)}
+ const hipY=-8;let ll=[0,0],rl=[0,0];g.save();if(RL){g.translate(0,-13);g.rotate(-RL);g.translate(0,13)}
  if(mounted){limb(1,hipY,.9,7,.2,7,4.2,pants);g.fillStyle=bootc;g.beginPath();g.roundRect(4,-1,7,4,1.5);fs(bootc)}
  else if(sit){limb(-2,hipY,1.5,7,0,7,4.2,shadeC(pants,-.2));limb(2,hipY,1.4,7,.1,7,4.2,pants)}
  else{const legA=o=>mv?Math.sin(ph+o)*(run?.85:.62)+(run?.15:0):0,kneeB=o=>mv?Math.max(0,-Math.sin(ph+o+.9))*(run?1.9:.9)+(run?.15:0):.04;
   const atkS=att&&melee?Math.sin(p*Math.PI)*.35:0;
-  for(const [sd,o,col] of [[-1,Math.PI,shadeC(pants,-.25)],[1,0,pants]]){const a1=sk?(sd>0?1.35:.6):legA(o)+(sd>0?atkS:-atkS*.6),a2=sk?(sd>0?1.5:-1.5):a1-kneeB(o);const r=limb(sd*(2.4+fz*1.2),hipY,a1*ka,5.4,a2*ka,5.6*(1-fz*.3*Math.min(1,a1-a2)),4.8,col);
+  for(const [sd,o,col] of [[-1,Math.PI,shadeC(pants,-.25)],[1,0,pants]]){const a1=sk?(sd>0?1.35:.6):legA(o)+(sd>0?atkS:-atkS*.6),a2=sk?(sd>0?1.5:-1.5):a1-kneeB(o);const r=limb(sd*(2.6+fz*1.2),hipY,a1*ka,4.4,a2*ka,4.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
    g.save();g.translate(r[0],r[1]);g.rotate(-a2*ka*.6);g.scale(1-fz*.45,1);g.beginPath();g.moveTo(-3,-3);g.lineTo(3.5,-3);g.quadraticCurveTo(7,-2,7,1.5);g.lineTo(-3,1.5);g.closePath();GW(32);fs(sd<0?shadeC(bootc,-.25):bootc);g.shadowBlur=0;if(lk.b!=null||so){g.fillStyle='#ffffff30';g.fillRect(-2,-2.5,7,1.2)}g.restore();if(sd>0)rl=r;else ll=r}}
- g.restore();g.translate(0,3);
+ g.restore();g.translate(0,5);g.scale(1.08,.9);g.translate(0,-3.4);
  // ---------- back arm ----------
  const shY=-31,armSw=mv?Math.sin(ph)*.6:Math.sin(tm*2.2)*.05;
  let backA1=sk?-.95:run?.3+Math.sin(ph)*.9:-armSw+.15,backA2=sk?-.95:run?backA1+1.15:backA1-.35;
  if(att&&ranged){backA1=-Math.PI/2-fa+(p<.2?0:-.5*Math.min(1,(p-.2)*4));backA2=backA1+.2}
  if(att&&staff&&p<.6){backA1=-Math.PI/2-fa+.3;backA2=backA1}
  if(spin>0){backA1=-1.6;backA2=-1.6}if(em==='jubla'){backA1=Math.PI-.5+Math.sin(tm*10)*.15;backA2=backA1}
- const bh=limb(-3.5-fz*4.5,shY,backA1*ka,7,backA2*ka,7,3.6,shadeC(robe?ac:acS,-.1));g.fillStyle=shadeC(glove,-.15);g.beginPath();g.arc(bh[0],bh[1],2.6,0,7);fs(shadeC(glove,-.15),.9);
+ const bh=limb(-3.5-fz*4.5,shY,backA1*ka,7,backA2*ka,7,3.6,shadeC(robe?ac:acS,-.1));g.fillStyle=shadeC(glove,-.15);g.beginPath();g.arc(bh[0],bh[1],3.5,0,7);fs(shadeC(glove,-.15),.9);
  if(att&&staff&&p<.6){g.save();g.globalCompositeOperation='lighter';const gl=(1-p/.6);g.globalAlpha=gl;g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore()}
  PD(-3.5-fz*4.5,-29.5);
  // ---------- torso ----------
@@ -275,12 +275,12 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.strokeStyle='#cfd5dc';g.lineWidth=1.4;g.stroke();g.fillStyle='#e8c46a';g.fillRect(-1,-6.5,2,13);g.fillRect(-4.5,-2.5,9,2);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.ellipse(-2.5,-4,1.6,3,.2,0,7);g.fill();g.restore()}
  // ---------- head ----------
  const hy=-44+(mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3),hx=1;
- g.save();g.translate(hx,hy-3.5);g.scale(1.42,1.42);if(att&&melee)g.rotate(p<.3?-.08:.06);
+ g.save();g.translate(hx,hy-1);g.scale(1.55,1.55);if(att&&melee)g.rotate(p<.3?-.08:.06);
  g.fillStyle=skin;g.beginPath();g.ellipse(0,1.5,3,3,0,0,7);g.fill();
  if(rc.ears&&!back){g.beginPath();g.moveTo(-3,-1);g.lineTo(-13,-9+(Math.sin(tm*1.5)>.97?2:0));g.lineTo(-4,3);g.closePath();fs(skin)}
  // face shape: anime (round top, pointed chin)
- g.beginPath();if(front){g.moveTo(-8,-2);g.quadraticCurveTo(-8.5,-11.5,0,-11.8);g.quadraticCurveTo(8.5,-11.5,8,-2);g.quadraticCurveTo(7.5,4.5,2,7.4);g.quadraticCurveTo(0,8.4,-2,7.4);g.quadraticCurveTo(-7.5,4.5,-8,-2)}else{g.moveTo(-7.5,-2);g.quadraticCurveTo(-8,-11,0,-11.5);g.quadraticCurveTo(8.5,-11,8.3,-2);g.quadraticCurveTo(8,4,3.5,7.2);g.quadraticCurveTo(1.5,8.3,-.5,7.6);g.quadraticCurveTo(-6.5,4.5,-7.5,-2)}g.closePath();fs(hurt>0?'#ffffff':skin);
- if(!back){g.fillStyle=skinS;g.globalAlpha*=.55;g.beginPath();g.moveTo(-7.5,-2);g.quadraticCurveTo(-6.5,4.5,-.5,7.6);g.quadraticCurveTo(-4,2,-4.5,-3);g.closePath();g.fill();g.globalAlpha/=.55}
+ g.beginPath();if(front)g.roundRect(-8.6,-11.6,17.2,19,[7,7,6,6]);else g.roundRect(-7.8,-11.4,16.6,18.8,[7,7,6.5,5]);fs(hurt>0?'#ffffff':skin);
+ if(!back){g.fillStyle=skinS;g.globalAlpha*=.5;g.beginPath();g.roundRect(-7.8,-2,4.2,8.6,[0,0,0,5]);g.fill();g.globalAlpha/=.5;}
  if(!back){
   const tp=ap[3];if(tp===3){g.fillStyle='#e8e1cf';g.beginPath();g.ellipse(2,1,6.5,5.5,0,.1,Math.PI-.1);g.fill()}
   const ei=ap[4],ec=EC[ei],blink=Math.sin(tm*.9+(cls.length))>.985,ex1=front?3:3.6,ex2=front?-3:-2.4,ey=-1.5;
@@ -290,7 +290,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    if(fem){g.strokeStyle=OL;g.lineWidth=1*s;g.beginPath();g.moveTo(ex+1.3*s,ey-1.6*s);g.lineTo(ex+2.6*s,ey-2.6*s);g.stroke()}}
   if(!back){g.fillStyle=shadeC(skin,-.12);g.beginPath();g.ellipse(front?.2:5.6,2.4,1.7,1.25,0,0,7);g.fill();g.strokeStyle=shadeC(skin,-.45);g.lineWidth=.7;g.beginPath();g.arc(front?.2:5.6,2.6,1.5,.2,Math.PI-.2);g.stroke()}
   if(rc.gaunt){g.fillStyle='#00000035';g.fillRect(ex2-2.5,ey+2.5,7.5,1.5)}if(ap[8]===1){g.strokeStyle='#a8505a';g.lineWidth=.9;g.beginPath();g.moveTo(ex1-1.2,ey-5.2);g.lineTo(ex1+1.6,ey+3.6);g.stroke()}else if(ap[8]===2){g.strokeStyle='#a8505a';g.lineWidth=.9;g.beginPath();g.moveTo(front?-5:3.5,1.5);g.lineTo(front?-3:6.2,4.8);g.stroke()}
-  g.strokeStyle=shadeC(hcol,-.45);g.lineWidth=fem?1.1:1.8;g.lineCap='round';g.beginPath();g.moveTo(ex1-2,ey-4.4+(fem?-.6:0));g.lineTo(ex1+2.2,ey-(fem?4.6:3.6));if(front){g.moveTo(ex2+2,ey-4.4+(fem?-.6:0));g.lineTo(ex2-2.2,ey-(fem?4.6:3.6))}g.stroke();
+  g.strokeStyle=shadeC(hcol,-.45);g.lineWidth=fem?1.2:2.1;g.lineCap='round';g.beginPath();g.moveTo(ex1-2,ey-4.2);g.lineTo(ex1+2.3,ey-(fem?4.6:3.9));if(front){g.moveTo(ex2+2,ey-4.2);g.lineTo(ex2-2.3,ey-(fem?4.6:3.9))}else{g.moveTo(ex2-1.4,ey-3.9);g.lineTo(ex2+1.2,ey-4.1)}g.stroke();
   g.strokeStyle=shadeC(skin,-.45);g.lineWidth=1;g.beginPath();const mo=att||em==='skratta'?1.6:.5,mxo=front?-3:0;g.moveTo(1.6+mxo,4.6);g.quadraticCurveTo(3+mxo,4.6+mo,4.4+mxo,4.4);g.stroke();if(fem){g.fillStyle='#c4566acc';g.beginPath();g.ellipse(3+mxo,4.9,1.4,.75,0,0,7);g.fill()}
   if(!rc.gaunt&&!rc.tusk){g.fillStyle='#ff8a8a33';g.beginPath();g.ellipse(front?4.8:5.5,1.8,1.8,1,0,0,7);if(front){g.moveTo(-3,1.8);g.ellipse(-4.8,1.8,1.8,1,0,0,7)}g.fill()}
   if(rc.tusk){g.fillStyle='#f3ead8';g.beginPath();g.moveTo(1.4,5.6);g.lineTo(2.2,2.6);g.lineTo(3,5.6);g.fill();g.beginPath();g.moveTo(4.6,5.2);g.lineTo(5.3,2.8);g.lineTo(6,5.2);g.fill()}
@@ -356,7 +356,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.shadowBlur=0;if(lk.wf){const len=wb==='Dolk'?18:wb==='Glaiv'?20:30,pts=[];for(let i=0;i<6;i++)pts.push([8+i*(len-8)/5,(i%2?3:-3)]);wfx(lk.wf,pts,tm)}}
  g.restore()}
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
- GW(16);g.fillStyle=glove;g.beginPath();g.arc(hx2,hy2,2.8,0,7);fs(glove,.9);g.shadowBlur=0;PD(sx2,-29.5);
+ GW(16);g.fillStyle=glove;g.beginPath();g.arc(hx2,hy2,3.7,0,7);fs(glove,.9);g.shadowBlur=0;PD(sx2,-29.5);
  if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}if(back)backLayer();
  g.restore()}
 function drawDragon(m,tm,fl){const L=P.x<m.x?-1:1,w=Math.sin(tm*3);g.save();g.translate(m.x,m.y);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,4,70,20,0,0,7);g.fill();g.translate(0,-20+w*4);g.scale(L,1);
