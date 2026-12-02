@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=41;let updShown=false,verOn=false,updLater=0;
+const BUILD=42;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -879,4 +879,71 @@ const _sendChatA=sendChat;sendChat=function(t){const s=clean(t);if(s[0]==='/'&&h
 PANELS.adm=T2=>{const q=peers.get(admSel);T2.textContent='Admin'+(q?' · '+q.n:'');if(!q){pnlB.append(Pp('Spelaren är inte här längre.'));return}
  pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},Bt('Teleportera dit',()=>{closePnl();admCmd('tp',q.n)}),Bt('Kalla hit',()=>admCmd('kalla',q.n)),Bt('Läk',()=>admCmd('läk',q.n)),Bt('Ge 1000 guld',()=>admCmd('guld','1000 '+q.n)),Bt('Kicka',()=>admCmd('kick',q.n),'red'),
   ADMU.has(q.by)?Bt('Ta bort admin',()=>admSetList(false,q),'red'):Bt('Gör till admin',()=>admSetList(true,q),'gold')),Pp('Skriv /hjälp i chatten för alla kommandon.','small'))};
+
+/* =================== zonredigering för admins: väggar, golv, vatten, trappor, broar, facklor, flytta portaler =================== */
+const ZE={on:false,tool:'vagg',br:1,undo:[],drag:null,dirty:false,down:false,last:''};
+const ZET=[['vagg','Vägg'],['golv','Golv'],['vatten','Vatten'],['trappa','Trappa'],['bro','Bro'],['fackla','Fackla'],['flytta','Flytta'],['radera','Ta bort']];
+const zeKey=z=>'zone_'+String(z).replace(/[^a-z0-9_]/gi,'_');
+function zeMini(Zn){const N=Zn.N,mm=document.createElement('canvas');mm.width=mm.height=N;const c=mm.getContext('2d'),d=c.createImageData(N,N);const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const pl=Zn.pal;
+ const F=hx(pl.f[0]).map(v=>Math.min(255,v*(pl.fog<.5?1:2.2))),Wc=hx(pl.w[0]).map(v=>v*.6),Hc=[150,60,50],Wa=[40,90,120];
+ for(let i=0;i<N*N;i++){const o=i*4,col=Zn.M[i]===2?Hc:Zn.M[i]===3?Wa:Zn.M[i]?Wc:F;d.data[o]=col[0];d.data[o+1]=col[1];d.data[o+2]=col[2];d.data[o+3]=255}c.putImageData(d,0,0);Zn.mm=mm}
+/* lagrade ändringar läses in och läggs på zonen */
+const ZEDATA={},ZESUB={};
+function zeApply(Zn,d){if(!Zn||!d)return;const N=Zn.N;Zn.zeOrig=Zn.zeOrig||{};
+ for(const k in Zn.zeOrig){Zn.M[+k]=Zn.zeOrig[k]}Zn.zeOrig={};
+ if(typeof d.t==='string'&&d.t)for(const p of d.t.split(',')){const [a,b]=p.split(':');const i=a|0,v=b|0;if(i<0||i>=N*N||![0,1,3].includes(v))continue;const x=i%N,y=i/N|0;if(x<1||y<1||x>=N-1||y>=N-1)continue;if(!(i in Zn.zeOrig))Zn.zeOrig[i]=Zn.M[i];Zn.M[i]=v}
+ Zn.zeObj=(Array.isArray(d.ad)?d.ad:[]).slice(0,600).filter(o=>o&&['trappa','bro','fackla'].includes(o.k)).map(o=>({k:o.k,x:num(o.x),y:num(o.y),r:(num(o.r)|0)&3}));
+ Zn.torches=(Zn.torches||[]).filter(t=>!t.ze);for(const o of Zn.zeObj)if(o.k==='fackla')Zn.torches.push({x:o.x,y:o.y,post:1,ze:1});
+ Zn.zeRm=new Set((Array.isArray(d.rm)?d.rm:[]).map(String));
+ for(const m of Array.isArray(d.mv)?d.mv:[]){const L=Zn[m.t];if(!Array.isArray(L)||!['portals','st','wps','torches','decor','camps','chests','nodes','fish'].includes(m.t))continue;const o=L[m.i|0];if(!o)continue;if(o._ox==null){o._ox=o._mvx!=null?o._mvx:o.x;o._oy=o._mvy!=null?o._mvy:o.y}o.x=num(m.x);o.y=num(m.y);if(m.t==='camps'&&Zn.cs&&Zn.cs[o.id])delete Zn.cs[o.id]}
+ for(const t of ['decor','torches','chests','nodes'])if(Array.isArray(Zn[t]))for(let i=0;i<Zn[t].length;i++){const o=Zn[t][i];const rmv=Zn.zeRm.has(t+':'+i);if(rmv&&o._rx==null){o._rx=o.x;o.x=-1e6}else if(!rmv&&o._rx!=null){o.x=o._rx;o._rx=null}}
+ zeMini(Zn)}
+function zeLoad(Zn){if(!Zn||!db||ZESUB[Zn.z])return;try{const ref=db.doc('maps/'+zeKey(Zn.z));ZESUB[Zn.z]=ref;const f=s=>{const d=s&&s.exists?s.data():null;ZEDATA[Zn.z]=d;if(d)zeApply(Zn,d)};if(ref.onSnapshot)ref.onSnapshot(f,()=>{});else ref.get().then(f).catch(()=>{})}catch(e){}}
+const _postGenZE=postGen;postGen=function(Zn){const r=_postGenZE(Zn);try{if(r&&!String(r.z).startsWith('hus:')&&!String(r.z).startsWith('hem:')&&!r.gm){if(ZEDATA[r.z])zeApply(r,ZEDATA[r.z]);setTimeout(()=>zeLoad(r),0)}}catch(e){}return r};
+setInterval(()=>{if(Z&&db&&!ZESUB[Z.z]&&!Z.gm&&!String(Z.z).startsWith('hus:')&&!String(Z.z).startsWith('hem:'))zeLoad(Z)},3000);
+/* rita trappor och broar på golvet */
+function zeDrawObj(o,tm){g.save();g.translate(o.x,o.y);g.rotate(o.r*Math.PI/2);const s=T*.5;
+ if(o.k==='trappa'){for(let i=0;i<4;i++){const y=-s+i*s/2;g.fillStyle=shadeC('#8d8070',-.06*i);g.fillRect(-s,y,s*2,s/2);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-s,y,s*2,2);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-s,y+s/2-3,s*2,3)}g.strokeStyle=OL;g.lineWidth=2;g.strokeRect(-s,-s,s*2,s*2)}
+ else if(o.k==='bro'){for(let i=0;i<5;i++){const x=-s+i*s*2/5;g.fillStyle=i%2?'#7a4a2a':'#8a5a32';g.fillRect(x+1,-s,s*2/5-2,s*2);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+1,-s,2,s*2)}g.fillStyle='#4a2c18';g.fillRect(-s,-s,s*2,4);g.fillRect(-s,s-4,s*2,4)}
+ g.restore()}
+const _v5FloorZE=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_v5FloorZE(x0,x1,y0,y1,tm);if(Z&&Z.zeObj)for(const o of Z.zeObj)if(o.k!=='fackla'&&o.x>(x0-1)*T&&o.x<(x1+2)*T&&o.y>(y0-1)*T&&o.y<(y1+2)*T)zeDrawObj(o,tm);
+ if(ZE.on&&Z){g.save();const N=Z.N;g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;g.beginPath();for(let x=Math.max(0,x0);x<=x1+1;x++){g.moveTo(x*T,y0*T);g.lineTo(x*T,(y1+1)*T)}for(let y=Math.max(0,y0);y<=y1+1;y++){g.moveTo(x0*T,y*T);g.lineTo((x1+1)*T,y*T)}g.stroke();
+  if(mouseW&&lastIn==='mouse'){const w=gmWorld(mouseW.cx,mouseW.cy),tx=Math.floor(w.x/T),ty=Math.floor(w.y/T),b=ZE.br-1;g.strokeStyle='#ffd34d';g.lineWidth=2;g.strokeRect((tx-b)*T,(ty-b)*T,(2*b+1)*T,(2*b+1)*T)}
+  g.fillStyle='rgba(255,211,77,.9)';for(const L of ['portals','st','wps'])for(const o of Z[L]||[]){g.beginPath();g.arc(o.x,o.y,6,0,7);g.fill()}g.restore()}};
+/* verktyg */
+function zeSetTile(tx,ty,v){const N=Z.N;if(tx<1||ty<1||tx>=N-1||ty>=N-1)return;const i=ty*N+tx;if(Z.M[i]===2||Z.M[i]===v)return;ZE.cur.push(['t',i,Z.M[i]]);Z.zeOrig=Z.zeOrig||{};if(!(i in Z.zeOrig))Z.zeOrig[i]=Z.M[i];Z.M[i]=v;ZE.dirty=true;ZE.miniT=1}
+function zeAt(w){let best=null,bd=40;for(const t of ['portals','st','wps','torches','camps','chests','nodes','fish','decor']){const L=Z[t];if(!Array.isArray(L))continue;for(let i=0;i<L.length;i++){const o=L[i];if(o.x<-1e5)continue;const d=Math.hypot(o.x-w.x,o.y-w.y);if(d<bd){bd=d;best={t,i,o}}}}
+ if(Z.zeObj)for(let i=0;i<Z.zeObj.length;i++){const o=Z.zeObj[i];const d=Math.hypot(o.x-w.x,o.y-w.y);if(d<bd){bd=d;best={t:'zeObj',i,o}}}return best}
+function zeApplyTool(w,first){const tx=Math.floor(w.x/T),ty=Math.floor(w.y/T),key=tx+','+ty;if(!first&&key===ZE.last&&ZE.tool!=='flytta')return;ZE.last=key;const b=ZE.br-1,cx=(tx+.5)*T,cy=(ty+.5)*T;
+ if(ZE.tool==='vagg'||ZE.tool==='golv'||ZE.tool==='vatten'){const v=ZE.tool==='vagg'?1:ZE.tool==='golv'?0:3;for(let y=ty-b;y<=ty+b;y++)for(let x=tx-b;x<=tx+b;x++)zeSetTile(x,y,v);return}
+ if(!first)return;
+ if(ZE.tool==='trappa'||ZE.tool==='bro'||ZE.tool==='fackla'){Z.zeObj=Z.zeObj||[];const ex=Z.zeObj.find(o=>o.k===ZE.tool&&Math.hypot(o.x-cx,o.y-cy)<4);if(ex&&ZE.tool!=='fackla'){ZE.cur.push(['r',ex,ex.r]);ex.r=(ex.r+1)&3;ZE.dirty=true;return}
+  const o={k:ZE.tool,x:cx,y:cy,r:0};Z.zeObj.push(o);ZE.cur.push(['a',o]);if(o.k==='fackla')Z.torches.push({x:cx,y:cy,post:1,ze:1});if(o.k==='bro'||o.k==='trappa')zeSetTile(tx,ty,0);ZE.dirty=true;return}
+ if(ZE.tool==='radera'){const h=zeAt(w);if(!h)return;if(h.t==='zeObj'){Z.zeObj.splice(h.i,1);if(h.o.k==='fackla')Z.torches=Z.torches.filter(t=>!(t.ze&&t.x===h.o.x&&t.y===h.o.y));ZE.cur.push(['d',h.o]);ZE.dirty=true;return}
+  if(['decor','torches','chests','nodes'].includes(h.t)){h.o._rx=h.o.x;h.o.x=-1e6;Z.zeRm=Z.zeRm||new Set();Z.zeRm.add(h.t+':'+h.i);ZE.cur.push(['x',h]);ZE.dirty=true;return}msg('Portaler och stationer kan flyttas men inte tas bort');return}
+ if(ZE.tool==='flytta'){const h=zeAt(w);if(h&&h.t!=='zeObj'||h&&h.t==='zeObj'){ZE.drag=Object.assign(h,{ox:h.o.x,oy:h.o.y})}}}
+function zeEndStroke(){if(ZE.drag){const h=ZE.drag;ZE.drag=null;if(h.o.x!==h.ox||h.o.y!==h.oy){ZE.cur.push(['m',h]);ZE.dirty=true}}if(ZE.cur&&ZE.cur.length){ZE.undo.push(ZE.cur);if(ZE.undo.length>80)ZE.undo.shift()}ZE.cur=[];if(ZE.miniT){ZE.miniT=0;zeMini(Z)}zeUI()}
+function zeUndo(){const ops=ZE.undo.pop();if(!ops)return;for(const op of ops.reverse()){if(op[0]==='t')Z.M[op[1]]=op[2];else if(op[0]==='a'){Z.zeObj=Z.zeObj.filter(o=>o!==op[1]);if(op[1].k==='fackla')Z.torches=Z.torches.filter(t=>!(t.ze&&t.x===op[1].x&&t.y===op[1].y))}else if(op[0]==='d'){Z.zeObj.push(op[1]);if(op[1].k==='fackla')Z.torches.push({x:op[1].x,y:op[1].y,post:1,ze:1})}else if(op[0]==='r')op[1].r=op[2];else if(op[0]==='m'){op[1].o.x=op[1].ox;op[1].o.y=op[1].oy}else if(op[0]==='x'){op[1].o.x=op[1].o._rx;op[1].o._rx=null;Z.zeRm&&Z.zeRm.delete(op[1].t+':'+op[1].i)}}ZE.dirty=true;zeMini(Z);zeUI()}
+function zeSerialize(){const N=Z.N,t=[];if(Z.zeOrig)for(const k in Z.zeOrig){const i=+k;if(Z.M[i]!==Z.zeOrig[k])t.push(i+':'+Z.M[i])}
+ const mv=[];for(const L of ['portals','st','wps','torches','camps','chests','nodes','fish','decor'])(Z[L]||[]).forEach((o,i)=>{if(o.ze||o.x<-1e5)return;if(o._ox==null&&o._mvx==null)return;const ox=o._ox!=null?o._ox:o._mvx,oy=o._ox!=null?o._oy:o._mvy;if(o.x!==ox||o.y!==oy)mv.push({t:L,i,x:Math.round(o.x),y:Math.round(o.y)})});
+ return{v:1,t:t.join(','),mv,ad:(Z.zeObj||[]).map(o=>({k:o.k,x:Math.round(o.x),y:Math.round(o.y),r:o.r})),rm:[...(Z.zeRm||[])],by:hero.name,at:Date.now()}}
+function zeSave(){if(!db){msg('Kräver inloggning');return}const d=zeSerialize();db.doc('maps/'+zeKey(Z.z)).set(d).then(()=>{ZE.dirty=false;ZEDATA[Z.z]=d;msg('Zonen sparad · alla spelare ser ändringarna');if(room)room.emit('adm',{cmd:'zone',to:'*',z:Z.z}).catch(()=>{});zeUI()}).catch(()=>msg('Kunde inte spara · är du admin?'))}
+function zeReset(){if(!confirmReset){confirmReset=1;msg('Tryck Återställ igen för att ta bort alla ändringar i zonen');setTimeout(()=>confirmReset=0,3000);return}confirmReset=0;if(!db)return;db.doc('maps/'+zeKey(Z.z)).set({v:1,t:'',mv:[],ad:[],rm:[],by:hero.name,at:Date.now()}).then(()=>{msg('Zonen återställd · ladda om för att se originalet');ZE.dirty=false}).catch(()=>msg('Kunde inte återställa'))}
+let confirmReset=0;
+/* verktygsrad */
+function zeUI(){let bar=$('#zeBar');if(!ZE.on){if(bar)bar.remove();return}if(!bar){bar=el('div',{id:'zeBar'});document.body.append(bar)}
+ const B=(t,f,on,cls)=>{const b=el('button',{type:'button',className:'btn'+(on?' gold':'')+(cls?' '+cls:''),textContent:t});b.onclick=e=>{e.stopPropagation();f()};return b};
+ bar.replaceChildren(el('b',{textContent:'Redigera '+(ZN[Z.z]||Z.z)}),...ZET.map(([k,n])=>B(n,()=>{ZE.tool=k;zeUI()},ZE.tool===k)),B('Pensel '+ZE.br,()=>{ZE.br=ZE.br%3+1;zeUI()}),B('Ångra',zeUndo),B(ZE.dirty?'Spara •':'Spara',zeSave,false,ZE.dirty?'gold':''),B('Återställ',zeReset,false,'red'),B('Klar',()=>zeToggle(false)),
+  el('small',{textContent:{vagg:'Klicka och dra för att bygga väggar',golv:'Klicka och dra för att göra golv',vatten:'Klicka och dra för att göra vatten',trappa:'Klicka för trappa · klicka igen för att vrida',bro:'Klicka för bro över vatten · klicka igen för att vrida',fackla:'Klicka för att sätta en fackla',flytta:'Dra portaler, stationer, waypoints, kistor, läger med mera',radera:'Klicka på en trappa, bro, fackla, dekor eller kista för att ta bort'}[ZE.tool]||''}))}
+function zeToggle(on){if(on&&!isAdmin()){msg('Bara admins kan redigera zoner');return}if(on&&(String(Z.z).startsWith('hus:')||String(Z.z).startsWith('hem:')||Z.gm)){msg('Den här platsen kan inte redigeras');return}if(!on&&ZE.dirty){msg('Du har osparade ändringar · tryck Spara eller Klar igen');ZE.dirty=false;return}ZE.on=on;ZE.undo=[];ZE.cur=[];closePnl();zeUI();if(on)msg('Redigeringsläge · WASD för att gå runt')}
+/* mus och touch i redigeringsläget */
+addEventListener('pointerdown',e=>{if(!ZE.on||!hero||e.target!==cv)return;if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}ZE.down=true;ZE.cur=[];ZE.last='';zeApplyTool(gmWorld(e.clientX,e.clientY),true)},true);
+addEventListener('pointermove',e=>{if(!ZE.on||e.target!==cv&&!ZE.down)return;if(e.pointerType==='mouse')mouseW={cx:e.clientX,cy:e.clientY};if(!ZE.down)return;e.stopImmediatePropagation();const w=gmWorld(e.clientX,e.clientY);if(ZE.drag){ZE.drag.o.x=Math.round(w.x);ZE.drag.o.y=Math.round(w.y);if(ZE.drag.o._ox==null&&ZE.drag.t!=='zeObj'){ZE.drag.o._mvx=ZE.drag.ox;ZE.drag.o._mvy=ZE.drag.oy}}else zeApplyTool(w,false)},true);
+const zeUp=e=>{if(!ZE.on||!ZE.down)return;ZE.down=false;e.stopImmediatePropagation();zeEndStroke()};addEventListener('pointerup',zeUp,true);addEventListener('pointercancel',zeUp,true);
+addEventListener('keydown',e=>{if(!ZE.on||typing())return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();zeUndo()}if(e.key==='Escape')zeToggle(false)},true);
+/* kommandot /redigera och admin-meddelanden om ändrade zoner */
+const _admCmdZE=admCmd;admCmd=function(c,args){if(c==='redigera'||c==='edit'){zeToggle(!ZE.on);return}return _admCmdZE(c,args)};
+ADMH.push(['/redigera','Redigera zonen du står i (väggar, trappor, flytta portaler)']);
+const _sendChatZE=sendChat;sendChat=function(t){const s=clean(t);if(/^\/(redigera|edit)\b/i.test(s)){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}zeToggle(!ZE.on);return}return _sendChatZE(t)};
+const _onAdmZE=onAdm;onAdm=function(m){const d=m.data||{};if(d.cmd==='zone'&&m.by&&ADMU.has(String(m.by))&&!m.sameTab){const z=String(d.z||'');if(ZONES[z]&&ZESUB[z]&&ZESUB[z].get)ZESUB[z].get().then(s=>{const v=s&&s.exists?s.data():null;ZEDATA[z]=v;if(v)zeApply(ZONES[z],v)}).catch(()=>{});return}return _onAdmZE(m)};
 
