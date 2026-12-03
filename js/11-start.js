@@ -732,7 +732,7 @@ PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
  pnlB.append(Pp('Ställ dig i kön. När någon annan också köar får ni frågan om ni vill slåss. Svarar båda ja inom 10 sekunder hamnar ni i Kolosseum, i varsitt rum. Efter 30 sekunder öppnas grindarna och ni slåss till döden.',''),
   kv([['Vinster',r.w],['Förluster',r.l],['Rating',r.r],['Spelare i kön just nu',AR.QL.size+(AR.q?1:0)]]),
   el('div',{className:'row'},AR.q?Bt('Lämna kön',()=>{arLeave();renderPnl()},'red'):Bt('Ställ dig i kön',()=>{arJoin();renderPnl()},'gold',!!AR.m)),
-  H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe med samma utrustning som du: lika mycket liv, skada och rustning (gearscore '+gearScore()+'). Ger ingen rating.','small'),
+  H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe med samma utrustning som du: lika mycket liv, skada och rustning (gearscore '+gearScore()+', paragon '+(hero.par||0)+', samma talanger och förmågeträd i siffror). Ger ingen rating.','small'),
   el('div',{className:'row'},...Object.entries(ARBD).map(([k,d])=>Bt(d[2],()=>{closePnl();arPractice(k)},k==='normal'?'gold':'',!!AR.m))))};
 {const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);try{const grp=t=>{const v=[...pnlB.querySelectorAll('.mg')].find(x=>x.textContent===t);return v&&v.nextElementSibling};const tile=(ic,n,f)=>el('button',{type:'button',className:'mt',on:f},el('i',{textContent:ic}),el('span',{textContent:n}));
  const pv=grp('PvP och socialt');if(pv)pv.prepend(tile('⚔️',AR.q?'Arena 1v1 · i kön':'Arena 1 mot 1',()=>openPnl('ar1')));
@@ -786,12 +786,12 @@ const BSH=[];
 // skapas i stället för den enkla botten
 arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race=(()=>{const k=Object.keys(RC);return k[Math.random()*k.length|0]})();const m=mkMobFrom(0,Math.max(1,hero.lvl),27.5*T,15.5*T,{});
  const mhp=Math.round(S.mhp*D.h),base=S.dmg*D.d;
- Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+' ('+D.n+')',r:14,el:0,mhp,base,sp:180,aggro:0,hold:1,rewarded:1,xp:0,
+ Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+' ('+D.n+')',r:14,el:0,mhp,base,sp:185*(S.spd||1),aggro:0,hold:1,rewarded:1,xp:0,
   cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
  if(AR.m)AR.m.n=m.n};
 // klassens förmågor: [namn, nedkylning, villkor, utförande]
 function abDist(m){return Math.hypot(P.x-m.x,P.y-m.y)}
-function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
+function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(o.ab!==0&&d>m.base*1.05)d*=(S.abm||1);if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
 function abShot(m,k,spd,dmg,col,o){const a=Math.atan2(P.y-12-(m.y-30),P.x-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
 function abPose(m,k,dur){m.lk.pa=k;m.paT=performance.now()+dur*1000;m._paK=null;m._paS=null}
 const ABS={
@@ -801,7 +801,7 @@ const ABS={
  paladin:[['Gudomlig sköld',60,(m,d)=>m.hp<m.mhp*(m.D.sm>=2?.35:.22),m=>{m.shield=4;m.lk.ds=1;abPose(m,'gs',.5);pop(m.x,m.y-90,'Gudomlig sköld','#ffe08a')}],
   ['Rättvisans hammare',14,(m,d)=>d<300,m=>{abPose(m,'hj',.45);hjFx(P.x,P.y,P.r||14);setTimeout(()=>{if(!m.dead&&P.dead<=0){applyPDeb('stun');abHitP(m,m.base*.8)}},350)}],
   ['Domens slag',8,(m,d)=>d<420,m=>{abPose(m,'hj',.45);const j={x0:m.x,y0:m.y-40,tg:P,tx:P.x,ty:P.y,t:0,dur:Math.max(.12,Math.min(.45,abDist(m)/950)),dmg:0,own:0,hit:0,ht:0};DJ.push(j);setTimeout(()=>{if(!m.dead&&P.dead<=0){P.unav=1;abHitP(m,m.base*1.6);P.unav=0}},j.dur*1000)}],
-  ['Heligt ljus',12,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.3);const v=m.mhp*.18;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a');if(abDist(m)<115)abHitP(m,m.base*.9)}]],
+  ['Heligt ljus',12,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.3);const v=m.mhp*.18*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a');if(abDist(m)<115)abHitP(m,m.base*.9)}]],
  rogue:[['Skuggsteg',9,(m,d)=>d>90&&d<380,m=>{const a=P.face+Math.PI,nx=P.x+Math.cos(a)*40,ny=P.y+Math.sin(a)*40;fx.push({k:'puff',x:m.x,y:m.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,12)){m.x=nx;m.y=ny}m.acd=0;pop(m.x,m.y-80,'Skuggsteg','#c8c8d8')}],
   ['Gift',10,(m,d)=>d<90,m=>{m.swing=.25;abHitP(m,m.base*.6,{deb:'poison'});pop(m.x,m.y-80,'Gift','#7dd04a')}],
   ['Njurstöt',16,(m,d)=>d<75&&P.hp<S.mhp*.7,m=>{m.swing=.25;abHitP(m,m.base*.7,{deb:'stun'});pop(m.x,m.y-80,'Njurstöt!','#ffd34d')}]],
@@ -828,7 +828,7 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  for(const k in db){const e=db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}if(e.t<=0)delete db[k]}
  for(const k in m.cd)m.cd[k]-=dt;m.gcd-=dt;m.acd-=dt;m.rollCd-=dt;m.parCd-=dt;m.rollImm-=dt;m.flee=(m.flee||0)-dt;m.shield-=dt;if(m.shield<=0&&m.lk.ds)delete m.lk.ds;
  if(m.par){m.par.t+=dt;if(m.par.t>.65)m.par=null}m.pbT-=dt;if(m.pbT<=0&&m.lk.pb)delete m.lk.pb;if(m.paT&&performance.now()>m.paT){delete m.lk.pa;m.paT=0}
- if(m.hot>0){m.hot-=dt;m.hotT=(m.hotT||0)-dt;if(m.hotT<=0){m.hotT=1;const v=m.mhp*.035;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-70,'+'+Math.round(v),'#7dff9a')}}
+ if(m.hot>0){m.hot-=dt;m.hotT=(m.hotT||0)-dt;if(m.hotT<=0){m.hotT=1;const v=m.mhp*.035*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-70,'+'+Math.round(v),'#7dff9a')}}
  const a=AR.m;if(!a||a.state!=='fight'||P.dead>0){m.lk.rl=undefined;return}
  // rullning och anfallsrus
  if(m.roll){const r=m.roll;r.t+=dt;const k=1-r.t/r.m,s=440*Math.max(.25,k)*dt,nx=m.x+Math.cos(r.a)*s,ny=m.y+Math.sin(r.a)*s;if(!blocked(nx,ny,12)){m.x=nx;m.y=ny}m.lk.rl=Math.min(1,r.t/r.m);if(r.t>=r.m){m.roll=null;m.lk.rl=undefined}return}
@@ -851,13 +851,13 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  else{const want=D.sm>=1?280:220;if(m.flee>0||d<want-60){mx=-dx/d;my=-dy/d}else if(d>want+60){mx=dx/d;my=dy/d}mx+=-dy/d*.6*m.str;my+=dx/d*.6*m.str}
  if(mx||my){const l=Math.hypot(mx,my)||1,nx=m.x+mx/l*sp*dt,ny=m.y+my/l*sp*dt;if(!blocked(nx,ny,12)){m.x=nx;m.y=ny}else m.str=-m.str}
  // vanliga attacker
- if(m.acd<=0){if(C.mel&&d<70){m.acd=C.cd;m.swing=.25;m.lunge=.2;abHitP(m,m.base)}else if(C.rng&&d<460){m.acd=C.cd;m.swing=.25;abShot(m,m.cls==='jagare'?'pil':'bolt',m.cls==='jagare'?640:480,m.base*.9,C.col)}}}
+ if(m.acd<=0){const hs=S.haste||1;if(C.mel&&d<70){m.acd=C.cd/hs;m.swing=.25;m.lunge=.2;abHitP(m,m.base)}else if(C.rng&&d<460){m.acd=C.cd/hs;m.swing=.25;abShot(m,m.cls==='jagare'?'pil':'bolt',m.cls==='jagare'?640:480,m.base*.9,C.col)}}}
 {const _ai=mobAI;mobAI=function(m,dt){if(m&&m.ai)return arBotAI(m,dt);return _ai.apply(this,arguments)}}
 // spelarens träffar: botten kan parera, blockera och undvika med rullning
 {const _hb=hitMob;hitMob=function(m,d,o){if(!m||!m.ai||m.dead||(o&&(o.dot||o.ub)))return _hb.apply(this,arguments);
  if(m.shield>0){pop(m.x,m.y-60,'Immun','#ffe08a');return}if(m.rollImm>0){pop(m.x,m.y-60,'Undvek','#bfe8ff');return}
  if(m.par){if(m.par.t<.3){m.par=null;m.parCd=Math.min(m.parCd,.8);pop(m.x,m.y-80,'Parerat!','#ffe38a');addShake(4);if(m.D.sm>=1){applyPDeb('stun');abHitP(m,m.base*1.2)}return}pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.3,o)}
- if(m.C.sh&&Math.random()<.2){pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.5,o)}
+ if(Math.random()<(S.dodge||0)){pop(m.x,m.y-60,'Undvek','#bfe8ff');return}if(m.C.sh&&Math.random()<(S.block||0)){pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.5,o)}
  return _hb.apply(this,arguments)}}
 // botten skjuter: undvik genom att röra dig eller rulla
 function abShotTick(dt){for(const s of BSH){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;if(solid(s.x,s.y+10)){s.l=0;if(s.big)fx.push({k:'boom',x:s.x,y:s.y,r:80,t:.4,m:.4})}
@@ -936,5 +936,19 @@ lsSpeak=function(){lvStop();LR.spDone=1;if(!(SETG.sfx||SETG.mus))return 0;const 
 // botten får samma utrustning som spelaren: utseende, liv, skada och rustning
 function abGearLook(){const o=Object.assign({},LKF||{});for(const k of ['mo','pe','em','cp','st','sk','rl','ti','gx','gt','nw','tau','pa','ds','bf','pb','hj','dj','kz','ins','ro','ml','fo','wg','au','ws','wt','sh'])delete o[k];return o}
 {const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.ai&&!(o&&o.dot)&&!(d instanceof Number))return _hm.call(this,m,(+d)*(1-S.def/(S.def+60)),o);if(m&&m.ai&&d instanceof Number&&!(o&&o.dot)){const n=new Number((+d)*(1-S.def/(S.def+60)));n.rk=d.rk;return _hm.call(this,m,n,o)}return _hm.apply(this,arguments)}}
+
+/* loren: rösten spelas via ljudmotorn så den fungerar och synkar även på mobil */
+const LVF=[],LVB=[];let lvSrc=null,lvPend=-1;
+function lvFetch(){if(LVF.length)return;for(let i=0;i<8;i++)LVF.push(fetch('lore/'+(i+1)+'.mp3?v='+BUILD).then(r=>r.arrayBuffer()).catch(()=>null))}
+function lvDecode(){if(!AC)return;for(let i=0;i<8;i++){if(LVB[i])continue;LVB[i]=LVF[i].then(ab=>ab?new Promise((ok)=>{try{const p=AC.decodeAudioData(ab.slice(0),b=>ok(b),()=>ok(null));if(p&&p.then)p.then(ok,()=>ok(null))}catch(e){ok(null)}}):null)}}
+function lvStop2(){if(lvSrc){try{lvSrc.onended=null;lvSrc.stop()}catch(e){}lvSrc=null}lvPend=-1;lvDuck(false)}
+function lvPlayBuf(i,buf){if(!LR.on||LR.i!==i||!buf){LR.spDone=1;return}lvStop2();try{if(!LR.vg||LR.vg.context!==AC){LR.vg=AC.createGain();LR.vg.gain.value=1.1;LR.vg.connect(AUD.m)}const s=AC.createBufferSource();s.buffer=buf;s.connect(LR.vg);s.onended=()=>{if(lvSrc===s){lvSrc=null;LR.spDone=1;lvDuck(false)}};s.start();lvSrc=s;LR.spDone=0;lvDuck(true);const S=LORE[i];if(S)S.d=Math.max(LR.base[i],buf.duration+1.3)}catch(e){LR.spDone=1}}
+lsSpeak=function(){lvStop2();LR.spDone=1;if(!(SETG.sfx||SETG.mus)||!AC||!LVB.length)return 0;const i=LR.i;LR.spDone=0;lvPend=i;const t0=performance.now();
+ LVB[i].then(buf=>{if(lvPend!==i)return;lvPend=-1;lvPlayBuf(i,buf)});setTimeout(()=>{if(lvPend===i){lvPend=-1;LR.spDone=1}},4000);return 1};
+{const _st2=lsStart;lsStart=function(){const r=_st2.apply(this,arguments);try{lvFetch();lvDecode()}catch(e){}return r}}
+{const _ls3=loreShow;loreShow=function(){lvFetch();_ls3.apply(this,arguments);if(LR.el)LR.el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON'||LR.wait)return;lvStop2();LR.spDone=1},true)}}
+{const _le3=loreEnd;loreEnd=function(){lvStop2();return _le3.apply(this,arguments)}}
+// vänta in rösten även medan den laddas, så bild och röst följs åt
+{const _lf2=loreFrame;loreFrame=function(now){if(LR.on&&!LR.wait&&lvPend===LR.i&&LR.said===LR.i&&LR.t>.3){LR.t=.3}return _lf2.apply(this,arguments)}}
 
 requestAnimationFrame(frame);
