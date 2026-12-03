@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=83;let updShown=false,verOn=false,updLater=0;
+const BUILD=84;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1945,6 +1945,7 @@ function h2gem(x,y,r,c,W){g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.8,y);g.lin
 function h2weapon(wb,wr,lk,tm,c,W){const rc=wr>=2?RAR[wr].c:null,metal=rc&&wr>=3?shadeC(rc,.45):'#c8d2dc',gold='#d9a441',wood='#6a3a1c',gem=rc||'#5ab0ff',leg=wr>=3,fxc=lk&&lk.wf&&typeof FXC!=='undefined'&&FXC[lk.wf]?FXC[lk.wf][0]:null;
  const glow=(x0,x1,col)=>{if(W||(!leg&&!fxc))return;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.2*Math.sin(tm*5);g.strokeStyle=col;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(x0,0);g.lineTo(x1,0);g.stroke();g.restore()};
  const grip=(a,b,w)=>{cbRR(a,-w/2,b-a,w,w/2);cbF(W||wood,1.4);if(!W){g.strokeStyle='#2a1408';g.lineWidth=.8;for(let x=a+1.5;x<b;x+=2.2){g.beginPath();g.moveTo(x,-w/2);g.lineTo(x+1.4,w/2);g.stroke()}}};
+ if(lk&&lk.wf==='storm'&&wb==='Svärd'){h2storm(tm,W);return}
  if(wb==='Svärd'||wb==='Glaiv'&&false){grip(-7,2,3.4);g.beginPath();g.arc(-8,0,2.4,0,7);cbF(W||gold,1.2);
   cbRR(1,-5.5,3,11,1.2);cbF(W||gold,1.3);if(rc)h2gem(2.5,0,1.8,gem,W);
   g.beginPath();g.moveTo(4,-2.8);g.lineTo(30,-2.2);g.lineTo(35,0);g.lineTo(30,2.2);g.lineTo(4,2.8);g.closePath();g.fillStyle=h2met(30,3,metal,W);g.fill();g.strokeStyle=OL;g.lineWidth=1.5;g.stroke();
@@ -2310,6 +2311,29 @@ function wOpenEdges(Zn){const z=Zn.z,G=WGR[z];if(!G||!Zn.M)return;const N=Zn.N,M
 {const _gzO=genZone;genZone=function(z){const Zn=_gzO(z);try{if(WGR[z])wOpenEdges(Zn)}catch(e){repErr&&repErr('wOpenEdges '+e.message,z)}return Zn}}
 // staden byggs om efter genZone (marknad, kanaler) – öppna dess kanter även efter det
 {const _pgO=postGen;postGen=function(z){const r=_pgO.apply(this,arguments);try{const Zn=r&&r.M?r:(typeof z==='object'?z:null);if(Zn&&Zn.z==='stad')wOpenEdges(Zn)}catch(e){}return r}}
+
+/* ---------- Stormklyvaren: legendariskt stormsvärd med kedjeblixt ---------- */
+FXN.storm='Storm';FXC.storm=['#cfeaff','#5ab0ff'];
+function mkStorm(lv){const it=admMk('vapen','Svärd',3,Math.max(1,Math.min(60,lv|0)),'Stormklyvaren');it.fx='storm';it.dmg=Math.round(it.dmg*1.25);it.v=value(it);return it}
+{const _dc=dropCat;dropCat=function(){const C=_dc();C.push({n:'Stormklyvaren',t:'Legendarisk',g:lv=>mkStorm(lv)});return C}}
+{const _gg=gmGear;gmGear=function(cls){const out=_gg(cls);if(['krigare','paladin','rogue'].includes(cls))out.unshift(fixItem(mkStorm(GMLV()))||mkStorm(GMLV()));return out}}
+function stormBolt(a,b){const pts=[],n=9;for(let k=0;k<=n;k++){const t=k/n;pts.push([a.x+(b.x-a.x)*t+(k&&k<n?(Math.random()-.5)*26:0),a.y-20+(b.y-a.y)*t+(k&&k<n?(Math.random()-.5)*26:0)])}bolts.push({pts,t:.45})}
+function stormProc(m0){const hit=new Set([m0]);let cur=m0;pop(m0.x,m0.y-(m0.r||16)*2-40,'Stormslag!','#9fd0ff');try{addShake(4,m0.x,m0.y)}catch(e){}
+ stormBolt({x:P.x,y:P.y-30},m0);hitMob(m0,S.dmg*.8,{nocrit:1,storm:1,el:'frost'});
+ for(let i=0;i<4;i++){let best=null,bd=230;for(const m of targets()){if(m.dead||hit.has(m))continue;const dd=Math.hypot(m.x-cur.x,m.y-cur.y);if(dd<bd){bd=dd;best=m}}if(!best)break;
+  hit.add(best);stormBolt(cur,best);hitMob(best,S.dmg*.6,{nocrit:1,storm:1,el:'frost'});try{applyDeb(best,'slow',3)}catch(e){}cur=best}}
+{const _hS=hitMob;hitMob=function(m,d,o){const r=_hS.apply(this,arguments);try{const w=hero&&hero.eq.vapen;if(w&&w.fx==='storm'&&m&&!m.dead&&!(o&&(o.dot||o.storm))&&Math.random()<.2)stormProc(m)}catch(e){}return r}}
+// sällsynt från Nidhögg på Heroisk (2 %) och Mytisk (6 %)
+{const _rwS=drReward;drReward=function(){_rwS();try{const df=typeof hrDf==='function'?hrDf():0;if(df&&Math.random()<(df===2?.06:.02)){const it=fixItem(mkStorm(Math.max(60,hero.lvl)))||mkStorm(60);loot.push({x:DM.x,y:DM.y+70,k:'sak',it});setTimeout(()=>msg('Stormklyvaren föll! En legend vaknar.'),2500)}}catch(e){}}}
+// utseende: bred silverklinga med blixtränna, svepande parerstång och stormsten i knappen
+function h2storm(tm,W){const grip=()=>{cbRR(-8,-1.8,10,3.6,1.8);cbF(W||'#2a3a5a',1.4);if(!W){g.strokeStyle='#9fd0ff';g.lineWidth=.8;for(let x=-7;x<2;x+=2.2){g.beginPath();g.moveTo(x,-1.8);g.lineTo(x+1.4,1.8);g.stroke()}}};grip();
+ g.beginPath();g.arc(-9.5,0,3.2,0,7);g.fillStyle=W||'#5ab0ff';g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke();if(!W){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.6+.3*Math.sin(tm*6);g.drawImage(spr('#5ab0ff'),-17,-8,15,15);g.restore()}
+ for(const s of [-1,1]){g.beginPath();g.moveTo(2,0);g.quadraticCurveTo(4,s*6,9,s*8.5);g.quadraticCurveTo(5,s*4,4.5,s*1.2);g.closePath();g.fillStyle=W||'#c8d4e8';g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke()}
+ g.beginPath();g.moveTo(4,-3.4);g.lineTo(34,-2.6);g.lineTo(41,0);g.lineTo(34,2.6);g.lineTo(4,3.4);g.closePath();const q=W||(()=>{const gr=g.createLinearGradient(0,-3.4,0,3.4);gr.addColorStop(0,'#f4f8ff');gr.addColorStop(.5,'#a8c8f0');gr.addColorStop(1,'#5a78a8');return gr})();g.fillStyle=q;g.fill();g.strokeStyle=OL;g.lineWidth=1.4;g.stroke();
+ if(W)return;g.save();g.globalCompositeOperation='lighter';const fl=.6+.4*Math.random();g.strokeStyle='rgba(160,215,255,'+fl+')';g.lineWidth=1.4;g.beginPath();g.moveTo(6,0);for(let x=9;x<=33;x+=4)g.lineTo(x,(x/4|0)%2?-1.3:1.3);g.stroke();
+ g.globalAlpha=.35+.15*Math.sin(tm*4);g.lineWidth=6;g.strokeStyle='#5ab0ff';g.beginPath();g.moveTo(5,0);g.lineTo(38,0);g.stroke();g.globalAlpha=1;
+ if(Math.random()<.5){g.strokeStyle='#e8f6ff';g.lineWidth=1.1;const x0=8+Math.random()*26;let x=x0,y=(Math.random()<.5?-1:1)*3;g.beginPath();g.moveTo(x,y);for(let k=0;k<4;k++){x+=3+Math.random()*3;y+=(Math.random()-.5)*8;g.lineTo(x,y)}g.stroke()}
+ g.strokeStyle='rgba(220,240,255,.5)';g.lineWidth=1;const sp=(tm*3)%1;g.beginPath();g.ellipse(20,0,10+sp*8,4+sp*3,0,Math.PI*(.2+sp),Math.PI*(1.1+sp));g.stroke();g.restore()}
 
 /* ---------- sömlösa zonbyten: ingen hoppande teleport, kameran och figuren glider över ---------- */
 const WSM={dx:0,dy:0,t:0,m:.4};let wNoResize=0;
