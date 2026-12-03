@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=78;let updShown=false,verOn=false,updLater=0;
+const BUILD=79;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2243,6 +2243,23 @@ function miniNb(){if(!Z||!Z.exits||!Z.mm||Z.inside)return;const s=208,span=40,k=
   mc.save();let gr,R;if(d==='n'){gr=mc.createLinearGradient(0,Y(0),0,Y(-span));R=[X(0),Y(-Nt),N*k,Nt*k]}else if(d==='s'){gr=mc.createLinearGradient(0,Y(N),0,Y(N+span));R=[X(0),Y(N),N*k,Nt*k]}else if(d==='w'){gr=mc.createLinearGradient(X(0),0,X(-span),0);R=[X(-Nt),Y(0),Nt*k,N*k]}else{gr=mc.createLinearGradient(X(N),0,X(N+span),0);R=[X(N),Y(0),Nt*k,N*k]}
   gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.2,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');mc.fillStyle=gr;mc.fillRect(R[0],R[1],R[2],R[3]);mc.restore()}}
 {const _mini=mini;mini=function(){const od=mc.drawImage;let done=0;mc.drawImage=function(img){od.apply(mc,arguments);if(!done&&img===Z.mm){done=1;try{miniNb()}catch(e){}}};try{return _mini.apply(this,arguments)}finally{mc.drawImage=od}}}
+
+/* ---------- sömlösa zonbyten: ingen hoppande teleport, kameran och figuren glider över ---------- */
+const WSM={dx:0,dy:0,t:0,m:.4};let wNoResize=0;
+{const _rs=resize;resize=function(){if(wNoResize)return;return _rs.apply(this,arguments)}}
+wEdgeTick=function(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T,EDGE=.95;
+ for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>WGW+1)continue;
+  const out=e.d==='n'?ty<EDGE:e.d==='s'?ty>N-EDGE:e.d==='w'?tx<EDGE:tx>N-EDGE;if(!out)continue;
+  const Zt=getZone(e.to),od=WOPP[e.d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;const Nt=Zt.N;
+  const a2=e.full&&gx.full?along*Nt/N:gx.c+.5+(along-(e.c+.5));
+  // var vi står "på riktigt" i grannens koordinater (strax utanför dess kant) och var vi hamnar (strax innanför)
+  let cx,cy,x,y;if(e.d==='n'){cx=a2;cy=Nt+ty;x=a2;y=Nt-EDGE-.15}else if(e.d==='s'){cx=a2;cy=ty-N;x=a2;y=EDGE+.15}else if(e.d==='w'){cy=a2;cx=Nt+tx;y=a2;x=Nt-EDGE-.15}else{cy=a2;cx=tx-N;y=a2;x=EDGE+.15}
+  let px=x*T,py=y*T;{const tx2=Math.floor(px/T),ty2=Math.floor(py/T),v=Zt.M[ty2*Nt+tx2];if(v!==0&&v!==3){const s=openSpot(Zt,px,py);if(s){px=s.x;py=s.y}}}
+  wExitCd=.8;const mounted=P.mounted,face=P.face;wNoResize=1;try{travel(e.to,{x:px,y:py})}finally{wNoResize=0}if(mounted&&!P.mounted)P.mounted=true;P.face=face;
+  WSM.dx=cx*T-px;WSM.dy=cy*T-py;WSM.t=WSM.m;
+  return}};
+{const _dW=draw;draw=function(now){if(WSM.t>0&&hero&&Z){const k=WSM.t/WSM.m,e=k*k*(3-2*k),ox=WSM.dx*e,oy=WSM.dy*e;P.x+=ox;P.y+=oy;try{_dW(now)}finally{P.x-=ox;P.y-=oy}}else _dW(now)}}
+{const _uW=update;update=function(dt,now){_uW.apply(this,arguments);if(WSM.t>0)WSM.t=Math.max(0,WSM.t-(dt||0))}}
 
 /* ---------- monster i samma stil: humanoida monster med nya figurer, övriga får ljus och skugga ---------- */
 const MRC={mskel:{skin:'#e8e1cf',gaunt:1},mzomb:{skin:'#8a9a6a',gaunt:1},mdemon:{skin:'#b3122a',tusk:1,sh:1.08},mdrown:{skin:'#5a9a9a',gaunt:1},mswamp:{skin:'#5f8a3a',tusk:1,ears:1}};
