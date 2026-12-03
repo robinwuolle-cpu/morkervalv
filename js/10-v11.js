@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=90;let updShown=false,verOn=false,updLater=0;
+const BUILD=91;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1223,7 +1223,9 @@ function drOverlay(){if(!Z||Z.z!=='drake')return;const {now,a}=drNowE(),tm=now/1
 const RTK=[6,7,8,9],RTC=['#e8e1cf','#8fd0ff','#a77de0','#ff3a2a'];// facklor från vänster och medurs
 const RA={init:0,lead:false,df:0,ts:[0,0,0,0],rit:0,bs:[],kl:[],emp:0,rs:0,aid:0};
 let raRemote=null,raOn=0,raMeleeCd={},raAddT=12;const raSeenK=new Set(),raAoe=new Map(),RAM={};
-const raMul=n=>({hp:Math.pow(10,n-1),dmg:Math.pow(3,n-1),arm:1+.25*(n-1)});
+function raGrp(){if(typeof Z==='undefined'||!Z||Z.z!=='raid'||typeof peers==='undefined')return 9;let n=1;for(const q of peers.values())if(q.z==='raid'&&!q.dummy)n+=String(q.id).startsWith('bot:')?.5:1;return n}
+const raSolo=()=>{const n=raGrp();return n<2?{a:4,d:2.5}:n<3?{a:2,d:1.6}:{a:1,d:1}};
+const raMul=n=>{const o=raSolo();return{hp:Math.pow(10,n-1),dmg:Math.pow(3,n-1)*o.d,arm:(1+.25*(n-1))*o.a}};
 {const _gzRA=genZone;genZone=function(z){const Zn=_gzRA(z);if(z==='raid'){Zn.rtorch=[];for(let i=0;i<4;i++){const a=RTK[i]/12*Math.PI*2,x=(20.5+Math.cos(a)*13)*T,y=(20.5+Math.sin(a)*13)*T;Zn.rtorch.push({x,y,i});Zn.torches=Zn.torches.filter(t=>Math.hypot(t.x-x,t.y-y)>4)}}return Zn}}
 const raPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='raid')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead});return a};
 function raOut(){return{df:RA.df,ts:RA.ts.slice(),rit:Math.round(RA.rit*10)/10,bs:RA.bs.map(b=>({i:b.i,h:Math.round(b.hp),m:b.mhp,x:Math.round(b.x),y:Math.round(b.y),tg:b.tg,n:b.n,ao:b.ao.slice(0,8)})),kl:RA.kl.slice(-6),rs:Math.round(RA.rs)}}
@@ -2935,7 +2937,7 @@ PANELS.hrdf=T2=>{T2.textContent='Nidhögg · svårighetsgrad';const cur=hrDf(),b
 {const _a=act10;act10=function(){const r=_a();if(r)return r;if(hero&&Z&&Z.z==='drake'&&Z.safe&&Math.hypot(P.x/T-Z.safe.x,P.y/T-Z.safe.y)<Z.safe.r+1.5)return{k:'v10',l:'Svårighetsgrad · '+HRD[hrDf()].n,f:()=>openPnl('hrdf')};return r}}
 
 /* =================== Själaslukaren: 90-sekunderscykel, blodsugning, smittat blod, vansinne, ormyngel och giftblod =================== */
-RB[2].adds=0;RB[0].hp=15;RB[1].hp=18;RB[2].hp=21;RB[3].hp=28;
+RB[2].adds=0;RB[0].hp=30;RB[1].hp=36;RB[2].hp=42;RB[3].hp=56;
 const HK={t0:0,seen:new Set(),drain:0,pb:0,pbTk:3,cb:0,cbTk:1,ins:0,insTk:0,clouds:[],sons:[],warned:0,on:0};
 const hkB=()=>typeof RA!=='undefined'?RA.bs.find(b=>b.i===2):null;
 // ledaren: tider räknas per strid
@@ -2991,6 +2993,6 @@ function hkMul(b){if(!b||b.i!==2)return 1;let m=1;if(b.m&&b.h<b.m*.05)m*=1.6;if(
 {const _lf=lkFull;lkFull=function(){const o=_lf.apply(this,arguments);if(HK.ins>0)o.ins=1;return o}}
 {const _dh2=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){if(lk&&lk.ins&&!dead){g.save();g.translate(x,y);g.globalCompositeOperation='lighter';g.globalAlpha=.6+.25*Math.sin(tm*6);g.drawImage(spr('#b04aff'),-45,-95,90,110);g.restore();g.save();g.translate(x,y);g.scale(1.3,1.3);try{return _dh2.call(this,0,0,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}finally{g.restore()}}return _dh2.apply(this,arguments)}}
 {const _dwH=drawWeather;drawWeather=function(){_dwH.apply(this,arguments);try{if(!hero||!Z||!(Z.z==='raid'&&Z.rtorch))return;const lines=[];if(HK.pb>0)lines.push(['Giftblod '+Math.ceil(HK.pb)+' s','#9aff6a']);if(HK.cb>0)lines.push(['Smittat blod '+Math.ceil(HK.cb)+' s','#ff6a7a']);if(HK.ins>0)lines.push(['Vansinne '+Math.ceil(HK.ins)+' s','#d08aff']);
- if(HK.on&&RA.hk){const s=Math.max(0,Math.ceil(RA.hk.sip));lines.push(['Blodsugning om '+s+' s','#ffb0b0'])}
- g.save();g.font='800 13px Cinzel,serif';g.textAlign='left';g.lineWidth=4;g.strokeStyle='#000';lines.forEach(([t,c],i)=>{const y=H*.42+i*18;g.strokeText(t,12,y);g.fillStyle=c;g.fillText(t,12,y)});g.restore()}catch(e){}}}
+ {const st=typeof raState==='function'?raState():null;if(st&&st.bs&&st.bs.length){const o=raSolo();if(o.a>1)lines.push([o.a>2?'För få spelare: bossen tar 75 % mindre skada och slår 2,5× hårdare':'Bara två: bossen tar 50 % mindre skada och slår 1,6× hårdare','#ff9a4a'])}}if(HK.on&&RA.hk){const s=Math.max(0,Math.ceil(RA.hk.sip));lines.push(['Blodsugning om '+s+' s','#ffb0b0'])}
+ g.save();g.font='800 13px Cinzel,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#000';lines.forEach(([t,c],i)=>{const y=132+i*18;g.strokeText(t,W/2,y);g.fillStyle=c;g.fillText(t,W/2,y)});g.restore()}catch(e){}}}
 
