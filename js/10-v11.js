@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=66;let updShown=false,verOn=false,updLater=0;
+const BUILD=67;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1920,3 +1920,10 @@ ADMH.push(['/gmo','Res till GM Island'],['/bot tank|heal|dps|full|bort','Kalla p
 {const _mnG=PANELS.meny;PANELS.meny=T2=>{_mnG(T2);if(!isAdmin())return;const g0=pnlB.querySelector('.mtg.big');if(g0){g0.append(el('button',{type:'button',className:'mt',on:()=>{closePnl();travel('gmo')}},el('i',{textContent:'🏝️'}),el('span',{textContent:'GM Island'})),el('button',{type:'button',className:'mt',on:()=>openPnl('gmbot')},el('i',{textContent:'🤖'}),el('span',{textContent:'Botar'})))}}}
 STC.gmbot='#4ad0ff';STL.gmbot='Botmästaren · kalla på botar';STL.hof=STL.hof||'Hall of Fame';for(const c of Object.keys(CL))STL['gmv_'+c]='Öppna '+CL[c].n+'-förrådet';for(const c of Object.keys(CL))STC['gmv_'+c]=(CL[c].col||'#ffcf6a');
 
+/* släng saker, 2 min återupplivning i raider, botar följer dina värden */
+let binSel=null;
+function binBtn(it,worn){const ask=binSel===it.id;return Bt(ask?'Säker? Tryck igen':'🗑 Släng',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!ask){binSel=it.id;renderPnl();return}binSel=null;if(worn)hero.eq[it.s]=null;else hero.bag=hero.bag.filter(x=>x.id!==it.id);sel=null;recalc();LK=look();try{LKF=lkFull()}catch(e){}dirty=1;msg(it.n+' slängdes');renderPnl()},ask?'red':'')}
+const RAIDZ=['raid','raid2','drake'];
+{const _dieR=die;die=function(pvp){_dieR(pvp);if(Z&&RAIDZ.includes(Z.z)){P.dead=120;msg('Du har fallit i raiden · du återuppstår om 2 minuter')}}}
+{const _wR=drawWeather;drawWeather=function(){_wR.apply(this,arguments);try{if(P.dead>0&&hero&&Z&&RAIDZ.includes(Z.z)){const t=Math.ceil(P.dead),t2='Du återuppstår om '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');g.save();g.setTransform(1,0,0,1,0,0);const fy=g.canvas.height*.53;g.font='800 '+Math.round(g.canvas.height*.055)+'px Cinzel,serif';g.textAlign='center';g.lineWidth=Math.max(4,g.canvas.height*.008);g.strokeStyle='#000';g.strokeText(t2,g.canvas.width/2,fy);g.fillStyle='#ffd9a0';g.fillText(t2,g.canvas.width/2,fy);g.restore()}}catch(e){}}}
+{let bt=0;const _uBS=update;update=function(dt,now){_uBS.apply(this,arguments);bt-=dt||0;if(bt<=0){bt=2;try{if(typeof BOTS!=='undefined'&&BOTS.length)botStats()}catch(e){}}}}
