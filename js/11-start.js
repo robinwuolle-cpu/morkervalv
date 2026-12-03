@@ -383,4 +383,74 @@ function drawNidHead(tm,left){g.save();
 if(typeof SFX!=='undefined'){SFX.taunt=t=>{aNoise(t,.32,{f:420,f2:300,q:4,v:.35,a:.03,rv:.25});aNoise(t,.3,{f:1100,f2:800,q:5,v:.18,a:.03});aTone(t,140,.3,{type:'sawtooth',v:.05,lp:700});
   for(const d of [.45,.78]){aNoise(t+d,.18,{ft:'lowpass',f:900,v:.35});aTone(t+d,190,.25,{v:.12,f2:90});aTone(t+d,1240,.4,{v:.03,rv:.3})}};GAP.taunt=600}
 
+/* =================== paladinens heliga effekter: Gudomlig sköld, Konsekrering, Heligt ljus och Hån =================== */
+const PAD={gs:.5,kon:.8,hl:1.3},PZ=[];
+function paSet(k){P.paK=k;P.paT=performance.now();try{LKF=lkFull()}catch(e){}setTimeout(()=>{try{LKF=lkFull()}catch(e){}},PAD[k]*1000+80)}
+{const _lp=lkFull;lkFull=function(){const o=_lp.apply(this,arguments);try{const n=performance.now();if(P.paK&&n-(P.paT||0)<PAD[P.paK]*1000)o.pa=P.paK;if(buffV('immune'))o.ds=1;const z=PZ.find(z=>z.me&&z.t>0);if(z)o.kz=[Math.round(z.x),Math.round(z.y),Math.round(z.r),Math.round(z.t*10)/10]}catch(e){}return o}}
+{const _fp=fixLook;fixLook=function(l){const o=_fp(l);if(l){if(PAD[l.pa])o.pa=l.pa;if(l.ds)o.ds=1;if(Array.isArray(l.kz)&&l.kz.length===4&&l.kz.every(v=>Number.isFinite(+v)))o.kz=l.kz.map(Number)}return o}}
+// Gudomlig sköld
+{const _sb=setBuff;setBuff=function(k,v,dur){const r=_sb.apply(this,arguments);try{if(k==='immune'&&hero){if(hero.cls==='paladin')paSet('gs');setTimeout(()=>{try{LKF=lkFull()}catch(e){}},dur*1000+60);if(typeof sndAt==='function')sndAt('dshield')}}catch(e){}return r}}
+// Konsekrering
+{const _ca=castAb;castAb=function(ab){const r=_ca.apply(this,arguments);try{if(ab&&ab.n==='Konsekrering'&&r!==false){paSet('kon');for(const z of PZ)if(z.me)z.t=0;PZ.push({x:P.x,y:P.y,r:ab.r||130,t:6,m:6,tk:.35,me:1});if(typeof sndAt==='function')sndAt('consec')}}catch(e){}return r}}
+// Heligt ljus (paladinens grundförmåga)
+{const _sk=skill;skill=function(ab){const b=P.scd;const r=_sk.apply(this,arguments);try{if(hero&&hero.cls==='paladin'&&P.scd>b&&(!ab||ab.n==='Heligt ljus')){paSet('hl');if(typeof sndAt==='function')sndAt('holylight')}}catch(e){}return r}}
+// konsekreringen bränner fiender, stärker försvaret och drar till sig fienderna
+function paTick(dt){for(const z of PZ){if(!z.me)continue;z.t-=dt;z.tk-=dt;if(z.t<=0)continue;
+  if(P.dead<=0&&Math.hypot(P.x-z.x,(P.y-z.y)/.62)<z.r)setBuff('dr',.85,.6);
+  if(z.tk<=0){z.tk=1;const D=dmgNow()*S.abm*.45;for(const m of targets())if(!m.dead&&Math.hypot(m.x-z.x,(m.y-z.y)/.62)<z.r+m.r){hitMob(m,D,{nocrit:1});m.lth=(m.lth||0)+D*3;m.aggro=1}
+   for(const q of pvpTargets())if(Math.hypot(q.x-z.x,(q.y-z.y)/.62)<z.r)pvpHit(q,D)}}
+ for(let i=PZ.length-1;i>=0;i--)if(PZ[i].t<=0){PZ.splice(i,1);try{LKF=lkFull()}catch(e){}}
+ if(Z&&PZ.length&&PZ[0].z&&PZ[0].z!==Z.z)PZ.length=0;for(const z of PZ)z.z=z.z||Z.z}
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{if(hero)paTick(dt||0)}catch(e){}}}
+// marken: runcirkel, sprickor och helig eld
+function drawConsec(x,y,r,left,tm,full){const a=Math.min(1,left/.6,(full-left)*4+.2);g.save();g.translate(x,y);g.globalAlpha=a;
+ g.save();g.scale(1,.62);const gl=g.createRadialGradient(0,0,r*.1,0,0,r);gl.addColorStop(0,'rgba(255,236,160,.55)');gl.addColorStop(.7,'rgba(255,190,70,.35)');gl.addColorStop(1,'rgba(255,170,40,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ g.globalCompositeOperation='lighter';
+ // sprickor
+ g.strokeStyle='rgba(255,220,120,.9)';g.lineWidth=2.2;g.shadowColor='#ffcf5a';g.shadowBlur=10;for(let i=0;i<9;i++){const an=i*.698+.3;g.beginPath();let px=Math.cos(an)*r*.18,py=Math.sin(an)*r*.18;g.moveTo(px,py);for(let k=1;k<5;k++){const rr=r*(.18+k*.19),w=Math.sin(i*7.1+k*3.3)*.18;px=Math.cos(an+w)*rr;py=Math.sin(an+w)*rr;g.lineTo(px,py)}g.stroke()}
+ // runringar
+ g.lineWidth=2;g.strokeStyle='rgba(255,230,150,.95)';g.beginPath();g.arc(0,0,r*.92,0,7);g.stroke();g.lineWidth=1.2;g.beginPath();g.arc(0,0,r*.78,0,7);g.stroke();
+ g.save();g.rotate(tm*.4);g.fillStyle='rgba(255,240,180,.95)';for(let i=0;i<16;i++){g.rotate(Math.PI/8);g.save();g.translate(r*.85,0);g.rotate(Math.PI/2);g.fillRect(-1,-5,2,10);if(i%2){g.fillRect(-4,-1,8,2)}else{g.beginPath();g.arc(0,0,3,0,7);g.stroke()}g.restore()}g.restore();
+ // korset i mitten
+ g.save();g.rotate(-tm*.25);g.strokeStyle='rgba(255,245,200,.9)';g.lineWidth=3;for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,r*.12);g.lineTo(0,r*.5);g.stroke()}g.restore();
+ g.restore();
+ // helig eld som strålar uppåt
+ g.globalCompositeOperation='lighter';g.shadowBlur=0;const n=full?14:10;for(let i=0;i<n;i++){const an=i/n*6.283+Math.sin(i*3.7)*.3,rr=r*(.35+.55*((i*.618)%1)),fx2=Math.cos(an)*rr,fy=Math.sin(an)*rr*.62,ph=(tm*1.6+i*.37)%1,h=18+22*Math.sin(ph*Math.PI);
+  const fg=g.createLinearGradient(fx2,fy,fx2,fy-h);fg.addColorStop(0,'rgba(255,200,80,.85)');fg.addColorStop(.6,'rgba(255,240,170,.5)');fg.addColorStop(1,'rgba(255,255,230,0)');g.fillStyle=fg;
+  g.beginPath();g.moveTo(fx2-5,fy);g.quadraticCurveTo(fx2-4+Math.sin(tm*9+i)*3,fy-h*.6,fx2+Math.sin(tm*7+i)*2,fy-h);g.quadraticCurveTo(fx2+4,fy-h*.5,fx2+5,fy);g.closePath();g.fill()}
+ g.restore()}
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{for(const z of PZ)if(z.t>0)drawConsec(z.x,z.y,z.r,z.t,tm,z.m);
+  for(const q of peers.values())if(q.z===Z.z&&q.lk&&q.lk.kz){const k=q.lk.kz;if(k[3]>0)drawConsec(k[0],k[1],k[2],k[3],tm,6)}}catch(e){}}}
+// figurens armar under besvärjelserna och ljuseffekterna runt figuren
+{const _dh=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dh.apply(this,arguments);try{if(!lk||dead)return r;
+  let pk='',pq=-1;if(lk.pa&&ref){pk=lk.pa;pq=ref._paK===pk&&ref._paS!=null?Math.min(1,(tm-ref._paS)/PAD[pk]):0}
+  g.save();g.translate(x,y);const IV=g.getTransform().invertSelf(),loc=d=>{if(!d)return null;const p=IV.transformPoint({x:d[0],y:d[1]});return[p.x,p.y]};const OH=loc(ref&&ref._oh)||[6,-80],TIP=loc(ref&&ref._tip)||[0,-118];g.globalCompositeOperation='lighter';
+  // Gudomlig sköld: gyllene sfär tätt runt rustningen
+  if(lk.ds){const p=.85+.15*Math.sin(tm*4),R=34;g.save();g.translate(0,-30);g.scale(1,1.22);const sg=g.createRadialGradient(-8,-10,R*.2,0,0,R);sg.addColorStop(0,'rgba(255,250,225,.08)');sg.addColorStop(.75,'rgba(255,215,110,.18)');sg.addColorStop(.95,'rgba(255,225,140,.55)');sg.addColorStop(1,'rgba(255,240,190,0)');
+   g.fillStyle=sg;g.globalAlpha=p;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.strokeStyle='rgba(255,236,170,.7)';g.lineWidth=1.6;g.beginPath();g.arc(0,0,R*.97,0,7);g.stroke();
+   g.strokeStyle='rgba(255,240,200,.35)';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,R*.97,R*.3,tm*.6+i*1.05,0,7);g.stroke()}
+   g.fillStyle='rgba(255,255,240,.55)';g.beginPath();g.ellipse(-R*.38,-R*.45,R*.22,R*.1,-.6,0,7);g.fill();
+   for(let i=0;i<6;i++){const a=tm*1.3+i*1.05;g.fillStyle='rgba(255,240,180,.8)';g.beginPath();g.arc(Math.cos(a)*R*.9,Math.sin(a*1.3)*R*.6,1.6,0,7);g.fill()}g.restore()}
+  if(pk==='gs'&&pq<1){const k=pq;g.strokeStyle='rgba(255,230,140,'+(1-k)+')';g.lineWidth=4*(1-k)+1;g.beginPath();g.ellipse(0,-30,20+40*k,(20+40*k)*1.2,0,0,7);g.stroke();const hx=OH[0],hy0=OH[1];const hg=g.createRadialGradient(hx,hy0,0,hx,hy0,18);hg.addColorStop(0,'rgba(255,250,220,'+(1-k)+')');hg.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=hg;g.fillRect(hx-18,hy0-18,36,36)}
+  // Konsekrering: nedslag i marken
+  if(pk==='kon'&&pq>=.4){const k=Math.min(1,(pq-.4)/.6);g.save();g.scale(1,.62);g.strokeStyle='rgba(255,220,120,'+(1-k)+')';g.lineWidth=6*(1-k)+1;g.beginPath();g.arc(0,0,20+110*k,0,7);g.stroke();g.restore();
+   const fg=g.createRadialGradient(0,0,0,0,0,40);fg.addColorStop(0,'rgba(255,245,200,'+(1-k)*.9+')');fg.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=fg;g.fillRect(-40,-40,80,80)}
+  // Heligt ljus: ljus samlas i handen och en pelare faller ner över målet
+  if(pk==='hl'){if(pq<.6){const k=pq/.6,hx=OH[0],hy=OH[1]-4;const og=g.createRadialGradient(hx,hy,0,hx,hy,8+16*k);og.addColorStop(0,'rgba(255,255,235,.95)');og.addColorStop(.5,'rgba(255,220,120,'+(.5+.4*k)+')');og.addColorStop(1,'rgba(255,190,60,0)');g.fillStyle=og;g.beginPath();g.arc(hx,hy,8+16*k,0,7);g.fill();
+    for(let i=0;i<6;i++){const a=i*1.05+tm*3,d=(1-((tm*2+i*.17)%1))*30;g.fillStyle='rgba(255,236,170,.8)';g.beginPath();g.arc(hx+Math.cos(a)*d,hy+Math.sin(a)*d,1.5,0,7);g.fill()}}
+   if(pq>=.45){const k=(pq-.45)/.55,al=Math.sin(Math.min(1,k)*Math.PI),w=26+10*Math.sin(tm*20);const pg2=g.createLinearGradient(-w,0,w,0);pg2.addColorStop(0,'rgba(255,200,80,0)');pg2.addColorStop(.35,'rgba(255,225,130,'+.55*al+')');pg2.addColorStop(.5,'rgba(255,255,235,'+.95*al+')');pg2.addColorStop(.65,'rgba(255,225,130,'+.55*al+')');pg2.addColorStop(1,'rgba(255,200,80,0)');
+    g.fillStyle=pg2;g.fillRect(-w,-620,w*2,620);g.save();g.scale(1,.5);const bg2=g.createRadialGradient(0,0,0,0,0,60);bg2.addColorStop(0,'rgba(255,250,220,'+al+')');bg2.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=bg2;g.beginPath();g.arc(0,0,60,0,7);g.fill();g.restore();
+    for(let i=0;i<8;i++){const yy=-((tm*260+i*80)%600);g.fillStyle='rgba(255,250,220,'+.8*al+')';g.fillRect(Math.sin(i*2.3)*w*.6-1,yy,2,10)}}}
+  // Hån för paladin: heligt ljus från himlen till svärdet
+  if(lk.tau&&cls==='paladin'&&ref&&ref._tauS!=null){const k=Math.min(1,(tm-ref._tauS)/1.1);if(k>.15){const al=Math.sin(Math.min(1,(k-.15)/.85)*Math.PI),tx=TIP[0],ty=TIP[1];
+   const bw=10;const bg3=g.createLinearGradient(-bw,0,bw,0);bg3.addColorStop(0,'rgba(255,210,90,0)');bg3.addColorStop(.5,'rgba(255,252,225,'+al+')');bg3.addColorStop(1,'rgba(255,210,90,0)');g.fillStyle=bg3;g.fillRect(tx-bw,-640,bw*2,640+ty);
+   const fl=g.createRadialGradient(tx,ty,0,tx,ty,30);fl.addColorStop(0,'rgba(255,255,240,'+al+')');fl.addColorStop(1,'rgba(255,210,90,0)');g.fillStyle=fl;g.beginPath();g.arc(tx,ty,30,0,7);g.fill();
+   g.strokeStyle='rgba(255,245,200,'+al*.8+')';g.lineWidth=1.5;for(let i=0;i<8;i++){const a=i*.785+tm*2;g.beginPath();g.moveTo(tx+Math.cos(a)*8,ty+Math.sin(a)*8);g.lineTo(tx+Math.cos(a)*(20+6*Math.sin(tm*12+i)),ty+Math.sin(a)*(20+6*Math.sin(tm*12+i)));g.stroke()}}}
+  g.restore()}catch(e){try{g.restore()}catch(e2){}}return r}}
+if(typeof SFX!=='undefined'){
+ SFX.dshield=t=>{[0,4,7,12,16].forEach((s,i)=>aTone(t+i*.025,392*2**(s/12),1.4,{type:'sine',v:.035,a:.15,rv:.6}));aNoise(t,1,{f:5000,q:2,v:.05,a:.2,rv:.5});aTone(t,98,.6,{v:.08,f2:196})};
+ SFX.consec=t=>{aNoise(t+.3,.5,{ft:'lowpass',f:700,f2:120,v:.4});aTone(t+.3,80,.5,{v:.25,f2:35});aNoise(t+.35,1.6,{ft:'lowpass',f:2200,f2:600,q:.5,v:.12,a:.2,rv:.3});[0,7,12].forEach((s,i)=>aTone(t+.3,262*2**(s/12),1.6,{type:'sawtooth',v:.02,lp:1800,a:.2,rv:.6}))};
+ SFX.holylight=t=>{[0,4,7,11].forEach((s,i)=>aTone(t,330*2**(s/12),.7,{type:'sine',v:.025,a:.5,rv:.6}));aNoise(t,.7,{f:3000,f2:7000,q:2,v:.04,a:.5});[0,4,7,12,16,19].forEach((s,i)=>aTone(t+.6+i*.03,784*2**(s/12),1.2,{v:.03,rv:.7}));aNoise(t+.6,1,{ft:'lowpass',f:3000,f2:800,v:.08,rv:.4})};
+ Object.assign(GAP,{dshield:500,consec:500,holylight:500})}
+
 requestAnimationFrame(frame);
