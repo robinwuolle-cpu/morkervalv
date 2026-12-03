@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=75;let updShown=false,verOn=false,updLater=0;
+const BUILD=76;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2195,14 +2195,25 @@ function wNbDraw(tm){if(!Z||!Z.exits||!Z.exits.length||Z.inside||(typeof GM!=='u
   const Zs=Z;Z=Zt;try{
    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){let ntx,nty;if(d==='n'||d==='s'){ntx=Math.floor(map(tx+.5));nty=d==='n'?Nt+ty:ty-N}else{nty=Math.floor(map(ty+.5));ntx=d==='w'?Nt+tx:tx-N}
     if(ntx<0||nty<0||ntx>=Nt||nty>=Nt)continue;const v=Zt.M[nty*Nt+ntx],sx=tx*T,sy=ty*T;if(v===0)floorTile(sx,sy,ntx,nty);else if(v===3)waterTile(sx,sy,ntx,nty,tm);else wallTile(sx,sy,ntx,nty,tm)}
+   // mjuk övergång: grannzonens mark tonas in en bit på vår sida
+   const B=5,ZsM=Zs.M,fl=v=>v===0||v===3;
+   for(let k=0;k<B;k++){const al=.6*Math.pow(1-(k+.5)/B,1.2);if(al<.02)continue;g.globalAlpha=al;
+    const lo=d==='n'||d==='s'?tx0:ty0,hi=d==='n'||d==='s'?tx1:ty1;
+    for(let q=lo;q<=hi;q++){let tx,ty,ntx,nty;if(d==='n'||d==='s'){tx=q;ty=d==='n'?k:N-1-k;ntx=Math.floor(map(q+.5));nty=d==='n'?Nt-1-k:k}else{ty=q;tx=d==='w'?k:N-1-k;nty=Math.floor(map(q+.5));ntx=d==='w'?Nt-1-k:k}
+     if(ntx<0||nty<0||ntx>=Nt||nty>=Nt||tx<0||ty<0||tx>=N||ty>=N)continue;const vn=Zt.M[nty*Nt+ntx];if(!fl(vn)||!fl(ZsM[ty*N+tx]))continue;if(vn===0)floorTile(tx*T,ty*T,ntx,nty);else waterTile(tx*T,ty*T,ntx,nty,tm)}}
+   g.globalAlpha=1;
    // träd och sten från grannzonen
    if(Zt.decor){const inv=a=>e.full&&gx.full?a*N/Nt:(a-(gx.c+.5))+e.c+.5;for(const dc of Zt.decor){let wx,wy;if(d==='n'||d==='s'){wx=inv(dc.x/T)*T;wy=d==='n'?dc.y-Nt*T:dc.y+N*T}else{wy=inv(dc.y/T)*T;wx=d==='w'?dc.x-Nt*T:dc.x+N*T}
      if(wx<camX-120||wx>camX+W+120||wy<camY-60||wy>camY+H+160)continue;if((d==='n'&&wy>0)||(d==='s'&&wy<N*T)||(d==='w'&&wx>0)||(d==='e'&&wx<N*T))continue;try{drawDecor(Object.assign({},dc,{x:wx,y:wy}),tm)}catch(er){}}}
   }finally{Z=Zs}
+  // och vår mark tonas ut en bit in på grannens sida
+  {const B=5,fl=v=>v===0||v===3;for(let k=0;k<B;k++){const al=.6*Math.pow(1-(k+.5)/B,1.2);if(al<.02)continue;g.globalAlpha=al;const lo=d==='n'||d==='s'?tx0:ty0,hi=d==='n'||d==='s'?tx1:ty1;
+   for(let q=lo;q<=hi;q++){let tx,ty,sx,sy,ntx,nty;if(d==='n'||d==='s'){tx=q;ty=d==='n'?k:N-1-k;sx=q;sy=d==='n'?-1-k:N+k;ntx=Math.floor(map(q+.5));nty=d==='n'?Nt-1-k:k}else{ty=q;tx=d==='w'?k:N-1-k;sy=q;sx=d==='w'?-1-k:N+k;nty=Math.floor(map(q+.5));ntx=d==='w'?Nt-1-k:k}
+    if(tx<0||ty<0||tx>=N||ty>=N||ntx<0||nty<0||ntx>=Nt||nty>=Nt)continue;const v=Z.M[ty*N+tx];if(!fl(v)||!fl(Zt.M[nty*Nt+ntx]))continue;if(v===0)floorTile(sx*T,sy*T,tx,ty);else waterTile(sx*T,sy*T,tx,ty,tm)}}g.globalAlpha=1}
   // svag dimma så man ser att det är en annan zon längre bort
   g.save();let gr;if(d==='n'){gr=g.createLinearGradient(0,0,0,ty0*T);}else if(d==='s'){gr=g.createLinearGradient(0,N*T,0,(ty1+1)*T)}else if(d==='w'){gr=g.createLinearGradient(0,0,tx0*T,0)}else{gr=g.createLinearGradient(N*T,0,(tx1+1)*T,0)}
-  gr.addColorStop(0,'rgba(10,8,12,0)');gr.addColorStop(1,'rgba(10,8,12,.55)');g.fillStyle=gr;if(d==='n'||d==='s')g.fillRect(tx0*T,Math.min(ty0,ty1)*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);else g.fillRect(Math.min(tx0,tx1)*T,ty0*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);g.restore()}}
-{const _fN=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){try{wNbDraw(tm)}catch(e){}_fN(x0,x1,y0,y1,tm)}}
+  gr.addColorStop(0,'rgba(10,8,12,0)');gr.addColorStop(.25,'rgba(10,8,12,0)');gr.addColorStop(1,'rgba(10,8,12,.5)');g.fillStyle=gr;if(d==='n'||d==='s')g.fillRect(tx0*T,Math.min(ty0,ty1)*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);else g.fillRect(Math.min(tx0,tx1)*T,ty0*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);g.restore()}}
+{const _fN=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){try{wNbDraw(tm)}catch(e){}const ex=Z&&Z.exits;if(ex)Z.exits=null;try{_fN(x0,x1,y0,y1,tm)}finally{if(ex)Z.exits=ex}}}
 
 /* ---------- monster i samma stil: humanoida monster med nya figurer, övriga får ljus och skugga ---------- */
 const MRC={mskel:{skin:'#e8e1cf',gaunt:1},mzomb:{skin:'#8a9a6a',gaunt:1},mdemon:{skin:'#b3122a',tusk:1,sh:1.08},mdrown:{skin:'#5a9a9a',gaunt:1},mswamp:{skin:'#5f8a3a',tusk:1,ears:1}};
