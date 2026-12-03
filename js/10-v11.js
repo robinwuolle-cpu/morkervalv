@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=108;let updShown=false,verOn=false,updLater=0;
+const BUILD=109;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -785,7 +785,7 @@ PANELS.char=T2=>{const sp=specOf();T2.textContent=hero.name+' · nivå '+hero.lv
   cv.addEventListener('pointermove',e=>{if(!charDrag)return;charF=charDrag.f-(e.clientX-charDrag.x)*.025;charDraw()});
   const up=()=>{charDrag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   const mid=el('div',{className:'cmid'},cv,el('div',{className:'rotB'},Bt('⟲',()=>{charF+=Math.PI/4;charDraw()}),Bt('Framifrån',()=>{charF=Math.PI/2;charDraw()}),Bt('⟳',()=>{charF-=Math.PI/4;charDraw()})));
-  const L=el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),R=el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen'].map(slot));
+  const L=el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),R=el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen',...(hero.cls==='krigare'||hero.cls==='paladin'||hero.eq.skold?['skold']:[])].map(slot));
   const st=hero.st||{},row=(a,b,c)=>el('div',{className:'crow2'},el('span',{textContent:a}),el('b',{textContent:b,style:c?'color:'+c:''}));
   const box=(t,...rows)=>el('div',{className:'cbox'},el('div',{className:'cbh',textContent:t}),...rows);
   const stats=el('div',{className:'cstats'},
