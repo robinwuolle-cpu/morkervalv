@@ -32,6 +32,27 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:800;margin:0;line-height:1
 #start{position:fixed;inset:0;overflow-y:auto;z-index:20;background:radial-gradient(120% 70% at 50% 18%,#3a0a10 0,#140a0b 45%,var(--bg) 75%);padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));-webkit-user-select:text;user-select:text}
 .wrap{max-width:560px;margin:0 auto;display:grid;gap:16px}
 .gate{width:100%;height:auto;display:block;margin-top:4px}
+/* inloggningssidan: får plats utan att scrolla */
+#start:not(.mk){overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}
+#start:not(.mk) .wrap{width:100%;flex:1;min-height:0;align-content:center;gap:min(16px,2vh)}
+#start:not(.mk) .gate{width:auto;height:min(28vh,230px);max-width:100%;margin:0 auto}
+#start:not(.mk) h1{font-size:clamp(26px,min(11vw,7vh),52px);margin:0}
+#start:not(.mk) .sub{margin:0}
+#start:not(.mk) #selP{min-height:0;display:flex;flex-direction:column}
+#start:not(.mk) #cont{min-height:0;max-height:34vh;overflow-y:auto;overscroll-behavior:contain}
+#start:not(.mk) .wrap>p.small{margin:0;font-size:12px}
+@media (orientation:landscape) and (max-height:560px){
+ #start:not(.mk){padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ #start:not(.mk) .wrap{max-width:920px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:28px;row-gap:6px;align-items:center}
+ #start:not(.mk) .gate{grid-column:1;grid-row:1;height:min(46vh,230px)}
+ #start:not(.mk) h1{grid-column:1;grid-row:2;text-align:center}
+ #start:not(.mk) .sub{grid-column:1;grid-row:3;font-size:13px;text-align:center}
+ #start:not(.mk) #selP{grid-column:2;grid-row:1/3;align-self:end}
+ #start:not(.mk) #cont{max-height:46vh}
+ #start:not(.mk) .wrap>p.small{grid-column:2;grid-row:3;font-size:11px;line-height:1.35}
+}
+html,body{overscroll-behavior:none}
+
 .fl{transform-origin:50% 100%;transform-box:fill-box;animation:fl .18s infinite alternate}
 @keyframes fl{to{transform:scale(.88,1.1)}}
 #start h1{font-size:clamp(38px,11vw,52px);text-align:center;color:var(--gold);text-shadow:0 2px 0 #000,0 0 24px #b3122a88;margin-top:-6px}
@@ -393,19 +414,19 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <form id="chat" hidden><div class="crow"><select id="chSel" aria-label="Kanal"><option value="a">Allmän</option><option value="h">Handel</option><option value="p">Grupp</option><option value="g">Guild</option><option value="w">Viska</option><option value="n">Nära</option></select><input id="chatIn" maxlength="120" placeholder="Skriv… (/dansa, /vinka)" enterkeyhint="send"><button class="btn gold">Skicka</button><button type="button" class="x" id="chClose" aria-label="Stäng chatten">✕</button></div>
 <div class="crow" id="emoRow"><button type="button" class="btn" data-e="dans">Dansa</button><button type="button" class="btn" data-e="vinka">Vinka</button><button type="button" class="btn" data-e="sitt">Sitt</button><button type="button" class="btn" data-e="skratta">Skratta</button><button type="button" class="btn" data-e="buga">Buga</button></div></form>
 
-<script src="firebase-config.js?v=92"></script>
-<script src="firebase-bridge.js?v=92"></script>
-<script src="js/1-grund.js?v=92"></script>
-<script src="js/2-regler.js?v=92"></script>
-<script src="js/3-strid.js?v=92"></script>
-<script src="js/4-system.js?v=92"></script>
-<script src="js/5-grafik.js?v=92"></script>
-<script src="js/6-v5.js?v=92"></script>
-<script src="js/7-v6.js?v=92"></script>
-<script src="js/8-v7-v9.js?v=92"></script>
-<script src="js/9-v10.js?v=92"></script>
-<script src="js/10-v11.js?v=92"></script>
-<script src="js/11-start.js?v=92"></script>
-<script src="js/12-hudfit.js?v=92"></script>
+<script src="firebase-config.js?v=93"></script>
+<script src="firebase-bridge.js?v=93"></script>
+<script src="js/1-grund.js?v=93"></script>
+<script src="js/2-regler.js?v=93"></script>
+<script src="js/3-strid.js?v=93"></script>
+<script src="js/4-system.js?v=93"></script>
+<script src="js/5-grafik.js?v=93"></script>
+<script src="js/6-v5.js?v=93"></script>
+<script src="js/7-v6.js?v=93"></script>
+<script src="js/8-v7-v9.js?v=93"></script>
+<script src="js/9-v10.js?v=93"></script>
+<script src="js/10-v11.js?v=93"></script>
+<script src="js/11-start.js?v=93"></script>
+<script src="js/12-hudfit.js?v=93"></script>
 </body>
 </html>
