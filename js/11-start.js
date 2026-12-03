@@ -627,4 +627,113 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
  if(ab.cd)add('cd','Snabbhet','−8 % nedkylning per poäng',3,(a,r)=>{a.cd=+(a.cd*(1-.08*r)).toFixed(2)});
  return N}}
 
+/* =================== rullattack-dödande: fart och rullning utan nedkylning =================== */
+BFI.rkspd=['pil','#ffb84a',1,'Jägarens fart'];BFD.rkspd=()=>'+10 % rörelsefart och ingen nedkylning på rullningen.';
+let RKON=0;
+{const _st=st;st=function(){const o=_st.apply(this,arguments);try{if(buffV('rkspd'))o.spd=(o.spd||1)*1.1}catch(e){}return o}}
+function rkGrant(){setBuff('rkspd',1,2);recalc();P.rollCd=0;pop(P.x,P.y-100,'Jägarens fart!','#ffb84a');setTimeout(()=>{try{recalc()}catch(e){}},2050)}
+{const _hk=hitMob;hitMob=function(m,d,o){const alive=m&&!m.dead,rk=RKON||(d instanceof Number&&d.rk);const r=_hk.apply(this,arguments);try{if(rk&&alive&&m.dead)rkGrant()}catch(e){}return r}}
+{const _a2=attack;attack=function(){const on=buffV('rkrit');RKON=on?1:0;try{return _a2.apply(this,arguments)}finally{RKON=0}}}
+{const _u=update;update=function(){_u.apply(this,arguments);try{if(buffV('rkspd'))P.rollCd=Math.min(P.rollCd||0,0)}catch(e){}}}
+
+/* =================== Arena 1 mot 1: kö, matchning, kolosseum med grindar och strid till döden =================== */
+Object.assign(ZN,{ar1:'Kolosseum'});ZLV.ar1=[1,60];PCOL.ar1='#ffb84a';PAL.ar1=Object.assign({},PAL.oken||PAL.stad,{fog:.15});
+GEN11.ar1=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M;M.fill(1);const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+.5-15,y+.5-15)<=10.2)set(x,y);
+ for(let y=13;y<=17;y++)for(let x=1;x<=3;x++){set(x,y);set(N-1-x,y)}for(let y=14;y<=16;y++){set(4,y);set(N-5,y)}
+ Z.portals=[];Z.sx=2.5*T;Z.sy=15.5*T;for(let k=0;k<16;k++){const a=k/16*6.28;Z.torches.push({x:(15+Math.cos(a)*10.6)*T,y:(15+Math.sin(a)*10.6)*T,post:1})}
+ Z.gates=[{x:4,y0:14,y1:16},{x:N-5,y0:14,y1:16}];Z.fb=new Set();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-15,y+.5-15);if(d>10.2&&d<=14.9&&M[y*N+x]===1){M[y*N+x]=0;Z.fb.add(y*N+x)}}for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*N+gt.x)};
+const arE=(k,o)=>{try{if(room&&room.emit)room.emit(k,o).catch(()=>{})}catch(e){}};
+const AR={q:0,qT:0,QL:new Map(),pend:null,m:null,on:0,bot:null};
+function arRec(){hero.ar1=hero.ar1||{w:0,l:0,r:1000};return hero.ar1}
+{const _fh=fixHero;fixHero=function(h){const n=_fh(h);if(n&&h&&h.ar1&&typeof h.ar1==='object')n.ar1={w:Math.max(0,num(h.ar1.w)|0),l:Math.max(0,num(h.ar1.l)|0),r:Math.max(0,Math.min(5000,num(h.ar1.r)|0))||1000};return n}}
+// eget kolosseum för varje match
+function arZone(key){if(ZONES[key])return ZONES[key];const base=genZone('ar1');try{postGen(base)}catch(e){}base.z=key;ZN[key]='Kolosseum';ZLV[key]=[1,60];PCOL[key]=PCOL.ar1;PAL[key]=PAL.ar1;ZONES[key]=base;return base}
+const arIn=()=>!!(Z&&String(Z.z).startsWith('ar1:'));
+// nätverk
+let arNetOn=0;
+function arNet(){if(arNetOn||!room||!room.on)return;arNetOn=1;try{
+ room.on('arq',m=>{if(m.sameTab)return;const d=m.data||{};if(d.q)AR.QL.set(m.peer,{t:num(d.t),n:clean(d.n||'').slice(0,16),l:num(d.l)|0,seen:performance.now()});else AR.QL.delete(m.peer)},()=>{});
+ room.on('arm',m=>{const d=m.data||{};if(m.sameTab||d.to!==myLab||!hero)return;if(!AR.q||AR.pend||AR.m){arE('ara',{to:m.peer,mid:d.mid,ok:0});return}const q=AR.QL.get(m.peer)||{};AR.pend={mid:String(d.mid).slice(0,24),w:m.peer,n:clean(d.n||q.n||'Någon').slice(0,16),l:num(d.l)|0,side:1,exp:performance.now()+10000,me:0,them:0};arPop()},()=>{});
+ room.on('ara',m=>{const d=m.data||{};if(m.sameTab||d.to!==myLab||!AR.pend||AR.pend.mid!==d.mid)return;if(!d.ok){arCancel('Matchningen avbröts · du står kvar i kön',true);return}AR.pend.them=1;arTry()},()=>{});
+ room.on('arw',m=>{const d=m.data||{};if(m.sameTab||d.to!==myLab||!AR.m||AR.m.mid!==d.mid)return;arEnd(true)},()=>{})}catch(e){}}
+function arJoin(){if(AR.q)return;if(P.party&&P.party.mem.length>1){}AR.q=1;AR.qT=Date.now();AR.qS=0;arNet();msg('Du står i kön till Arena 1 mot 1');arBeat()}
+function arLeave(silent){if(!AR.q)return;AR.q=0;arE('arq',{q:0});if(!silent)msg('Du lämnade arenakön')}
+function arBeat(){if(!AR.q||!room)return;arE('arq',{q:1,t:AR.qT,n:hero.name,l:hero.lvl})}
+// matchning: den med lägst id föreslår matchen
+function arMatchTick(){const n=performance.now();for(const [id,v] of AR.QL)if(n-v.seen>7000||!peers.has(id))AR.QL.delete(id);
+ if(!AR.q||AR.pend||AR.m)return;const c=[...AR.QL.entries()].sort((a,b)=>a[1].t-b[1].t)[0];if(!c)return;const [id,v]=c;if(String(myLab)<String(id)){const mid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);AR.pend={mid,w:id,n:v.n||'Någon',l:v.l,side:0,exp:n+10000,me:0,them:0};arE('arm',{to:id,mid,n:hero.name,l:hero.lvl});arPop()}}
+// rutan: vill du slåss?
+let arBox=null;
+function arPop(){arClose();const p=AR.pend;if(!p)return;arBox=el('div',{id:'arBox'});const st=document.getElementById('arCss')||(()=>{const s2=document.createElement('style');s2.id='arCss';s2.textContent='#arBox{position:fixed;z-index:70;left:50%;top:22%;transform:translateX(-50%);width:min(320px,86vw);background:rgba(20,12,10,.96);border:2px solid #c9a26a;border-radius:14px;padding:14px;text-align:center;box-shadow:0 12px 40px #000;font:600 14px "Alegreya Sans",sans-serif;color:#f1e6cf}#arBox h3{margin:0 0 6px;font:800 17px Cinzel,serif;color:#ffcf6a}#arBox .bar{height:6px;background:#000a;border-radius:3px;overflow:hidden;margin:10px 0}#arBox .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3a,#ffcf6a)}#arBox .row{display:flex;gap:8px;justify-content:center}#arBox .btn{min-width:110px}';document.head.append(s2);return s2})();
+ const bar=el('i');arBox.append(el('h3',{textContent:'Arena 1 mot 1'}),el('div',{textContent:'Vill du slåss mot '+p.n+' (nivå '+p.l+')?'}),el('div',{className:'bar'},bar),el('div',{className:'row'},Bt('Ja, slåss!',()=>{if(!AR.pend)return;AR.pend.me=1;arE('ara',{to:AR.pend.w,mid:AR.pend.mid,ok:1});arBox.querySelector('.row').replaceChildren(el('div',{textContent:'Väntar på '+AR.pend.n+' …'}));arTry()},'gold'),Bt('Nej',()=>{if(!AR.pend)return;arE('ara',{to:AR.pend.w,mid:AR.pend.mid,ok:0});AR.pend=null;arClose();arLeave()})));
+ document.body.append(arBox);arBox._bar=bar;try{snd('warn')}catch(e){}}
+function arClose(){if(arBox){arBox.remove();arBox=null}}
+function arCancel(t,keep){if(AR.pend&&!AR.pend.me&&!keep)arLeave(true);AR.pend=null;arClose();if(t)msg(t)}
+function arTry(){const p=AR.pend;if(!p||!p.me||!p.them)return;AR.pend=null;arClose();AR.q=0;arE('arq',{q:0});arStart({mid:p.mid,opp:p.w,n:p.n,side:p.side})}
+// matchen börjar
+function arStart(o){const key='ar1:'+o.mid;const Zn=arZone(key);const back={z:Z.z,x:P.x,y:P.y};AR.m={mid:o.mid,opp:o.opp,n:o.n,side:o.side,open:performance.now()+30000,state:'wait',back,bot:o.bot||null,gone:0};
+ const sx=(o.side?Zn.N-2.5:2.5)*T,sy=15.5*T;travel(key,{x:sx,y:sy});P.hp=S.mhp;P.mp=S.mmp;P.db={};P.face=o.side?Math.PI:0;for(const gt of Zn.gates)for(let y=gt.y0;y<=gt.y1;y++)Zn.fb.add(y*Zn.N+gt.x);
+ msg('Arena 1 mot 1 mot '+o.n);if(o.bot)arSpawnBot(Zn,o.bot)}
+function arOpen(){const m=AR.m;if(!m||m.state!=='wait')return;m.state='fight';Z.fb&&Z.gates&&Z.gates.forEach(gt=>{for(let y=gt.y0;y<=gt.y1;y++)Z.fb.delete(y*Z.N+gt.x)});if(!m.bot)P.duel={with:m.opp,n:m.n,ar:1};else for(const b of mobs)if(b.arb){b.aggro=1;b.hx=15*T;b.hy=15*T;b.hold=0}try{snd('boss')}catch(e){}addShake(6)}
+function arEnd(win){const m=AR.m;if(!m||m.state==='done')return;m.state='done';P.duel=null;const r=arRec();if(!m.bot){if(win){r.w++;r.r+=15}else{r.l++;r.r=Math.max(0,r.r-10)}}dirty=1;
+ m.res=win;m.endT=performance.now();msg(win?'Seger! Du besegrade '+m.n+(m.bot?'':' · rating '+r.r):'Du föll mot '+m.n+(m.bot?'':' · rating '+r.r));try{snd(win?'lvl':'die')}catch(e){}
+ setTimeout(()=>{const b=m.back;AR.m=null;mobs=mobs.filter(x=>!x.arb);if(arIn()){travel(b&&okZ(b.z)?b.z:'stad',b&&okZ(b.z)?{x:b.x,y:b.y}:{});P.hp=S.mhp;P.mp=S.mmp}if(P.dead>0){P.dead=0;P.hp=S.mhp}},5000)}
+// förlust: du dog i arenan
+{const _dl=duelLost;duelLost=function(){const ar=P.duel&&P.duel.ar;if(!ar)return _dl.apply(this,arguments);const m=AR.m;P.duel=null;if(m&&room)arE('arw',{to:m.opp,mid:m.mid});P.hp=0;P.dead=6;P.db={};arEnd(false)}}
+{const _di=die;die=function(pvp){if(arIn()&&AR.m){if(AR.m.state==='done')return;P.hp=0;P.dead=6;P.db={};if(!AR.m.bot&&room)arE('arw',{to:AR.m.opp,mid:AR.m.mid});arEnd(false);return}return _di.apply(this,arguments)}}
+// varje bildruta
+function arTick(dt){if(!hero)return;arNet();const n=performance.now();AR.bt=(AR.bt||0)-dt;if(AR.bt<=0){AR.bt=2.5;arBeat()}arMatchTick();
+ if(AR.pend){const left=(AR.pend.exp-n)/1000;if(arBox&&arBox._bar)arBox._bar.style.width=Math.max(0,left/10*100)+'%';if(left<=0)arCancel(AR.pend.me?'Motståndaren svarade inte':'Tiden gick ut')}
+ const m=AR.m;if(!m)return;if(!arIn()){if(m.state!=='done'){AR.m=null;P.duel=null}return}
+ if(m.state==='wait'&&n>=m.open)arOpen();
+ if(!m.bot&&m.state!=='done'){const q=peers.get(m.opp);if(!q||q.z!==Z.z){m.gone+=dt;if(m.gone>8){msg(m.n+' lämnade arenan');arEnd(true)}}else m.gone=0}
+ mobs=mobs.filter(x=>x.arb);if(m.bot){const b=m.bref;if(b&&(b.dead||b.hp<=0)&&m.state!=='done')arEnd(true)}}
+{const _u2=update;update=function(dt){_u2.apply(this,arguments);try{arTick(dt||0)}catch(e){}}}
+// motståndaren blir fiende när grindarna öppnats (skadan går via duellsystemet)
+// HUD: nedräkning och status
+{const _dw=drawWeather;drawWeather=function(){_dw.apply(this,arguments);try{const t=[];const n=performance.now();
+ if(AR.q&&!AR.m){const s=Math.floor((Date.now()-AR.qT)/1000);t.push(['I kön · Arena 1 mot 1 · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'#ffcf6a',13])}
+ const m=AR.m;if(m&&arIn()){if(m.state==='wait'){const s=Math.ceil((m.open-n)/1000);t.push(['Grindarna öppnas om '+s,'#ffcf6a',s<=5?30:20])}else if(m.state==='fight'&&n-m.open<1500)t.push(['STRID!','#ff5a3a',40]);else if(m.state==='done')t.push([m.res?'SEGER':'FÖRLUST',m.res?'#9fe39a':'#ff5a5a',40])}
+ g.save();g.textAlign='center';let y=Math.max(150,H*.36);for(const [s,c,fs] of t){g.font='800 '+fs+'px Cinzel,serif';g.lineWidth=Math.max(4,fs/5);g.strokeStyle='#000';g.strokeText(s,W/2,y);g.fillStyle=c;g.fillText(s,W/2,y);y+=fs+8}g.restore()}catch(e){}}}
+// kolosseumets utseende: sandmönster, läktare och fällgaller
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!arIn())return;try{arStands(tm);const cx=15*T,cy=15*T;g.save();g.strokeStyle='rgba(120,80,40,.35)';g.lineWidth=3;g.beginPath();g.ellipse(cx,cy,3*T,3*T,0,0,7);g.stroke();g.beginPath();g.ellipse(cx,cy,7*T,7*T,0,0,7);g.stroke();
+  g.strokeStyle='rgba(120,30,20,.35)';g.lineWidth=6;for(const a of [.8,-.8]){g.beginPath();g.moveTo(cx-Math.cos(a)*1.8*T,cy-Math.sin(a)*1.8*T);g.lineTo(cx+Math.cos(a)*1.8*T,cy+Math.sin(a)*1.8*T);g.stroke()}
+  g.fillStyle='rgba(90,20,15,.25)';g.beginPath();g.arc(cx,cy,.9*T,0,7);g.fill();g.restore()}catch(e){}}}
+function arStands(tm){const cx=15*T,cy=15*T,R0=10.35*T,R1=14.5*T;g.save();
+ // läktare i ringar
+ for(let k=0;k<5;k++){const r=R0+k*(R1-R0)/5;g.strokeStyle=k%2?'#7a6450':'#8a7258';g.lineWidth=(R1-R0)/5;g.beginPath();g.arc(cx,cy,r+(R1-R0)/10,0,7);g.stroke()}
+ g.strokeStyle='#4a3a2c';g.lineWidth=4;g.beginPath();g.arc(cx,cy,R0,0,7);g.stroke();
+ // publik
+ for(let k=0;k<4;k++){const r=R0+(k+.5)*(R1-R0)/5,n=Math.round(r/18);for(let i=0;i<n;i++){const a=i/n*6.283+k*.3;if(Math.abs(Math.cos(a))>.93&&Math.abs(Math.sin(a))<.25)continue;const h=(i*7+k*13)%5,bob=Math.sin(tm*(3+h)+i)*1.6*(AR.m&&AR.m.state==='fight'?1.8:.6),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+  g.fillStyle=['#8a3a2a','#3a5a8a','#6a6a3a','#5a3a6a','#8a6a3a'][h];g.beginPath();g.ellipse(x,y+2+bob*.3,5,6,0,0,7);g.fill();g.fillStyle='#d8b088';g.beginPath();g.arc(x,y-5+bob,3.6,0,7);g.fill()}}
+ // valv och pelare i yttermuren
+ for(let i=0;i<24;i++){const a=i/24*6.283,x=cx+Math.cos(a)*(R1+.5*T),y=cy+Math.sin(a)*(R1+.5*T);g.fillStyle='#6a5442';g.fillRect(x-8,y-22,16,30);g.fillStyle='#2a1e16';g.beginPath();g.moveTo(x-5,y+8);g.lineTo(x-5,y-10);g.arc(x,y-10,5,Math.PI,0);g.lineTo(x+5,y+8);g.fill()}
+ // baner över grindarna
+ for(const s of [-1,1]){const x=cx+s*(R0+4),y=cy-T*1.6;g.fillStyle=s<0?'#8a1a22':'#1a3a7a';g.fillRect(x-7,y,14,26);g.beginPath();g.moveTo(x-7,y+26);g.lineTo(x,y+33);g.lineTo(x+7,y+26);g.fill();g.fillStyle='#d9a441';g.beginPath();g.arc(x,y+11,3.5,0,7);g.fill()}
+ g.restore()}
+{const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);if(!arIn()||!Z.gates)return;try{const n=performance.now(),m=AR.m,k=m&&m.state!=='wait'?Math.min(1,(n-m.open)/900):0;
+ for(const gt of Z.gates){const gx=gt.x*T,gy0=gt.y0*T,gy1=(gt.y1+1)*T,lift=k*(gy1-gy0)*.95;g.save();g.beginPath();g.rect(gx-4,gy0-T*2,T+8,gy1-gy0+T*2);g.clip();g.translate(0,-lift);
+  g.fillStyle='#2a2420';g.fillRect(gx+2,gy0-6,T-4,6);g.strokeStyle='#3a3430';g.lineWidth=5;for(let i=0;i<4;i++){const xx=gx+6+i*(T-12)/3;g.beginPath();g.moveTo(xx,gy0);g.lineTo(xx,gy1);g.stroke()}
+  g.lineWidth=4;for(let y=gy0+14;y<gy1;y+=22){g.beginPath();g.moveTo(gx+4,y);g.lineTo(gx+T-4,y);g.stroke()}g.fillStyle='#5a5048';for(let i=0;i<4;i++){const xx=gx+6+i*(T-12)/3;g.beginPath();g.moveTo(xx-3,gy1);g.lineTo(xx,gy1+8);g.lineTo(xx+3,gy1);g.fill()}g.restore()}}catch(e){}}}
+// öva mot bot
+const ARBD={latt:[.6,.6,'Lätt'],normal:[1,1,'Normal'],svar:[1.5,1.4,'Svår']};
+function arPractice(dk){if(AR.m){msg('Du är redan i en match');return}arLeave(true);const d=ARBD[dk]||ARBD.normal;const cls=['krigare','paladin','rogue','dh'][Math.random()*4|0];arStart({mid:'solo'+Date.now().toString(36),opp:'bot',n:'Arenakämpen ('+d[2]+')',side:0,bot:{dk,cls}})}
+function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race=['human','dvarg','orc','nattalf'][Math.random()*4|0];const m=mkMobFrom(0,Math.max(1,hero.lvl),(Zn.N-2.5)*T,15.5*T,{});
+ Object.assign(m,{arb:1,cls:bo.cls,race,lk:Object.assign({ap:fixAp(defAp(race))},{h:'Hjälm',a:'Pansar',w:bo.cls==='rogue'?'Dolk':bo.cls==='dh'?'Glaiv':bo.cls==='paladin'?'Klubba':'Svärd',sh:bo.cls==='krigare'||bo.cls==='paladin'?2:undefined}),n:'Arenakämpen',r:14,el:0,mhp:S.dmg*28*d[0],dmg:S.mhp*.065*d[1]/Math.max(.2,1-S.def/(S.def+60)),sp:150,aggro:0,hold:1});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m}
+// botten står still bakom grinden tills den öppnas
+{const _u3=update;update=function(){const m=AR.m;let held=[];if(m&&m.bot&&m.state==='wait')for(const b of mobs)if(b.arb){held.push([b,b.x,b.y]);b.aggro=0}_u3.apply(this,arguments);for(const [b,x,y] of held){b.x=x;b.y=y}}}
+{const _dm=drawMob;drawMob=function(m,tm){if(!m.arb)return _dm.apply(this,arguments);const mv=Math.hypot(m.x-(m._px||m.x),m.y-(m._py||m.y))>.3;m._px=m.x;m._py=m.y;const f=Math.atan2(P.y-m.y,P.x-m.x);
+ drawHero(m.x,m.y,m.cls,m.race,m.lk,f,mv?1:0,m.lunge>0?m.lunge:0,0,m.hit>0?1:0,m.dead?1:0,tm,m);g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,m.x,m.y-112);g.fillStyle='#ff8a6a';g.fillText(m.n,m.x,m.y-112);g.restore();hpBar(m.x,m.y-107,m.hp/m.mhp)}}
+// meny och panel
+PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
+ pnlB.append(Pp('Ställ dig i kön. När någon annan också köar får ni frågan om ni vill slåss. Svarar båda ja inom 10 sekunder hamnar ni i Kolosseum, i varsitt rum. Efter 30 sekunder öppnas grindarna och ni slåss till döden.',''),
+  kv([['Vinster',r.w],['Förluster',r.l],['Rating',r.r],['Spelare i kön just nu',AR.QL.size+(AR.q?1:0)]]),
+  el('div',{className:'row'},AR.q?Bt('Lämna kön',()=>{arLeave();renderPnl()},'red'):Bt('Ställ dig i kön',()=>{arJoin();renderPnl()},'gold',!!AR.m)),
+  H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe. Ger ingen rating.','small'),
+  el('div',{className:'row'},...Object.entries(ARBD).map(([k,d])=>Bt(d[2],()=>{closePnl();arPractice(k)},k==='normal'?'gold':'',!!AR.m))))};
+{const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);const b=el('button',{type:'button',className:'btn',textContent:'Arena 1 mot 1'+(AR.q?' · i kön':''),style:'min-height:56px;width:100%;margin-top:8px'});b.onclick=()=>openPnl('ar1');pnlB.append(b)}}
+// den som loggar ut mitt i en arenamatch hamnar i Kronstad nästa gång
+{const _ln=locNow;locNow=function(){if(arIn())return hero.loc||null;return _ln.apply(this,arguments)}}
+
 requestAnimationFrame(frame);
