@@ -191,6 +191,7 @@ body.pc #chat select,body.pc #chat input{min-height:30px;height:30px;font-size:1
 #meterF{position:fixed;z-index:30;right:10px;top:150px;width:230px;background:#140c0bdd;border:1px solid #6b5230;border-radius:10px;padding:5px}.mh{display:flex;gap:3px;margin-bottom:4px}.mh button{flex:1;background:#2a1a10;border:1px solid #3a2a22;border-radius:6px;color:var(--ink);font:700 11px sans-serif;padding:3px 0;cursor:pointer}.mh button:nth-last-child(-n+2){flex:0 0 24px}.mh button.on{border-color:var(--gold);color:var(--gold)}.mr{position:relative;height:18px;margin-top:2px;background:#000a;border-radius:3px;overflow:hidden;font:700 11px sans-serif}.mr b{position:absolute;left:0;top:0;bottom:0;opacity:.75}.mr span{position:absolute;left:5px;top:2px}.mr em{position:absolute;right:5px;top:2px;font-style:normal}.mr0{color:var(--mut);font-size:12px;text-align:center;padding:6px}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.jcard{background:#0d0807;border:1px solid #3a2a22;border-radius:10px;padding:9px}.jcard.done{opacity:.6}.jh{display:flex;align-items:center;gap:6px}.jh b{font:800 15px Cinzel,serif;color:#ff8a5a}.jh em{margin-left:auto;font-style:normal;font-size:11px;color:#7dff9a}.jd{font-size:13px;color:#d8ccb4;margin:4px 0}.jl{display:flex;flex-direction:column;gap:2px;font-size:12px}
 @media(max-width:760px){#tgtF{top:70px;left:auto;right:10px;width:170px}#partyF{top:auto;bottom:230px;width:140px}#meterF{top:auto;bottom:230px;right:10px;width:190px}}
+.hofwf{display:flex;flex-direction:column;gap:2px;background:linear-gradient(90deg,#3a2a10,#140c0b);border:1px solid #d9a441;border-radius:10px;padding:10px}.hofwf b{font:800 16px Cinzel,serif;color:#ffcf6a}.hofwf span{color:#d8ccb4;font-size:13px}
 .spbar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.spslot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid #6b5230;background:#140c0b;color:var(--ink);font:700 13px 'Alegreya Sans',sans-serif;min-height:58px}.spslot b{color:var(--gold);font-family:Cinzel,serif}.spslot.pick{border-color:#ffd97a;box-shadow:0 0 0 2px #ffd97a55;cursor:pointer}
 .spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.spcard{text-align:left;padding:9px 10px;border-radius:10px;border:1px solid;background:#0d0807;color:var(--ink);cursor:pointer;font:500 13px 'Alegreya Sans',sans-serif}.spcard.lock{opacity:.5}.spcard.sel{box-shadow:0 0 0 2px #ffd97a;background:#2a1a10}.sph{display:flex;align-items:center;gap:7px;margin-bottom:4px}.sph i{width:14px;height:14px;border-radius:4px;flex:none}.sph b{font:800 15px Cinzel,serif}.sph em{margin-left:auto;font-size:11px;color:#8fd0ff;font-style:normal}.spd{color:#d8ccb4;min-height:34px}.spm{color:var(--mut);font-size:12px;margin-top:4px}
 .stwrap{display:flex;gap:16px;align-items:flex-start}.stleft{flex:1;min-width:0}.stright{position:sticky;top:0;flex:none;width:300px;background:radial-gradient(circle at 50% 45%,#3a2420,#0d0807 70%);border:1px solid #3a2a22;border-radius:12px;padding:8px;text-align:center}.stright canvas{width:280px;height:340px;display:block;margin:0 auto}@media(max-width:760px){.stwrap{flex-direction:column-reverse}.stright{position:relative;width:100%}.stright canvas{width:220px;height:267px}}
@@ -386,19 +387,19 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <form id="chat" hidden><div class="crow"><select id="chSel" aria-label="Kanal"><option value="a">Allmän</option><option value="h">Handel</option><option value="p">Grupp</option><option value="g">Guild</option><option value="w">Viska</option><option value="n">Nära</option></select><input id="chatIn" maxlength="120" placeholder="Skriv… (/dansa, /vinka)" enterkeyhint="send"><button class="btn gold">Skicka</button><button type="button" class="x" id="chClose" aria-label="Stäng chatten">✕</button></div>
 <div class="crow" id="emoRow"><button type="button" class="btn" data-e="dans">Dansa</button><button type="button" class="btn" data-e="vinka">Vinka</button><button type="button" class="btn" data-e="sitt">Sitt</button><button type="button" class="btn" data-e="skratta">Skratta</button><button type="button" class="btn" data-e="buga">Buga</button></div></form>
 
-<script src="firebase-config.js?v=59"></script>
-<script src="firebase-bridge.js?v=59"></script>
-<script src="js/1-grund.js?v=59"></script>
-<script src="js/2-regler.js?v=59"></script>
-<script src="js/3-strid.js?v=59"></script>
-<script src="js/4-system.js?v=59"></script>
-<script src="js/5-grafik.js?v=59"></script>
-<script src="js/6-v5.js?v=59"></script>
-<script src="js/7-v6.js?v=59"></script>
-<script src="js/8-v7-v9.js?v=59"></script>
-<script src="js/9-v10.js?v=59"></script>
-<script src="js/10-v11.js?v=59"></script>
-<script src="js/11-start.js?v=59"></script>
-<script src="js/12-hudfit.js?v=59"></script>
+<script src="firebase-config.js?v=60"></script>
+<script src="firebase-bridge.js?v=60"></script>
+<script src="js/1-grund.js?v=60"></script>
+<script src="js/2-regler.js?v=60"></script>
+<script src="js/3-strid.js?v=60"></script>
+<script src="js/4-system.js?v=60"></script>
+<script src="js/5-grafik.js?v=60"></script>
+<script src="js/6-v5.js?v=60"></script>
+<script src="js/7-v6.js?v=60"></script>
+<script src="js/8-v7-v9.js?v=60"></script>
+<script src="js/9-v10.js?v=60"></script>
+<script src="js/10-v11.js?v=60"></script>
+<script src="js/11-start.js?v=60"></script>
+<script src="js/12-hudfit.js?v=60"></script>
 </body>
 </html>
