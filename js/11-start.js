@@ -957,4 +957,42 @@ function auUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=
 for(const ev of ['touchend','click','keydown'])addEventListener(ev,()=>{if(!AC||AC.state!=='running')auUnlock()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&AC&&AC.state!=='running')AC.resume()}catch(e){}});
 
+/* =================== ny huvudberättelse: från Kronstad genom alla zoner till Nidhögg =================== */
+STORY.length=0;STORY.push(
+ {n:'Kallelsen',txt:'Ilvara: Välkommen till Kronstad, hjälte. Sigillen över Valvet har spruckit och mörkret sipprar upp. Börja i Glödängarna söder om staden.',ty:'zone',z:'aska',c:1},
+ {n:'Askans plåga',txt:'Ilvara: Glödängarna kryllar av vandöda. Rensa ängarna, döda 10 monster där.',ty:'killz',z:'aska',c:10},
+ {n:'Härdad i elden',txt:'Ilvara: Du lär dig snabbt. Bli starkare innan du går djupare. Nå nivå 6.',ty:'lvl',c:6},
+ {n:'Djupet kallar',txt:'Ilvara: Under Glödängarna ligger Valvets djup. Gå ner och besegra Gravkungen på tredje våningen.',ty:'dung',c:1},
+ {n:'Kylan i norr',txt:'Ilvara: Gravkungen var bara en väktare. Spejarna säger att en onaturlig kyla sprider sig från Rimdalen. Res dit.',ty:'zone',z:'frost',c:1},
+ {n:'Vargarnas vinter',txt:'Ilvara: Frostvargarna har blivit galna av kylan. Döda 12 frostvargar.',ty:'kill',t:4,c:12},
+ {n:'Isens prövning',txt:'Ilvara: Kylan kommer från något djupare. Samla styrka, nå nivå 15.',ty:'lvl',c:15},
+ {n:'Brandgapet',txt:'Ilvara: Demoner kryper ur jordens sår i Brandgapet. Res dit.',ty:'zone',z:'helv',c:1},
+ {n:'Askans väktare',txt:'Ilvara: Demonerna bär Valvets märke. Döda 15 demoner.',ty:'kill',t:3,c:15},
+ {n:'Eldens lärdom',txt:'Ilvara: Du har stått emot elden. Nå nivå 26 innan du går vidare.',ty:'lvl',c:26},
+ {n:'Dimmyren',txt:'Ilvara: Häxan Murk i Dimmyren vet var sigillen bröts. Res till träsket.',ty:'zone',z:'trask',c:1},
+ {n:'Träskets hemlighet',txt:'Ilvara: Murk talar bara med den som visat sig värdig. Döda 15 varelser i Dimmyren.',ty:'killz',z:'trask',c:15},
+ {n:'Murks pris',txt:'Ilvara: Murk vill ha ett troféhuvud. Fäll en sällsynt fiende.',ty:'rare',c:1},
+ {n:'Sanden minns',txt:'Ilvara: Murk berättade om ruinerna av den gamla världen i Sandhavet. Res dit och döda 15 skorpioner som vaktar dem.',ty:'kill',t:7,c:15},
+ {n:'Den gamla världen',txt:'Ilvara: I sanden finns de gamla kungarnas spår. Bli starkare, nå nivå 44.',ty:'lvl',c:44},
+ {n:'Djupvikens ruiner',txt:'Ilvara: De gamla kungarnas hamn sjönk i Djupviken. Res dit och döda 15 drunknade.',ty:'kill',t:8,c:15},
+ {n:'Havets ekon',txt:'Ilvara: De drunknade viskar om en drake. Nå nivå 52.',ty:'lvl',c:52},
+ {n:'Mot himlen',txt:'Ilvara: Bara en väg upp återstår. Res till Molntopparna och döda 15 stormörnar.',ty:'kill',t:9,c:15},
+ {n:'Eldfjället',txt:'Ilvara: Från topparna såg du röken. Eldfjället vaknar. Res dit och döda 15 varelser.',ty:'killz',z:'vulkan',c:15},
+ {n:'Isborgen',txt:'Ilvara: Isdrottningen samlar sina väktare i Isborgen. Res dit och döda 15 varelser.',ty:'killz',z:'borg',c:15},
+ {n:'Ärkedemonen',txt:'Ilvara: Nu vet vi vem som bröt sigillen. Samla dina vänner och fäll Ärkedemonen i hans sal.',ty:'raid',c:1},
+ {n:'Världsrotens gnagare',txt:'Ilvara: Med Ärkedemonen fallen vaknar den sista väktaren. Nidhögg har lämnat porten. Fäll draken.',ty:'drake',c:1,ret:1},
+ {n:'Epilog',txt:'Ilvara: Nidhögg är fälld och sigillen håller igen, för den här gången. Ditt namn sjungs av barden i hela Kronstad. Tack, hjälte.',ty:'done',c:0});
+// Nidhögg räknas
+{const _dr=drReward;drReward=function(){const r=_dr.apply(this,arguments);try{storyProg('drake')}catch(e){}return r}}
+// kapitlen går vidare av sig själva ute i världen, bara början och slutet görs hos Ilvara
+function storyAdvance(){const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.4);hero.gold+=lv*40;bagAdd(mkItem(lv,.4,hero.cls));hero.story++;hero.sb=0;dirty=1;msg('Kapitel klart! +'+lv*40+' guld');try{snd('lvl')}catch(e){}
+ const n=STORY[hero.story];if(n){setTimeout(()=>{try{startCin('Ärkemagikern Ilvara',n.txt.replace(/^Ilvara: /,''),P.x,P.y,5)}catch(e){}},900);setTimeout(()=>{try{storyProg('check')}catch(e){}},50)}}
+{const _sp=storyProg;storyProg=function(ev,m){const s0=STORY[hero.story];if(s0&&s0.ty==='drake'&&ev==='drake'){hero.sb=1;msg('Berättelsen: gå tillbaka till Ilvara i Kronstad');dirty=1;return}
+ _sp.apply(this,arguments);const s=STORY[hero.story];if(s&&s.ty!=='done'&&!s.ret&&hero.sb>=s.c)storyAdvance()}}
+// nivåkapitel och zonkapitel kontrolleras även när man går in i en zon eller går upp i nivå
+{const _tr=travel;travel=function(){const r=_tr.apply(this,arguments);try{storyProg('zone')}catch(e){}return r}}
+// alla börjar om med den nya berättelsen en gång
+{const _fh=fixHero;fixHero=function(h){const n=_fh(h);if(n&&h){if(!h.sv2){n.story=0;n.sb=0;n.sv2=1;n.svNew=1}else n.sv2=1}return n}}
+{const _bg=begin;begin=function(h){const r=_bg.apply(this,arguments);try{if(h&&!h.sv2){h.sv2=1;h.story=0;h.sb=0}if(h&&h.svNew){delete h.svNew;setTimeout(()=>msg('Berättelsen har skrivits om! Börja om hos Ilvara i Kronstad och följ den genom alla zoner till Nidhögg.'),3500)}setTimeout(()=>{try{storyProg('check')}catch(e){}},1500)}catch(e){}return r}}
+
 requestAnimationFrame(frame);
