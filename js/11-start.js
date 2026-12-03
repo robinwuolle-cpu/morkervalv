@@ -560,7 +560,34 @@ function bfHud(l){if(!bfRow){bfRow=el('div',{id:'bfRow'});const hb=document.quer
  l.forEach((it,i)=>{let d=bfRow.children[i];if(!d){d=el('div',{className:'bi'});const cv=el('canvas',{width:44,height:44});d.append(cv,el('b'));bfRow.append(d)}const cv=d.firstChild,c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,22,22);bfDraw(c,11,11,20,it);
   d.title=BFI[it.k][3];const tt=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+'h':it.t>=60?Math.floor(it.t/60)+'m':Math.ceil(it.t)+'';d.lastChild.textContent=tt})}
 // över huvudet: ikoner ovanför livmätaren
-{const _hb=hpBar;hpBar=function(x,y,f){_hb.apply(this,arguments);try{let l=null,gu=false;if(hero&&x===P.x){l=bfMine();gu=!!hero.guild}else{for(const q of peers.values())if(q.x===x&&q.lk&&q.lk.bf){l=q.lk.bf.map(k=>({k}));gu=!!q.gn;break}}
+{const _hb=hpBar;hpBar=function(x,y,f){_hb.apply(this,arguments);try{let l=null,gu=false;if(hero&&x===P.x){l=bfMine().map(i=>Object.assign({own:1},i));gu=!!hero.guild}else{for(const q of peers.values())if(q.x===x&&q.lk&&q.lk.bf){l=q.lk.bf.map(k=>({k}));gu=!!q.gn;break}}
   if(!l||!l.length)return;l=l.slice(0,6);const s=13,w=l.length*(s+2)-2,y0=y-(gu?38:24);l.forEach((it,i)=>bfDraw(g,x-w/2+s/2+i*(s+2),y0,s,it))}catch(e){}}}
+
+/* =================== tooltip för buffs och debuffs: hovra med musen eller tryck =================== */
+const BFD={dmg:b=>'+'+Math.round(((b&&b.v)||1.3)*100-100)+' % skada.',def:()=>'Mer försvar, du tar mindre skada av slag.',dr:b=>'Du tar '+Math.round(100-((b&&b.v)||.85)*100)+' % mindre skada.',pimm:()=>'Du kan inte få debuffs.',
+ haste:b=>'+'+Math.round(((b&&b.v)||1.3)*100-100)+' % fart på attacker och förmågor.',dodge:()=>'Du undviker alla attacker.',immune:()=>'Du tar ingen skada och kan inte få debuffs.',crit:()=>'Alla dina träffar blir kritiska.',
+ hot:()=>'Läker dig en bit varje sekund.',mat:()=>'Du har ätit och får bonus från maten.',nid:()=>'+5 % kritisk träff. Nidhöggs huvud hänger i Kronstad.',gift:()=>'Lite naturskada var 3:e sekund, men skyddar dig mot Själaslukarens Blodsugning.',
+ poison:()=>'Tar giftskada varje sekund.',burn:()=>'Tar brandskada varje sekund.',slow:()=>'Rör dig långsammare.',freeze:()=>'Frusen: kan inte röra dig.',silence:()=>'Kan inte använda förmågor.',stun:()=>'Kan inte röra sig, slå eller använda förmågor.',fear:()=>'Springer iväg i panik.',
+ smitta:()=>'Skada varje sekund. Smittan hoppar till andra i närheten, håll avstånd.',vansinne:()=>'Själaslukaren styr dig och du slår dina vänner.'};
+let bfTip=null,bfTipT=0;const BFHIT=[];
+function bfTipShow(it,x,y){if(!bfTip){bfTip=el('div',{id:'bfTip'});document.body.append(bfTip);const st=document.createElement('style');st.textContent='#bfTip{position:fixed;z-index:60;pointer-events:none;max-width:220px;background:rgba(16,10,8,.95);border:1px solid #8a6a3a;border-radius:8px;padding:6px 8px;font:600 12px "Alegreya Sans",sans-serif;color:#f1e6cf;box-shadow:0 6px 18px #000a}#bfTip b{display:block;font:800 13px Cinzel,serif;margin-bottom:2px}#bfTip i{display:block;font-style:normal;color:#bfae90;margin-top:3px;font-size:11px}';document.head.append(st)}
+ const d=BFI[it.k];if(!d)return;let b=null;try{b=P.buffs[it.k]}catch(e){}const tl=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+' h '+Math.floor(it.t%3600/60)+' min kvar':it.t>=60?Math.floor(it.t/60)+' min '+Math.floor(it.t%60)+' s kvar':Math.ceil(it.t)+' s kvar';
+ bfTip.replaceChildren(el('b',{textContent:d[3]}),document.createTextNode((BFD[it.k]?BFD[it.k](it.own?b:null):'')),...(tl?[el('i',{textContent:(d[2]?'Buff · ':'Debuff · ')+tl})]:[el('i',{textContent:d[2]?'Buff':'Debuff'})]));
+ bfTip.querySelector('b').style.color=d[2]?'#9fe39a':'#ff8a8a';bfTip.hidden=false;const w=bfTip.offsetWidth,h=bfTip.offsetHeight;bfTip.style.left=Math.max(4,Math.min(innerWidth-w-4,x-w/2))+'px';bfTip.style.top=Math.max(4,y-h-12<4?y+18:y-h-12)+'px';bfTipT=performance.now()}
+function bfTipHide(){if(bfTip)bfTip.hidden=true}
+// ikonerna i HUD
+function bfHudTip(){if(!bfRow||bfRow._tip)return;bfRow._tip=1;bfRow.style.pointerEvents='auto';
+ const at=e=>{const d=e.target.closest('.bi');if(!d)return null;const i=[...bfRow.children].indexOf(d);const l=bfMine().slice(0,10);return l[i]?[Object.assign({own:1},l[i]),d.getBoundingClientRect()]:null};
+ bfRow.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const a=at(e);if(a)bfTipShow(a[0],a[1].left+a[1].width/2,a[1].top);else bfTipHide()});
+ bfRow.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')bfTipHide()});
+ bfRow.addEventListener('pointerdown',e=>{e.stopPropagation();const a=at(e);if(a)bfTipShow(a[0],a[1].left+a[1].width/2,a[1].top)})}
+{const _bh=bfHud;bfHud=function(){const r=_bh.apply(this,arguments);try{bfHudTip()}catch(e){}return r}}
+// ikonerna i världen: kom ihåg var de ritades
+{const _bd=bfDraw;bfDraw=function(c,x,y,s,it){_bd.apply(this,arguments);try{if(c===g){const m=g.getTransform(),dpr=cv.width/cv.clientWidth||1,px=(m.a*x+m.c*y+m.e)/dpr,py=(m.b*x+m.d*y+m.f)/dpr,ps=s*m.a/dpr;BFHIT.push({x:px,y:py,s:Math.max(ps,16),it:Object.assign({},it),f:performance.now()})}}catch(e){}}}
+function bfHitAt(x,y){const n=performance.now();for(let i=BFHIT.length-1;i>=0;i--){const h=BFHIT[i];if(n-h.f>120)continue;if(Math.abs(x-h.x)<=h.s/2+2&&Math.abs(y-h.y)<=h.s/2+2)return h}return null}
+{const _u=update;update=function(){_u.apply(this,arguments);try{const n=performance.now();while(BFHIT.length&&n-BFHIT[0].f>150)BFHIT.shift();if(BFHIT.length>400)BFHIT.splice(0,BFHIT.length-400);if(bfTip&&!bfTip.hidden&&bfTipT&&n-bfTipT>3500&&!bfTip._m)bfTipHide()}catch(e){}}}
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!hero)return;const h=bfHitAt(e.clientX,e.clientY);if(h){bfTipShow(Object.assign({own:h.it.own},h.it),h.x,h.y-h.s/2);bfTip._m=1}else if(bfTip&&bfTip._m){bfTip._m=0;bfTipHide()}});
+// tryck på en ikon i världen: visa tooltip i stället för att gå eller slå
+addEventListener('pointerdown',e=>{if(!hero||e.target!==cv)return;const h=bfHitAt(e.clientX,e.clientY);if(h){e.stopImmediatePropagation();e.preventDefault();if(bfTip)bfTip._m=0;bfTipShow(h.it,h.x,h.y-h.s/2)}else if(bfTip&&!bfTip.hidden&&e.pointerType!=='mouse')bfTipHide()},true);
 
 requestAnimationFrame(frame);
