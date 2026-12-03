@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=86;let updShown=false,verOn=false,updLater=0;
+const BUILD=87;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2340,6 +2340,10 @@ function h2storm(tm,W){const grip=()=>{cbRR(-8,-1.8,10,3.6,1.8);cbF(W||'#2a3a5a'
  if(Math.random()<.5){g.strokeStyle='#e8f6ff';g.lineWidth=1.1;const x0=8+Math.random()*26;let x=x0,y=(Math.random()<.5?-1:1)*3;g.beginPath();g.moveTo(x,y);for(let k=0;k<4;k++){x+=3+Math.random()*3;y+=(Math.random()-.5)*8;g.lineTo(x,y)}g.stroke()}
  g.strokeStyle='rgba(220,240,255,.5)';g.lineWidth=1;const sp=(tm*3)%1;g.beginPath();g.ellipse(20,0,10+sp*8,4+sp*3,0,Math.PI*(.2+sp),Math.PI*(1.1+sp));g.stroke();g.restore()}
 
+/* ---------- wipe i raid: när alla är döda räknar alla ner från 6 s i stället för 2 min ---------- */
+{let wipeMsg=0;const _uWp=update;update=function(dt,now){_uWp.apply(this,arguments);try{if(!hero||!Z||!['raid','raid2','drake'].includes(Z.z)||!(P.dead>6)){wipeMsg=0;return}
+ let any=false;for(const q of peers.values()){if(q.z!==Z.z||q.dummy)continue;if(!q.dead){any=true;break}}
+ if(!any){P.dead=6;if(!wipeMsg){wipeMsg=1;msg('Hela gruppen har fallit · ni återuppstår om 6 sekunder')}}}catch(e){}}}
 /* ---------- sömlösa zonbyten: ingen hoppande teleport, kameran och figuren glider över ---------- */
 const WSM={dx:0,dy:0,t:0,m:.4};let wNoResize=0;
 {const _rs=resize;resize=function(){if(wNoResize)return;return _rs.apply(this,arguments)}}
