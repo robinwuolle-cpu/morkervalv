@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=65;let updShown=false,verOn=false,updLater=0;
+const BUILD=66;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1705,9 +1705,11 @@ function namedDrop(id,lv,x,y){const L=NAMED[id];if(!L)return;const [n,s,b]=L[Mat
 {const _rrL=raReward;raReward=function(k){const id='raid:'+k.i;if(!lkTake(id))return;_rrL(k);const m=RAM[k.i];namedDrop(id,Math.max(26,hero.lvl)+DIFF[k.df].ilv+6*(k.n-1)+2,m&&m.x,m&&m.y)}}
 {const _drL=drReward;drReward=function(){if(Z.z!=='drake')return;if(!lkTake('nid')){cntAdd('nid');return}_drL();namedDrop('nid',Math.max(60,hero.lvl)+6,DM.x,DM.y)}}
 function lkRaid2(cid,m){if(!lkTake(cid))return false;namedDrop(cid,Math.max(60,hero.lvl)+4,m.x,m.y);return true}
+function jrnTp(inst){const from={raid:'stad',raid2:'borg',drake:'vulkan'}[inst];if(!from)return;if(!canTp())return;const zn=getZone(from),p=zn.portals.find(q=>q.to===inst);if(!p){msg('Hittar inte ingången');return}
+ const s=openSpot(zn,p.x,p.y+70)||{x:p.x,y:p.y+70};closePnl();chan={k:'mtp',to:{z:from,x:s.x,y:s.y},t:3,m:3,x:P.x,y:P.y};fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#5ab0ff',t:.6,m:.6});msg('Teleporterar till ingången till '+ZN[inst]+'…')}
 function jrnDaysLeft(){const d=new Date(),day=(d.getDay()+6)%7;return 7-day}
 PANELS.journal=T2=>{T2.textContent='Dungeon Journal';pnlB.append(Pp('Alla raider, deras bossar och vad de kan släppa. Varje boss ger loot en gång per vecka. Låsen släpps på måndag (om '+jrnDaysLeft()+' dagar).','small'));
- for(const r of JRN){pnlB.append(H3(r.n),Pp(r.lv+' · '+r.d,'small'));
+ for(const r of JRN){pnlB.append(H3(r.n),Pp(r.lv+' · '+r.d,'small'),el('div',{className:'row',style:'margin:2px 0 6px'},Bt('Teleportera till ingången',()=>jrnTp(r.z),'gold')));
   pnlB.append(el('div',{className:'jgrid'},...r.b.map(b=>el('div',{className:'jcard'+(lkHas(b.id)?' done':'')},el('div',{className:'jh'},el('b',{textContent:b.n}),el('em',{textContent:lkHas(b.id)?'✓ Lootad denna vecka':'Tillgänglig'})),el('div',{className:'jd',textContent:b.d}),
    el('div',{className:'jl'},...(NAMED[b.id]||[]).map(([n,s])=>el('span',{textContent:n+' · '+SLN[s],style:'color:'+RAR[3].c})))))))}};
 addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='l'&&!e.ctrlKey){e.preventDefault();if(pnlK==='journal')closePnl();else openPnl('journal')}},true);
