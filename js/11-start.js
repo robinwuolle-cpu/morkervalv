@@ -732,7 +732,11 @@ PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
   el('div',{className:'row'},AR.q?Bt('Lämna kön',()=>{arLeave();renderPnl()},'red'):Bt('Ställ dig i kön',()=>{arJoin();renderPnl()},'gold',!!AR.m)),
   H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe. Ger ingen rating.','small'),
   el('div',{className:'row'},...Object.entries(ARBD).map(([k,d])=>Bt(d[2],()=>{closePnl();arPractice(k)},k==='normal'?'gold':'',!!AR.m))))};
-{const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);const b=el('button',{type:'button',className:'btn',textContent:'Arena 1 mot 1'+(AR.q?' · i kön':''),style:'min-height:56px;width:100%;margin-top:8px'});b.onclick=()=>openPnl('ar1');pnlB.append(b)}}
+{const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);try{const grp=t=>{const v=[...pnlB.querySelectorAll('.mg')].find(x=>x.textContent===t);return v&&v.nextElementSibling};const tile=(ic,n,f)=>el('button',{type:'button',className:'mt',on:f},el('i',{textContent:ic}),el('span',{textContent:n}));
+ const pv=grp('PvP och socialt');if(pv)pv.prepend(tile('⚔️',AR.q?'Arena 1v1 · i kön':'Arena 1 mot 1',()=>openPnl('ar1')));
+ const mu=grp('Mest använt');if(mu)mu.append(tile('⚔️','Arena',()=>openPnl('ar1')));
+ const av=grp('Äventyr');if(av)av.append(tile('📜','Loren',()=>{closePnl();loreShow()}));
+ for(const b of [...pnlB.children])if(b.tagName==='BUTTON'&&b.textContent==='Se loren')b.remove()}catch(e){}}}
 // den som loggar ut mitt i en arenamatch hamnar i Kronstad nästa gång
 {const _ln=locNow;locNow=function(){if(arIn())return hero.loc||null;return _ln.apply(this,arguments)}}
 
