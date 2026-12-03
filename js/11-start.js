@@ -907,7 +907,7 @@ try{if(window.speechSynthesis){lsPickVoice();speechSynthesis.addEventListener('v
 function lsSpeak(text){LR.spDone=1;if(!window.speechSynthesis||!(SETG.sfx||SETG.mus))return 0;const v=lsVoice||lsPickVoice();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='sv-SE';if(v)u.voice=v;u.rate=.9;u.pitch=1.08;u.volume=1;LR.spDone=0;u.onend=u.onerror=()=>{LR.spDone=1};speechSynthesis.speak(u);return 1}catch(e){LR.spDone=1;return 0}}
 function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();auInit();if(!LR.bus||LR.bus.context!==AC){LR.bus=AC.createGain();LR.bus.connect(AUD.m)}LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(SETG.mus?1.4:0,AC.currentTime)}catch(e){}}
 {const _ls=loreShow;loreShow=function(){_ls.apply(this,arguments);LORE.forEach((s,i)=>s.d=LR.base[i]);LR.said=-1;const act=navigator.userActivation&&navigator.userActivation.isActive;LR.wait=act?0:1;if(!LR.wait)lsStart();
- if(LR.el){LR.el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();lsStart();return}try{speechSynthesis.cancel()}catch(e2){}LR.spDone=1},true)}}}
+ if(LR.el){LR.el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();return}try{speechSynthesis.cancel()}catch(e2){}LR.spDone=1},true);LR.el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();auUnlock();lsStart()}},true)}}}
 {const _le=loreEnd;loreEnd=function(){try{speechSynthesis.cancel()}catch(e){}try{if(LR.bus&&AC){LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(LR.bus.gain.value,AC.currentTime);LR.bus.gain.linearRampToValueAtTime(0,AC.currentTime+1.2)}}catch(e){}LR.wait=0;return _le.apply(this,arguments)}}
 {const _lf=loreFrame;loreFrame=function(now){if(!LR.on)return;
  if(LR.wait){const cv=LR.cv,dpr=Math.min(2,window.devicePixelRatio||1),w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}const c=LR.cx,tm=now/1000;c.setTransform(dpr,0,0,dpr,0,0);
@@ -950,5 +950,11 @@ lsSpeak=function(){lvStop2();LR.spDone=1;if(!(SETG.sfx||SETG.mus)||!AC||!LVB.len
 {const _le3=loreEnd;loreEnd=function(){lvStop2();return _le3.apply(this,arguments)}}
 // vänta in rösten även medan den laddas, så bild och röst följs åt
 {const _lf2=loreFrame;loreFrame=function(now){if(LR.on&&!LR.wait&&lvPend===LR.i&&LR.said===LR.i&&LR.t>.3){LR.t=.3}return _lf2.apply(this,arguments)}}
+
+
+/* ljudet låses upp på riktigt även på iPhone: click/touchend i stället för bara pointerdown */
+function auUnlock(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running'&&AC.resume)AC.resume();const b=AC.createBuffer(1,1,22050),s2=AC.createBufferSource();s2.buffer=b;s2.connect(AC.destination);s2.start(0);auInit();auVol()}catch(e){}}
+for(const ev of ['touchend','click','keydown'])addEventListener(ev,()=>{if(!AC||AC.state!=='running')auUnlock()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&AC&&AC.state!=='running')AC.resume()}catch(e){}});
 
 requestAnimationFrame(frame);
