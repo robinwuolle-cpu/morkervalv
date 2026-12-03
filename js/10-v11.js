@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=77;let updShown=false,verOn=false,updLater=0;
+const BUILD=78;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1378,10 +1378,16 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
    const s=72/210*WCS,o=(WCS-s)/2,zs=getZone('stad');x.strokeStyle='#8a6a44';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(X0+o+23.5/72*s,Y0+o+s);x.quadraticCurveTo(X0+WCS*.45,Y0+WCS*.85,X0+WCS/2,Y0+WCS);x.stroke();
    x.save();x.shadowColor='#000';x.shadowBlur=12;x.drawImage(zs.mm,X0+o,Y0+o,s,s);x.restore();x.strokeStyle='#d9a441';x.lineWidth=3;x.strokeRect(X0+o,Y0+o,s,s);continue}
   const zn=getZone(z);x.drawImage(zn.mm,X0,Y0,WCS,WCS);
-  const col=PCOL[z]||'#c8a070',gr=x.createRadialGradient(X0+WCS/2,Y0+WCS/2,20,X0+WCS/2,Y0+WCS/2,WCS*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=gr;x.fillRect(X0,Y0,WCS,WCS);
-  x.globalAlpha=.08;x.fillStyle=col;x.fillRect(X0,Y0,WCS,WCS);x.globalAlpha=1}
+}
+ // mjuk övergång mellan sammanhängande zoner: kartorna speglas en bit in i varandra
+ for(const z in WGP){if(z==='stad')continue;const [c,r]=WGP[z],za=getZone(z),Na=za.N;for(const d of ['e','s']){const nb=WGR[z]&&WGR[z][d];if(!nb||nb==='stad'||!WGP[nb])continue;const zb=getZone(nb),Nb=zb.N,b=Math.max(4,Math.round(Na*.05)),pa=WCS/Na,pb=WCS/Nb;
+  for(let i=0;i<b;i++){x.globalAlpha=.6*Math.pow(1-(i+.5)/b,1.2);
+   if(d==='e'){const X=(c+1)*WCS,Y=r*WCS;x.drawImage(zb.mm,i,0,1,Nb,X-(i+1)*pa,Y,pa,WCS);x.drawImage(za.mm,Na-1-i,0,1,Na,X+i*pb,Y,pb,WCS)}
+   else{const X=c*WCS,Y=(r+1)*WCS;x.drawImage(zb.mm,0,i,Nb,1,X,Y-(i+1)*pa,WCS,pa);x.drawImage(za.mm,0,Na-1-i,Na,1,X,Y+i*pb,WCS,pb)}}x.globalAlpha=1}}
+ // svag skugga runt hela landet i stället för runt varje zon
+ {const v=x.createRadialGradient(Wd/2,Hd/2,Math.min(Wd,Hd)*.3,Wd/2,Hd/2,Math.max(Wd,Hd)*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=v;x.fillRect(0,0,Wd,Hd)}
  // gränser mellan zoner
- x.setLineDash([6,6]);x.strokeStyle='rgba(240,220,180,.35)';x.lineWidth=1.5;for(const z in WGP){const [c,r]=WGP[z];for(const d of ['e','s']){const nb=WGR[z]&&WGR[z][d];const [c2,r2]=d==='e'?[c+1,r]:[c,r+1];const other=Object.keys(WGP).find(k=>WGP[k][0]===c2&&WGP[k][1]===r2);if(!other)continue;x.beginPath();if(d==='e'){x.moveTo((c+1)*WCS,r*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}else{x.moveTo(c*WCS,(r+1)*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}if(!nb){x.setLineDash([]);x.strokeStyle='rgba(20,12,8,.9)';x.lineWidth=6}x.stroke();x.setLineDash([6,6]);x.strokeStyle='rgba(240,220,180,.35)';x.lineWidth=1.5}}x.setLineDash([]);
+ x.setLineDash([6,6]);x.strokeStyle='rgba(240,220,180,.35)';x.lineWidth=1.5;for(const z in WGP){const [c,r]=WGP[z];for(const d of ['e','s']){const nb=WGR[z]&&WGR[z][d];const [c2,r2]=d==='e'?[c+1,r]:[c,r+1];const other=Object.keys(WGP).find(k=>WGP[k][0]===c2&&WGP[k][1]===r2);if(!other)continue;if(nb)continue;x.beginPath();if(d==='e'){x.moveTo((c+1)*WCS,r*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}else{x.moveTo(c*WCS,(r+1)*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}if(!nb){x.setLineDash([]);x.strokeStyle='rgba(20,12,8,.9)';x.lineWidth=6}x.stroke();x.setLineDash([6,6]);x.strokeStyle='rgba(240,220,180,.35)';x.lineWidth=1.5}}x.setLineDash([]);
  // ingångar till instanser
  const icon=(px,py,col,label)=>{x.save();x.translate(px,py);x.fillStyle=col;x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(0,-9);x.lineTo(8,0);x.lineTo(0,9);x.lineTo(-8,0);x.closePath();x.fill();x.stroke();x.font='700 12px sans-serif';x.textAlign='center';x.lineWidth=4;x.strokeText(label,0,-13);x.fillStyle=col;x.fillText(label,0,-13);x.restore()};
  for(const z in WGP){const zn=getZone(z);for(const p of zn.portals)if(WINST[p.to]){const [px,py]=wmFromWorld(z,p.x,p.y);icon(px,py,PCOL[p.to]||'#fff',WINST[p.to])}
