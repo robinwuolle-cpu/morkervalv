@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=129;let updShown=false,verOn=false,updLater=0;
+const BUILD=130;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -240,8 +240,8 @@ const _v11StR=v11St;v11St=function(o){_v11StR(o);if(!hero)return;const r=myRole(
  if(r==='heal')o.mmp=Math.round(o.mmp*1.15);
  if(hero.cls==='prast'){o.healm+=.15;o.mmp=Math.round(o.mmp*1.1)}};
 /* utseende: sköld och roll syns för andra */
-const _lkFullR=lkFull;lkFull=function(){const o=_lkFullR();if(hero){o.ro=myRole();if(hasShield())o.sh=({Tornsköld:2,Drakfjällssköld:3}[hero.eq.skold&&hero.eq.skold.b]||1)}return o};
-const _fixLookR=fixLook;fixLook=function(l){const o=_fixLookR(l);if(l&&typeof l==='object'){if(ROLN[l.ro])o.ro=l.ro;if(l.sh)o.sh=[1,2,3].includes(+l.sh)?+l.sh:1}return o};
+const _lkFullR=lkFull;lkFull=function(){const o=_lkFullR();if(hero){o.ro=myRole();if(hasShield())o.sh=({Tornsköld:2,Drakfjällssköld:3,Riddarsköld:4,Spiksköld:5,Skallsköld:6,Solsköld:7}[hero.eq.skold&&hero.eq.skold.b]||1)}return o};
+const _fixLookR=fixLook;fixLook=function(l){const o=_fixLookR(l);if(l&&typeof l==='object'){if(ROLN[l.ro])o.ro=l.ro;if(l.sh)o.sh=+l.sh>=1&&+l.sh<=7?+l.sh|0:1}return o};
 /* läkning till gruppen */
 function healParty(f,beam){let n=0;if(room&&P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>450)continue;
  room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});if(beam)fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#fff3b0',t:.45,m:.45});pop(q.x,q.y-70,'Läkt','#7dff9a');n++}if(n)cntAdd('heals');return n}
@@ -1622,10 +1622,10 @@ function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger
  default:return ab.d||''}}
 addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='p'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();if(pnlK==='spb')closePnl();else{spSel=null;openPnl('spb')}}},true);
 /* sköldar */
-SL.skold=['Rundsköld','Tornsköld','Drakfjällssköld'];SLN.skold='Sköld';LEG.skold=['Bastionen','Ekovalvet','Gryningsmuren'];
+SL.skold=['Rundsköld','Tornsköld','Drakfjällssköld','Riddarsköld','Spiksköld','Skallsköld','Solsköld'];SLN.skold='Sköld';LEG.skold=['Bastionen','Ekovalvet','Gryningsmuren'];
 const TWOH=['Stav','Båge','Glaiv'],shieldCls=()=>!!hero&&(hero.cls==='krigare'||hero.cls==='paladin');
 const shieldOK=()=>shieldCls()&&!!hero.eq.skold&&!(hero.eq.vapen&&TWOH.includes(hero.eq.vapen.b));
-{const _mkSK=mkItem;mkItem=function(lv,boost,cls,slot){if(!slot&&Math.random()<.07)slot='skold';return _mkSK(lv,boost,cls,slot)}}
+{const _mkSK=mkItem;mkItem=function(lv,boost,cls,slot){if(!slot&&Math.random()<(shieldCls()?.18:.12))slot='skold';return _mkSK(lv,boost,cls,slot)}}
 {const _etSK=equipToggle;equipToggle=function(it){if(it&&it.s==='skold'){const worn=hero.eq.skold&&hero.eq.skold.id===it.id;if(!worn){if(!shieldCls()){msg('Bara Warriors och Paladins kan bära sköld');return}if(hero.eq.vapen&&TWOH.includes(hero.eq.vapen.b)){msg('Du behöver ett enhandsvapen för att bära sköld');return}}
   if(worn){if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.eq.skold=null;hero.bag.push(it)}else{const old=hero.eq.skold;hero.eq.skold=it;hero.bag=hero.bag.filter(x=>x.id!==it.id);if(old)hero.bag.push(old);try{collect(it)}catch(e){}}
   sel=null;recalc();LK=look();LKF=lkFull();dirty=1;renderPnl();return}
@@ -1908,7 +1908,7 @@ GEN11.gmo=(Z,R,carve,P2)=>{Z.M.fill(3);const N=Z.N,C=N/2;for(let y=1;y<N-1;y++)f
 const GMLV=()=>60;
 function gmGear(cls){const lv=GMLV(),out=[],w=(CLW[cls]||['Svärd'])[0];
  for(const s of SLOTS){if(s==='pet')continue;const b=s==='vapen'?w:SL[s][0];out.push(admMk(s,b,3,lv))}
- if(cls==='krigare'||cls==='paladin'){const sk=[admMk('skold','Tornsköld',3,lv,'Bastionen · tornsköld'),admMk('skold','Rundsköld',3,lv,'Ekovalvet · rundsköld'),admMk('skold','Drakfjällssköld',3,lv,'Gryningsmuren · drakfjällssköld'),admMk('skold','Drakfjällssköld',4,lv,'Odödlig drakfjällssköld')];out.unshift(...sk)}
+ if(cls==='krigare'||cls==='paladin'){const sk=[admMk('skold','Tornsköld',3,lv,'Bastionen · tornsköld'),admMk('skold','Rundsköld',3,lv,'Ekovalvet · rundsköld'),admMk('skold','Drakfjällssköld',3,lv,'Gryningsmuren · drakfjällssköld'),admMk('skold','Riddarsköld',3,lv,'Ljusets vakt · riddarsköld'),admMk('skold','Spiksköld',3,lv,'Järnigeln · spiksköld'),admMk('skold','Skallsköld',3,lv,'Gravvaktarens sköld · skallsköld'),admMk('skold','Solsköld',3,lv,'Gryningens sol · solsköld'),admMk('skold','Drakfjällssköld',4,lv,'Odödlig drakfjällssköld')];out.unshift(...sk)}
  for(const s of SETSLOTS)out.push(mkSet('l',s,lv,cls));out.push(mkSet('l','vapen',lv,cls));out.push(mkImmortal());
  return out.map(it=>fixItem(it)||it)}
 for(const c of Object.keys(CL)){PANELS['gmv_'+c]=T2=>{T2.textContent=CL[c].n+'-förrådet';if(!isAdmin()){pnlB.append(Pp('Bara för admins.'));return}
@@ -2168,6 +2168,33 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
     // nitar
     g.fillStyle='#3a2c26';for(const [rx,ry] of [[-9.5,-13.5],[0,-14.3],[9.5,-14],[-9.8,-4],[9.9,-4],[-9.9,5],[10,5],[-9,11.5],[9,11.5],[0,15]]){g.beginPath();g.arc(rx,ry,1,0,7);g.fill()}g.fillStyle='#ffffff40';for(const [rx,ry] of [[-9.5,-13.5],[0,-14.3],[9.5,-14]]){g.beginPath();g.arc(rx-.3,ry-.3,.4,0,7);g.fill()}
     g.fillStyle='#ffffff30';g.beginPath();g.moveTo(-10,-14);g.lineTo(-7,-14.4);g.lineTo(-8.5,10);g.lineTo(-10.6,11);g.closePath();g.fill()}
+   g.restore();return}
+  if(lk.sh>=3&&lk.sh<=7){const ol=W||'#1a120c',S7=lk.sh,rv=(x2,y2,c2)=>{g.fillStyle=W||c2||'#3a2c26';g.beginPath();g.arc(x2,y2,.9,0,7);g.fill()};
+   if(S7===3){// drakfjällssköld: grönbrons med fjäll och ett horn i toppen
+    g.beginPath();g.moveTo(0,-12);g.quadraticCurveTo(11,-10,10,0);g.quadraticCurveTo(8,9,0,13);g.quadraticCurveTo(-8,9,-10,0);g.quadraticCurveTo(-11,-10,0,-12);g.closePath();cbF(W||'#3e6a44',2);
+    if(!W){g.save();g.clip();g.strokeStyle='#22402a';g.lineWidth=.9;for(let r=0;r<7;r++)for(let c=-3;c<=3;c++){const x2=c*4+(r%2?2:0),y2=-10+r*3.6;g.fillStyle=(r+c)%3?'#4e8456':'#5e9a64';g.beginPath();g.arc(x2,y2,2.4,.1,Math.PI-.1);g.fill();g.stroke()}g.restore();
+     g.strokeStyle='#c9a24a';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-12);g.quadraticCurveTo(11,-10,10,0);g.quadraticCurveTo(8,9,0,13);g.quadraticCurveTo(-8,9,-10,0);g.quadraticCurveTo(-11,-10,0,-12);g.stroke();
+     g.fillStyle='#e8dcc0';g.beginPath();g.moveTo(-2.4,-11);g.quadraticCurveTo(0,-19,3,-17);g.quadraticCurveTo(1,-14,2.4,-11);g.closePath();g.fill();g.strokeStyle='#8a7a60';g.lineWidth=.7;g.stroke();
+     g.fillStyle='#ffcf4a';g.beginPath();g.ellipse(0,-1,2.4,1.4,0,0,7);g.fill();g.fillStyle='#1a120c';g.fillRect(-.4,-2.2,.8,2.4)}}
+   else if(S7===4){// riddarsköld: lång drakform med blått fält och vitt kors
+    g.beginPath();g.moveTo(-9,-11);g.lineTo(9,-11);g.quadraticCurveTo(10,2,0,16);g.quadraticCurveTo(-10,2,-9,-11);g.closePath();cbF(W||'#2a4a9a',2);
+    if(!W){g.save();g.clip();g.fillStyle='#e8e4dc';g.fillRect(-1.8,-11,3.6,28);g.fillRect(-9,-5,18,3.6);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-9,-11,6,28);g.restore();
+     g.strokeStyle='#d8dee8';g.lineWidth=1.8;g.beginPath();g.moveTo(-9,-11);g.lineTo(9,-11);g.quadraticCurveTo(10,2,0,16);g.quadraticCurveTo(-10,2,-9,-11);g.stroke();
+     g.fillStyle='#ffd25a';g.beginPath();g.arc(0,-3.2,1.6,0,7);g.fill()}}
+   else if(S7===5){// spiksköld: mörk järnbuckla med stor mittspik och spikar runt kanten
+    if(!W){g.fillStyle='#8a8f98';for(let k=0;k<8;k++){const a2=k/8*6.283;g.save();g.rotate(a2);g.beginPath();g.moveTo(-1.6,-9.5);g.lineTo(0,-14);g.lineTo(1.6,-9.5);g.closePath();g.fill();g.restore()}}
+    g.beginPath();g.arc(0,0,10,0,7);cbF(W||'#3a3e46',2);
+    if(!W){g.strokeStyle='#9aa0aa';g.lineWidth=1.8;g.beginPath();g.arc(0,0,9.4,0,7);g.stroke();g.strokeStyle='#2a2c32';g.lineWidth=1;g.beginPath();g.arc(0,0,6,0,7);g.stroke();for(let k=0;k<8;k++){const a2=k/8*6.283;rv(Math.cos(a2)*7.8,Math.sin(a2)*7.8,'#c8ccd4')}
+     const sg=g.createRadialGradient(-1,-1,0,0,0,4);sg.addColorStop(0,'#f0f2f6');sg.addColorStop(1,'#6a6e78');g.fillStyle=sg;g.beginPath();g.arc(0,0,3.6,0,7);g.fill();g.fillStyle='#d8dce4';g.beginPath();g.moveTo(-1.2,-1);g.lineTo(0,-5.5);g.lineTo(1.2,-1);g.closePath();g.fill()}}
+   else if(S7===6){// skallsköld: svart sköld med benvit dödskalle och böjda horn
+    g.beginPath();g.moveTo(-10,-10);g.quadraticCurveTo(0,-13,10,-10);g.lineTo(9,4);g.quadraticCurveTo(5,11,0,13);g.quadraticCurveTo(-5,11,-9,4);g.closePath();cbF(W||'#24161c',2);
+    if(!W){g.strokeStyle='#7a1a22';g.lineWidth=1.8;g.stroke();g.fillStyle='#e8dcc4';for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*4,-5);g.quadraticCurveTo(sx*10,-9,sx*9,-15);g.quadraticCurveTo(sx*7,-10,sx*3,-7);g.closePath();g.fill()}
+     g.beginPath();g.ellipse(0,-1,5,5,0,0,7);g.fill();g.fillRect(-3,2,6,4);g.fillStyle='#24161c';g.beginPath();g.ellipse(-2,-1.4,1.5,1.8,0,0,7);g.ellipse(2,-1.4,1.5,1.8,0,0,7);g.fill();g.fillStyle='#ff3a2a';g.beginPath();g.arc(-2,-1.2,.6,0,7);g.arc(2,-1.2,.6,0,7);g.fill();g.fillStyle='#24161c';for(let k=-1;k<=1;k++)g.fillRect(k*1.6-.4,3,.8,3)}}
+   else{// solsköld: gyllene rund sköld med strålande sol
+    if(!W){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,4,0,0,16);gl.addColorStop(0,'rgba(255,220,120,.45)');gl.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,16,0,7);g.fill();g.restore()}
+    g.beginPath();g.arc(0,0,10,0,7);cbF(W||'#f0c040',2);
+    if(!W){const fg=g.createRadialGradient(-3,-3,1,0,0,10);fg.addColorStop(0,'#fff2b0');fg.addColorStop(1,'#c88a20');g.fillStyle=fg;g.beginPath();g.arc(0,0,9.2,0,7);g.fill();g.strokeStyle='#fff6d0';g.lineWidth=1.4;g.beginPath();g.arc(0,0,9.4,0,7);g.stroke();
+     g.fillStyle='#ffffff';for(let k=0;k<12;k++){const a2=k/12*6.283+tm*.3;g.save();g.rotate(a2);g.beginPath();g.moveTo(-1,-3.6);g.lineTo(0,-(k%2?6.5:8));g.lineTo(1,-3.6);g.closePath();g.fill();g.restore()}g.fillStyle='#fff8e0';g.beginPath();g.arc(0,0,3.2,0,7);g.fill();g.fillStyle='#e8a020';g.beginPath();g.arc(0,0,1.6,0,7);g.fill()}}
    g.restore();return}
   g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(9,-9,9,-2);g.quadraticCurveTo(8,7,0,11);g.quadraticCurveTo(-8,7,-9,-2);g.quadraticCurveTo(-9,-9,0,-10);g.closePath();cbF(W||(so?so.a:'#8a4a22'),2);
   if(!W){g.strokeStyle=so?stc:'#c9cfd8';g.lineWidth=1.8;g.stroke();g.fillStyle=so?stc:tab;g.beginPath();g.moveTo(0,-6);g.lineTo(4,0);g.lineTo(0,7);g.lineTo(-4,0);g.closePath();g.fill();g.fillStyle='#ffffff55';g.beginPath();g.ellipse(-4,-5,2,3,.4,0,7);g.fill()}g.restore()};
