@@ -732,7 +732,7 @@ PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
  pnlB.append(Pp('Ställ dig i kön. När någon annan också köar får ni frågan om ni vill slåss. Svarar båda ja inom 10 sekunder hamnar ni i Kolosseum, i varsitt rum. Efter 30 sekunder öppnas grindarna och ni slåss till döden.',''),
   kv([['Vinster',r.w],['Förluster',r.l],['Rating',r.r],['Spelare i kön just nu',AR.QL.size+(AR.q?1:0)]]),
   el('div',{className:'row'},AR.q?Bt('Lämna kön',()=>{arLeave();renderPnl()},'red'):Bt('Ställ dig i kön',()=>{arJoin();renderPnl()},'gold',!!AR.m)),
-  H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe. Ger ingen rating.','small'),
+  H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe med samma utrustning som du: lika mycket liv, skada och rustning (gearscore '+gearScore()+'). Ger ingen rating.','small'),
   el('div',{className:'row'},...Object.entries(ARBD).map(([k,d])=>Bt(d[2],()=>{closePnl();arPractice(k)},k==='normal'?'gold':'',!!AR.m))))};
 {const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);try{const grp=t=>{const v=[...pnlB.querySelectorAll('.mg')].find(x=>x.textContent===t);return v&&v.nextElementSibling};const tile=(ic,n,f)=>el('button',{type:'button',className:'mt',on:f},el('i',{textContent:ic}),el('span',{textContent:n}));
  const pv=grp('PvP och socialt');if(pv)pv.prepend(tile('⚔️',AR.q?'Arena 1v1 · i kön':'Arena 1 mot 1',()=>openPnl('ar1')));
@@ -778,20 +778,20 @@ function drawDom(m,tm){const d=m.db&&m.db.dom;if(!d)return;const y=m.y-m.r*2-44,
 {const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);try{for(const j of DJ)drawDj(j,tm);for(const m of mobs)if(!m.dead&&m.db&&m.db.dom)drawDom(m,tm)}catch(e){}}}
 
 /* =================== Arenakämpen: en datorstyrd motståndare som spelar som en riktig spelare =================== */
-const ABD={latt:{h:.75,d:.65,re:.15,sm:0,n:'Lätt'},normal:{h:1,d:.9,re:.45,sm:1,n:'Normal'},svar:{h:1.3,d:1.1,re:.8,sm:2,n:'Svår'}};
+const ABD={latt:{h:.8,d:.75,re:.15,sm:0,n:'Lätt'},normal:{h:1,d:1,re:.45,sm:1,n:'Normal'},svar:{h:1.1,d:1.1,re:.8,sm:2,n:'Svår'}};
 const ABCL={krigare:{w:'Svärd',h:'Hjälm',a:'Pansar',sh:2,mel:1,cd:.9,pa:1},paladin:{w:'Klubba',h:'Hjälm',a:'Pansar',sh:1,mel:1,cd:.95,pa:1},rogue:{w:'Dolk',h:'Huva',a:'Pansar',mel:1,cd:.55,pa:1},dh:{w:'Glaiv',h:'Huva',a:'Pansar',mel:1,cd:.7,pa:1},
  jagare:{w:'Båge',h:'Huva',a:'Pansar',rng:1,cd:1.05,col:'#d8c3a0'},magiker:{w:'Stav',h:'Spetshatt',a:'Klädnad',rng:1,cd:1.1,col:'#9fd8ff'},warlock:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#c77dff'},druid:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#9be07a'}};
 const ABN={krigare:'Krigaren',paladin:'Paladinen',rogue:'Skuggan',dh:'Demonjägaren',jagare:'Jägaren',magiker:'Magikern',warlock:'Häxmästaren',druid:'Druiden'};
 const BSH=[];
 // skapas i stället för den enkla botten
 arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race=(()=>{const k=Object.keys(RC);return k[Math.random()*k.length|0]})();const m=mkMobFrom(0,Math.max(1,hero.lvl),27.5*T,15.5*T,{});
- const mhp=Math.round(Math.max(S.mhp*1.5,dmgNow()*30)*D.h),base=S.mhp*.055*D.d/Math.max(.25,1-S.def/(S.def+60));
- Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign({ap:fixAp(defAp(race))},{h:C.h,a:C.a,w:C.w,sh:C.sh}),n:ABN[cls]+' ('+D.n+')',r:14,el:0,mhp,base,sp:180,aggro:0,hold:1,rewarded:1,xp:0,
+ const mhp=Math.round(S.mhp*D.h),base=S.dmg*D.d;
+ Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+' ('+D.n+')',r:14,el:0,mhp,base,sp:180,aggro:0,hold:1,rewarded:1,xp:0,
   cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
  if(AR.m)AR.m.n=m.n};
 // klassens förmågor: [namn, nedkylning, villkor, utförande]
 function abDist(m){return Math.hypot(P.x-m.x,P.y-m.y)}
-function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
+function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
 function abShot(m,k,spd,dmg,col,o){const a=Math.atan2(P.y-12-(m.y-30),P.x-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
 function abPose(m,k,dur){m.lk.pa=k;m.paT=performance.now()+dur*1000;m._paK=null;m._paS=null}
 const ABS={
@@ -920,5 +920,21 @@ function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.A
  // vänta in rösten innan scenen tonar ut
  const S=LORE[LR.i];if(S&&!LR.spDone&&LR.t>S.d-1.1&&LR.t<S.d+12)LR.t=S.d-1.1;
  return _lf.apply(this,arguments)}}
+
+/* loren: inspelad berättarröst (en fil per scen) */
+const LVA=[];let lvCur=null;
+function lvLoad(){if(LVA.length)return;for(let i=0;i<8;i++){const a=new Audio('lore/'+(i+1)+'.mp3?v='+BUILD);a.preload='auto';LVA.push(a)}}
+function lvDuck(on){try{if(!LR.bus||!AC)return;const g=LR.bus.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(SETG.mus?(on?.55:1.4):0,t+.4)}catch(e){}}
+function lvStop(){if(lvCur){try{lvCur.pause()}catch(e){}lvCur=null}lvDuck(false)}
+lsVoice=lsVoice||{name:'inspelad'};
+lsSpeak=function(){lvStop();LR.spDone=1;if(!(SETG.sfx||SETG.mus))return 0;const a=LVA[LR.i];if(!a)return 0;try{a.currentTime=0;a.volume=1;LR.spDone=0;lvCur=a;a.onended=()=>{if(lvCur===a){LR.spDone=1;lvCur=null;lvDuck(false)}};const p=a.play();if(p&&p.catch)p.catch(()=>{LR.spDone=1;lvCur=null;lvDuck(false)});lvDuck(true);if(a.duration&&isFinite(a.duration))setTimeout(()=>{const S=LORE[LR.i];if(S)S.d=Math.max(S.d,a.duration+1.3)},0);return 1}catch(e){LR.spDone=1;return 0}};
+{const _st=lsStart;lsStart=function(){lvLoad();return _st.apply(this,arguments)}}
+{const _ls2=loreShow;loreShow=function(){lvLoad();_ls2.apply(this,arguments);if(LR.el)LR.el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON'||LR.wait)return;lvStop();LR.spDone=1},true)}}
+{const _le2=loreEnd;loreEnd=function(){lvStop();return _le2.apply(this,arguments)}}
+
+
+// botten får samma utrustning som spelaren: utseende, liv, skada och rustning
+function abGearLook(){const o=Object.assign({},LKF||{});for(const k of ['mo','pe','em','cp','st','sk','rl','ti','gx','gt','nw','tau','pa','ds','bf','pb','hj','dj','kz','ins','ro','ml','fo','wg','au','ws','wt','sh'])delete o[k];return o}
+{const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.ai&&!(o&&o.dot)&&!(d instanceof Number))return _hm.call(this,m,(+d)*(1-S.def/(S.def+60)),o);if(m&&m.ai&&d instanceof Number&&!(o&&o.dot)){const n=new Number((+d)*(1-S.def/(S.def+60)));n.rk=d.rk;return _hm.call(this,m,n,o)}return _hm.apply(this,arguments)}}
 
 requestAnimationFrame(frame);
