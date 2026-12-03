@@ -377,7 +377,7 @@ function drawNidHead(tm,left){g.save();
 {const _dwN=drawWeather;drawWeather=function(){_dwN.apply(this,arguments);try{if(!hero||!(hero.nidBuff>Date.now()))return;const left=hero.nidBuff-Date.now(),hh=Math.floor(left/3600e3),mm=Math.floor(left%3600e3/60000);
  const t='Drakdräparens rop +5 % crit · '+(hh?hh+' h ':'')+mm+' min';g.save();g.font='800 12px Cinzel,serif';g.textAlign='left';g.lineWidth=4;g.strokeStyle='#000';g.strokeText(t,14,H-44);g.fillStyle='#ffb070';g.fillText(t,14,H-44);g.restore()}catch(e){}}}
 // hån: svärdet upp och skölden mot bröstet
-{const _ta=taunt;taunt=function(){const r=_ta.apply(this,arguments);try{P.tauA=performance.now();LKF=lkFull();setTimeout(()=>{try{LKF=lkFull()}catch(e){}},1200);if(typeof sndAt==='function')sndAt('taunt')}catch(e){}return r}}
+{const _ta=taunt;taunt=function(){const r=_ta.apply(this,arguments);try{P.tauA=performance.now();LKF=lkFull();setTimeout(()=>{try{LKF=lkFull()}catch(e){}},1200);if(typeof sndAt==='function'){sndAt('taunt');if(hero&&hero.cls==='paladin')setTimeout(()=>sndAt('dshield'),180)}}catch(e){}return r}}
 {const _lt=lkFull;lkFull=function(){const o=_lt.apply(this,arguments);if(performance.now()-(P.tauA||-1e9)<1150)o.tau=1;return o}}
 {const _flt=fixLook;fixLook=function(l){const o=_flt(l);if(l&&l.tau)o.tau=1;return o}}
 if(typeof SFX!=='undefined'){SFX.taunt=t=>{aNoise(t,.32,{f:420,f2:300,q:4,v:.35,a:.03,rv:.25});aNoise(t,.3,{f:1100,f2:800,q:5,v:.18,a:.03});aTone(t,140,.3,{type:'sawtooth',v:.05,lp:700});
@@ -424,7 +424,7 @@ function drawConsec(x,y,r,left,tm,full){const a=Math.min(1,left/.6,(full-left)*4
 // figurens armar under besvärjelserna och ljuseffekterna runt figuren
 {const _dh=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dh.apply(this,arguments);try{if(!lk||dead)return r;
   let pk='',pq=-1;if(lk.pa&&ref){pk=lk.pa;pq=ref._paK===pk&&ref._paS!=null?Math.min(1,(tm-ref._paS)/PAD[pk]):0}
-  g.save();g.translate(x,y);const IV=g.getTransform().invertSelf(),loc=d=>{if(!d)return null;const p=IV.transformPoint({x:d[0],y:d[1]});return[p.x,p.y]};const OH=loc(ref&&ref._oh)||[6,-80],TIP=loc(ref&&ref._tip)||[0,-118];g.globalCompositeOperation='lighter';
+  g.save();g.translate(x,y);const IV=g.getTransform().invertSelf(),loc=d=>{if(!d)return null;const p=IV.transformPoint({x:d[0],y:d[1]});return[p.x,p.y]};const OH=loc(ref&&ref._oh)||[6,-80],TIP=loc(ref&&ref._tip)||[0,-118];const WH=loc(ref&&ref._wh)||[TIP[0],TIP[1]+36];g.globalCompositeOperation='lighter';
   // Gudomlig sköld: gyllene sfär tätt runt rustningen
   if(lk.ds){const p=.85+.15*Math.sin(tm*4),R=34;g.save();g.translate(0,-30);g.scale(1,1.22);const sg=g.createRadialGradient(-8,-10,R*.2,0,0,R);sg.addColorStop(0,'rgba(255,250,225,.08)');sg.addColorStop(.75,'rgba(255,215,110,.18)');sg.addColorStop(.95,'rgba(255,225,140,.55)');sg.addColorStop(1,'rgba(255,240,190,0)');
    g.fillStyle=sg;g.globalAlpha=p;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.strokeStyle='rgba(255,236,170,.7)';g.lineWidth=1.6;g.beginPath();g.arc(0,0,R*.97,0,7);g.stroke();
@@ -443,8 +443,11 @@ function drawConsec(x,y,r,left,tm,full){const a=Math.min(1,left/.6,(full-left)*4
     for(let i=0;i<8;i++){const yy=-((tm*260+i*80)%600);g.fillStyle='rgba(255,250,220,'+.8*al+')';g.fillRect(Math.sin(i*2.3)*w*.6-1,yy,2,10)}}}
   // Hån för paladin: heligt ljus från himlen till svärdet
   if(lk.tau&&cls==='paladin'&&ref&&ref._tauS!=null){const k=Math.min(1,(tm-ref._tauS)/1.1);if(k>.15){const al=Math.sin(Math.min(1,(k-.15)/.85)*Math.PI),tx=TIP[0],ty=TIP[1];
-   const bw=10;const bg3=g.createLinearGradient(-bw,0,bw,0);bg3.addColorStop(0,'rgba(255,210,90,0)');bg3.addColorStop(.5,'rgba(255,252,225,'+al+')');bg3.addColorStop(1,'rgba(255,210,90,0)');g.fillStyle=bg3;g.fillRect(tx-bw,-640,bw*2,640+ty);
+   const bw=10;const bg3=g.createLinearGradient(tx-bw,0,tx+bw,0);bg3.addColorStop(0,'rgba(255,210,90,0)');bg3.addColorStop(.5,'rgba(255,252,225,'+al+')');bg3.addColorStop(1,'rgba(255,210,90,0)');g.fillStyle=bg3;g.fillRect(tx-bw,-640,bw*2,640+ty);
    const fl=g.createRadialGradient(tx,ty,0,tx,ty,30);fl.addColorStop(0,'rgba(255,255,240,'+al+')');fl.addColorStop(1,'rgba(255,210,90,0)');g.fillStyle=fl;g.beginPath();g.arc(tx,ty,30,0,7);g.fill();
+   g.save();g.lineCap='round';g.strokeStyle='rgba(255,215,110,'+al*.55+')';g.lineWidth=11;g.beginPath();g.moveTo(WH[0],WH[1]);g.lineTo(tx,ty);g.stroke();g.strokeStyle='rgba(255,255,235,'+al*.9+')';g.lineWidth=3.5;g.stroke();g.restore();
+   {const cy=ty-34-10*k,cs=10+4*al;g.strokeStyle='rgba(255,235,150,'+al+')';g.lineWidth=4;g.beginPath();g.moveTo(tx,cy-cs);g.lineTo(tx,cy+cs*1.2);g.moveTo(tx-cs*.75,cy-cs*.2);g.lineTo(tx+cs*.75,cy-cs*.2);g.stroke();const cg=g.createRadialGradient(tx,cy,0,tx,cy,cs*2.2);cg.addColorStop(0,'rgba(255,240,180,'+al*.5+')');cg.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=cg;g.beginPath();g.arc(tx,cy,cs*2.2,0,7);g.fill()}
+   {const rr=30+200*k;g.save();g.scale(1,.62);g.strokeStyle='rgba(255,225,130,'+(1-k)*.9+')';g.lineWidth=5*(1-k)+1;g.beginPath();g.arc(0,0,rr,0,7);g.stroke();g.restore()}
    g.strokeStyle='rgba(255,245,200,'+al*.8+')';g.lineWidth=1.5;for(let i=0;i<8;i++){const a=i*.785+tm*2;g.beginPath();g.moveTo(tx+Math.cos(a)*8,ty+Math.sin(a)*8);g.lineTo(tx+Math.cos(a)*(20+6*Math.sin(tm*12+i)),ty+Math.sin(a)*(20+6*Math.sin(tm*12+i)));g.stroke()}}}
   g.restore()}catch(e){try{g.restore()}catch(e2){}}return r}}
 if(typeof SFX!=='undefined'){
