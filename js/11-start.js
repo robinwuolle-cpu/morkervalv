@@ -456,4 +456,42 @@ if(typeof SFX!=='undefined'){
  SFX.holylight=t=>{[0,4,7,11].forEach((s,i)=>aTone(t,330*2**(s/12),.7,{type:'sine',v:.025,a:.5,rv:.6}));aNoise(t,.7,{f:3000,f2:7000,q:2,v:.04,a:.5});[0,4,7,12,16,19].forEach((s,i)=>aTone(t+.6+i*.03,784*2**(s/12),1.2,{v:.03,rv:.7}));aNoise(t+.6,1,{ft:'lowpass',f:3000,f2:800,v:.08,rv:.4})};
  Object.assign(GAP,{dshield:500,consec:500,holylight:500})}
 
+/* =================== Rättvisans hammare: pekar på målet, en lysande hammare slår ner och ljusringar snurrar runt huvudet =================== */
+PAD.hj=.45;const HJ=[];
+for(const a of AB.paladin||[])if(a.n==='Rättvisans hammare'){a.dd=3;a.range=Math.max(a.range||0,320)}
+function hjFx(x,y,r){HJ.push({x,y,r:r||14,t:0})}
+{const _cj=castAb;castAb=function(ab){let tg=null;if(ab&&ab.n==='Rättvisans hammare')try{tg=nearest(ab.range)}catch(e){}const r=_cj.apply(this,arguments);try{if(tg&&r!==false){P.face=Math.atan2(tg.y-P.y,tg.x-P.x);P.hjX=[Math.round(tg.x),Math.round(tg.y),Math.round(tg.r||14)];paSet('hj');hjFx(tg.x,tg.y,tg.r||14);tg.hjU=performance.now()+3000;if(typeof sndAt==='function')sndAt('hammer',tg.x,tg.y)}}catch(e){}return r}}
+{const _lh=lkFull;lkFull=function(){const o=_lh.apply(this,arguments);if(o.pa==='hj'&&P.hjX)o.hj=P.hjX;return o}}
+{const _fh2=fixLook;fixLook=function(l){const o=_fh2(l);if(l&&l.pa==='hj')o.pa='hj';if(l&&Array.isArray(l.hj)&&l.hj.length===3&&l.hj.every(v=>Number.isFinite(+v)))o.hj=l.hj.map(Number);return o}}
+// andra spelare ser också hammaren
+const HJseen=new Map();
+function hjPeers(){for(const q of peers.values()){if(q.z!==Z.z||!q.lk||!q.lk.hj)continue;const k=q.lk.hj.join(',');if(HJseen.get(q.id)===k)continue;HJseen.set(q.id,k);hjFx(q.lk.hj[0],q.lk.hj[1],q.lk.hj[2]);const m=mobs.find(m=>!m.dead&&Math.hypot(m.x-q.lk.hj[0],m.y-q.lk.hj[1])<40);if(m)m.hjU=performance.now()+3000}}
+function drawHammer(h,tm){const t=h.t,hit=h.y-h.r*2-2,top=hit-150;let y,rot,al;
+ if(t<.22){const k=t/.22;y=top-26;rot=Math.PI-1.3*k;al=k}else if(t<.34){const k=(t-.22)/.12;y=top-26+(hit-top)*k*k;rot=Math.PI-1.3+1.3*k;al=1}else{y=hit-26;rot=Math.PI;al=Math.max(0,1-(t-.34)/.5)}
+ g.save();g.translate(h.x,y);g.rotate(rot);g.globalAlpha=al;g.globalCompositeOperation='lighter';
+ const gl=g.createRadialGradient(0,-10,0,0,-10,46);gl.addColorStop(0,'rgba(255,245,200,.8)');gl.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gl;g.fillRect(-46,-56,92,92);
+ g.globalCompositeOperation='source-over';
+ // skaft
+ g.fillStyle='#fff2c0';g.strokeStyle='#c8902a';g.lineWidth=1.5;g.fillRect(-2.5,-6,5,40);g.strokeRect(-2.5,-6,5,40);g.fillStyle='#ffd25a';g.beginPath();g.arc(0,36,4,0,7);g.fill();
+ // huvud
+ const hg=g.createLinearGradient(0,-26,0,-4);hg.addColorStop(0,'#fffbe8');hg.addColorStop(1,'#ffcf5a');g.fillStyle=hg;g.beginPath();g.roundRect(-20,-26,40,20,4);g.fill();g.strokeStyle='#c8902a';g.lineWidth=2;g.stroke();
+ g.fillStyle='#ffe58a';g.fillRect(-24,-24,5,16);g.fillRect(19,-24,5,16);g.strokeRect(-24,-24,5,16);g.strokeRect(19,-24,5,16);
+ g.fillStyle='#fffdf0';g.fillRect(-1.5,-24,3,16);g.fillRect(-6,-18,12,3);
+ g.restore();
+ // smäll
+ if(t>=.32&&t<.9){const k=(t-.32)/.58;g.save();g.globalCompositeOperation='lighter';g.translate(h.x,hit);
+  const fl=g.createRadialGradient(0,0,0,0,0,50);fl.addColorStop(0,'rgba(255,255,235,'+(1-k)+')');fl.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=fl;g.beginPath();g.arc(0,0,50,0,7);g.fill();
+  g.strokeStyle='rgba(255,230,140,'+(1-k)+')';g.lineWidth=4*(1-k)+1;g.beginPath();g.ellipse(0,h.y-hit,20+90*k,(20+90*k)*.6,0,0,7);g.stroke();
+  g.lineWidth=2;for(let i=0;i<10;i++){const a=i*.628,d0=10+40*k,d1=d0+14*(1-k);g.beginPath();g.moveTo(Math.cos(a)*d0,Math.sin(a)*d0);g.lineTo(Math.cos(a)*d1,Math.sin(a)*d1);g.stroke()}g.restore()}}
+// snurrande ljusringar runt huvudet på bedövade fiender
+function drawHjRings(m,tm){const left=(m.hjU-performance.now())/1000;if(left<=0)return;const al=Math.min(1,left*2),y=m.y-m.r*2-24;g.save();g.translate(m.x,y);g.globalAlpha=al;g.globalCompositeOperation='lighter';
+ for(let i=0;i<2;i++){g.save();g.rotate(i?.25:-.2);g.strokeStyle='rgba(255,220,110,.9)';g.lineWidth=2;g.beginPath();g.ellipse(0,i*5,m.r*1.1+6,5,0,0,7);g.stroke();g.restore()}
+ for(let i=0;i<4;i++){const a=tm*4+i*1.571,x=Math.cos(a)*(m.r*1.1+6),yy=Math.sin(a)*5;g.fillStyle='rgba(255,250,220,1)';g.beginPath();g.moveTo(x,yy-5);g.lineTo(x+1.6,yy-1.6);g.lineTo(x+5,yy);g.lineTo(x+1.6,yy+1.6);g.lineTo(x,yy+5);g.lineTo(x-1.6,yy+1.6);g.lineTo(x-5,yy);g.lineTo(x-1.6,yy-1.6);g.closePath();g.fill()}
+ g.restore()}
+{const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);try{hjPeers();for(const h of HJ)drawHammer(h,tm);for(const m of mobs)if(!m.dead&&m.hjU)drawHjRings(m,tm)}catch(e){}}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{for(const h of HJ)h.t+=dt||0;for(let i=HJ.length-1;i>=0;i--)if(HJ[i].t>1)HJ.splice(i,1);
+ // lamslagen: kan inte röra sig eller slå, och slutar kasta besvärjelser
+ for(const m of mobs)if(m.hjU&&!m.dead&&performance.now()<m.hjU){m.db=m.db||{};if(!m.db.stun||m.db.stun.t<.2)m.db.stun={t:.3,dps:0,tk:.5};m.cast=null;m.casting=0}}catch(e){}}}
+if(typeof SFX!=='undefined'){SFX.hammer=(t,o)=>{const v=o?o.v:1;[0,7,12].forEach((s,i)=>aTone(t,523*2**(s/12),.35,{v:.03*v,a:.08,rv:.4}));aNoise(t+.28,.3,{ft:'lowpass',f:1400,v:.4*v,pan:o&&o.pan});aTone(t+.28,150,.35,{v:.2*v,f2:50});aTone(t+.3,1568,.9,{v:.05*v,rv:.6});aTone(t+.3,2093,.7,{v:.035*v,rv:.6})};GAP.hammer=300}
+
 requestAnimationFrame(frame);
