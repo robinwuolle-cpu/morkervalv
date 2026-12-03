@@ -306,7 +306,7 @@ function initBoss(n){const rb=RB[B.st],df=DIFF[B.df];B.mhp=Math.round(6000*(.6+.
 function bossState(){return leaderNow?{h:B.hp,m:B.mhp,x:B.x,y:B.y,tg:B.tg,ao:B.ao,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt}:remoteB}
 function raidPlayers(){const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='raid')a.push({id:q.id,x:q.x,y:q.y,dead:q.dead});return a}
 function raidUpdate(dt,now){
- const ps=raidPlayers(),lid=ps.map(p=>p.id).sort()[0];const lead=lid===myLab;
+ const ps=raidPlayers(),lid=ps.map(p=>p.id).filter(id=>!String(id).startsWith('bot:')).sort()[0];const lead=lid===myLab;
  if(lead&&!leaderNow){leaderNow=true;if(remoteB&&remoteB.m){Object.assign(B,{hp:remoteB.h,mhp:remoteB.m,x:remoteB.x,y:remoteB.y,k:remoteB.k,dead:remoteB.dd,st:remoteB.st||0,df:remoteB.df||0,pt:remoteB.pt||0,rt:15,ao:[],init:1})}else if(!B.init)initBoss(ps.length)}
  if(!lead){leaderNow=false;const q=[...peers.values()].find(q=>q.id===lid);remoteB=q&&q.b?q.b:remoteB}
  if(leaderNow){const rb=RB[B.st];

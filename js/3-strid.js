@@ -177,7 +177,7 @@ function findAct(){if(P.dead>0||chan)return null;const now=performance.now();if(
  for(const n of Z.nodes)if(now>=n.cd&&Math.hypot(n.x-P.x,n.y-P.y)<40)return{k:'node',n,l:(n.ore?'Bryt ':'Plocka ')+MATN[n.m].toLowerCase()};
  for(const p of Z.plots)if(p.seller&&Math.hypot(p.x-P.x,p.y-P.y)<55)return{k:'plot',p,l:'Titta i '+p.sn+'s stånd'};
  if(Z.fort&&Math.hypot(Z.fort.x-P.x,Z.fort.y-P.y)<130)return{k:'fort',l:hero.guild?'Erövra Askfortet':'Askfortet (kräver guild)'};
- let bq=null,bd=95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||q.dummy||q.lk.st)continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;bq=q}}
+ let bq=null,bd=95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||q.dummy||q.bot||q.lk.st)continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;bq=q}}
  if(bq)return{k:'peer',q:bq,l:bq.n+' · alternativ'};return null}
 function doAct(){const a=ACT;if(!a)return;if(a.k==='mon'){salute();return}if(a.k==='v10'){a.f();return}if(a.k==='st'){if(a.s.k==='qg')qgZone=a.s.zq;openPnl(a.s.k)}else if(a.k==='node')startGather(a.n);else if(a.k==='fish')startFish(a.f);else if(a.k==='chest')openChest(a.c);else if(a.k==='wp')openPnl('wp');
  else if(a.k==='peer'){plrSel=a.q.id;openPnl('plr')}else if(a.k==='npc')npcSay(a.n,performance.now());else if(a.k==='plot'){ahSeller=a.p.seller;ahTab='kop';openPnl('ah')}else if(a.k==='fort')fortStart();else if(a.k==='door')useDoor(a.d)}
@@ -495,7 +495,7 @@ const bgEnemy=q=>!!q&&!inParty(q.id)&&(q.bt||q.id)!==bgTeam();
 const bgOk=b=>!!(b&&Array.isArray(b.p)&&b.p.length===3&&b.p.every(x=>x&&typeof x==='object')&&b.s&&typeof b.s==='object');
 const bgOut=L=>({p:L.p.map(x=>({o:String(x.o||'').slice(0,60),v:Math.round(x.v)})),s:Object.fromEntries(Object.entries(L.s).sort((x,y)=>y[1]-x[1]).slice(0,8).map(([k,v])=>[k,Math.floor(v)])),w:L.w,k:L.k});
 function bgUpdate(dt){const ps=[{t:bgTeam(),x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='bg')ps.push({id:q.id,t:q.bt||q.id,x:q.x,y:q.y,dead:q.dead});
- const lid=[myLab,...ps.slice(1).map(p=>p.id)].sort()[0];
+ const lid=[myLab,...ps.slice(1).map(p=>p.id)].filter(id=>!String(id).startsWith('bot:')).sort()[0];
  if(lid===myLab){if(!bgL)bgL=bgOk(bgS)&&bgS.k?{p:bgS.p.map(x=>({o:x.o,v:+x.v||0})),s:Object.assign({},bgS.s),w:bgS.w,k:bgS.k,wt:10}:{p:[0,0,0].map(()=>({o:'',v:0})),s:{},w:'',k:Date.now(),wt:0};
   if(bgL.w){bgL.wt-=dt;if(bgL.wt<=0)bgL={p:[0,0,0].map(()=>({o:'',v:0})),s:{},w:'',k:Date.now(),wt:0}}
   else{Z.bgp.forEach((pt,i)=>{const c={};for(const p of ps){if(p.dead)continue;if(Math.hypot(p.x-pt.x,p.y-pt.y)<3.5*T)c[p.t]=(c[p.t]||0)+1}

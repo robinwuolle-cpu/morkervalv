@@ -516,7 +516,7 @@ function mini(){const s=208,tx=P.x/T,ty=P.y/T,span=40,k=s/span;mc.imageSmoothing
  for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z)dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(P.x,P.y,'#ffffff',6)}
 let hudK='',hudT=0;
 function hud(force){const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
- const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy)n++;const tot=peers.size-(peers.has('__lakdocka')?1:0);
+ const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;const tot=[...peers.values()].filter(q=>!q.dummy&&!q.bot).length;
  $('#hpI').style.width=Math.max(0,P.hp/S.mhp*100)+'%';$('#hpT').textContent=Math.ceil(Math.max(0,P.hp))+' / '+Math.round(S.mhp);
  $('#mpI').style.width=Math.max(0,P.mp/S.mmp*100)+'%';$('#mpT').textContent=Math.floor(P.mp);$('#lvB').textContent=hero.lvl;$('#nmT').textContent=hero.name;drawPortrait();
  $('#lvT').textContent='Nivå '+hero.lvl+(hero.par?' · P'+hero.par:'')+(isNight()?' · natt':'');$('#xpB').style.width=(hero.lvl>=60?Math.min(100,hero.pxp/parNeed()*100):Math.min(100,hero.xp/need(hero.lvl)*100))+'%';$('#goldT').textContent=hero.gold+' guld'+(hero.sp||talPts()>talUsed()?' · ✦ poäng':'');

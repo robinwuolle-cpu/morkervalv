@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=63;let updShown=false,verOn=false,updLater=0;
+const BUILD=64;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1066,7 +1066,7 @@ function drTrue(frac,tag){if(P.dead>0||!S)return;const mit=1-S.def/(S.def+60);le
 function drSegD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/l));return Math.hypot(px-ax-vx*t,py-ay-vy*t)}
 function drStar(e){const p=[];for(let i=0;i<5;i++){const a=e.a+i*Math.PI*2/5-Math.PI/2;p.push([e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r])}return[0,2,4,1,3,0].map(i=>p[i])}
 function drUpdate(dt,now){if(!Z.drHome)return;drTick();
- const ps=drPlayers(),lid=ps.map(p=>p.id).sort()[0],lead=lid===myLab;
+ const ps=drPlayers(),lid=ps.map(p=>p.id).filter(id=>!String(id).startsWith('bot:')).sort()[0],lead=lid===myLab;
  if(lead&&!DR.lead){DR.lead=true;if(drRemote&&drRemote.m){Object.assign(DR,{hp:drRemote.h,mhp:drRemote.m,x:drRemote.x,y:drRemote.y,f:drRemote.f,ph:drRemote.ph,fly:drRemote.fl,dd:drRemote.dd,k:drRemote.k,pt:drRemote.pt,en:drRemote.en,mo:'',ev:[],cd:{},rt:20,init:1,flyT:drRemote.fl?12:0})}else if(!DR.init)drReset(ps.length)}
  if(!lead){DR.lead=false;const q=[...peers.values()].find(q=>q.id===lid);if(q&&q.dr)drRemote=q.dr}
  if(DR.lead)drLead(dt,ps);
@@ -1252,7 +1252,7 @@ function raReward(k){const i=k.i,n=k.n,df=k.df,rb=RB[i];cntAdd('rboss');const il
   if(Math.random()<.3*n)drops.push(mkPet(['drake','spokkatt','kraka'][Math.random()*3|0]));if(Math.random()<(.25+df*.1)*n){drops.push(mkImmortal());setTimeout(()=>msg('Odödlighetens mantel föll!'),2700)}storyProg('raid')}
  const bx=RAM[i]?RAM[i].x:P.x,by=RAM[i]?RAM[i].y:P.y;for(const it of drops){const a=Math.random()*6.28;loot.push({x:bx+Math.cos(a)*50,y:by+40+Math.sin(a)*30,k:'sak',it})}dirty=1;save()}
 raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
- const ps=raPlayers(),lid=ps.map(p=>p.id).sort()[0],lead=lid===myLab;
+ const ps=raPlayers(),lid=ps.map(p=>p.id).filter(id=>!String(id).startsWith('bot:')).sort()[0],lead=lid===myLab;
  if(lead&&!RA.lead){RA.lead=true;if(raRemote){Object.assign(RA,{df:raRemote.df,ts:raRemote.ts.slice(),rit:raRemote.rit,kl:raRemote.kl.slice(),init:1,bs:raRemote.bs.map(b=>({i:b.i,n:b.n,hp:b.h,mhp:b.m,x:b.x,y:b.y,tg:b.tg,aocd:3,ao:[],aid:0}))})}else if(!RA.init)RA.init=1}
  if(!lead){RA.lead=false;const q=[...peers.values()].find(q=>q.id===lid);if(q&&q.ra)raRemote=q.ra}
  if(RA.lead)raLead(dt,ps);
@@ -1644,7 +1644,7 @@ let allyF=null,pfLast='';
 function pfList(){const a=[{id:'me',n:hero.name,c:hero.cls,hp:P.hp/S.mhp,dead:P.dead>0,ro:myRole(),far:false}];
  if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);a.push(q?{id:q.id,n:q.n,c:q.c,hp:num(q.hp,1),dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg',far:q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>450}:{id:x.p,n:x.n,c:'krigare',hp:0,dead:false,off:1,far:true})}
  const d=peers.get('__lakdocka');if(d&&Z.z==='stad'&&Math.hypot(d.x-P.x,d.y-P.y)<320)a.push({id:d.id,n:d.n,c:'krigare',hp:d.hp,dead:false,ro:'tank',far:false,dummy:1});return a}
-function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L.some(x=>x.dummy))){if(f)f.hidden=true;return}
+function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L.some(x=>x.dummy||x.bot))){if(f)f.hidden=true;return}
  if(!f){f=el('div',{id:'partyF'});document.body.append(f)}f.hidden=false;
  const key=L.map(x=>x.id+':'+Math.round(x.hp*100)+(x.dead?'d':'')+(x.far?'f':'')+(allyF===x.id?'*':'')).join('|');if(key===pfLast)return;pfLast=key;
  f.replaceChildren(...L.map(x=>{const col=(CL[x.c]||{}).col||'#888',b=el('button',{type:'button',className:'pf'+(allyF===x.id?' sel':'')+(x.far?' far':'')+(x.dead?' dead':''),on:()=>{allyF=allyF===x.id?null:x.id;pfLast='';pfUI();if(allyF)msg('Läkfokus: '+x.n)}},
@@ -1846,4 +1846,75 @@ const MENU_G=[
   if(gn==='Mest använt')for(const [lab,ic,f] of extra)tiles.push(el('button',{type:'button',className:'mt',on:f},el('i',{textContent:ic}),el('span',{textContent:lab})));
   if(tiles.length)pnlB.append(el('div',{className:'mg'},gn),el('div',{className:'mtg'+(gn==='Mest använt'?' big':'')},...tiles))}
  const rest=[...old.keys()].filter(k=>!used.has(k));if(rest.length)pnlB.append(el('div',{className:'mg'},'Övrigt'),el('div',{className:'mtg'},...rest.map(lab=>el('button',{type:'button',className:'mt',on:()=>old.get(lab).click()},el('i',{textContent:'•'}),el('span',{textContent:lab})))))}}
+
+/* =================== GM Island och botar för admins =================== */
+Object.assign(ZN,{gmo:'GM Island'});PCOL.gmo='#4ad0ff';
+PAL.gmo={f:['#c8b078','#c4ab72','#ccb47c','#c0a86e'],w:['#2a6a8a','#28668a','#2c6e8e','#286488'],top:'#4a9ac8',face:'#1a4a6a',fog:.1};
+GEN11.gmo=(Z,R,carve,P2)=>{Z.M.fill(3);const N=Z.N,C=N/2;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const d=Math.hypot(x+.5-C,(y+.5-C)*1.15);if(d<14+Math.sin(Math.atan2(y-C,x-C)*5)*1.5)Z.M[y*N+x]=0}
+ Z.sx=C*T;Z.sy=(C+6)*T;Z.safe={x:C,y:C,r:20};Z.portals=[{...P2(C,C+10),to:'stad'}];
+ const CLS=Object.keys(CL);CLS.forEach((c,i)=>{const a=-Math.PI/2+(i/(CLS.length))*Math.PI*2,x=C+Math.cos(a)*8.5,y=C+Math.sin(a)*7.5;Z.st.push({k:'gmv_'+c,...P2(x,y),n:CL[c].n+'-förrådet'})});
+ Z.st.push({k:'gmbot',...P2(C,C),n:'Botmästaren'});Z.labels.push({x:C*T,y:(C-11)*T,t:'GM Island · bara för admins'});
+ for(let k=0;k<12;k++){const a=k/12*6.28;Z.torches.push({x:(C+Math.cos(a)*12.5)*T,y:(C+Math.sin(a)*11)*T,post:1})}};
+{const _trG=travel;travel=function(to,o){if(to==='gmo'&&!isAdmin()){msg('GM Island är bara för admins');return}const r=_trG(to,o);try{botsArrive()}catch(e){}return r}}
+/* ---------- försäljare med toppgrejer ---------- */
+const GMLV=()=>Math.max(60,hero.lvl)+10;
+function gmGear(cls){const lv=GMLV(),out=[],w=(CLW[cls]||['Svärd'])[0];
+ for(const s of SLOTS){if(s==='pet')continue;const b=s==='vapen'?w:SL[s][0];out.push(admMk(s,b,3,lv))}
+ if(cls==='krigare'||cls==='paladin')out.push(admMk('skold','Drakfjällssköld',3,lv));
+ for(const s of SETSLOTS)out.push(mkSet('l',s,lv,cls));out.push(mkSet('l','vapen',lv,cls));out.push(mkImmortal());
+ return out.map(it=>fixItem(it)||it)}
+for(const c of Object.keys(CL)){PANELS['gmv_'+c]=T2=>{T2.textContent=CL[c].n+'-förrådet';if(!isAdmin()){pnlB.append(Pp('Bara för admins.'));return}
+ const items=gmGear(c);pnlB.append(Pp('Toppgrejer för '+CL[c].n+' på nivå '+GMLV()+'. Allt är gratis för admins.'+(hero.cls!==c?' Obs: du spelar '+CL[hero.cls].n+', så vissa föremål passar inte din klass.':''),'small'));
+ pnlB.append(el('div',{className:'row'},Bt('Utrusta allt direkt',()=>{const g2=gmGear(c);for(const it of g2){if(it.s==='skold'){if(hero.cls==='krigare'||hero.cls==='paladin')hero.eq.skold=it;continue}if(SLOTS.includes(it.s)&&!(it.set==='l'&&hero.eq[it.s]&&hero.eq[it.s].set==='l'))hero.eq[it.s]=it}recalc();LK=look();LKF=lkFull();P.hp=S.mhp;P.mp=S.mmp;dirty=1;msg('Fullt utrustad med toppgrejer');renderPnl()},'gold'),Bt('Fyll på drycker',()=>{hero.pots=Math.max(hero.pots,99);dirty=1;msg('99 drycker')})));
+ pnlB.append(el('div',{className:'list'},...items.map(it=>{const row=LI(it.n,SLN[it.s]+' · nivå '+it.lv+' · '+RAR[it.r].n+(it.set?' · set':''),RAR[it.r].c);row.append(Bt('Ta',()=>{if(!bagAdd(it)){msg('Väskan är full');return}dirty=1;msg('La '+it.n+' i väskan');row.remove()}));return row})))}}
+/* ---------- botar ---------- */
+const BOTS=[];let botN=0;
+const BOTDEF={tank:{cls:'krigare',n:'Tank',lk:{h:'Hjälm',a:'Pansar',w:'Svärd',sh:1}},heal:{cls:'prast',n:'Healer',lk:{h:'Huva',a:'Klädnad',w:'Stav'}},dps:{cls:'magiker',n:'DPS',lk:{h:'Spetshatt',a:'Klädnad',w:'Stav'}}};
+function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');return}if(BOTS.length>=4){msg('Max 4 botar (en full grupp med dig)');return}const d=BOTDEF[role]||BOTDEF.dps,race=['human','dvarg','orc','nattalf'][botN%4];
+ const b={id:'bot:'+(++botN),bot:1,role,n:'Bot-'+d.n+(BOTS.filter(x=>x.role===role).length+1),c:d.cls,r:race,lk:Object.assign({ap:fixAp(defAp(race)),ro:role==='heal'?'heal':role},d.lk),x:P.x+(Math.random()-.5)*80,y:P.y+50,f:Math.PI/2,wk:0,hp:1,mhp:1,cd:0,dead:0,resp:0,swing:0};
+ BOTS.push(b);botStats();msg(b.n+' går med i din grupp');pfLast=''}
+function botStats(){for(const b of BOTS){const m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr}}
+function botClear(){BOTS.length=0;for(const k of [...peers.keys()])if(String(k).startsWith('bot:'))peers.delete(k);msg('Botarna har lämnat gruppen');pfLast=''}
+function botsArrive(){for(const [i,b] of BOTS.entries()){const s=openSpot(Z,P.x+((i%2)?50:-50),P.y+40+i*10)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y}}
+function botPeer(b){return{id:b.id,bot:1,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:''}}
+function botHurt(b,d){if(b.dead)return;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
+function botHeal(b,f){if(b.dead)return;const v=b.mhp*f;b.hp=Math.min(b.mhp,b.hp+v);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
+function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else{b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
+function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}return best}
+function botHitTarget(b,m,d){if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}return}
+ if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;return}
+ hitMob(m,d,{noMeter:1})}
+function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();return}
+ const en=botEnemy(),D=dmgNow();
+ for(const [i,b] of BOTS.entries()){b.swing=Math.max(0,b.swing-dt*3);
+  if(b.dead){b.resp-=dt;if(b.resp<=0&&P.dead<=0){b.dead=0;b.hp=b.mhp*.6;const s=openSpot(Z,P.x,P.y+40)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y;msg(b.n+' är tillbaka')}continue}
+  b.cd-=dt;const fx0=P.x+Math.cos(i*1.7+2)*60,fy0=P.y+40+Math.sin(i*1.7+2)*30;
+  if(Math.hypot(P.x-b.x,P.y-b.y)>900){b.x=fx0;b.y=fy0}
+  if(b.role==='heal'){let low=null,lf=.92;if(P.dead<=0&&P.hp/S.mhp<lf){lf=P.hp/S.mhp;low='me'}for(const o of BOTS)if(!o.dead&&o.hp/o.mhp<lf){lf=o.hp/o.mhp;low=o}
+   if(low&&b.cd<=0){b.cd=1.4;b.swing=1;if(low==='me'){heal(.22);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:P.x,y2:P.y-20,c:'#fff3b0',t:.4,m:.4})}else{botHeal(low,.22);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:low.x,y2:low.y-20,c:'#fff3b0',t:.4,m:.4})}}
+   if(en&&!low&&b.cd<=0){b.cd=1.6;b.swing=1;fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#ffe9a0',t:.3,m:.3});botHitTarget(b,en,D*.5)}
+   botMove(b,en?P.x-Math.cos(i)*90:fx0,en?P.y+70:fy0,170,dt);continue}
+  if(en){const rng=b.role==='tank'?70+(en.r||16):b.role==='dps'?240:90,d=Math.hypot(en.x-b.x,en.y-b.y);
+   if(d>rng)botMove(b,en.x+(b.x-en.x)/(d||1)*(rng-10),en.y+(b.y-en.y)/(d||1)*(rng-10),b.role==='tank'?230:190,dt);else b.f=Math.atan2(en.y-b.y,en.x-b.x);
+   if(d<=rng+20&&b.cd<=0){b.cd=b.role==='dps'?.9:1.1;b.swing=1;if(b.role==='dps')fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,D*(b.role==='tank'?.7:1.1));
+    if(b.role==='tank'&&!en.raidb&&!en.drb){en.aggro=1}}}
+  else botMove(b,fx0,fy0,200,dt)}
+ // bossar slår på botarna
+ if(Z.z==='drake'){const s=drState();if(s&&!s.fl&&!s.dd){const b=BOTS.find(x=>x.id===s.tg&&!x.dead);if(b){b.mcd=(b.mcd||0)-dt;if(b.mcd<=0&&Math.hypot(DM.x-b.x,DM.y-b.y)<170){b.mcd=1.8;DM.lunge=.3;botHurt(b,b.mhp*DRP.claw*(b.role==='tank'?1:2.2))}}}}
+ if(Z.z==='raid'){const s=raState();if(s)for(const x of s.bs){const b=BOTS.find(y=>y.id===x.tg&&!y.dead);if(!b)continue;b.mcd=(b.mcd||0)-dt;const m=RAM[x.i];if(m&&b.mcd<=0&&Math.hypot(m.x-b.x,m.y-b.y)<110){b.mcd=1.6;m.lunge=.25;botHurt(b,b.mhp*.06*raMul(x.n).dmg)}}}
+ for(const b of BOTS)peers.set(b.id,botPeer(b))}
+// läkning från spelaren till botar
+function botWrapEmit(){if(!room||room._bot)return;room._bot=1;const em=room.emit.bind(room);room.emit=(topic,data)=>{if(data&&typeof data.to==='string'&&data.to.startsWith('bot:')){const b=BOTS.find(x=>x.id===data.to);if(b){if(topic==='heal')botHeal(b,Math.max(0,Math.min(.8,num(data.f))));else if(topic==='spx'&&data.k==='hot')botHeal(b,num(data.v)*num(data.d||4)/b.mhp)}return Promise.resolve()}return em(topic,data)}}
+{const _uBot=update;update=function(dt,now){_uBot(dt,now);try{botTick(dt);botWrapEmit()}catch(e){}}}
+{const _paBot=peerAt;peerAt=function(x,y){const q=_paBot(x,y);return q&&q.bot?null:q}}
+{const _pfBot=pfList;pfList=function(){const a=_pfBot();for(const b of BOTS)a.push({id:b.id,n:b.n,c:b.c,hp:b.dead?0:b.hp/b.mhp,dead:!!b.dead,ro:b.role==='heal'?'heal':b.role,far:false,bot:1});return a}}
+PANELS.gmbot=T2=>{T2.textContent='Botmästaren';if(!isAdmin()){pnlB.append(Pp('Bara för admins.'));return}
+ pnlB.append(Pp('Kalla på botar som går med i din grupp, följer dig överallt, även in i raider, och slåss på riktigt. Tanken drar till sig bossen, healern läker dig och de andra botarna, och DPS-boten skjuter. Du kan också skriva /bot tank, /bot heal, /bot dps eller /bot bort.','small'));
+ pnlB.append(el('div',{className:'row'},Bt('+ Tank',()=>{botAdd('tank');renderPnl()}),Bt('+ Healer',()=>{botAdd('heal');renderPnl()}),Bt('+ DPS',()=>{botAdd('dps');renderPnl()}),Bt('Full grupp',()=>{botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps');renderPnl()},'gold'),Bt('Ta bort alla',()=>{botClear();renderPnl()})));
+ if(BOTS.length)pnlB.append(el('div',{className:'list'},...BOTS.map(b=>LI(b.n,CL[b.c].n+' · '+(b.dead?'död':Math.round(b.hp/b.mhp*100)+' % liv'),'#8fd0ff'))))};
+{const _scBot=sendChat;sendChat=function(t){const s=clean(t);let m=/^\/bot\b\s*(.*)$/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}const a=m[1].trim().toLowerCase();if(/^(bort|ta bort|clear|remove)$/.test(a))botClear();else if(a==='full'){botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps')}else{const [r,n]=a.split(/\s+/);const role=/^h/.test(r)?'heal':/^t/.test(r)?'tank':'dps';for(let i=0;i<Math.max(1,Math.min(4,+n||1));i++)botAdd(role)}return}
+ m=/^\/(gmo|gmisland|gm island)\b/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara för admins');return}travel('gmo');return}return _scBot(t)}}
+ADMH.push(['/gmo','Res till GM Island'],['/bot tank|heal|dps|full|bort','Kalla på eller ta bort botar i din grupp']);
+{const _mnG=PANELS.meny;PANELS.meny=T2=>{_mnG(T2);if(!isAdmin())return;const g0=pnlB.querySelector('.mtg.big');if(g0){g0.append(el('button',{type:'button',className:'mt',on:()=>{closePnl();travel('gmo')}},el('i',{textContent:'🏝️'}),el('span',{textContent:'GM Island'})),el('button',{type:'button',className:'mt',on:()=>openPnl('gmbot')},el('i',{textContent:'🤖'}),el('span',{textContent:'Botar'})))}}}
+STC.gmbot='#4ad0ff';for(const c of Object.keys(CL))STC['gmv_'+c]=(CL[c].col||'#ffcf6a');
 
