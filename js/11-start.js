@@ -995,4 +995,142 @@ function storyAdvance(){const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.4);hero.
 {const _fh=fixHero;fixHero=function(h){const n=_fh(h);if(n&&h){if(!h.sv2){n.story=0;n.sb=0;n.sv2=1;n.svNew=1}else n.sv2=1}return n}}
 {const _bg=begin;begin=function(h){const r=_bg.apply(this,arguments);try{if(h&&!h.sv2){h.sv2=1;h.story=0;h.sb=0}if(h&&h.svNew){delete h.svNew;setTimeout(()=>msg('Berättelsen har skrivits om! Börja om hos Ilvara i Kronstad och följ den genom alla zoner till Nidhögg.'),3500)}setTimeout(()=>{try{storyProg('check')}catch(e){}},1500)}catch(e){}return r}}
 
+/* =================== Urskogens hjärta: 5-mannadungeon, labyrint med skogens djur och fem bossar =================== */
+const UT0=MT.length;MT.push(
+ {n:'Skogsvarg',col:'#6f6e72',hp:40,dmg:10,sp:135,r:15,xp:26,deb:['slow',.12],beast:1},
+ {n:'Urbjörn',col:'#5a3a22',hp:95,dmg:16,sp:72,r:22,xp:42,beast:1},
+ {n:'Kronhjort',col:'#a8784a',hp:52,dmg:12,sp:125,r:17,xp:30,beast:1},
+ {n:'Jätteälg',col:'#4a3626',hp:115,dmg:18,sp:78,r:24,xp:46,beast:1},
+ {n:'Stormkorp',col:'#24242e',hp:34,dmg:11,sp:150,r:13,xp:28,beast:1});
+const UW=UT0,UB=UT0+1,UH=UT0+2,UA=UT0+3,UK=UT0+4;
+Object.assign(ZN,{urskog:'Urskogens hjärta'});ZLV.urskog=[30,60];PCOL.urskog='#7ad06a';WINST.urskog='Urskogens hjärta';
+PAL.urskog={f:['#1f2c18','#22301a','#1d2916','#24331c'],w:['#173a1c','#153418','#1a401f','#16381b'],top:'#2f6a34',face:'#0c1a0e',fog:.86};DECOR.urskog='gran';
+const UBOSS=[{n:'Gråfäll, flockens alfa',t:UW,sc:1.7},{n:'Ursa den vilda',t:UB,sc:1.5},{n:'Silverhorn',t:UH,sc:1.7},{n:'Mossbrand, älgkungen',t:UA,sc:1.6},{n:'Svartvinge, korpdrottningen',t:UK,sc:2.4}];
+GEN11.urskog=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=9,S6=6;M.fill(1);const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0};
+ const ox=cx=>2+cx*S6,oy=cy=>2+cy*S6;const vis=new Set(),E=new Map(),key=(x,y)=>x+','+y,nb=(a,b)=>{(E.get(a)||E.set(a,[]).get(a)).push(b);(E.get(b)||E.set(b,[]).get(b)).push(a)};
+ // labyrint med djupet först
+ const st=[[0,0]];vis.add('0,0');while(st.length){const [x,y]=st[st.length-1];const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy]).filter(([a,b])=>a>=0&&b>=0&&a<C&&b<C&&!vis.has(key(a,b)));if(!opts.length){st.pop();continue}const [a,b]=opts[(R()*opts.length)|0];vis.add(key(a,b));nb(key(x,y),key(a,b));st.push([a,b])}
+ for(let cy=0;cy<C;cy++)for(let cx=0;cx<C;cx++){for(let y=1;y<=4;y++)for(let x=1;x<=4;x++)set(ox(cx)+x,oy(cy)+y);for(const k of E.get(key(cx,cy))||[]){const [a,b]=k.split(',').map(Number);if(a===cx+1)for(let y=2;y<=3;y++)for(let x=5;x<=6;x++)set(ox(cx)+x,oy(cy)+y);if(b===cy+1)for(let x=2;x<=3;x++)for(let y=5;y<=6;y++)set(ox(cx)+x,oy(cy)+y)}}
+ // vägen från A till B
+ const prev=new Map([['0,0',null]]),q=['0,0'];while(q.length){const c=q.shift();for(const n2 of E.get(c)||[])if(!prev.has(n2)){prev.set(n2,c);q.push(n2)}}
+ const path=[];let c=key(C-1,C-1);while(c){path.unshift(c);c=prev.get(c)}const onPath=new Set(path);
+ const ctr=k=>{const [a,b]=k.split(',').map(Number);return[(ox(a)+3)*T,(oy(b)+3)*T]};
+ Z.urPath=path.map(ctr);
+ const bossAt=[1,2,3,4,5].map(i=>Math.min(path.length-1,Math.round(path.length*i/5.2)));bossAt[4]=path.length-1;
+ bossAt.forEach((pi,i)=>{const [a,b]=path[pi].split(',').map(Number);const cx2=ox(a)+3,cy2=oy(b)+3;for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(Math.hypot(x,y)<=4.2){const tx=cx2+x,ty=cy2+y;const ca=Math.floor((tx-2)/S6),cb=Math.floor((ty-2)/S6);if(ca===a&&cb===b||Math.hypot(x,y)<3)set(tx,ty)}
+  const [px,py]=ctr(path[pi]);const B=UBOSS[i];Z.camps.push({id:'urs:boss'+(i+1),x:px,y:py,t:B.t,boss:true,rare:B.n,ub:i+1})});
+ const bossSet=new Set(bossAt.map(i=>path[i]));
+ // flockar: varje del av vägen har sina djur, med patruller mellan rummen
+ let n=0;const sec=k=>{const i=path.indexOf(k);if(i<0)return 2;return bossAt.findIndex(b=>i<=b)};
+ const packs=[[UW,UW,UK],[UW,UB,UW],[UH,UK,UH],[UA,UK,UH],[UK,UW,UA]];
+ for(const k of E.keys()){if(k==='0,0'||bossSet.has(k))continue;const [px,py]=ctr(k);const s=Math.max(0,sec(k));const types=packs[Math.min(4,s)];if(R()>(onPath.has(k)?.7:.45))continue;const cnt=onPath.has(k)?2+((R()*2)|0):1+((R()*2)|0);
+  const nbs=E.get(k)||[];const pat=R()<.3&&nbs.length?ctr(nbs[(R()*nbs.length)|0]):null;
+  for(let j=0;j<cnt;j++){const a=j/cnt*6.283;Z.camps.push({id:'urs:boss:m'+(n++),x:px+Math.cos(a)*36,y:py+Math.sin(a)*30,t:types[(R()*types.length)|0],pat:j===0?pat:null,grp:k})}}
+ // ingång A och utgång B
+ const [ax,ay]=ctr('0,0'),[bx,by]=ctr(path[path.length-1]);Z.sx=ax;Z.sy=ay+20;Z.portals=[{x:ax-60,y:ay-40,to:'trask'}];Z.urExit={x:bx+70,y:by+40};
+ Z.labels.push({x:ax,y:ay-80,t:'A · Urskogens port'},{x:bx,y:by-110,t:'B · Korpdrottningens krona'});
+ for(const k of E.keys()){const [px,py]=ctr(k);if(R()<.6)Z.torches.push({x:px+(R()<.5?-1:1)*1.6*T,y:py-1.6*T,post:1})}
+ for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(M[y*N+x]===1&&R()<.06&&(M[y*N+x+1]===0||M[(y+1)*N+x]===0))Z.decor.push({x:(x+.5)*T,y:(y+.9)*T,k:'gran',s:.8+R()*.5,ph:R()*6})};
+// rätt nivå på djuren: minst 35, och lika högt som den starkaste i gruppen
+{const _ct=campTick;campTick=function(){if(Z&&Z.z==='urskog'){let L=hero.lvl;if(P.party)for(const m of P.party.mem){const q=peers.get(m.p);if(q&&q.l)L=Math.max(L,q.l|0)}L=Math.max(35,Math.min(60,L+1));for(const c of Z.camps)c.lv=c.ub?L+2:L}return _ct.apply(this,arguments)}}
+// när djuren dyker upp: eliter, roller och bossar
+function urInit(m){m.vm=1;m.urInit=1;const c=Z.camps.find(x=>x.id===m.cid);if(!c)return;
+ if(c.ub){const B=UBOSS[c.ub-1];m.ub=c.ub;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(MT[m.t].r*B.sc);m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg*=.55;m.mt={};m.aggro=0;m.el=1}
+ else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg*=1.15;m.pat=c.pat;m.grp=c.grp;if(m.t===UK){m.ranged=1;m.cast=2+Math.random()*2}}
+ m.xp=Math.round(m.xp*(m.ub?6:2.5));m.hx=c.x;m.hy=c.y}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!Z||Z.z!=='urskog')return;try{for(const m of mobs)if(!m.urInit&&(m.cid&&String(m.cid).startsWith('urs:')||m.urAdd))urInit(m);urTick(dt||0)}catch(e){}}}
+// markeringar på marken: gå ur dem
+const UTG=[];
+function urTel(o){UTG.push(Object.assign({t:o.m||1.4},o))}
+function urInside(o,x,y){if(o.k==='circle')return Math.hypot(x-o.x,(y-o.y)/.62)<o.r;if(o.k==='ring')return Math.hypot(x-o.x,(y-o.y)/.62)<o.r;if(o.k==='line'){const dx=Math.cos(o.a),dy=Math.sin(o.a),rx=x-o.x,ry=y-o.y,al=rx*dx+ry*dy,pe=Math.abs(-rx*dy+ry*dx);return al>0&&al<o.len&&pe<o.w}
+ if(o.k==='cone'){const d=Math.hypot(x-o.x,y-o.y);if(d>o.r)return false;let da=Math.atan2(y-o.y,x-o.x)-o.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<o.sp}return false}
+function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(P.dead<=0&&urInside(o,P.x,P.y)){hurtP(o.dmg);if(o.deb)applyPDeb(o.deb)}fx.push({k:'boom',x:o.k==='line'?o.x+Math.cos(o.a)*o.len/2:o.x,y:o.k==='line'?o.y+Math.sin(o.a)*o.len/2:o.y,r:o.r||60,t:.35,m:.35});if(o.cb)try{o.cb()}catch(e){}}}
+ for(let i=UTG.length-1;i>=0;i--)if(UTG[i].done)UTG.splice(i,1)}
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!Z||Z.z!=='urskog')return;try{for(const o of UTG){const k=1-o.t/(o.m||1.4);g.save();g.fillStyle='rgba(255,60,30,'+(.14+.16*k)+')';g.strokeStyle='rgba(255,90,50,.85)';g.lineWidth=2;
+  if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.fill()}
+  else if(o.k==='ring'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.strokeStyle='rgba(255,200,120,.9)';g.lineWidth=3;g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.stroke()}
+  else if(o.k==='line'){g.translate(o.x,o.y);g.rotate(o.a);g.fillRect(0,-o.w,o.len,o.w*2);g.strokeRect(0,-o.w,o.len,o.w*2);g.fillStyle='rgba(255,90,40,.35)';g.fillRect(0,-o.w,o.len*k,o.w*2)}
+  else if(o.k==='cone'){g.translate(o.x,o.y);g.scale(1,.62);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r,o.a-o.sp,o.a+o.sp);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r*k,o.a-o.sp,o.a+o.sp);g.closePath();g.fill()}
+  else if(o.k==='glade'){g.fillStyle='rgba(120,255,140,.18)';g.strokeStyle='rgba(150,255,160,.8)';g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke()}
+  g.restore()}
+ if(Z.urExit&&!mobs.some(m=>m.ub===5&&!m.dead)&&Z.cs['urs:boss5']&&Z.cs['urs:boss5'].dead>Date.now()){const e=Z.urExit;g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(e.x,e.y-30,0,e.x,e.y-30,60);gl.addColorStop(0,'rgba(160,255,150,.8)');gl.addColorStop(1,'rgba(60,180,60,0)');g.fillStyle=gl;g.beginPath();g.arc(e.x,e.y-30,60,0,7);g.fill();g.restore()}}catch(e){}}}
+// utgången öppnas när korpdrottningen är fälld
+{const _u2=update;update=function(dt){_u2.apply(this,arguments);try{if(Z&&Z.z==='urskog'&&Z.urExit&&Z.cs['urs:boss5']&&Z.cs['urs:boss5'].dead>Date.now()&&Math.hypot(P.x-Z.urExit.x,P.y-Z.urExit.y+30)<40&&portalCd<=0){msg('Du har tagit dig igenom Urskogens hjärta!');travel('trask')}}catch(e){}}}
+// djurens beteende: står still tills man slår dem eller går nära, patrullerar, flockar, distansdjur
+function urLos(a,b){const n=10;for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(solid(x,y))return false}return true}
+function urAggro(m){if(m.aggro)return;m.aggro=1;for(const o of mobs)if(o!==m&&o.vm&&!o.dead&&!o.aggro&&Math.hypot(o.x-m.x,o.y-m.y)<200&&urLos(o,m)){o.aggro=1}}
+{const _ai=mobAI;mobAI=function(m,dt){if(!m||!m.vm||m.ai)return _ai.apply(this,arguments);
+ const d=Math.hypot(P.x-m.x,P.y-m.y);if(!m.aggro){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.t<=0)delete m.db[k]}if(P.dead<=0&&d<(P.stealth?60:(m.ub?150:125))&&urLos(m,P))urAggro(m);
+  else{if(m.pat){m.pp=m.pp||0;const tx=m.pp?m.pat[0]:m.hx,ty=m.pp?m.pat[1]:m.hy,dd=Math.hypot(tx-m.x,ty-m.y);if(dd<8)m.pp=1-m.pp;else move(m,(tx-m.x)/dd*m.sp*.35*dt,(ty-m.y)/dd*m.sp*.35*dt,1)}return}}
+ if(P.dead>0){m.aggro=0;return _ai.apply(this,arguments)}
+ if(m.flyT>0){m.flyT-=dt;return}
+ if(m.ranged&&!(m.db.stun||m.db.freeze)){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}if(e.t<=0)delete m.db[k]}
+  const want=240;if(d<want-50)move(m,-(P.x-m.x)/d*m.sp*.8*dt,-(P.y-m.y)/d*m.sp*.8*dt,1);else if(d>want+80)move(m,(P.x-m.x)/d*m.sp*dt,(P.y-m.y)/d*m.sp*dt,1);
+  m.cast-=dt;if(m.cast<=0){m.cast=3.2+Math.random()*1.2;m.lunge=.3;urTel({k:'circle',x:P.x,y:P.y,r:70,m:1.3,dmg:m.dmg*1.5})}return}
+ _ai.apply(this,arguments);if(m.ub&&!m.dead)urBoss(m,dt,d)}}
+{const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.vm){if(m.flyT>0){pop(m.x,m.y-80,'Utom räckhåll','#c8c8d8');return}urAggro(m)}return _hm.apply(this,arguments)}}
+// bossarnas mekaniker
+function urAdd(t,x,y,lvm){const m=mkMobFrom(t,Math.max(35,hero.lvl),x,y,{});m.urAdd=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg*=1.4;m.xp=0;m.rewarded=1;if(t===UK){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
+function urCD(m,k,cd,first){if(m.mt[k]==null)m.mt[k]=first!=null?first:cd;return m.mt[k]<=0?(m.mt[k]=cd,true):false}
+function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a');
+ if(m.ub===1){// Gråfäll: ylande flock, strupgrepp, raseri
+  if(urCD(m,'yl',16,6)){say('Ylande!');for(let i=0;i<2;i++){const aa=Math.random()*6.28;urAdd(UW,m.x+Math.cos(aa)*120,m.y+Math.sin(aa)*80)}}
+  if(d<90&&urCD(m,'sg',9,4)){say('Strupgrepp');applyPDeb('poison');hurtP(m.dmg*.8)}
+  if(f<.3&&!m.rage){m.rage=1;m.dmg*=1.3;m.sp*=1.25;say('Flockens raseri!','#ff3a3a')}}
+ else if(m.ub===2){// Ursa: jordskalv runt sig, rusning i en linje
+  if(urCD(m,'js',11,5)){say('Jordskalv!');urTel({k:'ring',x:m.x,y:m.y,r:170,m:1.6,dmg:m.dmg*2,deb:'stun'})}
+  if(urCD(m,'ru',15,9)){say('Rusning!');const ln=Math.min(420,d+120),aa=a;urTel({k:'line',x:m.x,y:m.y,a:aa,len:ln,w:30,m:1.2,dmg:m.dmg*1.8,cb:()=>{const nx=m.x+Math.cos(aa)*ln*.9,ny=m.y+Math.sin(aa)*ln*.9;if(!blocked(nx,ny,m.r))Object.assign(m,{x:nx,y:ny})}})}}
+ else if(m.ub===3){// Silverhorn: hornstöt och läkande gläntor som spelarna måste ta
+  if(urCD(m,'hs',9,4)){say('Hornstöt!');const aa=a;urTel({k:'line',x:m.x,y:m.y,a:aa,len:360,w:26,m:1.1,dmg:m.dmg*1.9,cb:()=>{const nx=m.x+Math.cos(aa)*300,ny=m.y+Math.sin(aa)*300;if(!blocked(nx,ny,m.r))Object.assign(m,{x:nx,y:ny})}})}
+  if(urCD(m,'gl',20,10)){say('Skogens källa','#7dff9a');m.glades=[];for(let i=0;i<2;i++){const aa=Math.random()*6.28;const gl={k:'glade',x:m.hx+Math.cos(aa)*150,y:m.hy+Math.sin(aa)*100,r:60,t:9,m:9,dmg:0};UTG.push(gl);m.glades.push(gl)}msg('Ställ dig i de gröna gläntorna så Silverhorn inte kan läka sig!')}
+  if(m.glades)for(const gl of m.glades)if(!gl.done&&!urInside(gl,P.x,P.y)){m.hp=Math.min(m.mhp,m.hp+m.mhp*.012*dt)}}
+ else if(m.ub===4){// Mossbrand: trampstorm framåt, fallande träd, rötter
+  if(urCD(m,'tr',7,3)){say('Trampstorm!');urTel({k:'cone',x:m.x,y:m.y,a,r:230,sp:.75,m:1.2,dmg:m.dmg*2})}
+  if(urCD(m,'ft',12,7)){say('Fallande träd!');for(let i=0;i<4;i++)urTel({k:'circle',x:P.x+(Math.random()-.5)*220,y:P.y+(Math.random()-.5)*140,r:58,m:1.6,dmg:m.dmg*2.2})}
+  if(f<.5&&urCD(m,'ro',14,0)){say('Rötter!','#9be07a');applyPDeb('freeze')}}
+ else if(m.ub===5){// Svartvinge: fjäderstorm, dykattack, korpar, flyger upp vid halva livet
+  if(urCD(m,'fs',8,4)){say('Fjäderstorm!');for(let i=0;i<6;i++){const aa=i/6*6.28;urTel({k:'circle',x:P.x+Math.cos(aa)*110,y:P.y+Math.sin(aa)*70,r:50,m:1.4,dmg:m.dmg*1.4})}urTel({k:'circle',x:P.x,y:P.y,r:50,m:1.6,dmg:m.dmg*1.4})}
+  if(urCD(m,'dy',16,9)){say('Dykattack!');urTel({k:'line',x:m.x,y:m.y,a,len:480,w:32,m:1.4,dmg:m.dmg*2.4})}
+  if(urCD(m,'ko',22,12)){say('Korparna!');for(let i=0;i<3;i++){const aa=Math.random()*6.28;urAdd(UK,m.x+Math.cos(aa)*140,m.y+Math.sin(aa)*90)}}
+  if(f<.5&&!m.flew){m.flew=1;m.flyT=8;say('Svartvinge lyfter!','#c8b8ff');for(let k=0;k<6;k++)setTimeout(()=>{if(Z&&Z.z==='urskog'&&P.dead<=0)for(let i=0;i<3;i++)urTel({k:'circle',x:P.x+(Math.random()-.5)*240,y:P.y+(Math.random()-.5)*160,r:55,m:1.3,dmg:m.dmg*1.6})},k*1300)}}}
+// djuren ritas
+function urQuad(m,tm,o){const L=P.x<m.x?-1:1,mv=Math.hypot(m.x-(m._ux||m.x),m.y-(m._uy||m.y))>.2;m._ux=m.x;m._uy=m.y;const w=mv?Math.sin(tm*12+m.ph):0,fl=m.hit>0,lg=m.lunge>0?L*6:0;const F=c=>fl?'#ffffff':c;
+ g.save();g.translate(m.x+lg,m.y);const sc=(m.bsc||1)*(o.s||1);g.scale(L*sc,sc);
+ g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,2,o.bl*.7,5,0,0,7);g.fill();
+ const ly=-o.lh,bx=o.bl/2;g.strokeStyle=F(o.leg||o.c);g.lineCap='round';g.lineWidth=o.lw||4;
+ for(const [lx,ph] of [[-bx*.7,0],[bx*.6,Math.PI],[-bx*.5,Math.PI],[bx*.75,0]]){g.beginPath();g.moveTo(lx,ly+2);g.lineTo(lx+Math.sin(tm*12+ph+m.ph)*(mv?5:0),0);g.stroke()}
+ g.fillStyle=F(o.c);g.beginPath();g.ellipse(0,ly-o.bh*.4,bx,o.bh*.55,0,0,7);g.fill();if(o.hump){g.beginPath();g.ellipse(bx*.35,ly-o.bh*.85,bx*.45,o.bh*.35,0,0,7);g.fill()}
+ if(o.belly){g.fillStyle=F(o.belly);g.beginPath();g.ellipse(0,ly-o.bh*.1,bx*.75,o.bh*.22,0,0,7);g.fill()}
+ // svans
+ g.strokeStyle=F(o.tail||o.c);g.lineWidth=o.tw||4;g.beginPath();g.moveTo(-bx,ly-o.bh*.5);g.quadraticCurveTo(-bx-8,ly-o.bh*.5-o.tl*.4+w*2,-bx-o.tl,ly-o.bh*.3-o.tl*.2);g.stroke();
+ // huvud
+ const hx=bx*.95,hy=ly-o.bh*.75-o.nh;g.strokeStyle=F(o.c);g.lineWidth=o.nw||8;g.beginPath();g.moveTo(bx*.6,ly-o.bh*.5);g.lineTo(hx,hy);g.stroke();
+ g.fillStyle=F(o.c);g.beginPath();g.ellipse(hx+3,hy,o.hs,o.hs*.8,.2,0,7);g.fill();g.beginPath();g.ellipse(hx+o.hs+o.sn*.4,hy+2,o.sn*.6,o.hs*.45,.15,0,7);g.fill();
+ g.fillStyle=F(o.nose||'#1a1210');g.beginPath();g.arc(hx+o.hs+o.sn,hy+2,1.8,0,7);g.fill();
+ g.fillStyle=m.ub?'#ff3a2a':'#1a1210';g.beginPath();g.arc(hx+o.hs*.6,hy-o.hs*.25,1.6,0,7);g.fill();if(m.ub){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,80,40,.6)';g.beginPath();g.arc(hx+o.hs*.6,hy-o.hs*.25,4,0,7);g.fill();g.restore()}
+ if(o.ears){g.fillStyle=F(o.c);for(const ex of [-1,1]){g.beginPath();g.moveTo(hx+ex*2-1,hy-o.hs*.7);g.lineTo(hx+ex*2+(o.ears==='round'?2:1),hy-o.hs*.7-(o.ears==='round'?4:8));g.lineTo(hx+ex*2+4,hy-o.hs*.6);g.closePath();g.fill()}}
+ if(o.antl){g.strokeStyle=F(o.antlc||'#d8c8a0');g.lineWidth=2.2;for(const ex of [0,3]){const bx2=hx-1+ex,by2=hy-o.hs*.7;if(o.antl==='palm'){g.fillStyle=F(o.antlc||'#c8b088');g.beginPath();g.moveTo(bx2,by2);g.quadraticCurveTo(bx2-14,by2-6,bx2-20,by2-16);g.lineTo(bx2-14,by2-14);g.lineTo(bx2-12,by2-20);g.lineTo(bx2-7,by2-14);g.lineTo(bx2-4,by2-20);g.lineTo(bx2-1,by2-12);g.quadraticCurveTo(bx2+2,by2-6,bx2,by2);g.fill()}
+   else{g.beginPath();g.moveTo(bx2,by2);g.lineTo(bx2-4,by2-10);g.lineTo(bx2-2,by2-18);g.moveTo(bx2-4,by2-10);g.lineTo(bx2-10,by2-14);g.moveTo(bx2-3,by2-15);g.lineTo(bx2+3,by2-20);g.stroke()}}}
+ if(o.mane){g.fillStyle=F(o.mane);g.beginPath();g.ellipse(bx*.55,ly-o.bh*.75,bx*.32,o.bh*.38,-.4,0,7);g.fill()}
+ if(o.glow){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,ly-o.bh*.4,4,0,ly-o.bh*.4,bx*1.6);gl.addColorStop(0,o.glow);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(-bx*1.6,ly-o.bh*.4-bx*1.6,bx*3.2,bx*3.2);g.restore()}
+ g.restore()}
+function urBird(m,tm){const L=P.x<m.x?-1:1,fl=m.hit>0,F=c=>fl?'#ffffff':c,sc=(m.bsc||1),hov=m.flyT>0?60:22,y0=-hov-Math.sin(tm*3+m.ph)*4,wf=Math.sin(tm*(m.ub?7:12)+m.ph);
+ g.save();g.translate(m.x,m.y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,2,10*sc,3*sc,0,0,7);g.fill();g.translate(0,y0*sc);g.scale(L*sc,sc);
+ g.fillStyle=F(m.ub?'#1a1424':'#24242e');for(const sd of [-1,1]){g.save();g.scale(1,sd);g.beginPath();g.moveTo(-2,-2);g.quadraticCurveTo(-10,-14-wf*8,-24,-10-wf*12);g.lineTo(-18,-6-wf*6);g.lineTo(-20,-2-wf*4);g.quadraticCurveTo(-8,0,-2,2);g.fill();g.restore()}
+ g.beginPath();g.ellipse(0,0,10,6,0,0,7);g.fill();g.beginPath();g.moveTo(-9,0);g.lineTo(-17,-4);g.lineTo(-17,4);g.closePath();g.fill();g.beginPath();g.arc(9,-3,4.5,0,7);g.fill();
+ g.fillStyle=F('#d8b040');g.beginPath();g.moveTo(13,-3);g.lineTo(19,-1);g.lineTo(13,0);g.fill();g.fillStyle=m.ub?'#c45cff':'#ff3a2a';g.beginPath();g.arc(10.5,-4,1.2,0,7);g.fill();
+ if(m.ub){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,2,0,0,30);gl.addColorStop(0,'rgba(180,90,255,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(-30,-30,60,60);g.restore();g.fillStyle='#d9a441';g.beginPath();g.moveTo(6,-7);g.lineTo(7,-11);g.lineTo(9,-8);g.lineTo(11,-12);g.lineTo(12,-7);g.fill()}
+ g.restore()}
+const URD={[UW]:{c:'#6f6e72',belly:'#a8a6aa',bl:30,bh:14,lh:13,nh:3,hs:6,sn:6,ears:'pt',tl:16,tw:5,tail:'#5a5a60',lw:3.5},
+ [UB]:{c:'#5a3a22',belly:'#6e4a2e',bl:40,bh:24,lh:11,nh:-2,hs:9,sn:5,ears:'round',tl:4,tw:6,lw:7,hump:1,nw:12},
+ [UH]:{c:'#a8784a',belly:'#e8d8c0',bl:30,bh:13,lh:20,nh:9,hs:5.5,sn:5,ears:'pt',tl:5,tw:4,tail:'#f0e8d8',lw:2.6,antl:'branch'},
+ [UA]:{c:'#4a3626',belly:'#5e4632',bl:42,bh:20,lh:22,nh:6,hs:8,sn:9,ears:'pt',tl:4,tw:4,lw:4.5,hump:1,antl:'palm',nw:10,mane:'#3a2a1c'}};
+{const _dm=drawMob;drawMob=function(m,tm){if(!m||m.t<UT0||m.ai)return _dm.apply(this,arguments);if(m.t===UK)return urBird(m,tm);const o=Object.assign({},URD[m.t]);if(m.ub===3){o.c='#e8f0f8';o.belly='#ffffff';o.antlc='#cfe8ff';o.glow='rgba(170,220,255,.45)'}if(m.ub===1){o.mane='#3a3a40';o.c='#4a4a50'}urQuad(m,tm,o)}}
+{const _tn=tgtName;tgtName=function(m){if(m&&m.bn)return m.bn;return _tn.apply(this,arguments)}}
+// ingången: portal i Dimmyren, kräver nivå 30
+{const _pg=postGen;postGen=function(Zn){const r=_pg.apply(this,arguments);try{if(Zn&&Zn.z==='trask'&&!Zn.urP){Zn.urP=1;const s=openSpot(Zn,(Zn.C+9)*T,(Zn.C-4)*T)||openSpot(Zn,Zn.C*T,Zn.C*T);if(s){Zn.portals.push({x:s.x,y:s.y,to:'urskog'});Zn.labels.push({x:s.x,y:s.y-70,t:'Urskogens hjärta · nivå 30+ · 5 spelare'})}}}catch(e){}return r}}
+{const _tr=travel;travel=function(to,o){if(to==='urskog'&&hero&&hero.lvl<30){msg('Urskogens hjärta kräver nivå 30');portalCd=2;P.y+=30;return}const r=_tr.apply(this,arguments);if(to==='urskog'){UTG.length=0;setTimeout(()=>msg('Urskogens hjärta · ta med en tank, en healer och massor av dps'),800)}return r}}
+// död här kostar inget guld, man startar om vid ingången
+{const _di=die;die=function(){if(Z&&Z.z==='urskog'){const g0=hero.gold;const r=_di.apply(this,arguments);hero.gold=g0;return r}return _di.apply(this,arguments)}}
+
 requestAnimationFrame(frame);
