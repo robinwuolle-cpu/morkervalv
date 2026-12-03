@@ -103,7 +103,7 @@ function hurtP(d,pvp,src){if(P.dead>0||buffV('immune')||CIN)return 0;if(P.god)re
  let dd=d*(1-S.def/(S.def+60))*(.85+Math.random()*.3);if(S.block&&Math.random()<S.block){dd*=.5;pop(P.x,P.y-64,'Blockerat','#d9d9d9')}
  if(pvp)dd*=1-S.res/(S.res+80);const dr=buffV('dr');if(dr)dd*=dr;const df=buffV('def');if(df)dd/=df;
  if(P.duel&&pvp&&src===P.duel.with&&P.hp-dd<=1){P.hp=1;duelLost();return 0}
- P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+Math.round(dd),pvp?'#ff9ce8':'#ff6b6b');snd('hurt');
+ P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+Math.round(dd)+' HP','#ff3a3a');snd('hurt');
  if(P.hp<=0){const cape=hero.eq.mantel;if(cape&&cape.imm&&performance.now()>P.immCd){P.immCd=performance.now()+300000;P.hp=S.mhp*.35;fx.push({k:'ring',x:P.x,y:P.y,r:120,c:'#e7a6ff',t:.9,m:.9});msg('Odödlighetens mantel räddade dig!');return 0}die(pvp);return 1}return 0}
 function die(pvp){P.hp=0;P.dead=3;P.pvpDeath=!!pvp;P.db={};P.cp=null;cancelChan();cntAdd('deaths');let lost=0;if(!pvp&&Z.z!=='raid'&&!isDung(Z.z)){lost=Math.floor(hero.gold*.1);hero.gold-=lost}msg(pvp?'Du blev besegrad':'Du har fallit'+(lost?' och tappat '+lost+' guld':''));dirty=1}
 function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[hash(bgTeam())%2?'h':'a'];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid);shots=[];0;save()}
