@@ -181,7 +181,7 @@ const LSC=[
   const ta=Math.max(0,Math.min(1,(t-4.8)/1.4));if(ta>0){const fs=Math.max(30,Math.min(78,w/10));c.globalAlpha=ta;c.font='800 '+fs+'px Cinzel,serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=18;c.fillStyle='#f6dca0';c.fillText('MÖRKERVALV',w*.56,h*.32);c.shadowBlur=0;
    c.font='600 '+Math.max(12,fs*.24)+'px Cinzel,serif';c.fillStyle='#fff1d8';c.globalAlpha=Math.max(0,Math.min(1,(t-6.2)/1.2));c.fillText('Din saga börjar nu',w*.56,h*.32+fs*.75);c.globalAlpha=1}}];
 // nya hjältar ser filmen en gång
-{const _b=begin;begin=function(h){const r=_b.apply(this,arguments);try{if(h&&h.lvl===1&&!h.xp&&!h.kills&&!localStorage.getItem('mvLore:'+h.id))setTimeout(loreShow,400)}catch(e){}return r}}
+{const _b=begin;begin=function(h){const r=_b.apply(this,arguments);try{if(h)setTimeout(loreShow,400)}catch(e){}return r}}
 // knapp i menyn
 {const _m=PANELS.meny;PANELS.meny=function(T2){_m.apply(this,arguments);const b=el('button',{type:'button',className:'btn',textContent:'Se loren',style:'min-height:56px;width:100%;margin-top:8px'});b.onclick=()=>{closePnl();loreShow()};pnlB.append(b)}}
 
