@@ -302,6 +302,6 @@ function v10Over(tm){if(!hero)return;try{drawEsh();drawMobIcons()}catch(e){if(v1
   for(const ev of ['click','pointerup'])pad.addEventListener(ev,e=>{if(layEdit&&e.target.closest&&e.target.closest('.rb')){e.stopPropagation();e.preventDefault()}},true)}
  const lx=$('#layX');if(lx)lx.addEventListener('click',layStop);const ps=$('#photoShare');if(ps)ps.addEventListener('click',shareShot);
  const ci=$('#chatIn');if(ci&&ci.after&&!$('#micB')){const mb=el('button',{type:'button',className:'btn',id:'micB',textContent:'🎤',ariaLabel:'Prata in ett meddelande'});mb.addEventListener('click',voiceSay);ci.after(mb)}
- addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();if(FG&&(k===' '||k==='f')){e.preventDefault();e.stopImmediatePropagation();fishTap();return}if(k==='x')parry();if(k==='z')qkUse()},true);
+ addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();if(FG&&(k===' '||k==='f')){e.preventDefault();e.stopImmediatePropagation();fishTap();return}if(k==='r')parry();if(k==='z')qkUse()},true);
  applyLay();document.body.classList.toggle('bright',!!SETG.bright)}
 
