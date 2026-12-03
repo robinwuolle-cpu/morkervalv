@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=109;let updShown=false,verOn=false,updLater=0;
+const BUILD=110;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -240,8 +240,8 @@ const _v11StR=v11St;v11St=function(o){_v11StR(o);if(!hero)return;const r=myRole(
  if(r==='heal')o.mmp=Math.round(o.mmp*1.15);
  if(hero.cls==='prast'){o.healm+=.15;o.mmp=Math.round(o.mmp*1.1)}};
 /* utseende: sköld och roll syns för andra */
-const _lkFullR=lkFull;lkFull=function(){const o=_lkFullR();if(hero){o.ro=myRole();if(hasShield())o.sh=1}return o};
-const _fixLookR=fixLook;fixLook=function(l){const o=_fixLookR(l);if(l&&typeof l==='object'){if(ROLN[l.ro])o.ro=l.ro;if(l.sh)o.sh=1}return o};
+const _lkFullR=lkFull;lkFull=function(){const o=_lkFullR();if(hero){o.ro=myRole();if(hasShield())o.sh=({Tornsköld:2,Drakfjällssköld:3}[hero.eq.skold&&hero.eq.skold.b]||1)}return o};
+const _fixLookR=fixLook;fixLook=function(l){const o=_fixLookR(l);if(l&&typeof l==='object'){if(ROLN[l.ro])o.ro=l.ro;if(l.sh)o.sh=[1,2,3].includes(+l.sh)?+l.sh:1}return o};
 /* läkning till gruppen */
 function healParty(f,beam){let n=0;if(room&&P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>450)continue;
  room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});if(beam)fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#fff3b0',t:.45,m:.45});pop(q.x,q.y-70,'Läkt','#7dff9a');n++}if(n)cntAdd('heals');return n}
@@ -2153,6 +2153,21 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tcol=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;g.strokeStyle=tcol;g.lineWidth=9;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=wa;g.arc(a.sh[0],a.sh[1],44,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
   g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{if(!lk.sh||dead)return;const fz2=Math.abs(cP)*.6+.4,os=a.ha[0]>=0?1:-1;g.save();g.translate(a.ha[0]+os*4.5*Math.abs(cP),a.ha[1]-3);g.scale(1.25*Math.max(.35,a.sh[2]>=0?1-.5*sP:.5),1.25);
+  if(lk.sh===2){// tornsköld: hög kopparram med nitar, mörk järnplatta med inristat märke och taggar på ytterkanten
+   const sp=W||'#7a6a8a',spd=W||'#4a3a5a';const sx=os;for(const [yy,ln] of [[-9,9],[-1,11],[7,8]]){g.beginPath();g.moveTo(sx*10,yy-2.4);g.quadraticCurveTo(sx*(10+ln*.7),yy-1.5,sx*(10+ln),yy+2.5);g.quadraticCurveTo(sx*(10+ln*.5),yy+.6,sx*10,yy+2.4);g.closePath();g.fillStyle=sp;g.fill();g.strokeStyle=W||'#2a1e30';g.lineWidth=.9;g.stroke();if(!W){g.strokeStyle=spd;g.lineWidth=.6;g.beginPath();g.moveTo(sx*10,yy+1.2);g.quadraticCurveTo(sx*(10+ln*.6),yy+.4,sx*(10+ln*.95),yy+2.2);g.stroke()}}
+   g.beginPath();g.moveTo(-11,-15);g.lineTo(11,-16);g.lineTo(11.5,13);g.lineTo(0,17);g.lineTo(-11.5,13);g.closePath();cbF(W||'#c98a5a',2);
+   if(!W){const fg=g.createLinearGradient(-11,0,11,0);fg.addColorStop(0,'#a8683e');fg.addColorStop(.5,'#e0a676');fg.addColorStop(1,'#9a5c34');g.fillStyle=fg;g.fill();g.strokeStyle='#5a2e14';g.lineWidth=1.4;g.stroke();
+    // inre platta med tandad kant
+    g.beginPath();const pts=[];for(let k=0;k<=10;k++)pts.push([-7.5+k*1.5,-12+(k%2?.9:0)]);for(let k=0;k<=12;k++)pts.push([7.8+(k%2?-.9:0),-12+k*2]);pts.push([0,13.5]);for(let k=12;k>=0;k--)pts.push([-7.8+(k%2?.9:0),-12+k*2]);g.moveTo(pts[0][0],pts[0][1]);for(const p2 of pts)g.lineTo(p2[0],p2[1]);g.closePath();
+    const pg=g.createLinearGradient(-8,-12,8,12);pg.addColorStop(0,'#6a6a72');pg.addColorStop(.5,'#3e3e46');pg.addColorStop(1,'#2a2a30');g.fillStyle=pg;g.fill();g.strokeStyle='#1c1c22';g.lineWidth=.9;g.stroke();
+    // inristat märke: uppåtriktad klinga med vingar
+    g.strokeStyle='#9a9aa4';g.lineWidth=1.3;g.lineCap='round';g.beginPath();g.moveTo(0,-9);g.lineTo(0,8);g.stroke();g.beginPath();g.moveTo(-2.2,-6);g.lineTo(0,-9.5);g.lineTo(2.2,-6);g.stroke();
+    g.beginPath();g.moveTo(-1,1);g.quadraticCurveTo(-5.5,-1,-6,-6);g.quadraticCurveTo(-4.5,-2.5,-1,-2);g.moveTo(1,1);g.quadraticCurveTo(5.5,-1,6,-6);g.quadraticCurveTo(4.5,-2.5,1,-2);g.stroke();
+    g.beginPath();g.arc(0,5,2.6,0,7);g.stroke();g.strokeStyle='#1c1c22';g.lineWidth=.6;g.beginPath();g.moveTo(.8,-8.5);g.lineTo(.8,7.5);g.stroke();
+    // nitar
+    g.fillStyle='#3a2c26';for(const [rx,ry] of [[-9.5,-13.5],[0,-14.3],[9.5,-14],[-9.8,-4],[9.9,-4],[-9.9,5],[10,5],[-9,11.5],[9,11.5],[0,15]]){g.beginPath();g.arc(rx,ry,1,0,7);g.fill()}g.fillStyle='#ffffff40';for(const [rx,ry] of [[-9.5,-13.5],[0,-14.3],[9.5,-14]]){g.beginPath();g.arc(rx-.3,ry-.3,.4,0,7);g.fill()}
+    g.fillStyle='#ffffff30';g.beginPath();g.moveTo(-10,-14);g.lineTo(-7,-14.4);g.lineTo(-8.5,10);g.lineTo(-10.6,11);g.closePath();g.fill()}
+   g.restore();return}
   g.beginPath();g.moveTo(0,-10);g.quadraticCurveTo(9,-9,9,-2);g.quadraticCurveTo(8,7,0,11);g.quadraticCurveTo(-8,7,-9,-2);g.quadraticCurveTo(-9,-9,0,-10);g.closePath();cbF(W||(so?so.a:'#8a4a22'),2);
   if(!W){g.strokeStyle=so?stc:'#c9cfd8';g.lineWidth=1.8;g.stroke();g.fillStyle=so?stc:tab;g.beginPath();g.moveTo(0,-6);g.lineTo(4,0);g.lineTo(0,7);g.lineTo(-4,0);g.closePath();g.fill();g.fillStyle='#ffffff55';g.beginPath();g.ellipse(-4,-5,2,3,.4,0,7);g.fill()}g.restore()};
  const drawArm=a=>{if(ref&&a.sd>0){const m=g.getTransform();ref._oh=[m.a*a.ha[0]+m.c*a.ha[1]+m.e,m.b*a.ha[0]+m.d*a.ha[1]+m.f]}const wpn=a.sd<0,sleeve=W||(robe?ac:plate?shadeC(ac,.05):chain?ac:leather?ac:shadeC(ac,.05));
