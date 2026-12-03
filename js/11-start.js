@@ -561,7 +561,7 @@ function bfHud(l){if(!bfRow){bfRow=el('div',{id:'bfRow'});const hb=document.quer
   d.title=BFI[it.k][3];const tt=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+'h':it.t>=60?Math.floor(it.t/60)+'m':Math.ceil(it.t)+'';d.lastChild.textContent=tt})}
 // över huvudet: ikoner ovanför livmätaren
 {const _hb=hpBar;hpBar=function(x,y,f){_hb.apply(this,arguments);try{let l=null,gu=false;if(hero&&x===P.x){l=bfMine().map(i=>Object.assign({own:1},i));gu=!!hero.guild}else{for(const q of peers.values())if(q.x===x&&q.lk&&q.lk.bf){l=q.lk.bf.map(k=>({k}));gu=!!q.gn;break}}
-  if(!l||!l.length)return;l=l.slice(0,6);const s=13,w=l.length*(s+2)-2,y0=y-(gu?38:24);l.forEach((it,i)=>bfDraw(g,x-w/2+s/2+i*(s+2),y0,s,it))}catch(e){}}}
+  if(!l||!l.length)return;const row=(L,s,y0)=>{L=L.slice(0,6);const w=L.length*(s+2)-2;L.forEach((it,i)=>bfDraw(g,x-w/2+s/2+i*(s+2),y0,s,it))};const de=l.filter(i=>BFI[i.k]&&!BFI[i.k][2]),bu=l.filter(i=>BFI[i.k]&&BFI[i.k][2]);if(de.length)row(de,13,y-(gu?38:24));if(bu.length)row(bu,9,y+12)}catch(e){}}}
 
 /* =================== tooltip för buffs och debuffs: hovra med musen eller tryck =================== */
 const BFD={dmg:b=>'+'+Math.round(((b&&b.v)||1.3)*100-100)+' % skada.',def:()=>'Mer försvar, du tar mindre skada av slag.',dr:b=>'Du tar '+Math.round(100-((b&&b.v)||.85)*100)+' % mindre skada.',pimm:()=>'Du kan inte få debuffs.',
