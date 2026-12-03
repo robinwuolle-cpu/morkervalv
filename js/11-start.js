@@ -736,4 +736,39 @@ PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
 // den som loggar ut mitt i en arenamatch hamnar i Kronstad nästa gång
 {const _ln=locNow;locNow=function(){if(arIn())return hero.loc||null;return _ln.apply(this,arguments)}}
 
+/* =================== Domens slag: flygande hammare i gyllene lågor, går inte att parera, blockera eller undvika =================== */
+for(const a of SPN.paladin||[])if(a.n==='Domens slag'){a.range=420;a.dd=8}
+BFI.dom=['kors','#ffd25a',0,'Dom'];BFD.dom=()=>'Märkt av ljuset: tar 10 % mer skada från paladinen.';
+const DJ=[],DJseen=new Map();
+// skadan kommer fram när hammaren träffar
+function djFly(x0,y0,tg,dmg,own){const d=Math.hypot(tg.x-x0,tg.y-y0);DJ.push({x0,y0,tg,tx:tg.x,ty:tg.y,t:0,dur:Math.max(.12,Math.min(.45,d/950)),dmg,own,hit:0,ht:0})}
+function djImpact(j){const t=j.tg;j.hit=1;if(!j.own)return;if(t.id){if(room)room.emit('pvp',{to:t.id,d:Math.round(j.dmg),ub:1}).catch(()=>{});pop(t.x,t.y-60,Math.round(j.dmg)+'','#ffd25a')}
+ else if(!t.dead){hitMob(t,j.dmg,{});if(!t.dead){t.db=t.db||{};t.db.dom={t:8,dps:0,tk:.5};t.domBy=1}}try{sndAt('hammer',t.x,t.y)}catch(e){}addShake(3)}
+{const _cd=castAb;castAb=function(ab){if(!ab||ab.n!=='Domens slag')return _cd.apply(this,arguments);const t=nearest(ab.range||420);if(!t){msg('Inget mål');return false}
+ actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);const D=dmgNow()*S.abm*(P.stealth?2:1)*(ab.m||3);djFly(P.x,P.y-40,t,D,1);P.djX=[Math.round(P.x),Math.round(P.y-40),Math.round(t.x),Math.round(t.y)];P.djT=performance.now();
+ P.hjX=null;paSet('hj');pop(P.x,P.y-74,ab.n,'#ffd25a');return}}
+{const _ld=lkFull;lkFull=function(){const o=_ld.apply(this,arguments);if(P.djX&&performance.now()-(P.djT||0)<500)o.dj=P.djX;return o}}
+{const _fd=fixLook;fixLook=function(l){const o=_fd(l);if(l&&Array.isArray(l.dj)&&l.dj.length===4&&l.dj.every(v=>Number.isFinite(+v)))o.dj=l.dj.map(Number);return o}}
+// märkt av ljuset: 10 % mer skada från dig
+{const _hd=hitMob;hitMob=function(m,d,o){if(m&&m.db&&m.db.dom&&m.domBy&&!(o&&o.dot)){const r=_hd.call(this,m,(+d)*1.1,o);return r}return _hd.apply(this,arguments)}}
+// går inte att parera, blockera eller undvika
+{const _hp=hurtP;hurtP=function(d,pvp,src){if(!P.unav)return _hp.apply(this,arguments);const sv={par:P.par,ri:P.rollImm,dg:S.dodge,bl:S.block,bd:P.buffs.dodge};P.par=null;P.rollImm=0;S.dodge=0;S.block=0;delete P.buffs.dodge;try{return _hp.apply(this,arguments)}finally{P.par=sv.par;P.rollImm=sv.ri;S.dodge=sv.dg;S.block=sv.bl;if(sv.bd)P.buffs.dodge=sv.bd;P.unav=0}}}
+function djTick(dt){for(const q of peers.values()){if(q.z!==Z.z||!q.lk||!q.lk.dj)continue;const k=q.lk.dj.join(',');if(DJseen.get(q.id)===k)continue;DJseen.set(q.id,k);const [x0,y0,x1,y1]=q.lk.dj;djFly(x0,y0,{x:x1,y:y1},0,0)}
+ for(const j of DJ){if(!j.hit){if(j.tg&&!j.tg.dead&&j.tg.x!=null){j.tx=j.tg.x;j.ty=j.tg.y}j.t+=dt;if(j.t>=j.dur)djImpact(j)}else j.ht+=dt}for(let i=DJ.length-1;i>=0;i--)if(DJ[i].ht>.6)DJ.splice(i,1)}
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{djTick(dt||0)}catch(e){}}}
+function drawDj(j,tm){const k=Math.min(1,j.t/j.dur),x=j.x0+(j.tx-j.x0)*k,y=j.y0+(j.ty-30-j.y0)*k-Math.sin(k*Math.PI)*28,ang=Math.atan2(j.ty-30-j.y0,j.tx-j.x0);g.save();g.globalCompositeOperation='lighter';
+ if(!j.hit){// lågsvans
+  for(let i=1;i<=7;i++){const kk=Math.max(0,k-i*.05),px=j.x0+(j.tx-j.x0)*kk,py=j.y0+(j.ty-30-j.y0)*kk-Math.sin(kk*Math.PI)*28,r=14-i*1.4;const fg=g.createRadialGradient(px,py,0,px,py,r);fg.addColorStop(0,'rgba(255,240,170,'+(.7-i*.08)+')');fg.addColorStop(1,'rgba(255,140,30,0)');g.fillStyle=fg;g.beginPath();g.arc(px+Math.sin(tm*30+i)*2,py+Math.cos(tm*27+i)*2,r,0,7);g.fill()}
+  const gl=g.createRadialGradient(x,y,0,x,y,26);gl.addColorStop(0,'rgba(255,250,210,.9)');gl.addColorStop(.5,'rgba(255,180,60,.55)');gl.addColorStop(1,'rgba(255,120,20,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,26,0,7);g.fill();
+  g.globalCompositeOperation='source-over';g.translate(x,y);g.rotate(tm*22);g.scale(.85,.85);
+  g.fillStyle='#fff2c0';g.strokeStyle='#b8862a';g.lineWidth=1.4;g.fillRect(-2,-4,4,22);g.strokeRect(-2,-4,4,22);const hg=g.createLinearGradient(0,-18,0,-4);hg.addColorStop(0,'#fffbe8');hg.addColorStop(1,'#ffc040');g.fillStyle=hg;g.beginPath();g.roundRect(-12,-18,24,13,3);g.fill();g.stroke();g.fillStyle='#fffdf0';g.fillRect(-1,-17,2,11);g.fillRect(-4,-13,8,2)}
+ else{const a=1-j.ht/.6,ix=j.tx,iy=j.ty-30;const fl=g.createRadialGradient(ix,iy,0,ix,iy,60);fl.addColorStop(0,'rgba(255,255,240,'+a+')');fl.addColorStop(.4,'rgba(255,210,100,'+a*.6+')');fl.addColorStop(1,'rgba(255,160,40,0)');g.fillStyle=fl;g.beginPath();g.arc(ix,iy,60,0,7);g.fill();
+  g.strokeStyle='rgba(255,240,180,'+a+')';g.lineWidth=2.5;for(let i=0;i<12;i++){const an=i*.5236,r0=10+50*(1-a),r1=r0+20*a;g.beginPath();g.moveTo(ix+Math.cos(an)*r0,iy+Math.sin(an)*r0);g.lineTo(ix+Math.cos(an)*r1,iy+Math.sin(an)*r1);g.stroke()}}
+ g.restore()}
+// märket ovanför fienden
+function drawDom(m,tm){const d=m.db&&m.db.dom;if(!d)return;const y=m.y-m.r*2-44,al=Math.min(1,d.t*2);g.save();g.translate(m.x,y);g.globalAlpha=al;g.globalCompositeOperation='lighter';g.rotate(Math.sin(tm*2)*.1);
+ const gl=g.createRadialGradient(0,0,0,0,0,16);gl.addColorStop(0,'rgba(255,240,170,.8)');gl.addColorStop(1,'rgba(255,180,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,16,0,7);g.fill();
+ g.strokeStyle='rgba(255,225,120,.95)';g.lineWidth=2;g.beginPath();g.arc(0,0,9,0,7);g.stroke();g.lineWidth=2.4;g.beginPath();g.moveTo(0,-7);g.lineTo(0,7);g.moveTo(-5,-2);g.lineTo(5,-2);g.stroke();g.restore()}
+{const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);try{for(const j of DJ)drawDj(j,tm);for(const m of mobs)if(!m.dead&&m.db&&m.db.dom)drawDom(m,tm)}catch(e){}}}
+
 requestAnimationFrame(frame);
