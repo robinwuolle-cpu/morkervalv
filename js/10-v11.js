@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=61;let updShown=false,verOn=false,updLater=0;
+const BUILD=62;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1760,10 +1760,6 @@ STC.hof='#ffcf6a';
 /* ---------- ritning ---------- */
 function drawStall(s,tm){const x=s.x,y=s.y;g.save();g.translate(x,y);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,4,46,10,0,0,7);g.fill();
- // stolpar och markis
- g.fillStyle='#4a3020';g.fillRect(-42,-74,5,74);g.fillRect(37,-74,5,74);
- for(let i=0;i<8;i++){g.fillStyle=i%2?'#f3ead8':s.c;g.beginPath();g.moveTo(-48+i*12,-78);g.lineTo(-36+i*12,-78);g.lineTo(-34+i*12,-62);g.lineTo(-46+i*12,-62);g.closePath();g.fill()}
- g.strokeStyle=OL;g.lineWidth=2;g.strokeRect(-48,-78,96,16);for(let i=0;i<8;i++){g.fillStyle=i%2?'#f3ead8':s.c;g.beginPath();g.arc(-42+i*12,-62,6,0,Math.PI);g.fill();g.stroke()}
  // disk
  g.fillStyle='#7a5232';g.fillRect(-44,-26,88,26);g.fillStyle='#9a6a42';g.fillRect(-46,-30,92,7);g.strokeStyle=OL;g.lineWidth=2;g.strokeRect(-44,-26,88,26);g.strokeRect(-46,-30,92,7);
  g.strokeStyle='#5a3a22';g.lineWidth=1.5;for(let k=-30;k<=30;k+=15){g.beginPath();g.moveTo(k,-23);g.lineTo(k,-2);g.stroke()}
