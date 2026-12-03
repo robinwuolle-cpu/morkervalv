@@ -494,4 +494,26 @@ function drawHjRings(m,tm){const left=(m.hjU-performance.now())/1000;if(left<=0)
  for(const m of mobs)if(m.hjU&&!m.dead&&performance.now()<m.hjU){m.db=m.db||{};if(!m.db.stun||m.db.stun.t<.2)m.db.stun={t:.3,dps:0,tk:.5};m.cast=null;m.casting=0}}catch(e){}}}
 if(typeof SFX!=='undefined'){SFX.hammer=(t,o)=>{const v=o?o.v:1;[0,7,12].forEach((s,i)=>aTone(t,523*2**(s/12),.35,{v:.03*v,a:.08,rv:.4}));aNoise(t+.28,.3,{ft:'lowpass',f:1400,v:.4*v,pan:o&&o.pan});aTone(t+.28,150,.35,{v:.2*v,f2:50});aTone(t+.3,1568,.9,{v:.05*v,rv:.6});aTone(t+.3,2093,.7,{v:.035*v,rv:.6})};GAP.hammer=300}
 
+/* =================== raid-analysen som liten flyttbar ruta så man kan chatta samtidigt =================== */
+const MINIP=new Set(['hrwipe']);
+(function(){const st=document.createElement('style');st.textContent=`
+#pnl.mini{left:10px;top:64px;width:min(360px,42vw);height:auto;max-height:calc(100dvh - 160px);border:1px solid #8a6a3a;border-radius:12px;padding:0 10px 10px;background:rgba(22,14,12,.93);backdrop-filter:blur(3px);animation:none;font-size:13px}
+#pnl.mini header{cursor:move;touch-action:none;position:sticky;top:0;padding:6px 0;margin:0 0 4px}
+#pnl.mini h2{font-size:15px}#pnl.mini h3{font-size:13px;margin:8px 0 3px}#pnl.mini .x{width:34px;height:34px;min-height:0}
+#pnl.mini .kv{font-size:12px}#pnl.mini .btn{min-height:32px;padding:4px 8px;font-size:12px}
+#pnl.mini .mnB{min-height:0;width:34px;height:34px;padding:0;font-size:16px}
+#pnl.mini.mnC #pnlB{display:none}#pnl.mini.mnC{max-height:none}
+`;document.head.append(st)})();
+let mnPos=null;try{mnPos=JSON.parse(localStorage.getItem('mv-mini')||'null')}catch(e){}
+function mnApply(){const on=MINIP.has(pnlK)&&!pnl.hidden;pnl.classList.toggle('mini',on);if(!on){pnl.classList.remove('mnC');pnl.style.left=pnl.style.top='';const b=document.getElementById('mnB');if(b)b.remove();return}
+ if(mnPos){const w=pnl.offsetWidth||300;pnl.style.left=Math.max(0,Math.min(innerWidth-60,mnPos[0]))+'px';pnl.style.top=Math.max(0,Math.min(innerHeight-44,mnPos[1]))+'px'}
+ if(!document.getElementById('mnB')){const b=el('button',{type:'button',className:'btn mnB',id:'mnB',textContent:'–',title:'Fäll ihop'});b.onclick=e=>{e.stopPropagation();pnl.classList.toggle('mnC');b.textContent=pnl.classList.contains('mnC')?'+':'–'};$('#pnlX').before(b)}}
+{const _rp=renderPnl;renderPnl=function(){const r=_rp.apply(this,arguments);try{mnApply()}catch(e){}return r}}
+{const _cp=closePnl;closePnl=function(){const r=_cp.apply(this,arguments);try{mnApply()}catch(e){}return r}}
+// flytta rutan genom att dra i rubriken
+(function(){const hd=pnl.querySelector('header');let d=null;
+ hd.addEventListener('pointerdown',e=>{if(!pnl.classList.contains('mini')||e.target.closest('button'))return;const r=pnl.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};try{hd.setPointerCapture(e.pointerId)}catch(e2){}e.preventDefault()});
+ hd.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const x=Math.max(0,Math.min(innerWidth-60,e.clientX-d.dx)),y=Math.max(0,Math.min(innerHeight-44,e.clientY-d.dy));pnl.style.left=x+'px';pnl.style.top=y+'px';mnPos=[x,y]});
+ const up=()=>{if(!d)return;d=null;try{localStorage.setItem('mv-mini',JSON.stringify(mnPos))}catch(e){}};hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)})();
+
 requestAnimationFrame(frame);
