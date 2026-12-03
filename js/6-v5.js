@@ -424,11 +424,11 @@ const skR=id=>hero&&hero.sk?hero.sk[id]|0:0;
 const skUsed=()=>hero&&hero.sk?Object.values(hero.sk).reduce((a,b)=>a+(b|0),0):0;
 const skPts=()=>Math.max(0,hero.lvl-1);
 function abMod(ab,i){if(!ab||ab.t==='nospec'||!hero.sk)return ab;const N=skNodes(ab,i);if(!N.some(n=>skR(n.id)))return ab;const a=Object.assign({},ab);for(const n of N){const r=Math.min(n.max,skR(n.id));if(r)n.ap(a,r)}return a}
-function pSkill(){const left=skPts()-skUsed(),A=abBase();
- pnlB.append(H3('Förmågeträd · '+left+' poäng kvar'),Pp('Du får 1 poäng per nivå. Lägg dem på de förmågor du använder mest.','small'));
- A.forEach((ab,i)=>{if(ab.t==='nospec')return;const N=skNodes(ab,i);if(!N.length)return;const locked=hero.lvl<ab.lvl;
+function pSkill(){const left=skPts()-skUsed(),A=typeof spBook==='function'?spBook():abBase();
+ pnlB.append(H3('Förmågeträd · '+left+' poäng kvar'),Pp('Du får 1 poäng per nivå. Här finns alla dina förmågor från spellboken, lägg poängen på de du använder mest.','small'));
+ A.forEach((ab,i)=>{if(ab.t==='nospec')return;const N=skNodes(ab,i);if(!N.length)return;const why=typeof spOK==='function'?spOK(ab):'',locked=hero.lvl<(ab.lvl||1)||!!why;
   const ic=el('span',{className:'skic'});ic.style.backgroundImage=abIcon(ab.n);
-  const head=el('div',{className:'skh'},ic,el('b',{textContent:ab.n}),el('small',{textContent:locked?'nivå '+ab.lvl:abDesc(ab,i).split(' · ').slice(-2).join(' · ')}));
+  const head=el('div',{className:'skh'},ic,el('b',{textContent:ab.n}),el('small',{textContent:locked?(why||'nivå '+ab.lvl):abDesc(ab,i).split(' · ').slice(-2).join(' · ')}));
   const rows=N.map(n=>{const r=skR(n.id);return el('div',{className:'skn'+(r?' on':'')},el('div',null,el('b',{textContent:n.n+' '+r+'/'+n.max}),el('small',{textContent:n.d})),Bt('+1',()=>{if(skPts()-skUsed()<1||skR(n.id)>=n.max)return;hero.sk=hero.sk||{};hero.sk[n.id]=skR(n.id)+1;dirty=1;renderPnl()},r?'gold':'',left<1||r>=n.max||locked))});
   pnlB.append(el('div',{className:'skb'+(locked?' lk':'')},head,...rows))});
  pnlB.append(Bt('Återställ förmågeträdet · 50 guld',()=>{if(hero.gold<50){msg('Inte nog med guld');return}hero.gold-=50;hero.sk={};dirty=1;renderPnl()},'',hero.gold<50||!skUsed()))}

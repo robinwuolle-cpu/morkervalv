@@ -616,4 +616,15 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
 // lyckad parering syns som en ljusare blixt i bubblan
 {const _pm=parryMul;parryMul=function(){const r=_pm.apply(this,arguments);try{if(r===0)P.parOk=performance.now()}catch(e){}return r}}
 
+
+/* förmågeträdet: grundnoder för förmågor som saknar egna */
+{const _skn=skNodes;skNodes=function(ab,i){const N=_skn.apply(this,arguments);if(N.length||!ab||ab.t==='nospec'||ab.t==='basic'&&i!==0)return N;const e=(ICON[ab.n]||['phys'])[0],K=(typeof ELN!=='undefined'&&ELN[e])||'Brutal';const add=(id,n,d,max,ap)=>N.push({id:ab.n+'|'+id,n,d,max,ap});
+ if(ab.m!=null)add('dmg',K+' kraft','+20 % skada per poäng',3,(a,r)=>{a.m=+(a.m*(1+.2*r)).toFixed(3)});
+ if(ab.f!=null)add('heal','Starkare läkning','+15 % läkning per poäng',3,(a,r)=>{a.f=+(a.f*(1+.15*r)).toFixed(3)});
+ if(ab.dur)add('dur','Varaktig','+1 s varaktighet per poäng',3,(a,r)=>{a.dur=a.dur+r});
+ if(ab.r)add('r','Vidare','+12 % radie per poäng',3,(a,r)=>{a.r=Math.round(a.r*(1+.12*r))});
+ if(ab.mp)add('mp','Effektiv','−10 % manakostnad per poäng',3,(a,r)=>{a.mp=Math.round(a.mp*(1-.1*r))});
+ if(ab.cd)add('cd','Snabbhet','−8 % nedkylning per poäng',3,(a,r)=>{a.cd=+(a.cd*(1-.08*r)).toFixed(2)});
+ return N}}
+
 requestAnimationFrame(frame);
