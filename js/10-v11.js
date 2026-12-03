@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=106;let updShown=false,verOn=false,updLater=0;
+const BUILD=107;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2096,6 +2096,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const ST=mounted||sit||run||GX||SK?0:att?Math.max(.55,p<.35?p/.35:1-(p-.35)*.6):cbt?.5:0;
  let tq=-1;if(lk.tau&&ref&&!dead&&!mounted){if(ref._tauS==null||tm-ref._tauS>1.4||tm<ref._tauS)ref._tauS=tm;tq=Math.min(1,(tm-ref._tauS)/1.1)}else if(ref)ref._tauS=null;
   let pk='',pq=-1;{const PD={gs:.5,kon:.8,hl:1.3,hj:.45};if(lk.pa&&PD[lk.pa]&&ref&&!dead&&!mounted){if(ref._paK!==lk.pa||ref._paS==null||tm<ref._paS){ref._paK=lk.pa;ref._paS=tm}pk=lk.pa;pq=Math.min(1,(tm-ref._paS)/PD[pk])}else if(ref){ref._paK=null;ref._paS=null}}
+  const pb=!!lk.pb&&!dead&&!mounted;if(pb){g.translate(0,1);g.scale(1,.92)}
   const idleUp=!run&&!mounted&&!sit&&!GX&&!SK&&!em&&!dead&&!att&&!cbt&&!mon;
   if(ST>0){g.translate(sT*3.2*ST,2*ST);g.rotate(sT*.1*ST*(wkind==='bow'?-1:1))}
  // färger
@@ -2138,6 +2139,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if(tq>=0){if(wpn){const r=Math.min(1,tq/.22);u=.5+2.45*r;e=.9-.82*r;ab=.25+.1*r}else{const k=Math.min(1,tq/.25),pl=tq>.3?Math.max(0,Math.sin((tq-.3)/.7*Math.PI*2)):0;u=.55+.45*k+.55*pl;e=.4+1.25*k-.95*pl;ab=.12}}
   if(pk==='gs'){const r=Math.sin(Math.min(1,pq*1.4)*Math.PI*.5);if(!wpn){u=.6+1.9*r;e=.5-.4*r;ab=.25}else{u=.35;e=.6}}
   else if(pk==='kon'){if(wpn){if(pq<.35){const r=pq/.35;u=.5+2.5*r;e=.8-.6*r;ab=.15}else if(pq<.5){const r=(pq-.35)/.15;u=3-2.25*r;e=.2;ab=.15}else{u=.75;e=.15;ab=.12}}else{u=.5;e=.7;ab=.3}}
+  if(pb&&!att){if(wpn){u=.55;e=1.35;ab=.2}else{u=1.25;e=1.4;ab=.02}}
   else if(pk==='hj'){if(wpn){const r=Math.min(1,pq/.3);u=.4+1.15*r;e=.6-.6*r;ab=.08}else{u=.3;e=.5}}
   else if(pk==='hl'){if(wpn){u=.12;e=.15;ab=.1}else{if(pq<.6){const r=Math.min(1,pq/.25);u=.4+2.55*r;e=.6-.55*r;ab=.3}else{const r=Math.min(1,(pq-.6)/.15);u=2.95-1.45*r;e=.05;ab=.3-.15*r}}}
   if(spin>0){ab=1.35;u=.2;e=.1}

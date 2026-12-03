@@ -600,4 +600,20 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
  if(P.cd>0){delete P.buffs.rkrit;pop(P.x,P.y-86,'Rullattack!','#ffb84a')}return r}}
 {const _hm=hitMob;hitMob=function(m,d,o){if(d instanceof Number&&d.rk&&!(o&&o.dot)){const had=P.buffs.crit;P.buffs.crit={v:1,until:performance.now()+30};try{return _hm.call(this,m,+d,o)}finally{if(had)P.buffs.crit=had;else delete P.buffs.crit}}return _hm.apply(this,arguments)}}
 
+
+/* =================== block: blå bubbla i en sekund, figuren kryper ihop bakom skölden =================== */
+{const _pr=parry;parry=function(){const c0=parCd;const sw=P.swing,swc=P.swc;const r=_pr.apply(this,arguments);try{if(parCd>c0){P.swing=sw>0?sw:0;P.swc=swc;P.blkT=performance.now();LKF=lkFull();setTimeout(()=>{try{LKF=lkFull()}catch(e){}},1020)}}catch(e){}return r}}
+{const _lk=lkFull;lkFull=function(){const o=_lk.apply(this,arguments);if(performance.now()-(P.blkT||-1e9)<1000)o.pb=1;return o}}
+{const _fx=fixLook;fixLook=function(l){const o=_fx(l);if(l&&l.pb)o.pb=1;return o}}
+{const _dhb=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dhb.apply(this,arguments);try{if(!lk||!lk.pb||dead){if(ref)ref._pbS=null;return r}if(ref&&(ref._pbS==null||tm<ref._pbS))ref._pbS=tm;const k=ref?Math.min(1,(tm-ref._pbS)/1):.5;
+  const ok=ref===P&&P.parOk&&performance.now()-P.parOk<400,a=(k<.12?k/.12:1)*(k>.75?(1-k)/.25:1),R=32+(k<.12?(1-k/.12)*8:0);g.save();g.translate(x,y-28);g.scale(1,1.2);g.globalCompositeOperation='lighter';
+  const bg=g.createRadialGradient(-6,-8,R*.15,0,0,R);bg.addColorStop(0,'rgba(200,235,255,.05)');bg.addColorStop(.72,'rgba(90,170,255,'+.22*a+')');bg.addColorStop(.95,'rgba(140,210,255,'+(ok?.9:.6)*a+')');bg.addColorStop(1,'rgba(140,210,255,0)');g.fillStyle=bg;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+  g.strokeStyle='rgba(170,225,255,'+.75*a+')';g.lineWidth=1.6;g.beginPath();g.arc(0,0,R*.96,0,7);g.stroke();
+  g.strokeStyle='rgba(190,235,255,'+.3*a+')';g.lineWidth=1;for(let i=0;i<6;i++){const an=i*1.047+tm*.8;g.beginPath();g.moveTo(Math.cos(an)*R*.96,Math.sin(an)*R*.96);g.lineTo(Math.cos(an+.52)*R*.96,Math.sin(an+.52)*R*.96);g.lineTo(Math.cos(an+.26)*R*.55,Math.sin(an+.26)*R*.55);g.closePath();g.stroke()}
+  g.fillStyle='rgba(235,248,255,'+.5*a+')';g.beginPath();g.ellipse(-R*.36,-R*.44,R*.2,R*.09,-.6,0,7);g.fill();
+  if(ok){g.strokeStyle='rgba(220,245,255,'+a+')';g.lineWidth=3;g.beginPath();g.arc(0,0,R+6*(1-k),0,7);g.stroke()}
+  g.restore()}catch(e){}return r}}
+// lyckad parering syns som en ljusare blixt i bubblan
+{const _pm=parryMul;parryMul=function(){const r=_pm.apply(this,arguments);try{if(r===0)P.parOk=performance.now()}catch(e){}return r}}
+
 requestAnimationFrame(frame);
