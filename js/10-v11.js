@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=71;let updShown=false,verOn=false,updLater=0;
+const BUILD=72;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2001,8 +2001,11 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const so=lk.set?SETC[lk.set]:null,stc=so?(so.t||c.col):null,W=hurt>0?'#ffffff':null;
  const wb=lk.w||c.w,wr=lk.w?lk.wr:0,melee=wb!=='Båge'&&wb!=='Stav',ranged=wb==='Båge',staff=wb==='Stav';
  const p=sw>0?Math.max(0,Math.min(1,1-sw/.27)):-1,att=p>=0;
- const run=mv&&!mounted&&!sit&&!(sw>0)&&!(spin>0)&&!em&&!dead,ph=wk;
- const RL=lk.rl!=null&&!mounted?Math.sin(Math.min(1,lk.rl)*Math.PI):0;
+ const run=mv&&!mounted&&!sit&&!lk.sk&&!(sw>0)&&!(spin>0)&&!em&&!dead,ph=wk;
+ const RL=lk.rl!=null&&!mounted?Math.sin(Math.min(1,lk.rl)*Math.PI):0,SK=!!lk.sk&&!mounted&&!dead;
+ if(RL>.05&&!lk._ghost){const fx2=sT,fy2=cP*.45;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const yy=-60+i*10,len=22+RL*34+(i%2)*10;g.strokeStyle='rgba(255,236,200,'+(.22*RL)+')';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(-fx2*10,yy-fy2*10);g.lineTo(-fx2*(10+len),yy-fy2*(10+len));g.stroke()}g.restore();
+  for(const k of [2,1]){const o=Object.assign({},lk,{rl:null,_ghost:1});g.save();g.globalAlpha*=.16*k*RL;g.translate(-fx2*16*k,-fy2*16*k);drawHero2(0,0,cls,race,o,f,wk,0,0,0,false,tm,null);g.restore()}}
+ if(SK){g.translate(0,3);g.rotate(-.22*L);g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,236,200,.25)';g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-L*10,-8-i*6);g.lineTo(-L*(34+i*6),-6-i*6);g.stroke()}g.restore()}
  const bob=run?-Math.abs(Math.sin(ph))*2.2:Math.sin(tm*2.2)*.6;g.translate(0,bob+RL*10);if(RL){g.rotate(sT*.5*RL);g.scale(1+.08*RL,1-.25*RL)}
  if(em==='buga')g.rotate(L*.35);if(spin>0)g.scale(Math.cos(spin*28),1);
  // färger
@@ -2018,7 +2021,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // ---- ben ----
  const legs=[];
  for(const sd of [-1,1]){const lph=ph+(sd>0?Math.PI:0);let a1,b;
-  if(mounted){a1=1.15;b=1.45}else if(sit){a1=1.45;b=1.55}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(att&&melee){a1=sd<0?.25*Math.sin(p*Math.PI):-.2*Math.sin(p*Math.PI);b=.2}else{a1=.04*sd;b=.08}
+  if(mounted){a1=1.15;b=1.45}else if(SK){a1=sd<0?.95:-.25;b=sd<0?.1:.7}else if(sit){a1=1.45;b=1.55}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(att&&melee){a1=sd<0?.25*Math.sin(p*Math.PI):-.2*Math.sin(p*Math.PI);b=.2}else{a1=.04*sd;b=.08}
   const lat=sd*(mounted?8:4.6),hip=PR(lat,0,31),kf=Math.sin(a1)*15,kh=31-Math.cos(a1)*15,kn=PR(lat*1.05,kf,kh),a2=a1-b,af=kf+Math.sin(a2)*14,ah=Math.max(sit?2:1.5,kh-Math.cos(a2)*14),an=PR(lat*1.05,af,ah),to=PR(lat*1.05,af+5.5,Math.max(.5,ah-1.5));
   legs.push({sd,D:hip[2],hip,kn,an,to})}
  const drawLeg=l=>{const shin=W||(plate?shadeC(ac,-.1):pants);h2cap(l.hip,l.kn,7.2*LW,W||pants,W);h2cap(l.kn,l.an,6*LW,shin,W);
@@ -2031,6 +2034,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   let u=.08+Math.sin(tm*2.2+sd)*.03,ab=.14,e=.28;const wpn=sd<0;
   if(run){u=(wpn?-1:1)*Math.sin(ph)*.6;e=.9}
   if(mounted){u=.6;e=.9;ab=.25}
+  if(SK&&!att){u=-.9;e=.3;ab=.3}
   if(att&&wpn&&melee){if(p<.28){const k=p/.28;u=.1+2.9*k*k;e=.6*k}else if(p<.62){const k=1-Math.pow(1-(p-.28)/.34,3);u=3-2.1*k;e=.6-.5*k;ab=.14+.2*k}else{const q=(p-.62)/.38;u=.9-.8*q;e=.1+.2*q}}
   else if(att&&ranged){if(wpn){u=1.5;e=1.5;ab=.05}else{u=1.5;e=.02;ab=.08}}
   else if(att&&staff&&wpn){const k=Math.min(1,p/.25);u=.3+1.3*k;e=.6-.6*k}
@@ -2161,7 +2165,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  g.restore()}
 let H2OLD=0;
 drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const l=lk||{};
- if(H2OLD||l.fo||l.gx||l.sk||(typeof SETG!=='undefined'&&SETG.oldFig))return drawHeroOld.apply(this,arguments);
+ if(H2OLD||l.fo||l.gx||(typeof SETG!=='undefined'&&SETG.oldFig))return drawHeroOld.apply(this,arguments);
  return drawHero2.apply(this,arguments)};
 
 {const _dp=drawPortrait;drawPortrait=function(){H2OLD=1;try{return _dp.apply(this,arguments)}finally{H2OLD=0}}}
