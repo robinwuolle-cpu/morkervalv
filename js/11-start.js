@@ -594,7 +594,10 @@ addEventListener('pointerdown',e=>{if(!hero||e.target!==cv)return;const h=bfHitA
 BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga attack blir en kritisk träff (100 % chans).';
 {const _r=roll;roll=function(){const was=P.roll;const r=_r.apply(this,arguments);try{if(!was&&P.roll)setBuff('rkrit',1,2.5)}catch(e){}return r}}
 {const _a=attack;attack=function(){const ok=buffV('rkrit')&&(P.cd||0)<=0&&P.dead<=0&&!P.db.freeze&&!P.db.stun;if(!ok)return _a.apply(this,arguments);
- const ranged=CL[hero.cls]&&CL[hero.cls].st!=='m'&&!(hero.cls==='druid'&&P.form);const had=P.buffs.crit;P.buffs.crit={v:1,until:performance.now()+(ranged?700:30)};let r;try{r=_a.apply(this,arguments)}finally{if(!ranged){if(had)P.buffs.crit=had;else delete P.buffs.crit}}
- if(P.cd>0){delete P.buffs.rkrit;pop(P.x,P.y-86,'Rullattack!','#ffb84a')}else if(!ranged){}return r}}
+ const n0=shots.length,had=P.buffs.crit;P.buffs.crit={v:1,until:performance.now()+30};let r;try{r=_a.apply(this,arguments)}finally{if(had)P.buffs.crit=had;else delete P.buffs.crit}
+ // pilar och skott från just den här attacken bär med sig den kritiska träffen
+ for(let k=n0;k<shots.length;k++){const sh=shots[k];if(sh&&typeof sh.d==='number'){const d=new Number(sh.d);d.rk=1;sh.d=d}}
+ if(P.cd>0){delete P.buffs.rkrit;pop(P.x,P.y-86,'Rullattack!','#ffb84a')}return r}}
+{const _hm=hitMob;hitMob=function(m,d,o){if(d instanceof Number&&d.rk&&!(o&&o.dot)){const had=P.buffs.crit;P.buffs.crit={v:1,until:performance.now()+30};try{return _hm.call(this,m,+d,o)}finally{if(had)P.buffs.crit=had;else delete P.buffs.crit}}return _hm.apply(this,arguments)}}
 
 requestAnimationFrame(frame);
