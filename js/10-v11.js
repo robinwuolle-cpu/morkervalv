@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=87;let updShown=false,verOn=false,updLater=0;
+const BUILD=88;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1274,7 +1274,7 @@ raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
   m.dead=0;m.n=b.n;m.mhp=b.m;if(RA.lead||m.hp>b.h||Math.abs(m.hp-b.h)>b.m*.02)m.hp=b.h;m.tg=b.tg;
   if(RA.lead){m.x=b.x;m.y=b.y}else{m.x+=(b.x-m.x)*Math.min(1,dt*8);m.y+=(b.y-m.y)*Math.min(1,dt*8)}m.hit-=dt;m.lunge-=dt;
   const rb=RB[b.i],M=raMul(b.n),dmul=DIFF[s.df].dmg*rb.dmg*M.dmg,enr=b.h<b.m*.3;
-  if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1))}}
+  if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1)*(typeof hkMul==='function'?hkMul(b):1))}}
   for(const a of b.ao)if(!raAoe.has(a.i))raAoe.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul,c:RTC[b.i]});
   if(rb.adds&&P.dead<=0){raAddT-=dt;if(raAddT<=0){raAddT=12;for(let j=0;j<2;j++){const a=Math.random()*6.28,mm=mkMobFrom(2,30,P.x+Math.cos(a)*220,P.y+Math.sin(a)*220,{local:1});mm.mhp*=DIFF[s.df].hp*b.n;mm.hp=mm.mhp;mobs.push(mm)}msg('Skuggor dyker upp!')}}}
  {let wiped=0;for(const k in RAM)if(!live.has(+k)){if(s.ts[+k]===0)wiped=1;RAM[k].dead=1;delete RAM[k]}if(wiped){msg('Gruppen föll · bossarna försvinner och facklorna slocknar');raAoe.clear()}}
@@ -2933,4 +2933,64 @@ PANELS.hrdf=T2=>{T2.textContent='Nidhögg · svårighetsgrad';const cur=hrDf(),b
    Bt(i===cur?'Vald':'Välj '+d.n,()=>{if(!DR.lead||busy)return;DR.df=i;drReset(drPlayers().length);msg('Nidhögg: '+d.n);renderPnl()},i===cur?'gold':'',!DR.lead||busy||i===cur)))});
  pnlB.append(Pp('Heroisk och Mytisk ger mer loot, fler orber och titlarna Drakdräparen och Mytisk drakdräpare.','small','margin-top:8px'))};
 {const _a=act10;act10=function(){const r=_a();if(r)return r;if(hero&&Z&&Z.z==='drake'&&Z.safe&&Math.hypot(P.x/T-Z.safe.x,P.y/T-Z.safe.y)<Z.safe.r+1.5)return{k:'v10',l:'Svårighetsgrad · '+HRD[hrDf()].n,f:()=>openPnl('hrdf')};return r}}
+
+/* =================== Själaslukaren: 90-sekunderscykel, blodsugning, smittat blod, vansinne, ormyngel och giftblod =================== */
+RB[2].adds=0;
+const HK={t0:0,seen:new Set(),drain:0,pb:0,pbTk:3,cb:0,cbTk:1,ins:0,insTk:0,clouds:[],sons:[],warned:0,on:0};
+const hkB=()=>typeof RA!=='undefined'?RA.bs.find(b=>b.i===2):null;
+// ledaren: tider räknas per strid
+{const _l=raLead;raLead=function(dt,ps){_l(dt,ps);try{const b=hkB();if(!b){RA.hk=null;return}const h=RA.hk=RA.hk||{el:0,sip:90,cb:10,ins:22,son:6,w:0};const alive=ps.filter(p=>!p.dead&&!String(p.id).startsWith('bot:'));h.el+=dt;
+  const ev=(k,o)=>{if(typeof hrEv==='function')hrEv(k,Object.assign({t:4},o))};
+  h.sip-=dt;if(h.sip<=5&&!h.w){h.w=1;ev('hkw',{})}if(h.sip<=0){h.sip=90;h.w=0;ev('hks',{})}
+  h.cb-=dt;if(h.cb<=0&&alive.length){h.cb=14;const p=alive[Math.random()*alive.length|0];ev('hkc',{ids:[String(p.id)]})}
+  h.ins-=dt;if(h.ins<=0&&alive.length>1){h.ins=25;const tg=alive.find(p=>p.id===b.tg)||alive[0];ev('hki',{ids:[String(tg.id)]})}
+  h.son-=dt;if(h.son<=0){h.son=20;for(let j=0;j<2;j++){const a=Math.random()*6.28;ev('hko',{x:Math.round(20.5*T+Math.cos(a)*11*T),y:Math.round(20.5*T+Math.sin(a)*11*T)})}}
+ }catch(e){}}}
+// blodsugningens resultat: ledaren läker eller skadar bossen
+function hkSiphonResult(pois){const b=hkB();if(!b)return;if(pois)b.hp-=b.mhp*.08;else b.hp=Math.min(b.mhp,b.hp+b.mhp*.12)}
+let hkOn=0;function hkNet(){if(hkOn||!room||!room.on)return;hkOn=1;try{
+ room.on('hksr',m=>{if(m.sameTab||!RA.lead||!Z||!(Z.z==='raid'&&Z.rtorch))return;hkSiphonResult(!!(m.data&&m.data.p))},()=>{});
+ room.on('hkcb',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data||String(m.data.to)!==String(myLab))return;if(!HK.cb){HK.cb=20;HK.cbTk=1;msg('Smittat blod sprider sig till dig! Gå bort från de andra')}else HK.cb=20},()=>{});
+ room.on('hkih',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data||String(m.data.to)!==String(myLab))return;if(typeof hrTrue==='function')hrTrue(.1,'Vansinnig allierad',false)},()=>{});
+ room.on('hkcl',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data)return;HK.clouds.push({x:num(m.data.x),y:num(m.data.y),t:15})},()=>{})}catch(e){}}
+function hkCloud(x,y){HK.clouds.push({x,y,t:15});if(room)room.emit('hkcl',{x:Math.round(x),y:Math.round(y)}).catch(()=>{})}
+// varje klient
+function hkTick(dt){if(!hero||!Z||!(Z.z==='raid'&&Z.rtorch)){HK.on=0;HK.clouds=[];HK.sons=[];HK.cb=0;HK.ins=0;HK.drain=0;if(LKF&&LKF.ins)LKF=lkFull();return}hkNet();
+ const m2=typeof RAM!=='undefined'?RAM[2]:null,act=!!(m2&&!m2.dead);if(act&&!HK.on){HK.on=1;HK.t0=performance.now()}if(!act)HK.on=0;
+ const h=typeof hrState==='function'?hrState():null;
+ if(h)for(const e of h.ev){if(!/^hk/.test(e.k)||HK.seen.has(e.i))continue;HK.seen.add(e.i);if(HK.seen.size>200)HK.seen=new Set([...HK.seen].slice(-100));
+  if(e.k==='hkw'){msg('Själaslukaren förbereder Blodsugning! Hämta giftblod från ormarnas moln')}
+  else if(e.k==='hks'){if(P.dead>0)continue;const pois=HK.pb>0;if(RA.lead)hkSiphonResult(pois);else if(room)room.emit('hksr',{p:pois?1:0}).catch(()=>{});
+   if(pois){pop(P.x,P.y-110,'Giftblodet skadar Själaslukaren!','#9aff6a');if(m2)stormBoltSafe(P,m2,'#7dff4a')}else{P.db.stun={t:8,dps:0,tk:.5};HK.drain=8;pop(P.x,P.y-110,'Blodsugning!','#ff3a4a');if(m2)stormBoltSafe(P,m2,'#ff2a3a')}}
+  else if(e.k==='hkc'){if(e.ids.includes(String(myLab))&&P.dead<=0){HK.cb=20;HK.cbTk=1;if(typeof hrTrue==='function')hrTrue(.1,'Smittat blod',false);msg('Smittat blod! Håll avstånd från gruppen')}}
+  else if(e.k==='hki'){if(e.ids.includes(String(myLab))&&P.dead<=0){HK.ins=10;HK.insTk=1;LKF=lkFull();msg('Själaslukaren tar över ditt sinne!')}else{const q=peers.get(e.ids[0]);if(q)msg((q.n||'Någon')+' har drabbats av vansinne · håll er undan!')}}
+  else if(e.k==='hko'){const mm=mkMobFrom(9,60,e.x,e.y,{local:1});mm.tint='#5aa04a';mm.mhp*=6*(DIFF[RA.df||0]||DIFF[0]).hp;mm.hp=mm.mhp;mm.dmg*=1.5;mm.hkSon=1;mobs.push(mm);HK.sons.push(mm)}}
+ // döda ormar lämnar giftmoln
+ for(const s of HK.sons)if((s.dead||s.hp<=0)&&!s._cl){s._cl=1;hkCloud(s.x,s.y);msg('Ett giftmoln bildas · gå in i det för att få Giftblod')}HK.sons=HK.sons.filter(s=>!s._cl&&mobs.includes(s));
+ for(const c of HK.clouds)c.t-=dt;HK.clouds=HK.clouds.filter(c=>c.t>0);
+ if(P.dead<=0)for(const c of HK.clouds)if(Math.hypot(P.x-c.x,(P.y-c.y)/.62)<70){if(HK.pb<=0)msg('Du har Giftblod i 60 s · skyddar mot Blodsugning');HK.pb=60;break}
+ // giftblod: naturskada var 3:e sekund
+ if(HK.pb>0){HK.pb-=dt;HK.pbTk-=dt;if(HK.pbTk<=0){HK.pbTk=3;if(P.dead<=0&&typeof hrTrue==='function')hrTrue(.02,'Giftblod',false)}}
+ // blodsugning dränerar liv varje sekund
+ if(HK.drain>0){const before=HK.drain;HK.drain-=dt;if(Math.floor(before)!==Math.floor(HK.drain)&&P.dead<=0&&typeof hrTrue==='function')hrTrue(.06,'Blodsugning',true)}
+ // smittat blod: tick varje sekund och kan hoppa till andra i närheten
+ if(HK.cb>0){HK.cb-=dt;HK.cbTk-=dt;if(HK.cbTk<=0){HK.cbTk=1;if(P.dead<=0&&typeof hrTrue==='function')hrTrue(.02,'Smittat blod',false);
+   for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!q.bot&&!q.dummy&&Math.hypot(q.x-P.x,q.y-P.y)<90&&Math.random()<.25&&room)room.emit('hkcb',{to:q.id}).catch(()=>{})}if(P.dead>0)HK.cb=0}
+ // vansinne: du styrs av bossen, går mot närmaste allierade och slår dem
+ if(HK.ins>0){HK.ins-=dt;P.db.stun={t:.2,dps:0,tk:.5};let best=null,bd=1e9;for(const q of peers.values()){if(q.z!==Z.z||q.dead||q.bot||q.dummy||!Number.isFinite(q.x)||!Number.isFinite(q.y))continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;best=q}}
+  if(best){const d=bd||1;if(d>50){const nx=P.x+(best.x-P.x)/d*150*dt,ny=P.y+(best.y-P.y)/d*150*dt;if(!blocked(nx,ny,12)){P.x=nx;P.y=ny}}P.face=Math.atan2(best.y-P.y,best.x-P.x);HK.insTk-=dt;if(d<70&&HK.insTk<=0){HK.insTk=1.2;P.swing=.27;P.swc++;if(room)room.emit('hkih',{to:best.id}).catch(()=>{})}}
+  if(HK.ins<=0||P.dead>0){HK.ins=0;LKF=lkFull();if(P.db.stun&&P.db.stun.t<=.25)delete P.db.stun;msg('Du är fri från vansinnet')}}}
+function stormBoltSafe(a,b,c){try{const pts=[],n=8;for(let k=0;k<=n;k++){const t=k/n;pts.push([a.x+(b.x-a.x)*t+(k&&k<n?(Math.random()-.5)*18:0),a.y-30+(b.y-a.y-20)*t])}bolts.push({pts,t:.45});fx.push({k:'beam',x1:a.x,y1:a.y-30,x2:b.x,y2:b.y-40,c,t:.6,m:.6})}catch(e){}}
+// bossens raseri: 5 % liv och efter 10 minuter
+function hkMul(b){if(!b||b.i!==2)return 1;let m=1;if(b.m&&b.h<b.m*.05)m*=1.6;if(HK.on&&performance.now()-HK.t0>600000)m*=5;return m}
+{const _u=update;update=function(dt,now){_u.apply(this,arguments);try{hkTick(dt||0)}catch(e){repErr&&repErr('hkTick '+e.message,'')}}}
+// giftmoln och vansinne syns
+{const _f=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_f(x0,x1,y0,y1,tm);if(!Z||!(Z.z==='raid'&&Z.rtorch))return;try{for(const c of HK.clouds){const a=Math.min(1,c.t/2,(15-c.t)*3);g.save();g.globalAlpha=a*.75;const gr=g.createRadialGradient(c.x,c.y,6,c.x,c.y,70);gr.addColorStop(0,'rgba(140,255,90,.8)');gr.addColorStop(.6,'rgba(70,170,40,.5)');gr.addColorStop(1,'rgba(30,90,20,0)');g.fillStyle=gr;g.beginPath();g.ellipse(c.x,c.y,70,44,0,0,7);g.fill();
+ for(let k=0;k<5;k++){const bp=(tm*.6+k*.2)%1;g.strokeStyle='rgba(200,255,160,'+(1-bp)*.8+')';g.lineWidth=1.4;g.beginPath();g.arc(c.x+Math.cos(k*2.1+c.x)*30,c.y+Math.sin(k*1.7)*16-bp*30,3+bp*4,0,7);g.stroke()}g.restore()}}catch(e){}}}
+{const _fl=fixLook;fixLook=function(l){const o=_fl(l);if(l&&l.ins)o.ins=1;return o}}
+{const _lf=lkFull;lkFull=function(){const o=_lf.apply(this,arguments);if(HK.ins>0)o.ins=1;return o}}
+{const _dh2=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){if(lk&&lk.ins&&!dead){g.save();g.translate(x,y);g.globalCompositeOperation='lighter';g.globalAlpha=.6+.25*Math.sin(tm*6);g.drawImage(spr('#b04aff'),-45,-95,90,110);g.restore();g.save();g.translate(x,y);g.scale(1.3,1.3);try{return _dh2.call(this,0,0,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}finally{g.restore()}}return _dh2.apply(this,arguments)}}
+{const _dwH=drawWeather;drawWeather=function(){_dwH.apply(this,arguments);try{if(!hero||!Z||!(Z.z==='raid'&&Z.rtorch))return;const lines=[];if(HK.pb>0)lines.push(['Giftblod '+Math.ceil(HK.pb)+' s','#9aff6a']);if(HK.cb>0)lines.push(['Smittat blod '+Math.ceil(HK.cb)+' s','#ff6a7a']);if(HK.ins>0)lines.push(['Vansinne '+Math.ceil(HK.ins)+' s','#d08aff']);
+ if(HK.on&&RA.hk){const s=Math.max(0,Math.ceil(RA.hk.sip));lines.push(['Blodsugning om '+s+' s','#ffb0b0'])}
+ g.save();g.font='800 13px Cinzel,serif';g.textAlign='left';g.lineWidth=4;g.strokeStyle='#000';lines.forEach(([t,c],i)=>{const y=H*.42+i*18;g.strokeText(t,12,y);g.fillStyle=c;g.fillText(t,12,y)});g.restore()}catch(e){}}}
 
