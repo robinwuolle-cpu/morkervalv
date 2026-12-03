@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=80;let updShown=false,verOn=false,updLater=0;
+const BUILD=81;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2064,7 +2064,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   return{sd,sh,el,ha,D:sh[2]+Math.sin(u)*6*cP+.6,u}};
  const arms=[armP(-1),armP(1)];
  const weaponDraw=(a)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
-  if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*(a.sh[0]>=0?1:-1)*Math.abs(cP):-Math.PI/2+.35*sT+.25*(a.sh[0]>=0?1:-1)*Math.abs(cP);if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+.08*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
+  const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1;if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):Math.PI/2-oSide*(.35+.3*Math.abs(cP))-.5*sT;if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+.08*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tcol=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;g.strokeStyle=tcol;g.lineWidth=9;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=wa;g.arc(a.sh[0],a.sh[1],44,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
   g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{if(!lk.sh||dead)return;const fz2=Math.abs(cP)*.6+.4;g.save();g.translate(a.ha[0],a.ha[1]-3);g.scale(1.45*Math.max(.35,a.sh[2]>=0?1-.5*sP:.5),1.45);
@@ -2095,7 +2095,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const tail=()=>{if(ap[7]){g.save();g.translate(-sT*6,-14);g.scale((sT<0?-1:1)*(.7+.5*sP)*1.2,1.2);drawTail(ap[7],hcol,tm,mv);g.restore()}};
  // ---- bål ----
  const hwAt=(lw,d)=>lw*Math.abs(cP)+d*sP;
- const lv=fem?[[50,9.4],[45,8.6],[35,5.6],[29,8]]:[[50,10.4],[45,9.4],[35,6.6],[29,7.4]],dp=[4.8,5,4,4.4];
+ const lv=fem?[[50,9.4],[45,8.6],[35,5.6],[29,8]]:[[50,10.4],[45,9.4],[35,6.6],[29,7.4]],dp=[6.4,6.8,5.4,6];
  const torso=()=>{const pts=lv.map(([h,w],i)=>[hwAt(w,dp[i]),-h]);GW(8);
   g.beginPath();g.moveTo(-pts[0][0],pts[0][1]);g.quadraticCurveTo(-pts[1][0]-1.5,pts[1][1],-pts[1][0],pts[1][1]+2);g.quadraticCurveTo(-pts[2][0]-1,pts[2][1],-pts[3][0],pts[3][1]);g.lineTo(pts[3][0],pts[3][1]);g.quadraticCurveTo(pts[2][0]+1,pts[2][1],pts[1][0],pts[1][1]+2);g.quadraticCurveTo(pts[1][0]+1.5,pts[1][1],pts[0][0],pts[0][1]);g.quadraticCurveTo(0,pts[0][1]-3,-pts[0][0],pts[0][1]);g.closePath();
   const w0=pts[0][0]+2;let fill=W;if(!W){fill=g.createLinearGradient(-w0,0,w0,0);fill.addColorStop(0,acH);fill.addColorStop(.45,ac);fill.addColorStop(1,acS)}cbF(fill,2.2);g.shadowBlur=0;
