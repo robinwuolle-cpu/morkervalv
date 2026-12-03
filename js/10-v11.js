@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=67;let updShown=false,verOn=false,updLater=0;
+const BUILD=68;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1082,10 +1082,10 @@ function drUpdate(dt,now){if(!Z.drHome)return;drTick();
  if(s.en&&!DR._enMsg){DR._enMsg=1;msg('Nidhögg blir rasande!')}if(!s.en)DR._enMsg=0;
  // närstrid mot målet
  if(!s.dd&&s.ph&&!s.fl&&P.dead<=0){drMeleeCd-=dt;
-  if(s.tg===myLab&&Math.hypot(DM.x-P.x,DM.y-P.y)<160&&drMeleeCd<=0){drMeleeCd=1.8;DM.lunge=.3;drStack=Math.min(10,drStack+1);drStackT=10;
-   fx.push({k:'arc',x:DM.x,y:DM.y,a:Math.atan2(P.y-DM.y,P.x-DM.x),r:170,t:.3,m:.3,boss:1});drTrue(DRP.claw*(1+.3*(drStack-1))*(myRole()==='tank'?1:2.2));
-   pop(P.x,P.y-96,'Brännande klor ×'+drStack,'#ff6a2a');if(drStack===4)msg('Brännande klor ×4 · byt tank eller håll avstånd en stund!')}}
- if(drStack){drStackT-=dt;if(drStackT<=0||s.tg!==myLab&&drStackT<6){drStack=0}}
+  if(s.tg===myLab&&Math.hypot(DM.x-P.x,DM.y-P.y)<160&&drMeleeCd<=0){drMeleeCd=1.8;DM.lunge=.3;drStack=Math.min(10,drStack+1);drStackT=12;
+   fx.push({k:'arc',x:DM.x,y:DM.y,a:Math.atan2(P.y-DM.y,P.x-DM.x),r:170,t:.3,m:.3,boss:1});drTrue(DRP.claw*(1+.3*(drStack-1))*hrStkMul(drStack)*(myRole()==='tank'?1:2.2));
+   pop(P.x,P.y-96,'Brännande klor ×'+drStack,'#ff6a2a');{const th0=(HRD[hrDf()]||HRD[0]).stk,th=th0||5;if(!th0){if(drStack===4)msg('Brännande klor ×4 · byt tank eller håll avstånd en stund!')}else if(drStack===th-1){msg('Brännande klor ×'+drStack+' · BYT TANK nu!');try{hrRop(0)}catch(e){}}else if(drStack>=th)msg('Brännande klor ×'+drStack+' · dödlig skada!')}}}
+ if(drStack){drStackT-=dt;if(drStackT<=0){drStack=0}}
  // händelser
  for(const e of (s.ev||[])){if(!DEV.has(e.i))DEV.set(e.i,Object.assign({},e,{at:now+Math.max(0,e.t)*1000,done:0,tk:0}))}
  for(const [i,e] of DEV){const end=e.at+(e.d||0)*1000;
@@ -1204,7 +1204,7 @@ function drOverlay(){if(!Z||Z.z!=='drake')return;const {now,a}=drNowE(),tm=now/1
  if(DM.mhp>1&&(DM.ph>0||DM.dead)){const mob=!document.body.classList.contains('pc'),w=mob?Math.min(W*.24,200):Math.min(W*.36,340),x=(W-w)/2,y=mob?62:26,f=Math.max(0,DM.hp/DM.mhp);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,15,4);g.fill();const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#ff3a1a');gr.addColorStop(1,'#ffb02a');g.fillStyle=gr;g.fillRect(x,y,w*f,9);
   g.strokeStyle='#ffffff55';for(const q of [.7,.35]){g.beginPath();g.moveTo(x+w*q,y);g.lineTo(x+w*q,y+9);g.stroke()}
   g.font='800 12px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';const ph=['','Fas 1','Fas 2 · i luften','Fas 3','Fas 4 · i luften','Fas 5'][DM.ph]||'';const t2=DM.dead?DRN+' är fälld':DRN+' · '+Math.ceil(f*100)+' % · '+ph+(DM.en?' · RASERI':'');g.strokeText(t2,W/2,y+26);g.fillStyle=DM.en?'#ff5a3a':'#ffd9a0';g.fillText(t2,W/2,y+26);
-  if(drStack){const t3='Brännande klor ×'+drStack;g.strokeText(t3,W/2,y+42);g.fillStyle=drStack>=4?'#ff3a1a':'#ffb02a';g.fillText(t3,W/2,y+42)}}}
+  if(drStack){const t3='Brännande klor ×'+drStack;g.strokeText(t3,W/2,y+42);g.fillStyle=drStack>=((HRD[hrDf()]||HRD[0]).stk||5)-1?'#ff3a1a':'#ffb02a';g.fillText(t3,W/2,y+42)}}}
 {const _wDR=drawWeather;drawWeather=function(){_wDR();try{drOverlay()}catch(e){repErr&&repErr('drOverlay '+e.message,'')}}}
 
 /* =================== raid: facklor som kallar fram bossar =================== */
@@ -1927,3 +1927,232 @@ const RAIDZ=['raid','raid2','drake'];
 {const _dieR=die;die=function(pvp){_dieR(pvp);if(Z&&RAIDZ.includes(Z.z)){P.dead=120;msg('Du har fallit i raiden · du återuppstår om 2 minuter')}}}
 {const _wR=drawWeather;drawWeather=function(){_wR.apply(this,arguments);try{if(P.dead>0&&hero&&Z&&RAIDZ.includes(Z.z)){const t=Math.ceil(P.dead),t2='Du återuppstår om '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');g.save();g.setTransform(1,0,0,1,0,0);const fy=g.canvas.height*.53;g.font='800 '+Math.round(g.canvas.height*.055)+'px Cinzel,serif';g.textAlign='center';g.lineWidth=Math.max(4,g.canvas.height*.008);g.strokeStyle='#000';g.strokeText(t2,g.canvas.width/2,fy);g.fillStyle='#ffd9a0';g.fillText(t2,g.canvas.width/2,fy);g.restore()}}catch(e){}}}
 {let bt=0;const _uBS=update;update=function(dt,now){_uBS.apply(this,arguments);bt-=dt||0;if(bt<=0){bt=2;try{if(typeof BOTS!=='undefined'&&BOTS.length)botStats()}catch(e){}}}}
+/* =================== svåra raider: svårighetsgrad, tank-byte, soak, avbryt, markörer, rop, wipe-analys, sikte =================== */
+const HRZ=['drake','raid'];
+// svårighetsgrader för Nidhögg (fackelraiden har redan egna DIFF-värden för liv och skada)
+const HRD=[
+ {n:'Normal',hp:1,dmg:1,cast:24,castT:3.2,castF:.35,soak:0,need:1,stk:0,enr:8,c:'#cfc3a8'},
+ {n:'Heroisk',hp:2,dmg:1.3,cast:15,castT:3,castF:.6,soak:18,need:2,stk:6,enr:7,c:'#7fd0ff'},
+ {n:'Mytisk',hp:3.5,dmg:1.7,cast:10,castT:2.4,castF:.95,soak:14,need:3,stk:5,enr:6,c:'#ff7a3a'}];
+const HR={cast:null,soak:[],tl:null,ev:[],eid:0,cd:{}};
+let hrSrc=null,hrLast=null,hrKcd=0,hrSeen=new Set(),hrLastMech={},hrBan=null,hrRopT={};
+const hrDf=()=>{if(!Z)return 0;if(Z.z==='drake'){if(DR.lead)return DR.df||0;return(drRemote&&drRemote.df)||0}if(Z.z==='raid'){const s=raState();return s?s.df||0:0}return 0};
+const hrState=()=>{if(!Z)return null;const s=Z.z==='drake'?drState():Z.z==='raid'?raState():null;return s&&s.hr?s.hr:null};
+const hrIsLead=()=>Z&&(Z.z==='drake'?DR.lead:Z.z==='raid'?RA.lead:false);
+const hrInZ=()=>!!(hero&&Z&&HRZ.includes(Z.z));
+function hrEv(k,o){HR.ev.push(Object.assign({i:(++HR.eid)+'-'+String(myLab).slice(-4),k,t:3},o))}
+function hrOut(){return{c:HR.cast?{n:HR.cast.n,t:Math.round(HR.cast.t*10)/10,m:HR.cast.m,b:HR.cast.b}:null,s:HR.soak.map(c=>({i:c.i,x:c.x,y:c.y,t:Math.round(c.t*10)/10,r:c.r,n:c.n})),tl:HR.tl?{x:Math.round(HR.tl.x),y:Math.round(HR.tl.y),a:Math.round(HR.tl.a*100)/100,t:Math.round(HR.tl.t*10)/10}:null,ev:HR.ev.slice(-10).map(e=>Object.assign({},e,{t:Math.round(e.t*10)/10}))}}
+function hrIn(h){if(!h||typeof h!=='object')return null;const n=v=>Number.isFinite(+v)?+v:0,st=v=>String(v||'').slice(0,40);
+ return{c:h.c&&typeof h.c==='object'?{n:st(h.c.n),t:n(h.c.t),m:Math.max(.1,n(h.c.m)),b:n(h.c.b)|0}:null,
+  s:(Array.isArray(h.s)?h.s:[]).slice(0,4).filter(c=>c&&typeof c==='object').map(c=>({i:n(c.i),x:n(c.x),y:n(c.y),t:n(c.t),r:Math.max(30,Math.min(150,n(c.r))),n:Math.max(1,Math.min(5,n(c.n)|0))})),
+  tl:h.tl&&typeof h.tl==='object'?{x:n(h.tl.x),y:n(h.tl.y),a:n(h.tl.a),t:n(h.tl.t)}:null,
+  ev:(Array.isArray(h.ev)?h.ev:[]).slice(0,12).filter(e=>e&&typeof e==='object').map(e=>({i:st(e.i),k:st(e.k).slice(0,8),t:n(e.t),c:st(e.c),n:st(e.n),f:Math.max(0,Math.min(2,n(e.f))),x:n(e.x),y:n(e.y),a:n(e.a),ids:(Array.isArray(e.ids)?e.ids:[]).slice(0,12).map(st)}))}}
+// ledaren: avbrytbar spell, soak-cirklar och svansslag
+function hrLead(dt,ps,df,act,bosses,C,R,tail){const D=HRD[df]||HRD[0];
+ for(const e of HR.ev)e.t-=dt;HR.ev=HR.ev.filter(e=>e.t>0);
+ if(!act){HR.cast=null;HR.soak=[];HR.tl=null;HR.cd={};return}
+ const alive=ps.filter(p=>!p.dead);
+ const cd=(k,first)=>{if(HR.cd[k]==null)HR.cd[k]=first;HR.cd[k]-=dt;return HR.cd[k]<=0};
+ if(HR.cast){const b=bosses.find(x=>x.b===HR.cast.b);if(!b)HR.cast=null;else{HR.cast.t-=dt;if(HR.cast.t<=0){hrEv('blast',{c:HR.cast.n,f:D.castF});HR.cast=null}}}
+ else if(bosses.length&&cd('c',8)){HR.cd.c=D.cast;const b=bosses[Math.random()*bosses.length|0];HR.cast={n:b.cn,t:D.castT,m:D.castT,b:b.b}}
+ if(D.soak){for(const c of HR.soak)c.t-=dt;
+  for(const c of HR.soak)if(c.t<=0){const ins=alive.filter(p=>Math.hypot(p.x-c.x,p.y-c.y)<c.r);if(ins.length<c.n)hrEv('sfail',{f:.6,x:c.x,y:c.y,c:ins.length+'/'+c.n});else hrEv('sok',{x:c.x,y:c.y,ids:ins.map(p=>String(p.id)).slice(0,12)})}
+  HR.soak=HR.soak.filter(c=>c.t>0);
+  if(cd('s',12)){HR.cd.s=D.soak;const need=Math.max(1,Math.min(D.need,alive.length)),k=df>=2&&alive.length>=6?2:1;
+   for(let j=0;j<k;j++){let x=C.x,y=C.y;for(let tries=0;tries<12;tries++){const a=Math.random()*6.28,r=(.2+.55*Math.random())*R;x=C.x+Math.cos(a)*r;y=C.y+Math.sin(a)*r;if(!blocked(x,y,40))break}
+    HR.soak.push({i:++HR.eid,x:Math.round(x),y:Math.round(y),t:6,r:80,n:need})}}}
+ if(tail&&df>=1){if(HR.tl){HR.tl.t-=dt;if(HR.tl.t<=0){hrEv('tail',{x:HR.tl.x,y:HR.tl.y,a:HR.tl.a});HR.tl=null}}else if(cd('t',10)){HR.cd.t=df>=2?9:13;HR.tl={x:tail.x,y:tail.y,a:tail.f,t:1.4}}}}
+function hrKickLead(name){if(!HR.cast)return;hrEv('kick',{n:String(name).slice(0,30),c:HR.cast.n});HR.cast=null}
+function hrKick(){if(!hrInZ()||P.dead>0)return;const h=hrState();if(!h||!h.c){msg('Bossen kastar inget just nu');return}if(hrKcd>0){msg('Avbryt är redo om '+Math.ceil(hrKcd)+' s');return}
+ const b=hrCastPos(h.c);if(b&&Math.hypot(b.x-P.x,b.y-P.y)>520){msg('För långt bort för att avbryta');return}
+ if(P.db.stun||P.db.freeze){msg('Du kan inte avbryta nu');return}
+ hrKcd=15;P.swing=.3;P.swc++;snd('cast');fx.push({k:'beam',x1:P.x,y1:P.y-30,x2:b?b.x:P.x,y2:b?b.y-40:P.y,c:'#7fd0ff',t:.35,m:.35});
+ if(hrIsLead())hrKickLead(hero.name);else if(room)room.emit('hrk',{z:Z.z,n:hero.name}).catch(()=>{});hrUI()}
+function hrCastPos(c){if(!c)return null;if(Z.z==='drake')return DM.dead?null:{x:DM.x,y:DM.y};const m=RAM[c.b];return m&&!m.dead?{x:m.x,y:m.y}:null}
+function hrTrue(frac,label,mech){if(P.dead>0||!S)return;const mit=1-S.def/(S.def+60);hrSrc=label;try{hurtP(frac*S.mhp/Math.max(.02,mit))}finally{hrSrc=null}pop(P.x,P.y-74,label,'#ff8a5a');if(mech)hrMech(label)}
+
+/* ---------- koppling: Nidhögg ---------- */
+{const _o=drOut;drOut=function(){const o=_o();o.df=DR.df||0;o.hr=hrOut();return o}}
+{const _i=drIn;drIn=function(s){const r=_i(s);if(r&&s){r.df=Math.max(0,Math.min(2,(+s.df)|0));r.hr=hrIn(s.hr)}return r}}
+{const _r=drReset;drReset=function(n){_r(n);const D=HRD[DR.df||0];DR.mhp=Math.round(DR.mhp*D.hp);DR.hp=DR.mhp;HR.cast=null;HR.soak=[];HR.tl=null;HR.cd={}}}
+{const _l=drLead;drLead=function(dt,ps){_l(dt,ps);const df=DR.df||0,D=HRD[df];
+ if(DR.ph&&!DR.dd&&!DR.en&&Date.now()-DR.pt>D.enr*60e3)DR.en=1;
+ const act=!!(DR.ph&&!DR.dd&&!DR.fly&&DR.init);
+ hrLead(dt,ps,df,act,act?[{b:0,cn:'Ragnarök-vrål',x:DR.x,y:DR.y}]:[],Z.drC,14*T,{x:DR.x,y:DR.y,f:DR.f})}}
+const HRL={[DRP.ring]:'Eldring',[DRP.cone]:'Eldandning',[DRP.ice]:'Istapp',[DRP.penta]:'Eldpentagram',[DRP.slime]:'Grön slime'};
+{const _t=drTrue;drTrue=function(frac,tag){const lab=HRL[frac];hrSrc=lab||'Brännande klor';try{_t(frac*(HRD[hrDf()]||HRD[0]).dmg,tag)}finally{hrSrc=null}if(lab)hrMech(lab)}}
+function hrStkMul(n){const th=(HRD[hrDf()]||HRD[0]).stk;if(!th||n<th)return 1;return 2+(n-th)}
+{const _rw=drReward;drReward=function(){_rw();try{const df=hrDf();if(!df||Z.z!=='drake')return;cntAdd(df===2?'nidM':'nidH');const ilv=Math.max(60,hero.lvl)+4+df*8;
+ const drops=[mkItem(ilv,.99,hero.cls)];if(df===2)drops.push(mkItem(ilv,.99,hero.cls),mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));gainMat('orb',df*3);hero.gold+=600*df;
+ for(const it of drops){const a=Math.random()*6.28;loot.push({x:DM.x+Math.cos(a)*80,y:DM.y+60+Math.sin(a)*40,k:'sak',it})}msg((df===2?'Mytisk':'Heroisk')+' Nidhögg fälld · extra loot!');save()}catch(e){}}}
+TI.nidH={t:'Drakdräparen',c:'#7fd0ff',req:'Fäll Nidhögg på Heroisk',ok:h=>(h.cnt.nidH||0)>=1};
+TI.nidM={t:'Mytisk drakdräpare',c:'#ff7a3a',req:'Fäll Nidhögg på Mytisk',ok:h=>(h.cnt.nidM||0)>=1};
+
+/* ---------- koppling: fackelraiden ---------- */
+{const _o=raOut;raOut=function(){const o=_o();o.hr=hrOut();return o}}
+{const _i=raIn;raIn=function(s){const r=_i(s);if(r&&s)r.hr=hrIn(s.hr);return r}}
+{const _l=raLead;raLead=function(dt,ps){_l(dt,ps);const act=RA.bs.length>0;
+ hrLead(dt,ps,RA.df||0,act,RA.bs.map(b=>({b:b.i,cn:['Själsstorm','Frostens vrål','Skuggritual','Demonkall'][b.i]||'Mörk ritual',x:b.x,y:b.y})),{x:20.5*T,y:20.5*T},10*T,null)}}
+{const _u=raidUpdate;raidUpdate=function(dt,now){let hitAoe=0;try{if(P.dead<=0&&Z&&Z.z==='raid')for(const a of raAoe.values())if(!a.done&&now>=a.at&&Math.hypot(P.x-a.x,P.y-a.y)<78)hitAoe=1}catch(e){}
+ hrSrc=hitAoe?'Bosscirkel':'Bossens slag';try{return _u(dt,now)}finally{hrSrc=null;if(hitAoe)hrMech('Bosscirkel')}}}
+
+/* ---------- avbryt-förfrågningar till ledaren ---------- */
+let hrOn=0;function hrNet(){if(hrOn||!room||!room.on)return;hrOn=1;try{
+ room.on('hrk',m=>{if(m.sameTab||!Z||!m.data||m.data.z!==Z.z||!hrIsLead())return;const q=peers.get(m.peer);hrKickLead((q&&q.n)||clean(String(m.data.n||'')).slice(0,30)||'någon')},()=>{});
+ room.on('hrr',m=>{if(m.sameTab||!Z||!m.data)return;const q=peers.get(m.peer);if(!q)return;const same=m.data.z===Z.z,inP=P.party&&P.party.mem.some(x=>x.p===m.peer);if(!same&&!inP)return;hrShowRop(num(m.data.c)|0,q.n)},()=>{});
+ room.on('hrm',m=>{if(m.sameTab||!Z||!m.data||m.data.z!==Z.z)return;hrMarkApply(m.data,false)},()=>{});
+ room.on('hrx',m=>{if(m.sameTab||!Z||!m.data||m.data.z!==Z.z||!AT.on)return;const q=peers.get(m.peer),n=(q&&q.n)||'?',c=clean(String(m.data.c||'')).slice(0,30);
+  if(m.data.k==='d'){if(!AT.deaths.some(d=>d.n===n&&Math.abs(d.t-num(m.data.t))<2))AT.deaths.push({n,c,t:num(m.data.t)})}else if(m.data.k==='m')atMech(n,c)},()=>{})}catch(e){}}
+
+/* ---------- varje klient: händelser, försök, AI för botarnas avbrott ---------- */
+const AT={on:0};let HRA=[],hrPrevAct=0;
+function atMech(n,c){if(!AT.on)return;const o=AT.mech[n]=AT.mech[n]||{};o[c]=(o[c]||0)+1}
+function hrMech(lab){if(!hrInZ()||!AT.on)return;atMech(hero.name,lab);const now=performance.now();if(room&&(!hrLastMech[lab]||now-hrLastMech[lab]>1500)){hrLastMech[lab]=now;room.emit('hrx',{z:Z.z,k:'m',c:lab}).catch(()=>{})}}
+function hrBossFrac(){if(Z.z==='drake')return DM.mhp>1?Math.max(0,DM.hp/DM.mhp):1;let h=0,m=0;for(const b of Object.values(RAM))if(!b.dead){h+=Math.max(0,b.hp);m+=b.mhp}return m?h/m:1}
+function hrActive(){if(Z.z==='drake')return DM.mhp>1&&DM.ph>0&&!DM.dead;return Object.values(RAM).some(m=>!m.dead)}
+function hrClient(dt){hrNet();hrKcd=Math.max(0,hrKcd-dt);
+ const act=hrActive(),s=Z.z==='drake'?drState():raState(),h=s&&s.hr;
+ if(act&&!AT.on)Object.assign(AT,{on:1,t0:performance.now(),z:Z.z,df:hrDf(),deaths:[],mech:{},kicks:{},blast:0,sfail:0,sok:0,minF:1,ts0:Z.z==='raid'&&s?s.ts.slice():null,peak:1});
+ if(AT.on){AT.minF=Math.min(AT.minF,hrBossFrac());AT.peak=Math.max(AT.peak,1+[...peers.values()].filter(q=>q.z===Z.z&&!q.dummy).length)}
+ if(!act&&AT.on&&hrPrevAct){let win=false;if(Z.z==='drake')win=!!DM.dead;else if(s&&AT.ts0)win=s.ts.filter(v=>v===3).length>AT.ts0.filter(v=>v===3).length;atEnd(win)}
+ hrPrevAct=act;
+ if(h){for(const e of h.ev){if(hrSeen.has(e.i))continue;hrSeen.add(e.i);if(hrSeen.size>300)hrSeen=new Set([...hrSeen].slice(-150));
+  if(e.k==='blast'){if(AT.on)AT.blast++;msg(e.c+' avbröts inte!');bossFx(P.x,P.y,false);if(P.dead<=0)hrTrue(e.f,'Ej avbruten: '+e.c,false)}
+  else if(e.k==='kick'){if(AT.on)AT.kicks[e.n]=(AT.kicks[e.n]||0)+1;pop(P.x,P.y-110,e.n+' avbröt!','#7fd0ff')}
+  else if(e.k==='sfail'){if(AT.on)AT.sfail++;fx.push({k:'boom',x:e.x,y:e.y,r:160,t:.6,m:.6});msg('För få i cirkeln ('+e.c+') · hela raiden tar skada');if(P.dead<=0)hrTrue(e.f,'Soak missad',false)}
+  else if(e.k==='sok'){if(AT.on)AT.sok++;fx.push({k:'boom',x:e.x,y:e.y,r:90,t:.45,m:.45,c:'frost'});if(e.ids.includes(String(myLab))&&P.dead<=0)hrTrue(.18,'Soak',false)}
+  else if(e.k==='tail'){fx.push({k:'arc',x:e.x,y:e.y,a:e.a+Math.PI,r:240,t:.35,m:.35,boss:1});if(P.dead<=0){const d=Math.hypot(P.x-e.x,P.y-e.y),a=Math.atan2(P.y-e.y,P.x-e.x),back=e.a+Math.PI;
+   if(d<240&&Math.abs(Math.atan2(Math.sin(a-back),Math.cos(a-back)))<.8){hrTrue(.5,'Svansslag',true);const nx=P.x+Math.cos(a)*140,ny=P.y+Math.sin(a)*140;if(!blocked(nx,ny,14)){P.x=nx;P.y=ny}}}}}}
+ // botar kan avbryta (långsammare än en spelare)
+ if(h&&h.c&&typeof BOTS!=='undefined'&&BOTS.length&&h.c.m-h.c.t>1.3){for(const b of BOTS){if(b.dead||(b.kcd||0)>performance.now())continue;b.kcd=performance.now()+20000;if(hrIsLead())hrKickLead(b.n);else if(room)room.emit('hrk',{z:Z.z,n:b.n}).catch(()=>{});break}}
+ hrUI()}
+function atEnd(win){const r=Object.assign({},AT,{res:win?'Seger':'Wipe',dur:(performance.now()-AT.t0)/1000,when:Date.now()});AT.on=0;HRA.unshift(r);HRA=HRA.slice(0,8);
+ if(!win){setTimeout(()=>{if(hero){hrWipeSel=0;openPnl('hrwipe')}},1500)}else msg('Seger! Analysen finns under Meny → Raid-analys')}
+{const _d=die;die=function(pvp){const was=P.dead>0;_d(pvp);if(was||!hrInZ()||!AT.on)return;const now=performance.now(),c=hrLast&&now-hrLast.t<4000?hrLast.src:'Okänd',t=Math.round((now-AT.t0)/100)/10;
+ if(!AT.deaths.some(d=>d.n===hero.name&&Math.abs(d.t-t)<2))AT.deaths.push({n:hero.name,c,t});if(room)room.emit('hrx',{z:Z.z,k:'d',c,t}).catch(()=>{})}}
+{const _h=hurtP;hurtP=function(d,pvp,src){const hp0=P.hp,dead0=P.dead>0,prev=hrLast,inz=hrInZ();if(inz)hrLast={t:performance.now(),src:hrSrc||(Z.z==='drake'?'Nidhöggs klor eller adds':'Bossens slag')};const r=_h(d,pvp,src);if(inz&&P.hp>=hp0&&(dead0||P.dead<=0))hrLast=prev;return r}}
+{const _u=update;update=function(dt,now){_u.apply(this,arguments);if(hrInZ())try{hrClient(dt||0)}catch(e){repErr&&repErr('hrClient '+e.message,'')}else{if(AT.on)AT.on=0;hrUI()}}}
+{const _tr=travel;travel=function(to,o){const r=_tr(to,o);HR.cast=null;HR.soak=[];HR.tl=null;HR.ev=[];HR.cd={};hrSeen.clear();AT.on=0;for(const k in HRM)delete HRM[k];return r}}
+
+/* ---------- 33: inget auto-sikte bakåt i raider ---------- */
+{const _a=aim;aim=function(range){if(hrInZ()&&!mouseOn()&&lastIn!=='pad'&&P.dead<=0){const t=MM&&MM.mob&&!MM.mob.dead?MM.mob:nearest(range);
+  if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),df=Math.abs(Math.atan2(Math.sin(a-P.face),Math.cos(a-P.face)));if(df>1.2){P.lock=.2;return null}}}
+ return _a(range)}}
+
+/* ---------- 21: raidmarkörer ---------- */
+const HMK=[['☠','#ffffff','Skalle'],['✖','#ff3a3a','Kryss'],['★','#ffd34d','Stjärna'],['●','#ff9a2a','Cirkel'],['◆','#c070ff','Diamant'],['▲','#5aff6a','Triangel'],['☾','#bfe0ff','Måne'],['■','#4a9aff','Fyrkant']];
+const HRM={};
+function hrMarkApply(d,local){const m=num(d.m)|0;if(d.op==='clr'){for(const k in HRM)delete HRM[k];if(!local)msg('Markörerna rensades');return}
+ if(m<0||m>=HMK.length)return;for(const k in HRM)if(HRM[k].m===m)delete HRM[k];
+ if(d.k==='g')HRM['g'+m]={k:'g',m,x:num(d.x),y:num(d.y)};else if(d.k==='t'){const id=String(d.id||'').slice(0,60);if(d.off){for(const k in HRM)if(HRM[k].id===id)delete HRM[k];return}for(const k in HRM)if(HRM[k].id===id)delete HRM[k];HRM['t'+m]={k:'t',m,id}}}
+function hrMark(m,how){if(!hero||!Z)return;let d;
+ if(how==='g')d={k:'g',m,x:Math.round(P.x),y:Math.round(P.y)};
+ else if(how==='me')d={k:'t',m,id:String(myLab)};
+ else{const t=TGT&&tgtOK(TGT)?TGT:null;let id='';if(t===DM)id='nid';else if(t&&t.ri!=null)id='rb'+t.ri;if(!id){msg('Välj Nidhögg eller en raidboss som mål först (eller lägg markören på marken)');return}d={k:'t',m,id}}
+ d.z=Z.z;hrMarkApply(d,true);if(room)room.emit('hrm',d).catch(()=>{});snd('coin')}
+function hrMarkClear(){hrMarkApply({op:'clr'},true);if(room)room.emit('hrm',{z:Z.z,op:'clr'}).catch(()=>{})}
+function hrMarkPos(mk){if(mk.k==='g')return{x:mk.x,y:mk.y,g:1};const id=mk.id;
+ if(id==='nid')return DM.dead||DM.mhp<=1?null:{x:DM.x,y:DM.y-195-drAlt*150};
+ if(id.startsWith('rb')){const m=RAM[+id.slice(2)];return m&&!m.dead?{x:m.x,y:m.y-m.r*2-58}:null}
+ if(id===String(myLab))return{x:P.x,y:P.y-132};const q=peers.get(id);return q&&q.z===Z.z?{x:q.x,y:q.y-132}:null}
+function hrSym(x,y,m,sz,tm){const [ch,c]=HMK[m];g.save();g.translate(x,y+Math.sin(tm*3+m)*3);g.font='900 '+sz+'px "Segoe UI Symbol","Noto Sans Symbols 2",sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.shadowColor=c;g.shadowBlur=12;g.lineWidth=4;g.strokeStyle='#000';g.strokeText(ch,0,0);g.fillStyle=c;g.fillText(ch,0,0);g.restore()}
+
+/* ---------- 25: snabbrop ---------- */
+const HROP=[['Byt tank!','#ff6a2a'],['Avbryt!','#7fd0ff'],['Spring ut!','#ff3a3a'],['Samla ihop!','#ffd34d'],['Stå i cirkeln!','#c070ff'],['Heala tanken!','#7dff9a'],['Stoppa DPS!','#ff9a9a'],['Bra jobbat!','#f2d04a']];
+function hrRop(c){if(!hero||!HROP[c])return;const now=performance.now();if(hrRopT.me&&now-hrRopT.me<1200)return;hrRopT.me=now;hrShowRop(c,hero.name);if(room)room.emit('hrr',{z:Z.z,c}).catch(()=>{})}
+function hrShowRop(c,n){if(!HROP[c])return;const now=performance.now();if(hrRopT[n]&&now-hrRopT[n]<1000&&n!==hero.name)return;hrRopT[n]=now;hrBan={c,n,t:2.6,at:now};snd(c===7?'coin':'elite');addChat&&addChat('s',n,HROP[c][0])}
+
+/* ---------- ritning ---------- */
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl(x0,x1,y0,y1,tm);if(!hrInZ())return;try{const h=hrState(),now=performance.now()/1000;g.save();
+ if(h){for(const c of h.s){let n=0;const pts=[[P.x,P.y,P.dead>0]];for(const q of peers.values())if(q.z===Z.z&&!q.dummy)pts.push([q.x,q.y,q.dead]);for(const p of pts)if(!p[2]&&Math.hypot(p[0]-c.x,p[1]-c.y)<c.r)n++;
+   const ok=n>=c.n,pul=.5+.5*Math.sin(now*8);g.fillStyle=ok?'rgba(150,90,255,.3)':'rgba(150,90,255,'+(.14+.12*pul)+')';g.strokeStyle=ok?'#d8b8ff':'#a070ff';g.lineWidth=4;g.beginPath();g.ellipse(c.x,c.y,c.r,c.r*.6,0,0,7);g.fill();g.stroke();
+   g.lineWidth=2;g.beginPath();g.ellipse(c.x,c.y,c.r*Math.max(0,c.t)/6,c.r*.6*Math.max(0,c.t)/6,0,0,7);g.stroke();
+   g.font='900 22px Cinzel,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#000';const t2=n+'/'+c.n;g.strokeText(t2,c.x,c.y-4);g.fillStyle=ok?'#e8d8ff':'#ffffff';g.fillText(t2,c.x,c.y-4);
+   g.font='800 12px Cinzel,serif';const t3=Math.max(0,c.t).toFixed(1)+' s';g.strokeText(t3,c.x,c.y+16);g.fillStyle='#d8c8ff';g.fillText(t3,c.x,c.y+16);g.textBaseline='alphabetic'}
+  if(h.tl){g.save();g.translate(h.tl.x,h.tl.y);g.scale(1,.62);const p=1-Math.max(0,h.tl.t)/1.4,b=h.tl.a+Math.PI;g.fillStyle='rgba(255,50,30,'+(.12+.25*p)+')';g.strokeStyle='rgba(255,80,50,.9)';g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.arc(0,0,240,b-.8,b+.8);g.closePath();g.fill();g.stroke();g.restore()}}
+ for(const mk of Object.values(HRM))if(mk.k==='g'){const [,c]=HMK[mk.m];g.fillStyle=c+'33';g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.ellipse(mk.x,mk.y,34,20,0,0,7);g.fill();g.stroke();hrSym(mk.x,mk.y-4,mk.m,30,now)}
+ g.restore()}catch(e){}}}
+{const _w=drawWeather;drawWeather=function(){_w.apply(this,arguments);if(!hero||!Z)return;try{const tm=performance.now()/1000;
+ if(Object.keys(HRM).length){g.save();g.translate(-camX,-camY);for(const mk of Object.values(HRM))if(mk.k==='t'){const p=hrMarkPos(mk);if(p)hrSym(p.x,p.y,mk.m,30,tm)}g.restore()}
+ if(hrInZ()){const h=hrState(),mob=!document.body.classList.contains('pc'),w=mob?Math.min(W*.3,230):Math.min(W*.36,340),x=(W-w)/2,y=mob?(Z.z==='drake'?116:70):(Z.z==='drake'?80:40);
+  if(h&&h.c){const f=Math.max(0,Math.min(1,1-h.c.t/h.c.m));g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,18,4);g.fill();const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#2a7aff');gr.addColorStop(1,'#bfe6ff');g.fillStyle=gr;g.fillRect(x,y,w*f,12);
+   g.font='800 11px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';const t2=h.c.n+' · '+Math.max(0,h.c.t).toFixed(1)+' s';g.strokeText(t2,W/2,y+10);g.fillStyle='#fff';g.fillText(t2,W/2,y+10)}
+  else if(hrActive()){const df=hrDf(),D=HRD[df];g.font='800 11px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';const t2=(Z.z==='drake'?D.n:DIFF[df].n)+(Z.z==='drake'&&D.stk?' · byt tank vid ×'+(D.stk-1):'');g.strokeText(t2,W/2,y+10);g.fillStyle=D.c;g.fillText(t2,W/2,y+10)}}
+ if(hrBan){const now=performance.now(),age=(now-hrBan.at)/1000;if(age>hrBan.t)hrBan=null;else{const [txt,c]=HROP[hrBan.c],a=Math.min(1,age*6,(hrBan.t-age)*2),sc=1+Math.max(0,.25-age)*1.2,fs=Math.round(Math.min(W*.075,46));
+  g.save();g.globalAlpha=a;g.translate(W/2,H*.69);g.scale(sc,sc);g.textAlign='center';g.font='900 '+fs+'px Cinzel,serif';g.lineWidth=7;g.strokeStyle='#000';g.strokeText(txt,0,0);g.fillStyle=c;g.shadowColor=c;g.shadowBlur=18;g.fillText(txt,0,0);g.shadowBlur=0;
+  g.font='800 '+Math.round(fs*.38)+'px "Alegreya Sans",sans-serif';g.lineWidth=4;g.strokeText('— '+hrBan.n,0,fs*.62);g.fillStyle='#f3ead8';g.fillText('— '+hrBan.n,0,fs*.62);g.restore()}}
+}catch(e){}}}
+
+/* ---------- knappar: avbryt och raidverktyg ---------- */
+const hrCss=document.createElement('style');hrCss.textContent=`
+#hrKick{position:fixed;z-index:31;width:64px;height:64px;border-radius:50%;border:3px solid #7fd0ff;background:radial-gradient(circle at 45% 35%,#2a6ab8,#081a3a);color:#fff;font:900 11px Cinzel,serif;box-shadow:0 0 0 2px #000,0 0 22px #3a8aff;display:grid;place-items:center;line-height:1.05;padding:0;text-shadow:0 1px 2px #000}
+#hrKick[hidden],#hrBtn[hidden],#hrPop[hidden]{display:none!important}
+#hrKick.cd{filter:grayscale(.9) brightness(.6)}#hrKick i{font-style:normal;font-size:22px;display:block}
+#hrBtn{position:fixed;z-index:31;width:40px;height:40px;border-radius:8px;border:1.5px solid #8a6a3a;background:linear-gradient(#5a1a16,#2a0c0a);box-shadow:0 0 0 1.5px #000,0 4px 12px #000a;font-size:20px;padding:0;display:grid;place-items:center}
+body:not(.pc) #hrBtn{width:36px;height:36px;font-size:18px}
+#hrPop{position:fixed;z-index:60;background:linear-gradient(#2a1612,#140a08);border:1.5px solid #8a6a3a;border-radius:10px;padding:8px;box-shadow:0 0 0 1.5px #000,0 8px 26px #000c;width:min(330px,92vw)}
+#hrPop h4{margin:2px 2px 6px;font:800 11px Cinzel,serif;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+#hrPop .g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+#hrPop button{border:1px solid #6a4a2a;border-radius:6px;background:#3a1e16;color:#f3ead8;font:700 12px "Alegreya Sans",sans-serif;padding:7px 2px;min-height:34px}
+#hrPop .mk button{font-size:20px;padding:3px 0}#hrPop .row2{display:flex;gap:5px;flex-wrap:wrap}#hrPop .row2 button{flex:1;min-width:30%}
+#hrPop .sel{outline:2px solid var(--gold)}`;document.head.append(hrCss);
+const hrKickB=el('button',{id:'hrKick',type:'button',hidden:true},el('i',{textContent:'✋'}),el('span',{textContent:'AVBRYT'}));
+const hrBtn=el('button',{id:'hrBtn',type:'button',hidden:true,title:'Raidverktyg (7)',textContent:'📣'});
+const hrPop=el('div',{id:'hrPop',hidden:true});document.body.append(hrKickB,hrBtn,hrPop);
+hrKickB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hrKick()});
+hrBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hrPopToggle()});
+let hrMkHow='t';
+function hrPopToggle(force){const show=force!=null?force:hrPop.hidden;hrPop.hidden=!show;if(show)hrPopFill();hrPlace()}
+function hrPopFill(){hrPop.replaceChildren();const B=(t,f,cls)=>{const b=el('button',{type:'button',textContent:t,className:cls||''});b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
+ hrPop.append(el('h4',{textContent:'Snabbrop till gruppen'}),el('div',{className:'g'},...HROP.map(([t,c],i)=>{const b=B(t,()=>{hrRop(i);hrPopToggle(false)});b.style.color=c;return b})));
+ hrPop.append(el('h4',{textContent:'Markörer'}),el('div',{className:'row2',style:'margin-bottom:6px'},B('På målet',()=>{hrMkHow='t';hrPopFill()},hrMkHow==='t'?'sel':''),B('På marken',()=>{hrMkHow='g';hrPopFill()},hrMkHow==='g'?'sel':''),B('På mig',()=>{hrMkHow='me';hrPopFill()},hrMkHow==='me'?'sel':'')),
+  el('div',{className:'g mk'},...HMK.map(([ch,c,n],i)=>{const b=B(ch,()=>{hrMark(i,hrMkHow);hrPopToggle(false)});b.style.color=c;b.title=n;return b})),
+  el('div',{className:'row2'},B('Rensa markörer',()=>{hrMarkClear();hrPopToggle(false)}),B('Raid-analys',()=>{hrPopToggle(false);hrWipeSel=0;openPnl('hrwipe')}),B('Stäng',()=>hrPopToggle(false))))}
+function hrPlace(){const mb=$('#bMenu');if(!mb)return;const r=mb.getBoundingClientRect();if(!r.width)return;hrBtn.style.left=Math.round(r.left-(r.width+6))+'px';hrBtn.style.top=Math.round(r.top)+'px';
+ if(!hrPop.hidden){const pw=hrPop.offsetWidth||300;hrPop.style.left=Math.max(6,Math.min(innerWidth-pw-6,Math.round(r.right-pw)))+'px';hrPop.style.top=Math.round(r.bottom+6)+'px'}
+ const mob=!document.body.classList.contains('pc'),w=mob?Math.min(W*.3,230):Math.min(W*.36,340),cv2=cv.getBoundingClientRect(),sx=cv2.width/W,y=(mob?(Z&&Z.z==='drake'?116:70):(Z&&Z.z==='drake'?80:40));
+ hrKickB.style.left=Math.round(cv2.left+(W/2+w/2+12)*sx)+'px';hrKickB.style.top=Math.round(cv2.top+(y-22)*sx)+'px'}
+let hrUIt=0;function hrUI(){const now=performance.now();if(now-hrUIt<120)return;hrUIt=now;
+ const inP=!!(P&&P.party&&P.party.mem&&P.party.mem.length>1),showBtn=!!hero&&(hrInZ()||inP)&&!CIN;if(hrBtn.hidden===showBtn)hrBtn.hidden=!showBtn;if(!showBtn&&!hrPop.hidden)hrPop.hidden=true;
+ const h=hrInZ()?hrState():null,b=h&&h.c?hrCastPos(h.c):null,near=b&&P.dead<=0&&Math.hypot(b.x-P.x,b.y-P.y)<=520;hrKickB.hidden=!near;
+ if(near){hrKickB.classList.toggle('cd',hrKcd>0);hrKickB.lastChild.textContent=hrKcd>0?Math.ceil(hrKcd)+' s':'AVBRYT'+(document.body.classList.contains('pc')?' (6)':'')}
+ if(showBtn||near)hrPlace()}
+addEventListener('keydown',e=>{if(!hero||typing())return;if(e.key==='6'){hrKick();e.preventDefault()}else if(e.key==='7'){if(!hrBtn.hidden)hrPopToggle()}else if(e.key==='Escape'&&!hrPop.hidden)hrPopToggle(false)});
+addEventListener('pointerdown',e=>{if(!hrPop.hidden&&!hrPop.contains(e.target)&&e.target!==hrBtn)hrPopToggle(false)},true);
+addEventListener('resize',()=>{try{hrPlace()}catch(e){}});
+
+/* ---------- 28: wipe-analys ---------- */
+let hrWipeSel=0;const hrFmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+PANELS.hrwipe=T2=>{T2.textContent='Raid-analys';if(!HRA.length){pnlB.append(Pp('Inga försök än. Analysen fylls i automatiskt när ni slåss mot Nidhögg eller raidbossarna – vid en wipe öppnas den direkt.'));return}
+ if(HRA.length>1)pnlB.append(el('div',{className:'row',style:'margin-top:0'},...HRA.map((r,i)=>Bt((i===0?'Senaste':'#'+(HRA.length-i))+' · '+r.res,()=>{hrWipeSel=i;renderPnl()},i===hrWipeSel?'gold':''))));
+ const r=HRA[Math.min(hrWipeSel,HRA.length-1)],dn=r.z==='drake'?HRD[r.df].n:DIFF[r.df].n;
+ pnlB.append(H3((r.z==='drake'?'Nidhögg':'Fackelraiden')+' · '+dn+' · '+r.res),kv([['Stridstid',hrFmt(r.dur)],['Bossens liv kvar',r.res==='Seger'?'0 %':Math.ceil(r.minF*100)+' %'],['Spelare',r.peak],['Döda',r.deaths.length]]));
+ const ds=r.deaths.slice().sort((a,b)=>a.t-b.t);
+ pnlB.append(H3('Dödsfall i ordning'));if(!ds.length)pnlB.append(Pp('Ingen dog. Snyggt!'));else{pnlB.append(Pp('Först ut: '+ds[0].n+' – '+ds[0].c+' vid '+hrFmt(ds[0].t),'','color:#ff9a7a;font-weight:700'));for(const d of ds.slice(0,12))pnlB.append(Pp(hrFmt(d.t)+' · '+d.n+' – '+d.c,'small'))}
+ pnlB.append(H3('Mekaniker som träffade'));const names=Object.keys(r.mech);if(!names.length)pnlB.append(Pp('Ingen blev träffad av något som gick att undvika.'));
+ for(const n of names.sort((a,b)=>Object.values(r.mech[b]).reduce((x,y)=>x+y,0)-Object.values(r.mech[a]).reduce((x,y)=>x+y,0)))pnlB.append(Pp(n+': '+Object.entries(r.mech[n]).map(([k,v])=>k+' ×'+v).join(', '),'small'));
+ const kk=Object.entries(r.kicks);pnlB.append(H3('Avbrott'),kv([['Lyckade avbrott',kk.reduce((x,[,v])=>x+v,0)],['Missade (hela raiden tog skada)',r.blast],['Soak klarade / missade',r.sok+' / '+r.sfail]]));
+ if(kk.length)pnlB.append(Pp(kk.sort((a,b)=>b[1]-a[1]).map(([n,v])=>n+' ×'+v).join(' · '),'small'));
+ const tips=[];if(r.blast)tips.push('Bestäm en avbrottsordning innan pull (1, 2, 3 …). Avbryt har 15 s nedkylning, så på Mytisk måste minst två turas om.');
+ if(r.sfail)tips.push('Minst '+(r.z==='drake'?HRD[r.df].need:2)+' spelare måste stå i de lila cirklarna innan de går av. Använd "Stå i cirkeln!" och en markör.');
+ const all=Object.values(r.mech).reduce((o,m)=>{for(const k in m)o[k]=(o[k]||0)+m[k];return o},{});
+ if(all['Svansslag'])tips.push('Stå inte bakom Nidhögg – svansen slår allt i en kon bakom henne. Stå på sidan.');
+ if(all['Eldandning'])tips.push('Eldandningen går mot den som står längst bort – låt en spelare ta den långt från gruppen.');
+ if(all['Eldpentagram']||all['Grön slime'])tips.push('Gå ut ur elden och slemmet direkt – skadan tickar varje halv sekund.');
+ if(ds.some(d=>/klor/i.test(d.c)))tips.push('Tanken dog av Brännande klor. Byt tank (Hån) innan stackarna når gränsen.');
+ if(!tips.length&&r.res!=='Seger')tips.push('Ingen tydlig miss – mer skada eller bättre helning behövs. Kolla mätaren (K).');
+ if(tips.length)pnlB.append(H3('Tips till nästa försök'),...tips.map(t=>Pp('• '+t,'small')))};
+{const _mn=PANELS.meny;PANELS.meny=T2=>{_mn(T2);try{const grids=[...pnlB.querySelectorAll('.mg')];const v=grids.find(g2=>g2.textContent==='Verktyg');const grid=v&&v.nextElementSibling;if(grid){
+ grid.append(el('button',{type:'button',className:'mt',on:()=>{closePnl();hrWipeSel=0;openPnl('hrwipe')}},el('i',{textContent:'🧾'}),el('span',{textContent:'Raid-analys'})),
+  el('button',{type:'button',className:'mt',on:()=>{closePnl();hrBtn.hidden=false;hrPopToggle(true)}},el('i',{textContent:'📣'}),el('span',{textContent:'Raidverktyg'})))}}catch(e){}}}
+
+/* ---------- 1: välj svårighetsgrad för Nidhögg ---------- */
+PANELS.hrdf=T2=>{T2.textContent='Nidhögg · svårighetsgrad';const cur=hrDf(),busy=DR.lead?(DR.ph>0||DR.dd):true;
+ pnlB.append(Pp(DR.lead?(busy?'Du kan bara byta när Nidhögg inte är i strid.':'Du leder raiden och väljer svårighetsgrad.'):'Bara raidens ledare (den som varit längst i zonen) kan välja.'));
+ HRD.forEach((d,i)=>{const lines=[i===0?'Grundmekanikerna och Ragnarök-vrål som ska avbrytas var 24:e s.':i===1?'×2 liv, ×1,3 skada. Lila soak-cirklar (minst 2 spelare), svansslag bakom henne, avbryt var 15:e s, byt tank vid ×5. Raseri efter 7 min.':'×3,5 liv, ×1,7 skada. Soak med 3 spelare (två cirklar i stora grupper), svansslag var 9:e s, avbryt var 10:e s (kräver turordning), byt tank vid ×4. Raseri efter 6 min.'];
+  pnlB.append(el('div',{className:'card',style:'margin-top:8px;padding:8px;border:1px solid '+d.c+'66;border-radius:8px'},el('b',{textContent:d.n,style:'color:'+d.c}),Pp(lines[0],'small'),
+   Bt(i===cur?'Vald':'Välj '+d.n,()=>{if(!DR.lead||busy)return;DR.df=i;drReset(drPlayers().length);msg('Nidhögg: '+d.n);renderPnl()},i===cur?'gold':'',!DR.lead||busy||i===cur)))});
+ pnlB.append(Pp('Heroisk och Mytisk ger mer loot, fler orber och titlarna Drakdräparen och Mytisk drakdräpare.','small','margin-top:8px'))};
+{const _a=act10;act10=function(){const r=_a();if(r)return r;if(hero&&Z&&Z.z==='drake'&&Z.safe&&Math.hypot(P.x/T-Z.safe.x,P.y/T-Z.safe.y)<Z.safe.r+1.5)return{k:'v10',l:'Svårighetsgrad · '+HRD[hrDf()].n,f:()=>openPnl('hrdf')};return r}}
+
