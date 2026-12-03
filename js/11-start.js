@@ -638,11 +638,11 @@ function rkGrant(){setBuff('rkspd',1,2);recalc();P.rollCd=0;pop(P.x,P.y-100,'Jä
 
 /* =================== Arena 1 mot 1: kö, matchning, kolosseum med grindar och strid till döden =================== */
 Object.assign(ZN,{ar1:'Kolosseum'});ZLV.ar1=[1,60];PCOL.ar1='#ffb84a';PAL.ar1=Object.assign({},PAL.oken||PAL.stad,{fog:.15});
-GEN11.ar1=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M;M.fill(1);const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0};
+GEN11.ar1=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,n=30;M.fill(1);const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0};
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+.5-15,y+.5-15)<=10.2)set(x,y);
- for(let y=13;y<=17;y++)for(let x=1;x<=3;x++){set(x,y);set(N-1-x,y)}for(let y=14;y<=16;y++){set(4,y);set(N-5,y)}
+ for(let y=13;y<=17;y++)for(let x=1;x<=3;x++){set(x,y);set(n-1-x,y)}for(let y=14;y<=16;y++){set(4,y);set(n-5,y)}
  Z.portals=[];Z.sx=2.5*T;Z.sy=15.5*T;for(let k=0;k<16;k++){const a=k/16*6.28;Z.torches.push({x:(15+Math.cos(a)*10.6)*T,y:(15+Math.sin(a)*10.6)*T,post:1})}
- Z.gates=[{x:4,y0:14,y1:16},{x:N-5,y0:14,y1:16}];Z.fb=new Set();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x+.5-15,y+.5-15);if(d>10.2&&d<=14.9&&M[y*N+x]===1){M[y*N+x]=0;Z.fb.add(y*N+x)}}for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*N+gt.x)};
+ Z.gates=[{x:4,y0:14,y1:16},{x:n-5,y0:14,y1:16}];Z.fb=new Set();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=Math.hypot(x+.5-15,y+.5-15);if(d>10.2&&d<=14.9&&M[y*N+x]===1){M[y*N+x]=0;Z.fb.add(y*N+x)}}for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*N+gt.x)};
 const arE=(k,o)=>{try{if(room&&room.emit)room.emit(k,o).catch(()=>{})}catch(e){}};
 const AR={q:0,qT:0,QL:new Map(),pend:null,m:null,on:0,bot:null};
 function arRec(){hero.ar1=hero.ar1||{w:0,l:0,r:1000};return hero.ar1}
@@ -673,7 +673,7 @@ function arCancel(t,keep){if(AR.pend&&!AR.pend.me&&!keep)arLeave(true);AR.pend=n
 function arTry(){const p=AR.pend;if(!p||!p.me||!p.them)return;AR.pend=null;arClose();AR.q=0;arE('arq',{q:0});arStart({mid:p.mid,opp:p.w,n:p.n,side:p.side})}
 // matchen börjar
 function arStart(o){const key='ar1:'+o.mid;const Zn=arZone(key);const back={z:Z.z,x:P.x,y:P.y};AR.m={mid:o.mid,opp:o.opp,n:o.n,side:o.side,open:performance.now()+30000,state:'wait',back,bot:o.bot||null,gone:0};
- const sx=(o.side?Zn.N-2.5:2.5)*T,sy=15.5*T;travel(key,{x:sx,y:sy});P.hp=S.mhp;P.mp=S.mmp;P.db={};P.face=o.side?Math.PI:0;for(const gt of Zn.gates)for(let y=gt.y0;y<=gt.y1;y++)Zn.fb.add(y*Zn.N+gt.x);
+ const sx=(o.side?27.5:2.5)*T,sy=15.5*T;travel(key,{x:sx,y:sy});P.hp=S.mhp;P.mp=S.mmp;P.db={};P.face=o.side?Math.PI:0;for(const gt of Zn.gates)for(let y=gt.y0;y<=gt.y1;y++)Zn.fb.add(y*Zn.N+gt.x);
  msg('Arena 1 mot 1 mot '+o.n);if(o.bot)arSpawnBot(Zn,o.bot)}
 function arOpen(){const m=AR.m;if(!m||m.state!=='wait')return;m.state='fight';Z.fb&&Z.gates&&Z.gates.forEach(gt=>{for(let y=gt.y0;y<=gt.y1;y++)Z.fb.delete(y*Z.N+gt.x)});if(!m.bot)P.duel={with:m.opp,n:m.n,ar:1};else for(const b of mobs)if(b.arb){b.aggro=1;b.hx=15*T;b.hy=15*T;b.hold=0}try{snd('boss')}catch(e){}addShake(6)}
 function arEnd(win){const m=AR.m;if(!m||m.state==='done')return;m.state='done';P.duel=null;const r=arRec();if(!m.bot){if(win){r.w++;r.r+=15}else{r.l++;r.r=Math.max(0,r.r-10)}}dirty=1;
@@ -688,7 +688,8 @@ function arTick(dt){if(!hero)return;arNet();const n=performance.now();AR.bt=(AR.
  const m=AR.m;if(!m)return;if(!arIn()){if(m.state!=='done'){AR.m=null;P.duel=null}return}
  if(m.state==='wait'&&n>=m.open)arOpen();
  if(!m.bot&&m.state!=='done'){const q=peers.get(m.opp);if(!q||q.z!==Z.z){m.gone+=dt;if(m.gone>8){msg(m.n+' lämnade arenan');arEnd(true)}}else m.gone=0}
- mobs=mobs.filter(x=>x.arb);if(m.bot){const b=m.bref;if(b&&(b.dead||b.hp<=0)&&m.state!=='done')arEnd(true)}}
+ mobs=mobs.filter(x=>x.arb);if(m.bot&&m.bref&&!m.bref.dead&&m.bref.hp>0&&!mobs.includes(m.bref))mobs.push(m.bref);if(m.bot){const b=m.bref;if(b&&(b.dead||b.hp<=0)&&m.state!=='done')arEnd(true)}
+ if(m.bot&&m.state==='fight'&&m.bref&&!m.bref.dead){const b=m.bref,d=Math.hypot(P.x-b.x,P.y-b.y);b.aggro=1;if(d>80&&P.dead<=0){const st=Math.min(d-70,(b.sp||150)*dt),nx=b.x+(P.x-b.x)/d*st,ny=b.y+(P.y-b.y)/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}}}}
 {const _u2=update;update=function(dt){_u2.apply(this,arguments);try{arTick(dt||0)}catch(e){}}}
 // motståndaren blir fiende när grindarna öppnats (skadan går via duellsystemet)
 // HUD: nedräkning och status
@@ -719,7 +720,7 @@ function arStands(tm){const cx=15*T,cy=15*T,R0=10.35*T,R1=14.5*T;g.save();
 // öva mot bot
 const ARBD={latt:[.6,.6,'Lätt'],normal:[1,1,'Normal'],svar:[1.5,1.4,'Svår']};
 function arPractice(dk){if(AR.m){msg('Du är redan i en match');return}arLeave(true);const d=ARBD[dk]||ARBD.normal;const cls=['krigare','paladin','rogue','dh'][Math.random()*4|0];arStart({mid:'solo'+Date.now().toString(36),opp:'bot',n:'Arenakämpen ('+d[2]+')',side:0,bot:{dk,cls}})}
-function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race=['human','dvarg','orc','nattalf'][Math.random()*4|0];const m=mkMobFrom(0,Math.max(1,hero.lvl),(Zn.N-2.5)*T,15.5*T,{});
+function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race=['human','dvarg','orc','nattalf'][Math.random()*4|0];const m=mkMobFrom(0,Math.max(1,hero.lvl),27.5*T,15.5*T,{});
  Object.assign(m,{arb:1,cls:bo.cls,race,lk:Object.assign({ap:fixAp(defAp(race))},{h:'Hjälm',a:'Pansar',w:bo.cls==='rogue'?'Dolk':bo.cls==='dh'?'Glaiv':bo.cls==='paladin'?'Klubba':'Svärd',sh:bo.cls==='krigare'||bo.cls==='paladin'?2:undefined}),n:'Arenakämpen',r:14,el:0,mhp:S.dmg*28*d[0],dmg:S.mhp*.065*d[1]/Math.max(.2,1-S.def/(S.def+60)),sp:150,aggro:0,hold:1});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m}
 // botten står still bakom grinden tills den öppnas
 {const _u3=update;update=function(){const m=AR.m;let held=[];if(m&&m.bot&&m.state==='wait')for(const b of mobs)if(b.arb){held.push([b,b.x,b.y]);b.aggro=0}_u3.apply(this,arguments);for(const [b,x,y] of held){b.x=x;b.y=y}}}
@@ -732,11 +733,7 @@ PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
   el('div',{className:'row'},AR.q?Bt('Lämna kön',()=>{arLeave();renderPnl()},'red'):Bt('Ställ dig i kön',()=>{arJoin();renderPnl()},'gold',!!AR.m)),
   H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe. Ger ingen rating.','small'),
   el('div',{className:'row'},...Object.entries(ARBD).map(([k,d])=>Bt(d[2],()=>{closePnl();arPractice(k)},k==='normal'?'gold':'',!!AR.m))))};
-{const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);try{const grp=t=>{const v=[...pnlB.querySelectorAll('.mg')].find(x=>x.textContent===t);return v&&v.nextElementSibling};const tile=(ic,n,f)=>el('button',{type:'button',className:'mt',on:f},el('i',{textContent:ic}),el('span',{textContent:n}));
- const pv=grp('PvP och socialt');if(pv)pv.prepend(tile('⚔️',AR.q?'Arena 1v1 · i kön':'Arena 1 mot 1',()=>openPnl('ar1')));
- const mu=grp('Mest använt');if(mu)mu.append(tile('⚔️','Arena',()=>openPnl('ar1')));
- const av=grp('Äventyr');if(av)av.append(tile('📜','Loren',()=>{closePnl();loreShow()}));
- for(const b of [...pnlB.children])if(b.tagName==='BUTTON'&&b.textContent==='Se loren')b.remove()}catch(e){}}}
+{const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);const b=el('button',{type:'button',className:'btn',textContent:'Arena 1 mot 1'+(AR.q?' · i kön':''),style:'min-height:56px;width:100%;margin-top:8px'});b.onclick=()=>openPnl('ar1');pnlB.append(b)}}
 // den som loggar ut mitt i en arenamatch hamnar i Kronstad nästa gång
 {const _ln=locNow;locNow=function(){if(arIn())return hero.loc||null;return _ln.apply(this,arguments)}}
 
