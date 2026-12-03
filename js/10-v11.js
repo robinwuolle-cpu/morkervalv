@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=89;let updShown=false,verOn=false,updLater=0;
+const BUILD=90;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2935,7 +2935,7 @@ PANELS.hrdf=T2=>{T2.textContent='Nidhögg · svårighetsgrad';const cur=hrDf(),b
 {const _a=act10;act10=function(){const r=_a();if(r)return r;if(hero&&Z&&Z.z==='drake'&&Z.safe&&Math.hypot(P.x/T-Z.safe.x,P.y/T-Z.safe.y)<Z.safe.r+1.5)return{k:'v10',l:'Svårighetsgrad · '+HRD[hrDf()].n,f:()=>openPnl('hrdf')};return r}}
 
 /* =================== Själaslukaren: 90-sekunderscykel, blodsugning, smittat blod, vansinne, ormyngel och giftblod =================== */
-RB[2].adds=0;RB[2].hp=21;
+RB[2].adds=0;RB[0].hp=15;RB[1].hp=18;RB[2].hp=21;RB[3].hp=28;
 const HK={t0:0,seen:new Set(),drain:0,pb:0,pbTk:3,cb:0,cbTk:1,ins:0,insTk:0,clouds:[],sons:[],warned:0,on:0};
 const hkB=()=>typeof RA!=='undefined'?RA.bs.find(b=>b.i===2):null;
 // ledaren: tider räknas per strid
