@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=74;let updShown=false,verOn=false,updLater=0;
+const BUILD=75;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2184,6 +2184,26 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const l=lk||{};
 
 {const _dp=drawPortrait;drawPortrait=function(){H2OLD=1;try{return _dp.apply(this,arguments)}finally{H2OLD=0}}}
 if(typeof drawPrevOn==='function'){const _pv=drawPrevOn;drawPrevOn=function(){H2K=.8;try{return _pv.apply(this,arguments)}finally{H2K=1}}}
+/* ---------- grannzonen syns bortom kanten, så världen hänger ihop ---------- */
+function wNbDraw(tm){if(!Z||!Z.exits||!Z.exits.length||Z.inside||(typeof GM!=='undefined'&&GM.on))return;const N=Z.N;
+ const vx0=Math.floor(camX/T)-1,vx1=Math.ceil((camX+W)/T)+1,vy0=Math.floor(camY/T)-1,vy1=Math.ceil((camY+H)/T)+2;
+ if(vx0>=0&&vy0>=0&&vx1<N&&vy1<N)return;
+ for(const e of Z.exits){if(!e.to||!WGR[Z.z]||WGR[Z.z][e.d]!==e.to)continue;const d=e.d;
+  let tx0,tx1,ty0,ty1;if(d==='n'){if(vy0>=0)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=vy0;ty1=-1}else if(d==='s'){if(vy1<N)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=N;ty1=vy1}else if(d==='w'){if(vx0>=0)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=vx0;tx1=-1}else{if(vx1<N)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=N;tx1=vx1}
+  let Zt;try{Zt=getZone(e.to)}catch(er){continue}if(!Zt||!Zt.M)continue;const Nt=Zt.N,od=WOPP[d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;
+  const map=a=>e.full&&gx.full?a*Nt/N:gx.c+.5+(a-(e.c+.5));
+  const Zs=Z;Z=Zt;try{
+   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){let ntx,nty;if(d==='n'||d==='s'){ntx=Math.floor(map(tx+.5));nty=d==='n'?Nt+ty:ty-N}else{nty=Math.floor(map(ty+.5));ntx=d==='w'?Nt+tx:tx-N}
+    if(ntx<0||nty<0||ntx>=Nt||nty>=Nt)continue;const v=Zt.M[nty*Nt+ntx],sx=tx*T,sy=ty*T;if(v===0)floorTile(sx,sy,ntx,nty);else if(v===3)waterTile(sx,sy,ntx,nty,tm);else wallTile(sx,sy,ntx,nty,tm)}
+   // träd och sten från grannzonen
+   if(Zt.decor){const inv=a=>e.full&&gx.full?a*N/Nt:(a-(gx.c+.5))+e.c+.5;for(const dc of Zt.decor){let wx,wy;if(d==='n'||d==='s'){wx=inv(dc.x/T)*T;wy=d==='n'?dc.y-Nt*T:dc.y+N*T}else{wy=inv(dc.y/T)*T;wx=d==='w'?dc.x-Nt*T:dc.x+N*T}
+     if(wx<camX-120||wx>camX+W+120||wy<camY-60||wy>camY+H+160)continue;if((d==='n'&&wy>0)||(d==='s'&&wy<N*T)||(d==='w'&&wx>0)||(d==='e'&&wx<N*T))continue;try{drawDecor(Object.assign({},dc,{x:wx,y:wy}),tm)}catch(er){}}}
+  }finally{Z=Zs}
+  // svag dimma så man ser att det är en annan zon längre bort
+  g.save();let gr;if(d==='n'){gr=g.createLinearGradient(0,0,0,ty0*T);}else if(d==='s'){gr=g.createLinearGradient(0,N*T,0,(ty1+1)*T)}else if(d==='w'){gr=g.createLinearGradient(0,0,tx0*T,0)}else{gr=g.createLinearGradient(N*T,0,(tx1+1)*T,0)}
+  gr.addColorStop(0,'rgba(10,8,12,0)');gr.addColorStop(1,'rgba(10,8,12,.55)');g.fillStyle=gr;if(d==='n'||d==='s')g.fillRect(tx0*T,Math.min(ty0,ty1)*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);else g.fillRect(Math.min(tx0,tx1)*T,ty0*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);g.restore()}}
+{const _fN=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){try{wNbDraw(tm)}catch(e){}_fN(x0,x1,y0,y1,tm)}}
+
 /* ---------- monster i samma stil: humanoida monster med nya figurer, övriga får ljus och skugga ---------- */
 const MRC={mskel:{skin:'#e8e1cf',gaunt:1},mzomb:{skin:'#8a9a6a',gaunt:1},mdemon:{skin:'#b3122a',tusk:1,sh:1.08},mdrown:{skin:'#5a9a9a',gaunt:1},mswamp:{skin:'#5f8a3a',tusk:1,ears:1}};
 const MHU={0:['mskel','krigare',{w:'Svärd',sh:1,mon:'skel',ap:[4,5,0,0,4]}],1:['mzomb','krigare',{nw:1,mon:'zomb',ap:[1,0,0,0,2]}],3:['mdemon','krigare',{w:'Yxa',wr:2,mon:'demon',ap:[4,0,0,1,4,0,2]}],6:['mswamp','krigare',{nw:1,hd:'Klor',mon:'swamp',ap:[1,2,0,0,2]}],8:['mdrown','krigare',{w:'Klubba',a:'Läderrustning',dy:'#2a4a4a',mon:'drown',ap:[1,7,0,0,1]}]};
