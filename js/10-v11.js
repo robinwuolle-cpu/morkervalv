@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=85;let updShown=false,verOn=false,updLater=0;
+const BUILD=86;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1012,7 +1012,7 @@ GEN11.drake=(Z,R,carve,P2)=>{Z.M.fill(1);for(let x=3;x<=14;x++)carve(x,28,2);car
 {const _trDR=travel;travel=function(to,o){if(to==='drake'&&hero&&hero.lvl<58&&!isAdmin()){msg('Nidhöggs näste kräver nivå 58');return}return _trDR(to,o)}}
 
 /* ---------- tillstånd ---------- */
-const DRN='Nidhögg',DRP={hp:200000,ring:.4,cone:.65,ice:.35,penta:.09,slime:.035,claw:.13,flame:.06};
+const DRN='Nidhögg',DRP={hp:200000,ring:.4,cone:.65,ice:.35,penta:.09,slime:.035,claw:.13,flame:.05};
 const DR={init:0,lead:false,hp:1,mhp:1,x:0,y:0,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,k:0,pt:0,rt:0,ev:[],eid:0,thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0};
 const DM={x:0,y:0,r:58,raidb:1,drb:1,boss:1,hp:1,mhp:1,lv:62,db:{},t:3,hit:0,dead:1,f:Math.PI,fly:0,ph:0,wk:0};
 let drRemote=null,drLastK=null,drLastPh=-1,drOn=0,drMeleeCd=0,drStack=0,drStackT=0,drFree=0,drAlt=0;const DEV=new Map();
