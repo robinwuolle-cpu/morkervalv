@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=62;let updShown=false,verOn=false,updLater=0;
+const BUILD=63;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1201,7 +1201,7 @@ function drOverlay(){if(!Z||Z.z!=='drake')return;const {now,a}=drNowE(),tm=now/1
  if(sm>0){const px=P.x-camX,py=P.y-camY-30,gr=g.createRadialGradient(px,py,60,px,py,320);gr.addColorStop(0,'rgba(40,36,34,0)');gr.addColorStop(.5,'rgba(40,36,34,'+(.75*sm)+')');gr.addColorStop(1,'rgba(30,26,24,'+(.95*sm)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);
   for(let i=0;i<9;i++){const x=((i*173+tm*26*(i%2?1:-1))%(W+400)+W+400)%(W+400)-200,y=(i*131+Math.sin(tm*.4+i)*50)%H,r=140+i*14,gr2=g.createRadialGradient(x,y,0,x,y,r);gr2.addColorStop(0,'rgba(90,84,80,'+(.22*sm)+')');gr2.addColorStop(1,'rgba(90,84,80,0)');g.fillStyle=gr2;g.fillRect(x-r,y-r,r*2,r*2)}}
  // bossmätare
- if(DM.mhp>1&&(DM.ph>0||DM.dead)){const w=Math.min(W*.36,340),x=(W-w)/2,y=26,f=Math.max(0,DM.hp/DM.mhp);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,15,4);g.fill();const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#ff3a1a');gr.addColorStop(1,'#ffb02a');g.fillStyle=gr;g.fillRect(x,y,w*f,9);
+ if(DM.mhp>1&&(DM.ph>0||DM.dead)){const mob=!document.body.classList.contains('pc'),w=mob?Math.min(W*.24,200):Math.min(W*.36,340),x=(W-w)/2,y=mob?62:26,f=Math.max(0,DM.hp/DM.mhp);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,15,4);g.fill();const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#ff3a1a');gr.addColorStop(1,'#ffb02a');g.fillStyle=gr;g.fillRect(x,y,w*f,9);
   g.strokeStyle='#ffffff55';for(const q of [.7,.35]){g.beginPath();g.moveTo(x+w*q,y);g.lineTo(x+w*q,y+9);g.stroke()}
   g.font='800 12px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';const ph=['','Fas 1','Fas 2 · i luften','Fas 3','Fas 4 · i luften','Fas 5'][DM.ph]||'';const t2=DM.dead?DRN+' är fälld':DRN+' · '+Math.ceil(f*100)+' % · '+ph+(DM.en?' · RASERI':'');g.strokeText(t2,W/2,y+26);g.fillStyle=DM.en?'#ff5a3a':'#ffd9a0';g.fillText(t2,W/2,y+26);
   if(drStack){const t3='Brännande klor ×'+drStack;g.strokeText(t3,W/2,y+42);g.fillStyle=drStack>=4?'#ff3a1a':'#ffb02a';g.fillText(t3,W/2,y+42)}}}
@@ -1296,10 +1296,10 @@ function raOverlay(){if(!Z||Z.z!=='raid'||!Z.rtorch)return;const s=raState();g.s
  for(const t of Z.rtorch){const st=s?s.ts[t.i]:0;tag(t.x,t.y-112,(t.i+1)+'. '+RB[t.i].n,st===3?'#8a8a8a':RTC[t.i],null,'800 13px Cinzel,serif');if(st===0&&Math.hypot(t.x-P.x,t.y-P.y)<220)tag(t.x,t.y-96,'Tänd facklan för att kalla fram','#cfc3a8')}
  for(const m of Object.values(RAM))if(!m.dead){const w=110,f=Math.max(0,m.hp/m.mhp),y=m.y-m.r*2-30;g.fillStyle='#000c';g.fillRect(m.x-w/2-2,y-2,w+4,9);g.fillStyle=RTC[m.ri];g.fillRect(m.x-w/2,y,w*f,5);tag(m.x,y-6,RB[m.ri].n+(m.n>1?' · ×'+m.n:''),RTC[m.ri])}
  g.restore();
- if(!s)return;let y=26;g.font='800 12px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';
+ if(!s)return;const mob=!document.body.classList.contains('pc');let y=mob?62:26;g.font='800 '+(mob?10:12)+'px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';
  if(s.rit>0){const t2='Ritualen · '+Math.ceil(s.rit)+' s · tänd fler facklor för att kalla fram fler bossar samtidigt';g.strokeText(t2,W/2,y+10);g.fillStyle='#e7a6ff';g.fillText(t2,W/2,y+10);y+=24}
- for(const b of s.bs){const w=Math.min(W*.3,280),x=(W-w)/2,f=Math.max(0,(RAM[b.i]?RAM[b.i].hp:b.h)/b.m);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,13,4);g.fill();g.fillStyle=RTC[b.i];g.fillRect(x,y,w*f,7);
-  const t2=RB[b.i].n+' · '+DIFF[s.df].n+' · '+Math.ceil(f*100)+' %'+(b.n>1?' · '+b.n+' samtidigt':'');g.strokeText(t2,W/2,y+22);g.fillStyle='#ffd9a0';g.fillText(t2,W/2,y+22);y+=34}
+ for(const b of s.bs){const w=mob?Math.min(W*.22,180):Math.min(W*.3,280),x=(W-w)/2,f=Math.max(0,(RAM[b.i]?RAM[b.i].hp:b.h)/b.m);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,13,4);g.fill();g.fillStyle=RTC[b.i];g.fillRect(x,y,w*f,7);
+  const t2=RB[b.i].n+' · '+DIFF[s.df].n+' · '+Math.ceil(f*100)+' %'+(b.n>1?' · '+b.n+' samtidigt':'');g.strokeText(t2,W/2,y+(mob?18:22));g.fillStyle='#ffd9a0';g.fillText(t2,W/2,y+(mob?18:22));y+=mob?26:34}
  if(s.ts.every(v=>v===3)){const t2='Alla bossar är fällda · raiden återställs om '+Math.max(0,Math.ceil(120-(s.rs||0)))+' s';g.strokeText(t2,W/2,y+10);g.fillStyle='#ffd9a0';g.fillText(t2,W/2,y+10)}}
 {const _wRA=drawWeather;drawWeather=function(){_wRA();try{raOverlay()}catch(e){}}}
 PANELS.raidd=T2=>{T2.textContent='Raidens väktare';const s=raState()||{df:0,ts:[0,0,0,0]};
@@ -1643,8 +1643,8 @@ let tgtLast='';function tgtUI(force){let f=$('#tgtF');if(!tgtOK(TGT)){TGT=null;i
 let allyF=null,pfLast='';
 function pfList(){const a=[{id:'me',n:hero.name,c:hero.cls,hp:P.hp/S.mhp,dead:P.dead>0,ro:myRole(),far:false}];
  if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);a.push(q?{id:q.id,n:q.n,c:q.c,hp:num(q.hp,1),dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg',far:q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>450}:{id:x.p,n:x.n,c:'krigare',hp:0,dead:false,off:1,far:true})}
- const d=peers.get('__lakdocka');if(d&&Z.z==='stad'&&Math.hypot(d.x-P.x,d.y-P.y)<700)a.push({id:d.id,n:d.n,c:'krigare',hp:d.hp,dead:false,ro:'tank',far:false,dummy:1});return a}
-function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2){if(f)f.hidden=true;return}
+ const d=peers.get('__lakdocka');if(d&&Z.z==='stad'&&Math.hypot(d.x-P.x,d.y-P.y)<320)a.push({id:d.id,n:d.n,c:'krigare',hp:d.hp,dead:false,ro:'tank',far:false,dummy:1});return a}
+function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L.some(x=>x.dummy))){if(f)f.hidden=true;return}
  if(!f){f=el('div',{id:'partyF'});document.body.append(f)}f.hidden=false;
  const key=L.map(x=>x.id+':'+Math.round(x.hp*100)+(x.dead?'d':'')+(x.far?'f':'')+(allyF===x.id?'*':'')).join('|');if(key===pfLast)return;pfLast=key;
  f.replaceChildren(...L.map(x=>{const col=(CL[x.c]||{}).col||'#888',b=el('button',{type:'button',className:'pf'+(allyF===x.id?' sel':'')+(x.far?' far':'')+(x.dead?' dead':''),on:()=>{allyF=allyF===x.id?null:x.id;pfLast='';pfUI();if(allyF)msg('Läkfokus: '+x.n)}},
@@ -1713,7 +1713,7 @@ PANELS.journal=T2=>{T2.textContent='Dungeon Journal';pnlB.append(Pp('Alla raider
 addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='l'&&!e.ctrlKey){e.preventDefault();if(pnlK==='journal')closePnl();else openPnl('journal')}},true);
 /* ---------- uppdatering ---------- */
 function mobTop(){if(document.body.classList.contains('pc'))return;const e=document.querySelector('.evt'),b=e&&e.offsetParent?e.getBoundingClientRect().bottom:90,top=Math.round(Math.max(70,b+6))+'px';for(const id of ['#partyF','#meterF']){const f=$(id);if(f&&!f.hidden&&f.style.top!==top)f.style.top=top}}
-{const _uB6=update;update=function(dt,now){_uB6(dt,now);try{tgtUI();pfUI();mobTop();mtWrapEmit();mtUI();if(allyF&&allyF!=='me'&&!peers.has(allyF))allyF=null}catch(e){}}}
+{const _uB6=update;update=function(dt,now){_uB6(dt,now);try{tgtUI()}catch(e){}try{pfUI();mobTop();mtWrapEmit();mtUI();if(allyF&&allyF!=='me'&&!peers.has(allyF))allyF=null}catch(e){}}}
 {const _trB6=travel;travel=function(to,o){const r=_trB6(to,o);TGT=null;tgtUI(true);return r}}
 
 /* =================== nya Kronstad: marknad, auktion, kanaler, Hall of Fame =================== */
@@ -1830,4 +1830,20 @@ PANELS.hof=T2=>{T2.textContent='Hall of Fame';hofLoad();const d=HOF||{},kills=Ar
  const fast=kills.slice().sort((a,b)=>a.ms-b.ms).slice(0,5);pnlB.append(H3('Snabbaste'),el('div',{className:'list'},...fast.map((k,i)=>LI((i+1)+'. '+fmtMs(k.ms),k.names.join(', ')+' · '+fmtD(k.k),i===0?'#ffcf6a':'#f3ead8'))));
  pnlB.append(H3('Senaste'),el('div',{className:'list'},...kills.slice(-10).reverse().map(k=>LI(fmtD(k.k)+' · '+fmtMs(k.ms),k.names.join(', '),'#d8ccb4'))))};
 {const _fhHF=fixHero;fixHero=function(h){const n=_fhHF(h);if(n&&h&&h.nidHead&&typeof h.nidHead==='object')n.nidHead={k:num(h.nidHead.k),ms:num(h.nidHead.ms),t:num(h.nidHead.t),names:(Array.isArray(h.nidHead.names)?h.nidHead.names:[]).map(x=>clean(x).slice(0,20)).slice(0,10)};return n}}
+
+/* =================== ny meny: allt samlat bakom menyknappen =================== */
+const MENU_G=[
+ ['Mest använt',[['Väska','🎒'],['Karaktär (C)','🧙'],['Spellbok (P)','📖'],['Karta','🗺️'],['Uppdrag','📜'],['Rid','🐎'],['Socialt','👥'],['Hemsten (Y)','🏠']]],
+ ['Hjälten',[['Talanger','⭐'],['Förmågeträd','🌳'],['Paragonträd','💠'],['Runor','🔮'],['Stil och vingar','🪽'],['Husdjur','🐾'],['Samlingsalbum','📚'],['Hjältesidor','🛡️']]],
+ ['Äventyr',[['Världskarta','🌍'],['Dungeon Journal (L)','💀'],['Världsbossar','🐉'],['Bossjakt','🎯'],['Tornet','🗼'],['Raid: Isdrottningen','❄️'],['Mästarprovet','🏆'],['Riftsäsong','🌀'],['Dagliga utmaningar','📅'],['Skattkistor','🧰'],['Gruppsökare','🔍'],['Träningsdocka','🥋']]],
+ ['PvP och socialt',[['Lagarenan','⚔️'],['Guildkrig','🏰'],['Topplista','📊'],['Värva vänner','🤝'],['Emotes','😀']]],
+ ['Yrken och belöningar',[['Material och yrken','⚒️'],['Smedsbeställningar','📦'],['Prestationer','🏅'],['Säsongsbana','🎟️'],['Inloggningsbelöning','🎁']]],
+ ['Verktyg',[['Mätare (K)','📈'],['Stridslogg','📋'],['Fotoläge','📷'],['Nyheter','📰'],['Kontroller','🎮'],['Inställningar','⚙️'],['Redigera zon','✏️']]]];
+{const _mnN=PANELS.meny;PANELS.meny=T2=>{_mnN(T2);const old=new Map();for(const b of [...pnlB.querySelectorAll('button')]){const t=b.textContent.trim();if(!old.has(t))old.set(t,b)}pnlB.replaceChildren();T2.textContent='Meny';
+ const extra=[];if(!$('#bGm').hidden)extra.push(['Kartbyggaren','🧱',()=>{closePnl();$('#bGm').click()}]);if(!$('#bForm').hidden)extra.push(['Byt form','🐻',()=>{closePnl();$('#bForm').click()}]);
+ const used=new Set();
+ for(const [gn,items] of MENU_G){const tiles=[];for(const [lab,ic] of items){const b=old.get(lab);if(!b)continue;used.add(lab);tiles.push(el('button',{type:'button',className:'mt',on:()=>b.click()},el('i',{textContent:ic}),el('span',{textContent:lab.replace(/ \([A-Z]\)$/,'')})))}
+  if(gn==='Mest använt')for(const [lab,ic,f] of extra)tiles.push(el('button',{type:'button',className:'mt',on:f},el('i',{textContent:ic}),el('span',{textContent:lab})));
+  if(tiles.length)pnlB.append(el('div',{className:'mg'},gn),el('div',{className:'mtg'+(gn==='Mest använt'?' big':'')},...tiles))}
+ const rest=[...old.keys()].filter(k=>!used.has(k));if(rest.length)pnlB.append(el('div',{className:'mg'},'Övrigt'),el('div',{className:'mtg'},...rest.map(lab=>el('button',{type:'button',className:'mt',on:()=>old.get(lab).click()},el('i',{textContent:'•'}),el('span',{textContent:lab})))))}}
 
