@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=88;let updShown=false,verOn=false,updLater=0;
+const BUILD=89;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2935,11 +2935,11 @@ PANELS.hrdf=T2=>{T2.textContent='Nidhögg · svårighetsgrad';const cur=hrDf(),b
 {const _a=act10;act10=function(){const r=_a();if(r)return r;if(hero&&Z&&Z.z==='drake'&&Z.safe&&Math.hypot(P.x/T-Z.safe.x,P.y/T-Z.safe.y)<Z.safe.r+1.5)return{k:'v10',l:'Svårighetsgrad · '+HRD[hrDf()].n,f:()=>openPnl('hrdf')};return r}}
 
 /* =================== Själaslukaren: 90-sekunderscykel, blodsugning, smittat blod, vansinne, ormyngel och giftblod =================== */
-RB[2].adds=0;
+RB[2].adds=0;RB[2].hp=21;
 const HK={t0:0,seen:new Set(),drain:0,pb:0,pbTk:3,cb:0,cbTk:1,ins:0,insTk:0,clouds:[],sons:[],warned:0,on:0};
 const hkB=()=>typeof RA!=='undefined'?RA.bs.find(b=>b.i===2):null;
 // ledaren: tider räknas per strid
-{const _l=raLead;raLead=function(dt,ps){_l(dt,ps);try{const b=hkB();if(!b){RA.hk=null;return}const h=RA.hk=RA.hk||{el:0,sip:90,cb:10,ins:22,son:6,w:0};const alive=ps.filter(p=>!p.dead&&!String(p.id).startsWith('bot:'));h.el+=dt;
+{const _l=raLead;raLead=function(dt,ps){_l(dt,ps);try{const b=hkB();if(!b){RA.hk=null;return}const h=RA.hk=RA.hk||{el:0,sip:45,cb:10,ins:22,son:6,w:0};const alive=ps.filter(p=>!p.dead&&!String(p.id).startsWith('bot:'));h.el+=dt;
   const ev=(k,o)=>{if(typeof hrEv==='function')hrEv(k,Object.assign({t:4},o))};
   h.sip-=dt;if(h.sip<=5&&!h.w){h.w=1;ev('hkw',{})}if(h.sip<=0){h.sip=90;h.w=0;ev('hks',{})}
   h.cb-=dt;if(h.cb<=0&&alive.length){h.cb=14;const p=alive[Math.random()*alive.length|0];ev('hkc',{ids:[String(p.id)]})}
