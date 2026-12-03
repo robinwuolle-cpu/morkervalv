@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=84;let updShown=false,verOn=false,updLater=0;
+const BUILD=85;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1012,17 +1012,17 @@ GEN11.drake=(Z,R,carve,P2)=>{Z.M.fill(1);for(let x=3;x<=14;x++)carve(x,28,2);car
 {const _trDR=travel;travel=function(to,o){if(to==='drake'&&hero&&hero.lvl<58&&!isAdmin()){msg('Nidhöggs näste kräver nivå 58');return}return _trDR(to,o)}}
 
 /* ---------- tillstånd ---------- */
-const DRN='Nidhögg',DRP={hp:200000,ring:.4,cone:.65,ice:.35,penta:.09,slime:.035,claw:.13};
+const DRN='Nidhögg',DRP={hp:200000,ring:.4,cone:.65,ice:.35,penta:.09,slime:.035,claw:.13,flame:.06};
 const DR={init:0,lead:false,hp:1,mhp:1,x:0,y:0,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,k:0,pt:0,rt:0,ev:[],eid:0,thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0};
 const DM={x:0,y:0,r:58,raidb:1,drb:1,boss:1,hp:1,mhp:1,lv:62,db:{},t:3,hit:0,dead:1,f:Math.PI,fly:0,ph:0,wk:0};
 let drRemote=null,drLastK=null,drLastPh=-1,drOn=0,drMeleeCd=0,drStack=0,drStackT=0,drFree=0,drAlt=0;const DEV=new Map();
 const drPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0,ro:myRole()}];for(const q of peers.values())if(q.z==='drake')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg'});return a};
 const drTargetable=()=>!DM.dead&&!DM.fly&&DM.mhp>1&&DM.ph>0;
 function drReset(n){Object.assign(DR,{mhp:Math.round(DRP.hp*(.4+.6*Math.max(1,n))),x:Z.drHome.x,y:Z.drHome.y,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,pt:0,ev:[],thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0,init:1});DR.hp=DR.mhp}
-function drOut(){return{h:Math.round(DR.hp),m:DR.mhp,x:Math.round(DR.x),y:Math.round(DR.y),f:Math.round(DR.f*100)/100,tg:DR.tg,ph:DR.ph,fl:DR.fly,dd:DR.dd,k:DR.k,pt:DR.pt,en:DR.en,mo:DR.mo,ev:DR.ev.slice(-20)}}
+function drOut(){return{h:Math.round(DR.hp),m:DR.mhp,x:Math.round(DR.x),y:Math.round(DR.y),f:Math.round(DR.f*100)/100,tg:DR.tg,ph:DR.ph,fl:DR.fly,dd:DR.dd,k:DR.k,pt:DR.pt,en:DR.en,mo:DR.mo,ev:DR.ev.slice(-30)}}
 function drIn(s){if(!s||typeof s!=='object')return null;const n=v=>Number.isFinite(+v)?+v:0;
  return{h:n(s.h),m:n(s.m),x:n(s.x),y:n(s.y),f:n(s.f),tg:String(s.tg||'').slice(0,60),ph:Math.max(0,Math.min(5,n(s.ph)|0)),fl:s.fl?1:0,dd:s.dd?1:0,k:n(s.k),pt:n(s.pt),en:s.en?1:0,mo:String(s.mo||'').slice(0,60),
-  ev:(Array.isArray(s.ev)?s.ev:[]).slice(0,24).filter(e=>e&&typeof e==='object').map(e=>({i:String(e.i||'').slice(0,40),k:String(e.k||'').slice(0,8),x:n(e.x),y:n(e.y),t:n(e.t),d:n(e.d),a:n(e.a),r:n(e.r),id:String(e.id||'').slice(0,60)}))}}
+  ev:(Array.isArray(s.ev)?s.ev:[]).slice(0,34).filter(e=>e&&typeof e==='object').map(e=>({i:String(e.i||'').slice(0,40),k:String(e.k||'').slice(0,8),x:n(e.x),y:n(e.y),t:n(e.t),d:n(e.d),a:n(e.a),r:n(e.r),id:String(e.id||'').slice(0,60)}))}}
 const drState=()=>DR.lead&&DR.init?drOut():drRemote;
 
 /* ---------- ledaren styr bossen ---------- */
@@ -1037,12 +1037,14 @@ function drSched(ps,dt){const alive=ps.filter(p=>!p.dead),cdm=DR.en?.6:1,ph=DR.p
   tick('slime',ph===1?15:ph===3?12:10,10,()=>{for(const p of pick(ph===1?1:2,true))drEv('slime',{x:Math.round(p.x),y:Math.round(p.y),t:1.1,d:14,r:64})});
   if(ph>=3){tick('stun',ph===5?25:30,10,()=>{const p=pick(1,true)[0];if(p)drEv('stun',{id:p.id,t:1.5,x:Math.round(p.x),y:Math.round(p.y)})});
    tick('morph',ph===5?30:36,20,()=>{const o=pick(1,false)[0];if(o&&!DR.mo){DR.mo=o.id;DR.moT=12;drEv('morph',{id:o.id,t:.6,d:12})}})}
-  if(ph===5){tick('penta5',18,6,()=>drEv('penta',{x:Math.round(C.x),y:Math.round(C.y),a:Math.round(Math.random()*628)/100,t:2.6,d:5,r:300}));
+  if(ph===1||ph===3)tick('penta13',ph===1?20:16,12,()=>drEv('penta',{x:Math.round(C.x),y:Math.round(C.y),a:Math.round(Math.random()*628)/100,t:2.6,d:5,r:Math.round(17.5*T)}));
+  if(ph===5){tick('penta5',18,6,()=>drEv('penta',{x:Math.round(C.x),y:Math.round(C.y),a:Math.round(Math.random()*628)/100,t:2.6,d:5,r:Math.round(17.5*T)}));
    tick('smoke5',40,15,()=>drEv('smoke',{t:.5,d:12}));tick('adds5',30,12,()=>drEv('adds',{t:.5}))}}
  else{// i luften
   tick('ice',DR.en?.7:1.1,1.5,()=>{for(let i=0;i<2;i++){const a=Math.random()*6.28,r=Math.random()*17*T;drEv('ice',{x:Math.round(C.x+Math.cos(a)*r),y:Math.round(C.y+Math.sin(a)*r),t:2,r:58})}});
   tick('iceP',4,2.5,()=>{for(const p of alive)drEv('ice',{x:Math.round(p.x),y:Math.round(p.y),t:2,r:58})});
-  tick('penta',ph===4?8:11,ph===4?3:6,()=>drEv('penta',{x:Math.round(C.x),y:Math.round(C.y),a:Math.round(Math.random()*628)/100,t:2.6,d:5,r:300}))}}
+  tick('flame',DR.en?.35:.5,1.2,()=>{const fx2=DR.x+Math.cos(DR.f)*90,fy2=DR.y+Math.sin(DR.f)*60;drEv('flame',{x:Math.round(fx2),y:Math.round(fy2),t:.45,d:6,r:54})});
+  tick('penta',ph===4?8:11,ph===4?3:6,()=>drEv('penta',{x:Math.round(C.x),y:Math.round(C.y),a:Math.round(Math.random()*628)/100,t:2.6,d:5,r:Math.round(17.5*T)}))}}
 function drLead(dt,ps){const now=Date.now(),alive=ps.filter(p=>!p.dead);
  if(DR.dd){DR.rt-=dt;if(DR.rt<=0)drReset(ps.length);return}
  // dra igång striden
@@ -1056,7 +1058,7 @@ function drLead(dt,ps){const now=Date.now(),alive=ps.filter(p=>!p.dead);
  const f=DR.hp/DR.mhp;
  if(DR.ph===1&&f<=.7){DR.ph=2;DR.fly=1;DR.flyT=25;DR.cd={};drEv('adds',{t:1.5})}
  else if(DR.ph===3&&f<=.35){DR.ph=4;DR.fly=1;DR.flyT=20;DR.cd={};drEv('smoke',{t:.5,d:18});drEv('adds',{t:2})}
- if(DR.fly){DR.flyT-=dt;const C=Z.drC,a=now/2600;DR.x+=(C.x+Math.cos(a)*220-DR.x)*Math.min(1,dt*1.2);DR.y+=(C.y+Math.sin(a)*120-DR.y)*Math.min(1,dt*1.2);DR.f=Math.atan2(Math.cos(a),-Math.sin(a));
+ if(DR.fly){DR.flyT-=dt;const C=Z.drC,a=now/3200;DR.x+=(C.x+Math.cos(a)*400-DR.x)*Math.min(1,dt*1.5);DR.y+=(C.y+Math.sin(a*2)*230-DR.y)*Math.min(1,dt*1.5);DR.f=Math.atan2(Math.cos(a*2)*460,-Math.sin(a)*400);
   if(DR.flyT<=0){DR.fly=0;DR.ph=DR.ph===2?3:5;DR.cd={}}}
  else{// mål: hån > hot > närmast
   let tg=null;if(DR.tau&&DR.tauT>now){tg=alive.find(p=>p.id===DR.tau)}
@@ -1100,10 +1102,12 @@ function drUpdate(dt,now){if(!Z.drHome)return;drTick();
   if(!e.done&&now>=e.at){e.done=1;drFire(e)}
   if(e.done&&now<end&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;
    if(e.k==='penta'){const pts=drStar(e);for(let j=0;j<5;j++)if(drSegD(P.x,P.y,pts[j][0],pts[j][1],pts[j+1][0],pts[j+1][1])<26){drTrue(DRP.penta);applyPDeb('burn');break}}
-   if(e.k==='slime'&&Math.hypot(P.x-e.x,P.y-e.y)<e.r){drTrue(DRP.slime);P.db.slow={t:1,dps:0,tk:.5}}}}}
+   if(e.k==='slime'&&Math.hypot(P.x-e.x,P.y-e.y)<e.r){drTrue(DRP.slime);P.db.slow={t:1,dps:0,tk:.5}}
+   if(e.k==='flame'&&Math.hypot(P.x-e.x,(P.y-e.y)/.62)<e.r){drTrue(DRP.flame);applyPDeb('burn')}}}}
  // fastfrusen: andra spelare bryter loss dig
  if(P.db.stun&&P.db.stun.dr){let help=0;for(const q of peers.values())if(q.z==='drake'&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<75)help=1;if(help){drFree+=dt;if(drFree>=3){delete P.db.stun;drFree=0;msg('Du bröts loss!');fx.push({k:'boom',x:P.x,y:P.y,r:60,t:.4,m:.4,c:'frost'})}}}else drFree=0}
 function drFire(e){const d=Math.hypot(P.x-e.x,P.y-e.y),alive=P.dead<=0;
+ if(e.k==='flame'){const hx=DM.x+Math.cos(DM.f)*60,hy=DM.y-60-drAlt*150;fx.push({k:'beam',x1:hx,y1:hy,x2:e.x,y2:e.y,c:'#ff8a2e',t:.35,m:.35});if(typeof gP==='function')for(let i=0;i<10;i++){const t=Math.random();gP({x:hx+(e.x-hx)*t+(Math.random()-.5)*14,y:hy+(e.y-hy)*t,vx:(Math.random()-.5)*40,vy:20,t:.4,c:Math.random()<.5?'#ffcf6a':'#ff6a1e',s:3,glow:1})}fx.push({k:'boom',x:e.x,y:e.y,r:50,t:.35,m:.35});return}
  if(e.k==='ring'){fx.push({k:'boom',x:e.x,y:e.y,r:e.r+10,t:.45,m:.45});if(alive&&d<e.r)drTrue(DRP.ring)}
  else if(e.k==='cone'){if(alive&&d<e.r){const a=Math.atan2(P.y-e.y,P.x-e.x);if(Math.abs(Math.atan2(Math.sin(a-e.a),Math.cos(a-e.a)))<.5){drTrue(DRP.cone,'Eldandning');applyPDeb('burn')}}}
  else if(e.k==='ice'){fx.push({k:'boom',x:e.x,y:e.y,r:e.r,t:.4,m:.4,c:'frost'});if(alive&&d<e.r){drTrue(DRP.ice);applyPDeb('slow')}}
@@ -1172,6 +1176,7 @@ function drawNid(x,y,f,tm,o){o=o||{};const K=o.k||2.5,fly=o.alt||0,mv=o.mv,hit=o
 /* ---------- ritning: markeringar, rök, HUD ---------- */
 const drNowE=()=>{const now=performance.now(),a=[];for(const e of DEV.values())a.push(e);return{now,a}};
 function drFloor(){if(!Z||Z.z!=='drake')return;const {now,a}=drNowE(),tm=now/1000;g.save();
+ for(const e of a){if(e.k!=='flame')continue;const end=e.at+(e.d||0)*1000;if(now<e.at){const p=1-(e.at-now)/450;g.fillStyle='rgba(255,120,30,'+(.15+.2*p)+')';g.beginPath();g.ellipse(e.x,e.y,e.r*p,e.r*.62*p,0,0,7);g.fill();continue}if(now>end)continue;const fade=Math.min(1,(end-now)/1200,(now-e.at)/200);g.save();g.globalAlpha=fade;const gr=g.createRadialGradient(e.x,e.y,4,e.x,e.y,e.r);gr.addColorStop(0,'rgba(255,200,80,.75)');gr.addColorStop(.6,'rgba(255,90,20,.5)');gr.addColorStop(1,'rgba(120,20,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(e.x,e.y,e.r,e.r*.62,0,0,7);g.fill();g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const fx3=e.x+Math.cos(k*1.3+e.x)*e.r*.55,fy3=e.y+Math.sin(k*1.7)*e.r*.3,fh=10+6*Math.sin(tm*12+k*2+e.x);g.fillStyle='rgba(255,'+(140+k*15)+',40,.8)';g.beginPath();g.moveTo(fx3-4,fy3);g.quadraticCurveTo(fx3,fy3-fh*2,fx3+4,fy3);g.fill()}g.restore()}
  for(const e of a){const left=(e.at-now)/1000,end=e.at+(e.d||0)*1000,on=now>=e.at&&now<end,warn=now<e.at;
   if(e.k==='ring'&&warn){const p=1-Math.max(0,left)/1.8;g.fillStyle='rgba(255,40,30,'+(.12+.2*p)+')';g.strokeStyle='rgba(255,70,50,.85)';g.lineWidth=2.5;g.beginPath();g.ellipse(e.x,e.y,e.r,e.r*.6,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,90,60,.35)';g.beginPath();g.ellipse(e.x,e.y,e.r*p,e.r*.6*p,0,0,7);g.fill()}
   if(e.k==='cone'&&warn){const p=1-Math.max(0,left)/1.7;g.save();g.translate(e.x,e.y);g.scale(1,.62);g.fillStyle='rgba(255,110,20,'+(.12+.22*p)+')';g.strokeStyle='rgba(255,140,40,.9)';g.lineWidth=2.5;g.beginPath();g.moveTo(0,0);g.arc(0,0,e.r,e.a-.5,e.a+.5);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,160,60,.3)';g.beginPath();g.moveTo(0,0);g.arc(0,0,e.r*p,e.a-.5,e.a+.5);g.closePath();g.fill();g.restore()}
@@ -2736,7 +2741,7 @@ function hrTrue(frac,label,mech){if(P.dead>0||!S)return;const mit=1-S.def/(S.def
  if(DR.ph&&!DR.dd&&!DR.en&&Date.now()-DR.pt>D.enr*60e3)DR.en=1;
  const act=!!(DR.ph&&!DR.dd&&!DR.fly&&DR.init);
  hrLead(dt,ps,df,act,act?[{b:0,cn:'Ragnarök-vrål',x:DR.x,y:DR.y}]:[],Z.drC,14*T,{x:DR.x,y:DR.y,f:DR.f})}}
-const HRL={[DRP.ring]:'Eldring',[DRP.cone]:'Eldandning',[DRP.ice]:'Istapp',[DRP.penta]:'Eldpentagram',[DRP.slime]:'Grön slime'};
+const HRL={[DRP.flame]:'Eldspår',[DRP.ring]:'Eldring',[DRP.cone]:'Eldandning',[DRP.ice]:'Istapp',[DRP.penta]:'Eldpentagram',[DRP.slime]:'Grön slime'};
 {const _t=drTrue;drTrue=function(frac,tag){const lab=HRL[frac];hrSrc=lab||'Brännande klor';try{_t(frac*(HRD[hrDf()]||HRD[0]).dmg,tag)}finally{hrSrc=null}if(lab)hrMech(lab)}}
 function hrStkMul(n){const th=(HRD[hrDf()]||HRD[0]).stk;if(!th||n<th)return 1;return 2+(n-th)}
 {const _rw=drReward;drReward=function(){_rw();try{const df=hrDf();if(!df||Z.z!=='drake')return;cntAdd(df===2?'nidM':'nidH');const ilv=Math.max(60,hero.lvl)+4+df*8;
