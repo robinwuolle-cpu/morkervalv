@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=60;let updShown=false,verOn=false,updLater=0;
+const BUILD=61;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1712,7 +1712,8 @@ PANELS.journal=T2=>{T2.textContent='Dungeon Journal';pnlB.append(Pp('Alla raider
    el('div',{className:'jl'},...(NAMED[b.id]||[]).map(([n,s])=>el('span',{textContent:n+' · '+SLN[s],style:'color:'+RAR[3].c})))))))}};
 addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='l'&&!e.ctrlKey){e.preventDefault();if(pnlK==='journal')closePnl();else openPnl('journal')}},true);
 /* ---------- uppdatering ---------- */
-{const _uB6=update;update=function(dt,now){_uB6(dt,now);try{tgtUI();pfUI();mtWrapEmit();mtUI();if(allyF&&allyF!=='me'&&!peers.has(allyF))allyF=null}catch(e){}}}
+function mobTop(){if(document.body.classList.contains('pc'))return;const e=document.querySelector('.evt'),b=e&&e.offsetParent?e.getBoundingClientRect().bottom:90,top=Math.round(Math.max(70,b+6))+'px';for(const id of ['#partyF','#meterF']){const f=$(id);if(f&&!f.hidden&&f.style.top!==top)f.style.top=top}}
+{const _uB6=update;update=function(dt,now){_uB6(dt,now);try{tgtUI();pfUI();mobTop();mtWrapEmit();mtUI();if(allyF&&allyF!=='me'&&!peers.has(allyF))allyF=null}catch(e){}}}
 {const _trB6=travel;travel=function(to,o){const r=_trB6(to,o);TGT=null;tgtUI(true);return r}}
 
 /* =================== nya Kronstad: marknad, auktion, kanaler, Hall of Fame =================== */
