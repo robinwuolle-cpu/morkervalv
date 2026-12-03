@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=79;let updShown=false,verOn=false,updLater=0;
+const BUILD=80;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2191,9 +2191,15 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const l=lk||{};
 {const _dp=drawPortrait;drawPortrait=function(){H2OLD=1;try{return _dp.apply(this,arguments)}finally{H2OLD=0}}}
 if(typeof drawPrevOn==='function'){const _pv=drawPrevOn;drawPrevOn=function(){H2K=.8;try{return _pv.apply(this,arguments)}finally{H2K=1}}}
 /* ---------- grannzonen syns bortom kanten, så världen hänger ihop ---------- */
-function wNbDraw(tm){if(!Z||!Z.exits||!Z.exits.length||Z.inside||(typeof GM!=='undefined'&&GM.on))return;const N=Z.N;
+function wNbDraw(tm){if(!Z||!Z.exits||Z.inside||(typeof GM!=='undefined'&&GM.on))return;const N=Z.N;
  const vx0=Math.floor(camX/T)-1,vx1=Math.ceil((camX+W)/T)+1,vy0=Math.floor(camY/T)-1,vy1=Math.ceil((camY+H)/T)+2;
  if(vx0>=0&&vy0>=0&&vx1<N&&vy1<N)return;
+ // yttre kanter utan granne: havet fortsätter utanför kartan
+ if(WGR[Z.z]&&!(typeof WLAVA!=='undefined'&&WLAVA.has(Z.z)))for(const d of ['n','s','e','w']){if(WGR[Z.z][d])continue;let tx0,tx1,ty0,ty1;
+  if(d==='n'){if(vy0>=0)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=vy0;ty1=-1}else if(d==='s'){if(vy1<N)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=N;ty1=vy1}else if(d==='w'){if(vx0>=0)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=vx0;tx1=-1}else{if(vx1<N)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=N;tx1=vx1}
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)waterTile(tx*T,ty*T,tx,ty,tm);
+  g.save();let gr;if(d==='n')gr=g.createLinearGradient(0,0,0,ty0*T);else if(d==='s')gr=g.createLinearGradient(0,N*T,0,(ty1+1)*T);else if(d==='w')gr=g.createLinearGradient(0,0,tx0*T,0);else gr=g.createLinearGradient(N*T,0,(tx1+1)*T,0);
+  gr.addColorStop(0,'rgba(5,10,16,0)');gr.addColorStop(1,'rgba(5,10,16,.6)');g.fillStyle=gr;g.fillRect(Math.min(tx0,tx1)*T,Math.min(ty0,ty1)*T,(Math.abs(tx1-tx0)+1)*T,(Math.abs(ty1-ty0)+1)*T);g.restore()}
  for(const e of Z.exits){if(!e.to||!WGR[Z.z]||WGR[Z.z][e.d]!==e.to)continue;const d=e.d;
   let tx0,tx1,ty0,ty1;if(d==='n'){if(vy0>=0)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=vy0;ty1=-1}else if(d==='s'){if(vy1<N)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=N;ty1=vy1}else if(d==='w'){if(vx0>=0)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=vx0;tx1=-1}else{if(vx1<N)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=N;tx1=vx1}
   let Zt;try{Zt=getZone(e.to)}catch(er){continue}if(!Zt||!Zt.M)continue;const Nt=Zt.N,od=WOPP[d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;
@@ -2244,11 +2250,31 @@ function miniNb(){if(!Z||!Z.exits||!Z.mm||Z.inside)return;const s=208,span=40,k=
   gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.2,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');mc.fillStyle=gr;mc.fillRect(R[0],R[1],R[2],R[3]);mc.restore()}}
 {const _mini=mini;mini=function(){const od=mc.drawImage;let done=0;mc.drawImage=function(img){od.apply(mc,arguments);if(!done&&img===Z.mm){done=1;try{miniNb()}catch(e){}}};try{return _mini.apply(this,arguments)}finally{mc.drawImage=od}}}
 
+/* ---------- öppen värld: alla grannzoner hänger ihop, inga murar längs kanterna ---------- */
+Object.assign(WGR.stad,{n:'sjunken',w:'vulkan',e:'trask'});WGR.sjunken.s='stad';WGR.vulkan.e='stad';WGR.trask.w='stad';
+const WLAVA=new Set(['helv','vulkan']);
+function wOpenEdges(Zn){const z=Zn.z,G=WGR[z];if(!G||!Zn.M)return;const N=Zn.N,M=Zn.M;let sd=hash(z+':strand');const rnd=()=>{sd=Math.imul(sd^sd>>>15,2246822507)^Math.imul(sd^sd>>>13,3266489909);return((sd>>>0)%1000)/1000};
+ const side=(d,k,j)=>d==='n'?[k,j]:d==='s'?[k,N-1-j]:d==='w'?[j,k]:[N-1-j,k],get=(x,y)=>M[y*N+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v};
+ Zn.exits=(Zn.exits||[]).filter(e=>e.full);
+ for(const d of ['n','s','e','w']){const to=G[d];
+  if(to&&(z==='stad'||to==='stad')){// bred öppning mot/från staden
+   const c=Math.floor(N/2),hw=z==='stad'?Math.floor(N/2)-1:36;for(let k=Math.max(1,c-hw);k<=Math.min(N-2,c+hw);k++)for(let j=0;j<(z==='stad'?8:7);j++){const [x,y]=side(d,k,j);if(get(x,y)===1)set(x,y,0)}
+   Zn.exits.push({d,to,c,w:hw});
+   if(z!=='stad'){let th=2;for(let k=0;k<N;k++){if(k>=c-hw&&k<=c+hw)continue;th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(4,th));for(let j=0;j<7;j++){const [x,y]=side(d,k,j);if(get(x,y)!==1)continue;set(x,y,!WLAVA.has(z)&&j<th?3:0)}}}}
+  else if(!to){// yttre kant: ingen mur, utan strand och vatten (eller öppen mark i lavazoner)
+   let th=2;for(let k=0;k<N;k++){th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(4,th));for(let j=0;j<7;j++){const [x,y]=side(d,k,j);if(get(x,y)!==1)continue;set(x,y,!WLAVA.has(z)&&j<th?3:0)}}}}
+ // skyltar vid kanterna
+ Zn.labels=(Zn.labels||[]).filter(l=>!/^[↑↓←→] /.test(l.t));for(const e of Zn.exits){const off=7,c=e.c,lx=e.d==='w'?off:e.d==='e'?N-1-off:c,ly=e.d==='n'?off:e.d==='s'?N-1-off:c;Zn.labels.push({x:(lx+.5)*T,y:(ly+.5)*T-30,t:(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to]+(ZLV[e.to]?' · nv '+ZLV[e.to][0]+'–'+ZLV[e.to][1]:'')})}
+ try{zeMini(Zn)}catch(e){}}
+{const _gzO=genZone;genZone=function(z){const Zn=_gzO(z);try{if(WGR[z])wOpenEdges(Zn)}catch(e){repErr&&repErr('wOpenEdges '+e.message,z)}return Zn}}
+// staden byggs om efter genZone (marknad, kanaler) – öppna dess kanter även efter det
+{const _pgO=postGen;postGen=function(z){const r=_pgO.apply(this,arguments);try{const Zn=r&&r.M?r:(typeof z==='object'?z:null);if(Zn&&Zn.z==='stad')wOpenEdges(Zn)}catch(e){}return r}}
+
 /* ---------- sömlösa zonbyten: ingen hoppande teleport, kameran och figuren glider över ---------- */
 const WSM={dx:0,dy:0,t:0,m:.4};let wNoResize=0;
 {const _rs=resize;resize=function(){if(wNoResize)return;return _rs.apply(this,arguments)}}
 wEdgeTick=function(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T,EDGE=.95;
- for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>WGW+1)continue;
+ for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>(e.w||WGW)+1)continue;
   const out=e.d==='n'?ty<EDGE:e.d==='s'?ty>N-EDGE:e.d==='w'?tx<EDGE:tx>N-EDGE;if(!out)continue;
   const Zt=getZone(e.to),od=WOPP[e.d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;const Nt=Zt.N;
   const a2=e.full&&gx.full?along*Nt/N:gx.c+.5+(along-(e.c+.5));
