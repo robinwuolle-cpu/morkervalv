@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=95;let updShown=false,verOn=false,updLater=0;
+const BUILD=96;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1372,12 +1372,10 @@ const WINST={raid:'Ärkedemonens sal',dung1:'Valvets djup',raid2:'Isdrottningens
 function wmCellAt(px,py){const c=Math.floor(px/WCS),r=Math.floor(py/WCS);for(const z in WGP)if(WGP[z][0]===c&&WGP[z][1]===r)return z;return null}
 function wmToWorld(z,px,py){const [c,r]=WGP[z],u=(px-c*WCS)/WCS,v=(py-r*WCS)/WCS;if(z==='stad'){const s=72/210,o=(1-s)/2;return{x:((u-o)/s)*72*T,y:((v-o)/s)*72*T}}const N=getZone(z).N;return{x:u*N*T,y:v*N*T}}
 function wmFromWorld(z,x,y){const [c,r]=WGP[z];if(z==='stad'){const s=72/210,o=(1-s)/2;return[c*WCS+(o+x/(72*T)*s)*WCS,r*WCS+(o+y/(72*T)*s)*WCS]}const N=getZone(z).N;return[c*WCS+x/(N*T)*WCS,r*WCS+y/(N*T)*WCS]}
-function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
- // hav
- const sea=x.createLinearGradient(0,0,0,Hd);sea.addColorStop(0,'#0c1a26');sea.addColorStop(1,'#08121c');x.fillStyle=sea;x.fillRect(0,0,Wd,Hd);
- x.strokeStyle='rgba(120,170,210,.08)';x.lineWidth=1.5;for(let y=8;y<Hd;y+=18){x.beginPath();for(let X=0;X<=Wd;X+=12)x.lineTo(X,y+Math.sin(X*.05+y)*3);x.stroke()}
- // kustglöd runt landet
- x.save();x.shadowColor='rgba(210,180,120,.55)';x.shadowBlur=26;x.fillStyle='#3a2e22';for(const z in WGP){const [c,r]=WGP[z];x.fillRect(c*WCS+4,r*WCS+4,WCS-8,WCS-8)}x.restore();
+// pergamentkarta i WoW-stil: guldgult land, kluddigt hav och brun kust
+let WMP=null;
+function wmParch(Wd,Hd){const now=performance.now();if(WMP&&WMP.k===Wd+'x'+Hd&&now-WMP.t<60000)return WMP.c;const mkC=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return c};
+ const src=mkC();{const x=src.getContext('2d');
  // land
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  for(const z in WGP){const [c,r]=WGP[z],X0=c*WCS,Y0=r*WCS;
@@ -1391,10 +1389,38 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
   for(let i=0;i<b;i++){x.globalAlpha=.6*Math.pow(1-(i+.5)/b,1.2);
    if(d==='e'){const X=(c+1)*WCS,Y=r*WCS;x.drawImage(zb.mm,i,0,1,Nb,X-(i+1)*pa,Y,pa,WCS);x.drawImage(za.mm,Na-1-i,0,1,Na,X+i*pb,Y,pb,WCS)}
    else{const X=c*WCS,Y=(r+1)*WCS;x.drawImage(zb.mm,0,i,Nb,1,X,Y-(i+1)*pa,WCS,pa);x.drawImage(za.mm,0,Na-1-i,Na,1,X,Y+i*pb,WCS,pb)}}x.globalAlpha=1}}
+}
+ // landmask med ojämn kust
+ const mk=mkC(),m=mk.getContext('2d');m.filter='blur('+Math.round(WCS*.13)+'px)';m.fillStyle='#fff';for(const z in WGP){const [c,r]=WGP[z];m.fillRect(c*WCS-1,r*WCS-1,WCS+2,WCS+2)}m.filter='none';
+ const id=m.getImageData(0,0,Wd,Hd),d=id.data,rim=m.createImageData(Wd,Hd),rd=rim.data;
+ const nz=(X,Y)=>Math.sin(X*.013+Math.sin(Y*.011)*2.2)*.9+Math.sin(Y*.016+Math.cos(X*.009)*2.6)*.9+Math.sin(X*.05+Y*.031)*.35+Math.sin((X-Y)*.12)*.15;
+ for(let Y=0;Y<Hd;Y++)for(let X=0;X<Wd;X++){const k=(Y*Wd+X)*4,ed=Math.min(X,Y,Wd-1-X,Hd-1-Y)/(WCS*.22),a=d[k+3]/255*Math.min(1,ed*ed*(3-2*Math.min(1,ed))+.0),th=.5+nz(X,Y)*.14;const inL=a>th||a>.94,inR=inL||a>th-.07;d[k]=d[k+1]=d[k+2]=255;d[k+3]=inL?255:0;rd[k]=rd[k+1]=rd[k+2]=255;rd[k+3]=inR?255:0}
+ m.putImageData(id,0,0);const rk=mkC();rk.getContext('2d').putImageData(rim,0,0);
+ // kustband för havets streck
+ const band=mkC(),bg=band.getContext('2d');bg.filter='blur('+Math.round(WCS*.16)+'px)';bg.drawImage(mk,0,0);bg.filter='none';
+ const o=mkC(),x=o.getContext('2d');
+ // pergament
+ const pg=x.createLinearGradient(0,0,Wd,Hd);pg.addColorStop(0,'#cdb07a');pg.addColorStop(.5,'#c4a36a');pg.addColorStop(1,'#b8955c');x.fillStyle=pg;x.fillRect(0,0,Wd,Hd);
+ for(let i=0;i<70;i++){const cx=Math.random()*Wd,cy=Math.random()*Hd,r=20+Math.random()*90,gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(120,80,40,'+(.04+Math.random()*.08)+')');gr.addColorStop(1,'rgba(120,80,40,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2)}
+ // havets streck nära kusten
+ const ht=mkC(),h=ht.getContext('2d');h.strokeStyle='rgba(85,52,20,.9)';h.lineWidth=1.5;for(let Y=3;Y<Hd;Y+=6){h.beginPath();let X=0;while(X<Wd){const L=20+Math.random()*60;h.moveTo(X,Y+Math.random());h.lineTo(X+L,Y+Math.random());X+=L+4+Math.random()*10}h.stroke()}
+ h.globalCompositeOperation='destination-in';h.drawImage(band,0,0);h.drawImage(band,0,0);h.globalCompositeOperation='destination-out';h.drawImage(rk,0,0);x.drawImage(ht,0,0);
+ // kustlinje: mörk rand och mjuk skugga
+ x.save();x.shadowColor='rgba(60,35,10,.7)';x.shadowBlur=14;const rc=mkC(),r2=rc.getContext('2d');r2.drawImage(rk,0,0);r2.globalCompositeOperation='source-in';r2.fillStyle='#5a3a1a';r2.fillRect(0,0,Wd,Hd);x.drawImage(rc,0,0);x.restore();
+ // land: zonernas detaljer tonade i guld
+ const ld=mkC(),l=ld.getContext('2d');l.filter='blur(2px)';l.drawImage(src,0,0);l.filter='none';l.globalCompositeOperation='color';l.fillStyle='#d8a548';l.fillRect(0,0,Wd,Hd);
+ l.globalCompositeOperation='screen';l.fillStyle='rgba(150,105,40,.55)';l.fillRect(0,0,Wd,Hd);l.globalCompositeOperation='soft-light';l.fillStyle='#f0c060';l.fillRect(0,0,Wd,Hd);
+ l.globalCompositeOperation='source-over';l.globalAlpha=.42;l.fillStyle='#dcaa4e';l.fillRect(0,0,Wd,Hd);l.globalAlpha=1;const lg=l.createRadialGradient(Wd/2,Hd/2,0,Wd/2,Hd/2,Math.max(Wd,Hd)*.6);lg.addColorStop(0,'rgba(255,225,140,.22)');lg.addColorStop(1,'rgba(160,100,30,.18)');l.fillStyle=lg;l.fillRect(0,0,Wd,Hd);
+ l.globalCompositeOperation='destination-in';l.drawImage(mk,0,0);x.drawImage(ld,0,0);
+ // ljus kant innanför kusten
+ const ie=mkC(),ig=ie.getContext('2d');ig.filter='blur(5px)';ig.drawImage(band,0,0);ig.filter='none';ig.globalCompositeOperation='source-in';ig.fillStyle='rgba(120,70,20,.0)';ig.fillRect(0,0,Wd,Hd);
+ WMP={k:Wd+'x'+Hd,t:now,c:o};return o}
+function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
+ x.drawImage(wmParch(Wd,Hd),0,0);
  // svag skugga runt hela landet i stället för runt varje zon
  {const v=x.createRadialGradient(Wd/2,Hd/2,Math.min(Wd,Hd)*.3,Wd/2,Hd/2,Math.max(Wd,Hd)*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=v;x.fillRect(0,0,Wd,Hd)}
  // gränser mellan zoner
- x.setLineDash([6,6]);x.strokeStyle='rgba(240,220,180,.35)';x.lineWidth=1.5;for(const z in WGP){const [c,r]=WGP[z];for(const d of ['e','s']){const nb=WGR[z]&&WGR[z][d];const [c2,r2]=d==='e'?[c+1,r]:[c,r+1];const other=Object.keys(WGP).find(k=>WGP[k][0]===c2&&WGP[k][1]===r2);if(!other)continue;if(nb)continue;x.beginPath();if(d==='e'){x.moveTo((c+1)*WCS,r*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}else{x.moveTo(c*WCS,(r+1)*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}if(!nb){x.setLineDash([]);x.strokeStyle='rgba(20,12,8,.9)';x.lineWidth=6}x.stroke();x.setLineDash([6,6]);x.strokeStyle='rgba(240,220,180,.35)';x.lineWidth=1.5}}x.setLineDash([]);
+ x.setLineDash([6,6]);x.strokeStyle='rgba(90,55,20,.45)';x.lineWidth=1.5;for(const z in WGP){const [c,r]=WGP[z];for(const d of ['e','s']){const nb=WGR[z]&&WGR[z][d];const [c2,r2]=d==='e'?[c+1,r]:[c,r+1];const other=Object.keys(WGP).find(k=>WGP[k][0]===c2&&WGP[k][1]===r2);if(!other)continue;if(nb)continue;x.beginPath();if(d==='e'){x.moveTo((c+1)*WCS,r*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}else{x.moveTo(c*WCS,(r+1)*WCS);x.lineTo((c+1)*WCS,(r+1)*WCS)}if(!nb){x.setLineDash([]);x.strokeStyle='rgba(20,12,8,.9)';x.lineWidth=6}x.stroke();x.setLineDash([6,6]);x.strokeStyle='rgba(90,55,20,.45)';x.lineWidth=1.5}}x.setLineDash([]);
  // ingångar till instanser
  const icon=(px,py,col,label)=>{x.save();x.translate(px,py);x.fillStyle=col;x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(0,-9);x.lineTo(8,0);x.lineTo(0,9);x.lineTo(-8,0);x.closePath();x.fill();x.stroke();x.font='700 12px sans-serif';x.textAlign='center';x.lineWidth=4;x.strokeText(label,0,-13);x.fillStyle=col;x.fillText(label,0,-13);x.restore()};
  for(const z in WGP){const zn=getZone(z);for(const p of zn.portals)if(WINST[p.to]){const [px,py]=wmFromWorld(z,p.x,p.y);icon(px,py,PCOL[p.to]||'#fff',WINST[p.to])}
@@ -1411,8 +1437,8 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
  for(const m of partyPos())if(m.q)dot(m.q.z,m.q.x,m.q.y,'#8fd0ff',6,m.n);
  const here=Z.z.startsWith('hus:')||Z.z==='ghall'||Z.z.startsWith('hem:')?'stad':Z.z;if(WGP[here]){const hx=here===Z.z?P.x:36*T,hy=here===Z.z?P.y:36*T;const [px,py]=wmFromWorld(here,hx,hy);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.beginPath();x.arc(px,py,14,0,7);x.stroke();dot(here,hx,hy,'#ffffff',7,'Du')}
  // kompass
- x.save();x.translate(WCS/2,WCS*2.5);x.strokeStyle='#d9a441';x.fillStyle='#d9a441';x.lineWidth=2;x.beginPath();x.arc(0,0,34,0,7);x.stroke();for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(0,-40);x.lineTo(6,-7);x.lineTo(-6,-7);x.closePath();x.fill()}x.font='800 15px Cinzel,serif';x.textAlign='center';x.fillText('N',0,-46);x.restore();
- x.save();x.translate(WCS/2,WCS/2);x.font='700 italic 22px Cinzel,serif';x.textAlign='center';x.fillStyle='rgba(217,164,65,.55)';x.fillText('Mörkervalv',0,0);x.font='600 13px sans-serif';x.fillText('Nordhavet',0,24);x.restore()}
+ x.save();x.translate(WCS/2,WCS*2.5);x.strokeStyle='#5a3a1a';x.fillStyle='#5a3a1a';x.lineWidth=2;x.beginPath();x.arc(0,0,34,0,7);x.stroke();for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(0,-40);x.lineTo(6,-7);x.lineTo(-6,-7);x.closePath();x.fill()}x.font='800 15px Cinzel,serif';x.textAlign='center';x.fillText('N',0,-46);x.restore();
+ x.save();x.translate(WCS/2,WCS/2);x.font='700 italic 22px Cinzel,serif';x.textAlign='center';x.fillStyle='rgba(80,48,18,.75)';x.fillText('Mörkervalv',0,0);x.font='600 13px sans-serif';x.fillText('Nordhavet',0,24);x.restore()}
 {const _mapW=PANELS.map;PANELS.map=T2=>{if(mapTab!=='varld')return _mapW(T2);T2.textContent='Karta';pnlB.append(tabs(mapTab,[['zon',ZN[Z.z]||'Zonen'],['varld','Världen'],['wp','Waypoints']],k=>mapTab=k));
  const Wd=WCS*WCOLS,Hd=WCS*WROWS,c=el('canvas',{width:Wd,height:Hd,style:'width:100%;max-width:1040px;max-height:calc(100dvh - 140px);object-fit:contain;display:block;margin:0 auto;border-radius:10px;border:2px solid #6b5230;cursor:pointer'});pnlB.append(c);drawWorldMap2(c.getContext('2d'),Wd,Hd);
  c.onclick=e=>{const p=cpos(c,e,Wd,Hd),z=wmCellAt(p.x,p.y);if(!z)return;if(typeof isAdmin==='function'&&isAdmin()){const w=wmToWorld(z,p.x,p.y);if(z===Z.z){zoneTp(w.x,w.y);return}const Zt=getZone(z),s=openSpot(Zt,w.x,w.y);closePnl();travel(z,s?{x:s.x,y:s.y}:null);msg('Admin: teleporterade till '+ZN[z]);return}worldTp(z)};
@@ -1842,7 +1868,7 @@ async function hofHang(){const h=hero.nidHead;if(!h){msg('Du har inget huvud att
  try{const r=db.doc('hof/nid');const s=await r.get();const d=s.exists?s.data():{};const kills=Array.isArray(d.kills)?d.kills.slice():[];
   if(kills.some(k=>k.k===h.k)){msg('Det här huvudet hänger redan uppe · någon i din grupp hann före');hero.nidHead=null;dirty=1;renderPnl();return}
   kills.push({k:h.k,ms:h.ms,t:h.t,names:h.names,by:hero.name});kills.sort((a,b)=>a.k-b.k);const keep=kills.length>200?[kills[0],...kills.slice(-199)]:kills;
-  await r.set(Object.assign({},d,{kills:keep,n:Math.max(num(d.n)||0,keep.length)}));hero.nidHead=null;dirty=1;cntAdd('hofhang');msg('Nidhöggs huvud hänger nu i Hall of Fame!');snd('lvl');renderPnl()}catch(e){msg('Det gick inte att spara · försök igen')}}
+  await r.set(Object.assign({},d,{kills:keep,n:Math.max(num(d.n)||0,keep.length),hung:Date.now(),hb:hero.name}));hero.nidHead=null;dirty=1;cntAdd('hofhang');msg('Nidhöggs huvud hänger nu i Hall of Fame!');snd('lvl');renderPnl()}catch(e){msg('Det gick inte att spara · försök igen')}}
 PANELS.hof=T2=>{T2.textContent='Hall of Fame';hofLoad();const d=HOF||{},kills=Array.isArray(d.kills)?d.kills:[],n=num(d.n)||0;
  pnlB.append(Pp('Här hänger huvudena från Kronstads största segrar. När din grupp fäller Nidhögg får ni hennes huvud. Häng upp det här så skrivs ni in i historien.','small'));
  if(hero.nidHead)pnlB.append(el('div',{className:'row'},Pp('Du bär på Nidhöggs huvud · fälld på '+fmtMs(hero.nidHead.ms)+' av '+hero.nidHead.names.join(', '),''),Bt('Häng upp huvudet',()=>hofHang(),'gold')));
@@ -2068,7 +2094,9 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  if(ref){if(sw>0){if(!ref._swOn){ref._swOn=1;ref._alt=((ref._alt|0)+1)%2}ref._la=tm}else ref._swOn=0}
  const alt=ref?(ref._alt|0):0,cbt=!!ref&&!run&&!mounted&&!sit&&!em&&!GX&&!mon&&!dead&&!SK&&tm-(ref._la||-9)<3.5;
  const ST=mounted||sit||run||GX||SK?0:att?Math.max(.55,p<.35?p/.35:1-(p-.35)*.6):cbt?.5:0;
- if(ST>0){g.translate(sT*3.2*ST,2*ST);g.rotate(sT*.1*ST*(wkind==='bow'?-1:1))}
+ let tq=-1;if(lk.tau&&ref&&!dead&&!mounted){if(ref._tauS==null||tm-ref._tauS>1.4||tm<ref._tauS)ref._tauS=tm;tq=Math.min(1,(tm-ref._tauS)/1.1)}else if(ref)ref._tauS=null;
+  const idleUp=!run&&!mounted&&!sit&&!GX&&!SK&&!em&&!dead&&!att&&!cbt&&!mon;
+  if(ST>0){g.translate(sT*3.2*ST,2*ST);g.rotate(sT*.1*ST*(wkind==='bow'?-1:1))}
  // färger
  const ac=mon&&!lk.a?(lk.dy||(mon==='zomb'?'#5a5040':rc.skin)):lk.dy&&!so?lk.dy:so?so.a:lk.a==='Klädnad'?c.col:lk.a?ACOL[lk.a]:'#6e5440',acS=shadeC(ac,-.3),acH=shadeC(ac,.25),robe=TR?TR.k==='robe':lk.a==='Klädnad'&&!so,plate=TR?TR.k==='plate':lk.a==='Pansar'&&!so,chain=TR?TR.k==='chain':lk.a==='Brynja'&&!so,leather=TR?TR.k==='leather':lk.a==='Läderrustning'&&!so;
  const pants=mon==='skel'?rc.skin:mon&&mon!=='drown'?shadeC(rc.skin,-.2):robe?shadeC(ac,-.45):plate?shadeC(ac,-.25):'#4a3a30',bootc=mon==='skel'?rc.skin:mon&&mon!=='drown'?shadeC(rc.skin,-.3):so?so.h:lk.b!=null?(lk.b>=2?RAR[lk.b].c:lk.b===1?'#3b4a7a':'#5a2a1a'):'#4a2418';
@@ -2105,6 +2133,8 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   else if(att&&wpn&&melee){if(p<.28){const k=p/.28;u=.1+2.9*k*k;e=.6*k}else if(p<.62){const k=1-Math.pow(1-(p-.28)/.34,3);u=3-2.1*k;e=.6-.5*k;ab=.14+.2*k}else{const q=(p-.62)/.38;u=.9-.8*q;e=.1+.2*q}}
   else if(att&&ranged){if(wpn){u=1.5;e=1.5;ab=.05}else{u=1.5;e=.02;ab=.08}}
   if(staff&&!att&&wpn&&!run&&!cbt){u=.45;e=.9}
+  if(idleUp&&wpn&&melee&&wkind!=='quick'){u=.5;e=.95;ab=.22}
+  if(tq>=0){if(wpn){const r=Math.min(1,tq/.22);u=.5+2.45*r;e=.9-.82*r;ab=.25+.1*r}else{const k=Math.min(1,tq/.25),pl=tq>.3?Math.max(0,Math.sin((tq-.3)/.7*Math.PI*2)):0;u=.55+.45*k+.55*pl;e=.4+1.25*k-.95*pl;ab=.12}}
   if(spin>0){ab=1.35;u=.2;e=.1}
   if((mon==='zomb'||mon==='swamp')&&!(att&&wpn)){u=1.35+Math.sin(tm*3+sd)*.12;e=.15;ab=.1}if((mon==='zomb'||mon==='swamp')&&att){u=1.6-.6*Math.sin(p*Math.PI);e=.1}
   if(em==='jubla'){u=2.9+Math.sin(tm*10+sd)*.12;ab=.35;e=.15}else if(em==='vinka'&&wpn){u=2.6;ab=.6+Math.sin(tm*12)*.35;e=.4}else if(em==='salut'&&wpn){u=2.3;e=2.3;ab=.5}else if(em==='peka'&&wpn){u=1.55;e=0}
@@ -2112,7 +2142,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   return{sd,sh,el,ha,D:sh[2]+Math.sin(u)*6*cP+.6,u}};
  const arms=[armP(-1),armP(1)];
  const weaponDraw=(a)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
-  const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1,kF=Math.max(-1,Math.min(1,sT+oSide*.6*Math.abs(cP)));if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):wa-.85*kF;if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+(run?.28:.08)*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
+  const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1,kF=Math.max(-1,Math.min(1,sT+oSide*.6*Math.abs(cP)));if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):idleUp&&wkind!=='quick'?-Math.PI/2+.42*sT+.22*oSide*Math.abs(cP):wa-.85*kF;if(tq>=0&&!att)wa=-Math.PI/2+.12*sT;if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+(run?.28:.08)*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tcol=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;g.strokeStyle=tcol;g.lineWidth=9;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=wa;g.arc(a.sh[0],a.sh[1],44,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
   g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{if(!lk.sh||dead)return;const fz2=Math.abs(cP)*.6+.4,os=a.ha[0]>=0?1:-1;g.save();g.translate(a.ha[0]+os*4.5*Math.abs(cP),a.ha[1]-3);g.scale(1.25*Math.max(.35,a.sh[2]>=0?1-.5*sP:.5),1.25);
@@ -2662,9 +2692,8 @@ if(typeof drawNid==='function'){const _dn=drawNid;drawNid=function(x,y,f,tm,o){_
   const n=ph>=5||en?3:1;for(let i=0;i<n;i++)if(Math.random()<.6)gP({x:x+(Math.random()-.5)*160,y:hy+(Math.random()-.5)*60,vx:(Math.random()-.5)*30,vy:-60-Math.random()*80,t:.9,c:Math.random()<.5?'#ffcf6a':'#ff6a1e',s:3,glow:1});
   if(ph>=3){g.save();g.strokeStyle='rgba(255,170,60,'+(.5+.3*Math.sin(tm*4))+')';g.lineWidth=2.2;g.shadowColor='#ff6a1e';g.shadowBlur=10;for(let i=0;i<4;i++){const cx=x-50+i*32,cy=hy+((i*37)%30)-10;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+8,cy+10);g.lineTo(cx+2,cy+18);g.lineTo(cx+12,cy+28);g.stroke()}g.restore()}}}catch(e){}}}
 if(typeof drawWorldMap2==='function'){const _wm=drawWorldMap2;drawWorldMap2=function(x,Wd,Hd){_wm(x,Wd,Hd);try{const tm=performance.now()/1000;x.save();
- x.globalCompositeOperation='overlay';x.globalAlpha=.35;x.fillStyle='#d8b878';x.fillRect(0,0,Wd,Hd);x.globalCompositeOperation='source-over';
- x.globalAlpha=.5;const p=x.createPattern(gGrain(),'repeat');x.fillStyle=p;x.fillRect(0,0,Wd,Hd);
- x.globalAlpha=1;for(let i=0;i<6;i++){const cx=((i*233+tm*12)%(Wd+300))-150,cy=(i*157)%Hd,r=80+(i*29)%70,gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(0,0,0,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2)}
+ x.globalAlpha=.35;const p=x.createPattern(gGrain(),'repeat');x.fillStyle=p;x.fillRect(0,0,Wd,Hd);
+ x.globalAlpha=1;for(let i=0;i<6;i++){const cx=((i*233+tm*12)%(Wd+300))-150,cy=(i*157)%Hd,r=80+(i*29)%70,gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(60,35,10,.08)');gr.addColorStop(1,'rgba(60,35,10,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2)}
  const v=x.createRadialGradient(Wd/2,Hd/2,Math.min(Wd,Hd)*.35,Wd/2,Hd/2,Math.max(Wd,Hd)*.72);v.addColorStop(0,'rgba(60,30,10,0)');v.addColorStop(1,'rgba(60,30,10,.65)');x.fillStyle=v;x.fillRect(0,0,Wd,Hd);
  x.strokeStyle='rgba(80,50,20,.25)';x.lineWidth=1;x.beginPath();x.moveTo(Wd/2,0);x.lineTo(Wd/2,Hd);x.moveTo(0,Hd/2);x.lineTo(Wd,Hd/2);x.stroke();x.restore()}catch(e){}}}
 

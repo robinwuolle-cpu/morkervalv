@@ -319,4 +319,68 @@ if(typeof stormProc==='function'){const _sp=stormProc;stormProc=function(){try{s
 addEventListener('pointerdown',()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();auInit();auVol()}catch(e){}},{passive:true});
 document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()}catch(e){}});
 
+/* =================== Nidhöggs huvud som trofé (Drakdräparens rop) och hån-animation =================== */
+const NHB=2*3600e3,NH={last:undefined};
+// buffen: +5 % kritisk träff i två timmar
+{const _st=st;st=function(){const o=_st.apply(this,arguments);try{if(hero&&hero.nidBuff>Date.now())o.crit=(o.crit||0)+.05}catch(e){}return o}}
+{const _fh=fixHero;fixHero=function(h){const n=_fh(h);if(n&&h){const v=num(h.nidBuff);if(v>Date.now())n.nidBuff=Math.min(v,Date.now()+NHB)}return n}}
+function nidGrant(at){const until=Math.min((at||Date.now())+NHB,Date.now()+NHB);if(hero.nidBuff&&hero.nidBuff>=until-1000)return;hero.nidBuff=until;recalc();dirty=1;
+ msg('Drakdräparens rop! Nidhöggs huvud hänger i Kronstad · +5 % kritisk träff i 2 timmar');try{snd('lvl')}catch(e){}fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6},{k:'ring',x:P.x,y:P.y,r:160,c:'#ff6a3a',t:.8,m:.8});addShake(4)}
+function nidTick(){if(!hero)return;if(hero.nidBuff&&hero.nidBuff<=Date.now()){delete hero.nidBuff;recalc();dirty=1;msg('Drakdräparens rop har avtagit')}
+ const h=HOF&&num(HOF.hung)||0;if(h!==NH.last){const prev=NH.last;NH.last=h;if(h&&Date.now()-h<120000&&Z&&Z.z==='stad'&&prev!==undefined)nidGrant(h);else if(h&&prev===undefined&&Date.now()-h<120000&&Z&&Z.z==='stad')nidGrant(h)}}
+{const _u=update;update=function(){_u.apply(this,arguments);try{nidTick()}catch(e){}}}
+// den som hänger upp huvudet får buffen direkt
+{const _hh=hofHang;hofHang=async function(){const had=!!hero.nidHead;await _hh.apply(this,arguments);if(had&&!hero.nidHead){NH.last=Date.now();nidGrant(Date.now())}}}
+// huvudet syns på väggen i två timmar
+function drawNidHead(tm,left){g.save();
+ // kedjor
+ g.strokeStyle='#3a3430';g.lineWidth=2.4;for(const s of [-1,1]){for(let i=0;i<6;i++){const y=-146+i*7;g.beginPath();g.ellipse(s*(36-i*2.2),y,2.2,3.6,s*.3,0,7);g.stroke()}}
+ g.fillStyle='#2a2420';for(const s of [-1,1]){g.fillRect(s*40-4,-152,8,6)}
+ g.translate(0,-96);const sw=Math.sin(tm*.9)*.03;g.rotate(sw);
+ const d1='#4a0c12',d2='#6e1620',d3='#8e2430',hn='#d8ccb0',hd='#8a7a60';
+ // nacke med blod
+ g.fillStyle='#3a080c';g.beginPath();g.moveTo(-30,-44);g.quadraticCurveTo(0,-62,30,-44);g.lineTo(24,-30);g.lineTo(-24,-30);g.closePath();g.fill();
+ // horn bakåt
+ for(const s of [-1,1]){g.fillStyle=hn;g.beginPath();g.moveTo(s*16,-34);g.bezierCurveTo(s*44,-56,s*70,-50,s*82,-26);g.bezierCurveTo(s*64,-38,s*44,-36,s*26,-22);g.closePath();g.fill();g.strokeStyle=hd;g.lineWidth=1.4;g.stroke();
+  for(let k=1;k<5;k++){const t=k/5;g.beginPath();g.moveTo(s*(18+t*56),-34-t*14+t*t*20);g.lineTo(s*(22+t*52),-26-t*12+t*t*16);g.stroke()}
+  g.fillStyle=hn;g.beginPath();g.moveTo(s*30,-20);g.quadraticCurveTo(s*52,-14,s*58,4);g.quadraticCurveTo(s*44,-6,s*30,-8);g.closePath();g.fill();g.stroke()}
+ // huvudet: skalle, lång nos och käke
+ const hg=g.createLinearGradient(0,-40,0,70);hg.addColorStop(0,d3);hg.addColorStop(.45,d2);hg.addColorStop(1,d1);g.fillStyle=hg;
+ g.beginPath();g.moveTo(-30,-32);g.quadraticCurveTo(0,-46,30,-32);g.quadraticCurveTo(38,-14,26,2);g.quadraticCurveTo(18,12,15,30);g.lineTo(13,58);g.quadraticCurveTo(0,68,-13,58);g.lineTo(-15,30);g.quadraticCurveTo(-18,12,-26,2);g.quadraticCurveTo(-38,-14,-30,-32);g.fill();
+ g.strokeStyle='#1a0406';g.lineWidth=2.2;g.stroke();
+ // kindtaggar
+ for(const s of [-1,1])for(let k=0;k<3;k++){g.fillStyle=k?d1:hn;g.beginPath();g.moveTo(s*(27-k*3),-4+k*10);g.lineTo(s*(44-k*5),-2+k*12);g.lineTo(s*(24-k*3),6+k*10);g.closePath();g.fill();g.strokeStyle='#1a0406';g.lineWidth=1;g.stroke()}
+ // fjäll
+ g.strokeStyle='rgba(20,4,6,.45)';g.lineWidth=1;for(let r=0;r<9;r++)for(let c=-3;c<=3;c++){const x=c*8+(r%2?4:0),y=-32+r*9,wd=r<4?26:14;if(Math.abs(x)>wd-2)continue;g.beginPath();g.arc(x,y,4,.2,Math.PI-.2);g.stroke()}
+ // nosrygg
+ g.strokeStyle='rgba(255,140,120,.25)';g.lineWidth=3;g.beginPath();g.moveTo(0,-30);g.lineTo(0,50);g.stroke();
+ for(let k=0;k<5;k++){g.fillStyle=hn;g.beginPath();g.moveTo(-3,-40+k*8);g.lineTo(0,-48+k*8);g.lineTo(3,-40+k*8);g.closePath();g.fill()}
+ // ögonbrynskammar och döda ögon
+ for(const s of [-1,1]){g.fillStyle=d1;g.beginPath();g.moveTo(s*6,-16);g.lineTo(s*32,-24);g.lineTo(s*26,-10);g.closePath();g.fill();
+  g.fillStyle='#1a0a06';g.beginPath();g.ellipse(s*17,-10,6.5,3,s*-.3,0,7);g.fill();g.fillStyle='rgba(255,150,40,'+(.2+.12*Math.sin(tm*1.7))+')';g.beginPath();g.ellipse(s*17,-10,4,1.2,s*-.3,0,7);g.fill()}
+ // näsborrar längst fram
+ g.fillStyle='#1a0406';for(const s of [-1,1]){g.beginPath();g.ellipse(s*6,52,2.6,1.6,s*.5,0,7);g.fill()}
+ // tänder längs käken
+ g.fillStyle='#efe6d2';for(const s of [-1,1])for(let k=0;k<5;k++){const y=24+k*7,x=s*(15-k*.4);g.beginPath();g.moveTo(x,y);g.lineTo(x+s*1,y+7);g.lineTo(x-s*3,y+2);g.closePath();g.fill()}
+ for(const s of [-1,1]){g.beginPath();g.moveTo(s*10,58);g.lineTo(s*8,72);g.lineTo(s*5,59);g.closePath();g.fill()}
+ // tunga
+ g.fillStyle='#a8323e';g.beginPath();g.moveTo(-3,62);g.quadraticCurveTo(2,80+Math.sin(tm*1.3)*2,7,90);g.quadraticCurveTo(-1,80,-5,64);g.closePath();g.fill();
+ // dropp
+ g.fillStyle='#6a0a12';for(let i=0;i<3;i++){const ph=(tm*.5+i*.33)%1,x=[-14,4,16][i];g.globalAlpha=1-ph;g.beginPath();g.ellipse(x,-28+ph*90+(i===1?40:0),1.6,2.6,0,0,7);g.fill()}g.globalAlpha=1;
+ g.restore();
+ // skylt
+ g.font='700 11px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';const t='Drakdräparens rop · '+Math.ceil(left/60000)+' min kvar';g.strokeText(t,0,-170);g.fillStyle='#ffb070';g.fillText(t,0,-170)}
+{const _dw=drawHofWall;drawHofWall=function(h,tm){_dw.apply(this,arguments);try{const hung=HOF&&num(HOF.hung)||0,left=hung+NHB-Date.now();if(hung&&left>0){g.save();g.translate(h.x,h.y);
+  // täck skölden och häng upp huvudet
+  drawNidHead(tm,left);g.restore()}}catch(e){}}}
+// buffen syns på skärmen
+{const _dwN=drawWeather;drawWeather=function(){_dwN.apply(this,arguments);try{if(!hero||!(hero.nidBuff>Date.now()))return;const left=hero.nidBuff-Date.now(),hh=Math.floor(left/3600e3),mm=Math.floor(left%3600e3/60000);
+ const t='Drakdräparens rop +5 % crit · '+(hh?hh+' h ':'')+mm+' min';g.save();g.font='800 12px Cinzel,serif';g.textAlign='left';g.lineWidth=4;g.strokeStyle='#000';g.strokeText(t,14,H-44);g.fillStyle='#ffb070';g.fillText(t,14,H-44);g.restore()}catch(e){}}}
+// hån: svärdet upp och skölden mot bröstet
+{const _ta=taunt;taunt=function(){const r=_ta.apply(this,arguments);try{P.tauA=performance.now();LKF=lkFull();setTimeout(()=>{try{LKF=lkFull()}catch(e){}},1200);if(typeof sndAt==='function')sndAt('taunt')}catch(e){}return r}}
+{const _lt=lkFull;lkFull=function(){const o=_lt.apply(this,arguments);if(performance.now()-(P.tauA||-1e9)<1150)o.tau=1;return o}}
+{const _flt=fixLook;fixLook=function(l){const o=_flt(l);if(l&&l.tau)o.tau=1;return o}}
+if(typeof SFX!=='undefined'){SFX.taunt=t=>{aNoise(t,.32,{f:420,f2:300,q:4,v:.35,a:.03,rv:.25});aNoise(t,.3,{f:1100,f2:800,q:5,v:.18,a:.03});aTone(t,140,.3,{type:'sawtooth',v:.05,lp:700});
+  for(const d of [.45,.78]){aNoise(t+d,.18,{ft:'lowpass',f:900,v:.35});aTone(t+d,190,.25,{v:.12,f2:90});aTone(t+d,1240,.4,{v:.03,rv:.3})}};GAP.taunt=600}
+
 requestAnimationFrame(frame);
