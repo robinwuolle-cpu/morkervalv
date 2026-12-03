@@ -374,7 +374,7 @@ function drawNidHead(tm,left){g.save();
   // täck skölden och häng upp huvudet
   drawNidHead(tm,left);g.restore()}}catch(e){}}}
 // buffen syns på skärmen
-{const _dwN=drawWeather;drawWeather=function(){_dwN.apply(this,arguments);try{if(!hero||!(hero.nidBuff>Date.now()))return;const left=hero.nidBuff-Date.now(),hh=Math.floor(left/3600e3),mm=Math.floor(left%3600e3/60000);
+{const _dwN=drawWeather;drawWeather=function(){_dwN.apply(this,arguments);try{if(!hero||!(hero.nidBuff>Date.now())||typeof bfRow!=='undefined')return;const left=hero.nidBuff-Date.now(),hh=Math.floor(left/3600e3),mm=Math.floor(left%3600e3/60000);
  const t='Drakdräparens rop +5 % crit · '+(hh?hh+' h ':'')+mm+' min';g.save();g.font='800 12px Cinzel,serif';g.textAlign='left';g.lineWidth=4;g.strokeStyle='#000';g.strokeText(t,14,H-44);g.fillStyle='#ffb070';g.fillText(t,14,H-44);g.restore()}catch(e){}}}
 // hån: svärdet upp och skölden mot bröstet
 {const _ta=taunt;taunt=function(){const r=_ta.apply(this,arguments);try{P.tauA=performance.now();LKF=lkFull();setTimeout(()=>{try{LKF=lkFull()}catch(e){}},1200);if(typeof sndAt==='function'){sndAt('taunt');if(hero&&hero.cls==='paladin')setTimeout(()=>sndAt('dshield'),180)}}catch(e){}return r}}
@@ -515,5 +515,52 @@ function mnApply(){const on=MINIP.has(pnlK)&&!pnl.hidden;pnl.classList.toggle('m
  hd.addEventListener('pointerdown',e=>{if(!pnl.classList.contains('mini')||e.target.closest('button'))return;const r=pnl.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};try{hd.setPointerCapture(e.pointerId)}catch(e2){}e.preventDefault()});
  hd.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const x=Math.max(0,Math.min(innerWidth-60,e.clientX-d.dx)),y=Math.max(0,Math.min(innerHeight-44,e.clientY-d.dy));pnl.style.left=x+'px';pnl.style.top=y+'px';mnPos=[x,y]});
  const up=()=>{if(!d)return;d=null;try{localStorage.setItem('mv-mini',JSON.stringify(mnPos))}catch(e){}};hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)})();
+
+/* =================== buffs och debuffs som ikoner ovanför livet (HUD, över huvudet och på fiender) =================== */
+const BFI={dmg:['svard','#ff9a5a',1,'Mer skada'],def:['skold','#c8b48a',1,'Stenhud'],dr:['skold','#ffd97a',1,'Skydd'],pimm:['skold','#c8a0ff',1,'Viljestark'],haste:['pil','#8fe8ff',1,'Snabb'],dodge:['vinge','#bfe8ff',1,'Undanglidning'],
+ immune:['sfar','#ffe08a',1,'Gudomlig sköld'],crit:['stjarna','#ffd34d',1,'Kritisk'],hot:['kors','#7dff9a',1,'Föryngring'],mat:['mat','#e8c46a',1,'Mätt'],nid:['drake','#ff8a4a',1,'Drakdräparens rop'],gift:['droppe','#9aff6a',1,'Giftblod'],
+ poison:['droppe','#7dd04a',0,'Förgiftad'],burn:['eld','#ff8a2e',0,'Brinner'],slow:['flinga','#8fd0ff',0,'Långsam'],freeze:['flinga','#bfe8ff',0,'Frusen'],silence:['tyst','#c45cff',0,'Tystad'],stun:['stjarnor','#ffd34d',0,'Bedövad'],fear:['skalle','#d6d6e6',0,'Rädd'],
+ smitta:['droppe','#ff6a7a',0,'Smittat blod'],vansinne:['oga','#d08aff',0,'Vansinne']};
+function bfGlyph(c,k,s,col){c.save();c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(1.2,s*.12);c.lineCap='round';c.lineJoin='round';const h=s/2;c.beginPath();
+ switch(k){case'svard':c.moveTo(-h*.6,h*.6);c.lineTo(h*.6,-h*.6);c.stroke();c.beginPath();c.moveTo(-h*.65,h*.15);c.lineTo(-h*.15,h*.65);c.stroke();break;
+  case'skold':c.moveTo(-h*.6,-h*.6);c.lineTo(h*.6,-h*.6);c.lineTo(h*.55,0);c.quadraticCurveTo(h*.4,h*.5,0,h*.7);c.quadraticCurveTo(-h*.4,h*.5,-h*.55,0);c.closePath();c.fill();break;
+  case'pil':for(const o of [-.3,.25]){c.beginPath();c.moveTo(o*h-h*.25,-h*.5);c.lineTo(o*h+h*.25,0);c.lineTo(o*h-h*.25,h*.5);c.stroke()}break;
+  case'vinge':c.moveTo(-h*.6,h*.4);c.quadraticCurveTo(-h*.2,-h*.8,h*.7,-h*.5);c.quadraticCurveTo(h*.2,-h*.1,h*.4,h*.1);c.quadraticCurveTo(0,h*.1,-h*.6,h*.4);c.fill();break;
+  case'sfar':c.globalAlpha=.4;c.arc(0,0,h*.65,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.arc(0,0,h*.65,0,7);c.stroke();break;
+  case'stjarna':for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?h*.3:h*.72;i?c.lineTo(Math.cos(a)*r,Math.sin(a)*r):c.moveTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();break;
+  case'kors':c.fillRect(-h*.18,-h*.6,h*.36,h*1.2);c.fillRect(-h*.6,-h*.18,h*1.2,h*.36);break;
+  case'mat':c.arc(0,h*.1,h*.5,Math.PI,0);c.lineTo(-h*.5,h*.1);c.fill();c.fillRect(-h*.6,h*.15,h*1.2,h*.15);break;
+  case'drake':c.moveTo(-h*.6,h*.5);c.lineTo(-h*.2,-h*.5);c.lineTo(0,-h*.1);c.lineTo(h*.25,-h*.6);c.lineTo(h*.6,h*.5);c.lineTo(0,h*.2);c.closePath();c.fill();break;
+  case'droppe':c.moveTo(0,-h*.7);c.quadraticCurveTo(h*.6,h*.05,h*.4,h*.35);c.arc(0,h*.25,h*.42,0,Math.PI);c.quadraticCurveTo(-h*.6,h*.05,0,-h*.7);c.fill();break;
+  case'eld':c.moveTo(0,-h*.75);c.quadraticCurveTo(h*.7,0,h*.35,h*.6);c.quadraticCurveTo(0,h*.8,-h*.35,h*.6);c.quadraticCurveTo(-h*.7,0,0,-h*.75);c.fill();break;
+  case'flinga':for(let i=0;i<3;i++){const a=i*Math.PI/3;c.moveTo(Math.cos(a)*h*.7,Math.sin(a)*h*.7);c.lineTo(-Math.cos(a)*h*.7,-Math.sin(a)*h*.7)}c.stroke();break;
+  case'tyst':c.arc(0,0,h*.6,0,7);c.stroke();c.beginPath();c.moveTo(-h*.42,h*.42);c.lineTo(h*.42,-h*.42);c.stroke();break;
+  case'stjarnor':for(const [x,y,r] of [[-h*.35,-h*.1,.3],[h*.3,-h*.3,.25],[h*.1,h*.35,.25]]){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?h*r*.35:h*r;i?c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):c.moveTo(x+rr,y)}c.closePath();c.fill()}break;
+  case'skalle':c.arc(0,-h*.1,h*.5,0,7);c.fill();c.fillRect(-h*.3,h*.2,h*.6,h*.35);c.fillStyle='#000';c.beginPath();c.arc(-h*.2,-h*.1,h*.13,0,7);c.arc(h*.2,-h*.1,h*.13,0,7);c.fill();break;
+  case'oga':c.ellipse(0,0,h*.7,h*.38,0,0,7);c.stroke();c.beginPath();c.arc(0,0,h*.2,0,7);c.fill();break}
+ c.restore()}
+function bfDraw(c,x,y,s,it){const d=BFI[it.k];if(!d)return;c.save();c.translate(x,y);c.fillStyle='rgba(10,6,6,.85)';c.beginPath();c.roundRect(-s/2,-s/2,s,s,s*.2);c.fill();c.lineWidth=1.4;c.strokeStyle=d[2]?'#4ad06a':'#e0303f';c.stroke();bfGlyph(c,d[0],s*.82,d[1]);
+ if(it.t!=null&&it.t<1e5&&it.max){const f=Math.max(0,Math.min(1,it.t/it.max));c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.moveTo(0,0);c.arc(0,0,s*.75,-Math.PI/2,-Math.PI/2+(1-f)*6.283);c.closePath();c.save();c.beginPath();c.roundRect(-s/2,-s/2,s,s,s*.2);c.clip();c.beginPath();c.moveTo(0,0);c.arc(0,0,s*.75,-Math.PI/2,-Math.PI/2+(1-f)*6.283);c.closePath();c.fill();c.restore()}
+ c.restore()}
+// vad spelaren har på sig just nu
+function bfMine(){const out=[],n=performance.now();for(const k in P.buffs){const b=P.buffs[k];if(!BFI[k]||!buffV(k))continue;const t=(b.until-n)/1000;if(!b._m||t>b._m)b._m=t;out.push({k,t,max:b._m})}
+ if(P.hot)out.push({k:'hot',t:null});if(hero&&hero.food&&hero.food.until>Date.now())out.push({k:'mat',t:(hero.food.until-Date.now())/1000});if(hero&&hero.nidBuff>Date.now())out.push({k:'nid',t:(hero.nidBuff-Date.now())/1000,max:7200});
+ if(typeof HK!=='undefined'){if(HK.pb>0)out.push({k:'gift',t:HK.pb,max:60});if(HK.cb>0)out.push({k:'smitta',t:HK.cb,max:20});if(HK.ins>0)out.push({k:'vansinne',t:HK.ins,max:10})}
+ for(const k in P.db){if(!BFI[k])continue;const d=P.db[k];if(!d._m||d.t>d._m)d._m=d.t;out.push({k,t:d.t,max:d._m})}
+ return out.sort((a,b)=>BFI[b.k][2]-BFI[a.k][2])}
+// skickas till andra spelare
+{const _lb=lkFull;lkFull=function(){const o=_lb.apply(this,arguments);try{const l=bfMine().slice(0,8).map(i=>i.k);if(l.length)o.bf=l}catch(e){}return o}}
+{const _fb=fixLook;fixLook=function(l){const o=_fb(l);if(l&&Array.isArray(l.bf))o.bf=l.bf.filter(k=>BFI[k]).slice(0,8);return o}}
+let bfT=0,bfKey='';
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{if(!hero)return;bfT-=dt||0;if(bfT>0)return;bfT=.25;const l=bfMine(),k=l.map(i=>i.k).join(',');if(k!==bfKey){bfKey=k;LKF=lkFull()}bfHud(l)}catch(e){}}}
+// HUD: ikonrad ovanför livmätaren
+let bfRow=null;
+function bfHud(l){if(!bfRow){bfRow=el('div',{id:'bfRow'});const hb=document.querySelector('#hud .bars .hpb');if(!hb)return;hb.before(bfRow);const st=document.createElement('style');st.textContent='#bfRow{display:flex;gap:3px;height:22px;margin:1px 0 2px;flex-wrap:nowrap;overflow:hidden}#bfRow:empty{display:none}#bfRow .bi{position:relative;width:22px;height:22px}#bfRow canvas{width:22px;height:22px;display:block}#bfRow b{position:absolute;right:-2px;bottom:-3px;font:800 9px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}#dbuf{display:none!important}';document.head.append(st)}
+ const kids=[...bfRow.children];l=l.slice(0,10);while(kids.length>l.length)kids.pop().remove();
+ l.forEach((it,i)=>{let d=bfRow.children[i];if(!d){d=el('div',{className:'bi'});const cv=el('canvas',{width:44,height:44});d.append(cv,el('b'));bfRow.append(d)}const cv=d.firstChild,c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,22,22);bfDraw(c,11,11,20,it);
+  d.title=BFI[it.k][3];const tt=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+'h':it.t>=60?Math.floor(it.t/60)+'m':Math.ceil(it.t)+'';d.lastChild.textContent=tt})}
+// över huvudet: ikoner ovanför livmätaren
+{const _hb=hpBar;hpBar=function(x,y,f){_hb.apply(this,arguments);try{let l=null,gu=false;if(hero&&x===P.x){l=bfMine();gu=!!hero.guild}else{for(const q of peers.values())if(q.x===x&&q.lk&&q.lk.bf){l=q.lk.bf.map(k=>({k}));gu=!!q.gn;break}}
+  if(!l||!l.length)return;l=l.slice(0,6);const s=13,w=l.length*(s+2)-2,y0=y-(gu?38:24);l.forEach((it,i)=>bfDraw(g,x-w/2+s/2+i*(s+2),y0,s,it))}catch(e){}}}
 
 requestAnimationFrame(frame);
