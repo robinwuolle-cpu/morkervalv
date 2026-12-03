@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=64;let updShown=false,verOn=false,updLater=0;
+const BUILD=65;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -1857,7 +1857,7 @@ GEN11.gmo=(Z,R,carve,P2)=>{Z.M.fill(3);const N=Z.N,C=N/2;for(let y=1;y<N-1;y++)f
  for(let k=0;k<12;k++){const a=k/12*6.28;Z.torches.push({x:(C+Math.cos(a)*12.5)*T,y:(C+Math.sin(a)*11)*T,post:1})}};
 {const _trG=travel;travel=function(to,o){if(to==='gmo'&&!isAdmin()){msg('GM Island är bara för admins');return}const r=_trG(to,o);try{botsArrive()}catch(e){}return r}}
 /* ---------- försäljare med toppgrejer ---------- */
-const GMLV=()=>Math.max(60,hero.lvl)+10;
+const GMLV=()=>60;
 function gmGear(cls){const lv=GMLV(),out=[],w=(CLW[cls]||['Svärd'])[0];
  for(const s of SLOTS){if(s==='pet')continue;const b=s==='vapen'?w:SL[s][0];out.push(admMk(s,b,3,lv))}
  if(cls==='krigare'||cls==='paladin')out.push(admMk('skold','Drakfjällssköld',3,lv));
@@ -1912,9 +1912,9 @@ PANELS.gmbot=T2=>{T2.textContent='Botmästaren';if(!isAdmin()){pnlB.append(Pp('B
  pnlB.append(Pp('Kalla på botar som går med i din grupp, följer dig överallt, även in i raider, och slåss på riktigt. Tanken drar till sig bossen, healern läker dig och de andra botarna, och DPS-boten skjuter. Du kan också skriva /bot tank, /bot heal, /bot dps eller /bot bort.','small'));
  pnlB.append(el('div',{className:'row'},Bt('+ Tank',()=>{botAdd('tank');renderPnl()}),Bt('+ Healer',()=>{botAdd('heal');renderPnl()}),Bt('+ DPS',()=>{botAdd('dps');renderPnl()}),Bt('Full grupp',()=>{botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps');renderPnl()},'gold'),Bt('Ta bort alla',()=>{botClear();renderPnl()})));
  if(BOTS.length)pnlB.append(el('div',{className:'list'},...BOTS.map(b=>LI(b.n,CL[b.c].n+' · '+(b.dead?'död':Math.round(b.hp/b.mhp*100)+' % liv'),'#8fd0ff'))))};
-{const _scBot=sendChat;sendChat=function(t){const s=clean(t);let m=/^\/bot\b\s*(.*)$/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}const a=m[1].trim().toLowerCase();if(/^(bort|ta bort|clear|remove)$/.test(a))botClear();else if(a==='full'){botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps')}else{const [r,n]=a.split(/\s+/);const role=/^h/.test(r)?'heal':/^t/.test(r)?'tank':'dps';for(let i=0;i<Math.max(1,Math.min(4,+n||1));i++)botAdd(role)}return}
+{const _scBot=sendChat;sendChat=function(t){let s=clean(t);if(/^\/(lvl|level)\b/i.test(s)){t=s.replace(/^\/(lvl|level)/i,'/nivå');s=t}let m=/^\/bot\b\s*(.*)$/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}const a=m[1].trim().toLowerCase();if(/^(bort|ta bort|clear|remove)$/.test(a))botClear();else if(a==='full'){botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps')}else{const [r,n]=a.split(/\s+/);const role=/^h/.test(r)?'heal':/^t/.test(r)?'tank':'dps';for(let i=0;i<Math.max(1,Math.min(4,+n||1));i++)botAdd(role)}return}
  m=/^\/(gmo|gmisland|gm island)\b/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara för admins');return}travel('gmo');return}return _scBot(t)}}
 ADMH.push(['/gmo','Res till GM Island'],['/bot tank|heal|dps|full|bort','Kalla på eller ta bort botar i din grupp']);
 {const _mnG=PANELS.meny;PANELS.meny=T2=>{_mnG(T2);if(!isAdmin())return;const g0=pnlB.querySelector('.mtg.big');if(g0){g0.append(el('button',{type:'button',className:'mt',on:()=>{closePnl();travel('gmo')}},el('i',{textContent:'🏝️'}),el('span',{textContent:'GM Island'})),el('button',{type:'button',className:'mt',on:()=>openPnl('gmbot')},el('i',{textContent:'🤖'}),el('span',{textContent:'Botar'})))}}}
-STC.gmbot='#4ad0ff';for(const c of Object.keys(CL))STC['gmv_'+c]=(CL[c].col||'#ffcf6a');
+STC.gmbot='#4ad0ff';STL.gmbot='Botmästaren · kalla på botar';STL.hof=STL.hof||'Hall of Fame';for(const c of Object.keys(CL))STL['gmv_'+c]='Öppna '+CL[c].n+'-förrådet';for(const c of Object.keys(CL))STC['gmv_'+c]=(CL[c].col||'#ffcf6a');
 
