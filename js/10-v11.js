@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=76;let updShown=false,verOn=false,updLater=0;
+const BUILD=77;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2214,6 +2214,29 @@ function wNbDraw(tm){if(!Z||!Z.exits||!Z.exits.length||Z.inside||(typeof GM!=='u
   g.save();let gr;if(d==='n'){gr=g.createLinearGradient(0,0,0,ty0*T);}else if(d==='s'){gr=g.createLinearGradient(0,N*T,0,(ty1+1)*T)}else if(d==='w'){gr=g.createLinearGradient(0,0,tx0*T,0)}else{gr=g.createLinearGradient(N*T,0,(tx1+1)*T,0)}
   gr.addColorStop(0,'rgba(10,8,12,0)');gr.addColorStop(.25,'rgba(10,8,12,0)');gr.addColorStop(1,'rgba(10,8,12,.5)');g.fillStyle=gr;if(d==='n'||d==='s')g.fillRect(tx0*T,Math.min(ty0,ty1)*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);else g.fillRect(Math.min(tx0,tx1)*T,ty0*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);g.restore()}}
 {const _fN=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){try{wNbDraw(tm)}catch(e){}const ex=Z&&Z.exits;if(ex)Z.exits=null;try{_fN(x0,x1,y0,y1,tm)}finally{if(ex)Z.exits=ex}}}
+
+/* ---------- minikartan: grannzonen syns bortom kanten med mjuk övergång ---------- */
+function miniNb(){if(!Z||!Z.exits||!Z.mm||Z.inside)return;const s=208,span=40,k=s/span,tx=P.x/T,ty=P.y/T,N=Z.N;
+ if(tx>span/2+2&&ty>span/2+2&&tx<N-span/2-2&&ty<N-span/2-2)return;
+ const X=x=>(x-tx)*k+s/2,Y=y=>(y-ty)*k+s/2,B=5;
+ for(const e of Z.exits){if(!e.to||!WGR[Z.z]||WGR[Z.z][e.d]!==e.to)continue;const d=e.d;
+  if(d==='n'&&ty>span/2+1||d==='s'&&ty<N-span/2-1||d==='w'&&tx>span/2+1||d==='e'&&tx<N-span/2-1)continue;
+  let Zt;try{Zt=getZone(e.to)}catch(er){continue}if(!Zt||!Zt.mm)continue;const Nt=Zt.N,gx=(Zt.exits||[]).find(x=>x.d===WOPP[d]);if(!gx)continue;
+  const full=e.full&&gx.full,sc=full?N/Nt:1,off=full?0:(gx.c-e.c);// grannens koordinat längs kanten = vår*1/sc + off
+  mc.save();mc.beginPath();if(d==='n')mc.rect(X(0),Y(-Nt),N*k,Nt*k);else if(d==='s')mc.rect(X(0),Y(N),N*k,Nt*k);else if(d==='w')mc.rect(X(-Nt),Y(0),Nt*k,N*k);else mc.rect(X(N),Y(0),Nt*k,N*k);mc.clip();
+  if(d==='n'||d==='s'){const x0=-off*sc,y0=d==='n'?-Nt:N;mc.drawImage(Zt.mm,0,0,Nt,Nt,X(x0),Y(y0),Nt*sc*k,Nt*k)}else{const y0=-off*sc,x0=d==='w'?-Nt:N;mc.drawImage(Zt.mm,0,0,Nt,Nt,X(x0),Y(y0),Nt*k,Nt*sc*k)}
+  mc.restore();
+  // mjuk övergång: båda kartorna speglas en bit in i varandra med avtagande styrka
+  mc.save();for(let i=0;i<B;i++){mc.globalAlpha=.6*Math.pow(1-(i+.5)/B,1.2);
+   if(d==='n'){mc.drawImage(Zt.mm,0,Nt-1-i,Nt,1,X(-off*sc),Y(i),Nt*sc*k,k);mc.drawImage(Z.mm,0,i,N,1,X(0),Y(-1-i),N*k,k)}
+   else if(d==='s'){mc.drawImage(Zt.mm,0,i,Nt,1,X(-off*sc),Y(N-1-i),Nt*sc*k,k);mc.drawImage(Z.mm,0,N-1-i,N,1,X(0),Y(N+i),N*k,k)}
+   else if(d==='w'){mc.drawImage(Zt.mm,Nt-1-i,0,1,Nt,X(i),Y(-off*sc),k,Nt*sc*k);mc.drawImage(Z.mm,i,0,1,N,X(-1-i),Y(0),k,N*k)}
+   else{mc.drawImage(Zt.mm,i,0,1,Nt,X(N-1-i),Y(-off*sc),k,Nt*sc*k);mc.drawImage(Z.mm,N-1-i,0,1,N,X(N+i),Y(0),k,N*k)}}
+  mc.restore();
+  // grannzonen mörknar längre bort
+  mc.save();let gr,R;if(d==='n'){gr=mc.createLinearGradient(0,Y(0),0,Y(-span));R=[X(0),Y(-Nt),N*k,Nt*k]}else if(d==='s'){gr=mc.createLinearGradient(0,Y(N),0,Y(N+span));R=[X(0),Y(N),N*k,Nt*k]}else if(d==='w'){gr=mc.createLinearGradient(X(0),0,X(-span),0);R=[X(-Nt),Y(0),Nt*k,N*k]}else{gr=mc.createLinearGradient(X(N),0,X(N+span),0);R=[X(N),Y(0),Nt*k,N*k]}
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.2,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');mc.fillStyle=gr;mc.fillRect(R[0],R[1],R[2],R[3]);mc.restore()}}
+{const _mini=mini;mini=function(){const od=mc.drawImage;let done=0;mc.drawImage=function(img){od.apply(mc,arguments);if(!done&&img===Z.mm){done=1;try{miniNb()}catch(e){}}};try{return _mini.apply(this,arguments)}finally{mc.drawImage=od}}}
 
 /* ---------- monster i samma stil: humanoida monster med nya figurer, övriga får ljus och skugga ---------- */
 const MRC={mskel:{skin:'#e8e1cf',gaunt:1},mzomb:{skin:'#8a9a6a',gaunt:1},mdemon:{skin:'#b3122a',tusk:1,sh:1.08},mdrown:{skin:'#5a9a9a',gaunt:1},mswamp:{skin:'#5f8a3a',tusk:1,ears:1}};
