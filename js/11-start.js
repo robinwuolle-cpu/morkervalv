@@ -59,7 +59,7 @@ const LORE=[
  {d:10,t:['Kronstad behöver en hjälte.','Ilvara har kallat på dig.']}];
 const LR={on:0,i:0,t:0,el:null,cv:null,cx:null,last:0,pt:[],stars:null};
 function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.last=performance.now();
- const ov=el('div',{id:'loreOv',style:'position:fixed;inset:0;z-index:9999;background:#000;touch-action:none;user-select:none'});
+ const ov=el('div',{id:'loreOv',style:'position:fixed;inset:0;z-index:100001;background:#000;touch-action:none;user-select:none'});
  const cv=el('canvas',{style:'position:absolute;inset:0;width:100%;height:100%'});
  const sk=el('button',{type:'button',className:'btn',textContent:'Hoppa över',style:'position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;min-height:40px;opacity:.85'});
  sk.onclick=e=>{e.stopPropagation();loreEnd()};
@@ -67,7 +67,7 @@ function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.last=perfo
  ov.append(cv,sk);document.body.append(ov);LR.el=ov;LR.cv=cv;LR.cx=cv.getContext('2d');
  LR.stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random()*.75,r:Math.random()*1.4+.3,p:Math.random()*6.28}));
  requestAnimationFrame(loreFrame)}
-function loreEnd(){if(!LR.on)return;LR.on=0;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;try{if(hero)localStorage.setItem('mvLore:'+hero.id,'1')}catch(e){}}
+function loreEnd(){if(!LR.on)return;LR.on=0;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;}
 function loreFrame(now){if(!LR.on)return;const dt=Math.min(.05,(now-LR.last)/1000);LR.last=now;
  const cv=LR.cv,dpr=Math.min(2,window.devicePixelRatio||1),w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const c=LR.cx;c.setTransform(dpr,0,0,dpr,0,0);LR.t+=dt;const sc=LORE[LR.i];if(!sc){loreEnd();return}
@@ -181,7 +181,8 @@ const LSC=[
   const ta=Math.max(0,Math.min(1,(t-4.8)/1.4));if(ta>0){const fs=Math.max(30,Math.min(78,w/10));c.globalAlpha=ta;c.font='800 '+fs+'px Cinzel,serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=18;c.fillStyle='#f6dca0';c.fillText('MÖRKERVALV',w*.56,h*.32);c.shadowBlur=0;
    c.font='600 '+Math.max(12,fs*.24)+'px Cinzel,serif';c.fillStyle='#fff1d8';c.globalAlpha=Math.max(0,Math.min(1,(t-6.2)/1.2));c.fillText('Din saga börjar nu',w*.56,h*.32+fs*.75);c.globalAlpha=1}}];
 // nya hjältar ser filmen en gång
-{const _b=begin;begin=function(h){const r=_b.apply(this,arguments);try{if(h)setTimeout(loreShow,400)}catch(e){}return r}}
+// loren är det första man ser när spelet startar, före inloggning och val av hjälte
+setTimeout(()=>{try{if(!hero)loreShow()}catch(e){}},150);
 // knapp i menyn
 {const _m=PANELS.meny;PANELS.meny=function(T2){_m.apply(this,arguments);const b=el('button',{type:'button',className:'btn',textContent:'Se loren',style:'min-height:56px;width:100%;margin-top:8px'});b.onclick=()=>{closePnl();loreShow()};pnlB.append(b)}}
 
