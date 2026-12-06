@@ -424,6 +424,63 @@ def paladin():
     part('Hammare',SH,axe)
     return P
 
+# ---------- Kronstads funktioner som stånd, portar och dörrar (stationer.json läses av js/14-stad3d.js) ----------
+import json as _json
+KAT={'eko':('tak_orange','duk'),'strid':('tak_rod','guld'),'magi':('tak_bla','blaljus'),'ort':('tak_skiffer','duk'),'guild':('tak_rod','vitsten')}
+ST=[ # k, namn, kategori, x, z
+ ('bank','Bankiren','eko',5.2,1.0),('ah','Auktionsförrättaren','eko',3.9,4.6),('vendor','Handlaren','eko',0.4,6.2),('smith','Smeden','strid',-3.3,5.2),
+ ('alch','Alkemisten','magi',-5.0,1.8),('juvel','Juveleraren','eko',-4.2,-2.2),('barber','Barberaren','ort',-1.2,-4.4),('kock','Kocken','ort',2.6,-3.6),
+ ('pvpv','Gladiatormästaren','strid',8.6,3.0),('larena','Arenamästaren','strid',7.2,6.4),('dmaster','Valvväktaren','magi',8.6,-0.6),('torn','Tornväktaren','magi',-8.4,3.0),
+ ('gmp','Kartvaktaren','magi',-8.2,-3.6),('story','Ärkemagikern Ilvara','magi',-6.6,-6.8),('board','Anslagstavlan','ort',-3.0,-8.0),('qm','Kvartermästaren','strid',3.6,-8.2),
+ ('wp','Waypointsten','magi',0.0,-8.6),('tomte','Tomten','ort',6.8,-7.6),('ghp','Guildhallen','guild',-9.0,-9.0),('homep','Hemporten','guild',9.0,-8.6),
+ ('fortr','Förtrollerskan','magi',3.4,9.8),('dummy','Tränaren','strid',-3.0,10.0),('hof','Hall of Fame','guild',2.6,-12.2)]
+def stall(kat,k):
+    m=Mesh();rt,ac=KAT[kat]
+    m.box('plank',(0,.45,-.2),(2.0,.9,.7),1);m.box('timmer',(0,.93,-.2),(2.1,.08,.8),1)
+    for sx in (-.95,.95):
+        m.box('timmer',(sx,1.1,-.55),(.12,2.2,.12));m.box('timmer',(sx,1.0,.35),(.1,2.0,.1))
+    q=[(-1.2,1.95,.75),(1.2,1.95,.75),(1.2,2.45,-.85),(-1.2,2.45,-.85)]
+    m.poly(rt,q,uvs=[(0,1),(1,1),(1,0),(0,0)],shade=1);m.poly('timmer',q[::-1],shade=.6)
+    m.box(ac,(0,1.82,.72),(2.4,.22,.06),1,shade=1)
+    for i,c in enumerate(('frukt','gront','guld')): m.box(c,(-.55+i*.55,1.06,-.2),(.28,.22,.28),1,i)
+    m.cyl('tunika',(0,0,-1.0),(0,.85,-1.0),.28,.22,8);m.box('hud',(0,1.1,-1.0),(.3,.3,.3),1,shade=1);m.box('helm',(0,1.3,-1.0),(.34,.12,.34),1)
+    return m
+def stone(k):
+    m=Mesh()
+    m.cyl('berg',(0,0,0),(0,.4,0),1.0,.9,8);m.cyl('berg',(0,.4,0),(0,2.2,0),.55,.38,6);m.box('blaljus',(0,1.5,.36),(.22,.8,.06),1,shade=1)
+    return m
+def tavla():
+    m=Mesh()
+    for sx in (-.8,.8): m.box('timmer',(sx,1.1,0),(.14,2.2,.14))
+    m.box('plank',(0,1.35,0),(1.9,1.2,.1),1);m.box('duk',(-.4,1.5,.07),(.5,.6,.02),1,shade=1);m.box('duk',(.45,1.3,.07),(.5,.4,.02),1,shade=1)
+    q=[(-1.1,2.2,.35),(1.1,2.2,.35),(1.1,2.45,-.3),(-1.1,2.45,-.3)];m.poly('tak_rod',q,uvs=[(0,1),(1,1),(1,0),(0,0)],shade=1)
+    return m
+def staty():
+    m=Mesh()
+    m.box('sten',(0,.2,0),(1.8,.4,1.8),1);m.box('vitsten',(0,.7,0),(1.0,.6,1.0),1);m.cyl('guld',(0,1.0,0),(0,2.2,0),.3,.2,8);m.cyl('guld',(0,2.2,0),(0,2.55,0),.28,.28,8);m.box('guld',(.55,1.8,0),(.8,.14,.14),1,shade=1)
+    return m
+def portbage(h=3.6):
+    m=Mesh()
+    for sx in (-1.5,1.5): m.box('sten',(sx,h/2,0),(.7,h,.7),1)
+    m.box('sten',(0,h+.2,0),(3.9,.5,.8),1);m.box('guld',(0,h+.6,0),(.8,.4,.8),1,shade=1)
+    m.box('blaljus',(0,h/2,0),(2.3,h-.1,.08),1,shade=1)
+    return m
+def dorr():
+    m=Mesh()
+    for sx in (-.6,.6): m.box('timmer',(sx,1.0,0),(.12,2.0,.12))
+    m.box('timmer',(0,2.05,0),(1.4,.12,.14),1);m.box('ljus',(0,1.6,0),(.2,.28,.2),1,shade=1);m.cyl('guld',(0,.02,.6),(0,.06,.6),.5,.5,10)
+    return m
+SL={'st':[],'portals':[],'doors':[]}
+def vand(x,z): return math.atan2(-x,1-z)
+for k,n,kat,x,z in ST:
+    r=vand(x,z)
+    m=stone(k) if k=='wp' else tavla() if k=='board' else staty() if k=='hof' else stall(kat,k)
+    place('Stand_'+k,m,x,z,r,1.2);SL['st'].append({'k':k,'n':n,'x':x,'z':z})
+place('Portal_raid',portbage(),16.6,-1.0,vand(16.6,-1.0),1.5);SL['portals'].append({'to':'raid','n':'Raidportalen','x':15.2,'z':-1.0})
+for i,(n,x,z,r) in enumerate((('Stugan vid dammen',-13.2,9.4,.2),('Väverskans hus',12.0,2.4,-1.4),('Fiskarens hus',-1.8,10.6,0))):
+    place('Dorr_%d'%(i+1),dorr(),x,z,r,.4);SL['doors'].append({'n':n,'i':[5,6,8][i],'x':x,'z':z})
+_json.dump(SL,open('stationer.json','w'),ensure_ascii=False,indent=1)
+
 # ---------- mark och landskap ----------
 def axis():
     out=[-75.0]

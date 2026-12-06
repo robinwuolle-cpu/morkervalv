@@ -13,3 +13,5 @@ test('brunnen, muren och kapellet spärrar',()=>{for(const [x,z] of [[0,1],[10,-
 test('man kan inte gå igenom muren',()=>{const p=K.move(grid,[10,16],0,5,R);assert.ok(p[1]<18,'stannade vid '+p[1])});
 test('slag träffar bara framåt och inom räckhåll',()=>{assert.ok(K.hits([0,0],0,[0,1.5],2));assert.ok(!K.hits([0,0],Math.PI,[0,1.5],2));assert.ok(!K.hits([0,0],0,[0,3],2))});
 test('paladinen har delarna som animeras',()=>{const n=load('paladin.glb').nodes.map(x=>x.name);for(const d of ['Paladin','Ben_V','Ben_H','Arm_V','Arm_H','Hammare','Bal','Huvud'])assert.ok(n.includes(d),d)});
+test('stationer.json: alla stånd, portar och dörrar går att nå',()=>{const S=JSON.parse(fs.readFileSync(path.join(__dirname,'..','startby','stationer.json'),'utf8')),to=reachable([1.2,4.9]);
+ assert.ok(S.st.length>=23);for(const s of [...S.st,...S.portals,...S.doors]){let ok=false;for(let a=0;a<360&&!ok;a+=15)for(const r of [1.2,1.8,2.4])if(to(s.x+Math.cos(a*Math.PI/180)*r,s.z+Math.sin(a*Math.PI/180)*r))ok=true;assert.ok(ok,s.k||s.to||s.n)}});

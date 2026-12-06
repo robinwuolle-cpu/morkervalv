@@ -59,6 +59,11 @@ let town,hero;
 try{say('Laddar startbyn …');[town,hero]=await Promise.all([open('startby/karta.glb'),open('startby/paladin'+((new URLSearchParams(location.search).get('tema')||'').replace(/[^a-z]/g,'')?'_'+new URLSearchParams(location.search).get('tema').replace(/[^a-z]/g,''):'')+'.glb')])}
 catch(e){console.error(e);say('Kunde inte ladda: '+e.message+'. Sidan måste öppnas från webben, inte som lokal fil.');return}
 const grid=K.blockMap(town.model,town.posed);
+/* inbäddat läge (?inb=1): byn ligger över Kronstads spel; stationer ur stationer.json, tangenter och slag kommer från huvudspelet */
+const EMB=/[?&]inb=1/.test(location.search);let SLOTS=null;
+if(EMB){document.body.classList.add('inb');try{SLOTS=await (await fetch('startby/stationer.json?v=1')).json()}catch(e){say('Kunde inte läsa stationer: '+e.message)}}
+const lbl=$('#lbls'),LB=[];
+if(SLOTS)for(const s of [...SLOTS.st,...SLOTS.portals.map(p=>({n:p.n,x:p.x,z:p.z})),...SLOTS.doors]){const d=document.createElement('div');d.className='lb';d.textContent=s.n;lbl.append(d);LB.push({d,x:s.x,z:s.z})}
 
 /* paladinens delar och viloläge */
 const nodes=hero.model.nodes,id=n=>nodes.findIndex(x=>x.name===n),rest=nodes.map(n=>({t:n.t.slice(),r:n.r.slice()}));
@@ -106,8 +111,8 @@ function animate(){
 const keys=new Set();let stick=null,zoom=1,pinch=null;
 const MAP={w:'u',arrowup:'u',s:'d',arrowdown:'d',a:'l',arrowleft:'l',d:'r',arrowright:'r'};
 function strike(){if(state.attack<0){state.attack=0;state.hitDone=false}}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(MAP[k]){keys.add(MAP[k]);e.preventDefault()}if(k===' '){strike();e.preventDefault()}});
-addEventListener('keyup',e=>keys.delete(MAP[e.key.toLowerCase()]));
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(EMB&&!MAP[k]){parent.postMessage({t:'fwd',type:'keydown',key:e.key,code:e.code},location.origin);return}if(MAP[k]){keys.add(MAP[k]);e.preventDefault()}if(k===' '){strike();e.preventDefault()}});
+addEventListener('keyup',e=>{if(EMB&&!MAP[e.key.toLowerCase()])parent.postMessage({t:'fwd',type:'keyup',key:e.key,code:e.code},location.origin);keys.delete(MAP[e.key.toLowerCase()])});
 addEventListener('blur',()=>{keys.clear();stick=null;pinch=null;ptrs.clear();knob()});
 const ptrs=new Map();
 function knob(){const k=$('#stick');k.hidden=!stick;if(!stick)return;k.style.left=stick.x0+'px';k.style.top=stick.y0+'px';k.firstElementChild.style.transform=`translate(${stick.dx*40}px,${stick.dy*40}px)`}
@@ -119,6 +124,10 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(
 const release=e=>{ptrs.delete(e.pointerId);pinch=null;if(stick&&stick.id===e.pointerId)stick=null;knob()};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
+addEventListener('message',e=>{const m=e.data;if(!m||e.source!==parent)return;
+ if(m.t==='key'){const k=String(m.key||'').toLowerCase();if(MAP[k]){if(m.d)keys.add(MAP[k]);else keys.delete(MAP[k])}if(k===' '&&m.d)strike()}
+ else if(m.t==='hit')strike();else if(m.t==='clear')keys.clear()});
+let lastSend=0;function tell(now){if(!EMB||now-lastSend<80)return;lastSend=now;parent.postMessage({t:'pos',x:state.pos[0],z:state.pos[1],f:state.facing},location.origin)}
 $('#hit').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
 $('#hit').addEventListener('click',e=>{if(e.detail===0)strike()});
 
@@ -171,6 +180,7 @@ function draw(){
  const asp=w/h,dist=(17+(.82-pitch)*12)*zoom*Math.max(1,.8/asp),t=[state.pos[0],.8+(.82-pitch)*5,state.pos[1]],c=Math.cos(pitch),s=Math.sin(pitch),eye=[t[0],t[1]+s*dist,t[2]+c*dist];
  const up=[0,c,-s],back=[0,s,c],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],f=1/TAN,near=.5,far=260;
  const V=[1,up[0],back[0],0,0,up[1],back[1],0,0,up[2],back[2],0,-eye[0],-dot(up,eye),-dot(back,eye),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
+ if(LB.length){const M=G.mul(P,V),W=cv.clientWidth,H=cv.clientHeight;for(const l of LB){const near=Math.hypot(l.x-state.pos[0],l.z-state.pos[1])<15;let ok=near;if(ok){const X=[l.x,2.9,l.z],cw=M[3]*X[0]+M[7]*X[1]+M[11]*X[2]+M[15];if(cw<=0)ok=false;else{const nx=(M[0]*X[0]+M[4]*X[1]+M[8]*X[2]+M[12])/cw,ny=(M[1]*X[0]+M[5]*X[1]+M[9]*X[2]+M[13])/cw;l.d.style.transform=`translate(${((nx+1)/2*W).toFixed(0)}px,${((1-ny)/2*H).toFixed(0)}px) translate(-50%,-100%)`}}if(l.show!==ok){l.show=ok;l.d.style.display=ok?'block':'none'}}}
  gl.disable(gl.DEPTH_TEST);gl.useProgram(skyPr);gl.uniform1f(SU.pitch,pitch);gl.uniform1f(SU.aspect,asp);gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
  gl.useProgram(pr);gl.uniform3fv(U.sun,SUN);gl.uniform1i(U.shadow,1);gl.uniformMatrix4fv(U.light,false,LIGHT);
  gl.uniformMatrix4fv(U.vp,false,G.mul(P,V));gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.center,t);gl.uniform1i(U.tex,0);
@@ -184,7 +194,7 @@ function draw(){
  gl.bindVertexArray(null)}
 
 let last=performance.now();
-function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;step(dt);draw();requestAnimationFrame(frame)}
+function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;step(dt);draw();tell(now);requestAnimationFrame(frame)}
 document.body.classList.add('ready');say('');requestAnimationFrame(frame);
 window.MVSpel={state,dummies,strike,grid,gl};
 })();
