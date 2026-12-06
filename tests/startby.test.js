@@ -12,4 +12,4 @@ test('startpunkten är fri och viktiga platser går att nå',()=>{assert.ok(!K.b
 test('brunnen, muren och kapellet spärrar',()=>{for(const [x,z] of [[0,1],[10,-18],[-18,5],[0,-13+3]])assert.ok(K.blocked(grid,x,z,R),x+','+z)});
 test('man kan inte gå igenom muren',()=>{const p=K.move(grid,[10,16],0,5,R);assert.ok(p[1]<18,'stannade vid '+p[1])});
 test('slag träffar bara framåt och inom räckhåll',()=>{assert.ok(K.hits([0,0],0,[0,1.5],2));assert.ok(!K.hits([0,0],Math.PI,[0,1.5],2));assert.ok(!K.hits([0,0],0,[0,3],2))});
-test('paladinen har delarna som animeras',()=>{const n=load('paladin.glb').nodes.map(x=>x.name);for(const d of ['Paladin','Ben_V','Ben_H','Arm_V','Arm_H','Hammare','Skold','Mantel','Bal','Huvud'])assert.ok(n.includes(d),d)});
+test('paladinen har delarna som animeras',()=>{const n=load('paladin.glb').nodes.map(x=>x.name);for(const d of ['Paladin','Ben_V','Ben_H','Arm_V','Arm_H','Hammare','Bal','Huvud'])assert.ok(n.includes(d),d)});

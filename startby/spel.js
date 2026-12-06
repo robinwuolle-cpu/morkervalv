@@ -55,15 +55,15 @@ async function open(url){const r=await fetch(url);if(!r.ok)throw new Error(url+'
 function refresh(obj,posed){posed.forEach((part,i)=>part.forEach((p,k)=>{const g=obj.gpu[i][k];gl.bindBuffer(gl.ARRAY_BUFFER,g.pos);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.pos);gl.bindBuffer(gl.ARRAY_BUFFER,g.nrm);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.nrm)}))}
 
 let town,hero;
-try{say('Laddar startbyn …');[town,hero]=await Promise.all([open('startby/karta.glb'),open('startby/paladin.glb')])}
+try{say('Laddar startbyn …');[town,hero]=await Promise.all([open('startby/karta.glb'),open('startby/paladin'+((new URLSearchParams(location.search).get('tema')||'').replace(/[^a-z]/g,'')?'_'+new URLSearchParams(location.search).get('tema').replace(/[^a-z]/g,''):'')+'.glb')])}
 catch(e){console.error(e);say('Kunde inte ladda: '+e.message+'. Sidan måste öppnas från webben, inte som lokal fil.');return}
 const grid=K.blockMap(town.model,town.posed);
 
 /* paladinens delar och viloläge */
 const nodes=hero.model.nodes,id=n=>nodes.findIndex(x=>x.name===n),rest=nodes.map(n=>({t:n.t.slice(),r:n.r.slice()}));
-const rootNode=id('Paladin'),SCALE=1.15,RADIUS=.45,SPEED=4.2;
+const rootNode=id('Paladin'),SCALE=.98,RADIUS=.45,SPEED=4.2;
 const qx=a=>[Math.sin(a/2),0,0,Math.cos(a/2)],qy=a=>[0,Math.sin(a/2),0,Math.cos(a/2)];
-function swingAround(name,pivot,a){const i=id(name),t=rest[i].t,y=t[1]-pivot[1],z=t[2]-pivot[2],c=Math.cos(a),s=Math.sin(a);
+function swingAround(name,pivot,a){const i=id(name);if(i<0)return;const t=rest[i].t,y=t[1]-pivot[1],z=t[2]-pivot[2],c=Math.cos(a),s=Math.sin(a);
  nodes[i].t=[t[0],pivot[1]+y*c-z*s,pivot[2]+y*s+z*c];nodes[i].r=qx(a)}
 const state={pos:[1.2,4.9],facing:0,walk:0,stride:0,attack:-1,hitDone:true,hits:0,time:0};
 
@@ -74,16 +74,30 @@ function reposeDummy(d){const n=town.model.nodes[d.node],a=Math.sin(d.wobble*22)
  const one={model:Object.assign({},town.model,{parts:[town.model.parts[d.part]]})},posed=G.pose(one.model,null,0)[0];
  posed.forEach((p,k)=>{const g=town.gpu[d.part][k];gl.bindBuffer(gl.ARRAY_BUFFER,g.pos);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.pos);gl.bindBuffer(gl.ARRAY_BUFFER,g.nrm);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.nrm)})}
 
+/* kvaternioner för kroppsvridning och lutning */
+const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const qv=(q,v)=>{const u=q,c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],d=[u[1]*c[2]-u[2]*c[1],u[2]*c[0]-u[0]*c[2],u[0]*c[1]-u[1]*c[0]];return[v[0]+2*(q[3]*c[0]+d[0]),v[1]+2*(q[3]*c[1]+d[1]),v[2]+2*(q[3]*c[2]+d[2])]};
+const UPPER=['Bal','Huvud','Arm_V','Arm_H','Hammare'].filter(n=>id(n)>=0),HIP=[0,.32,0],SHOULDER=[0,.8,0];
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
 function animate(){
- const w=state.walk,s=Math.sin(state.stride)*w,bob=Math.abs(Math.cos(state.stride))*.06*w+Math.sin(state.time*2.2)*.012*(1-w);
+ const t=state.time,w=state.walk,st=state.stride,s=Math.sin(st)*w,c=Math.cos(st)*w,idle=1-w;
  rest.forEach((r,i)=>{nodes[i].t=r.t.slice();nodes[i].r=r.r.slice()});
- swingAround('Ben_V',rest[id('Ben_V')].t,s*.75);swingAround('Ben_H',rest[id('Ben_H')].t,-s*.75);
- swingAround('Arm_V',rest[id('Arm_V')].t,-s*.5);swingAround('Skold',rest[id('Arm_V')].t,-s*.35);
- let a=s*.3;
- if(state.attack>=0){const u=state.attack;a=u<.4?-2.5*(u/.4):u<.6?-2.5+2.1*((u-.4)/.2):-.4*(1-(u-.6)/.4)}
- const shoulder=rest[id('Arm_H')].t;swingAround('Arm_H',shoulder,a);swingAround('Hammare',shoulder,a);
- swingAround('Mantel',rest[id('Mantel')].t,.08+.35*w+Math.sin(state.time*5)*.04);
- for(const n of ['Bal','Huvud','Axel_V','Axel_H','Arm_V','Arm_H','Hammare','Skold','Mantel'])nodes[id(n)].t[1]+=bob;
+ /* anfall med yxan: .35 s lutar den bakåt, sedan snabbt hugg framåt, sedan återgång */
+ let atk=0,chop=0,yaw=0,lean=0,lunge=0;
+ if(state.attack>=0){const u=state.attack;atk=1;
+  if(u<.35){const e=ease(u/.35);chop=-.9*e;yaw=-.42*e;lean=-.14*e;lunge=.5*e}
+  else if(u<.5){const e=1-Math.pow(1-(u-.35)/.15,2);chop=mix(-.9,1.35,e);yaw=mix(-.42,.5,e);lean=mix(-.14,.26,e);lunge=mix(.5,1,e)}
+  else{const e=ease((u-.5)/.5);chop=mix(1.35,0,e);yaw=mix(.5,0,e);lean=mix(.26,0,e);lunge=1-e}}
+ swingAround('Ben_V',rest[id('Ben_V')].t,s*.8-.45*lunge);swingAround('Ben_H',rest[id('Ben_H')].t,-s*.8+.3*lunge);
+ /* händerna och yxan bärs som ett stycke */
+ const a=atk?chop:-s*.18+.03+Math.sin(t*1.7)*.03*idle;
+ for(const n of ['Arm_V','Arm_H','Hammare'])swingAround(n,SHOULDER,a);
+ const headYaw=-yaw*.6+Math.sin(st)*w*.08+Math.sin(t*.8)*.08*idle,headPitch=-lean*.4*atk+Math.sin(t*1.3)*.03*idle+.03*w;
+ nodes[id('Huvud')].r=qm(qy(headYaw),qx(headPitch));
+ const bob=Math.abs(c)*.05+Math.sin(t*2.2)*.012*idle-.05*lunge;
+ for(const n of UPPER)nodes[id(n)].t[1]+=bob;
+ const tw=qm(qy(yaw+s*.14),qx(lean+.06*w+Math.sin(t*2.2)*.01*idle));
+ for(const n of UPPER){const o=nodes[id(n)],v=qv(tw,[o.t[0]-HIP[0],o.t[1]-HIP[1],o.t[2]-HIP[2]]);o.t=[HIP[0]+v[0],HIP[1]+v[1],HIP[2]+v[2]+.12*lunge];o.r=qm(tw,o.r)}
  const root=nodes[rootNode];root.t=[state.pos[0],0,state.pos[1]];root.r=qy(state.facing);root.s=[SCALE,SCALE,SCALE];
  hero.posed=G.pose(hero.model,null,0);refresh(hero,hero.posed)}
 

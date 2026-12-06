@@ -321,53 +321,107 @@ for x,z in trees:
 objects.append(('Skog',groves,0,0,0))
 
 def paladin():
-    """Gryningsväktaren: elfenben #e8e2d0, guld #e0b440, blå sten #5ab0ff. Varje del har egen ledpunkt."""
+    """Gryningsväktaren som modulär lågpoly-figur: stor kubhjälm med T-visir och horn, avsmalnande bål, små ben,
+    flytande kubhänder och en lång yxa. Varje plagg har eget material (p_helm, p_horn, p_chest ...) så färger byts med teman."""
     P=[]
     def part(name,pivot,build):
         m=Mesh();build(m)
+        ys=[v for g in m.g.values() for v in g[0][1::3]];lo,hi=min(ys),max(ys)
         for g in m.g.values():
-            g[0]=list((np.array(g[0]).reshape(-1,3)-pivot).ravel());g[3]=[1.0]*len(g[3])
+            yy=[v for v in g[0][1::3]]
+            g[0]=list((np.array(g[0]).reshape(-1,3)-pivot).ravel())
+            g[3]=[float(.9+.1*(y-lo)/(hi-lo+1e-6)) for y in yy for _ in range(3)]
         P.append((name,m,pivot))
+    def blk(m,mat,y0,y1,cx,cz,w0,d0,w1=None,d1=None,rot=0):
+        w1=w0 if w1 is None else w1;d1=d0 if d1 is None else d1;ca,sa=math.cos(rot),math.sin(rot)
+        def Q(i,j,k):
+            w,d=(w0,d0) if j>0 else (w1,d1);x,z=i*w/2,k*d/2
+            return (cx+x*ca+z*sa,y1 if j>0 else y0,cz-x*sa+z*ca)
+        for f in ([(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)],[(1,-1,-1),(-1,-1,-1),(-1,1,-1),(1,1,-1)],[(1,-1,1),(1,-1,-1),(1,1,-1),(1,1,1)],[(-1,-1,-1),(-1,-1,1),(-1,1,1),(-1,1,-1)],[(-1,1,1),(1,1,1),(1,1,-1),(-1,1,-1)],[(-1,-1,-1),(1,-1,-1),(1,-1,1),(-1,-1,1)]):
+            q=[Q(*a) for a in f];q=[p for k,p in enumerate(q) if k==0 or np.linalg.norm(np.array(p)-np.array(q[k-1]))>1e-6]
+            if len(q)>=3: m.poly(mat,q,shade=1)
+    def lathe(m,mat,prof,cx=0,cz=0,n=8,sx=1,sz=1):
+        rot=-math.pi/n
+        def R(r,y,i):
+            a=rot+i/n*2*math.pi;return np.array((cx+r*sx*math.sin(a),y,cz+r*sz*math.cos(a)))
+        for i in range(n):
+            for (r0,y0),(r1,y1) in zip(prof,prof[1:]):
+                pts=[R(r0,y0,i),R(r0,y0,i+1),R(r1,y1,i+1),R(r1,y1,i)]
+                q=[p for k,p in enumerate(pts) if k==0 or np.linalg.norm(p-pts[k-1])>1e-6]
+                if len(q)>1 and np.linalg.norm(q[0]-q[-1])<1e-6: q=q[:-1]
+                if len(q)>=3: m.poly(mat,q,shade=1)
+        for r,y,rev in ((prof[-1][0],prof[-1][1],True),(prof[0][0],prof[0][1],False)):
+            if r>1e-6:
+                ring=[R(r,y,i) for i in range(n)];m.poly(mat,ring[::-1] if rev else ring,shade=1)
+    def tube(m,mat,pts,ws,capend=True):
+        """kantigt rör längs en bruten linje; ws = halv tjocklek vid varje punkt"""
+        pts=[np.array(p,float) for p in pts];rings=[]
+        for i,p in enumerate(pts):
+            t=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]);t/=np.linalg.norm(t)
+            h=np.array([0,0,1.]) if abs(t[2])<.9 else np.array([1.,0,0]);a=np.cross(t,h);a/=np.linalg.norm(a);b=np.cross(t,a);w=ws[i]
+            rings.append([p+a*w+b*w,p-a*w+b*w,p-a*w-b*w,p+a*w-b*w])
+        for i in range(len(pts)-1):
+            for k in range(4):
+                q=[rings[i][k],rings[i][(k+1)%4],rings[i+1][(k+1)%4],rings[i+1][k]]
+                q=[p for j,p in enumerate(q) if j==0 or np.linalg.norm(p-q[j-1])>1e-6]
+                if len(q)>1 and np.linalg.norm(q[0]-q[-1])<1e-6: q=q[:-1]
+                if len(q)>=3: m.poly(mat,q,shade=1)
+        if ws[0]>1e-4: m.poly(mat,rings[0],shade=1)
+        if ws[-1]>1e-4 and capend: m.poly(mat,rings[-1][::-1],shade=1)
+    def oct8(m,mat,c,R,z):
+        m.poly(mat,[(c[0]+R*math.cos(i*math.pi/4+math.pi/8),c[1]+R*math.sin(i*math.pi/4+math.pi/8),z) for i in range(8)],shade=1)
+    # ---- ben: tunna ben och spetsiga stövlar ----
     for n_,k in (('Ben_V',-1),('Ben_H',1)):
         def leg(m,k=k):
-            m.box('elfenben',(k*.17,.34,0),(.24,.5,.27),2);m.box('guld',(k*.17,.46,.09),(.27,.13,.16));m.box('jarn',(k*.18,.09,.06),(.31,.18,.42),2)
-        part(n_,(k*.17,.6,0),leg)
+            x=k*.11
+            blk(m,'p_skin',.12,.34,x,0,.065,.065);blk(m,'p_brun2',.1,.15,x,0,.085,.085)
+            blk(m,'p_boot',0,.11,x,.04,.085,.1,.085,.2)
+        part(n_,(k*.11,.32,0),leg)
+    # ---- bål: avsmalnande, kantig, med bälte, rem och solring ----
     def torso(m):
-        m.cyl('elfenben',(0,.62,0),(0,1.28,0),.3,.45,8);m.cyl('guld',(0,.6,0),(0,.72,0),.34,.35,8)
-        m.poly('duk',[(-.2,.3,.34),(.2,.3,.34),(.24,.66,.36),(-.24,.66,.36)],shade=1);m.box('guld',(0,.31,.35),(.42,.06,.03))
-        sun(m,(0,1.0,.39),.2);m.box('blaljus',(0,1.0,.49),(.07,.07,.04))
-    part('Bal',(0,.65,0),torso)
+        lathe(m,'p_chest',[(.19,.3),(.225,.56),(.255,.8)],0,0,8,1.15,.8)
+        lathe(m,'p_brun',[(.252,.745),(.268,.78),(.262,.82)],0,0,8,1.15,.8)
+        lathe(m,'p_brun',[(.205,.37),(.226,.385),(.228,.45),(.21,.465)],0,0,8,1.15,.8)
+        lathe(m,'p_brun2',[(.2,.27),(.23,.285),(.232,.365),(.205,.37)],0,0,8,1.15,.8)
+        zf=lambda y:(.19+(y-.3)*.13)*.8*math.cos(math.pi/8)+.006
+        def strap(a,b,w=.018):
+            (x0,y0),(x1,y1)=a,b;dx,dy=x1-x0,y1-y0;l=math.hypot(dx,dy);nx,ny=-dy/l*w,dx/l*w
+            m.poly('p_brun',[(x0-nx,y0-ny,zf(y0)),(x0+nx,y0+ny,zf(y0)),(x1+nx,y1+ny,zf(y1)),(x1-nx,y1-ny,zf(y1))][::-1],shade=1)
+        cy=.6;strap((-.17,.78),(-.04,cy+.04));strap((.17,.78),(.04,cy+.04));strap((0,cy-.05),(0,.46))
+        oct8(m,'p_ring',(0,cy),.085,zf(cy)+.004);oct8(m,'p_chest',(0,cy),.062,zf(cy)+.008)
+    part('Bal',(0,.32,0),torso)
+    # ---- huvud: kubhjälm med T-visir och böjda horn ----
     def head(m):
-        m.box('hud',(0,1.43,.02),(.26,.24,.26));m.cyl('elfenben',(0,1.43,-.02),(0,1.72,-.02),.23,.17,8);m.cyl('elfenben',(0,1.72,-.02),(0,1.8,-.02),.17,0,8)
-        m.box('guld',(0,1.56,.17),(.36,.07,.08));m.box('guld',(0,1.43,.19),(.05,.22,.05));m.box('guld',(0,1.76,-.04),(.06,.16,.34))
-        for x in (-.07,.07): m.box('blaljus',(x,1.47,.16),(.05,.035,.02))
-    part('Huvud',(0,1.3,0),head)
-    for n_,k in (('Axel_V',-1),('Axel_H',1)):
-        def sh(m,k=k):
-            m.cyl('elfenben',(k*.46,1.18,0),(k*.54,1.44,0),.3,.15,8);m.cyl('guld',(k*.45,1.15,0),(k*.46,1.21,0),.33,.33,8);m.box('blaljus',(k*.55,1.45,0),(.09,.09,.09))
-        part(n_,(k*.42,1.25,0),sh)
-    def armL(m):
-        m.box('elfenben',(-.54,.96,0),(.19,.44,.21),2);m.box('guld',(-.55,.74,0),(.23,.2,.25))
-    part('Arm_V',(-.5,1.18,0),armL)
-    def armR(m):
-        m.box('elfenben',(.54,.96,0),(.19,.44,.21),2);m.box('guld',(.55,.74,0),(.23,.2,.25));m.box('guld',(.66,.8,.15),(.22,.17,.24))
-    part('Arm_H',(.5,1.18,0),armR)
-    def hammer(m):
-        m.cyl('timmer',(.74,.3,.24),(.74,1.02,.24),.045,.045,8);m.box('elfenben',(.74,.19,.24),(.46,.34,.34),2)
-        for x in (.53,.95): m.box('guld',(x,.19,.24),(.08,.39,.39))
-        m.box('blaljus',(.74,.19,.425),(.11,.11,.03));m.box('guld',(.74,1.07,.24),(.13,.13,.13))
-    part('Hammare',(.7,.8,.2),hammer)
-    def shield(m):
-        o=[(-.99,1.14,.24),(-.99,.76,.24),(-.7,.4,.24),(-.41,.76,.24),(-.41,1.14,.24)]
-        m.poly('guld',o,shade=1);m.poly('guld',[(x,y,.17) for x,y,z in o][::-1],shade=.8)
-        for i in range(5):
-            a,b=o[i],o[(i+1)%5];m.poly('guld',[(a[0],a[1],.17),(b[0],b[1],.17),b,a],shade=.9)
-        m.poly('mantel',[(-.7+(x+.7)*.8,.82+(y-.82)*.8,.246) for x,y,z in o],shade=1);sun(m,(-.7,.86,.25),.19)
-    part('Skold',(-.58,.8,.15),shield)
-    def cape(m):
-        q=[(-.5,.18,-.46),(.5,.18,-.46),(.34,1.27,-.31),(-.34,1.27,-.31)]
-        m.poly('mantel',q,shade=1);m.poly('mantel',q[::-1],shade=.9);m.box('guld',(0,.2,-.465),(1.02,.07,.03))
-    part('Mantel',(0,1.27,-.31),cape)
+        y0,y1,W=.79,1.45,.31
+        blk(m,'p_helm',y0,y1,0,-.03,.62,.56)
+        hole=[(-.21,1.18,.21,1.31),(-.045,y0,.045,1.18),(-.045,1.31,.045,1.35)]
+        solid=[(-W,1.35,W,y1),(-W,1.31,-.045,1.35),(.045,1.31,W,1.35),(-W,y0,-.21,1.31),(.21,y0,W,1.31),(-.21,y0,-.045,1.18),(.045,y0,.21,1.18)]
+        for xa,ya,xb,yb in solid: blk(m,'p_helm',ya,yb,(xa+xb)/2,.275,xb-xa,.07)
+        for xa,ya,xb,yb in hole: m.poly('p_skin',[(xa,ya,.252),(xb,ya,.252),(xb,yb,.252),(xa,yb,.252)],shade=1)
+        for k in (-1,1):
+            tube(m,'p_horn',[(k*.28,1.38,0),(k*.5,1.41,0),(k*.585,1.6,0),(k*.5,1.78,0),(k*.37,1.92,0)],[.036,.036,.03,.022,.002])
+    part('Huvud',(0,.78,0),head)
+    # ---- flytande kubhänder och yxan (rör sig som ett stycke) ----
+    SH=(0,.8,0)
+    B=np.array((-.5,0.0,.34));Tt=np.array((.62,1.55,.22));d=(Tt-B)/np.linalg.norm(Tt-B)
+    at=lambda t:B+(Tt-B)*t
+    for n_,t,k in (('Arm_V',.47,1),('Arm_H',.18,-1)):
+        def hand(m,t=t,k=k):
+            c=at(t);blk(m,'p_skin',c[1]-.1,c[1]+.1,c[0],c[2],.2,.2,rot=.35*k)
+        part(n_,SH,hand)
+    def axe(m):
+        tube(m,'p_pole',[B,Tt+d*.12],[.026,.026])
+        tube(m,'p_boot',[B+d*.0,B+d*.07],[.034,.034])
+        s0=at(.8);tube(m,'p_socket',[s0,s0+d*.17],[.052,.052])
+        n=np.array([-d[1],d[0],0.]);n/=np.linalg.norm(n)
+        su=[(0,.04),(.02,.26),(.1,.46),(.25,.55),(.4,.42),(.37,.04)]
+        base=at(.83);pts=[base+d*s+n*u for s,u in su]
+        for dz,flip in ((.014,False),(-.014,True)):
+            q=[p+np.array([0,0,dz]) for p in pts];m.poly('p_axe',q[::-1] if flip else q,shade=1)
+        for i in range(len(pts)):
+            j=(i+1)%len(pts);a,b=pts[i],pts[j]
+            m.poly('p_axe2' if 1<=i<=3 else 'p_axe',[a+np.array([0,0,.014]),b+np.array([0,0,.014]),b-np.array([0,0,.014]),a-np.array([0,0,.014])],shade=1)
+    part('Hammare',SH,axe)
     return P
 
 # ---------- mark och landskap ----------
@@ -466,9 +520,8 @@ def write(path,statics,pals):
         def track(n_,path,vals,t):
             sm.append({'input':ti,'output':add(vals,t)});ch.append({'sampler':len(sm)-1,'target':{'node':kids[n_],'path':path}})
         base={n_:np.array(p) for n_,m,p in paladin()}
-        for n_,amp in (('Bal',.012),('Huvud',.03),('Axel_V',.035),('Axel_H',.035),('Arm_V',.025),('Arm_H',.025),('Hammare',.025),('Skold',.025)):
+        for n_,amp in (('Bal',.01),('Huvud',.02),('Arm_V',.015),('Arm_H',.015),('Hammare',.015)):
             track(n_,'translation',np.array([base[n_]+[0,amp*k,0] for k in (0,.6,1,.6,0)]),'VEC3')
-        track('Mantel','rotation',np.array([[math.sin(a_/2),0,0,math.cos(a_/2)] for a_ in (0,.06,.11,.06,0)]),'VEC4')
         anims.append({'name':'Idle','samplers':sm,'channels':ch})
     images=[];materials=[]
     for i,k in enumerate(used):
@@ -487,9 +540,28 @@ def write(path,statics,pals):
 PALETT={'puts':(244,232,206),'sten':(205,196,178),'plank':(196,136,82),'timmer':(136,92,62),'bark':(140,98,68),'andtra':(224,188,132),
  'tak_rod':(228,104,84),'tak_orange':(242,158,76),'tak_bla':(86,140,214),'tak_skiffer':(92,170,184),'ruta':(108,190,226),
  'barr':(112,170,90),'barr2':(142,190,92),'barr3':(176,208,100),'jarn':(128,132,148),'vatten':(76,184,226),'ljus':(255,220,120),'blaljus':(100,190,255),
- 'frukt':(224,82,66),'gront':(180,200,80),'elfenben':(250,244,228),'guld':(240,190,66),'duk':(248,242,226),'halm':(232,200,112),'hud':(236,180,138),'mantel':(60,96,190),
+ 'frukt':(224,82,66),'gront':(180,200,80),'elfenben':(250,244,228),'guld':(240,190,66),'duk':(248,242,226),'halm':(232,200,112),'hud':(228,164,122),'mantel':(60,96,190),
  'gras':(188,214,112),'gras2':(180,208,110),'kulle':(222,226,132),'berg':(238,232,204),'sand':(240,224,164),'stig':(220,200,146),'torg':(204,197,180),'torg2':(192,185,170),
+ 'p_helm':(60,94,104),'p_horn':(238,230,226),'p_skin':(220,158,106),'p_chest':(212,150,98),'p_brun2':(80,50,30),'p_ring':(238,142,38),'p_boot':(52,40,34),'p_pole':(98,78,16),'p_axe':(58,88,98),'p_axe2':(88,122,132),'p_socket':(122,134,136),
+ 'p_plate':(206,212,228),'p_plate2':(146,158,190),'p_guld':(238,186,62),'p_guld2':(198,138,44),'p_tabard':(52,92,190),'p_tabard2':(40,72,160),'p_tabard3':(72,114,210),'p_brun':(130,86,52),'p_hud':(232,176,136),'p_hud2':(198,128,96),'p_har':(222,180,96),'p_duk':(244,240,230),'p_iris':(50,100,190),
+ 'tunika':(122,200,228),'tunika2':(96,178,214),'tunika3':(138,212,234),'helm':(92,128,204),'helm2':(138,176,222),'stal3':(196,200,212),'schild':(98,128,170),'schild3':(122,150,150),'klinga':(122,152,214),'klinga2':(94,122,190),'klinga3':(176,200,238),'iris':(40,56,110),'mantel2':(44,72,160),'byxa':(54,78,132),'laderbrun':(176,108,58),'stal':(158,164,180),'stal2':(110,122,152),'schild2':(132,164,186),'har':(112,72,60),'hud2':(196,126,92),'svart':(36,40,58),
  'vitsten':(246,240,222),'moln':(246,246,240)}
-mats={k:Image.new('RGB',(4,4),c) for k,c in PALETT.items()}
+def maling(c,seed):
+    r=np.random.RandomState(seed);g=r.rand(5,5)
+    big=np.array(Image.fromarray((g*255).astype('uint8')).resize((32,32),Image.BICUBIC),float)/255-.5
+    fin=(r.rand(32,32)-.5)*.5
+    a=np.array(c,float)[None,None,:]*(1+.04*big[...,None]+.015*fin[...,None])
+    return Image.fromarray(np.clip(a,0,255).astype('uint8'))
+mats={k:(maling(c,i) if k.startswith('p_') else Image.new('RGB',(4,4),c)) for i,(k,c) in enumerate(PALETT.items())}
 write('karta.glb',objects,[])
 write('paladin.glb',[],[('Paladin',(0,0,0),0,1)])
+# teman: byt färg på plagg utan att röra geometrin. Lägg till egna rader för nya föremål.
+TEMAN={
+ 'gryning':{'p_helm':(238,230,208),'p_horn':(240,190,72),'p_chest':(62,102,198),'p_ring':(255,214,92),'p_brun':(150,100,48),'p_axe':(210,216,228),'p_axe2':(244,200,90),'p_socket':(236,186,62),'p_pole':(120,84,40)},
+ 'skog':{'p_helm':(70,112,70),'p_horn':(214,196,150),'p_chest':(150,168,84),'p_ring':(230,196,70),'p_axe':(96,104,84),'p_axe2':(150,160,120)},
+ 'natt':{'p_helm':(40,40,58),'p_horn':(208,70,70),'p_chest':(74,64,110),'p_ring':(150,220,255),'p_axe':(70,60,92),'p_axe2':(160,140,210)}}
+for namn,ov in TEMAN.items():
+    gamla=dict(mats)
+    for k,c in ov.items(): mats[k]=maling(c,abs(hash(k))%97)
+    write('paladin_%s.glb'%namn,[],[('Paladin',(0,0,0),0,1)])
+    mats.clear();mats.update(gamla)
