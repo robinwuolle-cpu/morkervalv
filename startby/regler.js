@@ -5,8 +5,8 @@ const CELL=.2,HALF=22,N=Math.round(HALF*2/CELL);
 /* Spärrkarta ur geometrin: allt mellan knähöjd och bröst spärrar. Granarnas kronor ("barr") räknas inte, bara stammen. */
 function blockMap(model,posed){
  const grid=new Uint8Array(N*N),mark=(x,z)=>{const i=Math.floor((x+HALF)/CELL),j=Math.floor((z+HALF)/CELL);if(i>=0&&j>=0&&i<N&&j<N)grid[j*N+i]=1};
- model.parts.forEach((part,k)=>{if(part.name==='Mark')return;part.prims.forEach((p,q)=>{
-  const mat=model.materials[p.material];if(mat&&mat.name==='barr')return;const P=posed[k][q].pos,I=p.idx;
+ model.parts.forEach((part,k)=>{if(part.name==='Mark'||part.name==='Moln')return;part.prims.forEach((p,q)=>{
+  const mat=model.materials[p.material];if(mat&&mat.name.startsWith('barr'))return;const P=posed[k][q].pos,I=p.idx;
   for(let t=0;t<I.length;t+=3){const v=[0,1,2].map(c=>[P[I[t+c]*3],P[I[t+c]*3+1],P[I[t+c]*3+2]]);
    if(Math.max(v[0][1],v[1][1],v[2][1])<.25||Math.min(v[0][1],v[1][1],v[2][1])>1.2)continue;
    const len=Math.max(...[[0,1],[1,2],[2,0]].map(([a,b])=>Math.hypot(v[a][0]-v[b][0],v[a][2]-v[b][2]))),n=Math.min(80,Math.ceil(len/(CELL*.7))||1);

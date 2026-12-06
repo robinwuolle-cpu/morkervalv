@@ -66,8 +66,9 @@ class Mesh:
         g=s.g.setdefault(mat,[[],[],[],[]])
         for i,p in enumerate((a,b,c)):
             g[0]+=list(p);g[1]+=list(n/l);g[2]+=list(uvs[i])
-            k=shade if shade is not None else min(1.0,.62+.38*max(0,p[1])/1.6)
-            if mat=='barr': k=.55+.6*(i==2 or p[1]>0 and p[1]==max(a[1],b[1],c[1]))
+            k=shade if shade is not None else min(1.0,.84+.16*max(0,p[1])/1.6)
+            if i==0: s.j=random.uniform(.93,1.06) if mat not in ('ljus','blaljus') else 1
+            k*=s.j
             g[3]+=[k,k,k]
     def poly(s,mat,pts,scale=.5,uvs=None,shade=None):
         P=[np.array(p,float) for p in pts]
@@ -136,9 +137,27 @@ def house(w,d,h,roof,wall='puts',rise=1.9,chimney=True,sign=False):
         m.box('timmer',(x+.55,base+2.05,z-.1),(1.1,.1,.1));m.box('plank',(x+.7,base+1.6,z-.1),(.7,.6,.1))
     return m
 def tree(s):
-    m=Mesh();m.cyl('timmer',(0,0,0),(0,.8*s,0),.22*s,.18*s,7)
-    for i,(y,r) in enumerate(((.55,1.15),(1.5,.88),(2.4,.6))): m.cyl('barr',(0,y*s,0),(0,(y+1.45)*s,0),r*s,0,8)
+    m=Mesh();green=random.choice(('barr','barr','barr2','barr3'));turn=random.random()
+    m.cyl('bark',(0,0,0),(0,.8*s,0),.17*s,.13*s,5)
+    if random.random()<.14:
+        blob(m,'barr3',(0,1.55*s,0),.95*s);return m
+    for y,r,h in ((.6,1.02,1.45),(1.35,.8,1.3),(2.05,.57,1.25)): m.cyl(green,(0,y*s,0),(0,(y+h)*s,0),r*s,0,6)
     return m
+def blob(m,mat,c,r,sq=1.0):
+    """kantig klump: en oktaeder delad en gång, med lite slump"""
+    base=[np.array(v,float) for v in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))]
+    cache={}
+    def P(v):
+        v=v/np.linalg.norm(v);k=tuple(np.round(v,3))
+        if k not in cache: cache[k]=np.array(c,float)+v*r*random.uniform(.84,1.14)*np.array([1,sq,1])
+        return cache[k]
+    for x in (0,1):
+        for y in (2,3):
+            for z in (4,5):
+                A,B,C=base[x],base[y],base[z]
+                if np.dot(np.cross(B-A,C-A),A+B+C)<0: B,C=C,B
+                ab,bc,ca=A+B,B+C,C+A
+                for t in ((A,ab,ca),(ab,B,bc),(ca,bc,C),(ab,bc,ca)): m.tri(mat,[P(v) for v in t],[(0,0)]*3,shade=1)
 def barrel(m,x,z,lie=False,y=0):
     if lie:
         for a,b,r0,r1 in ((-.45,0,.27,.34),(0,.45,.34,.27)): m.cyl('plank',(x,y+.34,z+a),(x,y+.34,z+b),r0,r1,10)
@@ -351,40 +370,76 @@ def paladin():
     part('Mantel',(0,1.27,-.31),cape)
     return P
 
-# ---------- mark ----------
-N=1024
-def px(x,z): return ((x/W+.5)*N,(z/W+.5)*N)
-g=np.zeros((N,N,3))+[84,116,50]
-g+=(noise(N,10)*36+noise(N,40)*30+noise(N,160)*28)[...,None]*[0.8,1,.55]
-mask=Image.new('L',(N,N),0);d=ImageDraw.Draw(mask)
-for P in PATHS:
-    q=[px(*p) for p in P];d.line(q,fill=255,width=40,joint='curve')
-    for p in q: d.ellipse([p[0]-22,p[1]-22,p[0]+22,p[1]+22],fill=255)
-M=np.asarray(mask.filter(ImageFilter.GaussianBlur(9)),float)/255
-M=np.clip((M+noise(N,70)*.7+noise(N,200)*.35-.35)*2.2,0,1)[...,None]
-dirt=np.array([152,118,80])+(noise(N,50)*40+noise(N,220)*36)[...,None]
-g=g*(1-M)+dirt*M
-cob=np.asarray(stones().resize((128,128)),float);cob=np.tile(cob,(8,8,1))*1.25+np.array([22,16,4])
-pl=Image.new('L',(N,N),0);dd=ImageDraw.Draw(pl)
-for (cx,cz,rr) in ((0,1,6.2),(0,-8,3.6)):
-    a_,b_=px(cx,cz);R=rr/W*N;dd.ellipse([a_-R,b_-R,a_+R,b_+R],fill=255)
-Q=np.asarray(pl.filter(ImageFilter.GaussianBlur(3)),float)[...,None]/255
-g=g*(1-Q)+cob*Q
-sh=Image.new('L',(N,N),0);d=ImageDraw.Draw(sh)
-for x,z,r in SHADOWS:
-    a,b=px(x+.45,z+.3);R=r/W*N;d.ellipse([a-R,b-R,a+R,b+R],fill=190)
-g*=1-np.asarray(sh.filter(ImageFilter.GaussianBlur(11)),float)[...,None]/255*.6
-d_img=Image.fromarray(g.clip(0,255).astype('uint8'));d=ImageDraw.Draw(d_img)
-for _ in range(1500):
-    x,y=random.randrange(N),random.randrange(N)
-    if M[y,x,0]<.2 and Q[y,x,0]<.1:
-        col=jit((90,124,50),16)
-        for k in (-4,0,4): d.line([x,y,x+k,y-random.randint(4,9)],fill=col,width=2)
-ground=Mesh();h=W/2
-ground.poly('mark',[(-h,0,h),(h,0,h),(h,0,-h),(-h,0,-h)],uvs=[(0,1),(1,1),(1,0),(0,0)],shade=1)
-ground.box('sten',(0,-.62,0),(W,1.2,W),.35,shade=.6)
+# ---------- mark och landskap ----------
+def axis():
+    out=[-75.0]
+    while out[-1]<75:
+        v=out[-1];out.append(v+(.9 if -24<v<24 else 2.7))
+    return out
+XS=axis();ZS=axis()
+def river(z): return -31+5*math.sin(z/11.0)
+def height(x,z):
+    d=max(abs(x),abs(z))
+    if d<=23: return 0.0
+    ramp=min(1.0,(d-23)/16)
+    h=ramp*(3.4+3.0*math.sin(x/9.0+1.3)*math.cos(z/11.0)+1.8*math.sin((x+z)/6.5)+.045*max(0,d-34)*max(0,-z/40+.7)*3)
+    h=max(h,0.0)
+    w=abs(x-river(z));lake=math.hypot((x-30)/1.5,z+34)
+    if w<3.2 or lake<7: return -.55
+    if w<8: h*=(w-3.2)/4.8
+    if lake<12: h*=(lake-7)/5
+    return h
+V={}
+for i,x in enumerate(XS):
+    for j,z in enumerate(ZS):
+        sp=.9 if max(abs(x),abs(z))<23 else 2.7
+        px_,pz_=x+random.uniform(-.28,.28)*sp,z+random.uniform(-.28,.28)*sp
+        h=height(px_,pz_)
+        if h>0: h+=random.uniform(-.25,.35)*min(1,h)
+        V[i,j]=(px_,h,pz_)
+ground=Mesh()
+for i in range(len(XS)-1):
+    for j in range(len(ZS)-1):
+        q=[V[i,j],V[i,j+1],V[i+1,j+1],V[i+1,j]]
+        for t in (((0,1,2),(0,2,3)) if random.random()<.5 else ((0,1,3),(1,2,3))):
+            p=[q[k] for k in t];c=np.mean(p,axis=0);x,y,z=c;d=max(abs(x),abs(z))
+            if min(v[1] for v in p)<-.5 and y<-.3: mat='vatten'
+            elif y<-.02: mat='sand'
+            elif math.hypot(x,z-1)<6.2 or math.hypot(x,z+8)<3.6: mat='torg' if random.random()<.55 else 'torg2'
+            elif d<23 and pdist((x,z))<1.05+random.uniform(-.25,.25): mat='stig'
+            elif y>9: mat='berg'
+            elif y>3.8: mat='kulle'
+            else: mat=random.choice(('gras','gras','gras2'))
+            ground.tri(mat,p,[(0,0)]*3,shade=1)
 objects.insert(0,('Mark',ground,0,0,0))
-
+def spot(lo,hi):
+    while True:
+        x,z=random.uniform(-hi,hi),random.uniform(-hi,hi);y=height(x,z)
+        if max(abs(x),abs(z))>lo and y>=0 and abs(x-river(z))>5: return x,y,z
+def stamp(dst,m,x,y,z):
+    for mat,g in m.g.items():
+        h=dst.g.setdefault(mat,[[],[],[],[]]);h[0]+=list((np.array(g[0]).reshape(-1,3)+[x,y,z]).ravel())
+        for k in (1,2,3): h[k]+=g[k]
+far=Mesh()
+for _ in range(46):
+    x,y,z=spot(23.5,58)
+    for k in range(random.randint(3,8)):
+        a,b=x+random.uniform(-3,3),z+random.uniform(-3,3)
+        if max(abs(a),abs(b))>23 and height(a,b)>=0: stamp(far,tree(random.uniform(.75,1.25)),a,height(a,b)-.2,b)
+objects.append(('Fjarran_skog',far,0,0,0))
+town2=Mesh()
+for cx,cz in ((30,-14),(-44,-26),(8,-36),(40,22),(-42,18)):
+    for k in range(13):
+        a,b=cx+random.uniform(-5,5),cz+random.uniform(-4,4);y=height(a,b)
+        if y<0: continue
+        w,h_,d_=random.uniform(1,2.4),random.uniform(.9,2.6),random.uniform(1,2.2);rot=random.uniform(-.4,.4)
+        town2.box('vitsten',(a,y+h_/2-.3,b),(w,h_,d_),1,rot);town2.box('vitsten',(a,y+h_-.2,b),(w*1.08,.2,d_*1.08),1,rot)
+        if k%4==0: town2.cyl(random.choice(('tak_bla','tak_orange')),(a,y+h_-.1,b),(a,y+h_+1.2,b),w*.7,0,4)
+objects.append(('Fjarran_byar',town2,0,0,0))
+sky=Mesh()
+for cx,cy,cz in ((-30,19,-52),(14,24,-60),(46,17,-34),(-54,21,-6),(56,22,18)):
+    for k in range(5): blob(sky,'moln',(cx+k*2.4-5,cy+random.uniform(-.6,.9),cz+random.uniform(-1,1)),random.uniform(1.4,2.8)*(1 if 0<k<4 else .7),.62)
+objects.append(('Moln',sky,0,0,0))
 
 def write(path,statics,pals):
     BIN=bytearray();views=[];acc=[];meshes=[];nodes=[];roots=[];used=[]
@@ -419,6 +474,7 @@ def write(path,statics,pals):
     for i,k in enumerate(used):
         f=io.BytesIO();mats[k].save(f,'JPEG',quality=88);images.append({'bufferView':view(f.getvalue()),'mimeType':'image/jpeg'})
         m={'name':k,'pbrMetallicRoughness':{'baseColorTexture':{'index':i},'metallicFactor':0,'roughnessFactor':1}}
+        if k=='moln': m['emissiveFactor']=[.12,.12,.14]
         if k=='ljus': m['emissiveFactor']=[.5,.35,.08]
         if k=='blaljus': m['emissiveFactor']=[.05,.3,.7]
         materials.append(m)
@@ -428,9 +484,12 @@ def write(path,statics,pals):
     if anims: doc['animations']=anims
     J=json.dumps(doc).encode();J+=b' '*((4-len(J)%4)%4)
     open(path,'wb').write(struct.pack('<III',0x46546C67,2,28+len(J)+len(BIN))+struct.pack('<II',len(J),0x4E4F534A)+J+struct.pack('<II',len(BIN),0x004E4942)+bytes(BIN))
-flat=lambda c:paint(Image.new('RGB',(64,64),c),24)
-mats={'mark':d_img,'puts':plaster(),'sten':stones(),'plank':planks((142,94,52)),'timmer':planks((94,60,36)),'bark':planks((104,70,44)),'andtra':flat((184,140,86)),
- 'tak_rod':tiles((166,68,58)),'tak_orange':tiles((196,106,48)),'tak_bla':tiles((104,108,184)),'tak_skiffer':tiles((70,100,132)),'ruta':window(),'barr':leaves(),
- 'elfenben':paint(Image.new('RGB',(256,256),(232,226,208)),24),'guld':flat((224,180,64)),'duk':flat((236,230,212)),'halm':flat((196,160,82)),'blaljus':flat((90,176,255)),'hud':flat((214,160,122)),'mantel':flat((46,70,150)),'jarn':flat((92,92,100)),'vatten':flat((42,76,96)),'ljus':flat((255,214,112)),'frukt':flat((178,52,42)),'gront':flat((150,164,52))}
+PALETT={'puts':(244,232,206),'sten':(205,196,178),'plank':(196,136,82),'timmer':(136,92,62),'bark':(140,98,68),'andtra':(224,188,132),
+ 'tak_rod':(228,104,84),'tak_orange':(242,158,76),'tak_bla':(86,140,214),'tak_skiffer':(92,170,184),'ruta':(108,190,226),
+ 'barr':(112,170,90),'barr2':(142,190,92),'barr3':(176,208,100),'jarn':(128,132,148),'vatten':(76,184,226),'ljus':(255,220,120),'blaljus':(100,190,255),
+ 'frukt':(224,82,66),'gront':(180,200,80),'elfenben':(250,244,228),'guld':(240,190,66),'duk':(248,242,226),'halm':(232,200,112),'hud':(236,180,138),'mantel':(60,96,190),
+ 'gras':(188,214,112),'gras2':(180,208,110),'kulle':(222,226,132),'berg':(238,232,204),'sand':(240,224,164),'stig':(220,200,146),'torg':(204,197,180),'torg2':(192,185,170),
+ 'vitsten':(246,240,222),'moln':(246,246,240)}
+mats={k:Image.new('RGB',(4,4),c) for k,c in PALETT.items()}
 write('karta.glb',objects,[])
 write('paladin.glb',[],[('Paladin',(0,0,0),0,1)])

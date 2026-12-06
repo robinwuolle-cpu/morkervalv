@@ -6,23 +6,41 @@ const cv=$('#view'),gl=cv.getContext('webgl2',{antialias:true,stencil:false});
 if(!gl){say('Webbläsaren saknar WebGL 2.');return}
 const VS=`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec2 uv;layout(location=3) in vec3 c;
-uniform mat4 vp;out vec3 vn;out vec3 vw;out vec2 vuv;out vec3 vc;
-void main(){vn=n;vw=p;vuv=uv;vc=c;gl_Position=vp*vec4(p,1.);}`;
+uniform mat4 vp,light;out vec3 vn;out vec3 vw;out vec2 vuv;out vec3 vc;out vec4 vl;
+void main(){vn=n;vw=p;vuv=uv;vc=c;vl=light*vec4(p,1.);gl_Position=vp*vec4(p,1.);}`;
 const FS=`#version 300 es
-precision highp float;in vec3 vn;in vec3 vw;in vec2 vuv;in vec3 vc;
-uniform sampler2D tex;uniform vec3 emissive,eye,center;uniform int kind;out vec4 o;
+precision highp float;precision highp sampler2DShadow;
+in vec3 vn;in vec3 vw;in vec2 vuv;in vec3 vc;in vec4 vl;
+uniform sampler2D tex;uniform sampler2DShadow shadow;uniform vec3 emissive,eye,center,sun;uniform int kind;out vec4 o;
 void main(){
+ if(kind==3){o=vec4(1.);return;}
  if(kind==1){o=vec4(1.,.82,.35,.5);return;}
- if(kind==2){float d=length(vw.xz-center.xz)/.75;o=vec4(0.,0.,0.,.45*(1.-smoothstep(.4,1.,d)));return;}
+ if(kind==2){float d=length(vw.xz-center.xz)/.75;o=vec4(.05,.1,.25,.4*(1.-smoothstep(.4,1.,d)));return;}
  vec3 N=normalize(vn);if(dot(N,eye-vw)<0.)N=-N;
  vec3 base=pow(texture(tex,vuv).rgb,vec3(2.2))*vc;
- float key=max(dot(N,normalize(vec3(-.45,.8,.5))),0.),fill=max(dot(N,normalize(vec3(.7,.2,-.4))),0.);
- vec3 rgb=pow(base*(.3+.2*N.y+.85*key+.25*fill)+emissive,vec3(1./2.2));
- float fog=smoothstep(14.,30.,length(vw.xz-center.xz));
- o=vec4(mix(rgb,vec3(.09,.11,.15),fog),1.);}`;
+ vec3 q=vl.xyz/vl.w*.5+.5;float lit=1.;
+ if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&q.z<1.){float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(shadow,vec3(q.xy+vec2(i,j)/2048.,q.z-.0025));lit=s/9.;}
+ float key=max(dot(N,sun),0.)*lit;
+ vec3 amb=mix(vec3(.30,.34,.40),vec3(.40,.52,.72),N.y*.5+.5);
+ vec3 rgb=pow(base*(amb+vec3(.80,.74,.58)*key)+emissive,vec3(1./2.2));
+ float fog=smoothstep(34.,105.,length(vw.xz-center.xz));
+ o=vec4(mix(rgb,vec3(.66,.87,.88),fog*.9),1.);}`;
+/* himmel: toning och stjärnor, räknat från siktlinjens höjdvinkel */
+const SVS=`#version 300 es
+out vec2 q;void main(){q=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;gl_Position=vec4(q,0.,1.);}`;
+const SFS=`#version 300 es
+precision highp float;in vec2 q;uniform float pitch,aspect;out vec4 o;
+void main(){vec3 d=normalize(vec3(q.x*.365*aspect,q.y*.365,-1.));
+ float c=cos(pitch),s=sin(pitch);d=vec3(d.x,d.y*c+d.z*s,d.z*c-d.y*s);
+ float h=d.y;vec3 col=mix(vec3(.72,.90,.86),vec3(.10,.55,.70),smoothstep(-.02,.09,h));col=mix(col,vec3(.03,.17,.36),smoothstep(.07,.34,h));
+ vec2 g=vec2(atan(d.x,-d.z),h)*90.;vec2 id=floor(g);float r=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453);
+ if(r>.975&&h>.07)col+=vec3(.8)*(1.-smoothstep(.05,.2,length(fract(g)-.5)));
+ o=vec4(col,1.);}`;
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
-const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
-const U={};for(const n of ['vp','tex','emissive','eye','center','kind'])U[n]=gl.getUniformLocation(pr,n);
+const link=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
+const pr=link(VS,FS),skyPr=link(SVS,SFS),skyVao=gl.createVertexArray();gl.useProgram(pr);
+const U={};for(const n of ['vp','light','tex','shadow','emissive','eye','center','sun','kind'])U[n]=gl.getUniformLocation(pr,n);
+const SU={pitch:gl.getUniformLocation(skyPr,'pitch'),aspect:gl.getUniformLocation(skyPr,'aspect')};
 
 async function open(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' ('+r.status+')');
  const model=G.parse(await r.arrayBuffer()),posed=G.pose(model,null,0);
@@ -109,13 +127,37 @@ function step(dt){
 
 /* ---------- rendering ---------- */
 const shadowVao=gl.createVertexArray(),shadowBuf=gl.createBuffer();gl.bindVertexArray(shadowVao);gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);gl.bufferData(gl.ARRAY_BUFFER,72,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
-const PITCH=.88,TAN=Math.tan(.35);
+const TAN=Math.tan(.35);
+let pitch=.82,wide=false;
+$('#cam').addEventListener('click',()=>{wide=!wide;$('#cam').textContent=wide?'Uppifrån':'Panorama'});
+
+/* solskuggor: staden ritas en gång från solens håll */
+const SUN=(()=>{const v=[-.55,.72,.42],l=Math.hypot(...v);return v.map(x=>x/l)})();
+const LIGHT=(()=>{const b=SUN,cr=(a,c)=>[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],un=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},r=un(cr([0,1,0],b)),u=cr(b,r),R=34,D=60;
+ return[r[0]/R,u[0]/R,-b[0]/D,0,r[1]/R,u[1]/R,-b[1]/D,0,r[2]/R,u[2]/R,-b[2]/D,0,0,0,0,1]})();
+const shadowTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadowTex);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,2048,2048,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+gl.activeTexture(gl.TEXTURE0);
+const fb=gl.createFramebuffer();
+function bakeShadows(){
+ /* skuggkartan får inte vara bunden som textur medan den ritas */
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadowTex,0);gl.drawBuffers([gl.NONE]);
+ gl.viewport(0,0,2048,2048);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(pr);gl.uniform1i(U.kind,3);gl.uniform1i(U.tex,0);gl.uniform1i(U.shadow,1);gl.uniformMatrix4fv(U.vp,false,LIGHT);gl.uniformMatrix4fv(U.light,false,LIGHT);
+ town.model.parts.forEach((part,i)=>{if(part.name==='Mark'||part.name==='Moln')return;for(const g of town.gpu[i]){gl.bindVertexArray(g.vao);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)}});
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadowTex);gl.activeTexture(gl.TEXTURE0)}
+bakeShadows();
 function draw(){
  const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clearColor(.09,.11,.15,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- const asp=w/h,dist=17*zoom*Math.max(1,.8/asp),t=[state.pos[0],.8,state.pos[1]],c=Math.cos(PITCH),s=Math.sin(PITCH),eye=[t[0],t[1]+s*dist,t[2]+c*dist];
- const up=[0,c,-s],back=[0,s,c],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],f=1/TAN,near=.5,far=90;
+ pitch+=((wide?.22:.82)-pitch)*.09;
+ const asp=w/h,dist=(17+(.82-pitch)*12)*zoom*Math.max(1,.8/asp),t=[state.pos[0],.8+(.82-pitch)*5,state.pos[1]],c=Math.cos(pitch),s=Math.sin(pitch),eye=[t[0],t[1]+s*dist,t[2]+c*dist];
+ const up=[0,c,-s],back=[0,s,c],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],f=1/TAN,near=.5,far=260;
  const V=[1,up[0],back[0],0,0,up[1],back[1],0,0,up[2],back[2],0,-eye[0],-dot(up,eye),-dot(back,eye),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
+ gl.disable(gl.DEPTH_TEST);gl.useProgram(skyPr);gl.uniform1f(SU.pitch,pitch);gl.uniform1f(SU.aspect,asp);gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+ gl.useProgram(pr);gl.uniform3fv(U.sun,SUN);gl.uniform1i(U.shadow,1);gl.uniformMatrix4fv(U.light,false,LIGHT);
  gl.uniformMatrix4fv(U.vp,false,G.mul(P,V));gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.center,t);gl.uniform1i(U.tex,0);
  const paint=obj=>{for(const part of obj.gpu)for(const g of part){gl.bindVertexArray(g.vao);gl.bindTexture(gl.TEXTURE_2D,g.tex);gl.uniform3fv(U.emissive,g.emissive);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)}};
  gl.uniform1i(U.kind,0);paint(town);
@@ -129,5 +171,5 @@ function draw(){
 let last=performance.now();
 function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;step(dt);draw();requestAnimationFrame(frame)}
 document.body.classList.add('ready');say('');requestAnimationFrame(frame);
-window.MVSpel={state,dummies,strike,grid};
+window.MVSpel={state,dummies,strike,grid,gl};
 })();
