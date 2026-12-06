@@ -2,6 +2,7 @@
 (async function(){
 'use strict';
 const G=window.MVGLB,K=window.MVBY,$=s=>document.querySelector(s),say=t=>{$('#msg').textContent=t};
+addEventListener('error',e=>say('Fel: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')'));addEventListener('unhandledrejection',e=>say('Fel: '+(e.reason&&e.reason.message||e.reason)));
 const cv=$('#view'),gl=cv.getContext('webgl2',{antialias:true,stencil:false});
 if(!gl){say('Webbläsaren saknar WebGL 2.');return}
 const VS=`#version 300 es
@@ -42,7 +43,7 @@ const pr=link(VS,FS),skyPr=link(SVS,SFS),skyVao=gl.createVertexArray();gl.usePro
 const U={};for(const n of ['vp','light','tex','shadow','emissive','eye','center','sun','kind'])U[n]=gl.getUniformLocation(pr,n);
 const SU={pitch:gl.getUniformLocation(skyPr,'pitch'),aspect:gl.getUniformLocation(skyPr,'aspect')};
 
-async function open(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' ('+r.status+')');
+async function open(url){const r=await fetch(url+'?v=4');if(!r.ok)throw new Error(url+' ('+r.status+')');
  const model=G.parse(await r.arrayBuffer()),posed=G.pose(model,null,0);
  const textures=await Promise.all(model.images.map(async im=>{const bmp=await createImageBitmap(new Blob([im.bytes],{type:im.mime}));
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bmp);gl.generateMipmap(gl.TEXTURE_2D);return t}));
