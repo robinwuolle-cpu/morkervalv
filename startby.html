@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mörkervalv Startbyn</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#171c26;color:#f3e8d2;font:14px/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 3px #000}
+#place{font:800 18px Georgia,serif;color:#e0b440}
+#msg{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}
+#help{position:fixed;left:12px;right:110px;bottom:max(8px,env(safe-area-inset-bottom));font-size:12px;opacity:.75;pointer-events:none;text-shadow:0 1px 3px #000}
+#hit{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:80px;height:80px;border-radius:50%;border:2px solid #e0b440;background:#2a1a14cc;color:#f3e8d2;font:800 15px Georgia,serif;touch-action:none;cursor:pointer}
+#stick{position:fixed;width:100px;height:100px;margin:-50px;border-radius:50%;border:2px solid #fff6;pointer-events:none}
+#stick i{position:absolute;left:28px;top:28px;width:40px;height:40px;border-radius:50%;background:#fff8}
+[hidden]{display:none!important}
+body:not(.ready) #hit,body:not(.ready) #help,body:not(.ready) #hud{display:none}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud"><div id="place">Startbyn</div><div id="score">Träffar: 0</div></div>
+<div id="msg" role="status">Laddar …</div>
+<div id="help">Dra på skärmen för att gå (eller WASD/piltangenter). Nyp eller skrolla för zoom. Mellanslag slår.</div>
+<button type="button" id="hit">Slå</button>
+<div id="stick" hidden><i></i></div>
+<script src="startby/glb.js"></script>
+<script src="startby/regler.js"></script>
+<script src="startby/spel.js"></script>
+</body>
+</html>
