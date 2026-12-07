@@ -7,18 +7,18 @@ const cv=$('#view'),gl=cv.getContext('webgl2',{antialias:true,stencil:false});
 if(!gl){say('Webbläsaren saknar WebGL 2.');return}
 const VS=`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec2 uv;layout(location=3) in vec3 c;
-uniform mat4 vp,light;out vec3 vn;out vec3 vw;out vec2 vuv;out vec3 vc;out vec4 vl;
-void main(){vn=n;vw=p;vuv=uv;vc=c;vl=light*vec4(p,1.);gl_Position=vp*vec4(p,1.);}`;
+uniform mat4 vp,light,model;out vec3 vn;out vec3 vw;out vec2 vuv;out vec3 vc;out vec4 vl;
+void main(){vec4 w=model*vec4(p,1.);vn=mat3(model)*n;vw=w.xyz;vuv=uv;vc=c;vl=light*w;gl_Position=vp*w;}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vn;in vec3 vw;in vec2 vuv;in vec3 vc;in vec4 vl;
-uniform sampler2D tex;uniform sampler2DShadow shadow;uniform vec3 emissive,eye,center,sun;uniform int kind;out vec4 o;
+uniform sampler2D tex;uniform sampler2DShadow shadow;uniform vec3 emissive,eye,center,sun,mul;uniform int kind;out vec4 o;
 void main(){
  if(kind==3){o=vec4(1.);return;}
  if(kind==1){o=vec4(1.,.82,.35,.5);return;}
  if(kind==2){float d=length(vw.xz-center.xz)/.75;o=vec4(.05,.1,.25,.4*(1.-smoothstep(.4,1.,d)));return;}
  vec3 N=normalize(vn);if(dot(N,eye-vw)<0.)N=-N;
- vec3 base=pow(texture(tex,vuv).rgb,vec3(2.2))*vc;
+ vec3 base=pow(texture(tex,vuv).rgb,vec3(2.2))*vc*mul;
  vec3 q=vl.xyz/vl.w*.5+.5;float lit=1.;
  if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&q.z<1.){float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(shadow,vec3(q.xy+vec2(i,j)/2048.,q.z-.0025));lit=s/9.;}
  float key=max(dot(N,sun),0.)*lit;
@@ -40,7 +40,8 @@ void main(){vec3 d=normalize(vec3(q.x*.365*aspect,q.y*.365,-1.));
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
 const link=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
 const pr=link(VS,FS),skyPr=link(SVS,SFS),skyVao=gl.createVertexArray();gl.useProgram(pr);
-const U={};for(const n of ['vp','light','tex','shadow','emissive','eye','center','sun','kind'])U[n]=gl.getUniformLocation(pr,n);
+const U={};for(const n of ['vp','light','model','mul','tex','shadow','emissive','eye','center','sun','kind'])U[n]=gl.getUniformLocation(pr,n);
+gl.uniformMatrix4fv(U.model,false,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);gl.uniform3f(U.mul,1,1,1);
 const SU={pitch:gl.getUniformLocation(skyPr,'pitch'),aspect:gl.getUniformLocation(skyPr,'aspect')};
 
 async function open(url){const r=await fetch(url+'?v=5');if(!r.ok)throw new Error(url+' ('+r.status+')');
@@ -51,7 +52,7 @@ async function open(url){const r=await fetch(url+'?v=5');if(!r.ok)throw new Erro
   const attr=(loc,data,n)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0);return b};
   const pos=attr(0,posed[i][k].pos,3),nrm=attr(1,posed[i][k].nrm,3);attr(2,Float32Array.from(p.uv),2);attr(3,Float32Array.from(p.col),p.colN);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.idx,gl.STATIC_DRAW);gl.bindVertexArray(null);
-  const m=model.materials[p.material];return{vao,pos,nrm,n:p.idx.length,tex:textures[m.image],emissive:m.emissive}}));
+  const m=model.materials[p.material];return{vao,pos,nrm,n:p.idx.length,tex:textures[m.image],emissive:m.emissive,name:m.name}}));
  return{model,posed,gpu}}
 function refresh(obj,posed){posed.forEach((part,i)=>part.forEach((p,k)=>{const g=obj.gpu[i][k];gl.bindBuffer(gl.ARRAY_BUFFER,g.pos);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.pos);gl.bindBuffer(gl.ARRAY_BUFFER,g.nrm);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.nrm)}))}
 
@@ -67,10 +68,12 @@ if(SLOTS)for(const s of [...SLOTS.st,...SLOTS.portals.map(p=>({n:p.n,x:p.x,z:p.z
 
 /* paladinens delar och viloläge */
 const SCALE=.98,RADIUS=.45,SPEED=4.2;
-/* en rigg per figur (hjälten och andra spelare): egna noder så att alla kan ha egen pose */
-function makeRig(obj){const nodes=obj.model.nodes,id=n=>nodes.findIndex(x=>x.name===n);return{obj,nodes,id,rest:nodes.map(n=>({t:n.t.slice(),r:n.r.slice()})),rootNode:id('Paladin'),UPPER:['Bal','Huvud','Arm_V','Arm_H','Hammare'].filter(n=>id(n)>=0)}}
-const R0=makeRig(hero);
-const qx=a=>[Math.sin(a/2),0,0,Math.cos(a/2)],qy=a=>[0,Math.sin(a/2),0,Math.cos(a/2)];
+const R0=MVRIG.makeRig(hero),makeRig=MVRIG.makeRig;
+
+const ID4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],WC=new Map();
+function getW(key){if(!WC.has(key)){WC.set(key,null);open('startby/vapen_'+key+'.glb').then(o=>WC.set(key,o)).catch(e=>console.warn(e))}return WC.get(key)}
+const RP=R=>MVRIG.paint(gl,U,R,getW,ID4);
+const qx=MVRIG.qx,qy=MVRIG.qy;
 const state={pos:[1.2,4.9],facing:0,walk:0,stride:0,attack:-1,hitDone:true,hits:0,time:0};
 
 /* träningsdockor */
@@ -80,34 +83,7 @@ function reposeDummy(d){const n=town.model.nodes[d.node],a=Math.sin(d.wobble*22)
  const one={model:Object.assign({},town.model,{parts:[town.model.parts[d.part]]})},posed=G.pose(one.model,null,0)[0];
  posed.forEach((p,k)=>{const g=town.gpu[d.part][k];gl.bindBuffer(gl.ARRAY_BUFFER,g.pos);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.pos);gl.bindBuffer(gl.ARRAY_BUFFER,g.nrm);gl.bufferSubData(gl.ARRAY_BUFFER,0,p.nrm)})}
 
-/* kvaternioner för kroppsvridning och lutning */
-const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
-const qv=(q,v)=>{const u=q,c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],d=[u[1]*c[2]-u[2]*c[1],u[2]*c[0]-u[0]*c[2],u[0]*c[1]-u[1]*c[0]];return[v[0]+2*(q[3]*c[0]+d[0]),v[1]+2*(q[3]*c[1]+d[1]),v[2]+2*(q[3]*c[2]+d[2])]};
-const HIP=[0,.32,0],SHOULDER=[0,.8,0];
-const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
-function animate(R,state){const nodes=R.nodes,id=R.id,rest=R.rest,rootNode=R.rootNode,UPPER=R.UPPER,hero=R.obj;
-const swingAround=(name,pivot,a)=>{const i=id(name);if(i<0)return;const t=rest[i].t,y=t[1]-pivot[1],z=t[2]-pivot[2],c=Math.cos(a),s=Math.sin(a);
- nodes[i].t=[t[0],pivot[1]+y*c-z*s,pivot[2]+y*s+z*c];nodes[i].r=qx(a)};
- const t=state.time,w=state.walk,st=state.stride,s=Math.sin(st)*w,c=Math.cos(st)*w,idle=1-w;
- rest.forEach((r,i)=>{nodes[i].t=r.t.slice();nodes[i].r=r.r.slice()});
- /* anfall med yxan: .35 s lutar den bakåt, sedan snabbt hugg framåt, sedan återgång */
- let atk=0,chop=0,yaw=0,lean=0,lunge=0;
- if(state.attack>=0){const u=state.attack;atk=1;
-  if(u<.35){const e=ease(u/.35);chop=-.9*e;yaw=-.42*e;lean=-.14*e;lunge=.5*e}
-  else if(u<.5){const e=1-Math.pow(1-(u-.35)/.15,2);chop=mix(-.9,1.35,e);yaw=mix(-.42,.5,e);lean=mix(-.14,.26,e);lunge=mix(.5,1,e)}
-  else{const e=ease((u-.5)/.5);chop=mix(1.35,0,e);yaw=mix(.5,0,e);lean=mix(.26,0,e);lunge=1-e}}
- swingAround('Ben_V',rest[id('Ben_V')].t,s*.8-.45*lunge);swingAround('Ben_H',rest[id('Ben_H')].t,-s*.8+.3*lunge);
- /* händerna och yxan bärs som ett stycke */
- const a=atk?chop:-s*.18+.03+Math.sin(t*1.7)*.03*idle;
- for(const n of ['Arm_V','Arm_H','Hammare'])swingAround(n,SHOULDER,a);
- const headYaw=-yaw*.6+Math.sin(st)*w*.08+Math.sin(t*.8)*.08*idle,headPitch=-lean*.4*atk+Math.sin(t*1.3)*.03*idle+.03*w;
- nodes[id('Huvud')].r=qm(qy(headYaw),qx(headPitch));
- const bob=Math.abs(c)*.05+Math.sin(t*2.2)*.012*idle-.05*lunge;
- for(const n of UPPER)nodes[id(n)].t[1]+=bob;
- const tw=qm(qy(yaw+s*.14),qx(lean+.06*w+Math.sin(t*2.2)*.01*idle));
- for(const n of UPPER){const o=nodes[id(n)],v=qv(tw,[o.t[0]-HIP[0],o.t[1]-HIP[1],o.t[2]-HIP[2]]);o.t=[HIP[0]+v[0],HIP[1]+v[1],HIP[2]+v[2]+.12*lunge];o.r=qm(tw,o.r)}
- const root=nodes[rootNode];root.t=[state.pos[0],0,state.pos[1]];root.r=qy(state.facing);root.s=[SCALE,SCALE,SCALE];
- hero.posed=G.pose(hero.model,null,0);refresh(hero,hero.posed)}
+const animate=(R,st)=>MVRIG.animate(R,st,G,refresh);
 
 /* ---------- styrning ---------- */
 const keys=new Set();let stick=null,zoom=1,pinch=null;
@@ -128,7 +104,7 @@ cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',rel
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
 addEventListener('message',e=>{const m=e.data;if(!m||e.source!==parent)return;
  if(m.t==='key'){const k=String(m.key||'').toLowerCase();if(MAP[k]){if(m.d)keys.add(MAP[k]);else keys.delete(MAP[k])}if(k===' '&&m.d)strike()}
- else if(m.t==='hit')strike();else if(m.t==='peers'){peerList=(m.list||[]).slice(0,40);syncPeers()}else if(m.t==='clear')keys.clear()});
+ else if(m.t==='hit')strike();else if(m.t==='look'){MVRIG.look(R0,m.lk)}else if(m.t==='peers'){peerList=(m.list||[]).slice(0,40);syncPeers()}else if(m.t==='clear')keys.clear()});
 let lastSend=0;function tell(now){if(!EMB||now-lastSend<40)return;lastSend=now;parent.postMessage({t:'pos',x:state.pos[0],z:state.pos[1],f:state.facing},location.origin)}
 $('#hit').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
 $('#hit').addEventListener('click',e=>{if(e.detail===0)strike()});
@@ -142,8 +118,8 @@ function step(dt){
  if(l>0){const want=Math.atan2(x,z);let d=Math.atan2(Math.sin(want-state.facing),Math.cos(want-state.facing));state.facing+=d*Math.min(1,dt*14);
   const slow=state.attack>=0?.35:1,next=K.move(grid,state.pos,x*SPEED*slow*dt,z*SPEED*slow*dt,RADIUS),went=Math.hypot(next[0]-state.pos[0],next[1]-state.pos[1]);
   state.pos=next;moving=went>1e-4?Math.min(1,l):0;state.stride+=went*3.4}
- state.walk+=(moving-state.walk)*Math.min(1,dt*10);
- if(state.attack>=0){state.attack+=dt/.55;
+ if(!window.__hold)state.walk+=(moving-state.walk)*Math.min(1,dt*10);
+ if(state.attack>=0&&!window.__hold){state.attack+=dt/.55;
   if(!state.hitDone&&state.attack>=.55){state.hitDone=true;for(const d of dummies)if(K.hits(state.pos,state.facing,d.pos,2.1)){d.wobble=1;state.hits++;$('#score').textContent='Träffar: '+state.hits}}
   if(state.attack>=1)state.attack=-1}
  for(const d of dummies)if(d.wobble>0){d.wobble=Math.max(0,d.wobble-dt*1.4);reposeDummy(d)}
@@ -159,7 +135,7 @@ async function addPeer(p){if(pending.has(p.id)||PEERS.has(p.id))return;pending.a
 function syncPeers(){const ids=new Set(peerList.map(p=>p.id));
  for(const [id,p] of PEERS)if(!ids.has(id)){p.lab.remove();PEERS.delete(id)}
  for(const q of peerList){const p=PEERS.get(q.id);if(!p){if(PEERS.size+pending.size<MAXP)addPeer(q);continue}
-  p.tx=q.x;p.tz=q.z;p.dead=q.dead;if(p.n!==q.n){p.n=q.n;p.lab.textContent=q.n}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}}}
+  p.tx=q.x;p.tz=q.z;p.dead=q.dead;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(p.n!==q.n){p.n=q.n;p.lab.textContent=q.n}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}}}
 function stepPeers(dt){for(const p of PEERS.values()){const st=p.state,k=Math.min(1,dt*24),dx=(p.tx-st.pos[0])*k,dz=(p.tz-st.pos[1])*k,d=Math.hypot(dx,dz);
   if(Math.hypot(p.tx-st.pos[0],p.tz-st.pos[1])>12){st.pos=[p.tx,p.tz]}else{st.pos=[st.pos[0]+dx,st.pos[1]+dz]}
   st.time+=dt;if(d>1e-3){const want=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(want-st.facing),Math.cos(want-st.facing))*Math.min(1,dt*12)}
@@ -203,17 +179,17 @@ function draw(){
  gl.useProgram(pr);gl.uniform3fv(U.sun,SUN);gl.uniform1i(U.shadow,1);gl.uniformMatrix4fv(U.light,false,LIGHT);
  gl.uniformMatrix4fv(U.vp,false,G.mul(P,V));gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.center,t);gl.uniform1i(U.tex,0);
  const paint=obj=>{for(const part of obj.gpu)for(const g of part){gl.bindVertexArray(g.vao);gl.bindTexture(gl.TEXTURE_2D,g.tex);gl.uniform3fv(U.emissive,g.emissive);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)}};
- gl.uniform1i(U.kind,0);paint(town);for(const p of PEERS.values())paint(p.rig.obj);
+ gl.uniform1i(U.kind,0);paint(town);for(const p of PEERS.values())RP(p.rig);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1i(U.kind,2);gl.bindVertexArray(shadowVao);gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);
  for(const [x,z] of [state.pos,...[...PEERS.values()].map(p=>p.state.pos)]){const r=.8,y=.03;gl.uniform3fv(U.center,[x,0,z]);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([x-r,y,z-r,x-r,y,z+r,x+r,y,z+r,x-r,y,z-r,x+r,y,z+r,x+r,y,z-r]));gl.drawArrays(gl.TRIANGLES,0,6)}
  gl.uniform3fv(U.center,t);
  /* gyllene silhuett när paladinen är skymd bakom något */
- gl.depthFunc(gl.GREATER);gl.uniform1i(U.kind,1);paint(hero);
- gl.disable(gl.BLEND);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.uniform1i(U.kind,0);paint(hero);
+ gl.depthFunc(gl.GREATER);gl.uniform1i(U.kind,1);RP(R0);
+ gl.disable(gl.BLEND);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.uniform1i(U.kind,0);RP(R0);
  gl.bindVertexArray(null)}
 
 let last=performance.now();
 function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;step(dt);draw();tell(now);requestAnimationFrame(frame)}
 document.body.classList.add('ready');say('');requestAnimationFrame(frame);
-window.MVSpel={state,dummies,strike,grid,gl};
+window.MVSpel={R0,state,dummies,strike,grid,gl};
 })();

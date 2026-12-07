@@ -8,7 +8,7 @@ if(/[?&]gammalstad=1/.test(location.search)||typeof Z==='undefined'||typeof P===
 const R=2.7,MOVE={w:1,a:1,s:1,d:1,arrowup:1,arrowdown:1,arrowleft:1,arrowright:1};
 /* 3D-byns koordinater <-> gamla kartans pixlar (så att andra spelare, även med gamla 2D-läget, ser samma plats) */
 const U=48,cx=()=>Z.sx,cy=()=>Z.sy,to2=(x,z)=>({x:cx()+x*U,y:cy()+(z-1)*U}),to3=(x,y)=>({x:(x-cx())/U,z:(y-cy())/U+1});
-let fr=null,S=null,hx=1.2,hz=4.9,hf=0,vis=false,parkAt=null,parkZ=null;
+let lastLk='',fr=null,S=null,hx=1.2,hz=4.9,hf=0,vis=false,parkAt=null,parkZ=null;
 const D3=window.D3=()=>({vis,hx,hz,S});
 fetch('startby/stationer.json?v=1').then(r=>r.json()).then(j=>{S=j}).catch(e=>console.warn('stationer.json',e));
 function ents(){const l=[];for(const k of ['st','doors','wps','npcs','chests','fish','nodes','plots','portals','sec'])if(Z[k])for(const e of Z[k])l.push(e);if(Z.mon)l.push(Z.mon);if(Z.fort)l.push(Z.fort);return l}
@@ -23,7 +23,7 @@ function nearPeer(){let b=null,bd=2.3;for(const q of peers.values()){if(q.z!=='s
 const realMode=()=>!!(P.duel||(typeof pvpOn==='function'&&pvpOn()));
 function sync(){if(!vis)return;if(realMode()){const m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;return}const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=8';fr.setAttribute('allow','');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=9';fr.setAttribute('allow','');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#171c26;display:block';document.body.append(fr)}
   fr.style.display='block';sync()}
  else if(fr){fr.style.display='none';try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
@@ -41,7 +41,7 @@ const bA=document.getElementById('bAtk');if(bA)bA.addEventListener('pointerdown'
 setInterval(()=>{if(vis)sync()},50);
 setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);sync()},200);
 /* andra spelare i staden skickas till 3D-lagret */
-setInterval(()=>{if(!vis||!fr)return;const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead})}post({t:'peers',list})},50);
+setInterval(()=>{if(!vis||!fr)return;try{const k=JSON.stringify(lkFull());if(k!==lastLk){lastLk=k;post({t:'look',lk:JSON.parse(k)})}}catch(e){}const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead,lk:q.lk})}post({t:'peers',list})},50);
 /* presensen (positionen andra ser) ska vara den riktiga 3D-positionen, inte den fastnålade */
 if(typeof pushPresence==='function'){const _pp=pushPresence;pushPresence=function(now){if(!vis)return _pp.apply(this,arguments);presT=Math.min(presT,now-55);
  const sx=P.x,sy=P.y,sf=P.face,m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;try{return _pp.apply(this,arguments)}finally{P.x=sx;P.y=sy;P.face=sf}}}

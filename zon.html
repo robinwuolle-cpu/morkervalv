@@ -25,16 +25,19 @@ body.inb #kron,body.inb #hit,body.inb #help,body.inb #score{display:none!importa
 body:not(.ready) #cam,body:not(.ready) #kron,body:not(.ready) #hit,body:not(.ready) #help,body:not(.ready) #hud{display:none}
 .lb.mb{border-color:#c0402a;min-width:54px;text-align:center;background:linear-gradient(90deg,#8c1a10cc var(--hp,100%),#1c1208bb var(--hp,100%));font-size:11px}.lb.el{border-color:#e0b440}.lb.po{border:0;background:none;font-size:16px;font-weight:800;text-shadow:0 0 3px #000,0 1px 2px #000}
 #cam{display:none!important}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#ff000000 40%,#ff2010aa 100%)}
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="lbls"></div>
+<div id="hurt"></div>
 <div id="msg" role="status">Laddar …</div>
 <button type="button" id="cam">Panorama</button>
 <div id="stick" hidden><i></i></div>
 <script src="startby/glb.js?v=4"></script>
+<script src="startby/rig.js?v=1"></script>
 <script src="startby/regler.js?v=4"></script>
-<script src="startby/zon.js?v=1"></script>
+<script src="startby/zon.js?v=2"></script>
 </body>
 </html>

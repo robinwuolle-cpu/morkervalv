@@ -4,10 +4,10 @@
 (function(){
 'use strict';
 if(/[?&]gammalstad=1/.test(location.search)||typeof Z==='undefined'||typeof P==='undefined')return;
-const OK={aska:1},U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet();
+const OK={aska:1},U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet();const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1};
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=1';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=2';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null}}
 addEventListener('message',e=>{if(e.origin===location.origin&&fr&&e.source===fr.contentWindow&&e.data&&e.data.t==='ready'){ready=true;mapZ=null}});
@@ -19,8 +19,10 @@ setInterval(()=>{
  const now=performance.now(),R=1500,mobsOut=[];
  for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;const b=MT[m.t]||{};
   mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv})}
- post({t:'st',hero:{x:P.x,y:P.y,f:P.face,sw:P.swc,dead:P.dead>0},mobs:mobsOut,
-  peers:[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<R).map(q=>({id:q.id,n:q.n,x:q.x,y:q.y,f:q.f,sw:q.lsw}))});
+ post({t:'st',hero:{x:P.x,y:P.y,f:P.face,sw:P.swc,dead:P.dead>0,hp:P.hp,lk:(()=>{try{return lkFull()}catch(e){return null}})()},shots:shots.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<R).slice(0,40).map(q=>({x:Math.round(q.x),y:Math.round(q.y),vx:Math.round(q.vx),vy:Math.round(q.vy),c:q.c})),mobs:mobsOut,
+  peers:[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<R).map(q=>({id:q.id,n:q.n,x:q.x,y:q.y,f:q.f,sw:q.lsw,lk:q.lk}))});
+ const nf=[];for(const o of fx)if(!seenFx.has(o)){seenFx.add(o);if(FXK[o.k]&&Math.hypot((o.x!==undefined?o.x:o.x1)-P.x,(o.y!==undefined?o.y:o.y1)-P.y)<1100)nf.push({k:o.k,x:o.x,y:o.y,r:o.r,c:o.c,a:o.a,x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2,dur:o.m||o.t})}
+ if(nf.length)post({t:'fx',l:nf.slice(0,20)});
  for(const o of txt)if(!sent.has(o)){sent.add(o);if(Math.hypot(o.x-P.x,o.y-P.y)<900)post({t:'pop',x:o.x,y:o.y,txt:String(o.s).slice(0,24),c:o.c})}
  if(now-(setInterval.pt||0)>250){setInterval.pt=now;
   post({t:'props',nodes:(Z.nodes||[]).filter(n=>Math.hypot(n.x-P.x,n.y-P.y)<R).map(n=>({x:Math.round(n.x),y:Math.round(n.y),o:n.ore?1:0,a:now>=n.cd?1:0})),

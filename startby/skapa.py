@@ -401,27 +401,20 @@ def paladin():
         for k in (-1,1):
             tube(m,'p_horn',[(k*.28,1.38,0),(k*.5,1.41,0),(k*.585,1.6,0),(k*.5,1.78,0),(k*.37,1.92,0)],[.036,.036,.03,.022,.002])
     part('Huvud',(0,.78,0),head)
-    # ---- flytande kubhänder och yxan (rör sig som ett stycke) ----
+    # ---- flytande kubhänder vid sidorna; vapen och sköld sätts på i spelet (Grip/GripV markerar händerna) ----
     SH=(0,.8,0)
-    B=np.array((-.5,0.0,.34));Tt=np.array((.62,1.55,.22));d=(Tt-B)/np.linalg.norm(Tt-B)
-    at=lambda t:B+(Tt-B)*t
-    for n_,t,k in (('Arm_V',.47,1),('Arm_H',.18,-1)):
-        def hand(m,t=t,k=k):
-            c=at(t);blk(m,'p_skin',c[1]-.1,c[1]+.1,c[0],c[2],.2,.2,rot=.35*k)
+    HAND={'Arm_H':(.42,.5,.1),'Arm_V':(-.42,.5,.1)}
+    for n_,k in (('Arm_V',1),('Arm_H',-1)):
+        def hand(m,c=HAND[n_],k=k):
+            blk(m,'p_skin',c[1]-.1,c[1]+.1,c[0],c[2],.2,.2,rot=.35*k)
         part(n_,SH,hand)
-    def axe(m):
-        tube(m,'p_pole',[B,Tt+d*.12],[.026,.026])
-        tube(m,'p_boot',[B+d*.0,B+d*.07],[.034,.034])
-        s0=at(.8);tube(m,'p_socket',[s0,s0+d*.17],[.052,.052])
-        n=np.array([-d[1],d[0],0.]);n/=np.linalg.norm(n)
-        su=[(0,.04),(.02,.26),(.1,.46),(.25,.55),(.4,.42),(.37,.04)]
-        base=at(.83);pts=[base+d*s+n*u for s,u in su]
-        for dz,flip in ((.014,False),(-.014,True)):
-            q=[p+np.array([0,0,dz]) for p in pts];m.poly('p_axe',q[::-1] if flip else q,shade=1)
-        for i in range(len(pts)):
-            j=(i+1)%len(pts);a,b=pts[i],pts[j]
-            m.poly('p_axe2' if 1<=i<=3 else 'p_axe',[a+np.array([0,0,.014]),b+np.array([0,0,.014]),b-np.array([0,0,.014]),a-np.array([0,0,.014])],shade=1)
-    part('Hammare',SH,axe)
+    for n_,c in (('Grip',HAND['Arm_H']),('GripV',HAND['Arm_V'])):
+        def mk(m,c=c): m.tri('p_skin',[c,(c[0]+.03,c[1],c[2]),(c[0],c[1]+.03,c[2])],[(0,0),(1,0),(0,1)],1)
+        part(n_,SH,mk)
+    def hatt(m):
+        m.cyl('v_hatt',(0,1.4,0),(0,1.44,0),.62,.62,10);m.cyl('v_hatt',(0,1.44,0),(0,2.25,0),.4,.02,8)
+        m.cyl('v_guld',(0,1.44,0),(0,1.5,0),.42,.42,10)
+    part('Hatt',(0,.78,0),hatt)
     return P
 
 # ---------- Kronstads funktioner som stånd, portar och dörrar (stationer.json läses av js/14-stad3d.js) ----------
@@ -600,7 +593,7 @@ def write(path,statics,pals):
         def track(n_,path,vals,t):
             sm.append({'input':ti,'output':add(vals,t)});ch.append({'sampler':len(sm)-1,'target':{'node':kids[n_],'path':path}})
         base={n_:np.array(p) for n_,m,p in paladin()}
-        for n_,amp in (('Bal',.01),('Huvud',.02),('Arm_V',.015),('Arm_H',.015),('Hammare',.015)):
+        for n_,amp in (('Bal',.01),('Huvud',.02),('Arm_V',.015),('Arm_H',.015)):
             track(n_,'translation',np.array([base[n_]+[0,amp*k,0] for k in (0,.6,1,.6,0)]),'VEC3')
         anims.append({'name':'Idle','samplers':sm,'channels':ch})
     images=[];materials=[]
@@ -626,7 +619,8 @@ PALETT={'puts':(244,232,206),'sten':(205,196,178),'plank':(196,136,82),'timmer':
  'p_plate':(206,212,228),'p_plate2':(146,158,190),'p_guld':(238,186,62),'p_guld2':(198,138,44),'p_tabard':(52,92,190),'p_tabard2':(40,72,160),'p_tabard3':(72,114,210),'p_brun':(130,86,52),'p_hud':(232,176,136),'p_hud2':(198,128,96),'p_har':(222,180,96),'p_duk':(244,240,230),'p_iris':(50,100,190),
  'tunika':(122,200,228),'tunika2':(96,178,214),'tunika3':(138,212,234),'helm':(92,128,204),'helm2':(138,176,222),'stal3':(196,200,212),'schild':(98,128,170),'schild3':(122,150,150),'klinga':(122,152,214),'klinga2':(94,122,190),'klinga3':(176,200,238),'iris':(40,56,110),'mantel2':(44,72,160),'byxa':(54,78,132),'laderbrun':(176,108,58),'stal':(158,164,180),'stal2':(110,122,152),'schild2':(132,164,186),'har':(112,72,60),'hud2':(196,126,92),'svart':(36,40,58),
  'vitsten':(246,240,222),'moln':(246,246,240),
- 'ben':(238,232,214),'ben2':(204,194,170),'svart':(34,28,38),'zomb':(108,146,76),'zomb2':(82,110,58),'lump':(100,76,60),'gast':(178,190,238),'gast2':(138,152,216),'demon':(176,28,48),'demon2':(110,20,36),'varg':(214,226,236),'varg2':(160,176,192)}
+ 'ben':(238,232,214),'ben2':(204,194,170),'svart':(34,28,38),'zomb':(108,146,76),'zomb2':(82,110,58),'lump':(100,76,60),'gast':(178,190,238),'gast2':(138,152,216),'demon':(176,28,48),'demon2':(110,20,36),'varg':(214,226,236),'varg2':(160,176,192),
+ 'v_stal':(186,194,210),'v_ed':(228,234,246),'v_skaft':(112,78,50),'v_guld':(238,186,62),'v_skold':(98,128,190),'v_skold2':(226,196,100),'v_hatt':(86,60,140)}
 def maling(c,seed):
     r=np.random.RandomState(seed);g=r.rand(5,5)
     big=np.array(Image.fromarray((g*255).astype('uint8')).resize((32,32),Image.BICUBIC),float)/255-.5
@@ -634,6 +628,51 @@ def maling(c,seed):
     a=np.array(c,float)[None,None,:]*(1+.04*big[...,None]+.015*fin[...,None])
     return Image.fromarray(np.clip(a,0,255).astype('uint8'))
 mats={k:(maling(c,i) if k.startswith('p_') else Image.new('RGB',(4,4),c)) for i,(k,c) in enumerate(PALETT.items())}
+
+# ---------- vapen och sköld (grepp i origo, bladet längs +Y, platt sida mot +Z) ----------
+def vapen(kind):
+    m=Mesh();B=m.box
+    def klinga(w,y0,y1,t=.025,mat='v_stal'):
+        B(mat,(0,(y0+y1)/2,0),(w,y1-y0-.1,t),1);B('v_ed',(0,(y0+y1)/2,0),(w*.4,y1-y0-.1,t+.008),1)
+        for z in (t/2,-t/2): m.poly(mat,[(-w/2,y1-.1,z),(w/2,y1-.1,z),(0,y1+.08,0)][::1 if z>0 else -1],shade=1)
+    if kind=='svard':
+        B('v_skaft',(0,0,0),(.05,.22,.05),1);B('v_guld',(0,-.13,0),(.08,.05,.08),1);B('v_guld',(0,.12,0),(.32,.05,.08),1);klinga(.1,.14,.95)
+    elif kind=='dolk':
+        B('v_skaft',(0,0,0),(.045,.18,.045),1);B('v_guld',(0,.1,0),(.18,.04,.07),1);klinga(.07,.12,.5,.02)
+    elif kind=='yxa':
+        B('v_skaft',(0,.2,0),(.05,.85,.05),1);B('v_guld',(0,-.2,0),(.07,.05,.07),1)
+        pts=[(0,.52),(.12,.6),(.3,.7),(.34,.45),(.3,.25),(.12,.32),(0,.4)]
+        for z,f in ((.02,1),(-.02,-1)): m.poly('v_stal',[(x,y,z) for x,y in pts][::f],shade=1)
+        for i in range(len(pts)):
+            j=(i+1)%len(pts);a,b=pts[i],pts[j];m.poly('v_ed' if i in(2,3,4) else 'v_stal',[(a[0],a[1],.02),(b[0],b[1],.02),(b[0],b[1],-.02),(a[0],a[1],-.02)],shade=1)
+    elif kind=='klubba':
+        B('v_skaft',(0,.2,0),(.06,.8,.06),1);B('v_guld',(0,-.2,0),(.08,.05,.08),1);B('v_stal',(0,.68,0),(.2,.3,.2),1);B('v_ed',(0,.68,0),(.23,.1,.23),1)
+        for sx,sz in ((.12,0),(-.12,0),(0,.12),(0,-.12)): B('v_ed',(sx,.68,sz),(.06,.06,.06),1)
+        B('v_ed',(0,.86,0),(.07,.08,.07),1)
+    elif kind=='glaiv':
+        B('v_skaft',(0,.5,0),(.05,1.9,.05),1);B('v_guld',(0,-.35,0),(.07,.06,.07),1);B('v_guld',(0,1.4,0),(.09,.08,.09),1)
+        pts=[(0,1.42),(.16,1.5),(.18,1.85),(.06,2.1),(0,2.2),(-.04,1.9)]
+        for z,f in ((.015,1),(-.015,-1)): m.poly('v_stal',[(x,y,z) for x,y in pts][::f],shade=1)
+        for i in range(len(pts)):
+            j=(i+1)%len(pts);a,b=pts[i],pts[j];m.poly('v_ed',[(a[0],a[1],.015),(b[0],b[1],.015),(b[0],b[1],-.015),(a[0],a[1],-.015)],shade=1)
+    elif kind=='stav':
+        B('v_skaft',(0,.4,0),(.055,1.7,.055),1);B('v_guld',(0,1.28,0),(.14,.05,.14),1)
+        for sx in (-.1,.1): B('v_guld',(sx,1.42,0),(.04,.28,.04),1)
+        B('blaljus',(0,1.45,0),(.17,.17,.17),1,shade=1)
+    elif kind=='bage':
+        n=9
+        for i in range(n):
+            y0=-.6+1.2*i/n;y1=-.6+1.2*(i+1)/n;z0=.2*(1-(y0/.6)**2)+.0;z1=.2*(1-(y1/.6)**2)
+            B('v_skaft',(0,(y0+y1)/2,(z0+z1)/2),(.045,abs(y1-y0)+.04,.05),1,0,shade=None)
+        B('v_ed',(0,0,-.02),(.012,1.2,.012),1);B('v_guld',(0,0,.2),(.06,.16,.07),1)
+    elif kind=='skold':
+        pts=[(-.3,.3),(.3,.3),(.3,0),(0,-.38),(-.3,0)]
+        m.poly('v_skold',[(x,y,.04) for x,y in pts],shade=1);m.poly('v_skold',[(x,y,-.04) for x,y in pts][::-1],shade=.6)
+        for i in range(len(pts)):
+            j=(i+1)%len(pts);a,b=pts[i],pts[j];m.poly('v_skold2',[(a[0],a[1],.045),(b[0],b[1],.045),(b[0],b[1],-.045),(a[0],a[1],-.045)],shade=1)
+        B('v_skold2',(0,.05,.06),(.2,.2,.06),1);B('v_stal',(0,.05,.1),(.1,.1,.04),1)
+    return m
+for _k in ('svard','dolk','yxa','klubba','glaiv','stav','bage','skold'): write('vapen_%s.glb'%_k,[('Vapen',vapen(_k),0,0,0)],[])
 write('karta.glb',objects,[])
 write('paladin.glb',[],[('Paladin',(0,0,0),0,1)])
 for _k in ('skelett','vandod','gast'): write('mob_%s.glb'%_k,[('Monster',monster(_k),0,0,0)],[])

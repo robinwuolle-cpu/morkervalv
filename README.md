@@ -24,3 +24,9 @@ I zonen `stad` ligger startbyn (`startby.html?inb=1`) som ett lager över spelet
 ## 3D-zoner (js/15-zon3d.js, zon.html, startby/zon.js)
 Glödängarna (`aska`) ritas i 3D: terrängen byggs i webbläsaren ur zonens egna rutnät (`Z.M`), monstren är 3D-modeller (skelett, vandöd, gast; `startby/mob_*.glb`, genereras av `skapa.py`) och hjälten/andra spelare är paladiner. Spelet styr fortfarande allt (rörelse, strid, plundring, portar); `zon.html` är en ren vy i en iframe som släpper igenom alla pekhändelser. Skadesiffror och monstrens livsmätare visas som etiketter. Andra zoner är oförändrade 2D. Gamla läget: `?gammalstad=1`.
 Den gamla 2D-skinnen för Kronstad (13-lagpoly.js) är borttagen; Kronstads 2D-karta finns kvar bara som osynlig logik bakom 3D-byn (stationer, portar, dörrar). Backup: grenen `backup-fore-kronstad-3d`.
+
+## Karaktären i 3D (startby/rig.js)
+Byn och zonerna delar samma rigg (`MVRIG`): spring (vapnet i ena handen vid sidan), slag (ena foten fram, framåtlut, svep; klasserna 1h, dagger, 2h, staff, bow), rekyl när man blir träffad, och utrustning ur spelets `lkFull()`:
+- vapen (`Svärd/Yxa/Klubba/Dolk/Båge/Stav/Glaiv` → `startby/vapen_*.glb`), sköld (`sh` 1–7), rustningsfärg (Pansar/Brynja/Läder/Klädnad), hjälm (Hjälm/Huva/Spetshatt) och raritetsfärg (0–4) på kantyta, ring och horn.
+- Andra spelares utrustning ritas ur `q.lk`.
+Zonerna ritar dessutom spelets effekter (ring, båge, smäll, stråle, pelare, skott), träfffunken och röd blixt när du blir träffad. Modellerna genereras av `startby/skapa.py`.
