@@ -22,7 +22,7 @@ I zonen `stad` ligger startbyn (`startby.html?inb=1`) som ett lager över spelet
 - Tangenter WASD/pilar styr 3D-hjälten; övriga tangenter skickas vidare till spelet. Slag-knappen skickar slag till 3D-hjälten.
 
 ## 3D-zoner (js/15-zon3d.js, zon.html, startby/zon.js)
-Glödängarna (`aska`) ritas i 3D: terrängen byggs i webbläsaren ur zonens egna rutnät (`Z.M`), monstren är 3D-modeller (skelett, vandöd, gast; `startby/mob_*.glb`, genereras av `skapa.py`) och hjälten/andra spelare är paladiner. Spelet styr fortfarande allt (rörelse, strid, plundring, portar); `zon.html` är en ren vy i en iframe som släpper igenom alla pekhändelser. Skadesiffror och monstrens livsmätare visas som etiketter. Andra zoner är oförändrade 2D. Gamla läget: `?gammalstad=1`.
+Glödängarna (`aska`), Lagarenan (`larena`) och Arena 1 mot 1 (`ar1:*`, Kolosseum med grindar, nedräkning och STRID-text) ritas i 3D: terrängen byggs i webbläsaren ur zonens egna rutnät (`Z.M`), monstren är 3D-modeller (skelett, vandöd, gast; `startby/mob_*.glb`, genereras av `skapa.py`) och hjälten/andra spelare är paladiner. Spelet styr fortfarande allt (rörelse, strid, plundring, portar); `zon.html` är en ren vy i en iframe som släpper igenom alla pekhändelser. Skadesiffror och monstrens livsmätare visas som etiketter. Andra zoner är oförändrade 2D. Gamla läget: `?gammalstad=1`.
 Den gamla 2D-skinnen för Kronstad (13-lagpoly.js) är borttagen; Kronstads 2D-karta finns kvar bara som osynlig logik bakom 3D-byn (stationer, portar, dörrar). Backup: grenen `backup-fore-kronstad-3d`.
 
 ## Karaktären i 3D (startby/rig.js)

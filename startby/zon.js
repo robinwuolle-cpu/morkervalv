@@ -66,7 +66,7 @@ const animate=(R,st)=>MVRIG.animate(R,st,G,refresh);
 
 const UNIT=48,CH=24;
 /* teman per zon (färger i sRGB 0..255); okända zoner får en neutral standard */
-const THEMES={aska:{f:[[70,58,52],[78,64,56],[64,53,48],[84,66,56]],ember:[240,110,40],wt:[116,88,74],ws:[66,50,46],w:[255,120,44],sky:[[.07,.04,.08],[.62,.26,.12]],fog:[.30,.13,.10],amb0:[.34,.26,.30],amb1:[.58,.46,.50],fr:[34,100]}};
+const THEMES={arena:{f:[[218,194,144],[210,184,134],[224,200,150],[204,178,128]],ember:[170,140,96],wt:[196,160,112],ws:[158,124,88],w:[90,150,200],sky:[[.28,.5,.82],[.86,.82,.7]],fog:[.80,.74,.62],amb0:[.46,.43,.43],amb1:[.72,.68,.64],fr:[28,80],wh:[2.6,3.2]},aska:{f:[[70,58,52],[78,64,56],[64,53,48],[84,66,56]],ember:[240,110,40],wt:[116,88,74],ws:[66,50,46],w:[255,120,44],sky:[[.07,.04,.08],[.62,.26,.12]],fog:[.30,.13,.10],amb0:[.34,.26,.30],amb1:[.58,.46,.50],fr:[34,100]}};
 let TH=THEMES.aska,MAP=null,chunks=[],props=null,PAINT=null;
 const lin=c=>c.map(v=>Math.pow(v/255,2.2));
 const hash=(a,b,c)=>{let x=Math.imul((a|0)+101,374761393)^Math.imul((b|0)+977,668265263)^Math.imul((c|0)+13,1274126177);x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967296};
@@ -91,7 +91,7 @@ function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=
     tri(B,[x,j,y+1],[x+1,j2,y+1],[x+1,j,y],col);tri(B,[x,j,y+1],[x+1,j,y],[x,j2,y],col.map(v=>v*1.06));
     if(h2>.985){const e=EM.map(v=>v*(.7+.6*h));box(B,x+.5,0,y+.5,.14,.05,.14,e)}continue}
    const nb=[at(x,y-1),at(x+1,y),at(x,y+1),at(x-1,y)];if(nb.every(wall)&&at(x-1,y-1)>0&&at(x+1,y-1)>0&&at(x-1,y+1)>0&&at(x+1,y+1)>0&&!(nb[0]===3||nb[1]===3||nb[2]===3||nb[3]===3)&&wall(at(x-1,y-1))&&wall(at(x+1,y-1))&&wall(at(x-1,y+1))&&wall(at(x+1,y+1)))continue;
-   const H=.8+h*1.5+(h2>.8?.8:0),ap=[x+.5+(h2-.5)*.4,H+.45+h*.5,y+.5+(h-.5)*.4],col=WT.map(v=>v*(.85+.3*h2)),sd=WS.map(v=>v*(.8+.3*h));
+   const H=TH.wh?TH.wh[0]+h*(TH.wh[1]-TH.wh[0]):.8+h*1.5+(h2>.8?.8:0),ap=[x+.5+(h2-.5)*.4,H+.45+h*.5,y+.5+(h-.5)*.4],col=WT.map(v=>v*(.85+.3*h2)),sd=WS.map(v=>v*(.8+.3*h));
    const c=[[x,H,y],[x+1,H,y],[x+1,H,y+1],[x,H,y+1]];
    for(let i=0;i<4;i++)tri(B,c[i],c[(i+1)%4],ap,col.map(v=>v*(i%2?1.0:.82)));
    if(nb[0]!==1&&nb[0]!==2)quad(B,[x+1,0,y],[x,0,y],[x,H,y],[x+1,H,y],sd);
@@ -107,6 +107,7 @@ function buildProps(st){const B=Buf(),w=lin([226,226,230]);
  for(const c of st.torches||[]){const x=c.x/UNIT,z=c.y/UNIT;box(B,x,0,z,.14,1.7,.14,lin([88,62,44]));cone(B,x,1.7,z,.26,.5,lin([255,170,60]),5)}
  for(const c of st.wps||[]){const x=c.x/UNIT,z=c.y/UNIT;box(B,x,0,z,1.1,.3,1.1,lin([150,150,160]));cone(B,x,.3,z,.5,1.8,lin([100,190,255]),6)}
  for(const c of st.portals||[]){const x=c.x/UNIT,z=c.y/UNIT;box(B,x-1.3,0,z,.6,3.4,.6,lin([110,100,130]));box(B,x+1.3,0,z,.6,3.4,.6,lin([110,100,130]));box(B,x,3.2,z,3.2,.5,.6,lin([110,100,130]));box(B,x,.1,z,2,3,.1,lin([170,90,255]))}
+ for(const g of st.gates||[]){const z=(g.y0+g.y1+1)/2,len=g.y1-g.y0+1,x=g.x+.5;if(g.closed){box(B,x,0,z,.35,3.4,len,lin([70,66,74]));for(let k=0;k<len*3;k++)box(B,x+.22,0,g.y0+.2+k/3,.08,3.4,.08,lin([150,140,120]))}else{box(B,x,3.0,z,.5,.5,len+.4,lin([120,112,100]));box(B,x,0,g.y0-.15,.5,3.2,.3,lin([120,112,100]));box(B,x,0,g.y1+1.15,.5,3.2,.3,lin([120,112,100]))}}
  for(const c of st.st||[]){const x=c.x/UNIT,z=c.y/UNIT;box(B,x,0,z,.14,2,.14,lin([88,62,44]));box(B,x,1.5,z,1.0,.6,.1,lin([226,214,170]))}
  if(props)gl.deleteVertexArray(props.vao);props=B.p.length?upload(B):null}
 
@@ -149,9 +150,10 @@ const label=(id,cls)=>{let e=LB.get(id);if(!e){e={d:document.createElement('div'
 const pops=[];
 
 addEventListener('message',async e=>{const m=e.data;if(!m||e.source!==parent)return;
- if(m.t==='map'){TH=THEMES[m.z]||TH;MAP={z:m.z,N:m.N};buildMap(m.N,m.M);say('')}
+ if(m.t==='map'){TH=THEMES[m.th||m.z]||TH;MAP={z:m.z,N:m.N};buildMap(m.N,m.M);say('')}
  else if(m.t==='st'){ST=m;ST.at=performance.now();SH.length=0;for(const q of m.shots||[])SH.push(Object.assign({col:hexc(q.c)},q));if(!HS.init&&m.hero){HS.pos=[m.hero.x/UNIT,m.hero.y/UNIT];HS.init=true}}
  else if(m.t==='props')buildProps(m)
+ else if(m.t==='ban'){const b=$('#ban');b.replaceChildren(...(m.l||[]).map(([t,c,f])=>{const d=document.createElement('div');d.textContent=t;d.style.color=c;d.style.fontSize=f+'px';return d}))}
  else if(m.t==='fx')for(const e of m.l)addFx(e)
  else if(m.t==='pop')pops.push({x:m.x/UNIT,z:m.y/UNIT,y:2.2,t:0,txt:m.txt,c:m.c||'#fff'})});
 parent.postMessage({t:'ready'},location.origin);

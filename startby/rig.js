@@ -17,7 +17,7 @@ const SHT=[null,[98,128,190],[150,162,178],[84,150,92],[214,172,72],[120,122,134
 const BASE={p_chest:[212,150,98],p_helm:[60,94,104],p_horn:[238,230,226],p_ring:[238,142,38],v_ed:[228,234,246],v_skold:[98,128,190]};
 const div=(m,t)=>t.map((v,i)=>v/m[i]);
 /* tid per klass: arm = handens bågvinkel (vind-upp, slag), wa = vapnets lutning (vila, vind-upp, slag; 0 = rakt upp, 1.57 = framåt) */
-const CL={'1h':{arm:[1.6,-1.2],wa:[2.45,-.5,2.1],run:2.45},'dagger':{arm:[.9,-1.0],wa:[2.3,.4,1.7],run:2.3},'2h':{arm:[1.7,-1.1],wa:[.25,-1.0,2.2],run:.25,two:1},
+const CL={'1h':{arm:[1.6,-1.2],wa:[.35,-.9,2.1],run:.35},'dagger':{arm:[.9,-1.0],wa:[.5,-.4,1.7],run:.5},'2h':{arm:[1.7,-1.1],wa:[.25,-1.0,2.2],run:.25,two:1},
  'staff':{arm:[2.0,-.5],wa:[.12,-.5,1.3],run:.12,two:1},'bow':{arm:[0,0],wa:[0,0,0],run:0},'none':{arm:[1.4,-1.1],wa:[0,0,0],run:0}};
 function makeRig(obj){const nodes=obj.model.nodes,id=n=>nodes.findIndex(x=>x.name===n),pi=n=>obj.model.parts.findIndex(p=>p.name===n);
  const R={obj,nodes,id,rest:nodes.map(n=>({t:n.t.slice(),r:n.r.slice()})),rootNode:id('Paladin'),UPPER:['Bal','Huvud','Arm_V','Arm_H','Grip','GripV','Hatt'].filter(n=>id(n)>=0),gi:pi('Grip'),gv:pi('GripV'),weapons:[]};
