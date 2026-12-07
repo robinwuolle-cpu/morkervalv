@@ -1,0 +1,30 @@
+/* 3D-zoner: zon.html (iframe) ritar spelets egen zon i 3D. Spelet styr allt (rörelse, strid, plundring, portar);
+   den här filen skickar bara läget (hjälte, monster, andra spelare, föremål) till vyn. Iframen släpper igenom alla pekhändelser,
+   så spelets egen styrning fungerar oförändrad. Stäng av med ?gammalstad=1 (gäller även zonerna). */
+(function(){
+'use strict';
+if(/[?&]gammalstad=1/.test(location.search)||typeof Z==='undefined'||typeof P==='undefined')return;
+const OK={aska:1},U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet();
+const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
+function show(on){if(on===vis)return;vis=on;
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=1';fr.setAttribute('tabindex','-1');
+  fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
+  fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null}}
+addEventListener('message',e=>{if(e.origin===location.origin&&fr&&e.source===fr.contentWindow&&e.data&&e.data.t==='ready'){ready=true;mapZ=null}});
+const near=(l,k)=>l.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<k).map(e=>({x:Math.round(e.x),y:Math.round(e.y)}));
+setInterval(()=>{
+ const inGame=typeof hero!=='undefined'&&hero&&Z&&OK[Z.z]&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);
+ if(!vis||!ready)return;
+ if(mapZ!==Z.z){mapZ=Z.z;post({t:'map',z:Z.z,N:Z.N,M:Uint8Array.from(Z.M)})}
+ const now=performance.now(),R=1500,mobsOut=[];
+ for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;const b=MT[m.t]||{};
+  mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv})}
+ post({t:'st',hero:{x:P.x,y:P.y,f:P.face,sw:P.swc,dead:P.dead>0},mobs:mobsOut,
+  peers:[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<R).map(q=>({id:q.id,n:q.n,x:q.x,y:q.y,f:q.f,sw:q.lsw}))});
+ for(const o of txt)if(!sent.has(o)){sent.add(o);if(Math.hypot(o.x-P.x,o.y-P.y)<900)post({t:'pop',x:o.x,y:o.y,txt:String(o.s).slice(0,24),c:o.c})}
+ if(now-(setInterval.pt||0)>250){setInterval.pt=now;
+  post({t:'props',nodes:(Z.nodes||[]).filter(n=>Math.hypot(n.x-P.x,n.y-P.y)<R).map(n=>({x:Math.round(n.x),y:Math.round(n.y),o:n.ore?1:0,a:now>=n.cd?1:0})),
+   chests:(Z.chests||[]).filter(c=>!hero.ch.includes(c.id)&&Math.hypot(c.x-P.x,c.y-P.y)<R).map(c=>({x:c.x,y:c.y})),
+   torches:near(Z.torches||[],R),wps:near(Z.wps||[],R),portals:near(Z.portals||[],R),st:near(Z.st||[],R)})}
+},33);
+})();

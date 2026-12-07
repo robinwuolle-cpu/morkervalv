@@ -481,6 +481,29 @@ for i,(n,x,z,r) in enumerate((('Stugan vid dammen',-13.2,9.4,.2),('Väverskans h
     place('Dorr_%d'%(i+1),dorr(),x,z,r,.4);SL['doors'].append({'n':n,'i':[5,6,8][i],'x':x,'z':z})
 _json.dump(SL,open('stationer.json','w'),ensure_ascii=False,indent=1)
 
+
+# ---------- monster till 3D-zonerna (ett nod per modell, rör sig via värdspelet) ----------
+def monster(kind):
+    m=Mesh();B=m.box
+    if kind=='skelett':
+        for sx in (-.14,.14): B('ben',(sx,.4,0),(.14,.8,.14),1)
+        B('ben2',(0,.85,0),(.4,.2,.22),1);B('ben',(0,1.2,0),(.5,.5,.28),1)
+        for y in (1.06,1.2,1.34): B('ben2',(0,y,.15),(.5,.06,.03),1)
+        B('ben',(-.34,1.15,.06),(.12,.6,.12),1);B('ben',(.34,1.1,.3),(.12,.12,.6),1);B('jarn',(.34,1.15,.7),(.06,.06,.95),1)
+        B('ben',(0,1.62,.02),(.34,.32,.32),1);B('ben2',(0,1.43,.08),(.24,.08,.22),1)
+        for sx in (-.09,.09): B('svart',(sx,1.64,.18),(.1,.1,.03),1);B('ljus',(sx,1.64,.2),(.05,.05,.02),1,shade=1)
+    elif kind=='vandod':
+        for sx in (-.16,.16): B('zomb2',(sx,.4,0),(.18,.8,.18),1)
+        B('lump',(0,.85,.02),(.6,.3,.38),1);B('zomb',(0,1.15,.07),(.55,.55,.34),1)
+        for sx in (-.36,.36): B('zomb',(sx,1.12,.4),(.16,.16,.75),1)
+        B('zomb',(0,1.55,.22),(.36,.36,.36),1);B('zomb2',(0,1.78,.22),(.38,.08,.38),1)
+        for sx in (-.1,.1): B('ljus',(sx,1.58,.41),(.07,.07,.03),1,shade=1)
+    elif kind=='gast':
+        m.cyl('gast',(0,.25,0),(0,1.35,0),.62,.36,8);m.cyl('gast',(0,1.35,0),(0,1.8,0),.36,.26,8)
+        for sx in (-.52,.52): B('gast2',(sx,1.0,.1),(.12,.55,.12),1)
+        for sx in (-.1,.1): B('blaljus',(sx,1.6,.25),(.08,.1,.03),1,shade=1)
+        B('svart',(0,1.45,.27),(.1,.1,.03),1)
+    return m
 # ---------- mark och landskap ----------
 def axis():
     out=[-75.0]
@@ -602,7 +625,8 @@ PALETT={'puts':(244,232,206),'sten':(205,196,178),'plank':(196,136,82),'timmer':
  'p_helm':(60,94,104),'p_horn':(238,230,226),'p_skin':(220,158,106),'p_chest':(212,150,98),'p_brun2':(80,50,30),'p_ring':(238,142,38),'p_boot':(52,40,34),'p_pole':(98,78,16),'p_axe':(58,88,98),'p_axe2':(88,122,132),'p_socket':(122,134,136),
  'p_plate':(206,212,228),'p_plate2':(146,158,190),'p_guld':(238,186,62),'p_guld2':(198,138,44),'p_tabard':(52,92,190),'p_tabard2':(40,72,160),'p_tabard3':(72,114,210),'p_brun':(130,86,52),'p_hud':(232,176,136),'p_hud2':(198,128,96),'p_har':(222,180,96),'p_duk':(244,240,230),'p_iris':(50,100,190),
  'tunika':(122,200,228),'tunika2':(96,178,214),'tunika3':(138,212,234),'helm':(92,128,204),'helm2':(138,176,222),'stal3':(196,200,212),'schild':(98,128,170),'schild3':(122,150,150),'klinga':(122,152,214),'klinga2':(94,122,190),'klinga3':(176,200,238),'iris':(40,56,110),'mantel2':(44,72,160),'byxa':(54,78,132),'laderbrun':(176,108,58),'stal':(158,164,180),'stal2':(110,122,152),'schild2':(132,164,186),'har':(112,72,60),'hud2':(196,126,92),'svart':(36,40,58),
- 'vitsten':(246,240,222),'moln':(246,246,240)}
+ 'vitsten':(246,240,222),'moln':(246,246,240),
+ 'ben':(238,232,214),'ben2':(204,194,170),'svart':(34,28,38),'zomb':(108,146,76),'zomb2':(82,110,58),'lump':(100,76,60),'gast':(178,190,238),'gast2':(138,152,216),'demon':(176,28,48),'demon2':(110,20,36),'varg':(214,226,236),'varg2':(160,176,192)}
 def maling(c,seed):
     r=np.random.RandomState(seed);g=r.rand(5,5)
     big=np.array(Image.fromarray((g*255).astype('uint8')).resize((32,32),Image.BICUBIC),float)/255-.5
@@ -612,6 +636,7 @@ def maling(c,seed):
 mats={k:(maling(c,i) if k.startswith('p_') else Image.new('RGB',(4,4),c)) for i,(k,c) in enumerate(PALETT.items())}
 write('karta.glb',objects,[])
 write('paladin.glb',[],[('Paladin',(0,0,0),0,1)])
+for _k in ('skelett','vandod','gast'): write('mob_%s.glb'%_k,[('Monster',monster(_k),0,0,0)],[])
 # teman: byt färg på plagg utan att röra geometrin. Lägg till egna rader för nya föremål.
 TEMAN={
  'gryning':{'p_helm':(238,230,208),'p_horn':(240,190,72),'p_chest':(62,102,198),'p_ring':(255,214,92),'p_brun':(150,100,48),'p_axe':(210,216,228),'p_axe2':(244,200,90),'p_socket':(236,186,62),'p_pole':(120,84,40)},
