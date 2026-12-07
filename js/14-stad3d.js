@@ -18,7 +18,7 @@ function target(){if(!S)return null;let b=null,bd=R;
  return b}
 function sync(){if(!vis)return;const g=target()||park();P.x=g.x;P.y=g.y}
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=5';fr.setAttribute('allow','');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=6';fr.setAttribute('allow','');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#171c26;display:block';document.body.append(fr)}
   fr.style.display='block';sync()}
  else if(fr){fr.style.display='none';try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}

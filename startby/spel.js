@@ -43,7 +43,7 @@ const pr=link(VS,FS),skyPr=link(SVS,SFS),skyVao=gl.createVertexArray();gl.usePro
 const U={};for(const n of ['vp','light','tex','shadow','emissive','eye','center','sun','kind'])U[n]=gl.getUniformLocation(pr,n);
 const SU={pitch:gl.getUniformLocation(skyPr,'pitch'),aspect:gl.getUniformLocation(skyPr,'aspect')};
 
-async function open(url){const r=await fetch(url+'?v=4');if(!r.ok)throw new Error(url+' ('+r.status+')');
+async function open(url){const r=await fetch(url+'?v=5');if(!r.ok)throw new Error(url+' ('+r.status+')');
  const model=G.parse(await r.arrayBuffer()),posed=G.pose(model,null,0);
  const textures=await Promise.all(model.images.map(async im=>{const bmp=await createImageBitmap(new Blob([im.bytes],{type:im.mime}));
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bmp);gl.generateMipmap(gl.TEXTURE_2D);return t}));
@@ -61,7 +61,7 @@ catch(e){console.error(e);say('Kunde inte ladda: '+e.message+'. Sidan måste öp
 const grid=K.blockMap(town.model,town.posed);
 /* inbäddat läge (?inb=1): byn ligger över Kronstads spel; stationer ur stationer.json, tangenter och slag kommer från huvudspelet */
 const EMB=/[?&]inb=1/.test(location.search);let SLOTS=null;
-if(EMB){document.body.classList.add('inb');try{SLOTS=await (await fetch('startby/stationer.json?v=1')).json()}catch(e){say('Kunde inte läsa stationer: '+e.message)}}
+if(EMB){document.body.classList.add('inb');try{SLOTS=await (await fetch('startby/stationer.json?v=2')).json()}catch(e){say('Kunde inte läsa stationer: '+e.message)}}
 const lbl=$('#lbls'),LB=[];
 if(SLOTS)for(const s of [...SLOTS.st,...SLOTS.portals.map(p=>({n:p.n,x:p.x,z:p.z})),...SLOTS.doors]){const d=document.createElement('div');d.className='lb';d.textContent=s.n;lbl.append(d);LB.push({d,x:s.x,z:s.z})}
 
