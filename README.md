@@ -23,4 +23,5 @@ I zonen `stad` ligger startbyn (`startby.html?inb=1`) som ett lager över spelet
 - Gamla 2D-staden: `?gammalstad=1`. Backup före ändringen: grenen `backup-fore-kronstad-3d`.
 - Andra spelare i staden ritas som paladiner med namnskylt i 3D, och din 3D-position skickas (omräknad till gamla kartans koordinater) så att de ser dig, även i gamla 2D-läget.
 - Begränsningar: NPC-prat och monster i den gamla kartan syns inte i 3D-läget; alla klasser visas som paladinen; ingen strid i staden.
+- Under duell och PvP följer spelets position 3D-hjälten (i stället för att fästas vid stånd), så att striden räknar på din riktiga plats. Presensen skickas ~18 ggr/s i 3D-läget för lägre fördröjning.
 - Tangenter WASD/pilar styr 3D-hjälten; övriga tangenter skickas vidare till spelet. Slag-knappen skickar slag till 3D-hjälten.

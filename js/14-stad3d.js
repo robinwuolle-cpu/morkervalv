@@ -19,9 +19,11 @@ function target(){if(!S)return null;let b=null,bd=R;
  t(S.st,s=>Z.st.find(q=>q.k===s.k));t(S.portals,s=>(Z.portals||[]).find(q=>q.to===s.to));t(S.doors,s=>(Z.doors||[]).find(q=>q.i===s.i));
  return b}
 function nearPeer(){let b=null,bd=2.3;for(const q of peers.values()){if(q.z!=='stad'||q.dead)continue;const w=to3(q.x,q.y),d=Math.hypot(w.x-hx,w.z-hz);if(d<bd){bd=d;b={x:q.x-26,y:q.y}}}return b}
-function sync(){if(!vis)return;const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
+/* under duell och PvP måste spelets egen strid se din riktiga plats, så då följer P 3D-hjälten i stället för att fästas vid ett stånd */
+const realMode=()=>!!(P.duel||(typeof pvpOn==='function'&&pvpOn()));
+function sync(){if(!vis)return;if(realMode()){const m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;return}const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=7';fr.setAttribute('allow','');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=8';fr.setAttribute('allow','');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#171c26;display:block';document.body.append(fr)}
   fr.style.display='block';sync()}
  else if(fr){fr.style.display='none';try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
@@ -36,10 +38,11 @@ for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{if(!vis||e.isTrusted
  post({t:'key',d:1,key:e.key});e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('blur',()=>post({t:'clear'}));
 const bA=document.getElementById('bAtk');if(bA)bA.addEventListener('pointerdown',()=>{if(vis)post({t:'hit'})});
+setInterval(()=>{if(vis)sync()},50);
 setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);sync()},200);
 /* andra spelare i staden skickas till 3D-lagret */
-setInterval(()=>{if(!vis||!fr)return;const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead})}post({t:'peers',list})},100);
+setInterval(()=>{if(!vis||!fr)return;const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead})}post({t:'peers',list})},50);
 /* presensen (positionen andra ser) ska vara den riktiga 3D-positionen, inte den fastnålade */
-if(typeof pushPresence==='function'){const _pp=pushPresence;pushPresence=function(now){if(!vis)return _pp.apply(this,arguments);
+if(typeof pushPresence==='function'){const _pp=pushPresence;pushPresence=function(now){if(!vis)return _pp.apply(this,arguments);presT=Math.min(presT,now-55);
  const sx=P.x,sy=P.y,sf=P.face,m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;try{return _pp.apply(this,arguments)}finally{P.x=sx;P.y=sy;P.face=sf}}}
 })();
