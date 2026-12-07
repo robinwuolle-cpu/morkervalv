@@ -143,7 +143,7 @@ let hero,mobM={};
 try{say('Laddar …');const L=await Promise.all([open('startby/paladin.glb'),open('startby/mob_skelett.glb'),open('startby/mob_vandod.glb'),open('startby/mob_gast.glb')]);hero=L[0];mobM=[L[1],L[2],L[3]]}
 catch(e){console.error(e);say('Kunde inte ladda: '+e.message);return}
 const MOBI=t=>mobM[t>=0&&t<3?t:0];
-const R0=makeRig(hero),HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false};
+const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false};
 const PEERS=new Map(),LB=new Map();let ST=null,ZOOM=1,pend=new Set();
 const lbl=$('#lbls');
 const label=(id,cls)=>{let e=LB.get(id);if(!e){e={d:document.createElement('div'),vis:false};e.d.className='lb '+cls;lbl.append(e.d);LB.set(id,e)}return e};
@@ -154,6 +154,7 @@ addEventListener('message',async e=>{const m=e.data;if(!m||e.source!==parent)ret
  else if(m.t==='st'){ST=m;ST.at=performance.now();SH.length=0;for(const q of m.shots||[])SH.push(Object.assign({col:hexc(q.c)},q));if(!HS.init&&m.hero){HS.pos=[m.hero.x/UNIT,m.hero.y/UNIT];HS.init=true}}
  else if(m.t==='props')buildProps(m)
  else if(m.t==='ban'){const b=$('#ban');b.replaceChildren(...(m.l||[]).map(([t,c,f])=>{const d=document.createElement('div');d.textContent=t;d.style.color=c;d.style.fontSize=f+'px';return d}))}
+ else if(m.t==='swing'){if(HS.attack<0)HS.attack=0}
  else if(m.t==='fx')for(const e of m.l)addFx(e)
  else if(m.t==='pop')pops.push({x:m.x/UNIT,z:m.y/UNIT,y:2.2,t:0,txt:m.txt,c:m.c||'#fff'})});
 parent.postMessage({t:'ready'},location.origin);
