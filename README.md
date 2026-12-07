@@ -21,5 +21,6 @@ Ett Diablo-likt MMORPG för mobilen som spelas direkt i webbläsaren. Spelet lig
 ## Kronstad i 3D (js/14-stad3d.js)
 I zonen `stad` ligger startbyn (`startby.html?inb=1`) som ett lager över spelet. Spelets egna system används oförändrade: när 3D-hjälten står vid ett stånd, en port eller en dörr flyttas spelets position `P` till samma plats i den gamla kartan, så att knappen, panelerna, portarna och dörrarna fungerar som förut. Platserna står i `startby/stationer.json` och genereras av `startby/skapa.py` (stånd, waypointsten, anslagstavla, Hall of Fame, raidportal, dörrar).
 - Gamla 2D-staden: `?gammalstad=1`. Backup före ändringen: grenen `backup-fore-kronstad-3d`.
-- Begränsningar: spelare, NPC-prat och monster i den gamla kartan syns inte i 3D-läget; alla klasser visas som paladinen; ingen strid i staden.
+- Andra spelare i staden ritas som paladiner med namnskylt i 3D, och din 3D-position skickas (omräknad till gamla kartans koordinater) så att de ser dig, även i gamla 2D-läget.
+- Begränsningar: NPC-prat och monster i den gamla kartan syns inte i 3D-läget; alla klasser visas som paladinen; ingen strid i staden.
 - Tangenter WASD/pilar styr 3D-hjälten; övriga tangenter skickas vidare till spelet. Slag-knappen skickar slag till 3D-hjälten.

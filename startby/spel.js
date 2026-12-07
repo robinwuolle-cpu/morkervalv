@@ -66,11 +66,11 @@ const lbl=$('#lbls'),LB=[];
 if(SLOTS)for(const s of [...SLOTS.st,...SLOTS.portals.map(p=>({n:p.n,x:p.x,z:p.z})),...SLOTS.doors]){const d=document.createElement('div');d.className='lb';d.textContent=s.n;lbl.append(d);LB.push({d,x:s.x,z:s.z})}
 
 /* paladinens delar och viloläge */
-const nodes=hero.model.nodes,id=n=>nodes.findIndex(x=>x.name===n),rest=nodes.map(n=>({t:n.t.slice(),r:n.r.slice()}));
-const rootNode=id('Paladin'),SCALE=.98,RADIUS=.45,SPEED=4.2;
+const SCALE=.98,RADIUS=.45,SPEED=4.2;
+/* en rigg per figur (hjälten och andra spelare): egna noder så att alla kan ha egen pose */
+function makeRig(obj){const nodes=obj.model.nodes,id=n=>nodes.findIndex(x=>x.name===n);return{obj,nodes,id,rest:nodes.map(n=>({t:n.t.slice(),r:n.r.slice()})),rootNode:id('Paladin'),UPPER:['Bal','Huvud','Arm_V','Arm_H','Hammare'].filter(n=>id(n)>=0)}}
+const R0=makeRig(hero);
 const qx=a=>[Math.sin(a/2),0,0,Math.cos(a/2)],qy=a=>[0,Math.sin(a/2),0,Math.cos(a/2)];
-function swingAround(name,pivot,a){const i=id(name);if(i<0)return;const t=rest[i].t,y=t[1]-pivot[1],z=t[2]-pivot[2],c=Math.cos(a),s=Math.sin(a);
- nodes[i].t=[t[0],pivot[1]+y*c-z*s,pivot[2]+y*s+z*c];nodes[i].r=qx(a)}
 const state={pos:[1.2,4.9],facing:0,walk:0,stride:0,attack:-1,hitDone:true,hits:0,time:0};
 
 /* träningsdockor */
@@ -83,9 +83,11 @@ function reposeDummy(d){const n=town.model.nodes[d.node],a=Math.sin(d.wobble*22)
 /* kvaternioner för kroppsvridning och lutning */
 const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
 const qv=(q,v)=>{const u=q,c=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],d=[u[1]*c[2]-u[2]*c[1],u[2]*c[0]-u[0]*c[2],u[0]*c[1]-u[1]*c[0]];return[v[0]+2*(q[3]*c[0]+d[0]),v[1]+2*(q[3]*c[1]+d[1]),v[2]+2*(q[3]*c[2]+d[2])]};
-const UPPER=['Bal','Huvud','Arm_V','Arm_H','Hammare'].filter(n=>id(n)>=0),HIP=[0,.32,0],SHOULDER=[0,.8,0];
+const HIP=[0,.32,0],SHOULDER=[0,.8,0];
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
-function animate(){
+function animate(R,state){const nodes=R.nodes,id=R.id,rest=R.rest,rootNode=R.rootNode,UPPER=R.UPPER,hero=R.obj;
+const swingAround=(name,pivot,a)=>{const i=id(name);if(i<0)return;const t=rest[i].t,y=t[1]-pivot[1],z=t[2]-pivot[2],c=Math.cos(a),s=Math.sin(a);
+ nodes[i].t=[t[0],pivot[1]+y*c-z*s,pivot[2]+y*s+z*c];nodes[i].r=qx(a)};
  const t=state.time,w=state.walk,st=state.stride,s=Math.sin(st)*w,c=Math.cos(st)*w,idle=1-w;
  rest.forEach((r,i)=>{nodes[i].t=r.t.slice();nodes[i].r=r.r.slice()});
  /* anfall med yxan: .35 s lutar den bakåt, sedan snabbt hugg framåt, sedan återgång */
@@ -110,7 +112,7 @@ function animate(){
 /* ---------- styrning ---------- */
 const keys=new Set();let stick=null,zoom=1,pinch=null;
 const MAP={w:'u',arrowup:'u',s:'d',arrowdown:'d',a:'l',arrowleft:'l',d:'r',arrowright:'r'};
-function strike(){if(state.attack<0){state.attack=0;state.hitDone=false}}
+function strike(){if(state.attack<0){state.attack=0;state.hitDone=false;if(EMB)parent.postMessage({t:'atk'},location.origin)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(EMB&&!MAP[k]){parent.postMessage({t:'fwd',type:'keydown',key:e.key,code:e.code},location.origin);return}if(MAP[k]){keys.add(MAP[k]);e.preventDefault()}if(k===' '){strike();e.preventDefault()}});
 addEventListener('keyup',e=>{if(EMB&&!MAP[e.key.toLowerCase()])parent.postMessage({t:'fwd',type:'keyup',key:e.key,code:e.code},location.origin);keys.delete(MAP[e.key.toLowerCase()])});
 addEventListener('blur',()=>{keys.clear();stick=null;pinch=null;ptrs.clear();knob()});
@@ -126,7 +128,7 @@ cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',rel
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
 addEventListener('message',e=>{const m=e.data;if(!m||e.source!==parent)return;
  if(m.t==='key'){const k=String(m.key||'').toLowerCase();if(MAP[k]){if(m.d)keys.add(MAP[k]);else keys.delete(MAP[k])}if(k===' '&&m.d)strike()}
- else if(m.t==='hit')strike();else if(m.t==='clear')keys.clear()});
+ else if(m.t==='hit')strike();else if(m.t==='peers'){peerList=(m.list||[]).slice(0,40);syncPeers()}else if(m.t==='clear')keys.clear()});
 let lastSend=0;function tell(now){if(!EMB||now-lastSend<80)return;lastSend=now;parent.postMessage({t:'pos',x:state.pos[0],z:state.pos[1],f:state.facing},location.origin)}
 $('#hit').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
 $('#hit').addEventListener('click',e=>{if(e.detail===0)strike()});
@@ -147,7 +149,22 @@ function step(dt){
  for(const d of dummies)if(d.wobble>0){d.wobble=Math.max(0,d.wobble-dt*1.4);reposeDummy(d)}
  const p=state.pos,place=Math.hypot(p[0],p[1]+10)<5.5?'Gryningskapellet':Math.hypot(p[0],p[1]-1)<6.5?'Solbrunnens torg':p[0]<-3&&p[0]>-12&&p[1]>5&&p[1]<15?'Träningsplanen':p[1]>16.5?'Södra porten':'Startbyn';
  if($('#place').textContent!==place)$('#place').textContent=place;
- animate()}
+ animate(R0,state);stepPeers(dt)}
+
+/* ---------- andra spelare (kommer från huvudspelet som {id,n,x,z,sw,dead}) ---------- */
+const PEERS=new Map(),MAXP=8;let peerList=[];const pending=new Set();
+async function addPeer(p){if(pending.has(p.id)||PEERS.has(p.id))return;pending.add(p.id);
+ try{const o=await open('startby/paladin.glb'),rig=makeRig(o),lab=document.createElement('div');lab.className='lb pl';lab.textContent=p.n;lbl.append(lab);
+  PEERS.set(p.id,{rig,lab,n:p.n,sw:p.sw,state:{pos:[p.x,p.z],facing:0,walk:0,stride:0,attack:-1,time:0},tx:p.x,tz:p.z})}catch(e){console.warn(e)}pending.delete(p.id)}
+function syncPeers(){const ids=new Set(peerList.map(p=>p.id));
+ for(const [id,p] of PEERS)if(!ids.has(id)){p.lab.remove();PEERS.delete(id)}
+ for(const q of peerList){const p=PEERS.get(q.id);if(!p){if(PEERS.size+pending.size<MAXP)addPeer(q);continue}
+  p.tx=q.x;p.tz=q.z;p.dead=q.dead;if(p.n!==q.n){p.n=q.n;p.lab.textContent=q.n}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}}}
+function stepPeers(dt){for(const p of PEERS.values()){const st=p.state,k=Math.min(1,dt*9),dx=(p.tx-st.pos[0])*k,dz=(p.tz-st.pos[1])*k,d=Math.hypot(dx,dz);
+  if(Math.hypot(p.tx-st.pos[0],p.tz-st.pos[1])>12){st.pos=[p.tx,p.tz]}else{st.pos=[st.pos[0]+dx,st.pos[1]+dz]}
+  st.time+=dt;if(d>1e-3){const want=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(want-st.facing),Math.cos(want-st.facing))*Math.min(1,dt*12)}
+  st.walk+=((d/dt>.6?1:0)-st.walk)*Math.min(1,dt*10);st.stride+=d*3.4;
+  if(st.attack>=0){st.attack+=dt/.55;if(st.attack>=1)st.attack=-1}animate(p.rig,st)}}
 
 /* ---------- rendering ---------- */
 const shadowVao=gl.createVertexArray(),shadowBuf=gl.createBuffer();gl.bindVertexArray(shadowVao);gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);gl.bufferData(gl.ARRAY_BUFFER,72,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
@@ -180,14 +197,16 @@ function draw(){
  const asp=w/h,dist=(17+(.82-pitch)*12)*zoom*Math.max(1,.8/asp),t=[state.pos[0],.8+(.82-pitch)*5,state.pos[1]],c=Math.cos(pitch),s=Math.sin(pitch),eye=[t[0],t[1]+s*dist,t[2]+c*dist];
  const up=[0,c,-s],back=[0,s,c],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],f=1/TAN,near=.5,far=260;
  const V=[1,up[0],back[0],0,0,up[1],back[1],0,0,up[2],back[2],0,-eye[0],-dot(up,eye),-dot(back,eye),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
+ if(PEERS.size){const M=G.mul(P,V),W=cv.clientWidth,H=cv.clientHeight;for(const p of PEERS.values()){const X=[p.state.pos[0],2.5,p.state.pos[1]],cw=M[3]*X[0]+M[7]*X[1]+M[11]*X[2]+M[15];if(cw<=0){p.lab.style.display='none';continue}p.lab.style.display='block';p.lab.style.transform=`translate(${((M[0]*X[0]+M[4]*X[1]+M[8]*X[2]+M[12])/cw+1)/2*W|0}px,${(1-(M[1]*X[0]+M[5]*X[1]+M[9]*X[2]+M[13])/cw)/2*H|0}px) translate(-50%,-100%)`}}
  if(LB.length){const M=G.mul(P,V),W=cv.clientWidth,H=cv.clientHeight;for(const l of LB){const near=Math.hypot(l.x-state.pos[0],l.z-state.pos[1])<15;let ok=near;if(ok){const X=[l.x,2.9,l.z],cw=M[3]*X[0]+M[7]*X[1]+M[11]*X[2]+M[15];if(cw<=0)ok=false;else{const nx=(M[0]*X[0]+M[4]*X[1]+M[8]*X[2]+M[12])/cw,ny=(M[1]*X[0]+M[5]*X[1]+M[9]*X[2]+M[13])/cw;l.d.style.transform=`translate(${((nx+1)/2*W).toFixed(0)}px,${((1-ny)/2*H).toFixed(0)}px) translate(-50%,-100%)`}}if(l.show!==ok){l.show=ok;l.d.style.display=ok?'block':'none'}}}
  gl.disable(gl.DEPTH_TEST);gl.useProgram(skyPr);gl.uniform1f(SU.pitch,pitch);gl.uniform1f(SU.aspect,asp);gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
  gl.useProgram(pr);gl.uniform3fv(U.sun,SUN);gl.uniform1i(U.shadow,1);gl.uniformMatrix4fv(U.light,false,LIGHT);
  gl.uniformMatrix4fv(U.vp,false,G.mul(P,V));gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.center,t);gl.uniform1i(U.tex,0);
  const paint=obj=>{for(const part of obj.gpu)for(const g of part){gl.bindVertexArray(g.vao);gl.bindTexture(gl.TEXTURE_2D,g.tex);gl.uniform3fv(U.emissive,g.emissive);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)}};
- gl.uniform1i(U.kind,0);paint(town);
- const [x,z]=state.pos,r=.8,y=.03;gl.bindVertexArray(shadowVao);gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([x-r,y,z-r,x-r,y,z+r,x+r,y,z+r,x-r,y,z-r,x+r,y,z+r,x+r,y,z-r]));
- gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1i(U.kind,2);gl.drawArrays(gl.TRIANGLES,0,6);
+ gl.uniform1i(U.kind,0);paint(town);for(const p of PEERS.values())paint(p.rig.obj);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1i(U.kind,2);gl.bindVertexArray(shadowVao);gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);
+ for(const [x,z] of [state.pos,...[...PEERS.values()].map(p=>p.state.pos)]){const r=.8,y=.03;gl.uniform3fv(U.center,[x,0,z]);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([x-r,y,z-r,x-r,y,z+r,x+r,y,z+r,x-r,y,z-r,x+r,y,z+r,x+r,y,z-r]));gl.drawArrays(gl.TRIANGLES,0,6)}
+ gl.uniform3fv(U.center,t);
  /* gyllene silhuett när paladinen är skymd bakom något */
  gl.depthFunc(gl.GREATER);gl.uniform1i(U.kind,1);paint(hero);
  gl.disable(gl.BLEND);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.uniform1i(U.kind,0);paint(hero);
