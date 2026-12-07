@@ -168,7 +168,7 @@ function stepAll(dt){if(!ST)return;const h=ST.hero;
  if(h){const key=JSON.stringify(h.lk||0);if(key!==R0.lkKey)MVRIG.look(R0,h.lk||null);if(HS.hp!==undefined&&h.hp<HS.hp-.5){HS.hurt=1;$('#hurt').style.opacity=.55}HS.hp=h.hp}
  HS.hurt=Math.max(0,(HS.hurt||0)-dt*3);$('#hurt').style.opacity=Math.max(0,$('#hurt').style.opacity-dt*2.5);animate(R0,HS);
  const ids=new Set();for(const q of ST.peers||[]){ids.add(q.id);const p=PEERS.get(q.id);if(!p){if(PEERS.size+pend.size<8)addPeer({id:q.id,x:q.x,y:q.y,sw:q.sw});continue}
-  p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}}
+  p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.hp!==undefined){if(p.hpr!==undefined&&q.hp<p.hpr-.001){p.hit=.28;spark(p.tx,1.1,p.tz,7,[1,.85,.5])}p.hpr=q.hp}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}}
  for(const [id,p] of PEERS){if(!ids.has(id)){PEERS.delete(id);const l=LB.get('p'+id);if(l){l.d.remove();LB.delete('p'+id)}continue}
   const st=p.state,dx=(p.tx-st.pos[0])*Math.min(1,dt*24),dz=(p.tz-st.pos[1])*Math.min(1,dt*24),d=Math.hypot(dx,dz);st.pos=[st.pos[0]+dx,st.pos[1]+dz];st.time+=dt;
   if(d>1e-3){const w=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(w-st.facing),Math.cos(w-st.facing))*Math.min(1,dt*12)}
@@ -180,6 +180,7 @@ const TAN=Math.tan(.35),SUN=(()=>{const v=[-.45,.6,.5],l=Math.hypot(...v);return
 let pitch=.82,wide=false;$('#cam').addEventListener('click',()=>{wide=!wide;$('#cam').textContent=wide?'Uppifrån':'Panorama'});
 const mobMat=(x,y,z,a,k)=>{const c=Math.cos(a)*k,s=Math.sin(a)*k;return[c,0,-s,0,0,k,0,0,s,0,c,0,x,y,z,1]};
 function draw(now){
+ const ddt=Math.min(.05,Math.max(0,(now-(draw.t||now))/1000));draw.t=now;
  const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clearColor(.05,.03,.05,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  pitch+=((wide?.22:.82)-pitch)*.09;
@@ -196,9 +197,9 @@ function draw(now){
  gl.uniform3f(U.emissive,0,0,0);
  const blobs=[HS.pos];
  if(ST&&ST.hero&&!ST.hero.dead){gl.uniform3f(U.tint,(HS.hurt||0)*.6,0,0);RP(R0);gl.uniform3f(U.tint,0,0,0)}
- for(const p of PEERS.values()){RP(p.rig);blobs.push(p.state.pos)}
+ for(const p of PEERS.values()){p.hit=Math.max(0,(p.hit||0)-ddt);gl.uniform3f(U.tint,p.hit>0?.65:0,p.hit>0?.5:0,p.hit>0?.4:0);RP(p.rig);gl.uniform3f(U.tint,0,0,0);blobs.push(p.state.pos)}
  /* monster: en matris per instans */
- const tm=now/1000,lab=[],ddt=Math.min(.05,Math.max(0,(now-(draw.t||now))/1000));draw.t=now;
+ const tm=now/1000,lab=[];
  for(const m of (ST&&ST.mobs)||[]){if(m.d)continue;const x=m.x/UNIT,z=m.y/UNIT;let e=MV.get(m.i);if(!e){e={x,z,f:0,mv:0};MV.set(m.i,e)}
   const dx=x-e.x,dz=z-e.z,dd=Math.hypot(dx,dz);if(e.hp!==undefined&&m.hp<e.hp){e.hit=.28;spark(x,1.1,z,7,[1,.85,.5])}e.hp=m.hp;e.hit=Math.max(0,(e.hit||0)-ddt);const rc=e.hit>0?Math.sin(e.hit/.28*Math.PI)*.22:0;const awx=x-HS.pos[0],awz=z-HS.pos[1],awl=Math.hypot(awx,awz)||1;e.mv+=((dd>.002?1:0)-e.mv)*.2;
   let tf=dd>.004?Math.atan2(dx,dz):e.f;if(m.h>0||m.a){const hx=HS.pos[0]-x,hz=HS.pos[1]-z;tf=Math.atan2(hx,hz)}
@@ -218,7 +219,7 @@ function draw(now){
  const W=cv.clientWidth,H=cv.clientHeight,used=new Set(),put=(id,cls,x,y,z,txt,hp)=>{const X=[x,y,z],cw=VP[3]*X[0]+VP[7]*X[1]+VP[11]*X[2]+VP[15];const e=label(id,cls);used.add(id);if(cw<=0){e.d.style.display='none';return}
   e.d.style.display='block';if(e.t!==txt){e.t=txt;e.d.textContent=txt}if(hp!==undefined){e.d.style.setProperty('--hp',(hp*100).toFixed(0)+'%')}
   e.d.style.transform=`translate(${((VP[0]*X[0]+VP[4]*X[1]+VP[8]*X[2]+VP[12])/cw+1)/2*W|0}px,${(1-(VP[1]*X[0]+VP[5]*X[1]+VP[9]*X[2]+VP[13])/cw)/2*H|0}px) translate(-50%,-100%)`};
- for(const [id,p] of PEERS)put('p'+id,'pl',p.state.pos[0],2.5,p.state.pos[1],p.n||'');
+ for(const [id,p] of PEERS)put('p'+id,p.hpr!==undefined?'mb':'pl',p.state.pos[0],2.5,p.state.pos[1],p.n||'',p.hpr);
  for(const [m,x,z] of lab.slice(0,24))put('m'+m.i,'mb'+(m.e?' el':''),x,2.4*(m.r/13)*(m.e?1.3:1)*.9+.2,z,(m.n||'')+' '+(m.l||''),Math.max(0,m.hp/m.mhp));
  pops.forEach((q,i)=>put('o'+i,'po',q.x,q.y,q.z===undefined?q.z:q.z,q.txt));
  pops.forEach((q,i)=>{const e=LB.get('o'+i);if(e){e.d.style.color=q.c;e.d.style.opacity=Math.max(0,1-q.t/1.2)}});
