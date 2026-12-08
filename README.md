@@ -1,5 +1,7 @@
 # Mörkervalv
 
+> **Jobbar du i koden?** Läs och skriv i [`LOGG.md`](LOGG.md): regler, vem som gör vad just nu och en logg över alla versioner.
+
 Ett Diablo-likt MMORPG för mobilen som spelas direkt i webbläsaren. Spelet ligger på GitHub Pages och använder Firebase för inloggning, sparning och onlinespel.
 
 ## Filer
