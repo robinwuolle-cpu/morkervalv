@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Designdokument PvE-balans (bara dokument, ingen kod) | design/PvE.md | 2026-12-09 |
 
 ## Att göra (från Robin)
 
