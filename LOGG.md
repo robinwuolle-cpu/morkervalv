@@ -35,7 +35,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
 | Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
 | Värme del 1: dolda 3D-vyer och dold 2D-canvas ritar inte | Claude | Klar v152 |
-| Värme del 2 i 3D-filerna: se förslagen i v152 | Muse (när dungeon-3D är klart) | Inte påbörjad |
+| Värme del 2 i 3D-filerna: läs läget mer sällan än var 33:e ms, rita inte om 3D när inget rör sig (punkt 1 och 2 i v152; inte kantutjämningen) | Claude, när Muse är klar med dungeon-3D | Väntar |
 
 ## Kategorier
 
