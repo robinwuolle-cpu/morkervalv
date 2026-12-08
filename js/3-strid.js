@@ -158,8 +158,30 @@ cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.cli
 const endPtr=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerId===atkPtr){atkPtr=null;atkHeld=0}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('contextmenu',e=>e.preventDefault());
 const bAtk=$('#bAtk');
-bAtk.addEventListener('pointerdown',e=>{e.preventDefault();atkHeld=1;bAtk.classList.add('on')});
+bAtk.addEventListener('pointerdown',e=>{e.preventDefault();if(atkPress())return;atkHeld=1;bAtk.classList.add('on')});
 for(const ev of ['pointerup','pointercancel','pointerleave'])bAtk.addEventListener(ev,()=>{atkHeld=0;bAtk.classList.remove('on')});
+/* attack-knappen blir interaktionsknapp när något går att interagera med (fiske, vein, avbryt ...) —
+   samma tryck som på attack-knappen utför då interaktionen i stället för ett anfall, och den gamla
+   pill-knappen (#act) visas inte längre. Avbryt (raid) har företräde framför övriga interaktioner. */
+const atkSVG=bAtk.innerHTML;let ATKMODE='atk',atkModeCur='',atkLabCur='';
+const ATKICON={fish:'🎣',npc:'💬',door:'🚪',chest:'📦',wp:'🌀',peer:'👤',fort:'🏰',mon:'👋',v10:'✦'};
+function atkIconFor(a){if(!a)return'';if(a.k==='node')return a.n&&a.n.ore?'⛏️':'🌿';if(a.k==='fish')return'🎣';
+ if(a.k==='st'){const s=a.s||{};return{gmp:'🌀',ah:'🏪',vendor:'🏪',smith:'⚒️',alch:'⚗️',bank:'🏦',barber:'💇',kock:'🍳',juvel:'💎',fortr:'🔮',story:'💬',board:'📜',qm:'🎖️',pvpv:'⚔️',wp:'🌀',qg:'📜',dmaster:'🌀',raidd:'⚙️',tomte:'🎅'}[s.k]||'🏪'}
+ if(a.k==='v10'){const l=a.l||'';if(l.indexOf('Tänd facklan')===0)return'🔥';if(l.indexOf('Undersök runstenen')===0)return'🗿';if(l.indexOf('Svårighetsgrad')===0)return'⚙️';return'✦'}
+ return ATKICON[a.k]||'✦'}
+/* avbryt är redo: bossen kastar, du är nära nog och avbryt är inte på cooldown */
+function hrKickAvail(){try{if(typeof hrInZ!=='function'||typeof hrState!=='function'||!hrInZ())return false;const h=hrState();if(!h||!h.c)return false;if((typeof hrKcd!=='undefined'?hrKcd:0)>0)return false;if(P.dead>0)return false;const b=typeof hrCastPos==='function'?hrCastPos(h.c):null;return!!(b&&Math.hypot(b.x-P.x,b.y-P.y)<=520)}catch(e){return false}}
+function atkIsAtk(){return ATKMODE==='atk'}
+/* ett tryck på attack-knappen: true = trycket gick till interaktionen, false = vanligt anfall */
+function atkPress(){if(ATKMODE==='act'){doAct();return true}if(ATKMODE==='kick'){if(typeof hrKick==='function')hrKick();return true}return false}
+function updAtkBtn(){if(!hero||!bAtk)return;let mode='atk',lab='',ico='';
+ if(hrKickAvail()){mode='kick';lab='AVBRYT';ico='✋'}else if(ACT){mode='act';lab=ACT.l||'';ico=atkIconFor(ACT)}
+ actB.hidden=true;/* pillen ersätts av attack-knappen */
+ if(mode===atkModeCur&&lab===atkLabCur)return;atkModeCur=mode;atkLabCur=lab;ATKMODE=mode;
+ if(mode==='atk'){bAtk.classList.remove('iact','ikick');bAtk.innerHTML=atkSVG;bAtk.setAttribute('aria-label','Attack');if(typeof KBK!=='undefined')KBK.bAtk='H-klick'}
+ else{bAtk.classList.add(mode==='kick'?'ikick':'iact');bAtk.classList.remove(mode==='kick'?'iact':'ikick');
+  bAtk.replaceChildren(el('span',{className:'ai',textContent:ico}),el('span',{className:'al',textContent:lab}));
+  bAtk.setAttribute('aria-label',lab);if(typeof KBK!=='undefined')KBK.bAtk=mode==='kick'?'6':'F'}}
 $('#bRace').addEventListener('pointerdown',e=>{e.preventDefault();useRacial()});
 $('#bPot').addEventListener('pointerdown',e=>{e.preventDefault();potion()});
 $('#bBag').addEventListener('click',()=>toggleInv());$('#bSoc').addEventListener('click',()=>pnlK==='soc'?closePnl():openPnl('soc'));$('#bMap').addEventListener('click',()=>pnlK==='map'?closePnl():openPnl('map'));

@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=142;let updShown=false,verOn=false,updLater=0;
+const BUILD=143;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -2988,7 +2988,7 @@ function hrPlace(){const mb=$('#bMenu');if(!mb)return;const r=mb.getBoundingClie
  hrKickB.style.left=Math.round(cv2.left+(W/2+w/2+12)*sx)+'px';hrKickB.style.top=Math.round(cv2.top+(y-22)*sx)+'px'}
 let hrUIt=0;function hrUI(){const now=performance.now();if(now-hrUIt<120)return;hrUIt=now;
  const inP=!!(P&&P.party&&P.party.mem&&P.party.mem.length>1),showBtn=!!hero&&(hrInZ()||inP)&&!CIN;if(hrBtn.hidden===showBtn)hrBtn.hidden=!showBtn;if(!showBtn&&!hrPop.hidden)hrPop.hidden=true;
- const h=hrInZ()?hrState():null,b=h&&h.c?hrCastPos(h.c):null,near=b&&P.dead<=0&&Math.hypot(b.x-P.x,b.y-P.y)<=520;hrKickB.hidden=!near;
+ const h=hrInZ()?hrState():null,b=h&&h.c?hrCastPos(h.c):null,near=b&&P.dead<=0&&Math.hypot(b.x-P.x,b.y-P.y)<=520;try{if(typeof updAtkBtn==='function')updAtkBtn()}catch(e){}hrKickB.hidden=!near||(typeof ATKMODE!=='undefined'&&ATKMODE==='kick');/* vid avbryt gör attack-knappen jobbet (js/3-strid.js) */
  if(near){hrKickB.classList.toggle('cd',hrKcd>0);hrKickB.lastChild.textContent=hrKcd>0?Math.ceil(hrKcd)+' s':'AVBRYT'+(document.body.classList.contains('pc')?' (6)':'')}
  if(showBtn||near)hrPlace()}
 addEventListener('keydown',e=>{if(!hero||typing())return;if(e.key==='6'){hrKick();e.preventDefault()}else if(e.key==='7'){if(!hrBtn.hidden)hrPopToggle()}else if(e.key==='Escape'&&!hrPop.hidden)hrPopToggle(false)});

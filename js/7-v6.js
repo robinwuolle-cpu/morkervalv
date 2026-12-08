@@ -208,7 +208,7 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  const stad3d=typeof D3==='function'&&D3().vis;
  const ax=AX[0]||0,ay=AX[1]||0,m=Math.hypot(ax,ay);if(m>.2){if(!stad3d){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}}else if(padJoy){joy=null;padJoy=false}
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
- if(b(0)!==!!padPrev[0]){atkHeld=stad3d?0:(b(0)?1:0);padAtk=!stad3d&&b(0)}if(edge(1))roll();if(edge(2))useAb(0);if(edge(3))useAb(1);if(edge(4))useAb(2);if(edge(5))useAb(3);if(edge(7))useAb(4);if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
+ if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof atkPress==='function'&&atkPress())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false}}if(edge(1))roll();if(edge(2))useAb(0);if(edge(3))useAb(1);if(edge(4))useAb(2);if(edge(5))useAb(3);if(edge(7))useAb(4);if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
  padPrev=BT.map(x=>!!(x&&x.pressed))}
 addEventListener('gamepadconnected',()=>{padIdx=-1;msg('Handkontroll ansluten')});
 addEventListener('gamepaddisconnected',()=>{padClear();msg('Handkontrollen kopplades från')});

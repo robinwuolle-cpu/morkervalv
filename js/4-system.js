@@ -93,5 +93,6 @@ if(P.dead<=0&&!flying())for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m
  P.wg-=dt;
  if(hero.pet)petFollow(P,P.face,dt);unlT-=dt;if(unlT<=0){unlT=2;checkUnlocks()}LKF=lkFull();
  const a=findAct(),ak=a?a.l:'';ACT=a;if(ak!==actK){actK=ak;actB.hidden=!a;actB.textContent=ak}
+ try{updAtkBtn()}catch(e){}/* attack-knappen blir interaktionsknapp när ACT finns (js/3-strid.js) */
  v5Update(dt,now);v6Update(dt,now);doorTick();pushPresence(now);hud();weatherTick(dt)}
 

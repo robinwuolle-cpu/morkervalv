@@ -51,7 +51,7 @@ for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{if(!vis||e.isTrusted
  if(ty==='keyup'||!document.getElementById('pnl').hidden){post({t:'key',d:0,key:e.key});if(ty==='keyup')e.stopImmediatePropagation();return}
  post({t:'key',d:1,key:e.key});e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('blur',()=>post({t:'clear'}));
-const bA=document.getElementById('bAtk');if(bA)bA.addEventListener('pointerdown',()=>{if(vis)post({t:'hit'})});
+const bA=document.getElementById('bAtk');if(bA)bA.addEventListener('pointerdown',()=>{if(vis&&(typeof atkIsAtk!=='function'||atkIsAtk()))post({t:'hit'})});
 /* handkontroll i 3D-byn: 2D-lagrets padPoll (js/7-v6.js) matar inte joy/atkHeld här, så vänster spak
    översätts till samma {t:'key'}-meddelanden som tangentbordet och A till {t:'hit'}.
    Höger spak gör ingenting här: ingen zoom alls i stan (sikta är meningslöst här: P parkeras vid stånd, se sync()). */
@@ -68,7 +68,7 @@ function padStep(now){
  for(const k of want)if(!padHeld.has(k))post({t:'key',d:1,key:k});
  for(const k of padHeld)if(!want.has(k))post({t:'key',d:0,key:k});
  padHeld=want;
- const BT=Array.isArray(gp.buttons)?gp.buttons:[];const a=!!(BT[0]&&BT[0].pressed);if(a&&!padPrevA)post({t:'hit'});padPrevA=a;
+ const BT=Array.isArray(gp.buttons)?gp.buttons:[];const a=!!(BT[0]&&BT[0].pressed);if(a&&!padPrevA&&(typeof atkIsAtk!=='function'||atkIsAtk()))post({t:'hit'});padPrevA=a;
 }
 requestAnimationFrame(function padLoop(now){requestAnimationFrame(padLoop);try{padStep(now||performance.now())}catch(e){console.warn('pad3d',e)}});
 setInterval(()=>{if(vis)sync()},50);
