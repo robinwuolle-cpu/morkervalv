@@ -1,12 +1,9 @@
-/* Kronstad i 3D: AVSTÄNGD sedan v135 (2026-12-08, på Robins begäran).
-   3D-lagret (startby.html?inb=1) låg som ett lager över 2D-spelet i zonen 'stad' och tog alla touch-tryck:
-   två fingrar (springa + rolla) tolkades som nyp-zoom i 3D-vyn i stället för springa/rolla i 2D.
-   Staden kör därför alltid gamla 2D-läget nu. Koden nedan är orörd för att det ska gå att återställa:
-   ta bort return-raden märkt STAD3D_AV nedan så är 3D-byn tillbaka.
-   Zoner påverkas inte: 3D i stridszoner styrs av js/15-zon3d.js. Kartor och speldata är orörda. */
+/* Kronstad i 3D: startbyn (startby.html?inb=1) ligger som ett lager över spelet medan man är i zonen 'stad'.
+   Spelets egna system används oförändrade: när 3D-hjälten står vid ett stånd, en port eller en dörr flyttas spelets position P
+   till motsvarande plats i den gamla kartan, så att knappen, panelerna, portarna och dörrarna fungerar som förut.
+   Gamla 2D-staden: lägg ?gammalstad=1 efter adressen (eller ta bort skriptraden i index.html). Kartor och speldata är orörda. */
 (function(){
 'use strict';
-return; /* STAD3D_AV: Kronstad 3D avstängd — ta bort denna rad för att återställa 3D-byn */
 if(/[?&]gammalstad=1/.test(location.search)||typeof Z==='undefined'||typeof P==='undefined')return;
 const R=2.7,MOVE={w:1,a:1,s:1,d:1,arrowup:1,arrowdown:1,arrowleft:1,arrowright:1};
 /* 3D-byns koordinater <-> gamla kartans pixlar (så att andra spelare, även med gamla 2D-läget, ser samma plats) */
