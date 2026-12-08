@@ -194,13 +194,17 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=147;let updShown=false,verOn=false,updLater=0;
+const BUILD=148;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
-function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
+/* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
+function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
+function showUpd(v,note){if(updShown||Date.now()<updLater)return;if(updBusy()){updPend={v:v,note:note};if(!updRetryT)updRetryT=setTimeout(()=>{updRetryT=0;const p=updPend;updPend=null;if(p&&p.v>BUILD)showUpd(p.v,p.note)},30000);return}updShown=true;updPend=null;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
- go.onclick=()=>{go.disabled=true;go.textContent='Sparar…';try{sessionStorage.setItem('mv_upd',String(v))}catch(e){}if(hero)dirty=1;Promise.resolve(hero?save():0).catch(()=>{}).then(()=>location.reload())};
- later.onclick=()=>{box.remove();updShown=false;updLater=Date.now()+10*6e4};
- box.append(el('div',{className:'updIn'},el('h2',{textContent:'Ny version av Mörkervalv'}),el('p',{textContent:(note||'Spelet har fått nya saker och fixar.')+' Din hjälte sparas innan spelet laddas om.'}),tried>=v?el('p',{className:'small',textContent:'Om rutan kommer tillbaka efter omladdningen: stäng spelet helt och öppna det igen.'}):null,el('div',{className:'row'},go,later)));document.body.append(box)}
+ go.onclick=()=>{go.disabled=true;go.textContent='Sparar…';try{sessionStorage.setItem('mv_upd',String(v))}catch(e){}if(hero)dirty=1;Promise.resolve(hero?save():0).catch(()=>{}).then(()=>updReload(v))};
+ later.onclick=()=>{box.remove();updShown=false;updPend=null;updLater=Date.now()+10*6e4};
+ box.append(el('div',{className:'updIn'},el('h2',{textContent:'Ny version v'+v+' av Mörkervalv'}),el('p',{textContent:(note||'Spelet har fått nya saker och fixar.')+' Din hjälte sparas innan spelet laddas om.'}),el('p',{className:'small',textContent:'Du har version v'+BUILD+' · ny version: v'+v}),tried>=v?el('p',{className:'small',textContent:'Om rutan kommer tillbaka efter omladdningen: stäng spelet helt och öppna det igen.'}):null,el('div',{className:'row'},go,later)));document.body.append(box)}
+/* omladdning med ny adress (?mv=<version>): location.reload() laddade ofta cachad index.html på iOS Safari, så gamla ?v=-filer kom tillbaka och rutan dök upp igen */
+function updReload(v){try{const u=new URL(location.href);u.searchParams.set('mv',String(v));location.href=u.toString()}catch(e){location.reload()}}
 
 /* ett fel i en enskild frame ska aldrig frysa spelet */
 let frameErrN=0,frameErrK='';

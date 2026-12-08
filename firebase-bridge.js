@@ -87,6 +87,6 @@ async function boot(){
  ok(caps)}
 /* uppdateringsruta: version.json på servern jämförs med spelets BUILD */
 function verCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{try{if(j&&typeof BUILD!=='undefined'&&(+j.v|0)>BUILD&&typeof showUpd==='function')showUpd(+j.v|0,String(j.note||'').slice(0,200))}catch(e){}}).catch(()=>{})}
-setTimeout(verCheck,20000);setInterval(verCheck,5*60000);
+setTimeout(verCheck,20000);setInterval(verCheck,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 boot().catch(e=>{console.error('Mörkervalv: Firebase kunde inte starta',e);ok({})});
 })();

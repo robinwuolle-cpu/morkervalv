@@ -22,7 +22,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Uppdateringsruta i spelet (v148) | js/10-v11.js, firebase-bridge.js | 2026-12-08 |
 | Muse | Mindre träd + gläntor i Urskogens hjärta (v149) | startby/zon.js | 2026-12-08 |
 
 ## Kategorier
@@ -41,6 +40,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v148 · 2026-12-08 · Muse
+**Kategorier:** UI, Teknik
+- Uppdateringsrutan visar versionsnummer och laddar om via ?mv=<version> så nya filer hämtas färskt på iOS Safari (location.reload() laddade ofta cachad index.html och rutan kom tillbaka).
+- Rutan väntar med att visas mitt i bossfight, arenamatch, filmsekvens eller när spelaren är död, och kollar igen när fliken blir synlig.
+- **Att veta:** nya `updReload(v)`, `updBusy()` och `updPend` i js/10-v11.js. `?mv=`-parametern läses inte av annan kod.
+**Filer:** `js/10-v11.js`, `firebase-bridge.js`
 
 ### v147 · 2026-12-08 · Muse
 **Kategorier:** 3D, UI
