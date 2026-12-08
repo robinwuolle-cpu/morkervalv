@@ -12,7 +12,7 @@ if(typeof Z==='undefined'||typeof P==='undefined')return;
 let visSince=0;
 /* 3D i alla stridszoner (staden har egen 3D-vy i js/14-stad3d.js; hus/ghall/hem och GM-världen har ingen 3D-karta) */
 const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
-TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
+TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':String(z).startsWith('ar1:')?'ar1':'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
 let lastGate='';
 /* antal blockerade grindrutor per grind (0 = öppen); används både för closed-flaggan och för att upptäcka när en grind öppnas/stängs */
 const gateN=g=>{let c=0;for(let y=g.y0;y<=g.y1;y++)if(Z.fb&&Z.fb.has(y*Z.N+g.x))c++;return c};
@@ -21,7 +21,7 @@ const ELC3={fire:'#ff6a1e',frost:'#7fd0ff',arcane:'#b47cff',holy:'#ffd84a',shado
 let lastCast=0;/* senaste besvarjelse (beam/pillar/stor ring nara hjalten) -> cast-pose i 3D */
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=11';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=12';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null;visSince=0;d3noteHide()}}
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});
@@ -37,7 +37,7 @@ setInterval(()=>{
  const now=performance.now(),R=1500,mobsOut=[];
  const bots=[];
  for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;const b=MT[m.t]||{};
-  if(m.arb){if((m.lunge>0)&&!(m._lw>0))m._sw=(m._sw||0)+1;m._lw=m.lunge;bots.push({id:'b'+m._zi,n:m.n||'Motståndare',x:m.x,y:m.y,f:Math.atan2(P.y-m.y,P.x-m.x),sw:m._sw||0,lk:m.lk,hp:Math.max(0,m.hp/m.mhp)});continue}
+  if(m.arb){if((m.lunge>0)&&!(m._lw>0))m._sw=(m._sw||0)+1;m._lw=m.lunge;bots.push({id:'b'+m._zi,n:m.n||'Motståndare',x:m.x,y:m.y,f:Math.atan2(P.y-m.y,P.x-m.x),sw:m._sw||0,lk:m.lk,hp:Math.max(0,m.hp/m.mhp),cast:(m.cast?1:0)});continue}
   mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv})}
 /* raidbossar (RAM i js/10-v11.js) och Nidhögg (DM) ligger inte i mobs — skicka dem som monster så de syns i 3D */
 try{

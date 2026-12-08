@@ -710,6 +710,9 @@ function arStands(tm){const cx=15*T,cy=15*T,R0=10.35*T,R1=14.5*T;g.save();
  // läktare i ringar
  for(let k=0;k<5;k++){const r=R0+k*(R1-R0)/5;g.strokeStyle=k%2?'#7a6450':'#8a7258';g.lineWidth=(R1-R0)/5;g.beginPath();g.arc(cx,cy,r+(R1-R0)/10,0,7);g.stroke()}
  g.strokeStyle='#4a3a2c';g.lineWidth=4;g.beginPath();g.arc(cx,cy,R0,0,7);g.stroke();
+ // yttermur: heldragen stenkant runt hela arenan (samma radier som 3D-muren: 15,0–16,2 rutor)
+ g.strokeStyle='#6a5a48';g.lineWidth=1.2*T;g.beginPath();g.arc(cx,cy,15.6*T,0,7);g.stroke();
+ g.strokeStyle='#3a2e24';g.lineWidth=3;g.beginPath();g.arc(cx,cy,16.2*T,0,7);g.stroke();
  // publik
  for(let k=0;k<4;k++){const r=R0+(k+.5)*(R1-R0)/5,n=Math.round(r/18);for(let i=0;i<n;i++){const a=i/n*6.283+k*.3;if(Math.abs(Math.cos(a))>.93&&Math.abs(Math.sin(a))<.25)continue;const h=(i*7+k*13)%5,bob=Math.sin(tm*(3+h)+i)*1.6*(AR.m&&AR.m.state==='fight'?1.8:.6),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
   g.fillStyle=['#8a3a2a','#3a5a8a','#6a6a3a','#5a3a6a','#8a6a3a'][h];g.beginPath();g.ellipse(x,y+2+bob*.3,5,6,0,0,7);g.fill();g.fillStyle='#d8b088';g.beginPath();g.arc(x,y-5+bob,3.6,0,7);g.fill()}}
@@ -724,7 +727,7 @@ function arStands(tm){const cx=15*T,cy=15*T,R0=10.35*T,R1=14.5*T;g.save();
   g.lineWidth=4;for(let y=gy0+14;y<gy1;y+=22){g.beginPath();g.moveTo(gx+4,y);g.lineTo(gx+T-4,y);g.stroke()}g.fillStyle='#5a5048';for(let i=0;i<4;i++){const xx=gx+6+i*(T-12)/3;g.beginPath();g.moveTo(xx-3,gy1);g.lineTo(xx,gy1+8);g.lineTo(xx+3,gy1);g.fill()}g.restore()}}catch(e){}}}
 // öva mot bot
 const ARBD={latt:[.6,.6,'Lätt'],normal:[1,1,'Normal'],svar:[1.5,1.4,'Svår']};
-function arPractice(dk){if(AR.m){msg('Du är redan i en match');return}arLeave(true);const d=ARBD[dk]||ARBD.normal;const cls=['krigare','paladin','rogue','dh'][Math.random()*4|0];arStart({mid:'solo'+Date.now().toString(36),opp:'bot',n:'Arenakämpen ('+d[2]+')',side:0,bot:{dk,cls}})}
+function arPractice(dk){if(AR.m){msg('Du är redan i en match');return}arLeave(true);const d=ARBD[dk]||ARBD.normal;const cls=['krigare','paladin','rogue','dh','jagare','magiker','warlock','druid'][Math.random()*8|0];arStart({mid:'solo'+Date.now().toString(36),opp:'bot',n:'Arenakämpen ('+d[2]+')',side:0,bot:{dk,cls}})}
 function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race=['human','dvarg','orc','nattalf'][Math.random()*4|0];const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  Object.assign(m,{arb:1,cls:bo.cls,race,lk:Object.assign({ap:fixAp(defAp(race))},{h:'Hjälm',a:'Pansar',w:bo.cls==='rogue'?'Dolk':bo.cls==='dh'?'Glaiv':bo.cls==='paladin'?'Klubba':'Svärd',sh:bo.cls==='krigare'||bo.cls==='paladin'?2:undefined}),n:'Arenakämpen',r:14,el:0,mhp:S.dmg*28*d[0],dmg:S.mhp*.065*d[1]/Math.max(.2,1-S.def/(S.def+60)),sp:150,aggro:0,hold:1});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m}
 // botten står still bakom grinden tills den öppnas
@@ -788,9 +791,9 @@ const ABCL={krigare:{w:'Svärd',h:'Hjälm',a:'Pansar',sh:2,mel:1,cd:.9,pa:1},pal
 const ABN={krigare:'Krigaren',paladin:'Paladinen',rogue:'Skuggan',dh:'Demonjägaren',jagare:'Jägaren',magiker:'Magikern',warlock:'Häxmästaren',druid:'Druiden'};
 const BSH=[];
 // skapas i stället för den enkla botten
-arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race=(()=>{const k=Object.keys(RC);return k[Math.random()*k.length|0]})();const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
+arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=ABCL[bo.cls]?bo.cls:Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race=(()=>{const k=Object.keys(RC);return k[Math.random()*k.length|0]})();const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  const mhp=Math.round(S.mhp*D.h),base=S.dmg*D.d;
- Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+' ('+D.n+')',r:14,el:0,mhp,base,sp:185*(S.spd||1),aggro:0,hold:1,rewarded:1,xp:0,
+ Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+' ('+D.n+')',r:14,el:0,mhp,mmp:S.mmp,mp:S.mmp,base,sp:185*(S.spd||1),aggro:0,hold:1,rewarded:1,xp:0,
   cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
  if(AR.m)AR.m.n=m.n};
 // klassens förmågor: [namn, nedkylning, villkor, utförande]
@@ -830,7 +833,7 @@ function abRoll(m,a){if(m.rollCd>0||m.roll)return false;m.roll={a,t:0,m:.38};m.r
 function abParry(m){if(m.parCd>0||!m.C.pa)return false;m.parCd=3.5;m.par={t:0};m.lk.pb=1;m._pbS=null;m.pbT=1;return true}
 function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);m.spin=Math.max(0,m.spin-dt);m.hit-=dt;m.lunge-=dt;
  for(const k in db){const e=db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}if(e.t<=0)delete db[k]}
- for(const k in m.cd)m.cd[k]-=dt;m.gcd-=dt;m.acd-=dt;m.rollCd-=dt;m.parCd-=dt;m.rollImm-=dt;m.flee=(m.flee||0)-dt;m.shield-=dt;if(m.shield<=0&&m.lk.ds)delete m.lk.ds;
+ for(const k in m.cd)m.cd[k]-=dt;m.gcd-=dt;m.acd-=dt;m.rollCd-=dt;m.parCd-=dt;m.rollImm-=dt;m.flee=(m.flee||0)-dt;m.shield-=dt;m.mp=Math.min(m.mmp||0,(m.mp||0)+dt*(2+hero.lvl*.25));if(m.shield<=0&&m.lk.ds)delete m.lk.ds;
  if(m.par){m.par.t+=dt;if(m.par.t>.65)m.par=null}m.pbT-=dt;if(m.pbT<=0&&m.lk.pb)delete m.lk.pb;if(m.paT&&performance.now()>m.paT){delete m.lk.pa;m.paT=0}
  if(m.hot>0){m.hot-=dt;m.hotT=(m.hotT||0)-dt;if(m.hotT<=0){m.hotT=1;const v=m.mhp*.035*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-70,'+'+Math.round(v),'#7dff9a')}}
  const a=AR.m;if(!a||a.state!=='fight'||P.dead>0){m.lk.rl=undefined;return}
@@ -847,7 +850,7 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  // pågående besvärjelse
  if(m.cast){m.cast.t-=dt;m.lk.pa='hj';if(m.cast.t<=0){const c=m.cast;m.cast=null;delete m.lk.pa;c.go(m)}return}
  // förmågor
- if(m.gcd<=0){for(const [n,cd,cond,run] of ABS[m.cls]){if((m.cd[n]||0)>0)continue;if(D.sm===0&&Math.random()<.5)continue;if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:1);m.gcd=1;run(m);m.swing=Math.max(m.swing,.25);return}}}
+ if(m.gcd<=0){const skC=(m.mmp||0)*.05;for(const [n,cd,cond,run] of ABS[m.cls]){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:1);m.gcd=1;m.mp=(m.mp||0)-skC;run(m);m.swing=Math.max(m.swing,.25);return}}}
  // rörelse
  m.strT-=dt;if(m.strT<=0){m.strT=1+Math.random()*1.5;m.str=-m.str}
  const sp=m.sp*(db.slow?.5:1);let mx=0,my=0;

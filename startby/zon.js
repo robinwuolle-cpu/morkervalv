@@ -71,6 +71,7 @@ const animate=(R,st)=>MVRIG.animate(R,st,G,refresh);
 const UNIT=48,CH=24;
 /* teman per zon (färger i sRGB 0..255); okända zoner får en neutral standard */
 const THEMES={arena:{f:[[218,194,144],[210,184,134],[224,200,150],[204,178,128]],ember:[170,140,96],wt:[196,160,112],ws:[158,124,88],w:[90,150,200],sky:[[.28,.5,.82],[.86,.82,.7]],fog:[.80,.74,.62],amb0:[.46,.43,.43],amb1:[.72,.68,.64],fr:[28,80],wh:[2.6,3.2]},aska:{f:[[70,58,52],[78,64,56],[64,53,48],[84,66,56]],ember:[240,110,40],wt:[116,88,74],ws:[66,50,46],w:[255,120,44],sky:[[.07,.04,.08],[.62,.26,.12]],fog:[.30,.13,.10],amb0:[.34,.26,.30],amb1:[.58,.46,.50],fr:[34,100]},frost:{f:[[198,208,220],[188,200,214],[206,216,226],[180,192,208]],ember:[140,190,255],wt:[150,170,200],ws:[110,130,160],w:[120,180,230],sky:[[.55,.7,.9],[.9,.93,1]],fog:[.78,.83,.92],amb0:[.5,.55,.62],amb1:[.75,.8,.88],fr:[28,80],wh:[2.6,3.2]},dung:{f:[[52,46,42],[58,50,44],[48,42,40],[62,54,46]],ember:[255,140,40],wt:[96,84,74],ws:[64,56,50],w:[255,120,44],sky:[[.02,.02,.03],[.16,.1,.08]],fog:[.12,.09,.08],amb0:[.3,.24,.28],amb1:[.5,.4,.44],fr:[34,100]}};
+THEMES.ar1=Object.assign({},THEMES.arena,{sky:[[.78,.68,.50],[.93,.87,.70]]});/* Kolosseum: sandhimmel i stället för arenatemats blå topp — THEMES.arena delas med bg/larena, som behåller sin himmel */
 let TH=THEMES.aska,MAP=null,chunks=[],props=null,PAINT=null;
 const gateOpenT=new Map();/* när en grind öppnas: tidpunkt per grind (x) då öppningen började, för lyftanimationen i buildProps */
 const lin=c=>c.map(v=>Math.pow(v/255,2.2));
@@ -86,13 +87,44 @@ function box(B,cx,y0,cz,sx,sy,sz,col){const x0=cx-sx/2,x1=cx+sx/2,z0=cz-sz/2,z1=
 function cone(B,cx,y0,cz,r,h,col,n){n=n||5;const top=[cx,y0+h,cz];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;tri(B,[cx+Math.cos(a)*r,y0,cz+Math.sin(a)*r],[cx+Math.cos(b)*r,y0,cz+Math.sin(b)*r],top,col.map(v=>v*(.75+.25*Math.cos(a))))}}
 function upload(B){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const a=(loc,d,n)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,Float32Array.from(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0)};
  a(0,B.p,3);a(1,B.n,3);a(2,B.u,2);a(3,B.c,3);gl.bindVertexArray(null);return{vao,n:B.p.length/3}}
+/* Kolosseum: korridoren öster/väster (grind + spawnrum) får ingen läktare/publik.
+   Samma vinkelvillkor som 2D-publiken (js/11-start.js arStands) plus spawnrummens
+   rektanglar (inkl. väggar) — annars byggs läktarsteg in i rummen där spelarna spawnar. */
+const arCor=a=>Math.abs(Math.cos(a))>.93&&Math.abs(Math.sin(a))<.25;
+const arRoom=(x,z)=>(x>0.7&&x<4.3||x>25.7&&x<29.3)&&z>12.7&&z<18.6;
+/* Kolosseum (ar1): solid stenmur runt arenan + trappad läktare med sittande publik.
+   Radier i rutor från centrum (15,15) — samma som 2D (js/11-start.js arStands/GEN11.ar1):
+   läktare 10,35–14,5, mur 15,0–16,2. Muren stänger sikten ut i voiden; läktaren ersätter
+   de spetsiga väggstenarna i läktarringen (de ritas som golv i buildMap när isAr).
+   Korridoren öster/väster (grind + spawnrum) lämnas öppen, samma villkor som 2D-publiken. */
+function arRimCrowd(B){
+ const C=15,SEG=48,TAU=Math.PI*2;
+ const pt=(a,r,y)=>[C+Math.cos(a)*r,y,C+Math.sin(a)*r];
+ const bad=(a,r)=>arCor(a)||arRoom(C+Math.cos(a)*r,C+Math.sin(a)*r);
+ const ring=(r0,r1,y,col,skip)=>{for(let i=0;i<SEG;i++){const a0=i/SEG*TAU,a1=(i+1)/SEG*TAU,am=(a0+a1)/2;if(skip&&(bad(am,r0)||bad(am,r1)||bad(a0,r0)||bad(a1,r1)))continue;quad(B,pt(a0,r0,y),pt(a1,r0,y),pt(a1,r1,y),pt(a0,r1,y),col)}};
+ const cyl=(r,y0,y1,col,skip)=>{for(let i=0;i<SEG;i++){const a0=i/SEG*TAU,a1=(i+1)/SEG*TAU,am=(a0+a1)/2;if(skip&&(bad(am,r)||bad(a0,r)||bad(a1,r)))continue;quad(B,pt(a0,r,y0),pt(a1,r,y0),pt(a1,r,y1),pt(a0,r,y1),col)}};
+ /* yttermur: massiv stenring, botten under golvnivå så ingen springa syns */
+ const WS=lin(TH.ws),WT=lin(TH.wt);
+ cyl(15.0,-.6,4.2,WS);cyl(16.2,-.6,4.2,WS.map(v=>v*.8));ring(15.0,16.2,4.2,WT);
+ /* läktare: fem trappsteg som stiger utåt, 0,35 per steg */
+ const R0=10.35,SW=(14.5-R0)/5;
+ for(let k=0;k<5;k++){const r0=R0+k*SW,r1=r0+SW,h=.35*(k+1),top=lin(k%2?[122,100,80]:[138,114,88]);
+  ring(r0,r1,h,top,true);cyl(r0,0,h,lin([90,74,60]),true)}
+ cyl(14.5,0,1.75,lin([90,74,60]),true);/* ytterkant på översta steget */
+ /* publik: sittande figurer (kropp + huvud, 20 trianglar var) på steg 0–3, samma radier som 2D */
+ const TUN=[[138,58,42],[58,90,138],[106,106,58],[90,58,106],[138,106,58]].map(lin),SKIN=[[216,176,136],[200,152,120],[232,200,160]].map(lin);
+ for(let k=0;k<4;k++){const r=R0+(k+.5)*SW,n=Math.round(2*Math.PI*r/1.3),y=.35*(k+1);
+  for(let i=0;i<n;i++){const a=i/n*TAU+k*.3;if(arCor(a))continue;const x=C+Math.cos(a)*r,z=C+Math.sin(a)*r;if(arRoom(x,z))continue;const bh=.5+hash(i,k,7)*.12;
+   box(B,x,y,z,.42,bh,.34,TUN[(hash(i,k,9)*5)|0]);box(B,x,y+bh,z,.24,.26,.24,SKIN[(hash(i,k,8)*3)|0])}}}
 /* rutnätet blir lågpoly: golv som två trianglar, kantvägg som spetsiga stenar */
 function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=[];
  const at=(x,y)=>x<0||y<0||x>=N||y>=N?1:M[y*N+x],wall=t=>t===1||t===2,F=TH.f.map(lin),WT=lin(TH.wt),WS=lin(TH.ws),WA=lin(TH.w),EM=lin(TH.ember);
+ const isAr=MAP&&String(MAP.z||'').startsWith('ar1');/* Kolosseum: läktare+mur byggs separat (arRimCrowd) */
  for(let cy=0;cy<N;cy+=CH)for(let cx=0;cx<N;cx+=CH){const B=Buf();
   for(let y=cy;y<Math.min(N,cy+CH);y++)for(let x=cx;x<Math.min(N,cx+CH);x++){const t=M[y*N+x],h=hash(x,y,1),h2=hash(x,y,2);
    if(t===3){quad(B,[x,-.18,y+1],[x+1,-.18,y+1],[x+1,-.18,y],[x,-.18,y],WA.map(v=>v*(.85+.3*h)));continue}
-   if(!wall(t)){const f=F[(h*4)|0],k=.88+.2*h2,col=f.map(v=>v*k),j=(hash(x,y,3)-.5)*.14,j2=(hash(x,y,4)-.5)*.14;
+   const dC=Math.hypot(x+.5-15,y+.5-15),stand=isAr&&dC>10.2&&dC<=14.9&&!arCor(Math.atan2(y+.5-15,x+.5-15))&&!arRoom(x+.5,y+.5);/* läktarringen: fb-blockerat golv i 2D (GEN11.ar1, d 10,2–14,9) — ritas som golv i 3D, läktare+publik byggs i arRimCrowd i stället för spetsiga stenar. Korridor/rum undantas så rummens väggar och grindceller behåller sina stenar */
+   if(!wall(t)||stand){const f=F[(h*4)|0],k=.88+.2*h2,col=f.map(v=>v*k),j=(hash(x,y,3)-.5)*.14,j2=(hash(x,y,4)-.5)*.14;
     tri(B,[x,j,y+1],[x+1,j2,y+1],[x+1,j,y],col);tri(B,[x,j,y+1],[x+1,j,y],[x,j2,y],col.map(v=>v*1.06));
     if(h2>.985){const e=EM.map(v=>v*(.7+.6*h));box(B,x+.5,0,y+.5,.14,.05,.14,e)}continue}
    const nb=[at(x,y-1),at(x+1,y),at(x,y+1),at(x-1,y)];if(nb.every(wall)&&at(x-1,y-1)>0&&at(x+1,y-1)>0&&at(x-1,y+1)>0&&at(x+1,y+1)>0&&!(nb[0]===3||nb[1]===3||nb[2]===3||nb[3]===3)&&wall(at(x-1,y-1))&&wall(at(x+1,y-1))&&wall(at(x-1,y+1))&&wall(at(x+1,y+1)))continue;
@@ -103,7 +135,8 @@ function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=
    if(!wall(nb[1]))quad(B,[x+1,0,y+1],[x+1,0,y],[x+1,H,y],[x+1,H,y+1],sd.map(v=>v*.85));
    if(!wall(nb[2]))quad(B,[x,0,y+1],[x+1,0,y+1],[x+1,H,y+1],[x,H,y+1],sd.map(v=>v*1.1));
    if(!wall(nb[3]))quad(B,[x,0,y],[x,0,y+1],[x,H,y+1],[x,H,y],sd.map(v=>v*.75))}
-  if(B.p.length){const g=upload(B);g.cx=cx+CH/2;g.cy=cy+CH/2;chunks.push(g)}}}
+  if(B.p.length){const g=upload(B);g.cx=cx+CH/2;g.cy=cy+CH/2;chunks.push(g)}}
+ if(isAr){const B=Buf();arRimCrowd(B);if(B.p.length){const g=upload(B);g.cx=15;g.cy=15;chunks.push(g)}}}
 function buildProps(st){const B=Buf(),w=lin([226,226,230]);
  for(const n of st.nodes||[]){if(!n.a)continue;const x=n.x/UNIT,z=n.y/UNIT;
   if(n.o){box(B,x,0,z,.5,.34,.5,lin([96,110,140]));box(B,x+.08,.34,z-.04,.28,.4,.28,lin([150,176,220]))}
@@ -217,7 +250,7 @@ function stepAll(dt){if(!ST)return;const h=ST.hero;
   p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.hp!==undefined){if(p.hpr!==undefined&&q.hp<p.hpr-.001){p.hit=.28;spark(p.tx,1.1,p.tz,7,[1,.85,.5])}p.hpr=q.hp}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}
   /* botar (Arenakämpen, m.lk.rl i js/11-start.js abRoll/arBotAI) och medspelare rullar/glider likadant */
   p.state.roll=(q.lk&&typeof q.lk.rl==='number')?Math.min(1,q.lk.rl):-1;
-  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*Math.min(1,dt*14);}
+  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*Math.min(1,dt*14);p.castT=q.cast?.45:Math.max(0,(p.castT||0)-dt);p.state.cast=p.castT>0?1-p.castT/.45:-1;}
  for(const [id,p] of PEERS){if(!ids.has(id)){PEERS.delete(id);const l=LB.get('p'+id);if(l){l.d.remove();LB.delete('p'+id)}continue}
   const st=p.state,dx=(p.tx-st.pos[0])*Math.min(1,dt*24),dz=(p.tz-st.pos[1])*Math.min(1,dt*24),d=Math.hypot(dx,dz);st.pos=[st.pos[0]+dx,st.pos[1]+dz];st.time+=dt;
   if(d>1e-3){const w=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(w-st.facing),Math.cos(w-st.facing))*Math.min(1,dt*12)}
