@@ -695,7 +695,7 @@ function arTick(dt){if(!hero)return;arNet();const n=performance.now();AR.bt=(AR.
  if(!m.bot&&m.state!=='done'){const q=peers.get(m.opp);if(!q||q.z!==Z.z){m.gone+=dt;if(m.gone>8){msg(m.n+' lämnade arenan');arEnd(true)}}else m.gone=0}
  mobs=mobs.filter(x=>x.arb);if(m.bot&&m.bref&&!m.bref.dead&&m.bref.hp>0&&!mobs.includes(m.bref))mobs.push(m.bref);if(m.bot){const b=m.bref;if(b&&(b.dead||b.hp<=0)&&m.state!=='done')arEnd(true)}
 }
-{const _u2=update;update=function(dt){_u2.apply(this,arguments);try{arTick(dt||0)}catch(e){}}}
+{const _u2=update;update=function(dt){try{_u2.apply(this,arguments)}finally{try{arTick(dt||0)}catch(e){}}}}
 // motståndaren blir fiende när grindarna öppnats (skadan går via duellsystemet)
 // HUD: nedräkning och status
 {const _dw=drawWeather;drawWeather=function(){_dw.apply(this,arguments);try{const t=[];const n=performance.now();

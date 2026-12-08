@@ -31,7 +31,8 @@ function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){co
  if(best&&d<=reach+4&&c.acd<=0){const br=c.k==='bjorn';c.acd=imp?1.4:br?1.6:.9;const bst=!imp&&hero.tal.spec==='bestar';let dmg=dmgNow()*(imp?.32:bst?.8:.5)*(br?1.7:1);if(imp){fx.push({k:'beam',x1:c.x,y1:c.y-14,x2:best.x,y2:best.y-14,c:'#ff8a2e',t:.25,m:.25})}
   else{c.n=(c.n||0)+1;c.lunge=.2;c.face=Math.atan2(best.y-c.y,best.x-c.x);const big=c.n%5===0;if(big){dmg*=2;applyDeb(best,'poison',4,dmg*.15);fx.push({k:'shock',x:best.x,y:best.y,r:60,c:'#ff3a4a',t:.3,m:.3});}emit(best.x,best.y-14,big?14:5,{e:'blood',sp:big?160:90,life:.35,size:big?7:5})}
   hitMob(best,dmg,{nocrit:0,pet:1});if(br&&!best.dead&&c.n%3===0)applyDeb(best,'stun',1,0)}}
-function update(dt,now){padPoll();v10Upd(dt,now);v11Upd(dt);
+function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/felaktigt gamepad-objekt (t.ex. Backbone i Safari) kastade tidigare här och stoppade all rörelse, all strid och arenans nedräkning — felet loggas i stället (repErr) och spelet fortsätter */
+ try{padPoll()}catch(e){if(typeof repErr==='function')repErr('padPoll: '+(e&&e.message||e),'walk')}v10Upd(dt,now);v11Upd(dt);
  const c=CL[hero.cls];
  P.cd-=dt;P.scd-=dt;P.swing-=dt;P.spin-=dt;P.hurt-=dt;P.lock-=dt;portalCd-=dt;P.rcd-=dt;for(let i=0;i<5;i++)P.acd[i]-=dt;
  if((P.bE&&now>P.bE)||(P.bF&&now>P.bF)){if(now>P.bE)P.bE=0;if(now>P.bF)P.bF=0;recalc()}
@@ -43,6 +44,8 @@ function update(dt,now){padPoll();v10Upd(dt,now);v11Upd(dt);
   let mx=0,my=0;if(joy){mx=joy.dx/56;my=joy.dy/56}
   if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
   if(P.auto){if(Math.hypot(mx,my)>.25)autoCancel();else{const ad=autoStep();if(ad){mx=ad[0];my=ad[1]}}}if(CIN){mx=0;my=0}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
+  /* säkerhet mot fastfrysning: frys/bedövning får stoppa dig en stund, aldrig för alltid — håller du inmatningen i över ~3,5 s trots låsningen bryts den (skydd mot kedje-frys när monster anfaller om och om igen) */
+  if((P.db.freeze||P.db.stun)&&l>.12){P._ccT=(P._ccT||0)+dt;if(P._ccT>3.5){delete P.db.freeze;delete P.db.stun;P._ccT=0}}else P._ccT=0;
   const fly=flying();
   if(P.skid){const k=P.skid;k.t-=dt;const v=k.v*Math.max(0,k.t/k.m),ox=P.x,oy=P.y;move(P,Math.cos(k.a)*v*dt,Math.sin(k.a)*v*dt);if(Math.hypot(P.x-ox,P.y-oy)<.05){P.skid=null;P.runT=0}P.dustT-=dt;if(P.dustT<=0&&!SETG.lowfx){P.dustT=.04;const Ls=Math.cos(P.face)<0?-1:1,hx=P.x-Ls*18*Math.min(1,Math.abs(Math.cos(P.face))*1.4+.15);fx.push({k:'dust',x:P.x+Math.cos(k.a)*10+(Math.random()-.5)*8,y:P.y+2,t:.55,m:.55},{k:'dust',x:hx+(Math.random()-.5)*4,y:P.y+1,t:.45,m:.45});emit(hx,P.y-1,2,{e:'earth',sp:70,life:.3,size:3})}if(k.t<=0){P.skid=null;P.runT=0;if(l>.12)P.face=Math.atan2(my,mx)}}
   else if(l>.45&&!fly&&!P.mounted&&!P.leap&&!P.roll&&!P.db.freeze&&!P.db.stun&&(P.runT||0)>.25&&now-(P.lastMv||0)<450&&Math.abs(angDiff(Math.atan2(my,mx),P.mvA||0))>2&&!blocked(P.x+Math.cos(P.mvA)*24,P.y+Math.sin(P.mvA)*24,P.r)){P.skid={t:.42,m:.42,a:P.mvA,v:185*S.spd*(hero.race==='nattalf'?1.07:1)*.95};P.runT=0;P.face=P.mvA;snd('swing')}
