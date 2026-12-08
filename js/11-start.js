@@ -637,12 +637,16 @@ function rkGrant(){setBuff('rkspd',1,2);recalc();P.rollCd=0;pop(P.x,P.y-100,'Jä
 {const _a2=attack;attack=function(){const on=buffV('rkrit');RKON=on?1:0;try{return _a2.apply(this,arguments)}finally{RKON=0}}}
 {const _u=update;update=function(){_u.apply(this,arguments);try{if(buffV('rkspd'))P.rollCd=Math.min(P.rollCd||0,0)}catch(e){}}}
 
+// Arena-spawn: namngivna konstanter så kartdefinition, matchstart och botspawn inte kan glida isär.
+// Västra lilla rummet, ruta (2,15) — innanför grind x=4. Östra lilla rummet, ruta (27,15) — innanför grind x=25.
+const AR_SPAWN_W={x:2.5*T,y:15.5*T};
+const AR_SPAWN_E={x:27.5*T,y:15.5*T};
 /* =================== Arena 1 mot 1: kö, matchning, kolosseum med grindar och strid till döden =================== */
 Object.assign(ZN,{ar1:'Kolosseum'});ZLV.ar1=[1,60];PCOL.ar1='#ffb84a';PAL.ar1=Object.assign({},PAL.oken||PAL.stad,{fog:.15});
 GEN11.ar1=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,n=30;M.fill(1);const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0};
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x+.5-15,y+.5-15)<=10.2)set(x,y);
  for(let y=13;y<=17;y++)for(let x=1;x<=3;x++){set(x,y);set(n-1-x,y)}for(let y=14;y<=16;y++){set(4,y);set(n-5,y)}
- Z.portals=[];Z.sx=2.5*T;Z.sy=15.5*T;for(let k=0;k<16;k++){const a=k/16*6.28;Z.torches.push({x:(15+Math.cos(a)*10.6)*T,y:(15+Math.sin(a)*10.6)*T,post:1})}
+ Z.portals=[];Z.sx=AR_SPAWN_W.x;Z.sy=AR_SPAWN_W.y;for(let k=0;k<16;k++){const a=k/16*6.28;Z.torches.push({x:(15+Math.cos(a)*10.6)*T,y:(15+Math.sin(a)*10.6)*T,post:1})}
  Z.gates=[{x:4,y0:14,y1:16},{x:n-5,y0:14,y1:16}];Z.fb=new Set();for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=Math.hypot(x+.5-15,y+.5-15);if(d>10.2&&d<=14.9&&M[y*N+x]===1){M[y*N+x]=0;Z.fb.add(y*N+x)}}for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*N+gt.x)};
 const arE=(k,o)=>{try{if(room&&room.emit)room.emit(k,o).catch(()=>{})}catch(e){}};
 const AR={q:0,qT:0,QL:new Map(),pend:null,m:null,on:0,bot:null};
@@ -674,7 +678,7 @@ function arCancel(t,keep){if(AR.pend&&!AR.pend.me&&!keep)arLeave(true);AR.pend=n
 function arTry(){const p=AR.pend;if(!p||!p.me||!p.them)return;AR.pend=null;arClose();AR.q=0;arE('arq',{q:0});arStart({mid:p.mid,opp:p.w,n:p.n,side:p.side})}
 // matchen börjar
 function arStart(o){const key='ar1:'+o.mid;const Zn=arZone(key);const back={z:Z.z,x:P.x,y:P.y};AR.m={mid:o.mid,opp:o.opp,n:o.n,side:o.side,open:performance.now()+30000,state:'wait',back,bot:o.bot||null,gone:0};
- const sx=(o.side?27.5:2.5)*T,sy=15.5*T;travel(key,{x:sx,y:sy});P.hp=S.mhp;P.mp=S.mmp;P.db={};P.face=o.side?Math.PI:0;for(const gt of Zn.gates)for(let y=gt.y0;y<=gt.y1;y++)Zn.fb.add(y*Zn.N+gt.x);
+ const _sp=o.side?AR_SPAWN_E:AR_SPAWN_W,sx=_sp.x,sy=_sp.y;travel(key,{x:sx,y:sy});if(typeof blocked==='function'&&blocked(P.x,P.y,P.r)){P.x=_sp.x;P.y=_sp.y;}P.hp=S.mhp;P.mp=S.mmp;P.db={};P.face=o.side?Math.PI:0;for(const gt of Zn.gates)for(let y=gt.y0;y<=gt.y1;y++)Zn.fb.add(y*Zn.N+gt.x);
  msg('Arena 1 mot 1 mot '+o.n);if(o.bot)arSpawnBot(Zn,o.bot)}
 function arOpen(){const m=AR.m;if(!m||m.state!=='wait')return;m.state='fight';Z.fb&&Z.gates&&Z.gates.forEach(gt=>{for(let y=gt.y0;y<=gt.y1;y++)Z.fb.delete(y*Z.N+gt.x)});if(!m.bot)P.duel={with:m.opp,n:m.n,ar:1};else for(const b of mobs)if(b.arb){b.aggro=1;b.hx=15*T;b.hy=15*T;b.hold=0}try{snd('boss')}catch(e){}addShake(6)}
 function arEnd(win){const m=AR.m;if(!m||m.state==='done')return;m.state='done';P.duel=null;const r=arRec();if(!m.bot){if(win){r.w++;r.r+=15}else{r.l++;r.r=Math.max(0,r.r-10)}}dirty=1;
@@ -721,7 +725,7 @@ function arStands(tm){const cx=15*T,cy=15*T,R0=10.35*T,R1=14.5*T;g.save();
 // öva mot bot
 const ARBD={latt:[.6,.6,'Lätt'],normal:[1,1,'Normal'],svar:[1.5,1.4,'Svår']};
 function arPractice(dk){if(AR.m){msg('Du är redan i en match');return}arLeave(true);const d=ARBD[dk]||ARBD.normal;const cls=['krigare','paladin','rogue','dh'][Math.random()*4|0];arStart({mid:'solo'+Date.now().toString(36),opp:'bot',n:'Arenakämpen ('+d[2]+')',side:0,bot:{dk,cls}})}
-function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race=['human','dvarg','orc','nattalf'][Math.random()*4|0];const m=mkMobFrom(0,Math.max(1,hero.lvl),27.5*T,15.5*T,{});
+function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race=['human','dvarg','orc','nattalf'][Math.random()*4|0];const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  Object.assign(m,{arb:1,cls:bo.cls,race,lk:Object.assign({ap:fixAp(defAp(race))},{h:'Hjälm',a:'Pansar',w:bo.cls==='rogue'?'Dolk':bo.cls==='dh'?'Glaiv':bo.cls==='paladin'?'Klubba':'Svärd',sh:bo.cls==='krigare'||bo.cls==='paladin'?2:undefined}),n:'Arenakämpen',r:14,el:0,mhp:S.dmg*28*d[0],dmg:S.mhp*.065*d[1]/Math.max(.2,1-S.def/(S.def+60)),sp:150,aggro:0,hold:1});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m}
 // botten står still bakom grinden tills den öppnas
 {const _u3=update;update=function(){const m=AR.m;let held=[];if(m&&m.bot&&m.state==='wait')for(const b of mobs)if(b.arb){held.push([b,b.x,b.y]);b.aggro=0}_u3.apply(this,arguments);for(const [b,x,y] of held){b.x=x;b.y=y}}}
@@ -784,7 +788,7 @@ const ABCL={krigare:{w:'Svärd',h:'Hjälm',a:'Pansar',sh:2,mel:1,cd:.9,pa:1},pal
 const ABN={krigare:'Krigaren',paladin:'Paladinen',rogue:'Skuggan',dh:'Demonjägaren',jagare:'Jägaren',magiker:'Magikern',warlock:'Häxmästaren',druid:'Druiden'};
 const BSH=[];
 // skapas i stället för den enkla botten
-arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race=(()=>{const k=Object.keys(RC);return k[Math.random()*k.length|0]})();const m=mkMobFrom(0,Math.max(1,hero.lvl),27.5*T,15.5*T,{});
+arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race=(()=>{const k=Object.keys(RC);return k[Math.random()*k.length|0]})();const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  const mhp=Math.round(S.mhp*D.h),base=S.dmg*D.d;
  Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+' ('+D.n+')',r:14,el:0,mhp,base,sp:185*(S.spd||1),aggro:0,hold:1,rewarded:1,xp:0,
   cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
