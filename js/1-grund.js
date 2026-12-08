@@ -141,7 +141,15 @@ const getZone=z=>ZONES[z]||(ZONES[z]=postGen(z.startsWith('hus:')?genInterior(+z
 const at=(x,y)=>x<0||y<0||x>=Z.N||y>=Z.N?1:Z.M[y*Z.N+x];
 const solid=(px,py)=>{const tx=Math.floor(px/T),ty=Math.floor(py/T),v=at(tx,ty);return v===1||v===2||(Z.fb&&Z.fb.has(ty*Z.N+tx))||(Z.wl&&Z.wl.size>0&&tx>=0&&ty>=0&&tx<Z.N&&ty<Z.N&&wallAt(ty*Z.N+tx))};
 const inWater=(px,py)=>at(Math.floor(px/T),Math.floor(py/T))===3;
-const blocked=(x,y,r)=>solid(x-r,y-r)||solid(x+r,y-r)||solid(x-r,y+r)||solid(x+r,y+r);
+/* fastnar inte i hörn: kollision som cirkel mot rutor (närmaste punkten), inte som fyrkantens fyra hörn.
+   Fyrkanten fastnade på utskjutande vägghörn även när det fanns plats att glida förbi — nu glider
+   hjälten längs väggen i stället. solid() är orörd (skott och BFS använder den). */
+const solidT=(tx,ty)=>{const v=at(tx,ty);return v===1||v===2||(Z.fb&&Z.fb.has(ty*Z.N+tx))||(Z.wl&&Z.wl.size>0&&tx>=0&&ty>=0&&tx<Z.N&&ty<Z.N&&wallAt(ty*Z.N+tx))};
+const blockedN=(x,y,r)=>{const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);let n=0;
+ for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(!solidT(tx,ty))continue;
+  const cx=Math.max(tx*T,Math.min(x,(tx+1)*T)),cy=Math.max(ty*T,Math.min(y,(ty+1)*T)),dx=x-cx,dy=y-cy;
+  if(dx*dx+dy*dy<r*r)n++}return n};
+const blocked=(x,y,r)=>blockedN(x,y,r)>0;
 const wild=()=>!!ZLV[Z.z]||isDung(Z.z)||!!Z.gm||invOn();
 const safeAt=(x,y)=>Z.safe?Math.hypot(x/T-Z.safe.x,y/T-Z.safe.y)<Z.safe.r:invOn()?Math.hypot(x/T-36.5,y/T-36.5)<7:!wild();
 const inArena=(x,y)=>Z.z==='stad'&&Math.hypot(x/T-36.5,y/T-57.5)<9;
@@ -151,7 +159,10 @@ const pvpOn=()=>(Z.gm&&Z.pvp&&!safeAt(P.x,P.y))||Z.z==='bg'||(Z.z==='helv'&&!saf
 function flying(){return !!(P.mounted&&hero&&MOUNTS[hero.mount]&&MOUNTS[hero.mount].fly&&!isDung(Z.z)&&Z.z!=='raid'&&Z.z!=='bg')}
 function move(e,dx,dy,mob){if(e===P&&flying()){e.x=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.x+dx));e.y=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.y+dy));return}
  if(inWater(e.x,e.y)){dx*=.6;dy*=.6}
- const nx=e.x+dx;if(!blocked(nx,e.y,e.r)&&!(mob&&safeAt(nx,e.y)))e.x=nx;const ny=e.y+dy;if(!blocked(e.x,ny,e.r)&&!(mob&&safeAt(e.x,ny)))e.y=ny}
+ /* redan fast i en vägg (t.ex. en mur som dök upp under fötterna): tillåt bara steg som inte ökar
+    överlappet med väggen — så tar man sig ut, men aldrig in genom en vägg */
+ const pen=blockedN(e.x,e.y,e.r),okX=x=>pen>0?blockedN(x,e.y,e.r)<=pen:!blocked(x,e.y,e.r),okY=y=>pen>0?blockedN(e.x,y,e.r)<=pen:!blocked(e.x,y,e.r);
+ const nx=e.x+dx;if(okX(nx)&&!(mob&&safeAt(nx,e.y)))e.x=nx;const ny=e.y+dy;if(okY(ny)&&!(mob&&safeAt(e.x,ny)))e.y=ny}
 const dungLv=()=>Math.max(5,hero?hero.lvl:5)+(isDung(Z.z)?+Z.z.slice(4)-1:0);
 const lvAt=(x,y)=>{if(isDung(Z.z))return dungLv();const r=ZLV[Z.z];if(!r)return 1;const d=Math.hypot(x/T-Z.C,y/T-Z.C);return Math.min(r[1],r[0]+Math.floor(Math.min(1,d/ZLD)*(r[1]-r[0]+.99)))};
 

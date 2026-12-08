@@ -44,8 +44,8 @@ function update(dt,now){padPoll();v10Upd(dt,now);v11Upd(dt);
   if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
   if(P.auto){if(Math.hypot(mx,my)>.25)autoCancel();else{const ad=autoStep();if(ad){mx=ad[0];my=ad[1]}}}if(CIN){mx=0;my=0}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
   const fly=flying();
-  if(P.skid){const k=P.skid;k.t-=dt;const v=k.v*Math.max(0,k.t/k.m);move(P,Math.cos(k.a)*v*dt,Math.sin(k.a)*v*dt);P.dustT-=dt;if(P.dustT<=0&&!SETG.lowfx){P.dustT=.04;const Ls=Math.cos(P.face)<0?-1:1,hx=P.x-Ls*18*Math.min(1,Math.abs(Math.cos(P.face))*1.4+.15);fx.push({k:'dust',x:P.x+Math.cos(k.a)*10+(Math.random()-.5)*8,y:P.y+2,t:.55,m:.55},{k:'dust',x:hx+(Math.random()-.5)*4,y:P.y+1,t:.45,m:.45});emit(hx,P.y-1,2,{e:'earth',sp:70,life:.3,size:3})}if(k.t<=0){P.skid=null;P.runT=0;if(l>.12)P.face=Math.atan2(my,mx)}}
-  else if(l>.45&&!fly&&!P.mounted&&!P.leap&&!P.roll&&!P.db.freeze&&!P.db.stun&&(P.runT||0)>.25&&now-(P.lastMv||0)<450&&Math.abs(angDiff(Math.atan2(my,mx),P.mvA||0))>2){P.skid={t:.42,m:.42,a:P.mvA,v:185*S.spd*(hero.race==='nattalf'?1.07:1)*.95};P.runT=0;P.face=P.mvA;snd('swing')}
+  if(P.skid){const k=P.skid;k.t-=dt;const v=k.v*Math.max(0,k.t/k.m),ox=P.x,oy=P.y;move(P,Math.cos(k.a)*v*dt,Math.sin(k.a)*v*dt);if(Math.hypot(P.x-ox,P.y-oy)<.05){P.skid=null;P.runT=0}P.dustT-=dt;if(P.dustT<=0&&!SETG.lowfx){P.dustT=.04;const Ls=Math.cos(P.face)<0?-1:1,hx=P.x-Ls*18*Math.min(1,Math.abs(Math.cos(P.face))*1.4+.15);fx.push({k:'dust',x:P.x+Math.cos(k.a)*10+(Math.random()-.5)*8,y:P.y+2,t:.55,m:.55},{k:'dust',x:hx+(Math.random()-.5)*4,y:P.y+1,t:.45,m:.45});emit(hx,P.y-1,2,{e:'earth',sp:70,life:.3,size:3})}if(k.t<=0){P.skid=null;P.runT=0;if(l>.12)P.face=Math.atan2(my,mx)}}
+  else if(l>.45&&!fly&&!P.mounted&&!P.leap&&!P.roll&&!P.db.freeze&&!P.db.stun&&(P.runT||0)>.25&&now-(P.lastMv||0)<450&&Math.abs(angDiff(Math.atan2(my,mx),P.mvA||0))>2&&!blocked(P.x+Math.cos(P.mvA)*24,P.y+Math.sin(P.mvA)*24,P.r)){P.skid={t:.42,m:.42,a:P.mvA,v:185*S.spd*(hero.race==='nattalf'?1.07:1)*.95};P.runT=0;P.face=P.mvA;snd('swing')}
   if(!P.skid&&l<=.12&&now-(P.lastMv||0)>450)P.runT=0;
   if(!P.skid&&!P.roll&&l>.12&&!P.db.freeze&&!P.db.stun&&!P.leap){if(l>.45){P.runT=(P.runT||0)+dt;P.mvA=Math.atan2(my,mx);P.lastMv=now}const wth=weather();const spd=185*(hero.race==='nattalf'?1.07:1)*(P.mounted?(fly?1.9:1.6)*(1+.06*(hero.mtl|0)):1)*(P.rollSpd&&performance.now()<P.rollSpd?1.7:1)*(P.form===2?1.15:1)*S.spd*(P.db.slow?.6:1)*(wth&&wth.storm?.9:1);P.dustT-=dt;if(P.mounted&&!fly&&P.dustT<=0){P.dustT=.06;fx.push({k:'dust',x:P.x-Math.cos(P.face)*22+(Math.random()-.5)*10,y:P.y+2,t:.6,m:.6})}else if(!P.mounted&&!fly&&P.dustT<=0&&!SETG.lowfx){P.dustT=.17;fx.push({k:'dust',x:P.x-Math.cos(P.face)*8+(Math.random()-.5)*6,y:P.y+2,t:.45,m:.45})}
    move(P,mx*spd*dt,my*spd*dt);if(P.lock<=0)P.face=Math.atan2(my,mx);P.walk+=dt*11*Math.min(1,l);if(P.em&&P.em.k!=='dans'||P.em&&now-P.em.t>4000)P.em=null}
@@ -63,6 +63,11 @@ function update(dt,now){padPoll();v10Upd(dt,now);v11Upd(dt);
  campT-=dt;if(campT<=0){campT=.5;campTick();flushDmg()}
  for(const m of mobs){if(!m.dead)mobAI(m,dt)}
  for(let i=0;i<mobs.length;i++)for(let j=i+1;j<mobs.length;j++){const a=mobs[i],b=mobs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}
+/* gå igenom monster: spelaren blockeras aldrig av monster — i stället knuffas monstret åt sidan
+   (aldrig spelaren). Bossar, världsbossar och arenabotar knuffas inte, men spelaren går igenom
+   dem ändå eftersom spelarens egen move() aldrig kollar monster. Medspelare blockerar inte heller. */
+if(P.dead<=0&&!fly)for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m.arb)continue;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),min=(m.r||13)+P.r;
+ if(d<min){const a=d>.01?Math.atan2(dy,dx):P.face;move(m,Math.cos(a)*(min-d),Math.sin(a)*(min-d),1)}}
  if(Z.z==='raid')raidUpdate(dt,now);if(Z.z==='bg')bgUpdate(dt);
  if(Z.npcs.length)npcUpdate(dt,now);cpUpdate(dt);
  const pts=pvpTargets();

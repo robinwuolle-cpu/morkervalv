@@ -66,7 +66,7 @@ const animate=(R,st)=>MVRIG.animate(R,st,G,refresh);
 
 const UNIT=48,CH=24;
 /* teman per zon (färger i sRGB 0..255); okända zoner får en neutral standard */
-const THEMES={arena:{f:[[218,194,144],[210,184,134],[224,200,150],[204,178,128]],ember:[170,140,96],wt:[196,160,112],ws:[158,124,88],w:[90,150,200],sky:[[.28,.5,.82],[.86,.82,.7]],fog:[.80,.74,.62],amb0:[.46,.43,.43],amb1:[.72,.68,.64],fr:[28,80],wh:[2.6,3.2]},aska:{f:[[70,58,52],[78,64,56],[64,53,48],[84,66,56]],ember:[240,110,40],wt:[116,88,74],ws:[66,50,46],w:[255,120,44],sky:[[.07,.04,.08],[.62,.26,.12]],fog:[.30,.13,.10],amb0:[.34,.26,.30],amb1:[.58,.46,.50],fr:[34,100]}};
+const THEMES={arena:{f:[[218,194,144],[210,184,134],[224,200,150],[204,178,128]],ember:[170,140,96],wt:[196,160,112],ws:[158,124,88],w:[90,150,200],sky:[[.28,.5,.82],[.86,.82,.7]],fog:[.80,.74,.62],amb0:[.46,.43,.43],amb1:[.72,.68,.64],fr:[28,80],wh:[2.6,3.2]},aska:{f:[[70,58,52],[78,64,56],[64,53,48],[84,66,56]],ember:[240,110,40],wt:[116,88,74],ws:[66,50,46],w:[255,120,44],sky:[[.07,.04,.08],[.62,.26,.12]],fog:[.30,.13,.10],amb0:[.34,.26,.30],amb1:[.58,.46,.50],fr:[34,100]},frost:{f:[[198,208,220],[188,200,214],[206,216,226],[180,192,208]],ember:[140,190,255],wt:[150,170,200],ws:[110,130,160],w:[120,180,230],sky:[[.55,.7,.9],[.9,.93,1]],fog:[.78,.83,.92],amb0:[.5,.55,.62],amb1:[.75,.8,.88],fr:[28,80],wh:[2.6,3.2]},dung:{f:[[52,46,42],[58,50,44],[48,42,40],[62,54,46]],ember:[255,140,40],wt:[96,84,74],ws:[64,56,50],w:[255,120,44],sky:[[.02,.02,.03],[.16,.1,.08]],fog:[.12,.09,.08],amb0:[.3,.24,.28],amb1:[.5,.4,.44],fr:[34,100]}};
 let TH=THEMES.aska,MAP=null,chunks=[],props=null,PAINT=null;
 const gateOpenT=new Map();/* när en grind öppnas: tidpunkt per grind (x) då öppningen började, för lyftanimationen i buildProps */
 const lin=c=>c.map(v=>Math.pow(v/255,2.2));
@@ -148,7 +148,21 @@ function drawFx(now,dt){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl
 let hero,mobM={};
 try{say('Laddar …');const L=await Promise.all([open('startby/paladin.glb'),open('startby/mob_skelett.glb'),open('startby/mob_vandod.glb'),open('startby/mob_gast.glb')]);hero=L[0];mobM=[L[1],L[2],L[3]]}
 catch(e){console.error(e);say('Kunde inte ladda: '+e.message);return}
-const MOBI=t=>mobM[t>=0&&t<3?t:0];
+/* monster utan egen GLB (typ 3-9) byggs procedurellt av lådor/koner i samma stil som kartan.
+   Färgerna är MT-färgerna från js/2-regler.js. Modellerna är ~1-2,5 m höga, fötter vid y=0, framåt = +z. */
+const MT_COL={3:[179,18,42],4:[207,227,242],5:[74,42,32],6:[95,138,58],7:[192,138,58],8:[79,160,160],9:[232,224,255]};
+const mobGeo=t=>{const B=Buf(),C=h=>lin(h),L=MT_COL[t]||[200,200,200],D=L.map(v=>Math.round(v*.62)),E=L.map(v=>Math.min(255,Math.round(v*1.25)));
+ const bx=(x,y,z,sx,sy,sz,c)=>box(B,x,y,z,sx,sy,sz,c),cn=(x,y,z,r,h,c)=>cone(B,x,y,z,r,h,c,5);
+ if(t===3){bx(-.18,0,0,.2,.45,.2,C(D));bx(.18,0,0,.2,.45,.2,C(D));bx(0,.4,0,.62,1.25,.4,C(L));bx(0,1.5,0,.42,.42,.42,C(L));cn(-.24,1.65,0,.11,.42,C([40,10,10]));cn(.24,1.65,0,.11,.42,C([40,10,10]));bx(-.42,.85,0,.16,.8,.16,C(D));bx(.42,.85,0,.16,.8,.16,C(D));bx(-.55,1.3,-.28,.5,.55,.06,C([90,10,16]));bx(.55,1.3,-.28,.5,.55,.06,C([90,10,16]));bx(0,1.66,.22,.12,.08,.06,C(E))}
+ else if(t===4){bx(-.38,0,-.32,.13,.42,.13,C(D));bx(.38,0,-.32,.13,.42,.13,C(D));bx(-.38,0,.32,.13,.42,.13,C(D));bx(.38,0,.32,.13,.42,.13,C(D));bx(0,.38,0,.5,.5,1.15,C(L));bx(0,.62,.62,.34,.34,.42,C(L));bx(0,.68,.86,.16,.12,.2,C(L));cn(-.13,.9,.55,.06,.16,C(D));cn(.13,.9,.55,.06,.16,C(D));bx(0,.55,-.68,.12,.12,.5,C(D))}
+ else if(t===5){bx(-.25,0,0,.3,.6,.3,C(D));bx(.25,0,0,.3,.6,.3,C(D));bx(0,.55,0,1.0,1.65,.7,C(L));bx(0,2.0,0,.5,.45,.5,C(L));bx(-.62,1.0,0,.3,1.1,.3,C(D));bx(.62,1.0,0,.3,1.1,.3,C(D));bx(0,1.5,.36,.3,.12,.06,C([255,110,30]));bx(0,.9,.36,.12,.9,.06,C([255,110,30]));bx(0,2.2,.26,.16,.1,.06,C([255,110,30]))}
+ else if(t===6){bx(-.3,0,-.4,.14,.26,.14,C(D));bx(.3,0,-.4,.14,.26,.14,C(D));bx(-.3,0,.4,.14,.26,.14,C(D));bx(.3,0,.4,.14,.26,.14,C(D));bx(0,.25,0,.55,.45,1.5,C(L));bx(0,.3,.85,.42,.26,.5,C(L));bx(0,.28,-.85,.16,.18,.8,C(D));cn(0,.68,-.2,.09,.18,C(E));cn(0,.68,.2,.09,.18,C(E))}
+ else if(t===7){bx(-.32,0,-.25,.12,.35,.12,C(D));bx(.32,0,-.25,.12,.35,.12,C(D));bx(-.32,0,.25,.12,.35,.12,C(D));bx(.32,0,.25,.12,.35,.12,C(D));bx(0,.35,0,.7,.35,.9,C(L));cn(0,.6,-.5,.14,.7,C(D));bx(0,1.25,-.55,.16,.16,.16,C([60,20,10]));bx(-.48,.3,.45,.3,.14,.14,C(E));bx(.48,.3,.45,.3,.14,.14,C(E))}
+ else if(t===8){bx(-.16,0,0,.18,.45,.18,C(D));bx(.16,0,0,.18,.45,.18,C(D));bx(0,.4,0,.55,1.05,.38,C(L));bx(0,1.35,0,.4,.4,.4,C(L));bx(-.38,.85,0,.15,.7,.15,C(D));bx(.38,.85,0,.15,.7,.15,C(D));bx(0,.8,.3,.14,.14,.5,C(D))}
+ else{bx(-.12,0,0,.12,.5,.12,C(D));bx(.12,0,0,.12,.5,.12,C(D));bx(0,.5,0,.45,.8,.45,C(L));bx(0,1.2,.25,.3,.3,.3,C(L));bx(0,1.28,.45,.1,.1,.22,C([255,190,60]));bx(-.55,1.0,0,.9,.08,.45,C(E));bx(.55,1.0,0,.9,.08,.45,C(E));bx(0,.55,-.35,.3,.08,.5,C(D))}
+ return upload(B)};
+for(let t=3;t<10;t++)mobM[t]=mobGeo(t);
+const MOBI=t=>mobM[t>=0&&t<10?t:0];
 const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false,roll:-1,skid:0,alt:0};
 const PEERS=new Map(),LB=new Map();let ST=null,ZOOM=1,pend=new Set();
 const lbl=$('#lbls');
@@ -268,10 +282,13 @@ function draw(now){
   e.f+=Math.atan2(Math.sin(tf-e.f),Math.cos(tf-e.f))*.25;e.x=x;e.z=z;e.seen=now;
   const obj=MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9,bob=m.t===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv;
   gl.uniformMatrix4fv(U.model,false,mobMat(x+awx/awl*rc,bob,z+awz/awl*rc,e.f,k*(1+rc*.25)));
-  gl.uniform3f(U.tint,e.hit>0?.65:(m.h>0?.35:0),e.hit>0?.5:0,e.hit>0?.4:(m.e?.12:0));paint(obj);blobs.push([x,z,k]);
-  if(m.hp<m.mhp||m.e)lab.push([m,x,z])}
+  gl.uniform3f(U.tint,e.hit>0?.65:(m.h>0?.35:0),e.hit>0?.5:0,e.hit>0?.4:(m.e?.12:0));
+ if(obj.vao){gl.uniform1i(U.kind,0);gl.bindTexture(gl.TEXTURE_2D,white);gl.uniform3f(U.mul,1,1,1);gl.uniform3f(U.emissive,0,0,0);gl.bindVertexArray(obj.vao);gl.drawArrays(gl.TRIANGLES,0,obj.n)}
+ else paint(obj);
+ blobs.push([x,z,k]);
+  if(m.hp<m.mhp||m.e||m.b)lab.push([m,x,z])}
  gl.uniformMatrix4fv(U.model,false,ID4);gl.uniform3f(U.tint,0,0,0);
- if(MV.size>400)for(const [k,e] of MV)if(now-e.seen>5000)MV.delete(k);
+ for(const [k,e] of MV)if(now-e.seen>5000)MV.delete(k);
  drawFx(now,ddt);drawSpells(now,ddt);
  /* skuggor */
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1i(U.kind,2);gl.bindVertexArray(shadowVao);gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);
