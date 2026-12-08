@@ -22,7 +22,8 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| – | – | – | – |
+| Muse | Uppdateringsruta i spelet (v148) | js/10-v11.js, firebase-bridge.js | 2026-12-08 |
+| Muse | Mindre träd + gläntor i Urskogens hjärta (v149) | startby/zon.js | 2026-12-08 |
 
 ## Kategorier
 
