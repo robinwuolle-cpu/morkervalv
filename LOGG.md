@@ -22,16 +22,17 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Kill streak: ljud, effekter, topplista (6) · balanspass dungeons (4) | js/11-start.js, js/3-strid.js | 2026-12-08 |
 | Muse | Genomskinliga glapp i 3D-världen (man ser igenom terrängen) | startby/zon.js | 2026-12-08 |
+| Muse | Åtta nya dungeonerna i 3D (askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta) | js/15-zon3d.js, startby/zon.js | 2026-12-08 |
 
 ## Att göra (från Robin)
 
 | Uppgift | Vem | Status |
 |---|---|---|
 | De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Inte påbörjad |
-| Kill streak: ljud, effekter och topplista | Claude | Klar v150 |
-| Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
-| Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
+| Kill streak: ljud, effekter och topplista | Claude | Pågår |
+| Balanspass för dungeonerna efter riktigt spel | Claude | Pågår |
 
 ## Kategorier
 
@@ -49,23 +50,6 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
-
-### v151 · 2026-12-08 · Claude
-**Kategorier:** UI
-- Under Kontroller i menyn finns nu "Binda om handkontrollen". Man trycker på Ändra och sedan på en knapp. Om knappen redan används byter de två åtgärderna plats. "Återställ standard" tar tillbaka originalet.
-- Ombindningen sparas per enhet i `localStorage` (`mv_padmap`).
-- **Att veta:** `navigator.getGamepads` är omsluten. Spelet ser en ommappad kontroll där spelknapp `k` läser den fysiska knappen `padMap[k]`. Därför följer 2D, 3D-byn och 3D-zonerna med utan att ändras. Ny kod som läser handkontrollen ska fortsätta använda standardindexen (0 = A/anfall, 1 = B/rulla och så vidare). Den råa kontrollen nås via `padRaw()`. Medan man binder om ser spelet inga knapptryck.
-**Filer:** `js/11-start.js`
-
-### v150 · 2026-12-08 · Claude
-**Kategorier:** UI, Ljud, Balans, Nätverk
-- Kill streak: stor text mitt på skärmen vid varje steg (2x, 3x … 10x) med egen färg och fanfar, ett ljud var tionde kill, ljud och text när streaken bryts eller när du slår ditt rekord, en stapel mot nästa 100, en tidsstapel för de 6,5 sekunderna och ett färgat sken längs skärmkanten från 2x.
-- Topplista: ny kategori "Bästa kill streak", fältet `ks` i `top/`.
-- Buffikonerna ligger nu under HP-, mana- och XP-mätarna. Raden har alltid samma höjd, så inget hoppar när en buff kommer eller försvinner.
-- Balans: dungeonmonstrens skada sätts direkt med `vdDmg(nivå, typ)`, utan natt- eller affix-bonus. Bossar gör 1,5x. Kurvan `vdK = (nivå/60)^1,5` (minst 0,2) är kalibrerad mot Robin (nivå 60, ungefär 4 500 HP, där en träff blir 120–210). Lägre dungeoner slår relativt mjukare.
-- Skademätare i dungeonerna: efter varje boss kommer en rad i meddelanden och chatten med tid, snittskada och maxskada från monster och från boss, hur mycket du läkt och antal dödsfall.
-- **Att veta:** `DST` håller mätarens siffror och `KS`/`ksMul()` kill streaken. TOPF har fått nyckeln `ks`.
-**Filer:** `js/11-start.js`, `js/3-strid.js` (topWrite)
 
 ### v149 · 2026-12-08 · Muse
 **Kategorier:** 3D
