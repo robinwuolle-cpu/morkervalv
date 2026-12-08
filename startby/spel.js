@@ -3,8 +3,12 @@
 'use strict';
 const G=window.MVGLB,K=window.MVBY,$=s=>document.querySelector(s),say=t=>{$('#msg').textContent=t};
 addEventListener('error',e=>say('Fel: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')'));addEventListener('unhandledrejection',e=>say('Fel: '+(e.reason&&e.reason.message||e.reason)));
-const cv=$('#view'),gl=cv.getContext('webgl2',{antialias:true,stencil:false});
-if(!gl){say('Webbläsaren saknar WebGL 2.');return}
+const cv=$('#view');
+let gl=cv.getContext('webgl2',{antialias:true,stencil:false});
+if(!gl)gl=cv.getContext('webgl2',{antialias:false,stencil:false});/* vissa mobila GPU:er vägrar antialias-kontext — försök utan */
+if(!gl){say('Webbläsaren saknar WebGL 2.');try{parent.postMessage({t:'nogl'},location.origin)}catch(e){}return}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();say('WebGL tappade grafiken — ladda om sidan.')});
+cv.addEventListener('webglcontextrestored',()=>location.reload());
 const VS=`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec2 uv;layout(location=3) in vec3 c;
 uniform mat4 vp,light,model;out vec3 vn;out vec3 vw;out vec2 vuv;out vec3 vc;out vec4 vl;

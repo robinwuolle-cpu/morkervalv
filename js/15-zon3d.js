@@ -3,7 +3,13 @@
    så spelets egen styrning fungerar oförändrad. Stäng av med ?gammalstad=1 (gäller även zonerna). */
 (function(){
 'use strict';
-if(/[?&]gammalstad=1/.test(location.search)||typeof Z==='undefined'||typeof P==='undefined')return;
+/* 3D-status i spelet: om 3D inte visas ska orsaken synas i spelet i stället för att falla tillbaka till 2D i tysthet
+   (Safari visade bara 2D utan någon förklaring). */
+function d3note(t){let d=document.getElementById('d3note');if(!d){d=document.createElement('div');d.id='d3note';d.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;max-width:92vw;background:#1c1208ee;color:#ffd66a;border:1px solid #e0b44099;border-radius:10px;padding:6px 12px;font:700 13px system-ui,sans-serif;text-align:center;pointer-events:none';document.body.append(d)}d.textContent=t;d.style.display='block'}
+function d3noteHide(){const d=document.getElementById('d3note');if(d)d.style.display='none'}
+if(/[?&]gammalstad=1/.test(location.search)){d3note('2D-läge: ?gammalstad=1 står i adressen — ta bort det och ladda om sidan för 3D.');return}
+if(typeof Z==='undefined'||typeof P==='undefined')return;
+let visSince=0;
 /* 3D i alla stridszoner (staden har egen 3D-vy i js/14-stad3d.js; hus/ghall/hem och GM-världen har ingen 3D-karta) */
 const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
 TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
@@ -15,13 +21,15 @@ const ELC3={fire:'#ff6a1e',frost:'#7fd0ff',arcane:'#b47cff',holy:'#ffd84a',shado
 let lastCast=0;/* senaste besvarjelse (beam/pillar/stor ring nara hjalten) -> cast-pose i 3D */
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=9';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=10';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
-  fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null}}
-addEventListener('message',e=>{if(e.origin===location.origin&&fr&&e.source===fr.contentWindow&&e.data&&e.data.t==='ready'){ready=true;mapZ=null}});
+  fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null;visSince=0;d3noteHide()}}
+addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});
 const near=(l,k)=>l.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<k).map(e=>({x:Math.round(e.x),y:Math.round(e.y)}));
 setInterval(()=>{
- const inGame=typeof hero!=='undefined'&&hero&&Z&&OK(Z.z)&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);
+ const _st=document.getElementById('start');
+ const inGame=typeof hero!=='undefined'&&hero&&Z&&OK(Z.z)&&(!_st||getComputedStyle(_st).display==='none');show(!!inGame);
+ if(vis&&!ready){if(!visSince)visSince=performance.now();else if(performance.now()-visSince>6000)d3note('3D-zonen svarar inte (WebGL/zon-vy laddar inte) — prova att ladda om sidan.')}
  if(!vis||!ready)return;
  const gs=(Z.gates||[]).map(gateN).join(',');
  if(gs!==lastGate){lastGate=gs;mapZ=null}

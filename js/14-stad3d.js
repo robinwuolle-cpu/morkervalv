@@ -4,7 +4,13 @@
    Gamla 2D-staden: lägg ?gammalstad=1 efter adressen (eller ta bort skriptraden i index.html). Kartor och speldata är orörda. */
 (function(){
 'use strict';
-if(/[?&]gammalstad=1/.test(location.search)||typeof Z==='undefined'||typeof P==='undefined')return;
+/* 3D-status i spelet: om 3D inte visas ska orsaken synas i spelet i stället för att falla tillbaka till 2D i tysthet
+   (Safari visade bara 2D utan någon förklaring). */
+function d3note(t){let d=document.getElementById('d3note');if(!d){d=document.createElement('div');d.id='d3note';d.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;max-width:92vw;background:#1c1208ee;color:#ffd66a;border:1px solid #e0b44099;border-radius:10px;padding:6px 12px;font:700 13px system-ui,sans-serif;text-align:center;pointer-events:none';document.body.append(d)}d.textContent=t;d.style.display='block'}
+function d3noteHide(){const d=document.getElementById('d3note');if(d)d.style.display='none'}
+if(/[?&]gammalstad=1/.test(location.search)){d3note('2D-läge: ?gammalstad=1 står i adressen — ta bort det och ladda om sidan för 3D.');return}
+if(typeof Z==='undefined'||typeof P==='undefined')return;
+let lastPos=0;
 const R=2.7,MOVE={w:1,a:1,s:1,d:1,arrowup:1,arrowdown:1,arrowleft:1,arrowright:1};
 /* 3D-byns koordinater <-> gamla kartans pixlar (så att andra spelare, även med gamla 2D-läget, ser samma plats) */
 const U=48,cx=()=>Z.sx,cy=()=>Z.sy,to2=(x,z)=>({x:cx()+x*U,y:cy()+(z-1)*U}),to3=(x,y)=>({x:(x-cx())/U,z:(y-cy())/U+1});
@@ -31,13 +37,13 @@ function nearPeer(){let b=null,bd=2.3;for(const q of peers.values()){if(q.z!=='s
 const realMode=()=>!!(P.duel||(typeof pvpOn==='function'&&pvpOn()));
 function sync(){if(!vis)return;if(realMode()){const m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;return}const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
 function show(on){if(on===vis)return;vis=on;document.body.classList.toggle('stad3d',on);
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=13';fr.setAttribute('allow','');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=14';fr.setAttribute('allow','');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#171c26;display:block';document.body.append(fr)}
   fr.style.display='block';sync()}
- else if(fr){fr.style.display='none';try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
+ else if(fr){fr.style.display='none';lastPos=0;d3noteHide();try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow)return;const m=e.data;if(!m)return;
- if(m.t==='pos'){hx=m.x;hz=m.z;hf=m.f;sync()}else if(m.t==='atk'){P.swc=(P.swc|0)+1}
+ if(m.t==='pos'){hx=m.x;hz=m.z;hf=m.f;lastPos=performance.now();d3noteHide();sync()}else if(m.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}else if(m.t==='atk'){P.swc=(P.swc|0)+1}
  else if(m.t==='fwd'){const ev=new KeyboardEvent(m.type,{key:m.key,code:m.code,bubbles:true,cancelable:true});(document.activeElement&&document.activeElement!==document.body&&document.activeElement.tagName!=='IFRAME'?document.activeElement:document.body).dispatchEvent(ev)}});
 /* gå med tangentbordet i 3D-byn, inte i den dolda 2D-kartan */
 for(const ty of ['keydown','keyup'])addEventListener(ty,e=>{if(!vis||e.isTrusted===false)return;const k=String(e.key).toLowerCase();if(!MOVE[k])return;
@@ -66,7 +72,7 @@ function padStep(now){
 }
 requestAnimationFrame(function padLoop(now){requestAnimationFrame(padLoop);try{padStep(now||performance.now())}catch(e){console.warn('pad3d',e)}});
 setInterval(()=>{if(vis)sync()},50);
-setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);sync()},200);
+setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);if(vis&&lastPos&&performance.now()-lastPos>6000)d3note('3D-byn svarar inte — prova att ladda om sidan.');sync()},200);
 /* andra spelare i staden skickas till 3D-lagret */
 setInterval(()=>{if(!vis||!fr)return;try{const k=JSON.stringify(lkFull());if(k!==lastLk){lastLk=k;post({t:'look',lk:lk3(JSON.parse(k))})}}catch(e){}if(P.swc!==lastSwc){lastSwc=P.swc;post({t:'swing'})}const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead,lk:lk3(q.lk)})}post({t:'peers',list})},50);
 /* besvarjelser till 3D-byn: fx + skott + markzoner (samma kanal som zonerna, i byns meter) */
