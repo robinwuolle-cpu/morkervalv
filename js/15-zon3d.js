@@ -13,7 +13,7 @@ const ELC3={fire:'#ff6a1e',frost:'#7fd0ff',arcane:'#b47cff',holy:'#ffd84a',shado
 let lastCast=0;/* senaste besvarjelse (beam/pillar/stor ring nara hjalten) -> cast-pose i 3D */
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=6';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=7';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null}}
 addEventListener('message',e=>{if(e.origin===location.origin&&fr&&e.source===fr.contentWindow&&e.data&&e.data.t==='ready'){ready=true;mapZ=null}});

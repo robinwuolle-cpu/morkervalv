@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=132;let updShown=false,verOn=false,updLater=0;
+const BUILD=133;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -623,11 +623,10 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // vridning
  let psi=tw;if(em==='vinka'||em==='jubla'||em==='buga'||em==='salut')psi=Math.max(-.6,Math.min(.6,psi));
  const sT=Math.sin(psi),sP=Math.abs(sT),cP=Math.cos(psi),ks=Math.max(-1,Math.min(1,sT*3)),back=cP<-.35,fa=Math.atan2(Math.sin(f),Math.abs(Math.cos(f))+.0001);
- const RL=lk.rl!=null&&!mounted?lk.rl:null;if(RL!=null){const e=Math.sin(Math.min(1,RL)*Math.PI),fx2=sT,fy2=cP*.45;
-  // glidning: fartlinjer och efterbilder bakom, kroppen lutar fram och sänks
+ const RL=lk.rl!=null&&!mounted?Math.min(1,lk.rl):null;if(RL!=null){const e=Math.sin(RL*Math.PI),fx2=sT,fy2=cP*.45;
+  // rullning = framåtvolt (inte glidning): fartlinjerna är kvar, men efterbilderna och ihopsjunkningen är borta
   g.save();g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const yy=-36+i*7.5,len=18+e*26+(i%2)*8;g.strokeStyle='rgba(255,236,200,'+(.22*e)+')';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-fx2*8,yy-fy2*8);g.lineTo(-fx2*(8+len),yy-fy2*(8+len));g.stroke()}g.restore();
-  if(!lk._ghost&&e>.15){for(const k of [2,1]){const o=Object.assign({},lk,{rl:null,_ghost:1});g.save();g.globalAlpha*=.16*k*e;g.translate(-fx2*14*k,-fy2*14*k);drawHero(0,0,cls,race,o,f,wk,0,0,0,false,tm,null);g.restore()}}
-  g.translate(fx2*2*e,4*e);g.rotate(sT*.32*e);g.scale(1+.1*e,1-.14*e)}
+  g.translate(0,-48-e*12);g.rotate(L*RL*Math.PI*2);g.scale(.88,.88);g.translate(0,48)}
  const bb=ap[5]|0;g.scale((bb===1?.9:bb===2?1.12:1)*(fem?.95:1),bb===1?1.03:1);
  const so=lk.set?SETC[lk.set]:null,stc=so?(so.t||c.col):null,W=hurt>0?'#ffffff':null;
  const wb=lk.w||c.w,wr=lk.w?lk.wr:0,melee=wb!=='Båge'&&wb!=='Stav',ranged=wb==='Båge',staff=wb==='Stav';
@@ -2083,11 +2082,14 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const wb=lk.w||c.w,wr=lk.w?lk.wr:0,melee=wb!=='Båge'&&wb!=='Stav',ranged=wb==='Båge',staff=wb==='Stav';
  const p=sw>0?Math.max(0,Math.min(1,1-sw/.27)):-1,att=p>=0;
  const run=mv&&!mounted&&!sit&&!lk.sk&&!(sw>0)&&!(spin>0)&&!em&&!dead,ph=wk;
- const RL=lk.rl!=null&&!mounted?Math.sin(Math.min(1,lk.rl)*Math.PI):0,SK=!!lk.sk&&!mounted&&!dead;
- if(RL>.05&&!lk._ghost){const fx2=sT,fy2=cP*.45;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const yy=-60+i*10,len=22+RL*34+(i%2)*10;g.strokeStyle='rgba(255,236,200,'+(.22*RL)+')';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(-fx2*10,yy-fy2*10);g.lineTo(-fx2*(10+len),yy-fy2*(10+len));g.stroke()}g.restore();
-  for(const k of [2,1]){const o=Object.assign({},lk,{rl:null,_ghost:1});g.save();g.globalAlpha*=.16*k*RL;g.translate(-fx2*16*k,-fy2*16*k);drawHero2(0,0,cls,race,o,f,wk,0,0,0,false,tm,null);g.restore()}}
+ const RL=lk.rl!=null&&!mounted?Math.min(1,lk.rl):null,RE=RL!=null?Math.sin(RL*Math.PI):0,SK=!!lk.sk&&!mounted&&!dead;
+ if(RE>.05){const fx2=sT,fy2=cP*.45;g.save();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const yy=-60+i*10,len=22+RE*34+(i%2)*10;g.strokeStyle='rgba(255,236,200,'+(.22*RE)+')';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(-fx2*10,yy-fy2*10);g.lineTo(-fx2*(10+len),yy-fy2*(10+len));g.stroke()}g.restore()}
  if(SK){g.translate(0,3);g.rotate(-.22*L);g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,236,200,.25)';g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-L*10,-8-i*6);g.lineTo(-L*(34+i*6),-6-i*6);g.stroke()}g.restore()}
- const bob=run?-Math.abs(Math.sin(ph))*2.2:Math.sin(tm*2.2)*.6;g.translate(0,bob+RL*10);if(RL){g.rotate(sT*.5*RL);g.scale(1+.08*RL,1-.25*RL)}
+ const bob=run?-Math.abs(Math.sin(ph))*2.2:Math.sin(tm*2.2)*.6;g.translate(0,bob);
+ /* rullning = framåtvolt runt figurens mittpunkt (inte en glidning): hela kroppen roterar 360° framåt,
+    hoppar upp lite och dras ihop mitt i volten. Efterbilderna är borttagna – de hör till glidning, inte volt.
+    L = rörelseriktning på skärmen, så volten alltid går framåt. */
+ if(RL!=null){const lift=RE*12;g.translate(0,-48-lift);g.rotate(L*RL*Math.PI*2);g.scale(.88,.88);g.translate(0,48)}
  if(em==='buga')g.rotate(L*.35);if(spin>0)g.scale(Math.cos(spin*28),1);
  // stridsställning: vapentyp, växlande hugg och utfall
  const wkind=staff?'staff':ranged?'bow':(wb==='Dolk'||wb==='Glaiv')?'quick':'melee';

@@ -78,7 +78,9 @@ const ID4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],WC=new Map();
 function getW(key){if(!WC.has(key)){WC.set(key,null);open('startby/vapen_'+key+'.glb').then(o=>WC.set(key,o)).catch(e=>console.warn(e))}return WC.get(key)}
 const RP=R=>MVRIG.paint(gl,U,R,getW,ID4);
 const qx=MVRIG.qx,qy=MVRIG.qy;
-const state={pos:[1.2,4.9],facing:0,walk:0,stride:0,attack:-1,hitDone:true,hits:0,time:0};
+const state={pos:[1.2,4.9],facing:0,walk:0,stride:0,attack:-1,hitDone:true,hits:0,time:0,roll:-1,skid:0,alt:0};
+/* svingens längd per vapenklass (2D: 0,27 s för alla, js/3-strid.js P.swing=.25) — riggens atkDur, fallback .55 om gammal rigg cachats */
+const atkDur=c=>(typeof MVRIG!=='undefined'&&MVRIG.atkDur?MVRIG.atkDur(c):.55);
 
 /* träningsdockor */
 const dummies=town.model.parts.map((p,i)=>({p,i})).filter(x=>x.p.name.startsWith('Traningsdocka')).map(x=>{const n=town.model.nodes[x.p.node];return{part:x.i,node:x.p.node,pos:[n.t[0],n.t[2]],rest:n.r.slice(),wobble:0}});
@@ -110,6 +112,9 @@ function drawFxSpel(now,dt){
  const bind=g=>{gl.bindVertexArray(g.vao)};
  const disc=(x,z,R,c,a)=>{gl.uniform1i(U.kind,5);gl.uniformMatrix4fv(U.model,false,mTRS([x,.07,z],R,1,R));gl.uniform4f(U.fxq,x,z,R,0);gl.uniform2f(U.fxh,a,0);col(c,1);bind(FXG.disc);gl.drawArrays(gl.TRIANGLES,0,6)};
  const ball=(x,y,z,R,c,a)=>{gl.uniform1i(U.kind,6);col(c,a);gl.uniformMatrix4fv(U.model,false,mTRS([x,y,z],R,R,R));bind(FXG.sph);gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n)};
+ /* stavspetsens glöd vid normal attack (2D: glöd vid övre handen + skott från spetsen, js/10-v11.js:2209): färgen tas från senaste skottet, annars magikerns #9fb8ff */
+ const tipCol=()=>{for(let i=SH.length-1;i>=0;i--){const s=SH[i];if(s.k!=='pil'&&s.k!=='glaiv')return s.col}return[.62,.72,1]};
+ const tipGlow=(rig,atk,col)=>{if(rig.cls!=='staff'||atk<0||atk>=.6||!rig.tip)return;const g=atk<.35?.5+.5*(atk/.35):Math.max(.3,1-(atk-.35)/.25);ball(rig.tip[0],rig.tip[1],rig.tip[2],.5,col||tipCol(),.8*g)};
  const pillar=(x,z,R,h,c,a)=>{gl.uniform1i(U.kind,6);col(c,a);gl.uniformMatrix4fv(U.model,false,mTRS([x,h/2,z],R,h,R));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)};
  for(let i=FX.length-1;i>=0;i--){const e=FX[i];e.age+=dt;if(e.age>=e.dur){FX.splice(i,1);continue}const u=e.age/e.dur,k=e.k,x=e.x,z=e.z;
   if(k==='ring'||k==='shock'||k==='circle'||k==='decal'||k==='tile'||k==='arc'){const R=Math.max(.5,e.r||1)*(k==='decal'?1:.35+.65*Math.min(1,u*2.2));disc(x,z,R,e.col,1-u)}
@@ -119,7 +124,7 @@ function drawFxSpel(now,dt){
  for(const s of SH){const c=s.col;
   if(s.k==='pil'){col(c,.95);gl.uniformMatrix4fv(U.model,false,mLine([s.x,1.1,s.z],[s.x+(s.vx||0)*.035,1.1,s.z+(s.vy||0)*.035],.07));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}
   else if(s.k==='glaiv'){col(c,.9);gl.uniformMatrix4fv(U.model,false,mTRS([s.x,1.1,s.z],.55,.08,.55));bind(FXG.disc);gl.drawArrays(gl.TRIANGLES,0,6)}
-  else{bind(FXG.sph);col(c,.9);gl.uniformMatrix4fv(U.model,false,mTRS([s.x,1.1,s.z],.45,.45,.45));gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n)}}
+  else{bind(FXG.sph);col(c,.95);gl.uniformMatrix4fv(U.model,false,mTRS([s.x,1.1,s.z],.28,.28,.28));gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n);col(c,.55);gl.uniformMatrix4fv(U.model,false,mLine([s.x,1.1,s.z],[s.x-(s.vx||0)*.035,1.1,s.z-(s.vy||0)*.035],.05));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}}
  /* lk-overlays: ds / st / wg / pa / kz / hj / dj / tau (abs och cp finns inte i lk) */
  const one=(lk,pos,facing)=>{
   if(!lk)return;
@@ -140,8 +145,8 @@ function drawFxSpel(now,dt){
    else if(p<1.6)disc(j[2],j[3],.5+(p-1)*2.2,GOLD,.5*(1.6-p)/.6);
    else DJSEEN.delete(key)}
  };
- one(LOOKLK,state.pos,state.facing);
- for(const p of PEERS.values())one(p.lk||{},p.state.pos,p.state.facing);
+ one(LOOKLK,state.pos,state.facing);tipGlow(R0,state.attack);
+ for(const p of PEERS.values()){one(p.lk||{},p.state.pos,p.state.facing);tipGlow(p.rig,p.state.attack,[.62,.72,1])}
  for(let i=GZ3D.length-1;i>=0;i--){const z=GZ3D[i];z.age+=dt;if(z.age>z.dur){GZ3D.splice(i,1);continue}disc(z.x,z.z,Math.max(.5,z.r),hexc(z.c),z.heal?.3:.38)}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1i(U.kind,0);gl.uniformMatrix4fv(U.model,false,ID4);gl.bindVertexArray(null)}
 
@@ -168,7 +173,7 @@ addEventListener('message',e=>{const m=e.data;if(!m||e.source!==parent)return;
  else if(m.t==='hit')strike();else if(m.t==='zoom'){zoom=Math.max(.6,Math.min(2.2,zoom+(m.d||0)))}else if(m.t==='look'){MVRIG.look(R0,m.lk);LOOKLK=m.lk}else if(m.t==='peers'){peerList=(m.list||[]).slice(0,40);syncPeers()}else if(m.t==='fx')for(const e of m.l)addFx(e)
  else if(m.t==='sh'){SH.length=0;for(const q of m.l)SH.push(Object.assign({col:hexc(q.c)},q))}
  else if(m.t==='gz'){GZ3D.length=0;for(const z of m.l||[])GZ3D.push(Object.assign({age:0},z))}
- else if(m.t==='cast'){if(state.attack<0)CASTT=.45}else if(m.t==='clear')keys.clear()});
+ else if(m.t==='cast'){if(state.attack<0)CASTT=.45}else if(m.t==='swing'){if(state.attack<0){state.attack=0;state.hitDone=true}}else if(m.t==='clear')keys.clear()});
 let lastSend=0;function tell(now){if(!EMB||now-lastSend<40)return;lastSend=now;parent.postMessage({t:'pos',x:state.pos[0],z:state.pos[1],f:state.facing},location.origin)}
 $('#hit').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
 $('#hit').addEventListener('click',e=>{if(e.detail===0)strike()});
@@ -183,10 +188,15 @@ function step(dt){
   const slow=state.attack>=0?.35:1,next=K.move(grid,state.pos,x*SPEED*slow*dt,z*SPEED*slow*dt,RADIUS),went=Math.hypot(next[0]-state.pos[0],next[1]-state.pos[1]);
   state.pos=next;moving=went>1e-4?Math.min(1,l):0;state.stride+=went*3.4}
  if(!window.__hold)state.walk+=(moving-state.walk)*Math.min(1,dt*10);
- if(state.attack>=0&&!window.__hold){state.attack+=dt/.55;
-  if(!state.hitDone&&state.attack>=.55){state.hitDone=true;for(const d of dummies)if(K.hits(state.pos,state.facing,d.pos,2.1)){d.wobble=1;state.hits++;$('#score').textContent='Träffar: '+state.hits}}
-  if(state.attack>=1)state.attack=-1}
+ if(state.attack>=0&&!window.__hold){state.attack+=dt/atkDur(R0.cls);
+  if(!state.hitDone&&state.attack>=(R0.cls==='staff'?.4:.55)){state.hitDone=true;for(const d of dummies)if(K.hits(state.pos,state.facing,d.pos,2.1)){d.wobble=1;state.hits++;$('#score').textContent='Träffar: '+state.hits}}
+  if(state.attack>=1){state.attack=-1;state.alt=state.alt?0:1}}
  for(const d of dummies)if(d.wobble>0){d.wobble=Math.max(0,d.wobble-dt*1.4);reposeDummy(d)}
+ /* rullning/skid från 2D-lagret (lkFull via {t:'look'} var 50:e ms i js/14-stad3d.js): bara pose i 3D.
+    Utlösningen fungerar redan: Shift vidarebefordras från iframen till 2D (spel.js keydown -> {t:'fwd'} -> js/3-strid.js roll()),
+    och gamepad B rullar via padPoll i js/7-v6.js (den är inte avstängd i Kronstad, bara joy/atkHeld är det). */
+ state.roll=(LOOKLK&&typeof LOOKLK.rl==='number')?Math.min(1,LOOKLK.rl):-1;
+ state.skid+=(((LOOKLK&&LOOKLK.sk)?1:0)-(state.skid||0))*Math.min(1,dt*14);
  const p=state.pos,place=Math.hypot(p[0],p[1]+10)<5.5?'Gryningskapellet':Math.hypot(p[0],p[1]-1)<6.5?'Solbrunnens torg':p[0]<-3&&p[0]>-12&&p[1]>5&&p[1]<15?'Träningsplanen':p[1]>16.5?'Södra porten':'Startbyn';
  if($('#place').textContent!==place)$('#place').textContent=place;
  animate(R0,state);stepPeers(dt)}
@@ -195,16 +205,18 @@ function step(dt){
 const PEERS=new Map(),MAXP=8;let peerList=[];const pending=new Set();
 async function addPeer(p){if(pending.has(p.id)||PEERS.has(p.id))return;pending.add(p.id);
  try{const o=await open('startby/paladin.glb'),rig=makeRig(o),lab=document.createElement('div');lab.className='lb pl';lab.textContent=p.n;lbl.append(lab);
-  PEERS.set(p.id,{rig,lab,n:p.n,sw:p.sw,state:{pos:[p.x,p.z],facing:0,walk:0,stride:0,attack:-1,time:0},tx:p.x,tz:p.z})}catch(e){console.warn(e)}pending.delete(p.id)}
+  PEERS.set(p.id,{rig,lab,n:p.n,sw:p.sw,state:{pos:[p.x,p.z],facing:0,walk:0,stride:0,attack:-1,time:0,roll:-1,skid:0,alt:0},tx:p.x,tz:p.z})}catch(e){console.warn(e)}pending.delete(p.id)}
 function syncPeers(){const ids=new Set(peerList.map(p=>p.id));
  for(const [id,p] of PEERS)if(!ids.has(id)){p.lab.remove();PEERS.delete(id)}
  for(const q of peerList){const p=PEERS.get(q.id);if(!p){if(PEERS.size+pending.size<MAXP)addPeer(q);continue}
-  p.tx=q.x;p.tz=q.z;p.dead=q.dead;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(p.n!==q.n){p.n=q.n;p.lab.textContent=q.n}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}}}
+  p.tx=q.x;p.tz=q.z;p.dead=q.dead;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(p.n!==q.n){p.n=q.n;p.lab.textContent=q.n}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}
+  p.state.roll=(q.lk&&typeof q.lk.rl==='number')?Math.min(1,q.lk.rl):-1;
+  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*.3;}}
 function stepPeers(dt){for(const p of PEERS.values()){const st=p.state,k=Math.min(1,dt*24),dx=(p.tx-st.pos[0])*k,dz=(p.tz-st.pos[1])*k,d=Math.hypot(dx,dz);
   if(Math.hypot(p.tx-st.pos[0],p.tz-st.pos[1])>12){st.pos=[p.tx,p.tz]}else{st.pos=[st.pos[0]+dx,st.pos[1]+dz]}
   st.time+=dt;if(d>1e-3){const want=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(want-st.facing),Math.cos(want-st.facing))*Math.min(1,dt*12)}
   st.walk+=((d/dt>.6?1:0)-st.walk)*Math.min(1,dt*10);st.stride+=d*3.4;
-  if(st.attack>=0){st.attack+=dt/.55;if(st.attack>=1)st.attack=-1}animate(p.rig,st)}}
+  if(st.attack>=0){st.attack+=dt/atkDur(p.rig.cls);if(st.attack>=1){st.attack=-1;st.alt=st.alt?0:1}}animate(p.rig,st)}}
 
 /* ---------- rendering ---------- */
 const shadowVao=gl.createVertexArray(),shadowBuf=gl.createBuffer();gl.bindVertexArray(shadowVao);gl.bindBuffer(gl.ARRAY_BUFFER,shadowBuf);gl.bufferData(gl.ARRAY_BUFFER,72,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindVertexArray(null);

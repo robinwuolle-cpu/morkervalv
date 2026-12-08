@@ -139,7 +139,7 @@ function drawFx(now,dt){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl
  for(const s of SH){const c=s.col,sx=s.x/UNIT,sz=s.y/UNIT;
   if(s.k==='pil'){col(c,.95);gl.uniformMatrix4fv(U.model,false,mLine([sx,1.1,sz],[sx+s.vx*.035/UNIT,1.1,sz+s.vy*.035/UNIT],.07));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}
   else if(s.k==='glaiv'){col(c,.9);gl.uniformMatrix4fv(U.model,false,mTRS([sx,1.1,sz],.55,.08,.55));bind(FXG.disc);gl.drawArrays(gl.TRIANGLES,0,6)}
-  else{bind(FXG.sph);col(c,.9);gl.uniformMatrix4fv(U.model,false,mTRS([sx,1.1,sz],.45,.45,.45));gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n);col(c,.35);gl.uniformMatrix4fv(U.model,false,mTRS([sx-s.vx/UNIT*.05,1.1,sz-s.vy/UNIT*.05],.8,.8,.8));gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n)}}
+  else{bind(FXG.sph);col(c,.95);gl.uniformMatrix4fv(U.model,false,mTRS([sx,1.1,sz],.28,.28,.28));gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n);col(c,.55);gl.uniformMatrix4fv(U.model,false,mLine([sx,1.1,sz],[sx-s.vx*.035/UNIT,1.1,sz-s.vy*.035/UNIT],.05));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}}
  bind(FXG.box);
  for(let i=PART.length-1;i>=0;i--){const q=PART[i];q.t+=dt;if(q.t>q.d){PART.splice(i,1);continue}q.v[1]-=14*dt;q.p=[q.p[0]+q.v[0]*dt,Math.max(.05,q.p[1]+q.v[1]*dt),q.p[2]+q.v[2]*dt];col(q.col,1-q.t/q.d);gl.uniformMatrix4fv(U.model,false,mTRS(q.p,.09,.09,.09));gl.drawArrays(gl.TRIANGLES,0,36)}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1i(U.kind,0);gl.uniformMatrix4fv(U.model,false,ID4);gl.bindVertexArray(null)}
@@ -149,7 +149,7 @@ let hero,mobM={};
 try{say('Laddar …');const L=await Promise.all([open('startby/paladin.glb'),open('startby/mob_skelett.glb'),open('startby/mob_vandod.glb'),open('startby/mob_gast.glb')]);hero=L[0];mobM=[L[1],L[2],L[3]]}
 catch(e){console.error(e);say('Kunde inte ladda: '+e.message);return}
 const MOBI=t=>mobM[t>=0&&t<3?t:0];
-const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false};
+const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false,roll:-1,skid:0,alt:0};
 const PEERS=new Map(),LB=new Map();let ST=null,ZOOM=1,pend=new Set();
 const lbl=$('#lbls');
 const label=(id,cls)=>{let e=LB.get(id);if(!e){e={d:document.createElement('div'),vis:false};e.d.className='lb '+cls;lbl.append(e.d);LB.set(id,e)}return e};
@@ -166,22 +166,32 @@ addEventListener('message',async e=>{const m=e.data;if(!m||e.source!==parent)ret
  else if(m.t==='pop')pops.push({x:m.x/UNIT,z:m.y/UNIT,y:2.2,t:0,txt:m.txt,c:m.c||'#fff'})});
 parent.postMessage({t:'ready'},location.origin);
 
-async function addPeer(p){if(pend.has(p.id))return;pend.add(p.id);try{const o=await open('startby/paladin.glb');PEERS.set(p.id,{rig:makeRig(o),state:{pos:[p.x/UNIT,p.y/UNIT],facing:0,walk:0,stride:0,attack:-1,time:0},sw:p.sw,tx:p.x/UNIT,tz:p.y/UNIT})}catch(e){console.warn(e)}pend.delete(p.id)}
+async function addPeer(p){if(pend.has(p.id))return;pend.add(p.id);try{const o=await open('startby/paladin.glb');PEERS.set(p.id,{rig:makeRig(o),state:{pos:[p.x/UNIT,p.y/UNIT],facing:0,walk:0,stride:0,attack:-1,time:0,roll:-1,skid:0,alt:0},sw:p.sw,tx:p.x/UNIT,tz:p.y/UNIT})}catch(e){console.warn(e)}pend.delete(p.id)}
 const MV=new Map();
+/* svingens längd per vapenklass (2D: 0,27 s för alla, js/3-strid.js P.swing=.25) — riggens atkDur, fallback .45 om gammal rigg cachats */
+const atkDur=c=>(typeof MVRIG!=='undefined'&&MVRIG.atkDur?MVRIG.atkDur(c):.45);
 function stepAll(dt){if(!ST)return;const h=ST.hero;
  if(h){const tx=h.x/UNIT,tz=h.y/UNIT,dx=tx-HS.pos[0],dz=tz-HS.pos[1],d=Math.hypot(dx,dz);HS.pos=Math.hypot(dx,dz)>6?[tx,tz]:[HS.pos[0]+dx*Math.min(1,dt*28),HS.pos[1]+dz*Math.min(1,dt*28)];
   HS.facing+=Math.atan2(Math.sin(Math.PI/2-h.f-HS.facing),Math.cos(Math.PI/2-h.f-HS.facing))*Math.min(1,dt*16);
   HS.walk+=((d/Math.max(dt,.001)>1.2?1:0)-HS.walk)*Math.min(1,dt*10);HS.stride+=d*3.4;HS.time+=dt;
-  if(HS.sw!==null&&h.sw!==HS.sw&&HS.attack<0)HS.attack=0;HS.sw=h.sw;if(HS.attack>=0){HS.attack+=dt/.45;if(HS.attack>=1)HS.attack=-1}}
+  if(HS.sw!==null&&h.sw!==HS.sw&&HS.attack<0)HS.attack=0;HS.sw=h.sw;if(HS.attack>=0){HS.attack+=dt/atkDur(R0.cls);if(HS.attack>=1){HS.attack=-1;HS.alt=HS.alt?0:1}}}
  if(h){const key=JSON.stringify(h.lk||0);if(key!==R0.lkKey)MVRIG.look(R0,h.lk||null);if(HS.hp!==undefined&&h.hp<HS.hp-.5){HS.hurt=1;$('#hurt').style.opacity=.55}HS.hp=h.hp}
  HS.lh=(HS.lh||0)+(((h&&(h.lh||0))/UNIT||0)-(HS.lh||0))*Math.min(1,dt*20);if(h&&h.cast)HS.castT=.45;HS.castT=Math.max(0,(HS.castT||0)-dt);HS.cast=HS.castT>0?1-HS.castT/.45:-1;
+ /* rullning/skid från 2D (lk.rl/lk.sk i lkFull, js/2-regler.js:256, skickas via t:'st' i js/15-zon3d.js):
+    bara pose i 3D – 2D styr fart, kollision och immunitet. lk.sk är bara 1/odefinierat, så den mjukas in/ut. */
+ HS.roll=(h&&h.lk&&typeof h.lk.rl==='number')?Math.min(1,h.lk.rl):-1;
+ HS.skid+=(((h&&h.lk&&h.lk.sk)?1:0)-(HS.skid||0))*Math.min(1,dt*14);
+ if(HS.roll>=0&&Math.random()<.5)spark(HS.pos[0],.12,HS.pos[1],1,[.72,.66,.55]); /* damm under volten, som i 2D (js/7-v6.js v6Update) */
  HS.hurt=Math.max(0,(HS.hurt||0)-dt*3);$('#hurt').style.opacity=Math.max(0,$('#hurt').style.opacity-dt*2.5);animate(R0,HS);
  const ids=new Set();for(const q of ST.peers||[]){ids.add(q.id);const p=PEERS.get(q.id);if(!p){if(PEERS.size+pend.size<8)addPeer({id:q.id,x:q.x,y:q.y,sw:q.sw});continue}
-  p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.hp!==undefined){if(p.hpr!==undefined&&q.hp<p.hpr-.001){p.hit=.28;spark(p.tx,1.1,p.tz,7,[1,.85,.5])}p.hpr=q.hp}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}}
+  p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.hp!==undefined){if(p.hpr!==undefined&&q.hp<p.hpr-.001){p.hit=.28;spark(p.tx,1.1,p.tz,7,[1,.85,.5])}p.hpr=q.hp}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}
+  /* botar (Arenakämpen, m.lk.rl i js/11-start.js abRoll/arBotAI) och medspelare rullar/glider likadant */
+  p.state.roll=(q.lk&&typeof q.lk.rl==='number')?Math.min(1,q.lk.rl):-1;
+  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*Math.min(1,dt*14);}
  for(const [id,p] of PEERS){if(!ids.has(id)){PEERS.delete(id);const l=LB.get('p'+id);if(l){l.d.remove();LB.delete('p'+id)}continue}
   const st=p.state,dx=(p.tx-st.pos[0])*Math.min(1,dt*24),dz=(p.tz-st.pos[1])*Math.min(1,dt*24),d=Math.hypot(dx,dz);st.pos=[st.pos[0]+dx,st.pos[1]+dz];st.time+=dt;
   if(d>1e-3){const w=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(w-st.facing),Math.cos(w-st.facing))*Math.min(1,dt*12)}
-  st.walk+=((d/Math.max(dt,.001)>1.2?1:0)-st.walk)*Math.min(1,dt*10);st.stride+=d*3.4;if(st.attack>=0){st.attack+=dt/.55;if(st.attack>=1)st.attack=-1}animate(p.rig,st)}
+  st.walk+=((d/Math.max(dt,.001)>1.2?1:0)-st.walk)*Math.min(1,dt*10);st.stride+=d*3.4;if(st.attack>=0){st.attack+=dt/atkDur(p.rig.cls);if(st.attack>=1){st.attack=-1;st.alt=st.alt?0:1}}animate(p.rig,st)}
  for(const q of pops){q.t+=dt;q.y+=dt*1.1}for(let i=pops.length-1;i>=0;i--)if(pops[i].t>1.2){const l=LB.get('o'+i);pops.splice(i,1)}}
 
 /* Besvärjelser som 2D ritar direkt på canvasen (inte via fx) eller som bara finns i lk:
@@ -194,6 +204,9 @@ function drawSpells(now,dt){
  const col=(c,a)=>gl.uniform4f(U.fxc,c[0],c[1],c[2],a);
  const disc=(x,z,R,c,a)=>{gl.uniform1i(U.kind,5);gl.uniformMatrix4fv(U.model,false,mTRS([x,.07,z],R,1,R));gl.uniform4f(U.fxq,x,z,R,0);gl.uniform2f(U.fxh,a,0);col(c,1);gl.bindVertexArray(FXG.disc.vao);gl.drawArrays(gl.TRIANGLES,0,6)};
  const ball=(x,y,z,R,c,a)=>{gl.uniform1i(U.kind,6);col(c,a);gl.uniformMatrix4fv(U.model,false,mTRS([x,y,z],R,R,R));gl.bindVertexArray(FXG.sph.vao);gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n)};
+ /* stavspetsens glöd vid normal attack (2D: glöd vid övre handen + skott från spetsen, js/10-v11.js:2209): färgen tas från senaste skottet, annars magikerns #9fb8ff */
+ const tipCol=()=>{for(let i=SH.length-1;i>=0;i--){const s=SH[i];if(s.k!=='pil'&&s.k!=='glaiv')return s.col}return[.62,.72,1]};
+ const tipGlow=(rig,atk,col)=>{if(rig.cls!=='staff'||atk<0||atk>=.6||!rig.tip)return;const g=atk<.35?.5+.5*(atk/.35):Math.max(.3,1-(atk-.35)/.25);ball(rig.tip[0],rig.tip[1],rig.tip[2],.5,col||tipCol(),.8*g)};
  const pillar=(x,z,R,h,c,a)=>{gl.uniform1i(U.kind,6);col(c,a);gl.uniformMatrix4fv(U.model,false,mTRS([x,h/2,z],R,h,R));gl.bindVertexArray(FXG.box.vao);gl.drawArrays(gl.TRIANGLES,0,36)};
  const one=(lk,pos,facing)=>{
   if(!lk)return;
@@ -215,9 +228,9 @@ function drawSpells(now,dt){
    else DJSEEN.delete(key)}
  };
  const h=ST&&ST.hero;
- if(h){one(h.lk||{},HS.pos,HS.facing);if(h.abs)ball(HS.pos[0],1.05,HS.pos[1],1.0,[1,.93,.62],.2);
+ if(h){one(h.lk||{},HS.pos,HS.facing);tipGlow(R0,HS.attack);if(h.abs)ball(HS.pos[0],1.05,HS.pos[1],1.0,[1,.93,.62],.2);
   if(h.cp){const c=h.cp.k==='imp'?[.75,.22,.16]:h.cp.k==='beast'?[.55,.42,.25]:[.6,.6,.65];ball(h.cp.x/UNIT,.5,h.cp.y/UNIT,.35,c,.9)}}
- for(const p of PEERS.values())one(p.lk||{},p.state.pos,p.state.facing);
+ for(const p of PEERS.values()){one(p.lk||{},p.state.pos,p.state.facing);tipGlow(p.rig,p.state.attack,[.62,.72,1])}
  for(let i=GZ3D.length-1;i>=0;i--){const z=GZ3D[i];z.age+=dt;if(z.age>z.dur){GZ3D.splice(i,1);continue}
   disc(z.x/UNIT,z.y/UNIT,Math.max(.5,z.r/UNIT),hexc(z.c),z.heal?.3:.38);
   if(PART.length<120&&Math.random()<.4){const a=Math.random()*6.28,r=Math.random()*z.r/UNIT;spark(z.x/UNIT+Math.cos(a)*r,.6,z.y/UNIT+Math.sin(a)*r,1,hexc(z.c))}}
