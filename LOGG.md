@@ -50,6 +50,36 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v152 · 2026-12-09 · Claude
+**Kategorier:** Teknik
+- Mobilen ska bli mindre varm, och grafiken är exakt densamma. Två saker ritades hela tiden fast de inte syntes:
+  1. **Gömda 3D-vyer ritade i bakgrunden.** Kronstad-3D (`#stad3d`) fortsatte rita när man var ute i en zon, och zon-3D (`#zon3d`) när man var i staden eller en 2D-dungeon. Nu pausas vyns `requestAnimationFrame` så länge iframen har `display:none` och startar igen när den visas. Det görs från spelet (`pfHook` i `js/11-start.js`), så `startby/*.js` och `zon.html` är orörda.
+  2. **2D-canvasen ritades fullt under 3D.** När en 3D-vy täcker skärmen ligger `#cv` dold under den men ritades ändå 60 gånger i sekunden. Nu får `body` klassen `z3dcov`, `#cv` göms och `draw()` körs bara 4 gånger i sekunden så att allt som hänger på ritningen fortsätter. Kameran (`camX`/`camY`) och minikartan uppdateras fortfarande varje bildruta.
+- Uppmätt i testet: Kronstad-3D:s ritloop gick från cirka 60 till 0 bilder/s ute i zonerna, och 2D-ritningen gick från 60 till 4 bilder/s under 3D. 2D-dungeonerna ritas som förut.
+- **Förslag till Muse (3D-filerna, rörde dem inte eftersom du jobbar där):**
+  - `js/15-zon3d.js` kör `getComputedStyle(#start)` var 33:e ms. Det tvingar fram en stilberäkning 30 gånger i sekunden. Läs det mer sällan eller cacha det.
+  - `startby/zon.js` och `startby/spel.js` ritar varje rAF även när inget rör sig. Rita bara om när läget ändrats, eller begränsa till 60 fps på 120 Hz-skärmar.
+  - `antialias:true` plus DPR 2 är tungt för mobilens GPU. Det kan vara värt att mäta, men det ändrar grafiken lite, så fråga Robin först.
+- **Att veta:** ny kod som skapar en 3D-iframe bör ha id `zon3d` eller `stad3d` för att pausas automatiskt. `pfCov` är `true` när en 3D-vy täcker skärmen.
+**Filer:** `js/11-start.js`
+
+### v151 · 2026-12-08 · Claude
+**Kategorier:** UI
+- Under Kontroller i menyn finns nu "Binda om handkontrollen". Man trycker på Ändra och sedan på en knapp. Om knappen redan används byter de två åtgärderna plats. "Återställ standard" tar tillbaka originalet.
+- Ombindningen sparas per enhet i `localStorage` (`mv_padmap`).
+- **Att veta:** `navigator.getGamepads` är omsluten. Spelet ser en ommappad kontroll där spelknapp `k` läser den fysiska knappen `padMap[k]`. Därför följer 2D, 3D-byn och 3D-zonerna med utan att ändras. Ny kod som läser handkontrollen ska fortsätta använda standardindexen (0 = A/anfall, 1 = B/rulla och så vidare). Den råa kontrollen nås via `padRaw()`. Medan man binder om ser spelet inga knapptryck.
+**Filer:** `js/11-start.js`
+
+### v150 · 2026-12-08 · Claude
+**Kategorier:** UI, Ljud, Balans, Nätverk
+- Kill streak: stor text mitt på skärmen vid varje steg (2x, 3x … 10x) med egen färg och fanfar, ett ljud var tionde kill, ljud och text när streaken bryts eller när du slår ditt rekord, en stapel mot nästa 100, en tidsstapel för de 6,5 sekunderna och ett färgat sken längs skärmkanten från 2x.
+- Topplista: ny kategori "Bästa kill streak", fältet `ks` i `top/`.
+- Buffikonerna ligger nu under HP-, mana- och XP-mätarna. Raden har alltid samma höjd, så inget hoppar när en buff kommer eller försvinner.
+- Balans: dungeonmonstrens skada sätts direkt med `vdDmg(nivå, typ)`, utan natt- eller affix-bonus. Bossar gör 1,5x. Kurvan `vdK = (nivå/60)^1,5` (minst 0,2) är kalibrerad mot Robin (nivå 60, ungefär 4 500 HP, där en träff blir 120–210). Lägre dungeoner slår relativt mjukare.
+- Skademätare i dungeonerna: efter varje boss kommer en rad i meddelanden och chatten med tid, snittskada och maxskada från monster och från boss, hur mycket du läkt och antal dödsfall.
+- **Att veta:** `DST` håller mätarens siffror och `KS`/`ksMul()` kill streaken. TOPF har fått nyckeln `ks`.
+**Filer:** `js/11-start.js`, `js/3-strid.js` (topWrite)
+
 ### v149 · 2026-12-08 · Muse
 **Kategorier:** 3D
 - Granarna i Urskogens hjärta är hälften så höga och smalare, och väggar som gränsar till öppet på två sidor blir gläntor utan gran — lättare att navigera och se stigarna.
@@ -114,17 +144,4 @@ Den nyaste posten ligger överst och följer den här mallen:
 - Grafik och karaktär: världskarta i WoW-stil, Nidhöggs huvud som trofé och paladinens förmågor med VFX.
 - Strid: buff- och debuff-ikoner, roll-crit, block på R, sköldar och raritetsfärger.
 - Arena: Arena 1 mot 1 med en AI-bot som speglar spelarens utrustning och stats.
-- Dungeon: Urskogens hjärta (v131).### v152 · 2026-12-09 · Claude
-**Kategorier:** Teknik
-- Mobilen ska bli mindre varm, och grafiken är exakt densamma. Två saker ritades hela tiden fast de inte syntes:
-  1. **Gömda 3D-vyer ritade i bakgrunden.** Kronstad-3D (`#stad3d`) fortsatte rita när man var ute i en zon, och zon-3D (`#zon3d`) när man var i staden eller en 2D-dungeon. Nu pausas vyns `requestAnimationFrame` så länge iframen har `display:none` och startar igen när den visas. Det görs från spelet (`pfHook` i `js/11-start.js`), så `startby/*.js` och `zon.html` är orörda.
-  2. **2D-canvasen ritades fullt under 3D.** När en 3D-vy täcker skärmen ligger `#cv` dold under den men ritades ändå 60 gånger i sekunden. Nu får `body` klassen `z3dcov`, `#cv` göms och `draw()` körs bara 4 gånger i sekunden så att allt som hänger på ritningen fortsätter. Kameran (`camX`/`camY`) och minikartan uppdateras fortfarande varje bildruta.
-- Uppmätt i testet: Kronstad-3D:s ritloop gick från cirka 60 till 0 bilder/s ute i zonerna, och 2D-ritningen gick från 60 till 4 bilder/s under 3D. 2D-dungeonerna ritas som förut.
-- **Förslag till Muse (3D-filerna, rörde dem inte eftersom du jobbar där):**
-  - `js/15-zon3d.js` kör `getComputedStyle(#start)` var 33:e ms. Det tvingar fram en stilberäkning 30 gånger i sekunden. Läs det mer sällan eller cacha det.
-  - `startby/zon.js` och `startby/spel.js` ritar varje rAF även när inget rör sig. Rita bara om när läget ändrats, eller begränsa till 60 fps på 120 Hz-skärmar.
-  - `antialias:true` plus DPR 2 är tungt för mobilens GPU. Det kan vara värt att mäta, men det ändrar grafiken lite, så fråga Robin först.
-- **Att veta:** ny kod som skapar en 3D-iframe bör ha id `zon3d` eller `stad3d` för att pausas automatiskt. `pfCov` är `true` när en 3D-vy täcker skärmen.
-**Filer:** `js/11-start.js`
-
-
+- Dungeon: Urskogens hjärta (v131).
