@@ -27,12 +27,14 @@ body:not(.ready) #cam,body:not(.ready) #kron,body:not(.ready) #hit,body:not(.rea
 #cam{display:none!important}
 #ban{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;font-family:Cinzel,Georgia,serif;font-weight:800;text-shadow:0 0 6px #000,0 2px 3px #000;-webkit-text-stroke:1px #0008}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#ff000000 40%,#ff2010aa 100%)}
+#smoke{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#2a262200 25%,#2a2622cc 70%,#1c1816f2 100%);transition:opacity .5s}/* Nidhögg fas 4: röken fyller salen (2D: drOverlay) */
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="lbls"></div>
 <div id="hurt"></div>
+<div id="smoke"></div>
 <div id="ban"></div>
 <div id="msg" role="status">Laddar …</div>
 <button type="button" id="cam">Panorama</button>
@@ -40,6 +42,6 @@ body:not(.ready) #cam,body:not(.ready) #kron,body:not(.ready) #hit,body:not(.rea
 <script src="startby/glb.js?v=4"></script>
 <script src="startby/rig.js?v=5"></script>
 <script src="startby/regler.js?v=4"></script>
-<script src="startby/zon.js?v=17"></script>
+<script src="startby/zon.js?v=18"></script>
 </body>
 </html>

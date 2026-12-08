@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Nidhögg: spells synliga i 3D, draken 40% mindre + mer detaljerad | startby/zon.js, js/15-zon3d.js | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v156 · 2026-12-09 · Muse
+**Kategorier:** 3D, Strid
+- Nidhögg-spellen syns nu i 3D: telegraferna (ring, kon, is, pentagram, slem, förstening) visas som markzoner i 2D:s färger innan smällen, eldstrålen kommer från drakens mun, explosioner har rätt färg (orange eld, isblå frost).
+- Draken är 40 % mindre visuellt (bara 3D-skalan — 2D:s träffyta ändras inte) och mer detaljerad: horn, tänder, klor, vingmembran, ryggtaggar, bukplåtar.
+- **Att veta:** morph (draken borde bli spelaren i 3D) och drakungarnas tint ingår inte. Iframe-adressen till zon.html är bumpad (v15→16) så nya zon.html laddas färskt.
+**Filer:** `js/15-zon3d.js`, `startby/zon.js`, `zon.html`
 
 ### v155 · 2026-12-09 · Muse
 **Kategorier:** 3D, Innehåll

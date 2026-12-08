@@ -20,11 +20,27 @@ const gateN=g=>{let c=0;for(let y=g.y0;y<=g.y1;y++)if(Z.fb&&Z.fb.has(y*Z.N+g.x))
 /* 2D-elementfarger (js/6-v5.js ELC, andra fargen) for markzoner som inte ar fx */
 const ELC3={fire:'#ff6a1e',frost:'#7fd0ff',arcane:'#b47cff',holy:'#ffd84a',shadow:'#7a4ab8',fel:'#7dff4a',nature:'#8ae05a',blood:'#ff3a4a',poison:'#b0e02a',phys:'#e0c090',earth:'#c0904a'};
 let lastCast=0;/* senaste besvarjelse (beam/pillar/stor ring nara hjalten) -> cast-pose i 3D */
+let lastSmoke=0;/* senaste rök-täckning som skickats till 3D-vyn (Nidhögg fas 4) */
+/* Nidhöggs telegrafer (drState().ev, js/10-v11.js) -> markzoner för 3D: i 2D ritas varningen
+   (ring/kon/is/pentagram/slem/låga/förstening) på golvet, men till 3D skickades bara elden
+   vid träff (fx boom/beam) — därför syntes spellen knappt och gick inte att undvika. */
+const drGz=s=>{const out=[];if(!s||!Array.isArray(s.ev))return out;
+ for(const e of s.ev){if(!e||!e.k)continue;const warn=e.t>0,act=!warn&&e.t>-(e.d||0);if(!warn&&!act)continue;const dur=warn?e.t:e.t+(e.d||0);if(dur<=0)continue;
+  const b={x:Math.round(e.x),y:Math.round(e.y),r:Math.round(e.r),dur:+dur.toFixed(2)};
+  if(e.k==='ring')out.push(Object.assign({c:'#ff5a3a'},b));
+  else if(e.k==='ice')out.push(Object.assign({c:'#7fd0ff'},b));
+  else if(e.k==='slime')out.push(Object.assign({c:'#6aff3a'},b));
+  else if(e.k==='flame')out.push(Object.assign({c:'#ff8a2e'},b));
+  else if(e.k==='cone')out.push(Object.assign({c:act?'#ffc23a':'#ff8a2e',k:'cone',a:+e.a.toFixed(2)},b));
+  else if(e.k==='penta')out.push(Object.assign({c:act?'#ffb02a':'#ff5a3a',k:'star',a:+e.a.toFixed(2)},b));
+  else if(e.k==='stun'){const q=e.id===myLab?P:peers.get(e.id);if(q)out.push({x:Math.round(q.x),y:Math.round(q.y),r:40,c:'#ffcf3a',dur:+dur.toFixed(2)})}}
+ return out};
+const drSmoke=s=>{let sm=0;if(s&&Array.isArray(s.ev))for(const e of s.ev){if(e.k!=='smoke')continue;const since=-e.t,left=e.t+(e.d||0);if(since>=0&&left>0)sm=Math.max(sm,Math.min(1,since/2,left/2))}return sm};
 /* kanaliserings-etikett till 3D (laddningsbaren ovanför hjälten): samma texter som 2D-åtgärderna */
 const chanLab=c=>{if(!c)return'';if(c.k==='node'&&c.n)return(c.n.ore?'Bryt ':'Plocka ')+(typeof MATN!=='undefined'&&MATN[c.n.m]?MATN[c.n.m].toLowerCase():'');if(c.k==='fish')return'Fiska';if(c.k==='tp')return'Reser…';if(c.k==='fort')return'Erövrar fortet…';if(c.k==='mtp')return'Hemstenen…';return''};
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=15';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=16';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null;visSince=0;d3noteHide()}}
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});
@@ -51,7 +67,7 @@ try{
  post({t:'st',hero:{x:P.x,y:P.y,f:P.face,sw:P.swc,dead:P.dead>0,hp:P.hp,lh:P.lh||0,abs:(P.absorb>0&&performance.now()<(P.absT||0))?1:0,cast:(now-lastCast<450)?1:0,ch:(()=>{try{return chan?{k:chan.k,p:+(1-chan.t/chan.m).toFixed(3),l:chanLab(chan)}:null}catch(e){return null}})(),cp:(P.cp?{k:P.cp.k,x:Math.round(P.cp.x),y:Math.round(P.cp.y)}:null),lk:(()=>{try{return lkFull()}catch(e){return null}})()},shots:shots.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<R).slice(0,40).concat((typeof BSH!=='undefined'?BSH.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<R):[])).slice(0,40).map(q=>({x:Math.round(q.x),y:Math.round(q.y),vx:Math.round(q.vx),vy:Math.round(q.vy),c:q.col||q.c,k:q.k})),mobs:mobsOut,
   peers:[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<R).map(q=>({id:q.id,n:q.n,x:q.x,y:q.y,f:q.f,sw:q.lsw,lk:q.lk})).concat(bots)});
  {const n2=performance.now();if(P.swc!==lastSwc){lastSwc=P.swc;lastSw=n2}else if(typeof atkHeld!=='undefined'&&atkHeld&&!(P.dead>0)&&n2-lastSw>560){lastSw=n2;post({t:'swing'})}}
- const nf=[];for(const o of fx)if(!seenFx.has(o)){seenFx.add(o);if(FXK[o.k]&&Math.hypot((o.x!==undefined?o.x:o.x1)-P.x,(o.y!==undefined?o.y:o.y1)-P.y)<1100){nf.push({k:o.k,x:o.x,y:o.y,r:o.r,c:o.c,a:o.a,x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2,dur:o.m||o.t});if((o.k==='beam'||o.k==='pillar'||(o.k==='ring'&&(o.r||0)>=100))&&Math.hypot((o.x!==undefined?o.x:o.x1)-P.x,(o.y!==undefined?o.y:o.y1)-P.y)<220)lastCast=now}}
+ const nf=[];for(const o of fx)if(!seenFx.has(o)){seenFx.add(o);if(FXK[o.k]&&Math.hypot((o.x!==undefined?o.x:o.x1)-P.x,(o.y!==undefined?o.y:o.y1)-P.y)<1100){nf.push({k:o.k,x:o.x,y:o.y,r:o.r,c:o.c,a:o.a,x1:o.x1,y1:o.y1,x2:o.x2,y2:o.y2,dur:o.m||o.t,dr:(Z.z==='drake'&&o.k==='beam'&&o.c==='#ff8a2e')?1:0});/* Nidhögg-flamma: enda strålen med #ff8a2e i drake — 3D-vyn ritar den från drakens mun */if((o.k==='beam'||o.k==='pillar'||(o.k==='ring'&&(o.r||0)>=100))&&Math.hypot((o.x!==undefined?o.x:o.x1)-P.x,(o.y!==undefined?o.y:o.y1)-P.y)<220)lastCast=now}}
  if(nf.length)post({t:'fx',l:nf.slice(0,20)});
  {const t=[];try{if(typeof AR!=='undefined'){const n=performance.now(),m=AR.m;if(AR.q&&!m){const s=Math.floor((Date.now()-AR.qT)/1000);t.push(['I kön · Arena 1 mot 1 · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'#ffcf6a',13])}
   if(m&&arIn()){if(m.state==='wait'){const s=Math.ceil((m.open-n)/1000);t.push(['Grindarna öppnas om '+s,'#ffcf6a',s<=5?30:20])}else if(m.state==='fight'&&n-m.open<1500)t.push(['STRID!','#ff5a3a',40]);else if(m.state==='done')t.push([m.res?'SEGER':'FÖRLUST',m.res?'#9fe39a':'#ff5a5a',40])}}}catch(e){}
@@ -75,6 +91,9 @@ try{
     else if(o.k==='glade')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#8ae05a',heal:1,dur:+o.t.toFixed(2)});
     else if(o.k==='line')gz.push({x:Math.round(o.x+Math.cos(o.a)*o.len/2),y:Math.round(o.y+Math.sin(o.a)*o.len/2),r:Math.round(Math.max(o.len/2,o.w*2)),c:'#ff5a3a',dur:+o.t.toFixed(2)});
     else if(o.k==='cone')gz.push({x:Math.round(o.x+Math.cos(o.a)*o.r*.55),y:Math.round(o.y+Math.sin(o.a)*o.r*.55),r:Math.round(o.r*.6),c:'#ff5a3a',dur:+o.t.toFixed(2)})}
+   /* Nidhögg (drake): telegrafer + rök — samma källa som 2D (drState().ev), så 3D är
+      exakt lika snabb som 2D för alla i gruppen. */
+   if(Z.z==='drake'&&typeof drState==='function'){try{const s=drState();for(const g of drGz(s))gz.push(g);const sm=drSmoke(s);if(Math.abs(sm-lastSmoke)>.04){lastSmoke=sm;post({t:'smoke',v:+sm.toFixed(2)})}}catch(e){}}
    if(gz.length)post({t:'gz',l:gz.slice(0,20)});}catch(e){}}
 },33);
 })();

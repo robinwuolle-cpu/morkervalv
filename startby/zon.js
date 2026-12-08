@@ -20,7 +20,7 @@ in vec3 vn;in vec3 vw;in vec2 vuv;in vec3 vc;
 uniform sampler2D tex;uniform vec3 emissive,tint,eye,center,sun,fogc,amb0,amb1,mul;uniform vec2 fogr,fxh;uniform vec4 fxc,fxq;uniform int kind;out vec4 o;
 void main(){
  if(kind==5){vec2 dd=vw.xz-fxq.xy;float d=length(dd)/fxq.z;float a=smoothstep(.6,.86,d)*(1.-smoothstep(.93,1.,d));
-  if(fxh.y>0.){float an=atan(dd.x,dd.y);float df=abs(atan(sin(an-fxq.w),cos(an-fxq.w)));a*=1.-smoothstep(fxh.y*.8,fxh.y,df);a*=step(d,1.);}else a=max(a,(1.-smoothstep(0.,1.,d))*.2*step(d,1.));
+  if(fxh.y>0.){float an=atan(dd.x,dd.y);float df=abs(atan(sin(an-fxq.w),cos(an-fxq.w)));float m=(1.-smoothstep(fxh.y*.8,fxh.y,df))*step(d,1.);a=a*m+(1.-smoothstep(0.,1.,d))*.15*m;}else a=max(a,(1.-smoothstep(0.,1.,d))*.2*step(d,1.));
   o=vec4(fxc.rgb,a*fxh.x);return;}
  if(kind==6){o=fxc;return;}
  if(kind==2){float d=length(vw.xz-center.xz)/.75;o=vec4(.03,.02,.04,.45*(1.-smoothstep(.4,1.,d)));return;}
@@ -188,7 +188,9 @@ const mTRS=(p,sx,sy,sz)=>[sx,0,0,0,0,sy,0,0,0,0,sz,0,p[0],p[1],p[2],1];
 function mLine(a,b,th){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...d)||1e-3,z=d.map(v=>v/L);let r=[z[2],0,-z[0]];const rl=Math.hypot(...r);r=rl<1e-4?[1,0,0]:r.map(v=>v/rl);const u=[z[1]*r[2]-z[2]*r[1],z[2]*r[0]-z[0]*r[2],z[0]*r[1]-z[1]*r[0]];
  return[r[0]*th,r[1]*th,r[2]*th,0,u[0]*th,u[1]*th,u[2]*th,0,z[0]*L,z[1]*L,z[2]*L,0,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,1]}
 const mRotY=(a,p,sx,sy,sz)=>{const c=Math.cos(a),s=Math.sin(a);return[c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,p[0],p[1],p[2],1]};
-function addFx(e){if(FX.length>80)FX.shift();FX.push(Object.assign({age:0,dur:Math.max(.12,e.dur||.4),col:hexc(e.c)},e))}
+function addFx(e){if(FX.length>80)FX.shift();/* 2D:s boom utan färg är orange eld (js/5-grafik.js), inte vit — och 'frost' är isblå, inte vit (hexc kan bara #rrggbb) */
+ const c=e.c==='frost'?'#7fd0ff':(!e.c&&e.k==='boom'?'#ff6a1e':e.c);FX.push(Object.assign({age:0,dur:Math.max(.12,e.dur||.4),col:hexc(c)},e));
+ if(e.dr)spark(e.x2/UNIT,.7,(e.y2+20)/UNIT,10,[1,.55,.15])/* Nidhögg-flamma: gnistor där strålen träffar marken */}
 function spark(x,y,z,n,col){if(PART.length>120)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=2+Math.random()*3;PART.push({p:[x,y,z],v:[Math.cos(a)*s,2+Math.random()*3,Math.sin(a)*s],t:0,d:.35+Math.random()*.2,col})}}
 function drawFx(now,dt){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);
  const bind=g=>{gl.bindVertexArray(g.vao)},col=(c,a)=>gl.uniform4f(U.fxc,c[0],c[1],c[2],a);
@@ -197,7 +199,11 @@ function drawFx(now,dt){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl
    gl.uniform1i(U.kind,5);gl.uniformMatrix4fv(U.model,false,mTRS([x,.06,z],R,1,R));gl.uniform4f(U.fxq,x,z,R,k==='arc'?(Math.PI/2-(e.a||0)):0);gl.uniform2f(U.fxh,1-u,k==='arc'?1.0:0);col(e.col,1);bind(FXG.disc);gl.drawArrays(gl.TRIANGLES,0,6)}
   else if(k==='boom'||k==='puff'){const R=Math.max(.3,(e.r||(k==='puff'?30:50))/UNIT)*(k==='puff'?.8:1)*(.3+.7*Math.min(1,u*2.5));gl.uniform1i(U.kind,6);col(e.col,.55*(1-u)*(1-u));gl.uniformMatrix4fv(U.model,false,mTRS([x,k==='puff'?.6+u*1.2:.9,z],R*2,R*2,R*2));bind(FXG.sph);gl.drawArrays(gl.TRIANGLES,0,FXG.sph.n)}
   else if(k==='pillar'){gl.uniform1i(U.kind,6);col(e.col,.6*(1-u));gl.uniformMatrix4fv(U.model,false,mTRS([x,3,z],(e.r||30)/UNIT*(1-u*.4),6,(e.r||30)/UNIT*(1-u*.4)));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}
-  else if(k==='beam'){gl.uniform1i(U.kind,6);col(e.col,.8*(1-u));gl.uniformMatrix4fv(U.model,false,mLine([e.x1/UNIT,1.2,(e.y1+20)/UNIT],[e.x2/UNIT,1.2,(e.y2+20)/UNIT],.14*(1-u*.6)));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}
+  else if(k==='beam'){gl.uniform1i(U.kind,6);col(e.col,.8*(1-u));
+   /* Nidhögg-flamma (dr:1): strålen börjar i drakens mun (DRAG3D) i stället för 1,2 över marken — annars ser andedräkten ut att komma från golvet när draken flyger */
+   let a=[e.x1/UNIT,1.2,(e.y1+20)/UNIT],b=[e.x2/UNIT,1.2,(e.y2+20)/UNIT],th=.14*(1-u*.6);
+   if(e.dr&&DRAG3D){const m=DRAG3D;a=[m.x+Math.sin(m.a)*1.6*m.k,m.y+1.9*m.k,m.z+Math.cos(m.a)*1.6*m.k];b=[e.x2/UNIT,.6,(e.y2+20)/UNIT];th=.3*(1-u*.5)}
+   gl.uniformMatrix4fv(U.model,false,mLine(a,b,th));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}
   else if(k==='streak'){gl.uniform1i(U.kind,6);col(e.col,.7*(1-u));gl.uniformMatrix4fv(U.model,false,mLine([e.x1/UNIT,1.2,(e.y1+20)/UNIT],[e.x2/UNIT,1.2,(e.y2+20)/UNIT],.07));bind(FXG.box);gl.drawArrays(gl.TRIANGLES,0,36)}}
  gl.uniform1i(U.kind,6);bind(FXG.sph);
  for(const s of SH){const c=s.col,sx=s.x/UNIT,sz=s.y/UNIT;
@@ -237,16 +243,33 @@ const mobGeo=t=>{const s=MOBSHAPE[t]||t;/* form = look, färg = egen MT-färg */
 for(let t=3;t<47;t++){const s=MOBSHAPE[t]||t;if(s>=3)mobM[t]=mobGeo(t)}/* typ 15-46: nya dungeonerna — form<3 ritas av GLB-modellen (0 skelett, 1 vandöd, 2 gast) via MOBI */
 /* Nidhögg: egen drakmodell (vingar, lång hals, svans, horn) i stället för demon-typen t:3.
    Samma skala som mobGeo (~2,7 m hög, fötter vid y=0, framåt = +z); DM:s r:58 ger k≈4, alltså ~11 m. */
-const dragonGeo=()=>{const B=Buf(),C=h=>lin(h),L=[179,18,42],D=L.map(v=>Math.round(v*.55)),E=[255,110,30],M=[120,20,30];
+const dragonGeo=()=>{const B=Buf(),C=h=>lin(h),L=[179,18,42],D=L.map(v=>Math.round(v*.55)),E=[255,110,30],M=[120,20,30],H=[232,220,200],G=[217,164,65];
  const bx=(x,y,z,sx,sy,sz,c)=>box(B,x,y,z,sx,sy,sz,c),cn=(x,y,z,r,h,c)=>cone(B,x,y,z,r,h,c,5);
+ /* ben med klor */
  bx(-.3,0,.5,.22,.7,.22,C(D));bx(.3,0,.5,.22,.7,.22,C(D));bx(-.3,0,-.6,.22,.7,.22,C(D));bx(.3,0,-.6,.22,.7,.22,C(D));
+ cn(-.3,.02,.68,.05,.18,C(H));cn(.3,.02,.68,.05,.18,C(H));cn(-.3,.02,-.78,.05,.18,C(H));cn(.3,.02,-.78,.05,.18,C(H));
+ /* kropp + bukplåtar + ryggtaggar + svansspets */
  bx(0,.55,0,.8,.8,1.6,C(L));bx(0,.5,.3,.6,.5,1.2,C(E));bx(0,.55,-1,.5,.5,.8,C(D));bx(0,.6,-1.7,.35,.35,.7,C(D));bx(0,.65,-2.2,.22,.22,.5,C(D));
+ bx(0,.44,-.15,.5,.06,.14,C(G));bx(0,.44,.2,.5,.06,.14,C(G));
+ cn(0,1.3,-.3,.1,.35,C(D));cn(0,1.0,-.9,.1,.3,C(D));cn(0,.9,-1.5,.09,.28,C(D));
+ tri(B,[0,.76,-2.45],[.18,.76,-2.75],[0,.76,-3.0],C(D));tri(B,[0,.76,-2.45],[0,.76,-3.0],[-.18,.76,-2.75],C(D));
+ /* hals och huvud: horn (två par + noshorn), tänder, ögonbryn */
  bx(0,1.2,.7,.4,.5,.5,C(L));bx(0,1.55,.95,.32,.45,.4,C(L));bx(0,1.85,1.25,.55,.4,.6,C(L));bx(0,1.9,1.6,.3,.22,.35,C(D));
- cn(-.18,2.2,1.05,.09,.5,C(D));cn(.18,2.2,1.05,.09,.5,C(D));bx(-.16,2,1.52,.08,.06,.06,C([255,190,60]));bx(.16,2,1.52,.08,.06,.06,C([255,190,60]));
+ cn(-.18,2.2,1.05,.09,.5,C(H));cn(.18,2.2,1.05,.09,.5,C(H));cn(-.22,1.95,.95,.07,.45,C(H));cn(.22,1.95,.95,.07,.45,C(H));cn(0,2.2,1.38,.06,.32,C(H));
+ bx(-.12,1.84,1.62,.05,.12,.05,C(H));bx(0,1.84,1.68,.05,.12,.05,C(H));bx(.12,1.84,1.62,.05,.12,.05,C(H));
+ bx(-.16,2,1.52,.08,.06,.06,C([255,190,60]));bx(.16,2,1.52,.08,.06,.06,C([255,190,60]));
+ bx(-.16,2.09,1.5,.1,.05,.08,C(D));bx(.16,2.09,1.5,.1,.05,.08,C(D));
  cn(0,1.35,-.3,.12,.35,C(D));cn(0,1.38,.1,.12,.35,C(D));cn(0,1.35,.5,.12,.35,C(D));
- bx(-1.1,1.5,-.3,1.4,.08,.9,C(M));bx(1.1,1.5,-.3,1.4,.08,.9,C(M));bx(-1.9,1.35,-.5,.06,.6,.06,C(M));bx(1.9,1.35,-.5,.06,.6,.06,C(M));
+ /* vingar: membran i två paneler + arm + vingspets (speglad lindning så båda vingarna lyses uppifrån) */
+ for(const s of [-1,1]){const P=(x,y,z)=>[s*x,y,z],wt=(a,b,c,col)=>{if(s>0)tri(B,a,b,c,col);else tri(B,a,c,b,col)};
+  wt(P(.12,1.5,.3),P(1.0,1.62,.05),P(1.95,1.5,-.4),C(M));
+  wt(P(.12,1.5,.3),P(1.95,1.5,-.4),P(.55,1.42,-.95),C(M).map(v=>v*.8));
+  bx(s*.25,1.35,.1,.3,.25,.3,C(D));bx(s*.55,1.56,.18,.9,.09,.09,C(D));bx(s*1.45,1.56,-.1,.9,.09,.09,C(D));
+  cn(s*1.95,1.52,-.4,.06,.25,C(H))}
  return upload(B)};
 const DRAGON=dragonGeo();
+const DRS=.6;/* Nidhögg 40 % mindre visuellt (Robin 2026-12-09) — bara 3D-skalan; 2D:s r:58 och kollision ändras inte */
+let DRAG3D=null;/* drakens läge/mun i 3D (för eldstrålen) — sätts i monsterritningen */
 const MOBI=t=>{if(!(t>=0))return mobM[0];const s=MOBSHAPE[t]||t;if(s<3)return mobM[s]||mobM[0];return mobM[t]||mobM[0]};
 /* GLB-monster (skelett/vandöd/gast) får sin dungeonfärg via U.mul: (variant/bas)^2,2 i linjärt rum.
    GLB-texturerna bär basfärgerna (skelett #e8e1cf, vandöd #6f8f4a, gast #9aa6d6 — MT i js/2-regler.js);
@@ -270,6 +293,7 @@ addEventListener('message',async e=>{const m=e.data;if(!m||e.source!==parent)ret
  else if(m.t==='ban'){const b=$('#ban');b.replaceChildren(...(m.l||[]).map(([t,c,f])=>{const d=document.createElement('div');d.textContent=t;d.style.color=c;d.style.fontSize=f+'px';return d}))}
  else if(m.t==='swing'){if(HS.attack<0)HS.attack=0}
  else if(m.t==='fx')for(const e of m.l)addFx(e)
+ else if(m.t==='smoke'){const s=document.getElementById('smoke');if(s)s.style.opacity=Math.max(0,Math.min(1,m.v||0))}
  else if(m.t==='pop')pops.push({x:m.x/UNIT,z:m.y/UNIT,y:2.2,t:0,txt:m.txt,c:m.c||'#fff'})});
 parent.postMessage({t:'ready'},location.origin);
 
@@ -340,8 +364,11 @@ function drawSpells(now,dt){
   if(h.cp){const c=h.cp.k==='imp'?[.75,.22,.16]:h.cp.k==='beast'?[.55,.42,.25]:[.6,.6,.65];ball(h.cp.x/UNIT,.5,h.cp.y/UNIT,.35,c,.9)}}
  for(const p of PEERS.values()){one(p.lk||{},p.state.pos,p.state.facing);tipGlow(p.rig,p.state.attack,[.62,.72,1])}
  for(let i=GZ3D.length-1;i>=0;i--){const z=GZ3D[i];z.age+=dt;if(z.age>z.dur){GZ3D.splice(i,1);continue}
-  disc(z.x/UNIT,z.y/UNIT,Math.max(.5,z.r/UNIT),hexc(z.c),z.heal?.3:.38);
-  if(PART.length<120&&Math.random()<.4){const a=Math.random()*6.28,r=Math.random()*z.r/UNIT;spark(z.x/UNIT+Math.cos(a)*r,.6,z.y/UNIT+Math.sin(a)*r,1,hexc(z.c))}}
+  /* Nidhögg: kon (eldandning) som sektor + pentagram (stjärnlinjer) — cirkelskiva vore fel form */
+  if(z.k==='cone'){const R=Math.max(.5,z.r/UNIT);gl.uniform1i(U.kind,5);gl.uniformMatrix4fv(U.model,false,mTRS([z.x/UNIT,.07,z.y/UNIT],R,1,R));gl.uniform4f(U.fxq,z.x/UNIT,z.y/UNIT,R,Math.PI/2-(z.a||0));gl.uniform2f(U.fxh,.3+.12*Math.sin(now*.012),.5);col(hexc(z.c),1);gl.bindVertexArray(FXG.disc.vao);gl.drawArrays(gl.TRIANGLES,0,6)}
+  else if(z.k==='star'){const pts=[];for(let j=0;j<5;j++){const an=(z.a||0)+j*Math.PI*2/5-Math.PI/2;pts.push([z.x/UNIT+Math.cos(an)*z.r/UNIT,z.y/UNIT+Math.sin(an)*z.r/UNIT])}const ord=[0,2,4,1,3,0];gl.uniform1i(U.kind,6);col(hexc(z.c),.55+.2*Math.sin(now*.012));for(let j=0;j<5;j++){gl.uniformMatrix4fv(U.model,false,mLine([pts[ord[j]][0],.08,pts[ord[j]][1]],[pts[ord[j+1]][0],.08,pts[ord[j+1]][1]],.12));gl.bindVertexArray(FXG.box.vao);gl.drawArrays(gl.TRIANGLES,0,36)}}
+  else disc(z.x/UNIT,z.y/UNIT,Math.max(.5,z.r/UNIT),hexc(z.c),z.heal?.3:.38);
+  if(!z.k&&PART.length<120&&Math.random()<.4){const a=Math.random()*6.28,r=Math.random()*z.r/UNIT;spark(z.x/UNIT+Math.cos(a)*r,.6,z.y/UNIT+Math.sin(a)*r,1,hexc(z.c))}}
  for(const w of WALLS){const c=w.k==='thorn'?[.55,.85,.35]:w.k==='holy'?[1,.85,.3]:[.7,.5,1];gl.uniform1i(U.kind,6);col(c,.3);gl.uniformMatrix4fv(U.model,false,mTRS([w.x/UNIT,.8,w.y/UNIT],.85,1.6,.85));gl.bindVertexArray(FXG.box.vao);gl.drawArrays(gl.TRIANGLES,0,36)}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1i(U.kind,0);gl.uniformMatrix4fv(U.model,false,ID4);gl.bindVertexArray(null)}
 
@@ -381,7 +408,8 @@ function draw(now){
   let tf=dd>.004?Math.atan2(dx,dz):e.f;if(m.h>0||m.a){const hx=HS.pos[0]-x,hz=HS.pos[1]-z;tf=Math.atan2(hx,hz)}if(m.dr&&typeof m.f==='number')tf=Math.PI/2-m.f;
   e.f+=Math.atan2(Math.sin(tf-e.f),Math.cos(tf-e.f))*.25;e.x=x;e.z=z;e.seen=now;
   const mk=MOBSHAPE[m.t]||m.t,/* form (look) — gast hovrar, korp/fågel hovrar, flygande bossar (flyT/alt) lyfter */
-  obj=m.dr?DRAGON:MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9,bob=mk===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv,alt=m.dr?(m.alt||0)*3.2+(m.alt>0?Math.sin(tm*1.5+m.i)*.15:0):(mk===14?.65+Math.sin(tm*2+m.i)*.12:0)+(m.alt?1.3:0);/* korpen hovrar; Svartvinge och flygande bossar lyfter extra vid halva livet (flyT, js/11-start.js) */
+  obj=m.dr?DRAGON:MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9*(m.dr?DRS:1),bob=mk===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv,alt=m.dr?(m.alt||0)*3.2+(m.alt>0?Math.sin(tm*1.5+m.i)*.15:0):(mk===14?.65+Math.sin(tm*2+m.i)*.12:0)+(m.alt?1.3:0);/* korpen hovrar; Svartvinge och flygande bossar lyfter extra vid halva livet (flyT, js/11-start.js) */
+  if(m.dr)DRAG3D={x,z,a:e.f,y:bob+alt,k};
   gl.uniformMatrix4fv(U.model,false,mobMat(x+awx/awl*rc,bob+alt,z+awz/awl*rc,e.f,k*(1+rc*.25)));
   gl.uniform3f(U.tint,e.hit>0?.65:(m.h>0?.35:0),e.hit>0?.5:0,e.hit>0?.4:(m.e?.12:0));
  if(obj.vao){gl.uniform1i(U.kind,0);gl.bindTexture(gl.TEXTURE_2D,white);const bm=m.b?BOSSMUL[m.t]:0;gl.uniform3f(U.mul,bm?bm[0]:1,bm?bm[1]:1,bm?bm[2]:1);gl.uniform3f(U.emissive,0,0,0);gl.bindVertexArray(obj.vao);gl.drawArrays(gl.TRIANGLES,0,obj.n)}
@@ -402,7 +430,7 @@ function draw(now){
  /* skadade/eliter/bossar först (namn + bar), sedan övriga (bara bar) — max 24 etiketter */
  lab.sort((a,b)=>((b[0].hp<b[0].mhp||b[0].e||b[0].b)?1:0)-((a[0].hp<a[0].mhp||a[0].e||a[0].b)?1:0));
  for(const [id,p] of PEERS)put('p'+id,p.hpr!==undefined?'mb':'pl',p.state.pos[0],2.5,p.state.pos[1],p.n||'',p.hpr);
- for(const [m,x,z] of lab.slice(0,24))put('m'+m.i,'mb'+(m.e?' el':''),x,(m.dr?2.7*(m.r/13)*.9+.4:2.4*(m.r/13)*(m.e?1.3:1)*.9+.2)+(m.dr?(m.alt||0)*3.2:0)+(m.alt&&!m.dr?1.3:0),z,(m.hp<m.mhp||m.e||m.b)?(m.n||'')+' '+(m.l||''):'',Math.max(0,m.hp/m.mhp));
+ for(const [m,x,z] of lab.slice(0,24))put('m'+m.i,'mb'+(m.e?' el':''),x,(m.dr?2.7*(m.r/13)*.9*DRS+.4:2.4*(m.r/13)*(m.e?1.3:1)*.9+.2)+(m.dr?(m.alt||0)*3.2:0)+(m.alt&&!m.dr?1.3:0),z,(m.hp<m.mhp||m.e||m.b)?(m.n||'')+' '+(m.l||''):'',Math.max(0,m.hp/m.mhp));
  if(HS.chan)put('ch','cb',HS.pos[0],2.95,HS.pos[1],HS.chan.l||'',Math.max(0,Math.min(1,HS.chan.p||0)),CHC[HS.chan.k]||'#c9f2a0');
  pops.forEach((q,i)=>put('o'+i,'po',q.x,q.y,q.z===undefined?q.z:q.z,q.txt));
  pops.forEach((q,i)=>{const e=LB.get('o'+i);if(e){e.d.style.color=q.c;e.d.style.opacity=Math.max(0,1-q.t/1.2)}});
