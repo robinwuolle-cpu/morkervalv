@@ -23,18 +23,17 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Bygger PvE-balansen enligt design/PvE.md + värme del 2 (getComputedStyle i 15-zon3d) | js/11-start.js, js/3-strid.js, js/15-zon3d.js (liten ändring) | 2026-12-09 |
 
 ## Att göra (från Robin)
 
 | Uppgift | Vem | Status |
 |---|---|---|
-| De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Pågår |
+| De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Klar v155 |
 | Kill streak: ljud, effekter och topplista | Claude | Klar v150 |
 | Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
 | Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
 | Värme del 1: dolda 3D-vyer och dold 2D-canvas ritar inte | Claude | Klar v152 |
-| Värme del 2 i 3D-filerna: se förslagen i v152 | Muse (när dungeon-3D är klart) | Inte påbörjad |
+| Värme del 2 i 3D-filerna: se förslagen i v152 | Claude | Inte påbörjad |
 
 ## Kategorier
 
