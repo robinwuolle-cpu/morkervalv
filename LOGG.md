@@ -34,7 +34,9 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
 | Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
 | Värme del 1: dolda 3D-vyer och dold 2D-canvas ritar inte | Claude | Klar v152 |
-| Värme del 2 i 3D-filerna: se förslagen i v152 | Claude | Inte påbörjad |
+| Värme del 2: läs läget mer sällan (punkt 1) | Claude | Klar v157 (punkt 2 sparar lite eftersom figurerna alltid andas – inte gjord) |
+| PvE-balans enligt design/PvE.md | Claude | Klar v157 |
+| Raiden Avgrundsporten med Morgrim (design/PvE.md kap. 8), veckolås | Claude | Nästa |
 
 ## Kategorier
 
@@ -52,6 +54,26 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v157 · 2026-12-09 · Claude
+**Kategorier:** Balans, Strid, Innehåll, Teknik
+- PvE-balansen enligt `design/PvE.md` är inbyggd. Alla tal finns i `PVE` i `js/11-start.js` och är testvärden.
+  - Vanliga fiender i de nio världszonerna har 8,5 gånger mer liv.
+  - Nivåmodifierare för +1 till +5 jämfört med gruppens högsta nivå: liv, skada, crit, XP och din skada mot dem.
+  - Fiendens slag räknas mot rustningen med `def/(def+30·nivå)` i stället för `def/(def+60)`, via `PVE_SRC` i `hurtP`. Det gäller bara vanliga fiender ute i världen. Dungeons, raider, världsbossar och PvP har kvar den gamla formeln.
+  - Fiende-AI: Krossande slag från +3 (en kon med 1,2 s förvarning), Återhämtning från +4 (läker 15 % om den inte avbryts) och Raseri på +5.
+  - Markeringarna (`UTG`) fungerar nu i alla zoner och syns i 3D.
+- Heligt ljus läker 12 % i stället för 42 % och har 2,5 s nedkylning i stället för 0,9 s.
+- Dungeonbossar: livet räknas som 15 000 · nivå · (0,4 + 0,12 · antal spelare, minst 3) och skadan · (0,85 + 0,03 · antal spelare). Trash i dungeonerna har 2,5 gånger mer liv.
+- Smedjefursten Azgal har tre faser: Eldhammare och Gnistregn (antal efter gruppstorlek), slavar vid 85 %, Härda (en 3 s kanalisering som måste avbrytas, annars +30 % skada som staplas) mellan 70 och 40 %, Eldsköld vid 40 % med en ny våg slavar, och vrede vid 15 %.
+  - De nya mekanikerna `chan`, `once`, `hpMax`/`hpMin` och `cn` (antal efter gruppstorlek) kan användas av alla bossar i `VD`.
+- Värme del 2: `js/15-zon3d.js` läser startskärmens läge högst var 300:e ms i stället för 30 gånger i sekunden.
+- Fixat: `BUILD` stod kvar på 153 medan `version.json` var 156. Nu är båda 157.
+- **Att veta:**
+  - `m.pv` och `m.lvd` finns på vanliga fiender i världen.
+  - `vdGroupN()` ger antalet spelare i gruppen i samma zon.
+  - Raidens Normal, Heroisk och Mytisk är **kvar**. Den fasta svårighetsgraden gäller den kommande raiden Avgrundsporten.
+**Filer:** `js/11-start.js`, `js/3-strid.js` (Heligt ljus), `js/15-zon3d.js` (två små ändringar)
 
 ### Dokument · 2026-12-09 · Claude
 **Kategorier:** Balans, Innehåll

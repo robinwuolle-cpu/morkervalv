@@ -22,7 +22,7 @@ function skill(ab){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tyst
  let t=null;if(k==='warlock'){t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}
  const mult=P.stealth?2:1;actBreak();P.mp-=c.sc;P.scd=(ab?ab.cd:.9)*S.cdm;aim(500);P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
  if(k==='krigare'){P.spin=.45;area(125,1.8*S.abm,'#ffb1a1')}
- else if(k==='paladin'){heal(.3*S.healm);area(115,1.4*S.abm,'#ffd97a')}
+ else if(k==='paladin'){heal(.086*S.healm);area(115,1.4*S.abm,'#ffd97a')}
  else if(k==='druid'){heal(.25*S.healm);area(140,1.5*S.abm,'#9be07a')}
  else if(k==='rogue'){t=nearest(330);if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),rr=(t.r||14)+18,nx=t.x+Math.cos(a)*rr,ny=t.y+Math.sin(a)*rr;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}P.face=a+Math.PI;P.lock=.5;if(t.id)pvpHit(t,D*3*mult);else hitMob(t,D*3*mult)}
   else{for(let i=0;i<6;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20)}}

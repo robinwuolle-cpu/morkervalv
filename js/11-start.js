@@ -1241,7 +1241,7 @@ const VD={
    {n:'Den glödande ugnen',m:'lavaslav',sc:1.7,me:[M_('rain','Gnistregn',{cd:9,f:4,c:5,x:1.8}),M_('dot','Smält metall',{cd:10,f:5,deb:'burn',x:.9}),M_('enrage','Övertändning',{at:.3})]},
    {n:'Garm, helhunden',m:'helhund',sc:2.1,me:[M_('charge','Språng',{cd:11,f:5,x:1.8}),M_('adds','Valparna',{cd:17,f:9,t:'helhund',c:2}),M_('enrage','Blodlukt',{at:.3})]},
    {n:'Eldhäxan Syra',m:'eldgast',sc:2.1,me:[M_('storm','Eldkrans',{cd:10,f:5,x:1.4}),M_('line','Flamstråle',{cd:12,f:8,x:2}),M_('glade','Kylstenar',{cd:20,f:10,tip:'Ställ er på de gröna kylstenarna så Syra inte kan läka sig!'})]},
-   {n:'Smedjefursten Azgal',m:'smdemon',sc:2.5,me:[M_('cone','Eldhammare',{cd:8,f:3,x:2}),M_('rain','Lavaregn',{cd:13,f:7,c:4,x:2}),M_('adds','Smedjans slavar',{cd:24,f:14,t:'lavaslav',c:2}),M_('fly','Azgal höljer sig i eld',{at:.5})]}],
+   {n:'Smedjefursten Azgal',m:'smdemon',sc:2.5,me:[M_('cone','Eldhammare',{cd:8,f:3,x:2.2}),M_('rain','Gnistregn',{cd:8,f:7,cn:1,x:1.8,hpMin:.4}),M_('adds','Smedjans slavar',{once:1,hpMax:.85,t:'lavaslav',cn:2}),M_('chan','Härda',{cd:25,f:4,dur:3,hpMax:.7,hpMin:.4,buf:1.3}),M_('fly','Azgal höljer sig i eld',{at:.4}),M_('adds','Smedjans slavar',{once:1,hpMax:.36,t:'lavaslav',cn:2}),M_('enrage','Smedjefurstens vrede',{at:.15})]}],
   q:{t:'Eld i smedjan',intro:'I Brandgapet smider demonerna vapen åt Ärkedemonens armé. Smedjefursten Azgal leder arbetet i Demonsmedjan. Varje dag han får hålla på blir armén starkare. Släck hans städ för gott.',
    end:'Hamrarna har tystnat. Utan Azgal får armén inga nya vapen. Ta den här, den är smidd av hans eget järn.'}},
  urskog:{n:'Urskogens hjärta',host:'trask',req:30,lv:[35,60],giver:'Druiden Ask',old:1,
@@ -1331,7 +1331,11 @@ function vdInit(m){m.vm=1;m.urInit=1;const D=VD[Z.z];const c=Z.camps.find(x=>x.i
 function vdAdd(t,x,y,lv){const m=mkMobFrom(t,lv,x,y,{});m.urAdd=1;m.urInit=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg=vdDmg(lv,t);m.xp=0;m.rewarded=1;if(MT[t].rng){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 // bossarnas mekaniker byggs av byggklossar
 function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a'),z=Z.z;
- B.me.forEach((e,i)=>{const id='e'+i;
+ if(m.vchan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){m.vchan=0;m.sp=m.sp0||m.sp;pop(m.x,m.y-m.r*2-40,'Avbruten!','#ffd34d')}else{m.vchan-=dt;m.acd=Math.max(m.acd,.3);m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.3;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.4,c:'#ffe27a',t:.3,m:.3})}if(m.vchan<=0){m.sp=m.sp0||m.sp;m.dmg*=m.vbuf||1.3;m.hard=(m.hard||0)+1;say('Härdad! ('+m.hard+')','#ff5a3a')}}return}
+ B.me.forEach((e,i)=>{const id='e'+i;if(e.hpMax!=null&&f>e.hpMax)return;if(e.hpMin!=null&&f<e.hpMin)return;
+  const cnt=e.cn===1?Math.max(2,vdGroupN()-1):e.cn===2?Math.max(2,Math.ceil(vdGroupN()/2)):(e.c||2);
+  if(e.once){if(m.mt['o'+i])return;m.mt['o'+i]=1;if(e.k==='adds'){say(e.n);for(let j=0;j<cnt;j++){const aa=Math.random()*6.28;vdAdd(VDM[e.t],m.x+Math.cos(aa)*130,m.y+Math.sin(aa)*85,m.lv)}}return}
+  if(e.k==='chan'){if(urCD(m,id,e.cd,e.f)){m.vchan=e.dur||3;m.vbuf=e.buf||1.3;m.sp0=m.sp0||m.sp;m.sp=0;say(e.n+'…  AVBRYT!','#ffe27a');msg(B.n.split(',')[0]+' '+e.n.toLowerCase()+' – avbryt med en bedövning!')}return}
   if(e.k==='enrage'){if(f<e.at&&!m.rage){m.rage=1;m.dmg*=1.3;m.sp*=1.25;say(e.n+'!','#ff3a3a')}return}
   if(e.k==='fly'){if(f<e.at&&!m.flew){m.flew=1;m.flyT=8;say(e.n+'!','#c8b8ff');msg(e.n+'! Spring undan markeringarna.');for(let s=0;s<6;s++)setTimeout(()=>{if(Z&&Z.z===z&&P.dead<=0)for(let j=0;j<3;j++)urTel({k:'circle',x:P.x+(Math.random()-.5)*240,y:P.y+(Math.random()-.5)*160,r:55,m:1.3,dmg:m.dmg*1.6})},s*1300)}return}
   if(e.k==='freeze'){if(f<e.at&&urCD(m,id,e.cd||14,0)){say(e.n+'!','#9be0ff');applyPDeb('freeze')}return}
@@ -1341,12 +1345,12 @@ function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.
   else if(e.k==='charge'){say(e.n+'!');const ln=Math.min(420,d+120),aa=a;urTel({k:'line',x:m.x,y:m.y,a:aa,len:ln,w:30,m:1.2,dmg:m.dmg*(e.x||1.8),cb:()=>{const nx=m.x+Math.cos(aa)*ln*.9,ny=m.y+Math.sin(aa)*ln*.9;if(!blocked(nx,ny,m.r))Object.assign(m,{x:nx,y:ny})}})}
   else if(e.k==='line'){say(e.n+'!');urTel({k:'line',x:m.x,y:m.y,a,len:460,w:28,m:1.3,dmg:m.dmg*(e.x||2)})}
   else if(e.k==='cone'){say(e.n+'!');urTel({k:'cone',x:m.x,y:m.y,a,r:230,sp:.75,m:1.2,dmg:m.dmg*(e.x||2)})}
-  else if(e.k==='rain'){say(e.n+'!');for(let j=0;j<(e.c||4);j++)urTel({k:'circle',x:P.x+(Math.random()-.5)*220,y:P.y+(Math.random()-.5)*140,r:58,m:1.6,dmg:m.dmg*(e.x||2)})}
+  else if(e.k==='rain'){say(e.n+'!');for(let j=0;j<(e.cn?cnt:(e.c||4));j++)urTel({k:'circle',x:P.x+(Math.random()-.5)*220,y:P.y+(Math.random()-.5)*140,r:58,m:1.6,dmg:m.dmg*(e.x||2)})}
   else if(e.k==='storm'){say(e.n+'!');for(let j=0;j<6;j++){const aa=j/6*6.28;urTel({k:'circle',x:P.x+Math.cos(aa)*110,y:P.y+Math.sin(aa)*70,r:50,m:1.4,dmg:m.dmg*(e.x||1.4)})}urTel({k:'circle',x:P.x,y:P.y,r:50,m:1.6,dmg:m.dmg*(e.x||1.4)})}
   else if(e.k==='dot'){if(d<100){say(e.n);applyPDeb(e.deb||'poison');hurtP(m.dmg*(e.x||.8))}else m.mt[id]=1}
   else if(e.k==='glade'){say(e.n,'#7dff9a');m.glades=[];for(let j=0;j<2;j++){const aa=Math.random()*6.28;const gl={k:'glade',x:m.hx+Math.cos(aa)*150,y:m.hy+Math.sin(aa)*100,r:60,t:9,m:9,dmg:0};UTG.push(gl);m.glades.push(gl)}msg(e.tip||'Stå i de gröna cirklarna!')}});
  if(m.glades)for(const gl of m.glades)if(!gl.done&&!urInside(gl,P.x,P.y))m.hp=Math.min(m.mhp,m.hp+m.mhp*.012*dt)}
-{const _ai=mobAI;mobAI=function(m,dt){const r=_ai.apply(this,arguments);if(m&&m.vbc&&!m.dead&&m.aggro&&P.dead<=0&&!(m.flyT>0)&&!(m.db&&(m.db.stun||m.db.freeze)))try{vdBoss(m,dt,Math.hypot(P.x-m.x,P.y-m.y))}catch(e){}return r}}
+{const _ai=mobAI;mobAI=function(m,dt){const r=_ai.apply(this,arguments);if(m&&m.vbc&&!m.dead&&m.aggro&&P.dead<=0&&!(m.flyT>0)&&(m.vchan>0||!(m.db&&(m.db.stun||m.db.freeze))))try{vdBoss(m,dt,Math.hypot(P.x-m.x,P.y-m.y))}catch(e){}return r}}
 // monstren ritas som sina förebilder, med dungeonens färg
 {const _dm=drawMob;drawMob=function(m,tm){const b=m&&MT[m.t];if(!b||b.look==null||m.ai)return _dm.apply(this,arguments);
  if(b.look==='bird'){const t0=m.t;m.vbird=b;urBird(m,tm);return}
@@ -1466,4 +1470,41 @@ function pfTick(){if(!pfZ)pfZ=document.getElementById('zon3d');if(!pfS)pfS=docum
 // 2D-canvasen ritas bara 4 gånger i sekunden när den är dold (så att allt som hänger på ritningen fortsätter), minikartan och kameran som vanligt
 {const _d=draw;let pfLast=0;draw=function(now){if(pfCov&&hero&&Z&&!GM.on){if(now-pfLast<250){try{const cp=Z.inside?null:cinCam();if(Z.inside){camX=Math.round(10*T-W/2+(P.x-10*T)*.25);camY=Math.round(6.5*T-H/2+(P.y-8*T)*.15)}else{camX=Math.round(cp.x-W/2);camY=Math.round(cp.y-H*.55)}mini()}catch(e){}return}pfLast=now}return _d.apply(this,arguments)}}
 {const _u=update;update=function(){_u.apply(this,arguments);try{pfTick()}catch(e){}}}
+// ======= PvE-balans enligt design/PvE.md (testvärden, justera här) =======
+const PVE={HP:8.5,K:30,HP_L:[1,1.08,1.17,1.28,1.42,1.60],DMG_L:[1,1.08,1.18,1.32,1.60,1.85],YOU_L:[1,.98,.95,.91,.85,.78],CRIT_L:[.05,.06,.08,.10,.13,.16],XP_L:[1,1.12,1.26,1.42,1.60,1.80],DTRASH:2.5};
+const PVEZ=new Set(['aska','frost','helv','trask','oken','sjunken','himmel','vulkan','borg']);
+// vanliga fiender ute i världen: mer liv, nivåmodifierare mot gruppens högsta nivå (så alla i gruppen ser samma fiende)
+{const _mk=mkMobFrom;mkMobFrom=function(t,lv,x,y,o){const m=_mk.apply(this,arguments);try{if(Z&&PVEZ.has(Z.z)&&m&&!m.wb&&!(o&&o.split)&&!m.pv){m.pv=1;const d=Math.max(0,Math.min(5,(lv|0)-vdGroupL()));m.lvd=d;m.mhp*=PVE.HP*PVE.HP_L[d];m.hp=m.mhp;m.dmg*=PVE.DMG_L[d];m.xp=Math.round(m.xp*PVE.XP_L[d])}}catch(e){}return m}}
+const pveMob=m=>!!(m&&m.pv&&!m.vm&&!m.wb&&!m.arb&&!m.ai&&!m.raidb);
+// rustning mot monster räknas mot monstrets nivå: def/(def+30·nivå) i stället för def/(def+60). Fiendens crit ×1,5.
+let PVE_SRC=null;
+{const _hp=hurtP;hurtP=function(d,pvp,src){const m=PVE_SRC;if(m&&!pvp&&d>0&&S){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Math.max(1,m.lv|0));d*=(1-n)/Math.max(.02,1-o);if(Math.random()<PVE.CRIT_L[m.lvd|0]){d*=1.5;pop(P.x,P.y-74,'Kritisk!','#ff6a4a')}}return _hp.call(this,d,pvp,src)}}
+function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Math.max(1,m.lv|0));return(1-n)/Math.max(.02,1-o)}
+// din skada mot högre fiender
+{const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.lvd>0&&typeof d==='number')d*=PVE.YOU_L[m.lvd];return _hm.call(this,m,d,o)}}
+// fiende-AI: Krossande slag (+3), Återhämtning (+4), Raseri (+5)
+{const _ai=mobAI;mobAI=function(m,dt){const isP=pveMob(m),prev=PVE_SRC;PVE_SRC=isP?m:null;
+ try{if(isP&&m.lvd>=3&&!m.dead){
+   // pågående Återhämtning: står still, avbryts av bedövning, frysning, rädsla eller tystnad
+   if(m.chan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){m.chan=0;pop(m.x,m.y-m.r*2-30,'Avbruten!','#ffd34d')}else{m.chan-=dt;m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.35;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.2,c:'#7dff9a',t:.35,m:.35})}if(m.chan<=0){const h=m.mhp*.15;m.hp=Math.min(m.mhp,m.hp+h);pop(m.x,m.y-m.r*2-30,'+'+Math.round(h)+' Återhämtning','#7dff9a')}for(const k in db){db[k].t-=dt;if(db[k].t<=0)delete db[k]}return}}
+   if(m.wind>0){m.wind-=dt;m.hit-=dt;return}
+   if(m.lvd>=4&&!m.healed&&m.hp<m.mhp*.5&&P.dead<=0){m.healed=1;m.chan=2.0;pop(m.x,m.y-m.r*2-30,'Återhämtning…','#7dff9a');msg('Fienden läker sig – avbryt den!')}
+   if(m.lvd>=5&&!m.rage&&m.hp<m.mhp*.25){m.rage=1;m.dmg*=1.25;m.sp*=1.25;pop(m.x,m.y-m.r*2-30,'Raseri!','#ff3a3a')}
+   const dd=Math.hypot(P.x-m.x,P.y-m.y);m.kT=(m.kT==null?6:m.kT)-dt;
+   if(m.aggro&&P.dead<=0&&dd<220&&m.kT<=0&&!(m.db&&(m.db.stun||m.db.freeze))){m.kT=8;m.wind=1.2;m.acd=Math.max(m.acd,1.4);const a=Math.atan2(P.y-m.y,P.x-m.x);pop(m.x,m.y-m.r*2-30,'Krossande slag!','#ff8a5a');urTel({k:'cone',x:m.x,y:m.y,a,r:150,sp:.8,m:1.2,dmg:m.dmg*2.5*pveTel(m)});return}}
+  return _ai.apply(this,arguments)}finally{PVE_SRC=prev}}}
+// markeringarna fungerar i alla zoner (inte bara dungeons)
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{if(Z&&!vdz(Z.z)&&UTG.length)urTick(dt||0)}catch(e){}}}
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{if(!Z||vdz(Z.z)||!UTG.length)return;for(const o of UTG){if(o.k!=='cone'&&o.k!=='circle')continue;const k=1-o.t/(o.m||1.4);g.save();g.fillStyle='rgba(255,60,30,'+(.14+.16*k)+')';g.strokeStyle='rgba(255,90,50,.85)';g.lineWidth=2;
+  if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke()}else{g.translate(o.x,o.y);g.scale(1,.62);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r,o.a-o.sp,o.a+o.sp);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r*k,o.a-o.sp,o.a+o.sp);g.closePath();g.fill()}g.restore()}}catch(e){}}}
+{const _tr=travel;travel=function(){UTG.length=0;return _tr.apply(this,arguments)}}
+// Heligt ljus: 2,5 s nedkylning (läkningen sänks i skill())
+{const _al=abList;abList=function(){const l=_al();if(hero&&hero.cls==='paladin'&&l[0]&&l[0].t==='basic'&&l[0].cd<2.5)l[0]=Object.assign({},l[0],{cd:2.5});return l}}
+// ======= dungeonbossar: liv efter nivå och gruppstorlek, skada efter gruppstorlek; trash segare =======
+function vdGroupN(){let n=1;if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(q&&q.z===Z.z)n++}return Math.max(1,Math.min(5,n))}
+function vdBossHP(L,n){return 15000*Math.max(1,L)*(.4+.12*Math.max(3,n))}
+function vdScale(m){if(m.vdS)return;m.vdS=1;const n=vdGroupN(),L=m.lv|0;
+ if(m.vb||m.ub){const k=(m.vbc&&m.vbc.hpk)||1;m.mhp=vdBossHP(L,n)*k;m.hp=m.mhp;m.dmg*=(.85+.03*Math.max(3,n))}
+ else if(!m.urAdd){m.mhp*=PVE.DTRASH;m.hp=m.mhp}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{if(Z&&vdz(Z.z))for(const m of mobs)if(m.urInit&&!m.vdS&&!m.dead)vdScale(m)}catch(e){}}}
 requestAnimationFrame(frame);

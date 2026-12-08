@@ -46,8 +46,9 @@ function show(on){if(on===vis)return;vis=on;
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});
 const near=(l,k)=>l.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<k).map(e=>({x:Math.round(e.x),y:Math.round(e.y)}));
 setInterval(()=>{
- const _st=document.getElementById('start');
- const inGame=typeof hero!=='undefined'&&hero&&Z&&OK(Z.z)&&(!_st||getComputedStyle(_st).display==='none');show(!!inGame);
+ /* värme: getComputedStyle tvingar fram en stilberäkning – läs startskärmens läge högst var 300:e ms i stället för 30 ggr/s */
+ const _st=document.getElementById('start');const _n=performance.now();if(!(_n-(window.__stT||0)<300)){window.__stT=_n;window.__stOff=!_st||getComputedStyle(_st).display==='none'}
+ const inGame=typeof hero!=='undefined'&&hero&&Z&&OK(Z.z)&&window.__stOff;show(!!inGame);
  if(vis&&!ready){if(!visSince)visSince=performance.now();else if(performance.now()-visSince>6000)d3note('3D-zonen svarar inte (WebGL/zon-vy laddar inte) — prova att ladda om sidan.')}
  if(!vis||!ready)return;
  const gs=(Z.gates||[]).map(gateN).join(',');
@@ -85,7 +86,7 @@ try{
    if(typeof HZV!=='undefined')for(const z of HZV)if(z.t>0&&Math.hypot(z.x-P.x,z.y-P.y)<R)gz.push({x:Math.round(z.x),y:Math.round(z.y),r:Math.round(z.r),c:z.c==='nature'?'#8ae05a':'#ffd84a',heal:1,dur:+z.t.toFixed(2)});
    /* Dungeonerna (urskog + de åtta nya): bossarnas marktelegrafer (UTG, js/11-start.js) syns inte i 3D annars — cirkel/ring/glänta direkt,
       linje/kon som omslutande cirkel (hela formen ryms i cirkeln, aldrig tvärtom) */
-   if((Z.z==='urskog'||DG(Z.z))&&typeof UTG!=='undefined')for(const o of UTG){if(!(o.t>0))continue;
+   if(typeof UTG!=='undefined'&&UTG.length)for(const o of UTG){if(!(o.t>0))continue;
     if(o.k==='circle')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ff5a3a',dur:+o.t.toFixed(2)});
     else if(o.k==='ring')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ffb84a',dur:+o.t.toFixed(2)});
     else if(o.k==='glade')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#8ae05a',heal:1,dur:+o.t.toFixed(2)});
