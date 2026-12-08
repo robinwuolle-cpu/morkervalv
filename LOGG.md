@@ -6,7 +6,7 @@ Delad logg för alla som ändrar i spelet (Robin, Claude, Muse). **Läs den inna
 
 1. **Innan du börjar:** `git pull`. Läs *Pågår nu* och de senaste posterna i *Logg*.
 2. **Säg vad du gör:** inför ett större jobb skriver du en rad under *Pågår nu* (vem, vad, vilka filer) och pushar den direkt. Då ser den andra vad som är upptaget.
-3. **Rör inte upptagna filer.** Om du måste ändra i en fil som någon annan har skrivit upp, håll ändringen liten och skriv det i loggposten.
+3. **Upptagna filer:** vänta med en fil som någon annan har skrivit upp under *Pågår nu*. Om det inte går att vänta, håll ändringen liten och skriv det i loggposten.
 4. **När du lägger ut:**
    - `git pull` igen precis innan.
    - Ta nästa lediga versionsnummer. Det står i `version.json`, i `BUILD` i `js/10-v11.js` och i `?v=` i `index.html` och `test.html`.
@@ -14,15 +14,9 @@ Delad logg för alla som ändrar i spelet (Robin, Claude, Muse). **Läs den inna
 5. **Krockar:** versionsnumret krockar ofta. Den som pushar sist tar nästa nummer. Vid en riktig krock i koden ska bådas ändringar sparas och aldrig skrivas över, och det ska stå i loggposten.
 6. **Testa innan du pushar:** kör `node --check` på ändrade js-filer och spela det du ändrat i `test.html`.
 
-## Ansvarsområden
+## Vem gör vad
 
-| Område | Huvudansvarig | Filer |
-|---|---|---|
-| 3D: Kronstad, zoner, modeller, rigg | Muse | `js/14-stad3d.js`, `js/15-zon3d.js`, `startby/`, `zon.html`, `startby.html`, `studio.html` |
-| Spellogik: strid, dungeons, bossar, uppdrag, balans, ljud, 2D | Claude | `js/1-grund.js` till `js/12-hudfit.js` (mest `js/11-start.js`) |
-| Gemensamt (ändra bara det som behövs) | alla | `index.html`, `test.html`, `version.json`, `BUILD` i `js/10-v11.js`, `README.md`, `LOGG.md` |
-
-Robin bestämmer. Om två ändringar går emot varandra frågar ni Robin.
+Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr är *Pågår nu*: en fil som någon har skrivit upp där är upptagen tills den raden är borttagen. Robin bestämmer, och om två ändringar går emot varandra frågar ni Robin.
 
 ## Pågår nu
 
