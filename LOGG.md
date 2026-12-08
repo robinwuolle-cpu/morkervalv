@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Bygger PvE-balansen enligt design/PvE.md + värme del 2 (getComputedStyle i 15-zon3d) | js/11-start.js, js/3-strid.js, js/15-zon3d.js (liten ändring) | 2026-12-09 |
 
 ## Att göra (från Robin)
 
