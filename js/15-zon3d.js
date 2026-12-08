@@ -23,7 +23,7 @@ let lastCast=0;/* senaste besvarjelse (beam/pillar/stor ring nara hjalten) -> ca
 const chanLab=c=>{if(!c)return'';if(c.k==='node'&&c.n)return(c.n.ore?'Bryt ':'Plocka ')+(typeof MATN!=='undefined'&&MATN[c.n.m]?MATN[c.n.m].toLowerCase():'');if(c.k==='fish')return'Fiska';if(c.k==='tp')return'Reser…';if(c.k==='fort')return'Erövrar fortet…';if(c.k==='mtp')return'Hemstenen…';return''};
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=14';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=15';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null;visSince=0;d3noteHide()}}
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});

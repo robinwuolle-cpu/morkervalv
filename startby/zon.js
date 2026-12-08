@@ -130,12 +130,12 @@ function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=
    const nb=[at(x,y-1),at(x+1,y),at(x,y+1),at(x-1,y)];if(nb.every(wall)&&at(x-1,y-1)>0&&at(x+1,y-1)>0&&at(x-1,y+1)>0&&at(x+1,y+1)>0&&!(nb[0]===3||nb[1]===3||nb[2]===3||nb[3]===3)&&wall(at(x-1,y-1))&&wall(at(x+1,y-1))&&wall(at(x-1,y+1))&&wall(at(x+1,y+1)))continue;
    const H=TH.wh?TH.wh[0]+h*(TH.wh[1]-TH.wh[0]):.8+h*1.5+(h2>.8?.8:0),ap=[x+.5+(h2-.5)*.4,H+.45+h*.5,y+.5+(h-.5)*.4],col=WT.map(v=>v*(.85+.3*h2)),sd=WS.map(v=>v*(.8+.3*h));
    const c=[[x,H,y],[x+1,H,y],[x+1,H,y+1],[x,H,y+1]];
-   if(TH.tree){const tx=x+.5+(h2-.5)*.3,tz=y+.5+(h-.5)*.3;/* gran på mossig vall: stam + tre barrkransar + snöspets, som 2D-granen (js/5-grafik.js) */
-    box(B,tx,H,tz,.22,.7,.22,lin([74,52,32]));
-    cone(B,tx,H+.55,tz,.95,1.1,col.map(v=>v*.92),6);
-    cone(B,tx,H+1.35,tz,.72,.95,col.map(v=>v*1.02),6);
-    cone(B,tx,H+2.1,tz,.48,.85,col.map(v=>v*1.12),6);
-    cone(B,tx,H+2.75,tz,.2,.45,lin([232,238,245]),5)}
+   if(TH.tree){const tx=x+.5+(h2-.5)*.3,tz=y+.5+(h-.5)*.3,glade=nb.filter(t=>!wall(t)).length>=2;/* gran på mossig vall, halvhöjd: stam + tre barrkransar + snöspets, som 2D-granen (js/5-grafik.js). Glänta vid hörn/korsningar/bossrum — ingen gran där väggen gränsar till öppet på två sidor; banken ritas ändå så kartan hålls tät */
+    if(!glade){box(B,tx,H,tz,.14,.35,.14,lin([74,52,32]));
+    cone(B,tx,H+.28,tz,.62,.55,col.map(v=>v*.92),6);
+    cone(B,tx,H+.68,tz,.47,.48,col.map(v=>v*1.02),6);
+    cone(B,tx,H+1.05,tz,.31,.43,col.map(v=>v*1.12),6);
+    cone(B,tx,H+1.38,tz,.13,.23,lin([232,238,245]),5)}}
    else for(let i=0;i<4;i++)tri(B,c[i],c[(i+1)%4],ap,col.map(v=>v*(i%2?1.0:.82)));
    if(nb[0]!==1&&nb[0]!==2)quad(B,[x+1,0,y],[x,0,y],[x,H,y],[x+1,H,y],sd);
    if(!wall(nb[1]))quad(B,[x+1,0,y+1],[x+1,0,y],[x+1,H,y],[x+1,H,y+1],sd.map(v=>v*.85));

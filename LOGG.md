@@ -22,7 +22,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Mindre träd + gläntor i Urskogens hjärta (v149) | startby/zon.js | 2026-12-08 |
+| Muse | Genomskinliga glapp i 3D-världen (man ser igenom terrängen) | startby/zon.js | 2026-12-08 |
 
 ## Kategorier
 
@@ -40,6 +40,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v149 · 2026-12-08 · Muse
+**Kategorier:** 3D
+- Granarna i Urskogens hjärta är hälften så höga och smalare, och väggar som gränsar till öppet på två sidor blir gläntor utan gran — lättare att navigera och se stigarna.
+- **Att veta:** stenbanken under ritas ändå, så inga hål uppstår i väggarna. 2D lämnas orörd.
+**Filer:** `startby/zon.js`
 
 ### v148 · 2026-12-08 · Muse
 **Kategorier:** UI, Teknik
