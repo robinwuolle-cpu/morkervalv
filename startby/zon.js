@@ -76,7 +76,7 @@ const gateOpenT=new Map();/* när en grind öppnas: tidpunkt per grind (x) då �
 const lin=c=>c.map(v=>Math.pow(v/255,2.2));
 const hash=(a,b,c)=>{let x=Math.imul((a|0)+101,374761393)^Math.imul((b|0)+977,668265263)^Math.imul((c|0)+13,1274126177);x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967296};
 function Buf(){return{p:[],n:[],u:[],c:[]}}
-function tri(B,a,b,c,col){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+function tri(B,a,b,c,col){if(!col)col=[1,1,1];/* saknad färg får aldrig döda hela 3D-vyn (jfr dragonGeo v140) */const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
  for(const v of [a,b,c]){B.p.push(v[0],v[1],v[2]);B.n.push(nx,ny,nz);B.u.push(0,0);B.c.push(col[0],col[1],col[2])}}
 const quad=(B,a,b,c,d,col)=>{tri(B,a,b,c,col);tri(B,a,c,d,col)};
 function box(B,cx,y0,cz,sx,sy,sz,col){const x0=cx-sx/2,x1=cx+sx/2,z0=cz-sz/2,z1=cz+sz/2,y1=y0+sy,sd=lin([0,0,0]);
@@ -175,7 +175,7 @@ const dragonGeo=()=>{const B=Buf(),C=h=>lin(h),L=[179,18,42],D=L.map(v=>Math.rou
  bx(0,1.2,.7,.4,.5,.5,C(L));bx(0,1.55,.95,.32,.45,.4,C(L));bx(0,1.85,1.25,.55,.4,.6,C(L));bx(0,1.9,1.6,.3,.22,.35,C(D));
  cn(-.18,2.2,1.05,.09,.5,C(D));cn(.18,2.2,1.05,.09,.5,C(D));bx(-.16,2,1.52,.08,.06,.06,C([255,190,60]));bx(.16,2,1.52,.08,.06,.06,C([255,190,60]));
  cn(0,1.35,-.3,.12,.35,C(D));cn(0,1.38,.1,.12,.35,C(D));cn(0,1.35,.5,.12,.35,C(D));
- bx(-1.1,1.5,-.3,1.4,.08,.9,C(M));bx(1.1,1.5,-.3,1.4,.08,.9,C(M));bx(-1.9,1.35,-.5,.06,.6,C(M));bx(1.9,1.35,-.5,.06,.6,C(M));
+ bx(-1.1,1.5,-.3,1.4,.08,.9,C(M));bx(1.1,1.5,-.3,1.4,.08,.9,C(M));bx(-1.9,1.35,-.5,.06,.6,.06,C(M));bx(1.9,1.35,-.5,.06,.6,.06,C(M));
  return upload(B)};
 const DRAGON=dragonGeo();
 const MOBI=t=>mobM[t>=0&&t<10?t:0];
