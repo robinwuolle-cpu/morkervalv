@@ -1429,4 +1429,19 @@ function padLearnStart(slot){if(!padRaw){msg('Den här webbläsaren stöder inte
  const _nodes=[H3('Binda om handkontrollen'),Pp(padLearn>=0?'Tryck nu på den knapp på handkontrollen som ska göra: '+PADA.find(a=>a[0]===padLearn)[1]+' …':'Tryck på Ändra och sedan på knappen på kontrollen. Tar du en knapp som redan används byter de två plats. Gäller den här enheten.','small'),
   el('div',{className:'list'},...PADA.map(([s,n])=>LI(n,padLearn===s?'Väntar på knapp …':cur(s),padLearn===s?'#ffcf3a':(padMap&&padMap[s]!==s?'#9fe39a':''),Bt(padLearn===s?'Avbryt':'Ändra',()=>{if(padLearn===s){padLearn=-1;renderPnl()}else padLearnStart(s)})))),
   el('div',{className:'row'},Bt('Återställ standard',()=>{padMap=null;padLearn=-1;padMapSave();msg('Handkontrollen återställd');renderPnl()}))];const f0=pnlB.firstChild;if(f0)f0.after(..._nodes);else pnlB.append(..._nodes)}catch(e){}}}
+// ======= värme: rita inte sådant som inte syns (grafiken är densamma) =======
+// 1) en 3D-vy som är gömd (t.ex. Kronstad-3D när du är ute i en zon) pausar sin ritloop i stället för att rita i bakgrunden
+function pfHook(fr){try{const w=fr.contentWindow;if(!w||w.__pfHooked||!w.requestAnimationFrame)return;const orig=w.requestAnimationFrame.bind(w),q=[];w.__pfHooked=1;
+ w.requestAnimationFrame=function(cb){if(fr.style.display==='none'){q.push(cb);return 0}return orig(cb)};
+ fr.__pfResume=()=>{if(!q.length)return;const l=q.splice(0);for(const cb of l)orig(cb)}}catch(e){}}
+let pfZ=null,pfS=null,pfCov=false;
+function pfTick(){if(!pfZ)pfZ=document.getElementById('zon3d');if(!pfS)pfS=document.getElementById('stad3d');
+ for(const fr of [pfZ,pfS])if(fr){pfHook(fr);if(fr.__pfResume&&fr.style.display!=='none')fr.__pfResume()}
+ // 2) när en 3D-vy täcker skärmen ligger 2D-canvasen under den och syns inte
+ const cov=!!(pfZ&&pfZ.style.display!=='none')||document.body.classList.contains('stad3d');
+ if(cov!==pfCov){pfCov=cov;document.body.classList.toggle('z3dcov',cov)}}
+{const st=document.createElement('style');st.textContent='body.z3dcov #cv{visibility:hidden}';document.head.appendChild(st)}
+// 2D-canvasen ritas bara 4 gånger i sekunden när den är dold (så att allt som hänger på ritningen fortsätter), minikartan och kameran som vanligt
+{const _d=draw;let pfLast=0;draw=function(now){if(pfCov&&hero&&Z&&!GM.on){if(now-pfLast<250){try{const cp=Z.inside?null:cinCam();if(Z.inside){camX=Math.round(10*T-W/2+(P.x-10*T)*.25);camY=Math.round(6.5*T-H/2+(P.y-8*T)*.15)}else{camX=Math.round(cp.x-W/2);camY=Math.round(cp.y-H*.55)}mini()}catch(e){}return}pfLast=now}return _d.apply(this,arguments)}}
+{const _u=update;update=function(){_u.apply(this,arguments);try{pfTick()}catch(e){}}}
 requestAnimationFrame(frame);

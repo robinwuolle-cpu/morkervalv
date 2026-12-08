@@ -22,7 +22,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Prestanda: mobilen ska inte bli varm (samma grafik). Rör inte js/15-zon3d.js eller startby/zon.js medan Muse jobbar där | js/1–12, js/14-stad3d.js | 2026-12-09 |
 | Muse | Genomskinliga glapp i 3D-världen (man ser igenom terrängen) | startby/zon.js | 2026-12-08 |
 | Muse | Åtta nya dungeonerna i 3D (askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta) | js/15-zon3d.js, startby/zon.js | 2026-12-08 |
 
@@ -115,4 +114,17 @@ Den nyaste posten ligger överst och följer den här mallen:
 - Grafik och karaktär: världskarta i WoW-stil, Nidhöggs huvud som trofé och paladinens förmågor med VFX.
 - Strid: buff- och debuff-ikoner, roll-crit, block på R, sköldar och raritetsfärger.
 - Arena: Arena 1 mot 1 med en AI-bot som speglar spelarens utrustning och stats.
-- Dungeon: Urskogens hjärta (v131).
+- Dungeon: Urskogens hjärta (v131).### v152 · 2026-12-09 · Claude
+**Kategorier:** Teknik
+- Mobilen ska bli mindre varm, och grafiken är exakt densamma. Två saker ritades hela tiden fast de inte syntes:
+  1. **Gömda 3D-vyer ritade i bakgrunden.** Kronstad-3D (`#stad3d`) fortsatte rita när man var ute i en zon, och zon-3D (`#zon3d`) när man var i staden eller en 2D-dungeon. Nu pausas vyns `requestAnimationFrame` så länge iframen har `display:none` och startar igen när den visas. Det görs från spelet (`pfHook` i `js/11-start.js`), så `startby/*.js` och `zon.html` är orörda.
+  2. **2D-canvasen ritades fullt under 3D.** När en 3D-vy täcker skärmen ligger `#cv` dold under den men ritades ändå 60 gånger i sekunden. Nu får `body` klassen `z3dcov`, `#cv` göms och `draw()` körs bara 4 gånger i sekunden så att allt som hänger på ritningen fortsätter. Kameran (`camX`/`camY`) och minikartan uppdateras fortfarande varje bildruta.
+- Uppmätt i testet: Kronstad-3D:s ritloop gick från cirka 60 till 0 bilder/s ute i zonerna, och 2D-ritningen gick från 60 till 4 bilder/s under 3D. 2D-dungeonerna ritas som förut.
+- **Förslag till Muse (3D-filerna, rörde dem inte eftersom du jobbar där):**
+  - `js/15-zon3d.js` kör `getComputedStyle(#start)` var 33:e ms. Det tvingar fram en stilberäkning 30 gånger i sekunden. Läs det mer sällan eller cacha det.
+  - `startby/zon.js` och `startby/spel.js` ritar varje rAF även när inget rör sig. Rita bara om när läget ändrats, eller begränsa till 60 fps på 120 Hz-skärmar.
+  - `antialias:true` plus DPR 2 är tungt för mobilens GPU. Det kan vara värt att mäta, men det ändrar grafiken lite, så fråga Robin först.
+- **Att veta:** ny kod som skapar en 3D-iframe bör ha id `zon3d` eller `stad3d` för att pausas automatiskt. `pfCov` är `true` när en 3D-vy täcker skärmen.
+**Filer:** `js/11-start.js`
+
+
