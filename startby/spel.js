@@ -73,6 +73,7 @@ const EMB=/[?&]inb=1/.test(location.search);let SLOTS=null;
 if(EMB){document.body.classList.add('inb');try{SLOTS=await (await fetch('startby/stationer.json?v=2')).json()}catch(e){say('Kunde inte läsa stationer: '+e.message)}}
 const lbl=$('#lbls'),LB=[];
 if(SLOTS)for(const s of [...SLOTS.st,...SLOTS.portals.map(p=>({n:p.n,x:p.x,z:p.z})),...SLOTS.doors]){const d=document.createElement('div');d.className='lb';d.textContent=s.n;lbl.append(d);LB.push({d,x:s.x,z:s.z})}
+const chanEl=document.createElement('div');chanEl.className='lb cb';lbl.append(chanEl);/* laddningsbar ovanför hjälten vid kanalisering (tp/hemsten m.fl.) */
 
 /* paladinens delar och viloläge */
 const SCALE=.98,RADIUS=.45,SPEED=4.2;
@@ -82,7 +83,7 @@ const ID4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],WC=new Map();
 function getW(key){if(!WC.has(key)){WC.set(key,null);open('startby/vapen_'+key+'.glb').then(o=>WC.set(key,o)).catch(e=>console.warn(e))}return WC.get(key)}
 const RP=R=>MVRIG.paint(gl,U,R,getW,ID4);
 const qx=MVRIG.qx,qy=MVRIG.qy;
-const state={pos:[1.2,4.9],facing:0,walk:0,stride:0,attack:-1,hitDone:true,hits:0,time:0,roll:-1,skid:0,alt:0};
+const state={pos:[1.2,4.9],facing:0,walk:0,stride:0,attack:-1,hitDone:true,hits:0,time:0,roll:-1,skid:0,alt:0,gather:null};
 /* svingens längd per vapenklass (2D: 0,27 s för alla, js/3-strid.js P.swing=.25) — riggens atkDur, fallback .55 om gammal rigg cachats */
 const atkDur=c=>(typeof MVRIG!=='undefined'&&MVRIG.atkDur?MVRIG.atkDur(c):.55);
 
@@ -102,7 +103,8 @@ const FXG={disc:rawVaoSpel([-1,0,-1,1,0,-1,1,0,1,-1,0,-1,1,0,1,-1,0,1]),
  box:rawVaoSpel((()=>{const v=[],f=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d),h=.5;f([-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]);f([h,-h,-h],[-h,-h,-h],[-h,h,-h],[h,h,-h]);f([-h,h,h],[h,h,h],[h,h,-h],[-h,h,-h]);f([-h,-h,-h],[h,-h,-h],[h,-h,h],[-h,-h,h]);f([h,-h,h],[h,-h,-h],[h,h,-h],[h,h,h]);f([-h,-h,-h],[-h,-h,h],[-h,h,h],[-h,h,-h]);return v})()),
  sph:rawVaoSpel((()=>{const v=[],P=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],T=[[0,2,4],[4,2,1],[1,2,5],[5,2,0],[4,3,0],[1,3,4],[5,3,1],[0,3,5]],nm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l*.5)};
   for(const [a,b,c] of T){const A=P[a],B=P[b],C=P[c],ab=nm(A.map((x,i)=>x+B[i])),bc=nm(B.map((x,i)=>x+C[i])),ca=nm(C.map((x,i)=>x+A[i])),a_=A.map(x=>x*.5),b_=B.map(x=>x*.5),c_=C.map(x=>x*.5);v.push(...a_,...ab,...ca,...ab,...b_,...bc,...ca,...bc,...c_,...ab,...bc,...ca)}return v})())};
-const FX=[],SH=[],GZ3D=[];const DJSEEN=new Map(),HJSEEN=new Map();let LOOKLK=null,CASTT=0;
+const FX=[],SH=[],GZ3D=[];const DJSEEN=new Map(),HJSEEN=new Map();let LOOKLK=null,CASTT=0,CHAN=null;
+const CHC={mine:'#c9f2a0',herb:'#c9f2a0',fish:'#5ab0ff',tp:'#5ab0ff',fort:'#ff7a5a',mtp:'#5ab0ff'};/* laddningsbarens färg per handling (samma som 2D-bågen, js/5-grafik.js) */
 const hexc=h=>{h=String(h||'#ffffff');if(h[0]!=='#'||h.length<7)return[1,1,1];return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)};
 const mTRS=(p,sx,sy,sz)=>[sx,0,0,0,0,sy,0,0,0,0,sz,0,p[0],p[1],p[2],1];
 const mRotY=(a,p,sx,sy,sz)=>{const c=Math.cos(a),s=Math.sin(a);return[c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,p[0],p[1],p[2],1]};
@@ -186,7 +188,7 @@ addEventListener('message',e=>{const m=e.data;if(!m||e.source!==parent)return;
  else if(m.t==='hit')strike();else if(m.t==='look'){MVRIG.look(R0,m.lk);LOOKLK=m.lk}else if(m.t==='peers'){peerList=(m.list||[]).slice(0,40);syncPeers()}else if(m.t==='fx')for(const e of m.l)addFx(e)
  else if(m.t==='sh'){SH.length=0;for(const q of m.l)SH.push(Object.assign({col:hexc(q.c)},q))}
  else if(m.t==='gz'){GZ3D.length=0;for(const z of m.l||[])GZ3D.push(Object.assign({age:0},z))}
- else if(m.t==='cast'){if(state.attack<0)CASTT=.45}else if(m.t==='swing'){if(state.attack<0){state.attack=0;state.hitDone=true}}else if(m.t==='clear')keys.clear()});
+ else if(m.t==='chan'){CHAN=m.ch||null}else if(m.t==='cast'){if(state.attack<0)CASTT=.45}else if(m.t==='swing'){if(state.attack<0){state.attack=0;state.hitDone=true}}else if(m.t==='clear')keys.clear()});
 let lastSend=0;function tell(now){if(!EMB||now-lastSend<40)return;lastSend=now;parent.postMessage({t:'pos',x:state.pos[0],z:state.pos[1],f:state.facing},location.origin)}
 $('#hit').addEventListener('pointerdown',e=>{e.preventDefault();strike()});
 $('#hit').addEventListener('click',e=>{if(e.detail===0)strike()});
@@ -210,6 +212,7 @@ function step(dt){
     och gamepad B rullar via padPoll i js/7-v6.js (den är inte avstängd i Kronstad, bara joy/atkHeld är det). */
  state.roll=(LOOKLK&&typeof LOOKLK.rl==='number')?Math.min(1,LOOKLK.rl):-1;
  state.skid+=(((LOOKLK&&LOOKLK.sk)?1:0)-(state.skid||0))*Math.min(1,dt*14);
+ state.gather=(LOOKLK&&LOOKLK.gx)||null; /* samlingspose (riggen, lk.gx) */
  const p=state.pos,place=Math.hypot(p[0],p[1]+10)<5.5?'Gryningskapellet':Math.hypot(p[0],p[1]-1)<6.5?'Solbrunnens torg':p[0]<-3&&p[0]>-12&&p[1]>5&&p[1]<15?'Träningsplanen':p[1]>16.5?'Södra porten':'Startbyn';
  if($('#place').textContent!==place)$('#place').textContent=place;
  animate(R0,state);stepPeers(dt)}
@@ -218,13 +221,13 @@ function step(dt){
 const PEERS=new Map(),MAXP=8;let peerList=[];const pending=new Set();
 async function addPeer(p){if(pending.has(p.id)||PEERS.has(p.id))return;pending.add(p.id);
  try{const o=await open('startby/paladin.glb'),rig=makeRig(o),lab=document.createElement('div');lab.className='lb pl';lab.textContent=p.n;lbl.append(lab);
-  PEERS.set(p.id,{rig,lab,n:p.n,sw:p.sw,state:{pos:[p.x,p.z],facing:0,walk:0,stride:0,attack:-1,time:0,roll:-1,skid:0,alt:0},tx:p.x,tz:p.z})}catch(e){console.warn(e)}pending.delete(p.id)}
+  PEERS.set(p.id,{rig,lab,n:p.n,sw:p.sw,state:{pos:[p.x,p.z],facing:0,walk:0,stride:0,attack:-1,time:0,roll:-1,skid:0,alt:0,gather:null},tx:p.x,tz:p.z})}catch(e){console.warn(e)}pending.delete(p.id)}
 function syncPeers(){const ids=new Set(peerList.map(p=>p.id));
  for(const [id,p] of PEERS)if(!ids.has(id)){p.lab.remove();PEERS.delete(id)}
  for(const q of peerList){const p=PEERS.get(q.id);if(!p){if(PEERS.size+pending.size<MAXP)addPeer(q);continue}
   p.tx=q.x;p.tz=q.z;p.dead=q.dead;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(p.n!==q.n){p.n=q.n;p.lab.textContent=q.n}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}
   p.state.roll=(q.lk&&typeof q.lk.rl==='number')?Math.min(1,q.lk.rl):-1;
-  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*.3;}}
+  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*.3;p.state.gather=(q.lk&&q.lk.gx)||null;}}
 function stepPeers(dt){for(const p of PEERS.values()){const st=p.state,k=Math.min(1,dt*24),dx=(p.tx-st.pos[0])*k,dz=(p.tz-st.pos[1])*k,d=Math.hypot(dx,dz);
   if(Math.hypot(p.tx-st.pos[0],p.tz-st.pos[1])>12){st.pos=[p.tx,p.tz]}else{st.pos=[st.pos[0]+dx,st.pos[1]+dz]}
   st.time+=dt;if(d>1e-3){const want=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(want-st.facing),Math.cos(want-st.facing))*Math.min(1,dt*12)}
@@ -264,6 +267,11 @@ function draw(dt){
  const V=[1,up[0],back[0],0,0,up[1],back[1],0,0,up[2],back[2],0,-eye[0],-dot(up,eye),-dot(back,eye),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
  if(PEERS.size){const M=G.mul(P,V),W=cv.clientWidth,H=cv.clientHeight;for(const p of PEERS.values()){const X=[p.state.pos[0],2.5,p.state.pos[1]],cw=M[3]*X[0]+M[7]*X[1]+M[11]*X[2]+M[15];if(cw<=0){p.lab.style.display='none';continue}p.lab.style.display='block';p.lab.style.transform=`translate(${((M[0]*X[0]+M[4]*X[1]+M[8]*X[2]+M[12])/cw+1)/2*W|0}px,${(1-(M[1]*X[0]+M[5]*X[1]+M[9]*X[2]+M[13])/cw)/2*H|0}px) translate(-50%,-100%)`}}
  if(LB.length){const M=G.mul(P,V),W=cv.clientWidth,H=cv.clientHeight;for(const l of LB){const near=Math.hypot(l.x-state.pos[0],l.z-state.pos[1])<15;let ok=near;if(ok){const X=[l.x,2.9,l.z],cw=M[3]*X[0]+M[7]*X[1]+M[11]*X[2]+M[15];if(cw<=0)ok=false;else{const nx=(M[0]*X[0]+M[4]*X[1]+M[8]*X[2]+M[12])/cw,ny=(M[1]*X[0]+M[5]*X[1]+M[9]*X[2]+M[13])/cw;l.d.style.transform=`translate(${((nx+1)/2*W).toFixed(0)}px,${((1-ny)/2*H).toFixed(0)}px) translate(-50%,-100%)`}}if(l.show!==ok){l.show=ok;l.d.style.display=ok?'block':'none'}}}
+ if(CHAN){const M=G.mul(P,V),W=cv.clientWidth,H=cv.clientHeight,X=[state.pos[0],2.9,state.pos[1]],cw=M[3]*X[0]+M[7]*X[1]+M[11]*X[2]+M[15];
+  if(cw<=0)chanEl.style.display='none';else{chanEl.style.display='block';if(chanEl.textContent!==(CHAN.l||''))chanEl.textContent=CHAN.l||'';
+   chanEl.style.setProperty('--hp',Math.round(Math.max(0,Math.min(1,CHAN.p||0))*100)+'%');chanEl.style.setProperty('--cc',CHC[CHAN.k]||'#c9f2a0');
+   chanEl.style.transform=`translate(${((M[0]*X[0]+M[4]*X[1]+M[8]*X[2]+M[12])/cw+1)/2*W|0}px,${(1-(M[1]*X[0]+M[5]*X[1]+M[9]*X[2]+M[13])/cw)/2*H|0}px) translate(-50%,-100%)`}}
+ else chanEl.style.display='none';
  gl.disable(gl.DEPTH_TEST);gl.useProgram(skyPr);gl.uniform1f(SU.pitch,pitch);gl.uniform1f(SU.aspect,asp);gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
  gl.useProgram(pr);gl.uniform3fv(U.sun,SUN);gl.uniform1i(U.shadow,1);gl.uniformMatrix4fv(U.light,false,LIGHT);
  gl.uniformMatrix4fv(U.vp,false,G.mul(P,V));gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.center,t);gl.uniform1i(U.tex,0);

@@ -224,8 +224,9 @@ const dragonGeo=()=>{const B=Buf(),C=h=>lin(h),L=[179,18,42],D=L.map(v=>Math.rou
 const DRAGON=dragonGeo();
 const MOBI=t=>mobM[t>=0&&t<15?t:0];
 const BOSSMUL={10:[.72,.72,.8],11:[1.15,1.05,.95],12:[1.7,1.75,1.9],13:[1.12,1.02,.9],14:[1.35,1.1,1.7]};/* bossfärger i Urskogens hjärta: Gråfäll mörkare, Silverhorn vit/glödande, Svartvinge lila */
-const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false,roll:-1,skid:0,alt:0};
+const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false,roll:-1,skid:0,alt:0,gather:null,chan:null};
 const PEERS=new Map(),LB=new Map();let ST=null,ZOOM=1,pend=new Set();
+const CHC={mine:'#c9f2a0',herb:'#c9f2a0',fish:'#5ab0ff',tp:'#5ab0ff',fort:'#ff7a5a',mtp:'#5ab0ff'};/* laddningsbarens färg per handling (samma som 2D-bågen, js/5-grafik.js) */
 const lbl=$('#lbls');
 const label=(id,cls)=>{let e=LB.get(id);if(!e){e={d:document.createElement('div'),vis:false};e.d.className='lb '+cls;lbl.append(e.d);LB.set(id,e)}return e};
 const pops=[];
@@ -256,13 +257,14 @@ function stepAll(dt){if(!ST)return;const h=ST.hero;
     bara pose i 3D – 2D styr fart, kollision och immunitet. lk.sk är bara 1/odefinierat, så den mjukas in/ut. */
  HS.roll=(h&&h.lk&&typeof h.lk.rl==='number')?Math.min(1,h.lk.rl):-1;
  HS.skid+=(((h&&h.lk&&h.lk.sk)?1:0)-(HS.skid||0))*Math.min(1,dt*14);
+ HS.gather=(h&&h.lk&&h.lk.gx)||null;HS.chan=(h&&h.ch)||null; /* samlingspose (riggen, lk.gx) + laddningsbar (hero.ch) */
  if(HS.roll>=0&&Math.random()<.5)spark(HS.pos[0],.12,HS.pos[1],1,[.72,.66,.55]); /* damm under volten, som i 2D (js/7-v6.js v6Update) */
  HS.hurt=Math.max(0,(HS.hurt||0)-dt*3);$('#hurt').style.opacity=Math.max(0,$('#hurt').style.opacity-dt*2.5);animate(R0,HS);
  const ids=new Set();for(const q of ST.peers||[]){ids.add(q.id);const p=PEERS.get(q.id);if(!p){if(PEERS.size+pend.size<8)addPeer({id:q.id,x:q.x,y:q.y,sw:q.sw});continue}
   p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.hp!==undefined){if(p.hpr!==undefined&&q.hp<p.hpr-.001){p.hit=.28;spark(p.tx,1.1,p.tz,7,[1,.85,.5])}p.hpr=q.hp}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}
   /* botar (Arenakämpen, m.lk.rl i js/11-start.js abRoll/arBotAI) och medspelare rullar/glider likadant */
   p.state.roll=(q.lk&&typeof q.lk.rl==='number')?Math.min(1,q.lk.rl):-1;
-  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*Math.min(1,dt*14);p.castT=q.cast?.45:Math.max(0,(p.castT||0)-dt);p.state.cast=p.castT>0?1-p.castT/.45:-1;}
+  p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*Math.min(1,dt*14);p.castT=q.cast?.45:Math.max(0,(p.castT||0)-dt);p.state.cast=p.castT>0?1-p.castT/.45:-1;p.state.gather=(q.lk&&q.lk.gx)||null;}
  for(const [id,p] of PEERS){if(!ids.has(id)){PEERS.delete(id);const l=LB.get('p'+id);if(l){l.d.remove();LB.delete('p'+id)}continue}
   const st=p.state,dx=(p.tx-st.pos[0])*Math.min(1,dt*24),dz=(p.tz-st.pos[1])*Math.min(1,dt*24),d=Math.hypot(dx,dz);st.pos=[st.pos[0]+dx,st.pos[1]+dz];st.time+=dt;
   if(d>1e-3){const w=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(w-st.facing),Math.cos(w-st.facing))*Math.min(1,dt*12)}
@@ -347,7 +349,7 @@ function draw(now){
  if(obj.vao){gl.uniform1i(U.kind,0);gl.bindTexture(gl.TEXTURE_2D,white);const bm=m.b?BOSSMUL[m.t]:0;gl.uniform3f(U.mul,bm?bm[0]:1,bm?bm[1]:1,bm?bm[2]:1);gl.uniform3f(U.emissive,0,0,0);gl.bindVertexArray(obj.vao);gl.drawArrays(gl.TRIANGLES,0,obj.n)}
  else paint(obj);
  blobs.push([x,z,k]);
-  if(m.hp<m.mhp||m.e||m.b)lab.push([m,x,z])}
+  lab.push([m,x,z])/* HP-bar över alla monster, inte bara skadade/eliter — namn bara vid skada/elit/boss, se etikettloopen nedan */}
  gl.uniformMatrix4fv(U.model,false,ID4);gl.uniform3f(U.tint,0,0,0);
  for(const [k,e] of MV)if(now-e.seen>5000)MV.delete(k);
  drawFx(now,ddt);drawSpells(now,ddt);
@@ -356,11 +358,14 @@ function draw(now){
  for(const b of blobs){const x=b[0],z=b[1],r=.8*(b[2]||1),y=.03;gl.uniform3fv(U.center,[x,0,z]);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([x-r,y,z-r,x-r,y,z+r,x+r,y,z+r,x-r,y,z-r,x+r,y,z+r,x+r,y,z-r]));gl.drawArrays(gl.TRIANGLES,0,6)}
  gl.disable(gl.BLEND);gl.depthMask(true);gl.uniform1i(U.kind,0);gl.uniform3fv(U.center,t);gl.bindVertexArray(null);
  /* DOM-etiketter */
- const W=cv.clientWidth,H=cv.clientHeight,used=new Set(),put=(id,cls,x,y,z,txt,hp)=>{const X=[x,y,z],cw=VP[3]*X[0]+VP[7]*X[1]+VP[11]*X[2]+VP[15];const e=label(id,cls);used.add(id);if(cw<=0){e.d.style.display='none';return}
-  e.d.style.display='block';if(e.t!==txt){e.t=txt;e.d.textContent=txt}if(hp!==undefined){e.d.style.setProperty('--hp',(hp*100).toFixed(0)+'%')}
+ const W=cv.clientWidth,H=cv.clientHeight,used=new Set(),put=(id,cls,x,y,z,txt,hp,col)=>{const X=[x,y,z],cw=VP[3]*X[0]+VP[7]*X[1]+VP[11]*X[2]+VP[15];const e=label(id,cls);used.add(id);if(cw<=0){e.d.style.display='none';return}
+  e.d.style.display='block';if(e.t!==txt){e.t=txt;e.d.textContent=txt}if(hp!==undefined){e.d.style.setProperty('--hp',(hp*100).toFixed(0)+'%')}if(col!==undefined)e.d.style.setProperty('--cc',col);
   e.d.style.transform=`translate(${((VP[0]*X[0]+VP[4]*X[1]+VP[8]*X[2]+VP[12])/cw+1)/2*W|0}px,${(1-(VP[1]*X[0]+VP[5]*X[1]+VP[9]*X[2]+VP[13])/cw)/2*H|0}px) translate(-50%,-100%)`};
+ /* skadade/eliter/bossar först (namn + bar), sedan övriga (bara bar) — max 24 etiketter */
+ lab.sort((a,b)=>((b[0].hp<b[0].mhp||b[0].e||b[0].b)?1:0)-((a[0].hp<a[0].mhp||a[0].e||a[0].b)?1:0));
  for(const [id,p] of PEERS)put('p'+id,p.hpr!==undefined?'mb':'pl',p.state.pos[0],2.5,p.state.pos[1],p.n||'',p.hpr);
- for(const [m,x,z] of lab.slice(0,24))put('m'+m.i,'mb'+(m.e?' el':''),x,(m.dr?2.7*(m.r/13)*.9+.4:2.4*(m.r/13)*(m.e?1.3:1)*.9+.2)+(m.dr?(m.alt||0)*3.2:0),z,(m.n||'')+' '+(m.l||''),Math.max(0,m.hp/m.mhp));
+ for(const [m,x,z] of lab.slice(0,24))put('m'+m.i,'mb'+(m.e?' el':''),x,(m.dr?2.7*(m.r/13)*.9+.4:2.4*(m.r/13)*(m.e?1.3:1)*.9+.2)+(m.dr?(m.alt||0)*3.2:0),z,(m.hp<m.mhp||m.e||m.b)?(m.n||'')+' '+(m.l||''):'',Math.max(0,m.hp/m.mhp));
+ if(HS.chan)put('ch','cb',HS.pos[0],2.95,HS.pos[1],HS.chan.l||'',Math.max(0,Math.min(1,HS.chan.p||0)),CHC[HS.chan.k]||'#c9f2a0');
  pops.forEach((q,i)=>put('o'+i,'po',q.x,q.y,q.z===undefined?q.z:q.z,q.txt));
  pops.forEach((q,i)=>{const e=LB.get('o'+i);if(e){e.d.style.color=q.c;e.d.style.opacity=Math.max(0,1-q.t/1.2)}});
  for(const [id,e] of LB)if(!used.has(id)){e.d.remove();LB.delete(id)}}

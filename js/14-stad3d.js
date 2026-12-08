@@ -14,7 +14,7 @@ let lastPos=0;
 const R=2.7,MOVE={w:1,a:1,s:1,d:1,arrowup:1,arrowdown:1,arrowleft:1,arrowright:1};
 /* 3D-byns koordinater <-> gamla kartans pixlar (så att andra spelare, även med gamla 2D-läget, ser samma plats) */
 const U=48,cx=()=>Z.sx,cy=()=>Z.sy,to2=(x,z)=>({x:cx()+x*U,y:cy()+(z-1)*U}),to3=(x,y)=>({x:(x-cx())/U,z:(y-cy())/U+1});
-let lastLk='',fr=null,S=null,hx=1.2,hz=4.9,hf=0,vis=false,parkAt=null,parkZ=null,seenFx=new WeakSet(),lastCast=0,lastCastSent=0,lastSwc=0;
+let lastLk='',fr=null,S=null,hx=1.2,hz=4.9,hf=0,vis=false,parkAt=null,parkZ=null,seenFx=new WeakSet(),lastCast=0,lastCastSent=0,lastSwc=0,lastChan='';
 const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
 const ELC3={fire:'#ff6a1e',frost:'#7fd0ff',arcane:'#b47cff',holy:'#ffd84a',shadow:'#7a4ab8',fel:'#7dff4a',nature:'#8ae05a',blood:'#ff3a4a',poison:'#b0e02a',phys:'#e0c090',earth:'#c0904a'};
 /* lk-falt med 2D-pixlar (kz/hj/dj) -> byns meter-koordinater, sa spel.js slipper Z.sx/Z.sy */
@@ -23,6 +23,8 @@ function lk3(lk){if(!lk||typeof lk!=='object')return lk;const o=Object.assign({}
  if(Array.isArray(o.hj)&&o.hj.length===3){const w=to3(o.hj[0],o.hj[1]);o.hj=[+w.x.toFixed(2),+w.z.toFixed(2),+(o.hj[2]/U).toFixed(2)]}
  if(Array.isArray(o.dj)&&o.dj.length===4){const a=to3(o.dj[0],o.dj[1]),b=to3(o.dj[2],o.dj[3]);o.dj=[+a.x.toFixed(2),+a.z.toFixed(2),+b.x.toFixed(2),+b.z.toFixed(2)]}
  return o}
+/* kanaliserings-etikett till 3D-byn (laddningsbaren ovanför hjälten): samma texter som i zonerna */
+function chanLab(c){if(!c)return'';if(c.k==='node'&&c.n)return(c.n.ore?'Bryt ':'Plocka ')+(typeof MATN!=='undefined'&&MATN[c.n.m]?MATN[c.n.m].toLowerCase():'');if(c.k==='fish')return'Fiska';if(c.k==='tp')return'Reser…';if(c.k==='fort')return'Erövrar fortet…';if(c.k==='mtp')return'Hemstenen…';return''}
 const D3=window.D3=()=>({vis,hx,hz,S});
 fetch('startby/stationer.json?v=1').then(r=>r.json()).then(j=>{S=j}).catch(e=>console.warn('stationer.json',e));
 function ents(){const l=[];for(const k of ['st','doors','wps','npcs','chests','fish','nodes','plots','portals','sec'])if(Z[k])for(const e of Z[k])l.push(e);if(Z.mon)l.push(Z.mon);if(Z.fort)l.push(Z.fort);return l}
@@ -37,7 +39,7 @@ function nearPeer(){let b=null,bd=2.3;for(const q of peers.values()){if(q.z!=='s
 const realMode=()=>!!(P.duel||(typeof pvpOn==='function'&&pvpOn()));
 function sync(){if(!vis)return;if(realMode()){const m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;return}const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
 function show(on){if(on===vis)return;vis=on;document.body.classList.toggle('stad3d',on);
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=14';fr.setAttribute('allow','');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=15';fr.setAttribute('allow','');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#171c26;display:block';document.body.append(fr)}
   fr.style.display='block';sync()}
  else if(fr){fr.style.display='none';lastPos=0;d3noteHide();try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
@@ -74,7 +76,7 @@ requestAnimationFrame(function padLoop(now){requestAnimationFrame(padLoop);try{p
 setInterval(()=>{if(vis)sync()},50);
 setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);if(vis&&lastPos&&performance.now()-lastPos>6000)d3note('3D-byn svarar inte — prova att ladda om sidan.');sync()},200);
 /* andra spelare i staden skickas till 3D-lagret */
-setInterval(()=>{if(!vis||!fr)return;try{const k=JSON.stringify(lkFull());if(k!==lastLk){lastLk=k;post({t:'look',lk:lk3(JSON.parse(k))})}}catch(e){}if(P.swc!==lastSwc){lastSwc=P.swc;post({t:'swing'})}const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead,lk:lk3(q.lk)})}post({t:'peers',list})},50);
+setInterval(()=>{if(!vis||!fr)return;try{const k=JSON.stringify(lkFull());if(k!==lastLk){lastLk=k;post({t:'look',lk:lk3(JSON.parse(k))})}}catch(e){}if(P.swc!==lastSwc){lastSwc=P.swc;post({t:'swing'})}const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead,lk:lk3(q.lk)})}post({t:'peers',list});try{const ch=(typeof chan!=='undefined'&&chan)?{k:chan.k,p:+(1-chan.t/chan.m).toFixed(3),l:chanLab(chan)}:null;const ck=JSON.stringify(ch);if(ck!==lastChan){lastChan=ck;post({t:'chan',ch})}}catch(e){}},50);
 /* besvarjelser till 3D-byn: fx + skott + markzoner (samma kanal som zonerna, i byns meter) */
 setInterval(()=>{if(!vis||!fr)return;const now=performance.now(),R=1500;
  const nf=[];for(const o of fx)if(!seenFx.has(o)){seenFx.add(o);if(FXK[o.k]&&Math.hypot((o.x!==undefined?o.x:o.x1)-P.x,(o.y!==undefined?o.y:o.y1)-P.y)<1100){const w=to3(o.x!==undefined?o.x:o.x1,o.y!==undefined?o.y:o.y1),w2=(o.x2!==undefined)?to3(o.x2,o.y2):null;nf.push({k:o.k,x:+w.x.toFixed(2),z:+w.z.toFixed(2),r:+((o.r||50)/U).toFixed(2),c:o.c,a:o.a,x1:+w.x.toFixed(2),z1:+w.z.toFixed(2),x2:w2?+w2.x.toFixed(2):undefined,z2:w2?+w2.z.toFixed(2):undefined,dur:o.m||o.t});if((o.k==='beam'||o.k==='pillar'||(o.k==='ring'&&(o.r||0)>=100))&&Math.hypot((o.x!==undefined?o.x:o.x1)-P.x,(o.y!==undefined?o.y:o.y1)-P.y)<220)lastCast=now}}

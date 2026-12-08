@@ -86,10 +86,23 @@ function animate(R,state,G,refresh){const nodes=R.nodes,id=R.id,rest=R.rest,UPPE
  /* under volten dras armarna in mot bröstet; vid skid sveps de bakåt */
  if(roll>=0){aR=mix(aR,-1,rollE);aL=mix(aL,-1,rollE)}
  else if(skid>0){aR=mix(aR,.8,skid);aL=mix(aL,.8,skid)}
+ /* samling (state.gather 'mine'|'herb'|'fish'|'reel', satt av 3D-vyn från lk.gx i 2D): egen pose i stället
+    för attack — vapnet hålls kvar i handen. Hackcykeln är 0,65 s som i 2D (hackljudet, js/10-v11.js:295). */
+ let crouch=0;const gth=(typeof state.gather==='string'&&state.gather)?state.gather:null;
+ if(gth&&roll<0&&!atk){const cyc=per=>((state.time||0)/per)%1;
+  if(gth==='mine'){const ph=cyc(.65),swn=ph<.45?ease(ph/.45):1-ease((ph-.45)/.55);
+   aR=mix(-.5,-2.3,swn);aL=aR;wa=mix(2.1,-.9,swn);lean+=.25*(1-swn);
+   const d=[0,Math.cos(wa),Math.sin(wa)];offL=[.84,.34*d[1],.34*d[2]]}
+  else if(gth==='herb'){const ph=cyc(.9),rc=Math.sin(ph*Math.PI*2);
+   aR=-1.0+.3*rc;aL=-.7+.2*rc;wa=.9;lean+=.35;crouch=1}
+  else if(gth==='fish'){const ph=cyc(1.6);
+   aR=-1.15+.12*Math.sin(ph*Math.PI*2);aL=-.3;wa=1.1;lean+=.12}
+  else if(gth==='reel'){const ph=cyc(.5);
+   aR=-1.25+.4*Math.abs(Math.sin(ph*Math.PI));aL=-.6;wa=1.2;lean-=.12}}
  set('Arm_H',aR,offR);set('Grip',aR,offR);set('Arm_V',aL,offL);set('GripV',aL,offL);
  const headYaw=-yaw*.6+Math.sin(st)*w*.08+Math.sin(t*.8)*.08*idle,headPitch=-lean*.4*atk+Math.sin(t*1.3)*.03*idle+.03*w+.5*hurt;
  nodes[id('Huvud')].r=qm(qy(headYaw),qx(headPitch));if(id('Hatt')>=0){nodes[id('Hatt')].r=nodes[id('Huvud')].r.slice()}
- const bob=Math.abs(c)*.05+Math.sin(t*2.2)*.012*idle-.05*lunge-.04*hurt-.07*skid;
+ const bob=Math.abs(c)*.05+Math.sin(t*2.2)*.012*idle-.05*lunge-.04*hurt-.07*skid-.06*crouch;
  for(const n of UPPER)nodes[id(n)].t[1]+=bob;
  /* volten läggs i överkroppens vridning (runt höften, lokala X = tväraxeln), så huvudet, bålen,
     armarna och vapnet följer med; benen fick samma vridning via leg() ovan */

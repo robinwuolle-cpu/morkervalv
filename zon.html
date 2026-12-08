@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#171c26;color:#f3e8d2;
 body.inb #kron,body.inb #hit,body.inb #help,body.inb #score{display:none!important}
 [hidden]{display:none!important}
 body:not(.ready) #cam,body:not(.ready) #kron,body:not(.ready) #hit,body:not(.ready) #help,body:not(.ready) #hud{display:none}
-.lb.mb{border-color:#c0402a;min-width:54px;text-align:center;background:linear-gradient(90deg,#8c1a10cc var(--hp,100%),#1c1208bb var(--hp,100%));font-size:11px}.lb.el{border-color:#e0b440}.lb.po{border:0;background:none;font-size:16px;font-weight:800;text-shadow:0 0 3px #000,0 1px 2px #000}
+.lb.mb{border-color:#c0402a;min-width:54px;text-align:center;font-size:11px}.lb.mb::after{content:'';display:block;height:4px;margin:1px -4px 0;border-radius:2px;background:linear-gradient(90deg,#c8102e var(--hp,100%),#000c var(--hp,100%))}.lb.el{border-color:#e0b440}.lb.el::after{background:linear-gradient(90deg,#f2d04a var(--hp,100%),#000c var(--hp,100%))}.lb.cb{min-width:96px;text-align:center;border-color:#c9f2a0}.lb.cb::after{content:'';display:block;height:5px;margin:2px -4px 0;border-radius:3px;background:linear-gradient(90deg,var(--cc,#c9f2a0) var(--hp,0%),#000c var(--hp,0%))}.lb.po{border:0;background:none;font-size:16px;font-weight:800;text-shadow:0 0 3px #000,0 1px 2px #000}
 #cam{display:none!important}
 #ban{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;font-family:Cinzel,Georgia,serif;font-weight:800;text-shadow:0 0 6px #000,0 2px 3px #000;-webkit-text-stroke:1px #0008}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#ff000000 40%,#ff2010aa 100%)}
@@ -38,8 +38,8 @@ body:not(.ready) #cam,body:not(.ready) #kron,body:not(.ready) #hit,body:not(.rea
 <button type="button" id="cam">Panorama</button>
 <div id="stick" hidden><i></i></div>
 <script src="startby/glb.js?v=4"></script>
-<script src="startby/rig.js?v=4"></script>
+<script src="startby/rig.js?v=5"></script>
 <script src="startby/regler.js?v=4"></script>
-<script src="startby/zon.js?v=13"></script>
+<script src="startby/zon.js?v=14"></script>
 </body>
 </html>
