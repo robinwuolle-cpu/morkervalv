@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Genomskinliga glapp i 3D-världen (man ser igenom terrängen) | startby/zon.js | 2026-12-08 |
 | Muse | Åtta nya dungeonerna i 3D (askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta) | js/15-zon3d.js, startby/zon.js | 2026-12-08 |
 
 ## Att göra (från Robin)
@@ -53,6 +52,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v153 · 2026-12-09 · Muse
+**Kategorier:** 3D, Buggfix
+- Man ser inte längre igenom världen i zonerna: underplatta under hela kartan, delade hörnhöjder mellan golvplattor, väggtoppar och kjolar, banktopp under trädväggar.
+- Kameran i Kolosseum kläms innanför muren så man inte ser ut över tom mark, plus ett sandförkläde utanför muren.
+- **Att veta:** bot-fixet i arenan (glidning + fastnat-detektor i js/11-start.js) ingår inte här — det är klart och kan pushas som egen version nu när Claudes rad är borta. Dungeon-3D pågår.
+**Filer:** `startby/zon.js`
 
 ### v152 · 2026-12-09 · Claude
 **Kategorier:** Teknik

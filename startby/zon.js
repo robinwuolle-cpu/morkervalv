@@ -106,6 +106,10 @@ function arRimCrowd(B){
  /* yttermur: massiv stenring, botten under golvnivå så ingen springa syns */
  const WS=lin(TH.ws),WT=lin(TH.wt);
  cyl(15.0,-.6,4.2,WS);cyl(16.2,-.6,4.2,WS.map(v=>v*.8));ring(15.0,16.2,4.2,WT);
+ /* mark utanför muren: utan den ser man ner i voiden när kameran hamnar utanför muren
+    (hjälten i spawnrum/korridor). Ringen räcker till r=120 — även Uppifrån-kamerans
+    flacka siktlinjer landar på den (harness: förklädet träffas som längst vid r≈120). */
+ ring(16.2,120,-.05,lin(TH.f[0]));
  /* läktare: fem trappsteg som stiger utåt, 0,35 per steg */
  const R0=10.35,SW=(14.5-R0)/5;
  for(let k=0;k<5;k++){const r0=R0+k*SW,r1=r0+SW,h=.35*(k+1),top=lin(k%2?[122,100,80]:[138,114,88]);
@@ -119,18 +123,21 @@ function arRimCrowd(B){
 /* rutnätet blir lågpoly: golv som två trianglar, kantvägg som spetsiga stenar */
 function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=[];
  const at=(x,y)=>x<0||y<0||x>=N||y>=N?1:M[y*N+x],wall=t=>t===1||t===2,F=TH.f.map(lin),WT=lin(TH.wt),WS=lin(TH.ws),WA=lin(TH.w),EM=lin(TH.ember);
+ const jC=(x,y)=>(hash(x,y,3)-.5)*.14;/* golvhörnens höjd — samma för båda rutorna som delar hörnet, så inga sprickor uppstår mellan golvplattor */
+ const hAt=(x,y)=>{const a=hash(x,y,1),b=hash(x,y,2);return TH.wh?TH.wh[0]+a*(TH.wh[1]-TH.wh[0]):.8+a*1.5+(b>.8?.8:0)};/* vägghöjd för en ruta (samma formel som H nedan) — används till kjolar mellan väggar */
  const isAr=MAP&&String(MAP.z||'').startsWith('ar1');/* Kolosseum: läktare+mur byggs separat (arRimCrowd) */
  for(let cy=0;cy<N;cy+=CH)for(let cx=0;cx<N;cx+=CH){const B=Buf();
   for(let y=cy;y<Math.min(N,cy+CH);y++)for(let x=cx;x<Math.min(N,cx+CH);x++){const t=M[y*N+x],h=hash(x,y,1),h2=hash(x,y,2);
    if(t===3){quad(B,[x,-.18,y+1],[x+1,-.18,y+1],[x+1,-.18,y],[x,-.18,y],WA.map(v=>v*(.85+.3*h)));continue}
    const dC=Math.hypot(x+.5-15,y+.5-15),stand=isAr&&dC>10.2&&dC<=14.9&&!arCor(Math.atan2(y+.5-15,x+.5-15))&&!arRoom(x+.5,y+.5);/* läktarringen: fb-blockerat golv i 2D (GEN11.ar1, d 10,2–14,9) — ritas som golv i 3D, läktare+publik byggs i arRimCrowd i stället för spetsiga stenar. Korridor/rum undantas så rummens väggar och grindceller behåller sina stenar */
-   if(!wall(t)||stand){const f=F[(h*4)|0],k=.88+.2*h2,col=f.map(v=>v*k),j=(hash(x,y,3)-.5)*.14,j2=(hash(x,y,4)-.5)*.14;
-    tri(B,[x,j,y+1],[x+1,j2,y+1],[x+1,j,y],col);tri(B,[x,j,y+1],[x+1,j,y],[x,j2,y],col.map(v=>v*1.06));
+   if(!wall(t)||stand){const f=F[(h*4)|0],k=.88+.2*h2,col=f.map(v=>v*k);
+    tri(B,[x,jC(x,y+1),y+1],[x+1,jC(x+1,y+1),y+1],[x+1,jC(x+1,y),y],col);tri(B,[x,jC(x,y+1),y+1],[x+1,jC(x+1,y),y],[x,jC(x,y),y],col.map(v=>v*1.06));
     if(h2>.985){const e=EM.map(v=>v*(.7+.6*h));box(B,x+.5,0,y+.5,.14,.05,.14,e)}continue}
-   const nb=[at(x,y-1),at(x+1,y),at(x,y+1),at(x-1,y)];if(nb.every(wall)&&at(x-1,y-1)>0&&at(x+1,y-1)>0&&at(x-1,y+1)>0&&at(x+1,y+1)>0&&!(nb[0]===3||nb[1]===3||nb[2]===3||nb[3]===3)&&wall(at(x-1,y-1))&&wall(at(x+1,y-1))&&wall(at(x-1,y+1))&&wall(at(x+1,y+1)))continue;
+   const nb=[at(x,y-1),at(x+1,y),at(x,y+1),at(x-1,y)];if(nb.every(wall)&&at(x-1,y-1)>0&&at(x+1,y-1)>0&&at(x-1,y+1)>0&&at(x+1,y+1)>0&&!(nb[0]===3||nb[1]===3||nb[2]===3||nb[3]===3)&&wall(at(x-1,y-1))&&wall(at(x+1,y-1))&&wall(at(x-1,y+1))&&wall(at(x+1,y+1))){let deep=true;for(let dy=-3;dy<=3&&deep;dy++)for(let dx=-3;dx<=3;dx++)if(!wall(at(x+dx,y+dy))){deep=false;break}if(deep)continue;/* bara djupt inne i väggmassan (7x7 vägg) hoppar vi över toppen — underplattan täcker där, och nära spelbar yta ritas toppen så inga hål syns */}
    const H=TH.wh?TH.wh[0]+h*(TH.wh[1]-TH.wh[0]):.8+h*1.5+(h2>.8?.8:0),ap=[x+.5+(h2-.5)*.4,H+.45+h*.5,y+.5+(h-.5)*.4],col=WT.map(v=>v*(.85+.3*h2)),sd=WS.map(v=>v*(.8+.3*h));
    const c=[[x,H,y],[x+1,H,y],[x+1,H,y+1],[x,H,y+1]];
    if(TH.tree){const tx=x+.5+(h2-.5)*.3,tz=y+.5+(h-.5)*.3,glade=nb.filter(t=>!wall(t)).length>=2;/* gran på mossig vall, halvhöjd: stam + tre barrkransar + snöspets, som 2D-granen (js/5-grafik.js). Glänta vid hörn/korsningar/bossrum — ingen gran där väggen gränsar till öppet på två sidor; banken ritas ändå så kartan hålls tät */
+    quad(B,c[0],c[1],c[2],c[3],col);/* bankens ovansida — utan den syns rakt igenom vallen mellan granarna */
     if(!glade){box(B,tx,H,tz,.14,.35,.14,lin([74,52,32]));
     cone(B,tx,H+.28,tz,.62,.55,col.map(v=>v*.92),6);
     cone(B,tx,H+.68,tz,.47,.48,col.map(v=>v*1.02),6);
@@ -140,7 +147,12 @@ function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=
    if(nb[0]!==1&&nb[0]!==2)quad(B,[x+1,0,y],[x,0,y],[x,H,y],[x+1,H,y],sd);
    if(!wall(nb[1]))quad(B,[x+1,0,y+1],[x+1,0,y],[x+1,H,y],[x+1,H,y+1],sd.map(v=>v*.85));
    if(!wall(nb[2]))quad(B,[x,0,y+1],[x+1,0,y+1],[x+1,H,y+1],[x,H,y+1],sd.map(v=>v*1.1));
-   if(!wall(nb[3]))quad(B,[x,0,y],[x,0,y+1],[x,H,y+1],[x,H,y],sd.map(v=>v*.75))}
+   if(!wall(nb[3]))quad(B,[x,0,y],[x,0,y+1],[x,H,y+1],[x,H,y],sd.map(v=>v*.75));
+   {let hn;if(wall(nb[0])&&(hn=hAt(x,y-1))<H)quad(B,[x+1,hn,y],[x,hn,y],[x,H,y],[x+1,H,y],sd);/* kjol mellan väggar av olika höjd — bara den högre ritar, så inga dubbla ytor */
+    if(wall(nb[1])&&(hn=hAt(x+1,y))<H)quad(B,[x+1,hn,y+1],[x+1,hn,y],[x+1,H,y],[x+1,H,y+1],sd.map(v=>v*.85));
+    if(wall(nb[2])&&(hn=hAt(x,y+1))<H)quad(B,[x,hn,y+1],[x+1,hn,y+1],[x+1,H,y+1],[x,H,y+1],sd.map(v=>v*1.1));
+    if(wall(nb[3])&&(hn=hAt(x-1,y))<H)quad(B,[x,hn,y],[x,hn,y+1],[x,H,y+1],[x,H,y],sd.map(v=>v*.75));}}
+  {const x1=Math.min(N,cx+CH),y1=Math.min(N,cy+CH);quad(B,[cx,-.3,cy],[x1,-.3,cy],[x1,-.3,y1],[cx,-.3,y1],F[0]);/* underplatta under hela chunken — tätar varenda springa under kartan så himlen aldrig syns igenom */}
   if(B.p.length){const g=upload(B);g.cx=cx+CH/2;g.cy=cy+CH/2;chunks.push(g)}}
  if(isAr){const B=Buf();arRimCrowd(B);if(B.p.length){const g=upload(B);g.cx=15;g.cy=15;chunks.push(g)}}}
 function buildProps(st){const B=Buf(),w=lin([226,226,230]);
@@ -323,7 +335,13 @@ function draw(now){
  const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  gl.viewport(0,0,w,h);gl.clearColor(.05,.03,.05,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  pitch+=((wide?.22:.82)-pitch)*.09;
- const asp=w/h,dist=(17+(.82-pitch)*12)*ZOOM*Math.max(1,.8/asp),t=[HS.pos[0],.8+(.82-pitch)*5,HS.pos[1]],c=Math.cos(pitch),s=Math.sin(pitch),eye=[t[0],t[1]+s*dist,t[2]+c*dist];
+ const asp=w/h;let dist=(17+(.82-pitch)*12)*ZOOM*Math.max(1,.8/asp);
+ /* Kolosseum: håll kameran innanför muren (radie <=16 från (15,15)) — annars hamnar ögat
+    utanför muren och man ser ner i voiden där det inte finns någon mark. Ögat ligger rakt
+    söder om hjälten, så största dist med radie<=16 löses ur (dz+c*dist)^2=256-dx^2. */
+ if(MAP&&String(MAP.z||'').startsWith('ar1')){const dx=HS.pos[0]-15,dz=HS.pos[1]-15,rr=256-dx*dx;
+  if(rr>0){const dMax=(Math.sqrt(rr)-dz)/Math.cos(pitch);if(dist>dMax)dist=Math.max(6,dMax)}}
+ const t=[HS.pos[0],.8+(.82-pitch)*5,HS.pos[1]],c=Math.cos(pitch),s=Math.sin(pitch),eye=[t[0],t[1]+s*dist,t[2]+c*dist];
  const up=[0,c,-s],back=[0,s,c],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],f=1/TAN,near=.5,far=260;
  const V=[1,up[0],back[0],0,0,up[1],back[1],0,0,up[2],back[2],0,-eye[0],-dot(up,eye),-dot(back,eye),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0],VP=G.mul(P,V);
  gl.disable(gl.DEPTH_TEST);gl.useProgram(skyPr);gl.uniform1f(SU.pitch,pitch);gl.uniform1f(SU.aspect,asp);gl.uniform3fv(SU.top,TH.sky[0]);gl.uniform3fv(SU.hor,TH.sky[1]);gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
