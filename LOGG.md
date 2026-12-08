@@ -22,7 +22,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Kill streak: ljud, effekter, topplista (6) · balanspass dungeons (4) | js/11-start.js, js/3-strid.js | 2026-12-08 |
+| Claude | Prestanda: mobilen ska inte bli varm (samma grafik). Rör inte js/15-zon3d.js eller startby/zon.js medan Muse jobbar där | js/1–12, js/14-stad3d.js | 2026-12-09 |
 | Muse | Genomskinliga glapp i 3D-världen (man ser igenom terrängen) | startby/zon.js | 2026-12-08 |
 | Muse | Åtta nya dungeonerna i 3D (askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta) | js/15-zon3d.js, startby/zon.js | 2026-12-08 |
 
