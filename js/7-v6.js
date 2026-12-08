@@ -181,9 +181,11 @@ function tutTarget(){const t=hero&&hero.tut;if(t===3&&Z.z==='stad')return Z.st.f
 /* ---------- 20 gamepad + offline ---------- */
 let padPrev=[],padJoy=false;
 function padPoll(){let gp=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected){gp=p;break}}catch(e){}if(!gp||!hero)return;
- const ax=gp.axes[0]||0,ay=gp.axes[1]||0,m=Math.hypot(ax,ay);if(m>.2){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}
+ /* Kronstad i 3D äger rörelse+anfall (js/14-stad3d.js): mata inte 2D-lagrets joy/atkHeld där, P parkeras om av sync() var 50:e ms */
+ const stad3d=typeof D3==='function'&&D3().vis;
+ const ax=gp.axes[0]||0,ay=gp.axes[1]||0,m=Math.hypot(ax,ay);if(m>.2){if(!stad3d){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}}else if(padJoy){joy=null;padJoy=false}
  const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),edge=i=>b(i)&&!padPrev[i];
- if(b(0)!==!!padPrev[0])atkHeld=b(0)?1:0;if(edge(1))roll();if(edge(2))useAb(0);if(edge(3))useAb(1);if(edge(4))useAb(2);if(edge(5))useAb(3);if(edge(7))useAb(4);if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
+ if(b(0)!==!!padPrev[0])atkHeld=stad3d?0:(b(0)?1:0);if(edge(1))roll();if(edge(2))useAb(0);if(edge(3))useAb(1);if(edge(4))useAb(2);if(edge(5))useAb(3);if(edge(7))useAb(4);if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
  padPrev=gp.buttons.map(x=>x.pressed)}
 addEventListener('gamepadconnected',()=>msg('Handkontroll ansluten'));addEventListener('offline',()=>msg('Offline · spelet sparas på enheten'));addEventListener('online',()=>{msg('Uppkopplad igen');if(hero)save()});
 /* ---------- panels ---------- */

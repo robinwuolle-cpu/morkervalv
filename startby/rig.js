@@ -49,6 +49,8 @@ function animate(R,state,G,refresh){const nodes=R.nodes,id=R.id,rest=R.rest,UPPE
  wa+=.35*hurt;
  /* höger hand (vapnet) */
  let aR=atk?arc:.03-s*.06+Math.sin(t*1.7)*.02*idle,aL=atk?0:-s*.55+Math.sin(t*1.7)*.03*idle;
+ /* besvarjelse (state.cast 0..1, satts av 3D-vyn nar 2D skickar cast): bada armarna upp, vapnet lodratt */
+ if(state.cast>=0){const ce=Math.sin(Math.min(1,state.cast)*Math.PI);aR=mix(aR,-2.3,ce);aL=mix(aL,-1.9,ce);wa=mix(wa,.15,ce)}
  let offR=null,offL=null;
  if(C.two){aL=aR;const d=[Math.sin(0),Math.cos(wa),Math.sin(wa)];offL=[.84,.34*d[1],.34*d[2]]}
  else if(R.cls==='bow'){aL=0;offL=[.2,.3,.5];aR=0;const pull=atk?(k<0?-k:1-k):0;offR=[-.5*pull,.28*pull+.06,.12+.1*pull];if(atk)offL=[.2,.3,.52-.05*k*(k>0?1:0)]}
@@ -59,7 +61,7 @@ function animate(R,state,G,refresh){const nodes=R.nodes,id=R.id,rest=R.rest,UPPE
  for(const n of UPPER)nodes[id(n)].t[1]+=bob;
  const tw=qm(qy(yaw+s*.14),qx(lean+.06*w+Math.sin(t*2.2)*.01*idle));
  for(const n of UPPER){const o=nodes[id(n)],v=qv(tw,[o.t[0]-HIP[0],o.t[1]-HIP[1],o.t[2]-HIP[2]]);o.t=[HIP[0]+v[0],HIP[1]+v[1],HIP[2]+v[2]+.14*lunge-.06*hurt];o.r=qm(tw,o.r)}
- const root=nodes[R.rootNode];root.t=[state.pos[0],0,state.pos[1]];root.r=qy(state.facing);root.s=[SCALE,SCALE,SCALE];
+ const root=nodes[R.rootNode];root.t=[state.pos[0],state.lh||0,state.pos[1]];root.r=qy(state.facing);root.s=[SCALE,SCALE,SCALE];
  obj.posed=G.pose(obj.model,null,0);refresh(obj,obj.posed);
  /* vapen och sköld: matris ur handens läge (markör) och vapnets egen lutning */
  const mk=pi=>{if(pi<0)return null;const p=obj.posed[pi][0].pos;return[(p[0]+p[3]+p[6])/3,(p[1]+p[4]+p[7])/3,(p[2]+p[5]+p[8])/3]};

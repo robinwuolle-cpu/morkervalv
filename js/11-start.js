@@ -719,7 +719,7 @@ function arStands(tm){const cx=15*T,cy=15*T,R0=10.35*T,R1=14.5*T;g.save();
  for(const s of [-1,1]){const x=cx+s*(R0+4),y=cy-T*1.6;g.fillStyle=s<0?'#8a1a22':'#1a3a7a';g.fillRect(x-7,y,14,26);g.beginPath();g.moveTo(x-7,y+26);g.lineTo(x,y+33);g.lineTo(x+7,y+26);g.fill();g.fillStyle='#d9a441';g.beginPath();g.arc(x,y+11,3.5,0,7);g.fill()}
  g.restore()}
 {const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);if(!arIn()||!Z.gates)return;try{const n=performance.now(),m=AR.m,k=m&&m.state!=='wait'?Math.min(1,(n-m.open)/900):0;
- for(const gt of Z.gates){const gx=gt.x*T,gy0=gt.y0*T,gy1=(gt.y1+1)*T,lift=k*(gy1-gy0)*.95;g.save();g.beginPath();g.rect(gx-4,gy0-T*2,T+8,gy1-gy0+T*2);g.clip();g.translate(0,-lift);
+ for(const gt of Z.gates){const gx=gt.x*T,gy0=gt.y0*T,gy1=(gt.y1+1)*T,lift=k*(gy1-gy0+9)/* +9: vid k=1 ligger gallrets nederkant (gy1+8, spetsarna) strax ovanför öppningen, så hålet blir helt fritt */;g.save();g.beginPath();g.rect(gx-4,gy0-T*2,T+8,gy1-gy0+T*2);g.clip();g.translate(0,-lift);
   g.fillStyle='#2a2420';g.fillRect(gx+2,gy0-6,T-4,6);g.strokeStyle='#3a3430';g.lineWidth=5;for(let i=0;i<4;i++){const xx=gx+6+i*(T-12)/3;g.beginPath();g.moveTo(xx,gy0);g.lineTo(xx,gy1);g.stroke()}
   g.lineWidth=4;for(let y=gy0+14;y<gy1;y+=22){g.beginPath();g.moveTo(gx+4,y);g.lineTo(gx+T-4,y);g.stroke()}g.fillStyle='#5a5048';for(let i=0;i<4;i++){const xx=gx+6+i*(T-12)/3;g.beginPath();g.moveTo(xx-3,gy1);g.lineTo(xx,gy1+8);g.lineTo(xx+3,gy1);g.fill()}g.restore()}}catch(e){}}}
 // öva mot bot
