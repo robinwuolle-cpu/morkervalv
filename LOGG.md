@@ -35,7 +35,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
 | Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
 | Värme del 1: dolda 3D-vyer och dold 2D-canvas ritar inte | Claude | Klar v152 |
-| Värme del 2 i 3D-filerna: läs läget mer sällan än var 33:e ms, rita inte om 3D när inget rör sig (punkt 1 och 2 i v152; inte kantutjämningen) | Claude, när Muse är klar med dungeon-3D | Väntar |
+| Värme del 2 i 3D-filerna: se förslagen i v152 | Muse (när dungeon-3D är klart) | Inte påbörjad |
 
 ## Kategorier
 
@@ -53,6 +53,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v154 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, Strid
+- Boten i arenan fastnar inte längre i väggar och grindhörn: den glider längs väggen som spelaren gör (riktig radie 14) och får en waypoint till grindmynningen om den står still för länge.
+- **Att veta:** kameradelen av arenafixet (klämma + sandförkläde) gick i v153. Arenan blir något svårare vid hörngömma eftersom boten nu når fram.
+**Filer:** `js/11-start.js`
 
 ### v153 · 2026-12-09 · Muse
 **Kategorier:** 3D, Buggfix
