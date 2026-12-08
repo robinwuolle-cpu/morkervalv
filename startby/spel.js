@@ -152,25 +152,34 @@ function drawFxSpel(now,dt){
 
 
 /* ---------- styrning ---------- */
-const keys=new Set();let stick=null,zoom=1,pinch=null;
+const keys=new Set();let stick=null,zoom=1,pinch=null,pinchOn=false,pinch0=0,pinchT0=0,pinchId=null,pinchBX=0,pinchBY=0;
 const MAP={w:'u',arrowup:'u',s:'d',arrowdown:'d',a:'l',arrowleft:'l',d:'r',arrowright:'r'};
 function strike(){if(state.attack<0){state.attack=0;state.hitDone=false;if(EMB)parent.postMessage({t:'atk'},location.origin)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(EMB&&!MAP[k]){parent.postMessage({t:'fwd',type:'keydown',key:e.key,code:e.code},location.origin);return}if(MAP[k]){keys.add(MAP[k]);e.preventDefault()}if(k===' '){strike();e.preventDefault()}});
 addEventListener('keyup',e=>{if(EMB&&!MAP[e.key.toLowerCase()])parent.postMessage({t:'fwd',type:'keyup',key:e.key,code:e.code},location.origin);keys.delete(MAP[e.key.toLowerCase()])});
-addEventListener('blur',()=>{keys.clear();stick=null;pinch=null;ptrs.clear();knob()});
+addEventListener('blur',()=>{keys.clear();stick=null;pinch=null;pinchOn=false;pinchId=null;ptrs.clear();knob()});
 const ptrs=new Map();
 function knob(){const k=$('#stick');k.hidden=!stick;if(!stick)return;k.style.left=stick.x0+'px';k.style.top=stick.y0+'px';k.firstElementChild.style.transform=`translate(${stick.dx*40}px,${stick.dy*40}px)`}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
- if(ptrs.size===1)stick={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0};else{stick=null;pinch=null}knob()});
+ if(ptrs.size===1){stick={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0};pinchOn=false;pinch=null}
+ /* andra fingret: döda inte styrspaken direkt — ett tryck som missar en knapp (t.ex. Rolla) får inte göra något.
+    Ingen zoom alls i stan (EMB): nyp kopplas bara in i fristående läge, och då först när båda fingrarna
+    varit nere >150 ms, avståndet ändrats >24 px och det andra fingret rört sig >12 px. */
+ else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);pinch=pinch0;pinchT0=performance.now();pinchOn=false;pinchId=e.pointerId;pinchBX=e.clientX;pinchBY=e.clientY}
+ knob()});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
- if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&d>0)zoom=Math.max(.6,Math.min(2.2,zoom*pinch/d));pinch=d}
- else if(stick&&stick.id===e.pointerId){let dx=(e.clientX-stick.x0)/50,dy=(e.clientY-stick.y0)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}stick.dx=dx;stick.dy=dy;knob()}});
-const release=e=>{ptrs.delete(e.pointerId);pinch=null;if(stick&&stick.id===e.pointerId)stick=null;knob()};
+ const moveStick=()=>{let dx=(e.clientX-stick.x0)/50,dy=(e.clientY-stick.y0)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}stick.dx=dx;stick.dy=dy;knob()};
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),q=ptrs.get(pinchId),m2=q?Math.hypot(q[0]-pinchBX,q[1]-pinchBY):0;
+  if(pinchOn){if(pinch&&d>0)zoom=Math.max(.6,Math.min(2.2,zoom*pinch/d));pinch=d}
+  else if(!EMB&&performance.now()-pinchT0>150&&Math.abs(d-pinch0)>24&&m2>12){pinchOn=true;pinch=d;stick=null;knob()}
+  else if(stick&&stick.id===e.pointerId)moveStick()}
+ else if(stick&&stick.id===e.pointerId)moveStick()});
+const release=e=>{ptrs.delete(e.pointerId);pinch=null;pinchOn=false;if(e.pointerId===pinchId)pinchId=null;if(stick&&stick.id===e.pointerId)stick=null;knob()};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
-cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
+cv.addEventListener('wheel',e=>{if(EMB)return;/* ingen zoom alls i stan */e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*Math.exp(e.deltaY*.001)))},{passive:false});
 addEventListener('message',e=>{const m=e.data;if(!m||e.source!==parent)return;
  if(m.t==='key'){const k=String(m.key||'').toLowerCase();if(MAP[k]){if(m.d)keys.add(MAP[k]);else keys.delete(MAP[k])}if(k===' '&&m.d)strike()}
- else if(m.t==='hit')strike();else if(m.t==='zoom'){zoom=Math.max(.6,Math.min(2.2,zoom+(m.d||0)))}else if(m.t==='look'){MVRIG.look(R0,m.lk);LOOKLK=m.lk}else if(m.t==='peers'){peerList=(m.list||[]).slice(0,40);syncPeers()}else if(m.t==='fx')for(const e of m.l)addFx(e)
+ else if(m.t==='hit')strike();else if(m.t==='look'){MVRIG.look(R0,m.lk);LOOKLK=m.lk}else if(m.t==='peers'){peerList=(m.list||[]).slice(0,40);syncPeers()}else if(m.t==='fx')for(const e of m.l)addFx(e)
  else if(m.t==='sh'){SH.length=0;for(const q of m.l)SH.push(Object.assign({col:hexc(q.c)},q))}
  else if(m.t==='gz'){GZ3D.length=0;for(const z of m.l||[])GZ3D.push(Object.assign({age:0},z))}
  else if(m.t==='cast'){if(state.attack<0)CASTT=.45}else if(m.t==='swing'){if(state.attack<0){state.attack=0;state.hitDone=true}}else if(m.t==='clear')keys.clear()});

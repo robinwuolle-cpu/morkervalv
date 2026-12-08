@@ -30,8 +30,8 @@ function nearPeer(){let b=null,bd=2.3;for(const q of peers.values()){if(q.z!=='s
 /* under duell och PvP måste spelets egen strid se din riktiga plats, så då följer P 3D-hjälten i stället för att fästas vid ett stånd */
 const realMode=()=>!!(P.duel||(typeof pvpOn==='function'&&pvpOn()));
 function sync(){if(!vis)return;if(realMode()){const m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;return}const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
-function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=12';fr.setAttribute('allow','');
+function show(on){if(on===vis)return;vis=on;document.body.classList.toggle('stad3d',on);
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=13';fr.setAttribute('allow','');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#171c26;display:block';document.body.append(fr)}
   fr.style.display='block';sync()}
  else if(fr){fr.style.display='none';try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
@@ -48,11 +48,11 @@ addEventListener('blur',()=>post({t:'clear'}));
 const bA=document.getElementById('bAtk');if(bA)bA.addEventListener('pointerdown',()=>{if(vis)post({t:'hit'})});
 /* handkontroll i 3D-byn: 2D-lagrets padPoll (js/7-v6.js) matar inte joy/atkHeld här, så vänster spak
    översätts till samma {t:'key'}-meddelanden som tangentbordet och A till {t:'hit'}.
-   Höger spak upp/ner zoomar (sikta är meningslöst här: P parkeras vid stånd, se sync()). */
-const PAD_DZ=.2;let padHeld=new Set(),padPrevA=false,padZoomT=0,padLast=0;
+   Höger spak gör ingenting här: ingen zoom alls i stan (sikta är meningslöst här: P parkeras vid stånd, se sync()). */
+const PAD_DZ=.2;let padHeld=new Set(),padPrevA=false;
 function padFirst(){try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected)return p}catch(e){}return null}
 function padRelease(){for(const k of padHeld)post({t:'key',d:0,key:k});padHeld.clear();padPrevA=false}
-function padStep(now){const dt=Math.min(.1,Math.max(0,(now-padLast)/1000));padLast=now;
+function padStep(now){
  const pnlEl=document.getElementById('pnl'),pnlOpen=pnlEl&&!pnlEl.hidden;
  if(!vis||pnlOpen){if(padHeld.size)padRelease();return}
  const gp=padFirst();if(!gp){if(padHeld.size)padRelease();return}
@@ -63,7 +63,7 @@ function padStep(now){const dt=Math.min(.1,Math.max(0,(now-padLast)/1000));padLa
  for(const k of padHeld)if(!want.has(k))post({t:'key',d:0,key:k});
  padHeld=want;
  const a=!!(gp.buttons[0]&&gp.buttons[0].pressed);if(a&&!padPrevA)post({t:'hit'});padPrevA=a;
- const ry=gp.axes[3]||0;if(Math.abs(ry)>PAD_DZ+.05&&now-padZoomT>50){padZoomT=now;post({t:'zoom',d:ry*dt*1.6})}}
+}
 requestAnimationFrame(function padLoop(now){requestAnimationFrame(padLoop);try{padStep(now||performance.now())}catch(e){console.warn('pad3d',e)}});
 setInterval(()=>{if(vis)sync()},50);
 setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);sync()},200);
