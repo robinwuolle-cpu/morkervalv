@@ -1042,10 +1042,10 @@ GEN11.urskog=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=9,S6=6;M.fill(1);const set=(x,
 {const _ct=campTick;campTick=function(){if(Z&&Z.z==='urskog'){let L=hero.lvl;if(P.party)for(const m of P.party.mem){const q=peers.get(m.p);if(q&&q.l)L=Math.max(L,q.l|0)}L=Math.max(35,Math.min(60,L+1));for(const c of Z.camps)c.lv=c.ub?L+2:L}return _ct.apply(this,arguments)}}
 // när djuren dyker upp: eliter, roller och bossar
 function urInit(m){m.vm=1;m.urInit=1;const c=Z.camps.find(x=>x.id===m.cid);if(!c)return;
- if(c.ub){const B=UBOSS[c.ub-1];m.ub=c.ub;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(MT[m.t].r*B.sc);m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg*=.55;m.mt={};m.aggro=0;m.el=1}
- else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg*=1.15;m.pat=c.pat;m.grp=c.grp;if(m.t===UK){m.ranged=1;m.cast=2+Math.random()*2}}
+ if(c.ub){const B=UBOSS[c.ub-1];m.ub=c.ub;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(MT[m.t].r*B.sc);m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg*=1.4*vdK(m.lv);m.mt={};m.aggro=0;m.el=1}
+ else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg*=3.4*vdK(m.lv)*Math.sqrt(13/MT[m.t].dmg);m.pat=c.pat;m.grp=c.grp;if(m.t===UK){m.ranged=1;m.cast=2+Math.random()*2}}
  m.xp=Math.round(m.xp*(m.ub?6:2.5));m.hx=c.x;m.hy=c.y}
-{const _u=update;update=function(dt){_u.apply(this,arguments);if(!Z||Z.z!=='urskog')return;try{for(const m of mobs)if(!m.urInit&&(m.cid&&String(m.cid).startsWith('urs:')||m.urAdd))urInit(m);urTick(dt||0)}catch(e){}}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!Z||!vdz(Z.z))return;try{if(Z.z==='urskog')for(const m of mobs)if(!m.urInit&&(m.cid&&String(m.cid).startsWith('urs:')||m.urAdd))urInit(m);urTick(dt||0)}catch(e){}}}
 // markeringar på marken: gå ur dem
 const UTG=[];
 function urTel(o){UTG.push(Object.assign({t:o.m||1.4},o))}
@@ -1053,7 +1053,7 @@ function urInside(o,x,y){if(o.k==='circle')return Math.hypot(x-o.x,(y-o.y)/.62)<
  if(o.k==='cone'){const d=Math.hypot(x-o.x,y-o.y);if(d>o.r)return false;let da=Math.atan2(y-o.y,x-o.x)-o.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<o.sp}return false}
 function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(P.dead<=0&&urInside(o,P.x,P.y)){hurtP(o.dmg);if(o.deb)applyPDeb(o.deb)}fx.push({k:'boom',x:o.k==='line'?o.x+Math.cos(o.a)*o.len/2:o.x,y:o.k==='line'?o.y+Math.sin(o.a)*o.len/2:o.y,r:o.r||60,t:.35,m:.35});if(o.cb)try{o.cb()}catch(e){}}}
  for(let i=UTG.length-1;i>=0;i--)if(UTG[i].done)UTG.splice(i,1)}
-{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!Z||Z.z!=='urskog')return;try{for(const o of UTG){const k=1-o.t/(o.m||1.4);g.save();g.fillStyle='rgba(255,60,30,'+(.14+.16*k)+')';g.strokeStyle='rgba(255,90,50,.85)';g.lineWidth=2;
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!Z||!vdz(Z.z))return;try{for(const o of UTG){const k=1-o.t/(o.m||1.4);g.save();g.fillStyle='rgba(255,60,30,'+(.14+.16*k)+')';g.strokeStyle='rgba(255,90,50,.85)';g.lineWidth=2;
   if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.fill()}
   else if(o.k==='ring'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.strokeStyle='rgba(255,200,120,.9)';g.lineWidth=3;g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.stroke()}
   else if(o.k==='line'){g.translate(o.x,o.y);g.rotate(o.a);g.fillRect(0,-o.w,o.len,o.w*2);g.strokeRect(0,-o.w,o.len,o.w*2);g.fillStyle='rgba(255,90,40,.35)';g.fillRect(0,-o.w,o.len*k,o.w*2)}
@@ -1077,7 +1077,7 @@ function urAggro(m){if(m.aggro)return;m.aggro=1;for(const o of mobs)if(o!==m&&o.
  _ai.apply(this,arguments);if(m.ub&&!m.dead)urBoss(m,dt,d)}}
 {const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.vm){if(m.flyT>0){pop(m.x,m.y-80,'Utom räckhåll','#c8c8d8');return}urAggro(m)}return _hm.apply(this,arguments)}}
 // bossarnas mekaniker
-function urAdd(t,x,y,lvm){const m=mkMobFrom(t,Math.max(35,hero.lvl),x,y,{});m.urAdd=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg*=1.4;m.xp=0;m.rewarded=1;if(t===UK){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
+function urAdd(t,x,y,lvm){const m=mkMobFrom(t,Math.max(35,hero.lvl),x,y,{});m.urAdd=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg*=3.4*vdK(m.lv)*Math.sqrt(13/MT[t].dmg);m.xp=0;m.rewarded=1;if(t===UK){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 function urCD(m,k,cd,first){if(m.mt[k]==null)m.mt[k]=first!=null?first:cd;return m.mt[k]<=0?(m.mt[k]=cd,true):false}
 function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a');
  if(m.ub===1){// Gråfäll: ylande flock, strupgrepp, raseri
@@ -1123,9 +1123,9 @@ function urQuad(m,tm,o){const L=P.x<m.x?-1:1,mv=Math.hypot(m.x-(m._ux||m.x),m.y-
  g.restore()}
 function urBird(m,tm){const L=P.x<m.x?-1:1,fl=m.hit>0,F=c=>fl?'#ffffff':c,sc=(m.bsc||1),hov=m.flyT>0?60:22,y0=-hov-Math.sin(tm*3+m.ph)*4,wf=Math.sin(tm*(m.ub?7:12)+m.ph);
  g.save();g.translate(m.x,m.y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,2,10*sc,3*sc,0,0,7);g.fill();g.translate(0,y0*sc);g.scale(L*sc,sc);
- g.fillStyle=F(m.ub?'#1a1424':'#24242e');for(const sd of [-1,1]){g.save();g.scale(1,sd);g.beginPath();g.moveTo(-2,-2);g.quadraticCurveTo(-10,-14-wf*8,-24,-10-wf*12);g.lineTo(-18,-6-wf*6);g.lineTo(-20,-2-wf*4);g.quadraticCurveTo(-8,0,-2,2);g.fill();g.restore()}
+ g.fillStyle=F(m.vbird?m.vbird.bc:m.ub?'#1a1424':'#24242e');for(const sd of [-1,1]){g.save();g.scale(1,sd);g.beginPath();g.moveTo(-2,-2);g.quadraticCurveTo(-10,-14-wf*8,-24,-10-wf*12);g.lineTo(-18,-6-wf*6);g.lineTo(-20,-2-wf*4);g.quadraticCurveTo(-8,0,-2,2);g.fill();g.restore()}
  g.beginPath();g.ellipse(0,0,10,6,0,0,7);g.fill();g.beginPath();g.moveTo(-9,0);g.lineTo(-17,-4);g.lineTo(-17,4);g.closePath();g.fill();g.beginPath();g.arc(9,-3,4.5,0,7);g.fill();
- g.fillStyle=F('#d8b040');g.beginPath();g.moveTo(13,-3);g.lineTo(19,-1);g.lineTo(13,0);g.fill();g.fillStyle=m.ub?'#c45cff':'#ff3a2a';g.beginPath();g.arc(10.5,-4,1.2,0,7);g.fill();
+ g.fillStyle=F('#d8b040');g.beginPath();g.moveTo(13,-3);g.lineTo(19,-1);g.lineTo(13,0);g.fill();g.fillStyle=m.vbird?m.vbird.be:m.ub?'#c45cff':'#ff3a2a';g.beginPath();g.arc(10.5,-4,1.2,0,7);g.fill();
  if(m.ub){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,2,0,0,30);gl.addColorStop(0,'rgba(180,90,255,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(-30,-30,60,60);g.restore();g.fillStyle='#d9a441';g.beginPath();g.moveTo(6,-7);g.lineTo(7,-11);g.lineTo(9,-8);g.lineTo(11,-12);g.lineTo(12,-7);g.fill()}
  g.restore()}
 const URD={[UW]:{c:'#6f6e72',belly:'#a8a6aa',bl:30,bh:14,lh:13,nh:3,hs:6,sn:6,ears:'pt',tl:16,tw:5,tail:'#5a5a60',lw:3.5},
@@ -1139,5 +1139,234 @@ const URD={[UW]:{c:'#6f6e72',belly:'#a8a6aa',bl:30,bh:14,lh:13,nh:3,hs:6,sn:6,ea
 {const _tr=travel;travel=function(to,o){if(to==='urskog'&&hero&&hero.lvl<30){msg('Urskogens hjärta kräver nivå 30');portalCd=2;P.y+=30;return}const r=_tr.apply(this,arguments);if(to==='urskog'){UTG.length=0;setTimeout(()=>msg('Urskogens hjärta · ta med en tank, en healer och massor av dps'),800)}return r}}
 // död här kostar inget guld, man startar om vid ingången
 {const _di=die;die=function(){if(Z&&Z.z==='urskog'){const g0=hero.gold;const r=_di.apply(this,arguments);hero.gold=g0;return r}return _di.apply(this,arguments)}}
+
+/* =================== Zondungeons: en 5-mannadungeon i varje zon, samma labyrint-motor som Urskogens hjärta =================== */
+function vdK(L){return Math.max(.45,Math.min(1,((L||36)+10)/45))}
+const VDT0=MT.length;
+// nya monster: look = vilket monster de ritas som, q = färger för fyrfotingar, bc = färg för fåglar, rng = distansmonster
+const VDM={};
+function vdMob(id,o){VDM[id]=MT.length;MT.push(Object.assign({sp:80,r:16,xp:30},o));return VDM[id]}
+// Askgravarna
+vdMob('askskel',{n:'Askskelett',col:'#b8aa98',hp:30,dmg:12,sp:78,r:14,look:0,au:'#ff7a2a'});
+vdMob('glodvand',{n:'Glödvandöd',col:'#7a5a3a',hp:40,dmg:13,sp:55,r:15,look:1,au:'#ff5a1a',deb:['burn',.15]});
+vdMob('gravgast',{n:'Gravgast',col:'#c8a878',hp:24,dmg:12,sp:110,r:12,look:2,rng:1,au:'#ffb060'});
+vdMob('askvarg',{n:'Askvarg',col:'#4a4440',hp:34,dmg:13,sp:130,r:15,look:UW,q:{c:'#4a4440',belly:'#7a6a60',tail:'#3a3430'}});
+// Rimfrostgrottan
+vdMob('isvarg',{n:'Isvarg',col:'#cfe3f2',hp:34,dmg:12,sp:128,r:15,look:4,au:'#9fdcff',deb:['slow',.2],beast:1});
+vdMob('frostgast',{n:'Frostgast',col:'#bfe8ff',hp:24,dmg:12,sp:110,r:12,look:2,rng:1,au:'#bfe8ff'});
+vdMob('rimskel',{n:'Rimskelett',col:'#d8ecff',hp:30,dmg:12,sp:75,r:14,look:0,au:'#8fd0ff'});
+vdMob('isbjorn',{n:'Isbjörn',col:'#eef4f8',hp:90,dmg:15,sp:70,r:22,look:UB,beast:1,q:{c:'#e8eef2',belly:'#ffffff',nose:'#202830'}});
+// Demonsmedjan
+vdMob('smdemon',{n:'Smedjedemon',col:'#b3122a',hp:60,dmg:14,sp:80,r:18,look:3,au:'#ff3a1a',deb:['burn',.2]});
+vdMob('lavaslav',{n:'Lavaslav',col:'#5a2a18',hp:80,dmg:14,sp:48,r:19,look:5,au:'#ff6a1a'});
+vdMob('eldgast',{n:'Eldgast',col:'#ff9a4a',hp:24,dmg:13,sp:110,r:12,look:2,rng:1,au:'#ff7a2a'});
+vdMob('helhund',{n:'Helvetesvarg',col:'#3a1410',hp:36,dmg:14,sp:135,r:15,look:UW,beast:1,q:{c:'#3a1a14',belly:'#8a2a14',tail:'#ff5a1a'}});
+// Den begravda pyramiden
+vdMob('mumie',{n:'Mumie',col:'#d8c89a',hp:46,dmg:13,sp:52,r:15,look:1,au:'#e8d07a',deb:['slow',.15]});
+vdMob('skorp',{n:'Pyramidskorpion',col:'#b07a2a',hp:44,dmg:13,sp:95,r:16,look:7,deb:['poison',.25],beast:1});
+vdMob('sandgast',{n:'Sandgast',col:'#e8c878',hp:26,dmg:13,sp:110,r:12,look:2,rng:1,au:'#ffd27a'});
+vdMob('gravvakt',{n:'Gravväktare',col:'#e8c040',hp:40,dmg:14,sp:72,r:15,look:0,au:'#ffd040'});
+// Leviatanens grotta
+vdMob('drunk',{n:'Djupets drunknade',col:'#3f8a8a',hp:56,dmg:14,sp:55,r:16,look:8,au:'#3ad0c8',deb:['slow',.3]});
+vdMob('tangkrok',{n:'Tångkrok',col:'#3a7a4a',hp:50,dmg:13,sp:60,r:17,look:6,au:'#5ad07a',deb:['poison',.3]});
+vdMob('djupgast',{n:'Djuphavsgast',col:'#6ad0d0',hp:26,dmg:13,sp:110,r:12,look:2,rng:1,au:'#4af0e0'});
+vdMob('korallskel',{n:'Korallskelett',col:'#e89a8a',hp:34,dmg:13,sp:74,r:14,look:0,au:'#ff8a8a'});
+// Stormtronen
+vdMob('stormorn',{n:'Åskörn',col:'#e8e0ff',hp:40,dmg:14,sp:140,r:15,look:9,au:'#c8c0ff',deb:['freeze',.1],beast:1});
+vdMob('vindgast',{n:'Vindgast',col:'#e0f0ff',hp:26,dmg:13,sp:115,r:12,look:2,rng:1,au:'#e0f0ff'});
+vdMob('askskel2',{n:'Åskskelett',col:'#d0d8ff',hp:34,dmg:14,sp:78,r:14,look:0,au:'#8a9aff'});
+vdMob('molnkorp',{n:'Molnkorp',col:'#e8eef8',hp:30,dmg:13,sp:150,r:13,look:'bird',bc:'#dfe6f2',be:'#3a6aff',beast:1});
+// Eldhjärtat
+vdMob('eldgolem',{n:'Eldgolem',col:'#4a2010',hp:100,dmg:15,sp:45,r:21,look:5,au:'#ff4a10',deb:['burn',.15]});
+vdMob('salamander',{n:'Eldsalamander',col:'#c03a10',hp:44,dmg:14,sp:110,r:16,look:UH,beast:1,deb:['burn',.2],q:{c:'#b8380e',belly:'#ffb040',tail:'#ff6a1a',antl:null,ears:null,tl:14,tw:6,lh:10}});
+vdMob('glodemon',{n:'Glöddemon',col:'#d0201a',hp:60,dmg:15,sp:82,r:18,look:3,au:'#ff6a1a'});
+vdMob('askkorp',{n:'Askkorp',col:'#3a1a14',hp:30,dmg:13,sp:150,r:13,look:'bird',bc:'#2a1410',be:'#ff6a1a',rng:1,beast:1});
+// Isdrottningens krypta
+vdMob('kryptvarg',{n:'Kryptvarg',col:'#bcd8ec',hp:36,dmg:14,sp:128,r:15,look:4,au:'#7ab8ff',deb:['slow',.25],beast:1});
+vdMob('frostskel',{n:'Frostskelett',col:'#c8e0ff',hp:34,dmg:14,sp:75,r:14,look:0,au:'#6ab0ff'});
+vdMob('iskorp',{n:'Iskorp',col:'#dfefff',hp:30,dmg:13,sp:150,r:13,look:'bird',bc:'#cfe0f0',be:'#4ab0ff',rng:1,beast:1});
+vdMob('kryptgast',{n:'Kryptgast',col:'#9ac8ff',hp:26,dmg:13,sp:110,r:12,look:2,rng:1,au:'#9ac8ff',deb:['silence',.12]});
+
+// mekaniker: x = hur många gånger bossens skada markeringen gör
+const M_=(k,n,o)=>Object.assign({k,n},o||{});
+const VD={
+ askgrav:{n:'Askgravarna',host:'aska',req:5,lv:[8,20],giver:'Gravväktaren Hedda',col:'#ff9a5a',decor:'dodtrad',
+  pal:{f:['#2a2320','#2e2622','#27201c','#312824'],w:['#3a2e28','#362a24','#40322a','#382c26'],top:'#5e4a3e',face:'#140e0c',fog:.85},
+  mobs:['askskel','glodvand','gravgast','askvarg'],a:'Gravarnas port',b:'Gravfurstens tron',
+  boss:[{n:'Benväktaren Kald',m:'askskel',sc:1.9,me:[M_('adds','Res er, ben!',{cd:16,f:6,t:'askskel',c:2}),M_('ring','Benstorm',{cd:11,f:4,r:150,x:1.8,deb:'slow'})]},
+   {n:'Glödmor',m:'glodvand',sc:1.8,me:[M_('rain','Glödregn',{cd:10,f:4,c:4,x:1.9}),M_('dot','Brännande grepp',{cd:9,f:3,deb:'burn',x:.8})]},
+   {n:'Gravgasten Vire',m:'gravgast',sc:2.1,rng:0,me:[M_('line','Själsstråle',{cd:9,f:4,x:2}),M_('storm','Klagan',{cd:12,f:7,x:1.4}),M_('enrage','Vires vrede',{at:.3})]},
+   {n:'Kolvargen',m:'askvarg',sc:2,me:[M_('charge','Språng',{cd:12,f:5,x:1.8}),M_('adds','Flocken vaknar',{cd:18,f:8,t:'askvarg',c:2}),M_('enrage','Glödande raseri',{at:.3})]},
+   {n:'Gravfursten Morn',m:'askskel',sc:2.4,me:[M_('cone','Gravhugg',{cd:8,f:3,x:2}),M_('rain','Askregn',{cd:13,f:7,c:4,x:2}),M_('adds','Mina tjänare!',{cd:24,f:14,t:'glodvand',c:2}),M_('fly','Gravfursten sjunker ner i askan',{at:.5})]}],
+  q:{t:'Gravfurstens sömn',intro:'Under Glödängarna ligger Askgravarna, där de gamla kungarna brändes. Gravfursten Morn har vaknat och drar upp de döda ur askan. Samla fyra vänner, gå ner genom gravarna och lägg honom till vila igen.',
+   end:'Askan lägger sig. Morn sover igen, och för första gången på år kan vi höra fåglarna över ängarna. Ta det här, du har förtjänat det.'}},
+ isgrotta:{n:'Rimfrostgrottan',host:'frost',req:12,lv:[14,26],giver:'Jägaren Torvi',col:'#9fdcff',decor:'kristall',
+  pal:{f:['#1e2a36','#20303c','#1c2632','#223240'],w:['#4a6a88','#46647f','#5070900','#4a6886'].map(c=>c.slice(0,7)),top:'#cfe6f8',face:'#18222e',fog:.85},
+  mobs:['isvarg','frostgast','rimskel','isbjorn'],a:'Grottans mynning',b:'Vinterkungens tron',
+  boss:[{n:'Snöklo',m:'isbjorn',sc:1.6,me:[M_('ring','Isskalv',{cd:11,f:5,r:170,x:2,deb:'stun'}),M_('charge','Rusning',{cd:15,f:9,x:1.8})]},
+   {n:'Ylva, frostflockens mor',m:'isvarg',sc:1.9,me:[M_('adds','Ylande!',{cd:16,f:6,t:'isvarg',c:2}),M_('dot','Frostbett',{cd:9,f:4,deb:'slow',x:.8})]},
+   {n:'Rimhäxan',m:'frostgast',sc:2.1,me:[M_('storm','Iskristaller',{cd:9,f:4,x:1.4}),M_('line','Frostlans',{cd:12,f:7,x:2}),M_('freeze','Isgrepp',{at:.5,cd:14})]},
+   {n:'Glaciärjätten',m:'isbjorn',sc:2.2,tint:'#a8d8ff',me:[M_('cone','Glaciärslag',{cd:8,f:3,x:2}),M_('rain','Istappar',{cd:12,f:7,c:4,x:2.1})]},
+   {n:'Vinterkungen Hrimr',m:'rimskel',sc:2.4,me:[M_('storm','Snöstorm',{cd:10,f:5,x:1.5}),M_('adds','Rimfrostens väktare',{cd:22,f:12,t:'rimskel',c:2}),M_('fly','Hrimr fryser in sig i isen',{at:.5}),M_('enrage','Vinterns vrede',{at:.25})]}],
+  q:{t:'Den eviga vintern',intro:'Kylan i Rimdalen kommer inte från himlen. Den kommer från Rimfrostgrottan, där Vinterkungen Hrimr sitter på sin istron. Så länge han lever smälter aldrig snön. Ta med en tank och en helare och bryt hans makt.',
+   end:'Det droppar från taken igen. Våren kommer till Rimdalen, tack vare dig. Mina pilar och min tacksamhet är dina.'}},
+ smedja:{n:'Demonsmedjan',host:'helv',req:20,lv:[22,34],giver:'Smeden Brann',col:'#ff6a2a',decor:'sten',
+  pal:{f:['#2a1612','#301a14','#261410','#341c16'],w:['#4a1e14','#441a12','#521f16','#481c14'],top:'#8a3a1e',face:'#160806',fog:.84},
+  mobs:['smdemon','lavaslav','eldgast','helhund'],a:'Smedjans portar',b:'Smedjefurstens städ',
+  boss:[{n:'Släggmästaren Grom',m:'smdemon',sc:1.8,me:[M_('cone','Släggslag',{cd:8,f:3,x:2}),M_('ring','Städskalv',{cd:12,f:6,r:160,x:1.8,deb:'stun'})]},
+   {n:'Den glödande ugnen',m:'lavaslav',sc:1.7,me:[M_('rain','Gnistregn',{cd:9,f:4,c:5,x:1.8}),M_('dot','Smält metall',{cd:10,f:5,deb:'burn',x:.9}),M_('enrage','Övertändning',{at:.3})]},
+   {n:'Garm, helhunden',m:'helhund',sc:2.1,me:[M_('charge','Språng',{cd:11,f:5,x:1.8}),M_('adds','Valparna',{cd:17,f:9,t:'helhund',c:2}),M_('enrage','Blodlukt',{at:.3})]},
+   {n:'Eldhäxan Syra',m:'eldgast',sc:2.1,me:[M_('storm','Eldkrans',{cd:10,f:5,x:1.4}),M_('line','Flamstråle',{cd:12,f:8,x:2}),M_('glade','Kylstenar',{cd:20,f:10,tip:'Ställ er på de gröna kylstenarna så Syra inte kan läka sig!'})]},
+   {n:'Smedjefursten Azgal',m:'smdemon',sc:2.5,me:[M_('cone','Eldhammare',{cd:8,f:3,x:2}),M_('rain','Lavaregn',{cd:13,f:7,c:4,x:2}),M_('adds','Smedjans slavar',{cd:24,f:14,t:'lavaslav',c:2}),M_('fly','Azgal höljer sig i eld',{at:.5})]}],
+  q:{t:'Eld i smedjan',intro:'I Brandgapet smider demonerna vapen åt Ärkedemonens armé. Smedjefursten Azgal leder arbetet i Demonsmedjan. Varje dag han får hålla på blir armén starkare. Släck hans städ för gott.',
+   end:'Hamrarna har tystnat. Utan Azgal får armén inga nya vapen. Ta den här, den är smidd av hans eget järn.'}},
+ urskog:{n:'Urskogens hjärta',host:'trask',req:30,lv:[35,60],giver:'Druiden Ask',old:1,
+  q:{t:'Korpdrottningens krona',intro:'Djuren i Urskogen har blivit vilda. Vargar, björnar och älgar anfaller alla som kommer nära, och över dem flyger Svartvinge, korpdrottningen. Gå in i skogens hjärta, fäll de fem som styr flockarna och ge skogen dess frid tillbaka.',
+   end:'Det är tyst i skogen nu, men det är en god tystnad. Djuren drar sig undan igen. Skogen minns dig, och det gör jag också.'}},
+ pyramid:{n:'Den begravda pyramiden',host:'oken',req:38,lv:[40,52],giver:'Ökenvandraren Samira',col:'#ffd27a',decor:'kaktus',
+  pal:{f:['#5a4a2e','#604e30','#56462a','#665434'],w:['#8a7046','#846a42','#92764a','#886e44'],top:'#d8b870',face:'#2a2014',fog:.86},
+  mobs:['mumie','skorp','sandgast','gravvakt'],a:'Pyramidens ingång',b:'Faraonens sarkofag',
+  boss:[{n:'Gadd, skorpionmodern',m:'skorp',sc:2,me:[M_('dot','Giftgadd',{cd:8,f:3,deb:'poison',x:.9}),M_('adds','Äggen kläcks',{cd:16,f:8,t:'skorp',c:3})]},
+   {n:'Väktaren Anket',m:'gravvakt',sc:2,me:[M_('cone','Gyllene svep',{cd:8,f:3,x:2}),M_('ring','Sandskalv',{cd:12,f:6,r:170,x:1.8,deb:'stun'})]},
+   {n:'Sandstormen',m:'sandgast',sc:2.2,me:[M_('storm','Virvelsand',{cd:9,f:4,x:1.5}),M_('line','Sandlans',{cd:12,f:7,x:2}),M_('rain','Sandfall',{cd:14,f:10,c:4,x:1.8})]},
+   {n:'Den lindade prästen',m:'mumie',sc:2,me:[M_('glade','Solcirklar',{cd:18,f:8,tip:'Stå i solcirklarna så prästen inte kan läka sig!'}),M_('rain','Förbannelse',{cd:11,f:5,c:4,x:2})]},
+   {n:'Faraon Neb-Ka',m:'gravvakt',sc:2.5,me:[M_('cone','Faraonens dom',{cd:8,f:3,x:2.1}),M_('adds','Res er, tjänare!',{cd:20,f:10,t:'mumie',c:2}),M_('fly','Neb-Ka drar sig in i sarkofagen',{at:.5}),M_('enrage','Solens vrede',{at:.25})]}],
+  q:{t:'Faraonens förbannelse',intro:'Sanden har flyttat sig och blottat toppen av en pyramid. Inne i den har Faraon Neb-Ka vaknat efter tusen år, och förbannelsen sprider sig över Sandhavet. Ta dig igenom gravkamrarna och lägg faraonen tillbaka i sanden.',
+   end:'Stormen har lagt sig och förbannelsen är bruten. Karavanerna kan gå igen. Här är en skatt ur gravkammaren, den är din.'}},
+ leviatan:{n:'Leviatanens grotta',host:'sjunken',req:46,lv:[48,60],giver:'Fiskaren Edvin',col:'#4af0e0',decor:'korall',
+  pal:{f:['#12282c','#142c30','#10242a','#163034'],w:['#1e4a50','#1c464c','#225056','#1e484e'],top:'#3a8a8a',face:'#081416',fog:.83},
+  mobs:['drunk','tangkrok','djupgast','korallskel'],a:'Grottans strand',b:'Leviatanens djup',
+  boss:[{n:'Tångmor',m:'tangkrok',sc:2,me:[M_('dot','Kvävande tång',{cd:9,f:3,deb:'poison',x:.9}),M_('rain','Bläckpölar',{cd:11,f:5,c:4,x:1.9})]},
+   {n:'Kapten Gyllen',m:'drunk',sc:1.9,me:[M_('charge','Ankarkast',{cd:12,f:5,x:1.9}),M_('adds','Alle man!',{cd:18,f:8,t:'drunk',c:2}),M_('cone','Huggande sabel',{cd:8,f:3,x:2})]},
+   {n:'Sirenen',m:'djupgast',sc:2.2,me:[M_('storm','Sirensång',{cd:10,f:4,x:1.4}),M_('ring','Djupets rop',{cd:13,f:8,r:170,x:1.6,deb:'stun'}),M_('freeze','Isande våg',{at:.5,cd:15})]},
+   {n:'Korallväktaren',m:'korallskel',sc:2.2,me:[M_('cone','Korallklo',{cd:8,f:3,x:2}),M_('glade','Pärlor av ljus',{cd:19,f:9,tip:'Stå på pärlorna av ljus så väktaren inte kan läka sig!'}),M_('enrage','Revets vrede',{at:.3})]},
+   {n:'Leviatanen',m:'drunk',sc:2.7,tint:'#1a5a6a',me:[M_('line','Tidvattensstråle',{cd:10,f:5,x:2.2}),M_('rain','Störtsjö',{cd:13,f:8,c:5,x:1.9}),M_('adds','Djupets yngel',{cd:22,f:14,t:'tangkrok',c:2}),M_('fly','Leviatanen dyker ner i djupet',{at:.5})]}],
+  q:{t:'Det som vaknar i djupet',intro:'Mina nät kommer upp tomma, och de som kommer upp är sönderslitna. Något stort har vaknat i grottan under Djupvikens ruiner. De gamla kallade det Leviatanen. Gå ner dit med dina bästa vänner, för den här gången räcker det inte med en harpun.',
+   end:'Havet är lugnt. Igår fick jag den största fångsten i mitt liv. Ta den här, jag hittade den i fiskens mage och den ska vara din.'}},
+ stormtron:{n:'Stormtronen',host:'himmel',req:54,lv:[56,60],giver:'Molnvaktaren Aelin',col:'#c8c0ff',decor:'kristall',
+  pal:{f:['#2a2e44','#2e324a','#282c40','#323650'],w:['#5a6088','#565c82','#626890','#585e86'],top:'#d8dcff',face:'#14162a',fog:.86},
+  mobs:['stormorn','vindgast','askskel2','molnkorp'],a:'Molnporten',b:'Stormkungens tron',
+  boss:[{n:'Vindvakten',m:'vindgast',sc:2.1,me:[M_('line','Vindlans',{cd:9,f:4,x:2}),M_('storm','Virvelvind',{cd:11,f:6,x:1.4})]},
+   {n:'Åskörnen',m:'stormorn',sc:2.2,me:[M_('charge','Störtdyk',{cd:11,f:5,x:1.9}),M_('rain','Blixtnedslag',{cd:10,f:7,c:5,x:1.8})]},
+   {n:'Stormherden',m:'molnkorp',sc:2.4,me:[M_('adds','Flocken!',{cd:16,f:6,t:'molnkorp',c:3}),M_('storm','Fjäderstorm',{cd:10,f:4,x:1.4}),M_('fly','Stormherden lyfter',{at:.5})]},
+   {n:'Blixtväktaren',m:'askskel2',sc:2.1,me:[M_('ring','Åskvåg',{cd:12,f:5,r:170,x:2,deb:'stun'}),M_('cone','Blixtsvärd',{cd:8,f:3,x:2}),M_('enrage','Överladdning',{at:.3})]},
+   {n:'Stormkungen Thyr',m:'askskel2',sc:2.6,tint:'#c8d0ff',me:[M_('storm','Åskkrona',{cd:10,f:5,x:1.6}),M_('line','Blixtspjut',{cd:12,f:8,x:2.2}),M_('adds','Stormens söner',{cd:22,f:14,t:'stormorn',c:2}),M_('fly','Thyr stiger upp i molnen',{at:.5}),M_('freeze','Frusen blixt',{at:.4,cd:16})]}],
+  q:{t:'Tronen i molnen',intro:'Högst upp bland Molntopparna står Stormtronen, där Stormkungen Thyr styr vindarna. Han har slutit sig till Ärkedemonen och låter blixtarna slå ner över dalarna. Klättra upp till hans tron och ta tillbaka himlen.',
+   end:'Himlen är klar. Vindarna lyder ingen kung nu, bara sig själva, som de ska. Ta den här, den är laddad med Thyrs egen blixt.'}},
+ eldhjarta:{n:'Eldhjärtat',host:'vulkan',req:57,lv:[58,60],giver:'Eldvakten Rune',col:'#ff4a10',decor:'sten',
+  pal:{f:['#2c1410','#321812','#28120e','#381a14'],w:['#5a1e10','#541c0e','#62220f','#581d10'],top:'#c04a1a',face:'#140604',fog:.83},
+  mobs:['eldgolem','salamander','glodemon','askkorp'],a:'Kraterns rand',b:'Surtrs härd',
+  boss:[{n:'Magmaklo',m:'eldgolem',sc:1.7,me:[M_('ring','Magmaskalv',{cd:11,f:5,r:170,x:2,deb:'stun'}),M_('rain','Lavaklumpar',{cd:10,f:7,c:4,x:2})]},
+   {n:'Salamanderdrottningen',m:'salamander',sc:2.2,me:[M_('charge','Eldrusning',{cd:11,f:5,x:1.9}),M_('dot','Brännande bett',{cd:9,f:3,deb:'burn',x:.9}),M_('adds','Ynglet',{cd:18,f:10,t:'salamander',c:2})]},
+   {n:'Askprästen',m:'glodemon',sc:2,me:[M_('glade','Svalkande källor',{cd:18,f:8,tip:'Stå i de svalkande källorna så prästen inte kan läka sig!'}),M_('line','Glödstråle',{cd:10,f:5,x:2.1})]},
+   {n:'Glödbjörnen',m:'salamander',sc:2.4,tint:'#ff7a2a',me:[M_('cone','Glödklo',{cd:7,f:3,x:2}),M_('rain','Askmoln',{cd:12,f:7,c:4,x:2}),M_('enrage','Smält raseri',{at:.3})]},
+   {n:'Surtr, eldens herre',m:'glodemon',sc:2.8,me:[M_('storm','Eldstorm',{cd:10,f:5,x:1.6}),M_('cone','Flammande svärd',{cd:8,f:3,x:2.2}),M_('adds','Eldens barn',{cd:22,f:14,t:'eldgolem',c:2}),M_('fly','Surtr försvinner i lavan',{at:.5}),M_('enrage','Ragnarök',{at:.2})]}],
+  q:{t:'Eldfjällets hjärta',intro:'Eldfjället vaknade inte av sig självt. Djupt i kratern, i Eldhjärtat, har Surtr, eldens herre, väckts av Ärkedemonens sigill. Om han får växa i styrka bränner han hela världen. Gå ner i elden och släck honom.',
+   end:'Berget sover igen. Lavan stelnar och röken lättar. Ta det här ur Surtrs härd, ingen förtjänar det mer än du.'}},
+ iskrypta:{n:'Isdrottningens krypta',host:'borg',req:59,lv:[60,60],giver:'Väktaren Frode',col:'#7ab8ff',decor:'kristall',
+  pal:{f:['#1a2232','#1c2638','#18202e','#1e283c'],w:['#3a5478','#365072','#405c80','#385276'],top:'#bcdcff',face:'#0c1220',fog:.84},
+  mobs:['kryptvarg','frostskel','iskorp','kryptgast'],a:'Kryptans trappa',b:'Isdrottningens kista',
+  boss:[{n:'Kryptväktaren',m:'frostskel',sc:2,me:[M_('cone','Isyxa',{cd:8,f:3,x:2}),M_('ring','Kryptans köld',{cd:12,f:6,r:170,x:1.8,deb:'slow'})]},
+   {n:'Isvargarnas mor',m:'kryptvarg',sc:2.1,me:[M_('adds','Ylande!',{cd:15,f:6,t:'kryptvarg',c:3}),M_('charge','Språng',{cd:12,f:8,x:1.9})]},
+   {n:'Den frusna prästinnan',m:'kryptgast',sc:2.2,me:[M_('glade','Varma lyktor',{cd:18,f:8,tip:'Stå vid de varma lyktorna så prästinnan inte kan läka sig!'}),M_('storm','Iskransen',{cd:11,f:5,x:1.5}),M_('freeze','Isgrepp',{at:.5,cd:14})]},
+   {n:'Frostjätten',m:'frostskel',sc:2.5,tint:'#9ac8ff',me:[M_('rain','Isblock',{cd:11,f:5,c:4,x:2.1}),M_('ring','Jättesteg',{cd:13,f:8,r:180,x:2,deb:'stun'}),M_('enrage','Jättens vrede',{at:.3})]},
+   {n:'Isdrottningen Skadi',m:'kryptgast',sc:2.8,tint:'#eef6ff',me:[M_('line','Islans',{cd:10,f:5,x:2.2}),M_('storm','Vinterkrona',{cd:11,f:7,x:1.6}),M_('adds','Mina väktare',{cd:22,f:14,t:'frostskel',c:2}),M_('fly','Skadi fryser in sig i isen',{at:.5}),M_('freeze','Evig vinter',{at:.35,cd:16})]}],
+  q:{t:'Isdrottningens sista vila',intro:'Under Isborgen ligger en krypta som ingen öppnat på tusen år. Nu står dörren på glänt, och Isdrottningen Skadi har lämnat sin kista. Hennes väktare samlas i borgen ovanför. Gå ner i kryptan och för henne tillbaka till sin sömn.',
+   end:'Kistan är stängd och isen har slutat växa. Isborgen är bara en borg igen. Den här låg vid hennes fötter. Nu är den din.'}}};
+const VDK=Object.keys(VD).filter(k=>!VD[k].old);
+function vdz(z){return z==='urskog'||!!(VD[z]&&!VD[z].old)}
+for(const k of VDK){const D=VD[k];ZN[k]=D.n;ZLV[k]=D.lv;PCOL[k]=D.col;WINST[k]=D.n;PAL[k]=D.pal;DECOR[k]=D.decor;D.boss.forEach(b=>{b.t=VDM[b.m]})}
+// labyrinten
+for(const k of VDK){const D=VD[k];GEN11[k]=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=9,S6=6;M.fill(1);const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0};
+ const ox=cx=>2+cx*S6,oy=cy=>2+cy*S6;const vis=new Set(),E=new Map(),key=(x,y)=>x+','+y,nb=(a,b)=>{(E.get(a)||E.set(a,[]).get(a)).push(b);(E.get(b)||E.set(b,[]).get(b)).push(a)};
+ const st=[[0,0]];vis.add('0,0');while(st.length){const [x,y]=st[st.length-1];const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy]).filter(([a,b])=>a>=0&&b>=0&&a<C&&b<C&&!vis.has(key(a,b)));if(!opts.length){st.pop();continue}const [a,b]=opts[(R()*opts.length)|0];vis.add(key(a,b));nb(key(x,y),key(a,b));st.push([a,b])}
+ for(let cy=0;cy<C;cy++)for(let cx=0;cx<C;cx++){for(let y=1;y<=4;y++)for(let x=1;x<=4;x++)set(ox(cx)+x,oy(cy)+y);for(const kk of E.get(key(cx,cy))||[]){const [a,b]=kk.split(',').map(Number);if(a===cx+1)for(let y=2;y<=3;y++)for(let x=5;x<=6;x++)set(ox(cx)+x,oy(cy)+y);if(b===cy+1)for(let x=2;x<=3;x++)for(let y=5;y<=6;y++)set(ox(cx)+x,oy(cy)+y)}}
+ const prev=new Map([['0,0',null]]),q=['0,0'];while(q.length){const c=q.shift();for(const n2 of E.get(c)||[])if(!prev.has(n2)){prev.set(n2,c);q.push(n2)}}
+ const path=[];let c=key(C-1,C-1);while(c){path.unshift(c);c=prev.get(c)}const onPath=new Set(path);
+ const ctr=kk=>{const [a,b]=kk.split(',').map(Number);return[(ox(a)+3)*T,(oy(b)+3)*T]};
+ const bossAt=[1,2,3,4,5].map(i=>Math.min(path.length-1,Math.round(path.length*i/5.2)));bossAt[4]=path.length-1;
+ bossAt.forEach((pi,i)=>{const [a,b]=path[pi].split(',').map(Number);const cx2=ox(a)+3,cy2=oy(b)+3;for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if(Math.hypot(x,y)<=4.2){const tx=cx2+x,ty=cy2+y;const ca=Math.floor((tx-2)/S6),cb=Math.floor((ty-2)/S6);if(ca===a&&cb===b||Math.hypot(x,y)<3)set(tx,ty)}
+  const [px,py]=ctr(path[pi]);const B=D.boss[i];Z.camps.push({id:k+':boss'+(i+1),x:px,y:py,t:B.t,boss:true,rare:B.n,vb:i+1})});
+ const bossSet=new Set(bossAt.map(i=>path[i]));let n=0;const sec=kk=>{const i=path.indexOf(kk);if(i<0)return 2;return bossAt.findIndex(b=>i<=b)};const ms=D.mobs.map(x=>VDM[x]);
+ for(const kk of E.keys()){if(kk==='0,0'||bossSet.has(kk))continue;if(R()>(onPath.has(kk)?.7:.45))continue;const [px,py]=ctr(kk);const s=Math.max(0,sec(kk));const types=[ms[s%ms.length],ms[(s+1)%ms.length],ms[(s+2)%ms.length]];const cnt=onPath.has(kk)?2+((R()*2)|0):1+((R()*2)|0);
+  const nbs=E.get(kk)||[];const pat=R()<.3&&nbs.length?ctr(nbs[(R()*nbs.length)|0]):null;
+  for(let j=0;j<cnt;j++){const a=j/cnt*6.283;Z.camps.push({id:k+':boss:m'+(n++),x:px+Math.cos(a)*36,y:py+Math.sin(a)*30,t:types[(R()*types.length)|0],pat:j===0?pat:null,grp:kk})}}
+ const [ax,ay]=ctr('0,0'),[bx,by]=ctr(path[path.length-1]);Z.sx=ax;Z.sy=ay+20;Z.portals=[{x:ax-60,y:ay-40,to:D.host}];Z.vdExit={x:bx+70,y:by+40};
+ Z.labels.push({x:ax,y:ay-80,t:'A · '+D.a},{x:bx,y:by-110,t:'B · '+D.b});
+ for(const kk of E.keys()){const [px,py]=ctr(kk);if(R()<.6)Z.torches.push({x:px+(R()<.5?-1:1)*1.6*T,y:py-1.6*T,post:1})}
+ for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(M[y*N+x]===1&&R()<.05&&(M[y*N+x+1]===0||M[(y+1)*N+x]===0))Z.decor.push({x:(x+.5)*T,y:(y+.9)*T,k:D.decor,s:.8+R()*.5,ph:R()*6})}}
+// nivå: lika högt som den starkaste i gruppen, inom dungeonens spann
+function vdGroupL(){let L=hero.lvl;if(P.party)for(const m of P.party.mem){const q=peers.get(m.p);if(q&&q.l)L=Math.max(L,q.l|0)}return L}
+{const _ct=campTick;campTick=function(){if(Z&&VD[Z.z]&&!VD[Z.z].old){const D=VD[Z.z];const L=Math.max(D.lv[0],Math.min(D.lv[1],vdGroupL()+1));for(const c of Z.camps)c.lv=c.vb?Math.min(62,L+2):L}return _ct.apply(this,arguments)}}
+function vdInit(m){m.vm=1;m.urInit=1;const D=VD[Z.z];const c=Z.camps.find(x=>x.id===m.cid);if(!c||!D)return;const b=MT[m.t],K=vdK(m.lv);
+ if(c.vb){const B=D.boss[c.vb-1];m.vb=c.vb;m.vbc=B;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(b.r*Math.min(B.sc,2.2));m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg*=1.4*K;m.mt={};m.aggro=0;m.el=1;if(B.tint)m.vtint=B.tint}
+ else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg*=3.4*K*Math.sqrt(13/b.dmg);m.pat=c.pat;m.grp=c.grp;if(b.rng){m.ranged=1;m.cast=2+Math.random()*2}}
+ m.xp=Math.round(m.xp*(m.vb?6:2.5));m.hx=c.x;m.hy=c.y}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!Z||!VD[Z.z]||VD[Z.z].old)return;try{const D=VD[Z.z];for(const m of mobs)if(!m.urInit&&m.cid&&String(m.cid).startsWith(Z.z+':'))vdInit(m);
+ if(Z.vdExit&&Z.cs[Z.z+':boss5']&&Z.cs[Z.z+':boss5'].dead>Date.now()&&Math.hypot(P.x-Z.vdExit.x,P.y-Z.vdExit.y+30)<40&&portalCd<=0){msg('Du har tagit dig igenom '+D.n+'!');travel(D.host)}}catch(e){}}}
+function vdAdd(t,x,y,lv){const m=mkMobFrom(t,lv,x,y,{});m.urAdd=1;m.urInit=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg*=3.4*vdK(lv)*Math.sqrt(13/MT[t].dmg);m.xp=0;m.rewarded=1;if(MT[t].rng){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
+// bossarnas mekaniker byggs av byggklossar
+function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a'),z=Z.z;
+ B.me.forEach((e,i)=>{const id='e'+i;
+  if(e.k==='enrage'){if(f<e.at&&!m.rage){m.rage=1;m.dmg*=1.3;m.sp*=1.25;say(e.n+'!','#ff3a3a')}return}
+  if(e.k==='fly'){if(f<e.at&&!m.flew){m.flew=1;m.flyT=8;say(e.n+'!','#c8b8ff');msg(e.n+'! Spring undan markeringarna.');for(let s=0;s<6;s++)setTimeout(()=>{if(Z&&Z.z===z&&P.dead<=0)for(let j=0;j<3;j++)urTel({k:'circle',x:P.x+(Math.random()-.5)*240,y:P.y+(Math.random()-.5)*160,r:55,m:1.3,dmg:m.dmg*1.6})},s*1300)}return}
+  if(e.k==='freeze'){if(f<e.at&&urCD(m,id,e.cd||14,0)){say(e.n+'!','#9be0ff');applyPDeb('freeze')}return}
+  if(!urCD(m,id,e.cd,e.f))return;
+  if(e.k==='adds'){say(e.n);for(let j=0;j<(e.c||2);j++){const aa=Math.random()*6.28;vdAdd(VDM[e.t],m.x+Math.cos(aa)*130,m.y+Math.sin(aa)*85,m.lv)}}
+  else if(e.k==='ring'){say(e.n+'!');urTel({k:'ring',x:m.x,y:m.y,r:e.r||170,m:1.6,dmg:m.dmg*(e.x||2),deb:e.deb})}
+  else if(e.k==='charge'){say(e.n+'!');const ln=Math.min(420,d+120),aa=a;urTel({k:'line',x:m.x,y:m.y,a:aa,len:ln,w:30,m:1.2,dmg:m.dmg*(e.x||1.8),cb:()=>{const nx=m.x+Math.cos(aa)*ln*.9,ny=m.y+Math.sin(aa)*ln*.9;if(!blocked(nx,ny,m.r))Object.assign(m,{x:nx,y:ny})}})}
+  else if(e.k==='line'){say(e.n+'!');urTel({k:'line',x:m.x,y:m.y,a,len:460,w:28,m:1.3,dmg:m.dmg*(e.x||2)})}
+  else if(e.k==='cone'){say(e.n+'!');urTel({k:'cone',x:m.x,y:m.y,a,r:230,sp:.75,m:1.2,dmg:m.dmg*(e.x||2)})}
+  else if(e.k==='rain'){say(e.n+'!');for(let j=0;j<(e.c||4);j++)urTel({k:'circle',x:P.x+(Math.random()-.5)*220,y:P.y+(Math.random()-.5)*140,r:58,m:1.6,dmg:m.dmg*(e.x||2)})}
+  else if(e.k==='storm'){say(e.n+'!');for(let j=0;j<6;j++){const aa=j/6*6.28;urTel({k:'circle',x:P.x+Math.cos(aa)*110,y:P.y+Math.sin(aa)*70,r:50,m:1.4,dmg:m.dmg*(e.x||1.4)})}urTel({k:'circle',x:P.x,y:P.y,r:50,m:1.6,dmg:m.dmg*(e.x||1.4)})}
+  else if(e.k==='dot'){if(d<100){say(e.n);applyPDeb(e.deb||'poison');hurtP(m.dmg*(e.x||.8))}else m.mt[id]=1}
+  else if(e.k==='glade'){say(e.n,'#7dff9a');m.glades=[];for(let j=0;j<2;j++){const aa=Math.random()*6.28;const gl={k:'glade',x:m.hx+Math.cos(aa)*150,y:m.hy+Math.sin(aa)*100,r:60,t:9,m:9,dmg:0};UTG.push(gl);m.glades.push(gl)}msg(e.tip||'Stå i de gröna cirklarna!')}});
+ if(m.glades)for(const gl of m.glades)if(!gl.done&&!urInside(gl,P.x,P.y))m.hp=Math.min(m.mhp,m.hp+m.mhp*.012*dt)}
+{const _ai=mobAI;mobAI=function(m,dt){const r=_ai.apply(this,arguments);if(m&&m.vbc&&!m.dead&&m.aggro&&P.dead<=0&&!(m.flyT>0)&&!(m.db&&(m.db.stun||m.db.freeze)))try{vdBoss(m,dt,Math.hypot(P.x-m.x,P.y-m.y))}catch(e){}return r}}
+// monstren ritas som sina förebilder, med dungeonens färg
+{const _dm=drawMob;drawMob=function(m,tm){const b=m&&MT[m.t];if(!b||b.look==null||m.ai)return _dm.apply(this,arguments);
+ if(b.look==='bird'){const t0=m.t;m.vbird=b;urBird(m,tm);return}
+ const t0=m.t,lk=b.look,tn=m.tint;
+ if(lk>=UT0&&URD[lk]){const o=Object.assign({},URD[lk],b.q||{});if(m.vtint){o.c=m.vtint}if(m.vb)o.glow=(b.au||'#ff6a3a')+'';urQuad(m,tm,o)}
+ else{m.t=lk;m.tint=m.vtint||b.col;try{_dm.call(this,m,tm)}finally{m.t=t0;m.tint=tn}}
+ if(b.au&&!(m.flyT>0)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=m.vb?.55:.3;const rr=m.r*(m.vb?2.2:1.6);const gl=g.createRadialGradient(m.x,m.y,2,m.x,m.y,rr);gl.addColorStop(0,b.au);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.beginPath();g.ellipse(m.x,m.y,rr,rr*.5,0,0,7);g.fill();g.restore()}
+ if(m.flyT>0){g.save();g.globalAlpha=.35+.15*Math.sin(tm*6);g.strokeStyle='#d8e8ff';g.fillStyle='rgba(200,220,255,.18)';g.lineWidth=3;g.beginPath();g.ellipse(m.x,m.y-m.r,m.r*1.8,m.r*2,0,0,7);g.fill();g.stroke();g.restore()}}}
+// markeringar och utgång ritas även i de nya dungeonerna
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{if(!Z||!VD[Z.z]||VD[Z.z].old||!Z.vdExit)return;const st=Z.cs[Z.z+':boss5'];if(st&&st.dead>Date.now()){const e=Z.vdExit,c=VD[Z.z].col;g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(e.x,e.y-30,0,e.x,e.y-30,60);gl.addColorStop(0,c);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.globalAlpha=.8;g.beginPath();g.arc(e.x,e.y-30,60,0,7);g.fill();g.restore()}}catch(e){}}}
+// portaler i varje zon
+{const _pg=postGen;postGen=function(Zn){const r=_pg.apply(this,arguments);try{for(const k of VDK){const D=VD[k];if(Zn&&Zn.z===D.host&&!Zn['vdP'+k]){Zn['vdP'+k]=1;const s=openSpot(Zn,(Zn.C+9)*T,(Zn.C-4)*T)||openSpot(Zn,Zn.C*T,Zn.C*T);if(s){Zn.portals.push({x:s.x,y:s.y,to:k});Zn.labels.push({x:s.x,y:s.y-70,t:D.n+' · nivå '+D.req+'+ · 5 spelare'})}}}}catch(e){}return r}}
+{const _tr=travel;travel=function(to,o){const D=VD[to];if(D&&!D.old&&hero&&hero.lvl<D.req){msg(D.n+' kräver nivå '+D.req);portalCd=2;P.y+=30;return}const r=_tr.apply(this,arguments);if(D&&!D.old){UTG.length=0;setTimeout(()=>msg(D.n+' · ta med en tank, en healer och massor av dps'),800)}return r}}
+{const _di=die;die=function(){if(Z&&VD[Z.z]&&!VD[Z.z].old){const g0=hero.gold;const r=_di.apply(this,arguments);hero.gold=g0;return r}return _di.apply(this,arguments)}}
+// ======= lore-uppdrag för varje dungeon =======
+// hero.dgq[k] = {s:1 aktiv / 2 klar, b: vilka bossar som är fällda}
+function dqGet(k){hero.dgq=hero.dgq||{};return hero.dgq[k]}
+function dqCheck(){if(!hero||!Z||CIN)return;hero.dgq=hero.dgq||{};for(const k in VD){const D=VD[k];if(Z.z===D.host&&hero.lvl>=D.req&&!hero.dgq[k]){hero.dgq[k]={s:1,b:0};dirty=1;msg('Nytt dungeonuppdrag: '+D.q.t);try{startCin(D.giver,D.q.intro+' Portalen till '+D.n+' finns här i '+ZN[D.host]+'.',P.x,P.y,9)}catch(e){}try{snd('quest')}catch(e){}break}}}
+function dqBoss(m){if(!hero||!Z)return;const k=Z.z,D=VD[k];if(!D)return;const i=D.old?m.ub:m.vb;if(!i)return;const q=dqGet(k);if(!q||q.s!==1)return;const bit=1<<(i-1);if(q.b&bit)return;q.b|=bit;dirty=1;let n=0;for(let j=0;j<5;j++)if(q.b&(1<<j))n++;
+ msg(D.q.t+': '+n+'/5 bossar fällda');if(n>=5){q.s=2;const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.6);hero.gold+=lv*120;bagAdd(mkItem(Math.min(62,lv+2),.8,hero.cls));msg('Uppdraget klart! +'+lv*120+' guld och en fin belöning i väskan');try{snd('lvl')}catch(e){}setTimeout(()=>{try{startCin(D.giver,D.q.end,P.x,P.y,8)}catch(e){}},1500)}}
+function dqTrack(qt){if(!hero||!hero.dgq)return;for(const k in hero.dgq){const q=hero.dgq[k],D=VD[k];if(!D||q.s!==1)continue;let n=0;for(let j=0;j<5;j++)if(q.b&(1<<j))n++;qt.push('Dungeon: '+D.q.t+' '+n+'/5')}}
+{const _k=kill;kill=function(m){const was=m&&m.dead;const r=_k.apply(this,arguments);try{if(m&&!was&&(m.vb||m.ub))dqBoss(m)}catch(e){}return r}}
+{const _tr2=travel;travel=function(){const r=_tr2.apply(this,arguments);setTimeout(()=>{try{dqCheck()}catch(e){}},2500);return r}}
+{const _bg=begin;begin=function(h){const r=_bg.apply(this,arguments);setTimeout(()=>{try{dqCheck()}catch(e){}},6000);return r}}
+{let _dqt=0;const _u=update;update=function(dt){_u.apply(this,arguments);_dqt-=dt||0;if(_dqt<=0){_dqt=3;try{dqCheck()}catch(e){}}}}
+{const _fh=fixHero;fixHero=function(h){const n=_fh(h);if(n&&h&&h.dgq&&typeof h.dgq==='object'){n.dgq={};for(const k in h.dgq){const q=h.dgq[k];if(VD[k]&&q&&typeof q==='object')n.dgq[k]={s:Math.max(1,Math.min(2,q.s|0)),b:(q.b|0)&31}}}return n}}
+{const _ql=pQuestLog;pQuestLog=function(){_ql.apply(this,arguments);try{const rows=[];for(const k in VD){const D=VD[k],q=hero.dgq&&hero.dgq[k];let n=0;if(q)for(let j=0;j<5;j++)if(q.b&(1<<j))n++;
+ rows.push(LI(D.q.t+' · '+D.n,!q?(hero.lvl<D.req?'Låses upp på nivå '+D.req+' i '+ZN[D.host]:'Res till '+ZN[D.host]+' och prata med '+D.giver):q.s===2?'Klar':'Bossar fällda '+n+'/5 · portalen finns i '+ZN[D.host],q&&q.s===2?'#9fe39a':D.col||'#9fe39a'))}
+ pnlB.append(H3('Dungeonuppdrag'),el('div',{className:'list'},...rows))}catch(e){}}}
+// hjälande förmågor: hälften så starka och 20 % dyrare
+{const VHT=new Set(['grpheal','allyheal','hotally','hot','chainheal','nova']);const _al=abList;abList=function(){return _al().map(a=>{if(!a||a.t==='basic')return a;const isH=VHT.has(a.t)||(a.heal&&(a.t==='target'||a.t==='buff'));if(!isH)return a;const o=Object.assign({},a);if(o.f)o.f*=.5;if(o.heal)o.heal*=.5;if(o.mp)o.mp=Math.ceil(o.mp*1.2);return o})}}
+
+// ======= kill streak: var 100:e kill i rad ger mer erfarenhet, upp till 10x. Slå ett monster inom 6,5 s annars bryts den =======
+const KS={n:0,last:0,on:0};
+function ksMul(){return Math.min(10,1+Math.floor(KS.n/100))}
+function ksBreak(){if(KS.n>=10)msg('Kill streak bruten · '+KS.n+' i rad');KS.n=0}
+{const _hm=hitMob;hitMob=function(m,d,o){if(m&&!m.dead&&hero&&!(o&&o.dot))KS.last=performance.now();return _hm.apply(this,arguments)}}
+{const _rw=reward;reward=function(m,shared){if(!m||m.rewarded)return _rw.apply(this,arguments);let mine=!shared||m.myDmg>0;if(mine){KS.n++;KS.last=performance.now();hero.cnt=hero.cnt||{};if(KS.n>(hero.cnt.ksRec|0)){hero.cnt.ksRec=KS.n;dirty=1}
+  if(KS.n%100===0&&KS.n<=900){const x=ksMul();msg('Kill streak '+KS.n+'! Nu får du '+x+'x erfarenhet');pop(P.x,P.y-90,KS.n+' KILL STREAK · '+x+'x XP','#ffcf3a');try{snd('lvl')}catch(e){}try{checkAch()}catch(e){}}}
+ KS.on=mine?1:0;try{return _rw.apply(this,arguments)}finally{KS.on=0}}}
+{const _gx=gainXp;gainXp=function(x){if(KS.on&&x>0)x*=ksMul();return _gx.apply(this,[x,...[].slice.call(arguments,1)])}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{if(KS.n>0&&(performance.now()-KS.last>6500||P.dead>0))ksBreak();
+ let e=document.getElementById('ksbar');if(!e){e=document.createElement('div');e.id='ksbar';e.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 13px "Alegreya Sans",sans-serif;color:#ffcf3a;text-shadow:0 1px 3px #000;text-align:center;display:none';document.body.appendChild(e)}
+ const show=KS.n>=5,k=show?KS.n+'|'+ksMul()+'|'+Math.ceil((6500-(performance.now()-KS.last))/500):'';if(e._k!==k){e._k=k;if(!show)e.style.display='none';else{const left=Math.max(0,6.5-(performance.now()-KS.last)/1000);e.style.display='block';e.textContent='Kill streak '+KS.n+' · '+ksMul()+'x XP'+(left<3?' · '+left.toFixed(1)+' s':'')+(KS.n<900?' · nästa vid '+(Math.floor(KS.n/100)+1)*100:'')}}}catch(e){}}}
+{const a=['ksrec','Obruten','Nå en kill streak på 100',15,h=>(h.cnt.ksRec|0)>=100];Object.defineProperty(a,2,{get(){return 'Nå en kill streak på 100 · ditt rekord: '+((hero&&hero.cnt&&hero.cnt.ksRec)|0)}});ACH.push(a,['ks500','Blodtörst','Nå en kill streak på 500',25,h=>(h.cnt.ksRec|0)>=500],['ks900','Ostoppbar','Nå en kill streak på 900 (10x XP)',50,h=>(h.cnt.ksRec|0)>=900])}
 
 requestAnimationFrame(frame);
