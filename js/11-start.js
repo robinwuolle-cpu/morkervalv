@@ -556,7 +556,7 @@ let bfT=0,bfKey='';
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(!hero)return;bfT-=dt||0;if(bfT>0)return;bfT=.25;const l=bfMine(),k=l.map(i=>i.k).join(',');if(k!==bfKey){bfKey=k;LKF=lkFull()}bfHud(l)}catch(e){}}}
 // HUD: ikonrad ovanför livmätaren
 let bfRow=null;
-function bfHud(l){if(!bfRow){bfRow=el('div',{id:'bfRow'});const hb=document.querySelector('#hud .bars .hpb');if(!hb)return;hb.before(bfRow);const st=document.createElement('style');st.textContent='#bfRow{display:flex;gap:3px;height:22px;margin:1px 0 2px;flex-wrap:nowrap;overflow:hidden}#bfRow:empty{display:none}#bfRow .bi{position:relative;width:22px;height:22px}#bfRow canvas{width:22px;height:22px;display:block}#bfRow b{position:absolute;right:-2px;bottom:-3px;font:800 9px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}#dbuf{display:none!important}';document.head.append(st)}
+function bfHud(l){if(!bfRow){bfRow=el('div',{id:'bfRow'});const hb=document.querySelector('#hud .bars .xp');if(!hb)return;hb.after(bfRow);const st=document.createElement('style');st.textContent='#bfRow{display:flex;gap:3px;height:22px;margin:4px 0 0;flex-wrap:nowrap;overflow:hidden}#bfRow .bi{position:relative;width:22px;height:22px}#bfRow canvas{width:22px;height:22px;display:block}#bfRow b{position:absolute;right:-2px;bottom:-3px;font:800 9px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}#dbuf{display:none!important}';document.head.append(st)}
  const kids=[...bfRow.children];l=l.slice(0,10);while(kids.length>l.length)kids.pop().remove();
  l.forEach((it,i)=>{let d=bfRow.children[i];if(!d){d=el('div',{className:'bi'});const cv=el('canvas',{width:44,height:44});d.append(cv,el('b'));bfRow.append(d)}const cv=d.firstChild,c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,22,22);bfDraw(c,11,11,20,it);
   d.title=BFI[it.k][3];const tt=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+'h':it.t>=60?Math.floor(it.t/60)+'m':Math.ceil(it.t)+'';d.lastChild.textContent=tt})}
@@ -1042,8 +1042,8 @@ GEN11.urskog=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=9,S6=6;M.fill(1);const set=(x,
 {const _ct=campTick;campTick=function(){if(Z&&Z.z==='urskog'){let L=hero.lvl;if(P.party)for(const m of P.party.mem){const q=peers.get(m.p);if(q&&q.l)L=Math.max(L,q.l|0)}L=Math.max(35,Math.min(60,L+1));for(const c of Z.camps)c.lv=c.ub?L+2:L}return _ct.apply(this,arguments)}}
 // när djuren dyker upp: eliter, roller och bossar
 function urInit(m){m.vm=1;m.urInit=1;const c=Z.camps.find(x=>x.id===m.cid);if(!c)return;
- if(c.ub){const B=UBOSS[c.ub-1];m.ub=c.ub;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(MT[m.t].r*B.sc);m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg*=1.4*vdK(m.lv);m.mt={};m.aggro=0;m.el=1}
- else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg*=3.4*vdK(m.lv)*Math.sqrt(13/MT[m.t].dmg);m.pat=c.pat;m.grp=c.grp;if(m.t===UK){m.ranged=1;m.cast=2+Math.random()*2}}
+ if(c.ub){const B=UBOSS[c.ub-1];m.ub=c.ub;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(MT[m.t].r*B.sc);m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg=vdDmg(m.lv,m.t)*1.5;m.mt={};m.aggro=0;m.el=1}
+ else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg=vdDmg(m.lv,m.t);m.pat=c.pat;m.grp=c.grp;if(m.t===UK){m.ranged=1;m.cast=2+Math.random()*2}}
  m.xp=Math.round(m.xp*(m.ub?6:2.5));m.hx=c.x;m.hy=c.y}
 {const _u=update;update=function(dt){_u.apply(this,arguments);if(!Z||!vdz(Z.z))return;try{if(Z.z==='urskog')for(const m of mobs)if(!m.urInit&&(m.cid&&String(m.cid).startsWith('urs:')||m.urAdd))urInit(m);urTick(dt||0)}catch(e){}}}
 // markeringar på marken: gå ur dem
@@ -1077,7 +1077,7 @@ function urAggro(m){if(m.aggro)return;m.aggro=1;for(const o of mobs)if(o!==m&&o.
  _ai.apply(this,arguments);if(m.ub&&!m.dead)urBoss(m,dt,d)}}
 {const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.vm){if(m.flyT>0){pop(m.x,m.y-80,'Utom räckhåll','#c8c8d8');return}urAggro(m)}return _hm.apply(this,arguments)}}
 // bossarnas mekaniker
-function urAdd(t,x,y,lvm){const m=mkMobFrom(t,Math.max(35,hero.lvl),x,y,{});m.urAdd=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg*=3.4*vdK(m.lv)*Math.sqrt(13/MT[t].dmg);m.xp=0;m.rewarded=1;if(t===UK){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
+function urAdd(t,x,y,lvm){const m=mkMobFrom(t,Math.max(35,hero.lvl),x,y,{});m.urAdd=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg=vdDmg(m.lv,t);m.xp=0;m.rewarded=1;if(t===UK){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 function urCD(m,k,cd,first){if(m.mt[k]==null)m.mt[k]=first!=null?first:cd;return m.mt[k]<=0?(m.mt[k]=cd,true):false}
 function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a');
  if(m.ub===1){// Gråfäll: ylande flock, strupgrepp, raseri
@@ -1141,7 +1141,9 @@ const URD={[UW]:{c:'#6f6e72',belly:'#a8a6aa',bl:30,bh:14,lh:13,nh:3,hs:6,sn:6,ea
 {const _di=die;die=function(){if(Z&&Z.z==='urskog'){const g0=hero.gold;const r=_di.apply(this,arguments);hero.gold=g0;return r}return _di.apply(this,arguments)}}
 
 /* =================== Zondungeons: en 5-mannadungeon i varje zon, samma labyrint-motor som Urskogens hjärta =================== */
-function vdK(L){return Math.max(.45,Math.min(1,((L||36)+10)/45))}
+// dungeonmonstrens skada sätts direkt (ingen natt- eller affix-bonus ovanpå): ungefär 120–210 per träff på en utrustad nivå 35, bossar 1,5x
+function vdDmg(lv,t){const b=MT[t]||{dmg:13};return 13*3.9*(1+.25*((lv||36)-1))*vdK(lv)*Math.max(.85,Math.min(1.15,Math.sqrt((b.dmg||13)/13)))}
+function vdK(L){return Math.max(.2,Math.min(1,Math.pow((L||60)/60,1.5)))}
 const VDT0=MT.length;
 // nya monster: look = vilket monster de ritas som, q = färger för fyrfotingar, bc = färg för fåglar, rng = distansmonster
 const VDM={};
@@ -1299,12 +1301,12 @@ for(const k of VDK){const D=VD[k];GEN11[k]=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=
 function vdGroupL(){let L=hero.lvl;if(P.party)for(const m of P.party.mem){const q=peers.get(m.p);if(q&&q.l)L=Math.max(L,q.l|0)}return L}
 {const _ct=campTick;campTick=function(){if(Z&&VD[Z.z]&&!VD[Z.z].old){const D=VD[Z.z];const L=Math.max(D.lv[0],Math.min(D.lv[1],vdGroupL()+1));for(const c of Z.camps)c.lv=c.vb?Math.min(62,L+2):L}return _ct.apply(this,arguments)}}
 function vdInit(m){m.vm=1;m.urInit=1;const D=VD[Z.z];const c=Z.camps.find(x=>x.id===m.cid);if(!c||!D)return;const b=MT[m.t],K=vdK(m.lv);
- if(c.vb){const B=D.boss[c.vb-1];m.vb=c.vb;m.vbc=B;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(b.r*Math.min(B.sc,2.2));m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg*=1.4*K;m.mt={};m.aggro=0;m.el=1;if(B.tint)m.vtint=B.tint}
- else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg*=3.4*K*Math.sqrt(13/b.dmg);m.pat=c.pat;m.grp=c.grp;if(b.rng){m.ranged=1;m.cast=2+Math.random()*2}}
+ if(c.vb){const B=D.boss[c.vb-1];m.vb=c.vb;m.vbc=B;m.bn=B.n;m.name=B.n.split(',')[0];m.bsc=B.sc;m.r=Math.round(b.r*Math.min(B.sc,2.2));m.mhp*=2.2;m.hp=Math.min(m.hp,m.mhp);m.dmg=vdDmg(m.lv,m.t)*1.5;m.mt={};m.aggro=0;m.el=1;if(B.tint)m.vtint=B.tint}
+ else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg=vdDmg(m.lv,m.t);m.pat=c.pat;m.grp=c.grp;if(b.rng){m.ranged=1;m.cast=2+Math.random()*2}}
  m.xp=Math.round(m.xp*(m.vb?6:2.5));m.hx=c.x;m.hy=c.y}
 {const _u=update;update=function(dt){_u.apply(this,arguments);if(!Z||!VD[Z.z]||VD[Z.z].old)return;try{const D=VD[Z.z];for(const m of mobs)if(!m.urInit&&m.cid&&String(m.cid).startsWith(Z.z+':'))vdInit(m);
  if(Z.vdExit&&Z.cs[Z.z+':boss5']&&Z.cs[Z.z+':boss5'].dead>Date.now()&&Math.hypot(P.x-Z.vdExit.x,P.y-Z.vdExit.y+30)<40&&portalCd<=0){msg('Du har tagit dig igenom '+D.n+'!');travel(D.host)}}catch(e){}}}
-function vdAdd(t,x,y,lv){const m=mkMobFrom(t,lv,x,y,{});m.urAdd=1;m.urInit=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg*=3.4*vdK(lv)*Math.sqrt(13/MT[t].dmg);m.xp=0;m.rewarded=1;if(MT[t].rng){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
+function vdAdd(t,x,y,lv){const m=mkMobFrom(t,lv,x,y,{});m.urAdd=1;m.urInit=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg=vdDmg(lv,t);m.xp=0;m.rewarded=1;if(MT[t].rng){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 // bossarnas mekaniker byggs av byggklossar
 function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a'),z=Z.z;
  B.me.forEach((e,i)=>{const id='e'+i;
@@ -1356,17 +1358,51 @@ function dqTrack(qt){if(!hero||!hero.dgq)return;for(const k in hero.dgq){const q
 {const VHT=new Set(['grpheal','allyheal','hotally','hot','chainheal','nova']);const _al=abList;abList=function(){return _al().map(a=>{if(!a||a.t==='basic')return a;const isH=VHT.has(a.t)||(a.heal&&(a.t==='target'||a.t==='buff'));if(!isH)return a;const o=Object.assign({},a);if(o.f)o.f*=.5;if(o.heal)o.heal*=.5;if(o.mp)o.mp=Math.ceil(o.mp*1.2);return o})}}
 
 // ======= kill streak: var 100:e kill i rad ger mer erfarenhet, upp till 10x. Slå ett monster inom 6,5 s annars bryts den =======
-const KS={n:0,last:0,on:0};
+const KS={n:0,last:0,on:0,best:0},KSC=['#ffffff','#7dff9a','#5ad0ff','#4a8aff','#b06aff','#ff6ad0','#ff8a2a','#ffcf3a','#ff4a3a','#ff2a6a','#fff3a0'];
 function ksMul(){return Math.min(10,1+Math.floor(KS.n/100))}
-function ksBreak(){if(KS.n>=10)msg('Kill streak bruten · '+KS.n+' i rad');KS.n=0}
+function ksCol(){return KSC[ksMul()]||'#fff'}
+function ksSnd(k){try{if(!AC||!AUD||!AUD.sfx||!SETG.sfx)return;const t=AC.currentTime+.01;
+ if(k==='tick'){aTone(t,880+KS.n%100*4,.09,{type:'triangle',v:.035})}
+ else if(k==='tier'){const x=ksMul(),b=220*Math.pow(2,(x-2)/12*2);[0,4,7,12].forEach((s,i)=>aTone(t+i*.09,b*Math.pow(2,s/12),.5,{type:'sawtooth',v:.05,lp:2600,rv:.35}));aTone(t+.36,b*2,1.1,{type:'triangle',v:.07,rv:.5});aNoise(t,.5,{f:3000,v:.04,ft:'highpass'})}
+ else if(k==='brk'){aTone(t,520,.6,{type:'sawtooth',f2:110,v:.05,lp:1400,rv:.3});aTone(t+.08,390,.7,{type:'triangle',f2:90,v:.04})}
+ else if(k==='rec'){[0,7,12,16,19].forEach((s,i)=>aTone(t+i*.07,523*Math.pow(2,s/12),.45,{type:'triangle',v:.05,rv:.4}))}}catch(e){}}
+// stor text mitt på skärmen
+function ksBanner(t1,t2,col){let e=document.getElementById('ksban');if(!e){e=document.createElement('div');e.id='ksban';e.style.cssText='position:fixed;left:50%;top:64%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;font-family:"Alegreya Sans",sans-serif;opacity:0;transition:opacity .25s';document.body.appendChild(e);
+  const st=document.createElement('style');st.textContent='@keyframes ksPop{0%{transform:scale(.3);filter:blur(4px)}55%{transform:scale(1.18)}75%{transform:scale(.96)}100%{transform:scale(1);filter:none}}@keyframes ksGlow{0%,100%{opacity:.55}50%{opacity:1}}';document.head.appendChild(st)}
+ e.innerHTML='';const a=document.createElement('div'),b=document.createElement('div');a.textContent=t1;b.textContent=t2||'';a.style.cssText='font-weight:900;font-size:44px;letter-spacing:2px;color:'+col+';text-shadow:0 0 18px '+col+',0 3px 6px #000;animation:ksPop .55s ease-out';b.style.cssText='font-weight:800;font-size:16px;color:#f4ead2;text-shadow:0 2px 4px #000;margin-top:2px';e.append(a,b);e.style.opacity='1';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity='0'},2200)}
+function ksBreak(){if(KS.n>=25){ksSnd('brk');ksBanner('STREAK BRUTEN',KS.n+' i rad'+(KS.n>=(hero.cnt.ksRec|0)?' · nytt rekord!':' · rekord '+(hero.cnt.ksRec|0)),'#ff5a4a')}else if(KS.n>=10)msg('Kill streak bruten · '+KS.n+' i rad');KS.n=0;KS.recShown=0}
 {const _hm=hitMob;hitMob=function(m,d,o){if(m&&!m.dead&&hero&&!(o&&o.dot))KS.last=performance.now();return _hm.apply(this,arguments)}}
-{const _rw=reward;reward=function(m,shared){if(!m||m.rewarded)return _rw.apply(this,arguments);let mine=!shared||m.myDmg>0;if(mine){KS.n++;KS.last=performance.now();hero.cnt=hero.cnt||{};if(KS.n>(hero.cnt.ksRec|0)){hero.cnt.ksRec=KS.n;dirty=1}
-  if(KS.n%100===0&&KS.n<=900){const x=ksMul();msg('Kill streak '+KS.n+'! Nu får du '+x+'x erfarenhet');pop(P.x,P.y-90,KS.n+' KILL STREAK · '+x+'x XP','#ffcf3a');try{snd('lvl')}catch(e){}try{checkAch()}catch(e){}}}
+{const _rw=reward;reward=function(m,shared){if(!m||m.rewarded)return _rw.apply(this,arguments);let mine=!shared||m.myDmg>0;if(mine){KS.n++;KS.last=performance.now();hero.cnt=hero.cnt||{};const rec=hero.cnt.ksRec|0;
+  if(KS.n>rec){hero.cnt.ksRec=KS.n;dirty=1;if(rec>=50&&!KS.recShown){KS.recShown=1;ksSnd('rec');pop(P.x,P.y-110,'Nytt streak-rekord!','#fff3a0')}}
+  if(KS.n%100===0&&KS.n<=900){const x=ksMul();ksSnd('tier');ksBanner(x+'x XP',KS.n+' KILL STREAK'+(x>=10?' · MAX':''),ksCol());msg('Kill streak '+KS.n+'! Nu får du '+x+'x erfarenhet');fx.push({k:'boom',x:P.x,y:P.y,r:140,t:.5,m:.5});try{checkAch()}catch(e){}}
+  else if(KS.n>=10&&KS.n%10===0)ksSnd('tick')}
  KS.on=mine?1:0;try{return _rw.apply(this,arguments)}finally{KS.on=0}}}
 {const _gx=gainXp;gainXp=function(x){if(KS.on&&x>0)x*=ksMul();return _gx.apply(this,[x,...[].slice.call(arguments,1)])}}
+// räknaren uppe i mitten: siffra, multiplikator, stapel mot nästa 100 och en tidsstapel som krymper
+function ksHud(){let e=document.getElementById('ksbar');if(!e){e=document.createElement('div');e.id='ksbar';e.style.cssText='position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:30;pointer-events:none;text-align:center;font:800 13px "Alegreya Sans",sans-serif;color:#f4ead2;text-shadow:0 1px 3px #000;display:none;min-width:150px';
+  e.innerHTML='<div class="kt"></div><div style="height:4px;background:rgba(0,0,0,.55);border-radius:2px;margin-top:3px;overflow:hidden"><i class="kp" style="display:block;height:100%;width:0"></i></div><div style="height:2px;background:rgba(0,0,0,.4);margin-top:2px"><i class="kd" style="display:block;height:100%;width:0;background:#fff"></i></div>';document.body.appendChild(e);
+  const g2=document.createElement('div');g2.id='ksglow';g2.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none;display:none;animation:ksGlow 1.6s ease-in-out infinite';document.body.appendChild(g2)}return e}
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(KS.n>0&&(performance.now()-KS.last>6500||P.dead>0))ksBreak();
- let e=document.getElementById('ksbar');if(!e){e=document.createElement('div');e.id='ksbar';e.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:30;pointer-events:none;font:800 13px "Alegreya Sans",sans-serif;color:#ffcf3a;text-shadow:0 1px 3px #000;text-align:center;display:none';document.body.appendChild(e)}
- const show=KS.n>=5,k=show?KS.n+'|'+ksMul()+'|'+Math.ceil((6500-(performance.now()-KS.last))/500):'';if(e._k!==k){e._k=k;if(!show)e.style.display='none';else{const left=Math.max(0,6.5-(performance.now()-KS.last)/1000);e.style.display='block';e.textContent='Kill streak '+KS.n+' · '+ksMul()+'x XP'+(left<3?' · '+left.toFixed(1)+' s':'')+(KS.n<900?' · nästa vid '+(Math.floor(KS.n/100)+1)*100:'')}}}catch(e){}}}
+ const e=ksHud(),gl=document.getElementById('ksglow'),show=KS.n>=5;
+ if(!show){if(e.style.display!=='none'){e.style.display='none';gl.style.display='none'}return}
+ const left=Math.max(0,6.5-(performance.now()-KS.last)/1000),x=ksMul(),c=ksCol(),k=KS.n+'|'+x;
+ if(e._k!==k){e._k=k;e.style.display='block';e.querySelector('.kt').innerHTML='';const s1=document.createElement('span'),s2=document.createElement('span');s1.textContent='Kill streak '+KS.n+' ';s2.textContent=x+'x XP';s2.style.color=c;e.querySelector('.kt').append(s1,s2);
+  const kp=e.querySelector('.kp');kp.style.width=(x>=10?100:KS.n%100)+'%';kp.style.background=c;
+  if(x>=2){gl.style.display='block';gl.style.boxShadow='inset 0 0 '+(30+x*6)+'px '+c}else gl.style.display='none'}
+ const kd=e.querySelector('.kd'),w=Math.round(left/6.5*100);if(kd._w!==w){kd._w=w;kd.style.width=w+'%';kd.style.background=left<2?'#ff5a4a':'#f4ead2'}}catch(e){}}}
+// prestationer och topplista
 {const a=['ksrec','Obruten','Nå en kill streak på 100',15,h=>(h.cnt.ksRec|0)>=100];Object.defineProperty(a,2,{get(){return 'Nå en kill streak på 100 · ditt rekord: '+((hero&&hero.cnt&&hero.cnt.ksRec)|0)}});ACH.push(a,['ks500','Blodtörst','Nå en kill streak på 500',25,h=>(h.cnt.ksRec|0)>=500],['ks900','Ostoppbar','Nå en kill streak på 900 (10x XP)',50,h=>(h.cnt.ksRec|0)>=900])}
+TOPF.ks='Bästa kill streak';
 
+// ======= dungeonmätare: hur hårt slår monstren på riktigt? sammanfattning efter varje boss (för balansering) =======
+const DST={h:0,s:0,mx:0,bh:0,bs:0,bmx:0,d:0,hl:0};
+function dstReset(){Object.assign(DST,{h:0,s:0,mx:0,bh:0,bs:0,bmx:0,d:0,hl:0})}
+{const _hp=hurtP;hurtP=function(d,pvp,src){const h0=P.hp;const r=_hp.apply(this,arguments);try{if(Z&&vdz(Z.z)&&!pvp){const got=Math.max(0,h0-P.hp);if(got>0){const boss=!src||src.vb||src.ub;if(boss){DST.bh++;DST.bs+=got;DST.bmx=Math.max(DST.bmx,got)}else{DST.h++;DST.s+=got;DST.mx=Math.max(DST.mx,got)}}}}catch(e){}return r}}
+{const _he=heal;heal=function(f){const h0=P.hp;const r=_he.apply(this,arguments);try{if(Z&&vdz(Z.z))DST.hl+=Math.max(0,P.hp-h0)}catch(e){}return r}}
+{const _di=die;die=function(){try{if(Z&&vdz(Z.z))DST.d++}catch(e){}return _di.apply(this,arguments)}}
+{const _tr=travel;travel=function(to){const r=_tr.apply(this,arguments);try{if(vdz(to))dstReset()}catch(e){}return r}}
+{const _hm=hitMob;hitMob=function(m,d,o){if(m&&(m.vb||m.ub)&&!m.dead&&!m.ft0)m.ft0=performance.now();return _hm.apply(this,arguments)}}
+{const _k=kill;kill=function(m){const was=m&&m.dead;const r=_k.apply(this,arguments);try{if(m&&!was&&(m.vb||m.ub)&&Z&&vdz(Z.z)){const sec=m.ft0?Math.round((performance.now()-m.ft0)/1000):0,av=x=>x.h?Math.round(x.s/x.h):0;
+ const t=(m.bn||'Bossen')+' fälld'+(sec?' på '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):'')+' · monster: snitt '+(DST.h?Math.round(DST.s/DST.h):0)+' (max '+Math.round(DST.mx)+') · boss: snitt '+(DST.bh?Math.round(DST.bs/DST.bh):0)+' (max '+Math.round(DST.bmx)+') · läkt '+Math.round(DST.hl)+' · dödsfall '+DST.d;
+ setTimeout(()=>{try{msg(t);addChat('s','Mätare',t)}catch(e){}},400);dstReset()}}catch(e){}return r}}
 requestAnimationFrame(frame);
