@@ -11,8 +11,8 @@ if(/[?&]gammalstad=1/.test(location.search)){d3note('2D-läge: ?gammalstad=1 st�
 if(typeof Z==='undefined'||typeof P==='undefined')return;
 let visSince=0;
 /* 3D i alla stridszoner (staden har egen 3D-vy i js/14-stad3d.js; hus/ghall/hem och GM-världen har ingen 3D-karta) */
-const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
-TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':String(z).startsWith('ar1:')?'ar1':'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
+const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||z==='urskog'||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
+TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':String(z).startsWith('ar1:')?'ar1':z==='urskog'?'urskog':'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
 let lastGate='';
 /* antal blockerade grindrutor per grind (0 = öppen); används både för closed-flaggan och för att upptäcka när en grind öppnas/stängs */
 const gateN=g=>{let c=0;for(let y=g.y0;y<=g.y1;y++)if(Z.fb&&Z.fb.has(y*Z.N+g.x))c++;return c};
@@ -21,7 +21,7 @@ const ELC3={fire:'#ff6a1e',frost:'#7fd0ff',arcane:'#b47cff',holy:'#ffd84a',shado
 let lastCast=0;/* senaste besvarjelse (beam/pillar/stor ring nara hjalten) -> cast-pose i 3D */
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=12';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=13';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null;visSince=0;d3noteHide()}}
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});
@@ -38,7 +38,7 @@ setInterval(()=>{
  const bots=[];
  for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;const b=MT[m.t]||{};
   if(m.arb){if((m.lunge>0)&&!(m._lw>0))m._sw=(m._sw||0)+1;m._lw=m.lunge;bots.push({id:'b'+m._zi,n:m.n||'Motståndare',x:m.x,y:m.y,f:Math.atan2(P.y-m.y,P.x-m.x),sw:m._sw||0,lk:m.lk,hp:Math.max(0,m.hp/m.mhp),cast:(m.cast?1:0)});continue}
-  mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv})}
+  mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv,b:m.ub?1:0,alt:m.flyT>0?1:0})}
 /* raidbossar (RAM i js/10-v11.js) och Nidhögg (DM) ligger inte i mobs — skicka dem som monster så de syns i 3D */
 try{
  if(Z.z==='raid'&&typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];if(!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t||0,r:m.r||46,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:0,h:0,n:m.n||'Boss',l:m.lv||60,b:1})}
@@ -64,6 +64,14 @@ try{
   try{const gz=[];
    if(typeof GZ!=='undefined')for(const z of GZ)if(z.t>0&&Math.hypot(z.x-P.x,z.y-P.y)<R)gz.push({x:Math.round(z.x),y:Math.round(z.y),r:Math.round(z.r),c:ELC3[z.e]||ELC3.frost,dur:+z.t.toFixed(2)});
    if(typeof HZV!=='undefined')for(const z of HZV)if(z.t>0&&Math.hypot(z.x-P.x,z.y-P.y)<R)gz.push({x:Math.round(z.x),y:Math.round(z.y),r:Math.round(z.r),c:z.c==='nature'?'#8ae05a':'#ffd84a',heal:1,dur:+z.t.toFixed(2)});
-   if(gz.length)post({t:'gz',l:gz.slice(0,12)});}catch(e){}}
+   /* Urskogens hjärta: bossarnas marktelegrafer (UTG, js/11-start.js) syns inte i 3D annars — cirkel/ring/glänta direkt,
+      linje/kon som omslutande cirkel (hela formen ryms i cirkeln, aldrig tvärtom) */
+   if(Z.z==='urskog'&&typeof UTG!=='undefined')for(const o of UTG){if(!(o.t>0))continue;
+    if(o.k==='circle')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ff5a3a',dur:+o.t.toFixed(2)});
+    else if(o.k==='ring')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ffb84a',dur:+o.t.toFixed(2)});
+    else if(o.k==='glade')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#8ae05a',heal:1,dur:+o.t.toFixed(2)});
+    else if(o.k==='line')gz.push({x:Math.round(o.x+Math.cos(o.a)*o.len/2),y:Math.round(o.y+Math.sin(o.a)*o.len/2),r:Math.round(Math.max(o.len/2,o.w*2)),c:'#ff5a3a',dur:+o.t.toFixed(2)});
+    else if(o.k==='cone')gz.push({x:Math.round(o.x+Math.cos(o.a)*o.r*.55),y:Math.round(o.y+Math.sin(o.a)*o.r*.55),r:Math.round(o.r*.6),c:'#ff5a3a',dur:+o.t.toFixed(2)})}
+   if(gz.length)post({t:'gz',l:gz.slice(0,20)});}catch(e){}}
 },33);
 })();

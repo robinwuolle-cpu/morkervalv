@@ -70,7 +70,7 @@ const animate=(R,st)=>MVRIG.animate(R,st,G,refresh);
 
 const UNIT=48,CH=24;
 /* teman per zon (färger i sRGB 0..255); okända zoner får en neutral standard */
-const THEMES={arena:{f:[[218,194,144],[210,184,134],[224,200,150],[204,178,128]],ember:[170,140,96],wt:[196,160,112],ws:[158,124,88],w:[90,150,200],sky:[[.28,.5,.82],[.86,.82,.7]],fog:[.80,.74,.62],amb0:[.46,.43,.43],amb1:[.72,.68,.64],fr:[28,80],wh:[2.6,3.2]},aska:{f:[[70,58,52],[78,64,56],[64,53,48],[84,66,56]],ember:[240,110,40],wt:[116,88,74],ws:[66,50,46],w:[255,120,44],sky:[[.07,.04,.08],[.62,.26,.12]],fog:[.30,.13,.10],amb0:[.34,.26,.30],amb1:[.58,.46,.50],fr:[34,100]},frost:{f:[[198,208,220],[188,200,214],[206,216,226],[180,192,208]],ember:[140,190,255],wt:[150,170,200],ws:[110,130,160],w:[120,180,230],sky:[[.55,.7,.9],[.9,.93,1]],fog:[.78,.83,.92],amb0:[.5,.55,.62],amb1:[.75,.8,.88],fr:[28,80],wh:[2.6,3.2]},dung:{f:[[52,46,42],[58,50,44],[48,42,40],[62,54,46]],ember:[255,140,40],wt:[96,84,74],ws:[64,56,50],w:[255,120,44],sky:[[.02,.02,.03],[.16,.1,.08]],fog:[.12,.09,.08],amb0:[.3,.24,.28],amb1:[.5,.4,.44],fr:[34,100]}};
+const THEMES={arena:{f:[[218,194,144],[210,184,134],[224,200,150],[204,178,128]],ember:[170,140,96],wt:[196,160,112],ws:[158,124,88],w:[90,150,200],sky:[[.28,.5,.82],[.86,.82,.7]],fog:[.80,.74,.62],amb0:[.46,.43,.43],amb1:[.72,.68,.64],fr:[28,80],wh:[2.6,3.2]},aska:{f:[[70,58,52],[78,64,56],[64,53,48],[84,66,56]],ember:[240,110,40],wt:[116,88,74],ws:[66,50,46],w:[255,120,44],sky:[[.07,.04,.08],[.62,.26,.12]],fog:[.30,.13,.10],amb0:[.34,.26,.30],amb1:[.58,.46,.50],fr:[34,100]},frost:{f:[[198,208,220],[188,200,214],[206,216,226],[180,192,208]],ember:[140,190,255],wt:[150,170,200],ws:[110,130,160],w:[120,180,230],sky:[[.55,.7,.9],[.9,.93,1]],fog:[.78,.83,.92],amb0:[.5,.55,.62],amb1:[.75,.8,.88],fr:[28,80],wh:[2.6,3.2]},dung:{f:[[52,46,42],[58,50,44],[48,42,40],[62,54,46]],ember:[255,140,40],wt:[96,84,74],ws:[64,56,50],w:[255,120,44],sky:[[.02,.02,.03],[.16,.1,.08]],fog:[.12,.09,.08],amb0:[.3,.24,.28],amb1:[.5,.4,.44],fr:[34,100]},urskog:{f:[[31,44,24],[34,48,26],[29,41,22],[36,51,28]],ember:[150,255,140],wt:[47,106,52],ws:[23,58,28],w:[120,180,120],sky:[[.04,.10,.05],[.45,.55,.30]],fog:[.14,.20,.11],amb0:[.30,.36,.28],amb1:[.55,.62,.48],fr:[28,80],wh:[2.2,3.0],tree:1}};
 THEMES.ar1=Object.assign({},THEMES.arena,{sky:[[.78,.68,.50],[.93,.87,.70]]});/* Kolosseum: sandhimmel i stället för arenatemats blå topp — THEMES.arena delas med bg/larena, som behåller sin himmel */
 let TH=THEMES.aska,MAP=null,chunks=[],props=null,PAINT=null;
 const gateOpenT=new Map();/* när en grind öppnas: tidpunkt per grind (x) då öppningen började, för lyftanimationen i buildProps */
@@ -130,7 +130,13 @@ function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=
    const nb=[at(x,y-1),at(x+1,y),at(x,y+1),at(x-1,y)];if(nb.every(wall)&&at(x-1,y-1)>0&&at(x+1,y-1)>0&&at(x-1,y+1)>0&&at(x+1,y+1)>0&&!(nb[0]===3||nb[1]===3||nb[2]===3||nb[3]===3)&&wall(at(x-1,y-1))&&wall(at(x+1,y-1))&&wall(at(x-1,y+1))&&wall(at(x+1,y+1)))continue;
    const H=TH.wh?TH.wh[0]+h*(TH.wh[1]-TH.wh[0]):.8+h*1.5+(h2>.8?.8:0),ap=[x+.5+(h2-.5)*.4,H+.45+h*.5,y+.5+(h-.5)*.4],col=WT.map(v=>v*(.85+.3*h2)),sd=WS.map(v=>v*(.8+.3*h));
    const c=[[x,H,y],[x+1,H,y],[x+1,H,y+1],[x,H,y+1]];
-   for(let i=0;i<4;i++)tri(B,c[i],c[(i+1)%4],ap,col.map(v=>v*(i%2?1.0:.82)));
+   if(TH.tree){const tx=x+.5+(h2-.5)*.3,tz=y+.5+(h-.5)*.3;/* gran på mossig vall: stam + tre barrkransar + snöspets, som 2D-granen (js/5-grafik.js) */
+    box(B,tx,H,tz,.22,.7,.22,lin([74,52,32]));
+    cone(B,tx,H+.55,tz,.95,1.1,col.map(v=>v*.92),6);
+    cone(B,tx,H+1.35,tz,.72,.95,col.map(v=>v*1.02),6);
+    cone(B,tx,H+2.1,tz,.48,.85,col.map(v=>v*1.12),6);
+    cone(B,tx,H+2.75,tz,.2,.45,lin([232,238,245]),5)}
+   else for(let i=0;i<4;i++)tri(B,c[i],c[(i+1)%4],ap,col.map(v=>v*(i%2?1.0:.82)));
    if(nb[0]!==1&&nb[0]!==2)quad(B,[x+1,0,y],[x,0,y],[x,H,y],[x+1,H,y],sd);
    if(!wall(nb[1]))quad(B,[x+1,0,y+1],[x+1,0,y],[x+1,H,y],[x+1,H,y+1],sd.map(v=>v*.85));
    if(!wall(nb[2]))quad(B,[x,0,y+1],[x+1,0,y+1],[x+1,H,y+1],[x,H,y+1],sd.map(v=>v*1.1));
@@ -187,7 +193,7 @@ try{say('Laddar …');const L=await Promise.all([open('startby/paladin.glb'),ope
 catch(e){console.error(e);say('Kunde inte ladda: '+e.message);return}
 /* monster utan egen GLB (typ 3-9) byggs procedurellt av lådor/koner i samma stil som kartan.
    Färgerna är MT-färgerna från js/2-regler.js. Modellerna är ~1-2,5 m höga, fötter vid y=0, framåt = +z. */
-const MT_COL={3:[179,18,42],4:[207,227,242],5:[74,42,32],6:[95,138,58],7:[192,138,58],8:[79,160,160],9:[232,224,255]};
+const MT_COL={3:[179,18,42],4:[207,227,242],5:[74,42,32],6:[95,138,58],7:[192,138,58],8:[79,160,160],9:[232,224,255],10:[111,110,114],11:[90,58,34],12:[168,120,74],13:[74,54,38],14:[36,36,46]};
 const mobGeo=t=>{const B=Buf(),C=h=>lin(h),L=MT_COL[t]||[200,200,200],D=L.map(v=>Math.round(v*.62)),E=L.map(v=>Math.min(255,Math.round(v*1.25)));
  const bx=(x,y,z,sx,sy,sz,c)=>box(B,x,y,z,sx,sy,sz,c),cn=(x,y,z,r,h,c)=>cone(B,x,y,z,r,h,c,5);
  if(t===3){bx(-.18,0,0,.2,.45,.2,C(D));bx(.18,0,0,.2,.45,.2,C(D));bx(0,.4,0,.62,1.25,.4,C(L));bx(0,1.5,0,.42,.42,.42,C(L));cn(-.24,1.65,0,.11,.42,C([40,10,10]));cn(.24,1.65,0,.11,.42,C([40,10,10]));bx(-.42,.85,0,.16,.8,.16,C(D));bx(.42,.85,0,.16,.8,.16,C(D));bx(-.55,1.3,-.28,.5,.55,.06,C([90,10,16]));bx(.55,1.3,-.28,.5,.55,.06,C([90,10,16]));bx(0,1.66,.22,.12,.08,.06,C(E))}
@@ -196,9 +202,14 @@ const mobGeo=t=>{const B=Buf(),C=h=>lin(h),L=MT_COL[t]||[200,200,200],D=L.map(v=
  else if(t===6){bx(-.3,0,-.4,.14,.26,.14,C(D));bx(.3,0,-.4,.14,.26,.14,C(D));bx(-.3,0,.4,.14,.26,.14,C(D));bx(.3,0,.4,.14,.26,.14,C(D));bx(0,.25,0,.55,.45,1.5,C(L));bx(0,.3,.85,.42,.26,.5,C(L));bx(0,.28,-.85,.16,.18,.8,C(D));cn(0,.68,-.2,.09,.18,C(E));cn(0,.68,.2,.09,.18,C(E))}
  else if(t===7){bx(-.32,0,-.25,.12,.35,.12,C(D));bx(.32,0,-.25,.12,.35,.12,C(D));bx(-.32,0,.25,.12,.35,.12,C(D));bx(.32,0,.25,.12,.35,.12,C(D));bx(0,.35,0,.7,.35,.9,C(L));cn(0,.6,-.5,.14,.7,C(D));bx(0,1.25,-.55,.16,.16,.16,C([60,20,10]));bx(-.48,.3,.45,.3,.14,.14,C(E));bx(.48,.3,.45,.3,.14,.14,C(E))}
  else if(t===8){bx(-.16,0,0,.18,.45,.18,C(D));bx(.16,0,0,.18,.45,.18,C(D));bx(0,.4,0,.55,1.05,.38,C(L));bx(0,1.35,0,.4,.4,.4,C(L));bx(-.38,.85,0,.15,.7,.15,C(D));bx(.38,.85,0,.15,.7,.15,C(D));bx(0,.8,.3,.14,.14,.5,C(D))}
+ else if(t===10){bx(-.3,0,-.35,.13,.42,.13,C(D));bx(.3,0,-.35,.13,.42,.13,C(D));bx(-.3,0,.35,.13,.42,.13,C(D));bx(.3,0,.35,.13,.42,.13,C(D));bx(0,.4,0,.5,.5,1.15,C(L));bx(0,.62,.62,.34,.34,.42,C(L));bx(0,.68,.88,.15,.12,.2,C(L));cn(-.13,.92,.55,.06,.18,C(D));cn(.13,.92,.55,.06,.18,C(D));bx(0,.55,-.7,.14,.14,.55,C([90,90,96]));bx(0,.5,-.95,.17,.17,.12,C([168,166,170]))}
+ else if(t===11){bx(-.35,0,-.45,.2,.55,.2,C(D));bx(.35,0,-.45,.2,.55,.2,C(D));bx(-.35,0,.45,.2,.55,.2,C(D));bx(.35,0,.45,.2,.55,.2,C(D));bx(0,.5,0,.72,.72,1.25,C(L));bx(0,.88,-.28,.55,.42,.5,C(L));bx(0,.95,.68,.45,.42,.42,C(L));bx(0,.86,.95,.24,.18,.22,C(L));cn(-.2,1.2,.6,.09,.14,C(D));cn(.2,1.2,.6,.09,.14,C(D));bx(0,.62,-.72,.12,.12,.14,C(D))}
+ else if(t===12){bx(-.22,0,-.35,.09,.6,.09,C(D));bx(.22,0,-.35,.09,.6,.09,C(D));bx(-.22,0,.35,.09,.6,.09,C(D));bx(.22,0,.35,.09,.6,.09,C(D));bx(0,.55,0,.45,.45,1.0,C(L));bx(0,.85,.45,.18,.5,.18,C(L));bx(0,1.15,.55,.28,.28,.35,C(L));bx(0,1.1,.82,.14,.12,.22,C(L));cn(-.12,1.35,.5,.05,.5,C([216,200,160]));cn(.12,1.35,.5,.05,.5,C([216,200,160]));bx(-.2,1.5,.5,.22,.05,.05,C([216,200,160]));bx(.2,1.5,.5,.22,.05,.05,C([216,200,160]));bx(0,.62,-.55,.12,.14,.08,C([240,232,216]))}
+ else if(t===13){bx(-.28,0,-.4,.12,.8,.12,C(D));bx(.28,0,-.4,.12,.8,.12,C(D));bx(-.28,0,.4,.12,.8,.12,C(D));bx(.28,0,.4,.12,.8,.12,C(D));bx(0,.75,0,.62,.65,1.3,C(L));bx(0,1.05,-.3,.5,.38,.5,C(L));bx(0,1.15,.55,.25,.6,.25,C(L));bx(0,1.5,.72,.35,.3,.5,C(L));bx(0,1.42,1.0,.22,.22,.3,C(L));bx(-.28,1.85,.62,.55,.07,.42,C([200,180,136]));bx(.28,1.85,.62,.55,.07,.42,C([200,180,136]));bx(0,1.3,.42,.1,.5,.1,C([58,42,28]))}
+ else if(t===14){bx(0,.3,0,.32,.35,.55,C(L));bx(0,.55,.28,.24,.24,.24,C(L));bx(0,.53,.48,.08,.06,.2,C([216,176,64]));bx(-.55,.42,0,.7,.06,.5,C(D));bx(.55,.42,0,.7,.06,.5,C(D));bx(0,.28,-.45,.2,.05,.45,C(D))}
  else{bx(-.12,0,0,.12,.5,.12,C(D));bx(.12,0,0,.12,.5,.12,C(D));bx(0,.5,0,.45,.8,.45,C(L));bx(0,1.2,.25,.3,.3,.3,C(L));bx(0,1.28,.45,.1,.1,.22,C([255,190,60]));bx(-.55,1.0,0,.9,.08,.45,C(E));bx(.55,1.0,0,.9,.08,.45,C(E));bx(0,.55,-.35,.3,.08,.5,C(D))}
  return upload(B)};
-for(let t=3;t<10;t++)mobM[t]=mobGeo(t);
+for(let t=3;t<15;t++)mobM[t]=mobGeo(t);
 /* Nidhögg: egen drakmodell (vingar, lång hals, svans, horn) i stället för demon-typen t:3.
    Samma skala som mobGeo (~2,7 m hög, fötter vid y=0, framåt = +z); DM:s r:58 ger k≈4, alltså ~11 m. */
 const dragonGeo=()=>{const B=Buf(),C=h=>lin(h),L=[179,18,42],D=L.map(v=>Math.round(v*.55)),E=[255,110,30],M=[120,20,30];
@@ -211,7 +222,8 @@ const dragonGeo=()=>{const B=Buf(),C=h=>lin(h),L=[179,18,42],D=L.map(v=>Math.rou
  bx(-1.1,1.5,-.3,1.4,.08,.9,C(M));bx(1.1,1.5,-.3,1.4,.08,.9,C(M));bx(-1.9,1.35,-.5,.06,.6,.06,C(M));bx(1.9,1.35,-.5,.06,.6,.06,C(M));
  return upload(B)};
 const DRAGON=dragonGeo();
-const MOBI=t=>mobM[t>=0&&t<10?t:0];
+const MOBI=t=>mobM[t>=0&&t<15?t:0];
+const BOSSMUL={10:[.72,.72,.8],11:[1.15,1.05,.95],12:[1.7,1.75,1.9],13:[1.12,1.02,.9],14:[1.35,1.1,1.7]};/* bossfärger i Urskogens hjärta: Gråfäll mörkare, Silverhorn vit/glödande, Svartvinge lila */
 const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false,roll:-1,skid:0,alt:0};
 const PEERS=new Map(),LB=new Map();let ST=null,ZOOM=1,pend=new Set();
 const lbl=$('#lbls');
@@ -329,10 +341,10 @@ function draw(now){
   const dx=x-e.x,dz=z-e.z,dd=Math.hypot(dx,dz);if(e.hp!==undefined&&m.hp<e.hp){e.hit=.28;spark(x,1.1,z,7,[1,.85,.5])}e.hp=m.hp;e.hit=Math.max(0,(e.hit||0)-ddt);const rc=e.hit>0?Math.sin(e.hit/.28*Math.PI)*.22:0;const awx=x-HS.pos[0],awz=z-HS.pos[1],awl=Math.hypot(awx,awz)||1;e.mv+=((dd>.002?1:0)-e.mv)*.2;
   let tf=dd>.004?Math.atan2(dx,dz):e.f;if(m.h>0||m.a){const hx=HS.pos[0]-x,hz=HS.pos[1]-z;tf=Math.atan2(hx,hz)}if(m.dr&&typeof m.f==='number')tf=Math.PI/2-m.f;
   e.f+=Math.atan2(Math.sin(tf-e.f),Math.cos(tf-e.f))*.25;e.x=x;e.z=z;e.seen=now;
-  const obj=m.dr?DRAGON:MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9,bob=m.t===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv,alt=m.dr?(m.alt||0)*3.2+(m.alt>0?Math.sin(tm*1.5+m.i)*.15:0):0;
+  const obj=m.dr?DRAGON:MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9,bob=m.t===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv,alt=m.dr?(m.alt||0)*3.2+(m.alt>0?Math.sin(tm*1.5+m.i)*.15:0):m.t===14?.65+Math.sin(tm*2+m.i)*.12+(m.alt?1.3:0):0;/* korpen hovrar; Svartvinge lyfter extra vid halva livet (flyT, js/11-start.js) */
   gl.uniformMatrix4fv(U.model,false,mobMat(x+awx/awl*rc,bob+alt,z+awz/awl*rc,e.f,k*(1+rc*.25)));
   gl.uniform3f(U.tint,e.hit>0?.65:(m.h>0?.35:0),e.hit>0?.5:0,e.hit>0?.4:(m.e?.12:0));
- if(obj.vao){gl.uniform1i(U.kind,0);gl.bindTexture(gl.TEXTURE_2D,white);gl.uniform3f(U.mul,1,1,1);gl.uniform3f(U.emissive,0,0,0);gl.bindVertexArray(obj.vao);gl.drawArrays(gl.TRIANGLES,0,obj.n)}
+ if(obj.vao){gl.uniform1i(U.kind,0);gl.bindTexture(gl.TEXTURE_2D,white);const bm=m.b?BOSSMUL[m.t]:0;gl.uniform3f(U.mul,bm?bm[0]:1,bm?bm[1]:1,bm?bm[2]:1);gl.uniform3f(U.emissive,0,0,0);gl.bindVertexArray(obj.vao);gl.drawArrays(gl.TRIANGLES,0,obj.n)}
  else paint(obj);
  blobs.push([x,z,k]);
   if(m.hp<m.mhp||m.e||m.b)lab.push([m,x,z])}
