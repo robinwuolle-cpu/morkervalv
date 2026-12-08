@@ -5,14 +5,15 @@ Delad logg för alla som ändrar i spelet (Robin, Claude, Muse). **Läs den inna
 ## Regler
 
 1. **Innan du börjar:** `git pull`. Läs *Pågår nu* och de senaste posterna i *Logg*.
-2. **Säg vad du gör:** inför ett större jobb skriver du en rad under *Pågår nu* (vem, vad, vilka filer) och pushar den direkt. Då ser den andra vad som är upptaget.
-3. **Upptagna filer:** vänta med en fil som någon annan har skrivit upp under *Pågår nu*. Om det inte går att vänta, håll ändringen liten och skriv det i loggposten.
-4. **När du lägger ut:**
+2. **Skriv aldrig över LOGG.md med en äldre kopia.** Hämta först och lägg bara till eller ändra dina egna rader. Annars försvinner andras poster.
+3. **Säg vad du gör:** inför ett större jobb skriver du en rad under *Pågår nu* (vem, vad, vilka filer) och pushar den direkt. Då ser den andra vad som är upptaget.
+4. **Upptagna filer:** vänta med en fil som någon annan har skrivit upp under *Pågår nu*. Om det inte går att vänta, håll ändringen liten och skriv det i loggposten.
+5. **När du lägger ut:**
    - `git pull` igen precis innan.
    - Ta nästa lediga versionsnummer. Det står i `version.json`, i `BUILD` i `js/10-v11.js` och i `?v=` i `index.html` och `test.html`.
    - Lägg till en loggpost **överst** under *Logg*, ta bort din rad under *Pågår nu*, commit och push.
-5. **Krockar:** versionsnumret krockar ofta. Den som pushar sist tar nästa nummer. Vid en riktig krock i koden ska bådas ändringar sparas och aldrig skrivas över, och det ska stå i loggposten.
-6. **Testa innan du pushar:** kör `node --check` på ändrade js-filer och spela det du ändrat i `test.html`.
+6. **Krockar:** versionsnumret krockar ofta. Den som pushar sist tar nästa nummer. Vid en riktig krock i koden ska bådas ändringar sparas och aldrig skrivas över, och det ska stå i loggposten.
+7. **Testa innan du pushar:** kör `node --check` på ändrade js-filer och spela det du ändrat i `test.html`.
 
 ## Vem gör vad
 
@@ -29,9 +30,12 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Uppgift | Vem | Status |
 |---|---|---|
-| De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Inte påbörjad |
-| Kill streak: ljud, effekter och topplista | Claude | Pågår |
-| Balanspass för dungeonerna efter riktigt spel | Claude | Pågår |
+| De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Pågår |
+| Kill streak: ljud, effekter och topplista | Claude | Klar v150 |
+| Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
+| Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
+| Värme del 1: dolda 3D-vyer och dold 2D-canvas ritar inte | Claude | Klar v152 |
+| Värme del 2 i 3D-filerna: se förslagen i v152 | Muse (när dungeon-3D är klart) | Inte påbörjad |
 
 ## Kategorier
 
