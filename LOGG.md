@@ -22,7 +22,16 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Kill streak: ljud, effekter, topplista (6) · balanspass dungeons (4) | js/11-start.js, js/3-strid.js | 2026-12-08 |
 | Muse | Genomskinliga glapp i 3D-världen (man ser igenom terrängen) | startby/zon.js | 2026-12-08 |
+
+## Att göra (från Robin)
+
+| Uppgift | Vem | Status |
+|---|---|---|
+| De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Inte påbörjad |
+| Kill streak: ljud, effekter och topplista | Claude | Pågår |
+| Balanspass för dungeonerna efter riktigt spel | Claude | Pågår |
 
 ## Kategorier
 
