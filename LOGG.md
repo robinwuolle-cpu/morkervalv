@@ -51,6 +51,16 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v150 · 2026-12-08 · Claude
+**Kategorier:** UI, Ljud, Balans, Nätverk
+- Kill streak: stor text mitt på skärmen vid varje steg (2x, 3x … 10x) med egen färg och fanfar, ett ljud var tionde kill, ljud och text när streaken bryts eller när du slår ditt rekord, en stapel mot nästa 100, en tidsstapel för de 6,5 sekunderna och ett färgat sken längs skärmkanten från 2x.
+- Topplista: ny kategori "Bästa kill streak", fältet `ks` i `top/`.
+- Buffikonerna ligger nu under HP-, mana- och XP-mätarna. Raden har alltid samma höjd, så inget hoppar när en buff kommer eller försvinner.
+- Balans: dungeonmonstrens skada sätts direkt med `vdDmg(nivå, typ)`, utan natt- eller affix-bonus. Bossar gör 1,5x. Kurvan `vdK = (nivå/60)^1,5` (minst 0,2) är kalibrerad mot Robin (nivå 60, ungefär 4 500 HP, där en träff blir 120–210). Lägre dungeoner slår relativt mjukare.
+- Skademätare i dungeonerna: efter varje boss kommer en rad i meddelanden och chatten med tid, snittskada och maxskada från monster och från boss, hur mycket du läkt och antal dödsfall.
+- **Att veta:** `DST` håller mätarens siffror och `KS`/`ksMul()` kill streaken. TOPF har fått nyckeln `ks`.
+**Filer:** `js/11-start.js`, `js/3-strid.js` (topWrite)
+
 ### v149 · 2026-12-08 · Muse
 **Kategorier:** 3D
 - Granarna i Urskogens hjärta är hälften så höga och smalare, och väggar som gränsar till öppet på två sidor blir gläntor utan gran — lättare att navigera och se stigarna.
@@ -63,16 +73,6 @@ Den nyaste posten ligger överst och följer den här mallen:
 - Rutan väntar med att visas mitt i bossfight, arenamatch, filmsekvens eller när spelaren är död, och kollar igen när fliken blir synlig.
 - **Att veta:** nya `updReload(v)`, `updBusy()` och `updPend` i js/10-v11.js. `?mv=`-parametern läses inte av annan kod.
 **Filer:** `js/10-v11.js`, `firebase-bridge.js`
-
-### v150 · 2026-12-08 · Claude
-**Kategorier:** UI, Ljud, Balans, Nätverk
-- Kill streak: stor text mitt på skärmen vid varje steg (2x, 3x … 10x) med egen färg och fanfar, ett ljud var tionde kill, ljud och text när streaken bryts eller när du slår ditt rekord, en stapel mot nästa 100, en tidsstapel för de 6,5 sekunderna och ett färgat sken längs skärmkanten från 2x.
-- Topplista: ny kategori "Bästa kill streak", fältet `ks` i `top/`.
-- Buffikonerna ligger nu under HP-, mana- och XP-mätarna. Raden har alltid samma höjd, så inget hoppar när en buff kommer eller försvinner.
-- Balans: dungeonmonstrens skada sätts direkt med `vdDmg(nivå, typ)`, utan natt- eller affix-bonus. Bossar gör 1,5x. Kurvan `vdK = (nivå/60)^1,5` (minst 0,2) är kalibrerad mot Robin (nivå 60, ungefär 4 500 HP, där en träff blir 120–210). Lägre dungeoner slår relativt mjukare.
-- Skademätare i dungeonerna: efter varje boss kommer en rad i meddelanden och chatten med tid, snittskada och maxskada från monster och från boss, hur mycket du läkt och antal dödsfall.
-- **Att veta:** `DST` håller mätarens siffror och `KS`/`ksMul()` kill streaken. TOPF har fått nyckeln `ks`.
-**Filer:** `js/11-start.js`, `js/3-strid.js` (topWrite)
 
 ### v147 · 2026-12-08 · Muse
 **Kategorier:** 3D, UI
