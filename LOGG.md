@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Åtta nya dungeonerna i 3D (askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta) | js/15-zon3d.js, startby/zon.js | 2026-12-08 |
 | Muse | Nidhögg: spells synliga i 3D, draken 40% mindre + mer detaljerad | startby/zon.js, js/15-zon3d.js | 2026-12-09 |
 
 ## Att göra (från Robin)
@@ -53,6 +52,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v155 · 2026-12-09 · Muse
+**Kategorier:** 3D, Innehåll
+- De åtta nya dungeonerna finns nu i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta — var och en med eget tema från sin palett, egna monsterfärger och bossmarkeringar som i Urskogen.
+- **Att veta:** bossarnas egen tint (t.ex. Leviatanen, Isdrottningen) syns inte i 3D ännu — bossar får basfärgen men syns via skala och guldlabel. Ingen decor eller rumslabel i 3D, samma som i Urskogen. Dungeonmonster är eliter och ritas 30 % större i 3D.
+**Filer:** `js/15-zon3d.js`, `startby/zon.js`
 
 ### v154 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, Strid

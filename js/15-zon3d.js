@@ -11,8 +11,9 @@ if(/[?&]gammalstad=1/.test(location.search)){d3note('2D-läge: ?gammalstad=1 st�
 if(typeof Z==='undefined'||typeof P==='undefined')return;
 let visSince=0;
 /* 3D i alla stridszoner (staden har egen 3D-vy i js/14-stad3d.js; hus/ghall/hem och GM-världen har ingen 3D-karta) */
-const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||z==='urskog'||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
-TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':String(z).startsWith('ar1:')?'ar1':z==='urskog'?'urskog':'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
+const DG=z=>z==='askgrav'||z==='isgrotta'||z==='smedja'||z==='pyramid'||z==='leviatan'||z==='stormtron'||z==='eldhjarta'||z==='iskrypta';/* de åtta nya dungeonerna (VD, js/11-start.js) — egna teman, samma mönster som urskog */
+const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||z==='urskog'||DG(z)||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
+TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':String(z).startsWith('ar1:')?'ar1':z==='urskog'?'urskog':DG(z)?z:'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
 let lastGate='';
 /* antal blockerade grindrutor per grind (0 = öppen); används både för closed-flaggan och för att upptäcka när en grind öppnas/stängs */
 const gateN=g=>{let c=0;for(let y=g.y0;y<=g.y1;y++)if(Z.fb&&Z.fb.has(y*Z.N+g.x))c++;return c};
@@ -40,7 +41,7 @@ setInterval(()=>{
  const bots=[];
  for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;const b=MT[m.t]||{};
   if(m.arb){if((m.lunge>0)&&!(m._lw>0))m._sw=(m._sw||0)+1;m._lw=m.lunge;bots.push({id:'b'+m._zi,n:m.n||'Motståndare',x:m.x,y:m.y,f:Math.atan2(P.y-m.y,P.x-m.x),sw:m._sw||0,lk:m.lk,hp:Math.max(0,m.hp/m.mhp),cast:(m.cast?1:0)});continue}
-  mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv,b:m.ub?1:0,alt:m.flyT>0?1:0})}
+  mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv,b:(m.ub||m.vb)?1:0,alt:m.flyT>0?1:0})}
 /* raidbossar (RAM i js/10-v11.js) och Nidhögg (DM) ligger inte i mobs — skicka dem som monster så de syns i 3D */
 try{
  if(Z.z==='raid'&&typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];if(!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t||0,r:m.r||46,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:0,h:0,n:m.n||'Boss',l:m.lv||60,b:1})}
@@ -66,9 +67,9 @@ try{
   try{const gz=[];
    if(typeof GZ!=='undefined')for(const z of GZ)if(z.t>0&&Math.hypot(z.x-P.x,z.y-P.y)<R)gz.push({x:Math.round(z.x),y:Math.round(z.y),r:Math.round(z.r),c:ELC3[z.e]||ELC3.frost,dur:+z.t.toFixed(2)});
    if(typeof HZV!=='undefined')for(const z of HZV)if(z.t>0&&Math.hypot(z.x-P.x,z.y-P.y)<R)gz.push({x:Math.round(z.x),y:Math.round(z.y),r:Math.round(z.r),c:z.c==='nature'?'#8ae05a':'#ffd84a',heal:1,dur:+z.t.toFixed(2)});
-   /* Urskogens hjärta: bossarnas marktelegrafer (UTG, js/11-start.js) syns inte i 3D annars — cirkel/ring/glänta direkt,
+   /* Dungeonerna (urskog + de åtta nya): bossarnas marktelegrafer (UTG, js/11-start.js) syns inte i 3D annars — cirkel/ring/glänta direkt,
       linje/kon som omslutande cirkel (hela formen ryms i cirkeln, aldrig tvärtom) */
-   if(Z.z==='urskog'&&typeof UTG!=='undefined')for(const o of UTG){if(!(o.t>0))continue;
+   if((Z.z==='urskog'||DG(Z.z))&&typeof UTG!=='undefined')for(const o of UTG){if(!(o.t>0))continue;
     if(o.k==='circle')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ff5a3a',dur:+o.t.toFixed(2)});
     else if(o.k==='ring')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ffb84a',dur:+o.t.toFixed(2)});
     else if(o.k==='glade')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#8ae05a',heal:1,dur:+o.t.toFixed(2)});
