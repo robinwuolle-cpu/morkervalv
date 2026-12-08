@@ -24,6 +24,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Åtta nya dungeonerna i 3D (askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta) | js/15-zon3d.js, startby/zon.js | 2026-12-08 |
+| Muse | Nidhögg: spells synliga i 3D, draken 40% mindre + mer detaljerad | startby/zon.js, js/15-zon3d.js | 2026-12-09 |
 
 ## Att göra (från Robin)
 
