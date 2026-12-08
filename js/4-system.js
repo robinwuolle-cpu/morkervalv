@@ -69,7 +69,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
 /* gå igenom monster: spelaren blockeras aldrig av monster — i stället knuffas monstret åt sidan
    (aldrig spelaren). Bossar, världsbossar och arenabotar knuffas inte, men spelaren går igenom
    dem ändå eftersom spelarens egen move() aldrig kollar monster. Medspelare blockerar inte heller. */
-if(P.dead<=0&&!fly)for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m.arb)continue;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),min=(m.r||13)+P.r;
+if(P.dead<=0&&!flying())for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m.arb)continue;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),min=(m.r||13)+P.r;
  if(d<min){const a=d>.01?Math.atan2(dy,dx):P.face;move(m,Math.cos(a)*(min-d),Math.sin(a)*(min-d),1)}}
  if(Z.z==='raid')raidUpdate(dt,now);if(Z.z==='bg')bgUpdate(dt);
  if(Z.npcs.length)npcUpdate(dt,now);cpUpdate(dt);
