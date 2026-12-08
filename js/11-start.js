@@ -1405,4 +1405,28 @@ function dstReset(){Object.assign(DST,{h:0,s:0,mx:0,bh:0,bs:0,bmx:0,d:0,hl:0})}
 {const _k=kill;kill=function(m){const was=m&&m.dead;const r=_k.apply(this,arguments);try{if(m&&!was&&(m.vb||m.ub)&&Z&&vdz(Z.z)){const sec=m.ft0?Math.round((performance.now()-m.ft0)/1000):0,av=x=>x.h?Math.round(x.s/x.h):0;
  const t=(m.bn||'Bossen')+' fälld'+(sec?' på '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):'')+' · monster: snitt '+(DST.h?Math.round(DST.s/DST.h):0)+' (max '+Math.round(DST.mx)+') · boss: snitt '+(DST.bh?Math.round(DST.bs/DST.bh):0)+' (max '+Math.round(DST.bmx)+') · läkt '+Math.round(DST.hl)+' · dödsfall '+DST.d;
  setTimeout(()=>{try{msg(t);addChat('s','Mätare',t)}catch(e){}},400);dstReset()}}catch(e){}return r}}
+// ======= binda om handkontrollens knappar (Kontroller-menyn). Spelet läser knapparna via en ommappad getGamepads, så 2D, 3D-byn och 3D-zonerna följer med =======
+const PADA=[[0,'Anfall (håll in)'],[1,'Rulla · stänga fönster'],[2,'Klassförmågan'],[3,'Förmåga 2'],[4,'Förmåga 3'],[5,'Specförmåga'],[7,'Förmåga 5'],[6,'Rasförmåga'],[14,'Ultimat förmåga'],[15,'Interagera / plocka upp'],[10,'Parera'],[11,'Snabbplats'],[13,'Läkedryck'],[12,'Riddjur'],[9,'Väskan'],[8,'Kartan']];
+const PADN=['A / ✕','B / ◯','X / ▢','Y / △','LB / L1','RB / R1','LT / L2','RT / R2','Select / Share','Start / Options','L3','R3','Pil upp','Pil ner','Pil vänster','Pil höger','Hem'];
+let padMap=null,padLearn=-1;
+try{const v=JSON.parse(localStorage.getItem('mv_padmap')||'null');if(Array.isArray(v)&&v.length===17&&v.every(x=>Number.isInteger(x)&&x>=0&&x<17))padMap=v}catch(e){}
+function padMapSave(){try{if(padMap&&padMap.every((x,i)=>x===i))padMap=null;if(padMap)localStorage.setItem('mv_padmap',JSON.stringify(padMap));else localStorage.removeItem('mv_padmap')}catch(e){}}
+const padRaw=navigator.getGamepads?navigator.getGamepads.bind(navigator):null;
+if(padRaw){const OFF={pressed:false,touched:false,value:0};navigator.getGamepads=function(){const L=padRaw();if(!padMap&&padLearn<0)return L;const out=[];for(let i=0;i<L.length;i++){const p=L[i];if(!p){out.push(p);continue}const BT=Array.isArray(p.buttons)||(p.buttons&&p.buttons.length!=null)?p.buttons:[];
+  // knapp i spelet = den fysiska knapp spelaren valt; fysiska knappar utanför 0–16 lämnas som de är
+  const nb=[];const n=Math.max(17,BT.length);for(let k=0;k<n;k++)nb.push(padLearn>=0?OFF:k<17?(BT[padMap?padMap[k]:k]||OFF):(BT[k]||OFF)); // medan man binder om ser spelet inga knapptryck
+  out.push({id:p.id,index:p.index,connected:p.connected,mapping:p.mapping,timestamp:p.timestamp,axes:p.axes,buttons:nb,vibrationActuator:p.vibrationActuator})}return out}}
+// läs en fysisk knapp för ombindning
+function padLearnStart(slot){if(!padRaw){msg('Den här webbläsaren stöder inte handkontroll');return}padLearn=slot;const L0=padRaw();const held=new Set();for(const p of L0)if(p&&p.buttons)for(let k=0;k<Math.min(17,p.buttons.length);k++)if(p.buttons[k]&&p.buttons[k].pressed)held.add(k);const t0=performance.now();
+ renderPnl();
+ const step=()=>{if(padLearn!==slot)return;if(performance.now()-t0>8000){padLearn=-1;msg('Ingen knapp trycktes');renderPnl();return}
+  const L=padRaw();for(const p of L){if(!p||!p.buttons)continue;for(let k=0;k<Math.min(17,p.buttons.length);k++){const pr=!!(p.buttons[k]&&p.buttons[k].pressed);if(!pr){held.delete(k);continue}if(held.has(k))continue;
+   // knapp k ska nu göra det slot gjorde; den åtgärd som hade k får slots gamla knapp (byte)
+   const m=padMap?padMap.slice():[...Array(17).keys()];const other=m.indexOf(k);const old=m[slot];m[slot]=k;if(other>=0&&other!==slot)m[other]=old;padMap=m;padMapSave();padLearn=-1;
+   try{if(typeof padPrev!=='undefined')padPrev=[...Array(20)].map(()=>true)}catch(e){}try{if(typeof padPrev2!=='undefined')padPrev2=[...Array(20)].map(()=>true)}catch(e){}
+   msg(PADA.find(a=>a[0]===slot)[1]+' ligger nu på '+PADN[k]);renderPnl();return}}requestAnimationFrame(step)};requestAnimationFrame(step)}
+{const _pc=PANELS.ctrl;PANELS.ctrl=function(T2){_pc.apply(this,arguments);try{const cur=s=>PADN[padMap?padMap[s]:s];
+ const _nodes=[H3('Binda om handkontrollen'),Pp(padLearn>=0?'Tryck nu på den knapp på handkontrollen som ska göra: '+PADA.find(a=>a[0]===padLearn)[1]+' …':'Tryck på Ändra och sedan på knappen på kontrollen. Tar du en knapp som redan används byter de två plats. Gäller den här enheten.','small'),
+  el('div',{className:'list'},...PADA.map(([s,n])=>LI(n,padLearn===s?'Väntar på knapp …':cur(s),padLearn===s?'#ffcf3a':(padMap&&padMap[s]!==s?'#9fe39a':''),Bt(padLearn===s?'Avbryt':'Ändra',()=>{if(padLearn===s){padLearn=-1;renderPnl()}else padLearnStart(s)})))),
+  el('div',{className:'row'},Bt('Återställ standard',()=>{padMap=null;padLearn=-1;padMapSave();msg('Handkontrollen återställd');renderPnl()}))];const f0=pnlB.firstChild;if(f0)f0.after(..._nodes);else pnlB.append(..._nodes)}catch(e){}}}
 requestAnimationFrame(frame);

@@ -22,7 +22,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Handkontroll: binda om knappar i menyn | js/11-start.js | 2026-12-08 |
 | Muse | Genomskinliga glapp i 3D-världen (man ser igenom terrängen) | startby/zon.js | 2026-12-08 |
 
 ## Att göra (från Robin)
@@ -32,7 +31,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Inte påbörjad |
 | Kill streak: ljud, effekter och topplista | Claude | Klar v150 |
 | Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
-| Binda om knappar på handkontrollen i menyn | Claude | Pågår |
+| Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
 
 ## Kategorier
 
@@ -50,6 +49,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v151 · 2026-12-08 · Claude
+**Kategorier:** UI
+- Under Kontroller i menyn finns nu "Binda om handkontrollen". Man trycker på Ändra och sedan på en knapp. Om knappen redan används byter de två åtgärderna plats. "Återställ standard" tar tillbaka originalet.
+- Ombindningen sparas per enhet i `localStorage` (`mv_padmap`).
+- **Att veta:** `navigator.getGamepads` är omsluten. Spelet ser en ommappad kontroll där spelknapp `k` läser den fysiska knappen `padMap[k]`. Därför följer 2D, 3D-byn och 3D-zonerna med utan att ändras. Ny kod som läser handkontrollen ska fortsätta använda standardindexen (0 = A/anfall, 1 = B/rulla och så vidare). Den råa kontrollen nås via `padRaw()`. Medan man binder om ser spelet inga knapptryck.
+**Filer:** `js/11-start.js`
 
 ### v150 · 2026-12-08 · Claude
 **Kategorier:** UI, Ljud, Balans, Nätverk
