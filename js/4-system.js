@@ -43,7 +43,8 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
  else{
   let mx=0,my=0;if(joy){mx=joy.dx/56;my=joy.dy/56}
   if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
-  if(P.auto){if(Math.hypot(mx,my)>.25)autoCancel();else{const ad=autoStep();if(ad){mx=ad[0];my=ad[1]}}}if(CIN){mx=0;my=0}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
+  /* CIN ritas på 2D-canvasen — i 3D-zoner ligger den under iframen och syns inte, så låset blir bara ett oförklarligt stopp: lås inte gången när 3D-vyn är aktiv */
+  if(P.auto){if(Math.hypot(mx,my)>.25)autoCancel();else{const ad=autoStep();if(ad){mx=ad[0];my=ad[1]}}}if(CIN&&!(typeof zone3dOn==='function'&&zone3dOn())){mx=0;my=0}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
   /* säkerhet mot fastfrysning: frys/bedövning får stoppa dig en stund, aldrig för alltid — håller du inmatningen i över ~3,5 s trots låsningen bryts den (skydd mot kedje-frys när monster anfaller om och om igen) */
   if((P.db.freeze||P.db.stun)&&l>.12){P._ccT=(P._ccT||0)+dt;if(P._ccT>3.5){delete P.db.freeze;delete P.db.stun;P._ccT=0}}else P._ccT=0;
   const fly=flying();

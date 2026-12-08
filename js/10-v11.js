@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=139;let updShown=false,verOn=false,updLater=0;
+const BUILD=140;let updShown=false,verOn=false,updLater=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 function showUpd(v,note){if(updShown||Date.now()<updLater)return;updShown=true;let tried=0;try{tried=num(sessionStorage.getItem('mv_upd'))|0}catch(e){}
  const box=el('div',{id:'updBox'});const go=el('button',{type:'button',className:'btn gold',textContent:'Uppdatera nu'}),later=el('button',{type:'button',className:'btn',textContent:'Senare'});
@@ -322,7 +322,7 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){lastIn='touch'
  if(!hero||GM.on)return;lastIn='mouse';mouseW={cx:e.clientX,cy:e.clientY};e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}mouseBtns(e,e.buttons)},true);
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;lastIn='mouse';if(hero&&!GM.on)cv.style.cursor='crosshair';if(e.buttons!==prevB)mouseBtns(e,e.buttons);if(MM&&MM.hold&&!MM.mob){const w=gmWorld(e.clientX,e.clientY);MM.x=w.x;MM.y=w.y}},true);
 cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;e.stopImmediatePropagation();mouseBtns(e,e.buttons)},true);
-addEventListener('blur',()=>{prevB=0;rAtk=0;if(MM)MM.hold=false});
+addEventListener('blur',()=>{prevB=0;rAtk=0;if(MM)MM.hold=false;if(typeof padClear==='function')padClear()});
 function mouseSteer(){if(!MM||!hero)return null;if(P.dead>0){MM=null;return null}
  if(MM.mob){const m=MM.mob;if(m.dead||!mobs.includes(m)&&!m.raidb){MM=null;return null}const c=cs(),dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),rg=c.st==='m'?c.rng+(m.r||16)-8:c.rng-20;
   if(d>rg){if(mmAtk){mmAtk=0;if(!rAtk)atkHeld=0}return[dx/d,dy/d]}
@@ -345,8 +345,13 @@ const _aimC=aim;aim=function(range){if(MM&&MM.mob&&!MM.mob.dead&&hero){P.face=Ma
 addEventListener('keydown',()=>{if(lastIn==='touch'||lastIn==='pad'){lastIn=mouseW?'mouse':'key';kbTick()}},true);
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&lastIn!=='touch'){lastIn='touch';kbTick()}},true);
 /* handkontroll: höger spak siktar, fler knappar, B stänger menyer */
-let padPrev2=[];
-const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected){gp=p;break}}catch(e){}if(!gp||!hero)return;
+let padPrev2=[],padIdx2=-1;
+const _padPollC=padPoll;padPoll=function(){let gp=null;try{gp=(typeof padPick==='function'?padPick():null)}catch(e){gp=null}
+ /* fallback till första anslutna om padPick saknas (gammal cachad 7-v6.js) — wrappern får aldrig döda kontrollen helt */
+ if(!gp){try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected){gp=p;break}}catch(e){}}
+ if(!gp||!hero)return;
+ /* spåra kontrollbyte via gp.index (inte padIdx från 7-v6.js — den saknas vid gammal cache och skulle kasta ReferenceError) */
+ const gi=(typeof gp.index==='number'?gp.index:-1);if(padIdx2!==gi){padIdx2=gi;padPrev2=Array.isArray(gp.buttons)?gp.buttons.map(x=>!!(x&&x.pressed)):[]}
  const BT=Array.isArray(gp.buttons)?gp.buttons:[],AX=Array.isArray(gp.axes)?gp.axes:[];
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev2[i],any=BT.some(x=>x&&x.pressed)||Math.hypot(AX[0]||0,AX[1]||0)>.3;if(any)lastIn='pad';
  const rx=AX[2]||0,ry=AX[3]||0;padAimDir=Math.hypot(rx,ry)>.35?Math.atan2(ry,rx):null;if(padAimDir!=null&&!(atkHeld||P.swing>0)){P.face=padAimDir;P.lock=.2}
@@ -354,9 +359,11 @@ const _padPollC=padPoll;padPoll=function(){let gp=null;try{const L=navigator.get
  _padPollC();
  try{if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse()}catch(e){}
  padPrev2=BT.map(x=>!!(x&&x.pressed))};
+addEventListener('gamepaddisconnected',()=>{padPrev2=[];padIdx2=-1;padAimDir=null;if(lastIn==='pad')lastIn='touch'});
 PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
+ {const ps=(typeof padSeen!=='undefined'&&padSeen)?padSeen:null;pnlB.append(Pp(ps?('Handkontroll ansluten: '+ps.id+(ps.map?' ('+ps.map+')':'')):'Ingen handkontroll hittad · tryck på en knapp på kontrollen — i Safari syns kontrollen först efter ett knapptryck, och spelet måste öppnas i Safari (inte inifrån en annan app).','small'))}
  pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp (håll in)','Slå mot muspekaren · håll in båda musknapparna för att gå och slå samtidigt'),R('Mellanslag','Plocka upp, plocka örter, bryta malm, fiska, öppna kistor och prata · slår aldrig (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift','Rulla undan'),R('C','Karaktärsfönstret: utrustning, egenskaper, färdigheter, rykte och valuta'),R('U','Ultimat förmåga'),R('R','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('X','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
- pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('Kronstad 3D','I 3D-byn styr vänster spak + A · höger spak upp/ner zoomar'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
+ pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('Kronstad 3D','I 3D-byn styr vänster spak + A · ingen zoom i stan'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
 
 /* =================== figurer i blockstil: framifrån, enkla former, tjocka konturer =================== */
 const _drawHeroOld=drawHero;
@@ -1223,6 +1230,9 @@ function drOverlay(){if(!Z||Z.z!=='drake')return;const {now,a}=drNowE(),tm=now/1
 const RTK=[6,7,8,9],RTC=['#e8e1cf','#8fd0ff','#a77de0','#ff3a2a'];// facklor från vänster och medurs
 const RA={init:0,lead:false,df:0,ts:[0,0,0,0],rit:0,bs:[],kl:[],emp:0,rs:0,aid:0};
 let raRemote=null,raOn=0,raMeleeCd={},raAddT=12;const raSeenK=new Set(),raAoe=new Map(),RAM={};
+/* raidboss-intro i 3D: 2D-canvasen ligger under 3D-iframen i zonerna, så en CIN-text syns aldrig där — introt skickas i stället som banner till 3D-vyn (js/15-zon3d.js läser raidBan) */
+let raidBan=null;
+function zone3dOn(){try{const f=document.getElementById('zon3d');return!!(f&&f.style.display!=='none')}catch(e){return false}}
 function raGrp(){if(typeof Z==='undefined'||!Z||Z.z!=='raid'||typeof peers==='undefined')return 9;let n=1;for(const q of peers.values())if(q.z==='raid'&&!q.dummy)n+=String(q.id).startsWith('bot:')?.5:1;return n}
 const raSolo=()=>{const n=raGrp();return n<2?{a:4,d:2.5}:n<3?{a:2,d:1.6}:{a:1,d:1}};
 const raMul=n=>{const o=raSolo();return{hp:Math.pow(10,n-1),dmg:Math.pow(3,n-1)*o.d,arm:(1+.25*(n-1))*o.a}};
@@ -1272,7 +1282,7 @@ raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
  if(RA.lead)raLead(dt,ps);
  const s=raState();if(!s)return;
  // klientbossar
- const live=new Set();let cin=0;for(const b of s.bs){live.add(b.i);let m=RAM[b.i];if(!m){m=RAM[b.i]={x:b.x,y:b.y,r:46,boss:1,raidb:1,ri:b.i,st:b.i,t:RB[b.i].t,hp:b.h,mhp:b.m,lv:30,db:{},hit:0,lunge:0,ph:0,el:0,dead:0,n:b.n};if(!cin&&RA._ready){cin=1;const nn=s.bs.map(x=>RB[x.i].n);startCin(nn.join(' & '),s.bs.length>1?'Ni kallade på oss alla. Dumt.':BOSSL[b.i],b.x,b.y,2.5)}}
+ const live=new Set();let cin=0;for(const b of s.bs){live.add(b.i);let m=RAM[b.i];if(!m){m=RAM[b.i]={x:b.x,y:b.y,r:46,boss:1,raidb:1,ri:b.i,st:b.i,t:RB[b.i].t,hp:b.h,mhp:b.m,lv:30,db:{},hit:0,lunge:0,ph:0,el:0,dead:0,n:b.n};if(!cin&&RA._ready){cin=1;const nn=s.bs.map(x=>RB[x.i].n),ln=s.bs.length>1?'Ni kallade på oss alla. Dumt.':BOSSL[b.i];if(zone3dOn())raidBan={n:nn.join(' & '),s:ln,until:performance.now()+3400};else startCin(nn.join(' & '),ln,b.x,b.y,2.5)}}
   m.dead=0;m.n=b.n;m.mhp=b.m;if(RA.lead||m.hp>b.h||Math.abs(m.hp-b.h)>b.m*.02)m.hp=b.h;m.tg=b.tg;
   if(RA.lead){m.x=b.x;m.y=b.y}else{m.x+=(b.x-m.x)*Math.min(1,dt*8);m.y+=(b.y-m.y)*Math.min(1,dt*8)}m.hit-=dt;m.lunge-=dt;
   const rb=RB[b.i],M=raMul(b.n),dmul=DIFF[s.df].dmg*rb.dmg*M.dmg,enr=b.h<b.m*.3;
@@ -2361,7 +2371,7 @@ function wNbDraw(tm){if(!Z||!Z.exits||Z.inside||(typeof GM!=='undefined'&&GM.on)
 {const _fN=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){try{wNbDraw(tm)}catch(e){}const ex=Z&&Z.exits;if(ex)Z.exits=null;try{_fN(x0,x1,y0,y1,tm)}finally{if(ex)Z.exits=ex}}}
 
 /* ---------- minikartan: grannzonen syns bortom kanten med mjuk övergång ---------- */
-function miniNb(){if(!Z||!Z.exits||!Z.mm||Z.inside)return;const s=208,span=40,k=s/span,tx=P.x/T,ty=P.y/T,N=Z.N;
+function miniNb(){if(!Z||!Z.exits||!Z.mm||Z.inside)return;const s=208,span=40,k=s/span,mp=typeof miniPos==='function'?miniPos():{x:P.x,y:P.y},tx=mp.x/T,ty=mp.y/T,N=Z.N;
  if(tx>span/2+2&&ty>span/2+2&&tx<N-span/2-2&&ty<N-span/2-2)return;
  const X=x=>(x-tx)*k+s/2,Y=y=>(y-ty)*k+s/2,B=5;
  for(const e of Z.exits){if(!e.to||!WGR[Z.z]||WGR[Z.z][e.d]!==e.to)continue;const d=e.d;

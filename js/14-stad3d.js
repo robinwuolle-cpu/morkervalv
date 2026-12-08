@@ -50,19 +50,19 @@ const bA=document.getElementById('bAtk');if(bA)bA.addEventListener('pointerdown'
    översätts till samma {t:'key'}-meddelanden som tangentbordet och A till {t:'hit'}.
    Höger spak gör ingenting här: ingen zoom alls i stan (sikta är meningslöst här: P parkeras vid stånd, se sync()). */
 const PAD_DZ=.2;let padHeld=new Set(),padPrevA=false;
-function padFirst(){try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected)return p}catch(e){}return null}
+function padFirst(){if(typeof padPick==='function'){try{const p=padPick();if(p)return p}catch(e){}}try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected)return p}catch(e){}return null}
 function padRelease(){for(const k of padHeld)post({t:'key',d:0,key:k});padHeld.clear();padPrevA=false}
 function padStep(now){
  const pnlEl=document.getElementById('pnl'),pnlOpen=pnlEl&&!pnlEl.hidden;
  if(!vis||pnlOpen){if(padHeld.size)padRelease();return}
  const gp=padFirst();if(!gp){if(padHeld.size)padRelease();return}
- const ax=gp.axes[0]||0,ay=gp.axes[1]||0,want=new Set();
+ const AX=Array.isArray(gp.axes)?gp.axes:[],ax=AX[0]||0,ay=AX[1]||0,want=new Set(); /* v138-härdning: udda Safari-gamepad utan axes-array får inte kasta här */
  if(ax>PAD_DZ)want.add('d');else if(ax<-PAD_DZ)want.add('a');
  if(ay>PAD_DZ)want.add('s');else if(ay<-PAD_DZ)want.add('w');
  for(const k of want)if(!padHeld.has(k))post({t:'key',d:1,key:k});
  for(const k of padHeld)if(!want.has(k))post({t:'key',d:0,key:k});
  padHeld=want;
- const a=!!(gp.buttons[0]&&gp.buttons[0].pressed);if(a&&!padPrevA)post({t:'hit'});padPrevA=a;
+ const BT=Array.isArray(gp.buttons)?gp.buttons:[];const a=!!(BT[0]&&BT[0].pressed);if(a&&!padPrevA)post({t:'hit'});padPrevA=a;
 }
 requestAnimationFrame(function padLoop(now){requestAnimationFrame(padLoop);try{padStep(now||performance.now())}catch(e){console.warn('pad3d',e)}});
 setInterval(()=>{if(vis)sync()},50);

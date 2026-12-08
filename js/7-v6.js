@@ -182,17 +182,37 @@ function tutTick(dt){const t=hero.tut;const box=$('#tut');if(t==null||t>=TUT.len
  if(done){hero.tut++;tutB={d:0};snd('coin');if(hero.tut>=TUT.length){hero.gold+=100;hero.pots+=3;msg('Guiden klar! +100 guld och 3 läkedrycker');for(const id of ['#bAtk','#bBag'])$(id).classList.remove('pulse')}dirty=1}}
 function tutTarget(){const t=hero&&hero.tut;if(t===3&&Z.z==='stad')return Z.st.find(s=>s.k==='story');if(t===4&&Z.z==='stad')return Z.portals.find(p=>p.to==='aska');return null}
 /* ---------- 20 gamepad + offline ---------- */
-let padPrev=[],padJoy=false;
-function padPoll(){let gp=null;try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected){gp=p;break}}catch(e){}if(!gp||!hero)return;
+let padPrev=[],padJoy=false,padIdx=-1,padSeen=null,padAtk=false;
+function padPick(){let best=null,bi=-1;try{const L=navigator.getGamepads?navigator.getGamepads():[];
+ /* ta den kontroll som används just nu, inte bara index 0: på iOS kan flera enheter vara anslutna
+    (t.ex. en Bluetooth-kontroll på bordet) och Backbone kan ligga på ett annat index.
+    Normalisera buttons/axes här också (v138-härdningen): Safari kan exponera en gamepad vars
+    buttons/axes saknas eller inte är arrayer — .some()/.map() på dem kastade tidigare och dödade update() */
+ for(let i=0;i<L.length;i++){const p=L[i];if(!p||!p.connected)continue;const BT=Array.isArray(p.buttons)?p.buttons:[],AX=Array.isArray(p.axes)?p.axes:[];
+  const act=BT.some(x=>x&&x.pressed)||Math.hypot(AX[0]||0,AX[1]||0)>.3||Math.hypot(AX[2]||0,AX[3]||0)>.3;
+  if(act){best=p;bi=i;break}if(bi<0){best=p;bi=i}}}catch(e){}
+ if(best&&bi!==padIdx){padIdx=bi;padPrev=Array.isArray(best.buttons)?best.buttons.map(x=>!!(x&&x.pressed)):[];
+  /* knapp 0 (anfall, nivåstyrd) får inte snapshotsas som nedtryckt: annars sväljs det knapptryck som
+     väckte kontrollen och hållen A ger ingen attack förrän man släpper och trycker igen.
+     Kantstyrda knappar (B/X/Y/…) snapshotsas däremot som vanligt — annars ger ett byte av kontroll
+     spökutlösningar av förmågor som råkar hållas in på den nya kontrollen. */
+  if(padPrev.length)padPrev[0]=false}return best}
+/* nollställ kontrollens tillstånd (vid frånkoppling, flikbyte eller när ingen kontroll finns):
+   annars kan gubben fortsätta gå eller anfalla med en knapp som inte längre är nedtryckt */
+function padClear(){if(padJoy){joy=null;padJoy=false}if(padAtk){atkHeld=0;padAtk=false}padPrev=[];padIdx=-1}
+function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padSeen.idx!==padIdx))padSeen={id:gp.id||'Handkontroll',map:gp.mapping||'',idx:padIdx};
+ if(!gp){padClear();return}if(!hero)return;
  /* vissa kontroller (t.ex. Backbone i Safari) saknar knappar/axlar som vanliga arrayer — normalisera så ett udda gamepad-objekt aldrig kastar och dödar update() */
  const BT=Array.isArray(gp.buttons)?gp.buttons:[],AX=Array.isArray(gp.axes)?gp.axes:[];
  /* Kronstad i 3D äger rörelse+anfall (js/14-stad3d.js): mata inte 2D-lagrets joy/atkHeld där, P parkeras om av sync() var 50:e ms */
  const stad3d=typeof D3==='function'&&D3().vis;
  const ax=AX[0]||0,ay=AX[1]||0,m=Math.hypot(ax,ay);if(m>.2){if(!stad3d){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}}else if(padJoy){joy=null;padJoy=false}
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
- if(b(0)!==!!padPrev[0])atkHeld=stad3d?0:(b(0)?1:0);if(edge(1))roll();if(edge(2))useAb(0);if(edge(3))useAb(1);if(edge(4))useAb(2);if(edge(5))useAb(3);if(edge(7))useAb(4);if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
+ if(b(0)!==!!padPrev[0]){atkHeld=stad3d?0:(b(0)?1:0);padAtk=!stad3d&&b(0)}if(edge(1))roll();if(edge(2))useAb(0);if(edge(3))useAb(1);if(edge(4))useAb(2);if(edge(5))useAb(3);if(edge(7))useAb(4);if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
  padPrev=BT.map(x=>!!(x&&x.pressed))}
-addEventListener('gamepadconnected',()=>msg('Handkontroll ansluten'));addEventListener('offline',()=>msg('Offline · spelet sparas på enheten'));addEventListener('online',()=>{msg('Uppkopplad igen');if(hero)save()});
+addEventListener('gamepadconnected',()=>{padIdx=-1;msg('Handkontroll ansluten')});
+addEventListener('gamepaddisconnected',()=>{padClear();msg('Handkontrollen kopplades från')});
+addEventListener('offline',()=>msg('Offline · spelet sparas på enheten'));addEventListener('online',()=>{msg('Uppkopplad igen');if(hero)save()});
 /* ---------- panels ---------- */
 PANELS.login=T2=>{T2.textContent='Inloggningsbelöning';const L=hero.lg||{st:1,c:0,d:dayNum()},day=((Math.max(1,L.st)-1)%7)+1,got=L.c===dayNum();
  pnlB.append(Pp('Logga in varje dag i rad för bättre belöningar. Dag 7 ger 5 legendariska orber. Missar du en dag börjar du om.',''),el('div',{className:'grid',style:'grid-template-columns:repeat(7,minmax(0,1fr))'},...LOGR.map((r,i)=>el('div',{className:'cell'+(i+1===day?' sel':''),style:i+1<day||(i+1===day&&got)?'opacity:.45':''},el('b',{textContent:'Dag '+(i+1)}),el('small',{textContent:rewTxt(r)})))));

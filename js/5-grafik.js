@@ -509,11 +509,16 @@ function draw(now){const tm=now/1000;
  if(flash>0){g.fillStyle='rgba(255,255,255,'+Math.min(.75,flash)+')';g.fillRect(0,0,W,H)}
  v6Screen(tm);v7Screen();mini()}
 const mc=$('#mini').getContext('2d');
-function mini(){const s=208,tx=P.x/T,ty=P.y/T,span=40,k=s/span;mc.imageSmoothingEnabled=false;mc.fillStyle='#000';mc.fillRect(0,0,s,s);
+/* Minimapens mittpunkt: i Kronstad-3D parkeras P vid närmaste stånd (js/14-stad3d.js sync()), så där
+   används 3D-hjältens riktiga läge D3().hx/hz (meter, skickas var 40:e ms från startby/spel.js) omräknat
+   till 2D-pixlar med samma formel som to2() i 14-stad3d.js (U=T=48). I zoner är P auktoritativ och
+   utan D3() (?gammalstad=1) blir det P som förr. */
+function miniPos(){let x=P.x,y=P.y;try{if(Z&&Z.z==='stad'&&document.body.classList.contains('stad3d')&&typeof D3==='function'){const d=D3();if(d&&d.vis&&isFinite(d.hx)&&isFinite(d.hz)&&isFinite(Z.sx)&&isFinite(Z.sy)){x=Z.sx+d.hx*T;y=Z.sy+(d.hz-1)*T}}}catch(e){}return{x,y}}
+function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc.imageSmoothingEnabled=false;mc.fillStyle='#000';mc.fillRect(0,0,s,s);
  mc.drawImage(Z.mm,tx-span/2,ty-span/2,span,span,0,0,s,s);
  const dot=(x,y,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc((x/T-tx)*k+s/2,(y/T-ty)*k+s/2,r,0,7);mc.fill()};trackMini(dot);if(Z.doors)for(const d of Z.doors)dot(d.x,d.y,'#f2d04a',4);
  for(const p of Z.portals)dot(p.x,p.y,PCOL[p.to]||'#fff',8);for(const st2 of Z.st)dot(st2.x,st2.y,'#f2d04a',5);for(const w of Z.wps)dot(w.x,w.y,'#5ab0ff',5);
- for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z)dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(P.x,P.y,'#ffffff',6)}
+ for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z)dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(mp.x,mp.y,'#ffffff',6)}
 let hudK='',hudT=0;
 function hud(force){const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
  const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;const tot=[...peers.values()].filter(q=>!q.dummy&&!q.bot).length;

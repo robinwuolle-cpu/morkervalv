@@ -162,6 +162,18 @@ const mobGeo=t=>{const B=Buf(),C=h=>lin(h),L=MT_COL[t]||[200,200,200],D=L.map(v=
  else{bx(-.12,0,0,.12,.5,.12,C(D));bx(.12,0,0,.12,.5,.12,C(D));bx(0,.5,0,.45,.8,.45,C(L));bx(0,1.2,.25,.3,.3,.3,C(L));bx(0,1.28,.45,.1,.1,.22,C([255,190,60]));bx(-.55,1.0,0,.9,.08,.45,C(E));bx(.55,1.0,0,.9,.08,.45,C(E));bx(0,.55,-.35,.3,.08,.5,C(D))}
  return upload(B)};
 for(let t=3;t<10;t++)mobM[t]=mobGeo(t);
+/* Nidhögg: egen drakmodell (vingar, lång hals, svans, horn) i stället för demon-typen t:3.
+   Samma skala som mobGeo (~2,7 m hög, fötter vid y=0, framåt = +z); DM:s r:58 ger k≈4, alltså ~11 m. */
+const dragonGeo=()=>{const B=Buf(),C=h=>lin(h),L=[179,18,42],D=L.map(v=>Math.round(v*.55)),E=[255,110,30],M=[120,20,30];
+ const bx=(x,y,z,sx,sy,sz,c)=>box(B,x,y,z,sx,sy,sz,c),cn=(x,y,z,r,h,c)=>cone(B,x,y,z,r,h,c,5);
+ bx(-.3,0,.5,.22,.7,.22,C(D));bx(.3,0,.5,.22,.7,.22,C(D));bx(-.3,0,-.6,.22,.7,.22,C(D));bx(.3,0,-.6,.22,.7,.22,C(D));
+ bx(0,.55,0,.8,.8,1.6,C(L));bx(0,.5,.3,.6,.5,1.2,C(E));bx(0,.55,-1,.5,.5,.8,C(D));bx(0,.6,-1.7,.35,.35,.7,C(D));bx(0,.65,-2.2,.22,.22,.5,C(D));
+ bx(0,1.2,.7,.4,.5,.5,C(L));bx(0,1.55,.95,.32,.45,.4,C(L));bx(0,1.85,1.25,.55,.4,.6,C(L));bx(0,1.9,1.6,.3,.22,.35,C(D));
+ cn(-.18,2.2,1.05,.09,.5,C(D));cn(.18,2.2,1.05,.09,.5,C(D));bx(-.16,2,1.52,.08,.06,.06,C([255,190,60]));bx(.16,2,1.52,.08,.06,.06,C([255,190,60]));
+ cn(0,1.35,-.3,.12,.35,C(D));cn(0,1.38,.1,.12,.35,C(D));cn(0,1.35,.5,.12,.35,C(D));
+ bx(-1.1,1.5,-.3,1.4,.08,.9,C(M));bx(1.1,1.5,-.3,1.4,.08,.9,C(M));bx(-1.9,1.35,-.5,.06,.6,C(M));bx(1.9,1.35,-.5,.06,.6,C(M));
+ return upload(B)};
+const DRAGON=dragonGeo();
 const MOBI=t=>mobM[t>=0&&t<10?t:0];
 const R0=makeRig(hero),HS=window.__HS={pos:[0,0],facing:0,walk:0,stride:0,attack:-1,time:0,sw:null,init:false,roll:-1,skid:0,alt:0};
 const PEERS=new Map(),LB=new Map();let ST=null,ZOOM=1,pend=new Set();
@@ -278,10 +290,10 @@ function draw(now){
  const tm=now/1000,lab=[];
  for(const m of (ST&&ST.mobs)||[]){if(m.d)continue;const x=m.x/UNIT,z=m.y/UNIT;let e=MV.get(m.i);if(!e){e={x,z,f:0,mv:0};MV.set(m.i,e)}
   const dx=x-e.x,dz=z-e.z,dd=Math.hypot(dx,dz);if(e.hp!==undefined&&m.hp<e.hp){e.hit=.28;spark(x,1.1,z,7,[1,.85,.5])}e.hp=m.hp;e.hit=Math.max(0,(e.hit||0)-ddt);const rc=e.hit>0?Math.sin(e.hit/.28*Math.PI)*.22:0;const awx=x-HS.pos[0],awz=z-HS.pos[1],awl=Math.hypot(awx,awz)||1;e.mv+=((dd>.002?1:0)-e.mv)*.2;
-  let tf=dd>.004?Math.atan2(dx,dz):e.f;if(m.h>0||m.a){const hx=HS.pos[0]-x,hz=HS.pos[1]-z;tf=Math.atan2(hx,hz)}
+  let tf=dd>.004?Math.atan2(dx,dz):e.f;if(m.h>0||m.a){const hx=HS.pos[0]-x,hz=HS.pos[1]-z;tf=Math.atan2(hx,hz)}if(m.dr&&typeof m.f==='number')tf=Math.PI/2-m.f;
   e.f+=Math.atan2(Math.sin(tf-e.f),Math.cos(tf-e.f))*.25;e.x=x;e.z=z;e.seen=now;
-  const obj=MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9,bob=m.t===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv;
-  gl.uniformMatrix4fv(U.model,false,mobMat(x+awx/awl*rc,bob,z+awz/awl*rc,e.f,k*(1+rc*.25)));
+  const obj=m.dr?DRAGON:MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9,bob=m.t===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv,alt=m.dr?(m.alt||0)*3.2+(m.alt>0?Math.sin(tm*1.5+m.i)*.15:0):0;
+  gl.uniformMatrix4fv(U.model,false,mobMat(x+awx/awl*rc,bob+alt,z+awz/awl*rc,e.f,k*(1+rc*.25)));
   gl.uniform3f(U.tint,e.hit>0?.65:(m.h>0?.35:0),e.hit>0?.5:0,e.hit>0?.4:(m.e?.12:0));
  if(obj.vao){gl.uniform1i(U.kind,0);gl.bindTexture(gl.TEXTURE_2D,white);gl.uniform3f(U.mul,1,1,1);gl.uniform3f(U.emissive,0,0,0);gl.bindVertexArray(obj.vao);gl.drawArrays(gl.TRIANGLES,0,obj.n)}
  else paint(obj);
@@ -299,7 +311,7 @@ function draw(now){
   e.d.style.display='block';if(e.t!==txt){e.t=txt;e.d.textContent=txt}if(hp!==undefined){e.d.style.setProperty('--hp',(hp*100).toFixed(0)+'%')}
   e.d.style.transform=`translate(${((VP[0]*X[0]+VP[4]*X[1]+VP[8]*X[2]+VP[12])/cw+1)/2*W|0}px,${(1-(VP[1]*X[0]+VP[5]*X[1]+VP[9]*X[2]+VP[13])/cw)/2*H|0}px) translate(-50%,-100%)`};
  for(const [id,p] of PEERS)put('p'+id,p.hpr!==undefined?'mb':'pl',p.state.pos[0],2.5,p.state.pos[1],p.n||'',p.hpr);
- for(const [m,x,z] of lab.slice(0,24))put('m'+m.i,'mb'+(m.e?' el':''),x,2.4*(m.r/13)*(m.e?1.3:1)*.9+.2,z,(m.n||'')+' '+(m.l||''),Math.max(0,m.hp/m.mhp));
+ for(const [m,x,z] of lab.slice(0,24))put('m'+m.i,'mb'+(m.e?' el':''),x,(m.dr?2.7*(m.r/13)*.9+.4:2.4*(m.r/13)*(m.e?1.3:1)*.9+.2)+(m.dr?(m.alt||0)*3.2:0),z,(m.n||'')+' '+(m.l||''),Math.max(0,m.hp/m.mhp));
  pops.forEach((q,i)=>put('o'+i,'po',q.x,q.y,q.z===undefined?q.z:q.z,q.txt));
  pops.forEach((q,i)=>{const e=LB.get('o'+i);if(e){e.d.style.color=q.c;e.d.style.opacity=Math.max(0,1-q.t/1.2)}});
  for(const [id,e] of LB)if(!used.has(id)){e.d.remove();LB.delete(id)}}

@@ -15,7 +15,7 @@ const ELC3={fire:'#ff6a1e',frost:'#7fd0ff',arcane:'#b47cff',holy:'#ffd84a',shado
 let lastCast=0;/* senaste besvarjelse (beam/pillar/stor ring nara hjalten) -> cast-pose i 3D */
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=8';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=9';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null}}
 addEventListener('message',e=>{if(e.origin===location.origin&&fr&&e.source===fr.contentWindow&&e.data&&e.data.t==='ready'){ready=true;mapZ=null}});
@@ -34,7 +34,8 @@ setInterval(()=>{
 /* raidbossar (RAM i js/10-v11.js) och Nidhögg (DM) ligger inte i mobs — skicka dem som monster så de syns i 3D */
 try{
  if(Z.z==='raid'&&typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];if(!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t||0,r:m.r||46,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:0,h:0,n:m.n||'Boss',l:m.lv||60,b:1})}
- if(Z.z==='drake'&&typeof DM!=='undefined'&&DM&&!DM.dead&&Math.hypot(DM.x-P.x,DM.y-P.y)<=R){if(!DM._zi)DM._zi=++pn;mobsOut.push({i:DM._zi,x:Math.round(DM.x),y:Math.round(DM.y),t:3,r:DM.r||58,hp:Math.round(DM.hp),mhp:Math.round(DM.mhp||DM.hp),e:0,h:0,n:'Nidhögg',l:DM.lv||60,b:1})}
+ /* Nidhögg skickas alltid i drake (ingen avståndsgräns): hemmet ligger 1584 px från spawn, utanför R=1500, så bossen poppade in sent i 3D. dr:1 = egen drakmodell i zon.js, alt = flyghöjd (drAlt, 0..1), f = riktning. */
+ if(Z.z==='drake'&&typeof DM!=='undefined'&&DM&&!DM.dead){if(!DM._zi)DM._zi=++pn;mobsOut.push({i:DM._zi,x:Math.round(DM.x),y:Math.round(DM.y),t:3,r:DM.r||58,hp:Math.round(DM.hp),mhp:Math.round(DM.mhp||DM.hp),e:0,h:0,n:'Nidhögg',l:DM.lv||60,b:1,dr:1,f:DM.f,alt:(typeof drAlt!=='undefined'?+drAlt.toFixed(2):0)})}
 }catch(e){}
  post({t:'st',hero:{x:P.x,y:P.y,f:P.face,sw:P.swc,dead:P.dead>0,hp:P.hp,lh:P.lh||0,abs:(P.absorb>0&&performance.now()<(P.absT||0))?1:0,cast:(now-lastCast<450)?1:0,cp:(P.cp?{k:P.cp.k,x:Math.round(P.cp.x),y:Math.round(P.cp.y)}:null),lk:(()=>{try{return lkFull()}catch(e){return null}})()},shots:shots.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<R).slice(0,40).concat((typeof BSH!=='undefined'?BSH.filter(q=>Math.hypot(q.x-P.x,q.y-P.y)<R):[])).slice(0,40).map(q=>({x:Math.round(q.x),y:Math.round(q.y),vx:Math.round(q.vx),vy:Math.round(q.vy),c:q.col||q.c,k:q.k})),mobs:mobsOut,
   peers:[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<R).map(q=>({id:q.id,n:q.n,x:q.x,y:q.y,f:q.f,sw:q.lsw,lk:q.lk})).concat(bots)});
@@ -43,6 +44,7 @@ try{
  if(nf.length)post({t:'fx',l:nf.slice(0,20)});
  {const t=[];try{if(typeof AR!=='undefined'){const n=performance.now(),m=AR.m;if(AR.q&&!m){const s=Math.floor((Date.now()-AR.qT)/1000);t.push(['I kön · Arena 1 mot 1 · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'#ffcf6a',13])}
   if(m&&arIn()){if(m.state==='wait'){const s=Math.ceil((m.open-n)/1000);t.push(['Grindarna öppnas om '+s,'#ffcf6a',s<=5?30:20])}else if(m.state==='fight'&&n-m.open<1500)t.push(['STRID!','#ff5a3a',40]);else if(m.state==='done')t.push([m.res?'SEGER':'FÖRLUST',m.res?'#9fe39a':'#ff5a5a',40])}}}catch(e){}
+  if(typeof raidBan!=='undefined'&&raidBan&&Z.z==='raid'&&performance.now()<raidBan.until){t.push([raidBan.n,'#ffd66a',30]);if(raidBan.s)t.push([raidBan.s,'#f3ead8',16])}
   const k=JSON.stringify(t);if(k!==lastBan){lastBan=k;post({t:'ban',l:t})}}
  for(const o of txt)if(!sent.has(o)){sent.add(o);if(Math.hypot(o.x-P.x,o.y-P.y)<900)post({t:'pop',x:o.x,y:o.y,txt:String(o.s).slice(0,24),c:o.c})}
  if(now-(setInterval.pt||0)>250){setInterval.pt=now;
