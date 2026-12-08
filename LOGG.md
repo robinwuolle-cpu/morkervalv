@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Designdokument PvE-balans (bara dokument, ingen kod) | design/PvE.md | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### Dokument · 2026-12-09 · Claude
+**Kategorier:** Balans, Innehåll
+- `design/PvE.md`: förslag till PvE-balans. Det innehåller nuläget uppmätt i koden, förslag på skalning och nivåmodifierare (+1 till +5), en balanstabell, hela uträkningen för +4, en genomspelad strid (paladin 20 mot fiende 24), dungeonbossen Azgal med skalning efter gruppstorlek och raidbossen Morgrim med veckolås.
+- Beräkningarna finns i `design/pve_modell.py` och `design/pve_strid_*.py`. Ingen spelkod är ändrad, och förslaget väntar på Robins svar på frågorna i kapitel 9.
+**Filer:** `design/`
 
 ### v156 · 2026-12-09 · Muse
 **Kategorier:** 3D, Strid
