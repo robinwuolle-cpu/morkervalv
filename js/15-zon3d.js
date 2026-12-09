@@ -1,13 +1,18 @@
 /* 3D-zoner: zon.html (iframe) ritar spelets egen zon i 3D. Spelet styr allt (rörelse, strid, plundring, portar);
    den här filen skickar bara läget (hjälte, monster, andra spelare, föremål) till vyn. Iframen släpper igenom alla pekhändelser,
-   så spelets egen styrning fungerar oförändrad. Stäng av med ?gammalstad=1 (gäller även zonerna). */
+   så spelets egen styrning fungerar oförändrad. 3D är PAUSAT som standard (Robins beslut 2026-12-09):
+   2D visas tills spelaren slår på 3D under Inställningar → Grafik (SETG.d3). Stäng av med
+   ?gammalstad=1 (gäller även zonerna), tvinga på med ?3d=1. */
 (function(){
 'use strict';
 /* 3D-status i spelet: om 3D inte visas ska orsaken synas i spelet i stället för att falla tillbaka till 2D i tysthet
    (Safari visade bara 2D utan någon förklaring). */
 function d3note(t){let d=document.getElementById('d3note');if(!d){d=document.createElement('div');d.id='d3note';d.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;max-width:92vw;background:#1c1208ee;color:#ffd66a;border:1px solid #e0b44099;border-radius:10px;padding:6px 12px;font:700 13px system-ui,sans-serif;text-align:center;pointer-events:none';document.body.append(d)}d.textContent=t;d.style.display='block'}
 function d3noteHide(){const d=document.getElementById('d3note');if(d)d.style.display='none'}
-if(/[?&]gammalstad=1/.test(location.search)){d3note('2D-läge: ?gammalstad=1 står i adressen — ta bort det och ladda om sidan för 3D.');return}
+/* 3D på/av: ?gammalstad=1 tvingar 2D (som förr), ?3d=1 tvingar 3D för test, annars gäller
+   Inställningar → Grafik (SETG.d3, av som standard). */
+function d3on(){try{if(/[?&]gammalstad=1/.test(location.search))return false;if(/[?&]3d=1/.test(location.search))return true;return typeof SETG!=='undefined'&&SETG.d3===1}catch(e){return false}}
+if(/[?&]gammalstad=1/.test(location.search))d3note('2D-läge: ?gammalstad=1 står i adressen — ta bort det och ladda om sidan för 3D.');
 if(typeof Z==='undefined'||typeof P==='undefined')return;
 let visSince=0;
 /* 3D i alla stridszoner (staden har egen 3D-vy i js/14-stad3d.js; hus/ghall/hem och GM-världen har ingen 3D-karta) */
@@ -48,7 +53,7 @@ const near=(l,k)=>l.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<k).map(e=>({x:Math.rou
 setInterval(()=>{
  /* värme: getComputedStyle tvingar fram en stilberäkning – läs startskärmens läge högst var 300:e ms i stället för 30 ggr/s */
  const _st=document.getElementById('start');const _n=performance.now();if(!(_n-(window.__stT||0)<300)){window.__stT=_n;window.__stOff=!_st||getComputedStyle(_st).display==='none'}
- const inGame=typeof hero!=='undefined'&&hero&&Z&&OK(Z.z)&&window.__stOff;show(!!inGame);
+ const inGame=typeof hero!=='undefined'&&hero&&Z&&OK(Z.z)&&window.__stOff;show(!!inGame&&d3on());
  if(vis&&!ready){if(!visSince)visSince=performance.now();else if(performance.now()-visSince>6000)d3note('3D-zonen svarar inte (WebGL/zon-vy laddar inte) — prova att ladda om sidan.')}
  if(!vis||!ready)return;
  const gs=(Z.gates||[]).map(gateN).join(',');

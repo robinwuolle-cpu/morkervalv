@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | 2D som standard, pausa 3D (OBS: 15-zon3d delas med Claudes raid — utredning först, ingen ändring där utan samordning) | js/14-stad3d.js, js/15-zon3d.js | 2026-12-09 |
 | Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
 
 ## Att göra (från Robin)
@@ -55,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v162 · 2026-12-09 · Muse
+**Kategorier:** 3D, UI
+- 3D är pausad — 2D är standard igen överallt (stan, zoner, arena, dungeons, raider). Ny flagga SETG.d3 (standard av) och grind i båda 3D-filerna; 3D-iframen laddas inte när den är av. Ny knapp i Meny → Väska → Inställningar → Grafik: "3D-grafik: på/av" — växeln verkar direkt utan omladdning, och `?3d=1` i adressen tvingar 3D för test.
+- **Att veta:** ingen 3D-kod raderas — allt finns kvar och kan slås på igen. js/15-zon3d.js-ändringen är minimal (grind + ett show()-anrop); om Claude pushar filen från en äldre bas utan pull kan grinden försvinna tyst — kolla att d3on finns kvar.
+**Filer:** `js/14-stad3d.js`, `js/15-zon3d.js`, `js/3-strid.js`
 
 ### v161 · 2026-12-09 · Muse
 **Kategorier:** 3D, UI

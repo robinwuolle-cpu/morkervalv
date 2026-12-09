@@ -1,14 +1,19 @@
 /* Kronstad i 3D: startbyn (startby.html?inb=1) ligger som ett lager över spelet medan man är i zonen 'stad'.
    Spelets egna system används oförändrade: när 3D-hjälten står vid ett stånd, en port eller en dörr flyttas spelets position P
    till motsvarande plats i den gamla kartan, så att knappen, panelerna, portarna och dörrarna fungerar som förut.
-   Gamla 2D-staden: lägg ?gammalstad=1 efter adressen (eller ta bort skriptraden i index.html). Kartor och speldata är orörda. */
+   3D är PAUSAT som standard (Robins beslut 2026-12-09): 2D visas tills spelaren slår på 3D under
+   Inställningar → Grafik (SETG.d3). Gamla 2D-staden: lägg ?gammalstad=1 efter adressen (eller ta bort
+   skriptraden i index.html). Kartor och speldata är orörda. */
 (function(){
 'use strict';
 /* 3D-status i spelet: om 3D inte visas ska orsaken synas i spelet i stället för att falla tillbaka till 2D i tysthet
    (Safari visade bara 2D utan någon förklaring). */
 function d3note(t){let d=document.getElementById('d3note');if(!d){d=document.createElement('div');d.id='d3note';d.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;max-width:92vw;background:#1c1208ee;color:#ffd66a;border:1px solid #e0b44099;border-radius:10px;padding:6px 12px;font:700 13px system-ui,sans-serif;text-align:center;pointer-events:none';document.body.append(d)}d.textContent=t;d.style.display='block'}
 function d3noteHide(){const d=document.getElementById('d3note');if(d)d.style.display='none'}
-if(/[?&]gammalstad=1/.test(location.search)){d3note('2D-läge: ?gammalstad=1 står i adressen — ta bort det och ladda om sidan för 3D.');return}
+/* 3D på/av: ?gammalstad=1 tvingar 2D (som förr), ?3d=1 tvingar 3D för test, annars gäller
+   Inställningar → Grafik (SETG.d3, av som standard). */
+function d3on(){try{if(/[?&]gammalstad=1/.test(location.search))return false;if(/[?&]3d=1/.test(location.search))return true;return typeof SETG!=='undefined'&&SETG.d3===1}catch(e){return false}}
+if(/[?&]gammalstad=1/.test(location.search))d3note('2D-läge: ?gammalstad=1 står i adressen — ta bort det och ladda om sidan för 3D.');
 if(typeof Z==='undefined'||typeof P==='undefined')return;
 let lastPos=0;
 const R=2.7,MOVE={w:1,a:1,s:1,d:1,arrowup:1,arrowdown:1,arrowleft:1,arrowright:1};
@@ -91,7 +96,7 @@ function padStep(now){
 }
 requestAnimationFrame(function padLoop(now){requestAnimationFrame(padLoop);try{padStep(now||performance.now())}catch(e){console.warn('pad3d',e)}});
 setInterval(()=>{if(vis)sync()},50);
-setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame);if(vis&&lastPos&&performance.now()-lastPos>6000)d3note('3D-byn svarar inte — prova att ladda om sidan.');sync()},200);
+setInterval(()=>{const inGame=typeof hero!=='undefined'&&hero&&Z&&Z.z==='stad'&&document.getElementById('start')&&getComputedStyle(document.getElementById('start')).display==='none';show(!!inGame&&d3on());if(vis&&lastPos&&performance.now()-lastPos>6000)d3note('3D-byn svarar inte — prova att ladda om sidan.');sync()},200);
 /* andra spelare i staden skickas till 3D-lagret */
 setInterval(()=>{if(!vis||!fr)return;try{const k=JSON.stringify(lkFull());if(k!==lastLk){lastLk=k;post({t:'look',lk:lk3(JSON.parse(k))})}}catch(e){}if(P.swc!==lastSwc){lastSwc=P.swc;post({t:'swing'})}const list=[];for(const q of peers.values()){if(q.z!=='stad')continue;const w=to3(q.x,q.y);if(Math.abs(w.x)>17.5||Math.abs(w.z-1)>17.5)continue;list.push({id:q.id,n:q.n,x:w.x,z:w.z,sw:q.lsw,dead:!!q.dead,lk:lk3(q.lk)})}post({t:'peers',list});try{const ch=(typeof chan!=='undefined'&&chan)?{k:chan.k,p:+(1-chan.t/chan.m).toFixed(3),l:chanLab(chan)}:null;const ck=JSON.stringify(ch);if(ck!==lastChan){lastChan=ck;post({t:'chan',ch})}}catch(e){}},50);
 /* besvarjelser till 3D-byn: fx + skott + markzoner (samma kanal som zonerna, i byns meter) */
