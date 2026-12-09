@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v174 · 2026-12-09 · Muse
+**Kategorier:** Strid, Innehåll
+- Monster jagar över zongränsen: jagande monster inom 650 px från spelaren följer med över kanten till nästa vildmarkszon och spawnar vid grinden med samma liv och aggro (max 5).
+- Bara vildmark↔vildmark — aldrig in i Kronstad, dungeons, raid eller arenan. Bossar, rares, värdsbossar, arenabotar och specialmonster följer aldrig med; eliter gör det.
+- Bäraren blir ett lokalt monster i nya zonen (camp-identiteten rensas); livet den hade sparas i gamla zonens läger, så lägret kan återuppstå skadat om du går tillbaka.
+- **Att veta:** `js/11-start.js` orörd (Claudes raid-claim). Kedja till tredje zonen fungerar. Flyger du över kanten stannar monstret vid grinden på marken. Dödar du bäraren markeras inte gamla lägret som dött — det kan återuppstå inom 60 s.
+**Filer:** js/10-v11.js, version.json, index.html, test.html
+
 ### v173 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Buggfix
 - Fiska längs alla vattendrag: "Fiska" dyker upp var som helst intill vatten, inte bara vid utplacerade fiskeställen. Står du på en strandruta intill vatten (eller vadar nära stranden) skapas ett fiskeställe där — samma minispel, samma 20 s cooldown per ställe och samma fångst per zon som förut (trask=Träskål, Kronstad=Gädda, annars Djuphavsfisk).

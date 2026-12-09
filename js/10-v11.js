@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=173;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=174;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2716,6 +2716,27 @@ function h2storm(tm,W){const grip=()=>{cbRR(-8,-1.8,10,3.6,1.8);cbF(W||'#2a3a5a'
 /* ---------- sömlösa zonbyten: ingen hoppande teleport, kameran och figuren glider över ---------- */
 const WSM={dx:0,dy:0,t:0,m:.4};let wNoResize=0;
 {const _rs=resize;resize=function(){if(wNoResize)return;return _rs.apply(this,arguments)}}
+/* ---------- monster jagar över zongränsen: jagande monster nära grinden följer med ----------
+   travel() nollställer mobs[] vid varje zonbyte, så ett jagande monster stannade alltid vid
+   kanten. Kantövergången (wEdgeTick) tar nu med sig monster som aktivt jagar spelaren: de
+   spawnar vid grinden i nya zonen med samma liv och aggro. Bara vildmark↔vildmark (ZLV på
+   båda sidor) — aldrig in i Kronstad, dungeons, raid eller arenan. Camp-monster tappar sin
+   camp-identitet (cid) i nya zonen och blir lokala engångsmonster: annars skulle campTick
+   och delad skada peka på ett läger som inte finns där. Livet de hade när de gick över
+   sparas i gamla zonens Z.cs[cid] — precis som när campTick städar bort ett monster som
+   gått för långt bort — så lägret kan återuppstå skadat om du går tillbaka. */
+const CHASE_MAX=5,CHASE_D=650;
+function chaseTake(to){const out=[];if(!ZLV[Z.z]||!ZLV[to])return out;
+ for(const m of mobs){if(out.length>=CHASE_MAX)break;
+  if(m.dead||!m.aggro||m.boss||m.wb||m.rare||m.arb||m.dummy||m.tw||m.drAdd||m.vm||m.urAdd||m.raidb||m.raid2)continue;
+  if(Math.hypot(m.x-P.x,m.y-P.y)>CHASE_D)continue;out.push(m)}return out}
+function chaseDrop(list,Zo,Zt,px,py,od){if(!list.length)return;
+ const base={n:-Math.PI/2,s:Math.PI/2,w:Math.PI,e:0}[od]||0;let n=0;
+ for(const m of list){if(mobs.length>=30)break;
+  const a=base+(n-(list.length-1)/2)*.55,s=openSpot(Zt,px+Math.cos(a)*85,py+Math.sin(a)*85);
+  if(!s)continue;n++;
+  if(m.cid){const cs=Zo.cs[m.cid]=Zo.cs[m.cid]||{};cs.hp=m.hp;cs.hpT=Date.now();m.cid=''}
+  m.x=s.x;m.y=s.y;m.hx=s.x;m.hy=s.y;m.aggro=1;m.wt=0;mobs.push(m)}}
 wEdgeTick=function(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T,EDGE=.95;
  for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>(e.w||WGW)+1)continue;
   const out=e.d==='n'?ty<EDGE:e.d==='s'?ty>N-EDGE:e.d==='w'?tx<EDGE:tx>N-EDGE;if(!out)continue;
@@ -2724,7 +2745,7 @@ wEdgeTick=function(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='und
   // var vi står "på riktigt" i grannens koordinater (strax utanför dess kant) och var vi hamnar (strax innanför)
   let cx,cy,x,y;if(e.d==='n'){cx=a2;cy=Nt+ty;x=a2;y=Nt-EDGE-.15}else if(e.d==='s'){cx=a2;cy=ty-N;x=a2;y=EDGE+.15}else if(e.d==='w'){cy=a2;cx=Nt+tx;y=a2;x=Nt-EDGE-.15}else{cy=a2;cx=tx-N;y=a2;x=EDGE+.15}
   let px=x*T,py=y*T;{const tx2=Math.floor(px/T),ty2=Math.floor(py/T),v=Zt.M[ty2*Nt+tx2];if(v!==0&&v!==3){const s=openSpot(Zt,px,py);if(s){px=s.x;py=s.y}}}
-  wExitCd=.8;const mounted=P.mounted,face=P.face;wNoResize=1;try{travel(e.to,{x:px,y:py})}finally{wNoResize=0}if(mounted&&!P.mounted)P.mounted=true;P.face=face;
+  const carry=chaseTake(e.to),Zo=Z;wExitCd=.8;const mounted=P.mounted,face=P.face;wNoResize=1;try{travel(e.to,{x:px,y:py})}finally{wNoResize=0}if(mounted&&!P.mounted)P.mounted=true;P.face=face;chaseDrop(carry,Zo,Zt,px,py,od);
   WSM.dx=cx*T-px;WSM.dy=cy*T-py;WSM.t=WSM.m;
   return}};
 {const _dW=draw;draw=function(now){if(WSM.t>0&&hero&&Z){const k=WSM.t/WSM.m,e=k*k*(3-2*k),ox=WSM.dx*e,oy=WSM.dy*e;P.x+=ox;P.y+=oy;try{_dW(now)}finally{P.x-=ox;P.y-=oy}}else _dW(now)}}
