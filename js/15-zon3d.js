@@ -12,8 +12,8 @@ if(typeof Z==='undefined'||typeof P==='undefined')return;
 let visSince=0;
 /* 3D i alla stridszoner (staden har egen 3D-vy i js/14-stad3d.js; hus/ghall/hem och GM-världen har ingen 3D-karta) */
 const DG=z=>z==='askgrav'||z==='isgrotta'||z==='smedja'||z==='pyramid'||z==='leviatan'||z==='stormtron'||z==='eldhjarta'||z==='iskrypta';/* de åtta nya dungeonerna (VD, js/11-start.js) — egna teman, samma mönster som urskog */
-const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||z==='urskog'||DG(z)||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
-TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':String(z).startsWith('ar1:')?'ar1':z==='urskog'?'urskog':DG(z)?z:'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
+const OK=z=>z==='aska'||z==='frost'||z==='helv'||z==='trask'||z==='oken'||z==='sjunken'||z==='himmel'||z==='vulkan'||z==='borg'||z==='bg'||z==='raid'||z==='raid2'||z==='torn'||z==='larena'||z==='drake'||z==='urskog'||z==='avgrund'||DG(z)||String(z).startsWith('dung')||String(z).startsWith('ar1:'),
+TK=z=>z==='aska'?'aska':(z==='frost'||z==='borg'||z==='raid2'||z==='torn'||z==='drake')?'frost':String(z).startsWith('dung')?'dung':(z==='bg'||z==='larena')?'arena':String(z).startsWith('ar1:')?'ar1':z==='urskog'?'urskog':z==='avgrund'?'dung':DG(z)?z:'aska',U=48;let fr=null,vis=false,ready=false,mapZ=null,pn=0,sent=new WeakSet(),seenFx=new WeakSet(),lastBan='',lastSwc=0,lastSw=0;const FXK={ring:1,shock:1,circle:1,decal:1,tile:1,arc:1,boom:1,puff:1,pillar:1,beam:1,streak:1};
 let lastGate='';
 /* antal blockerade grindrutor per grind (0 = öppen); används både för closed-flaggan och för att upptäcka när en grind öppnas/stängs */
 const gateN=g=>{let c=0;for(let y=g.y0;y<=g.y1;y++)if(Z.fb&&Z.fb.has(y*Z.N+g.x))c++;return c};
@@ -90,6 +90,7 @@ try{
    if(typeof UTG!=='undefined'&&UTG.length)for(const o of UTG){if(!(o.t>0))continue;
     if(o.k==='circle')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ff5a3a',dur:+o.t.toFixed(2)});
     else if(o.k==='ring')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ff5a3a',dur:+o.t.toFixed(2)});
+    else if(o.k==='soak')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#b46aff',heal:1,dur:+o.t.toFixed(2)});
     else if(o.k==='glade')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#8ae05a',heal:1,dur:+o.t.toFixed(2)});
     else if(o.k==='line')gz.push({k:'line',x:Math.round(o.x),y:Math.round(o.y),a:+o.a.toFixed(2),len:Math.round(o.len),w:Math.round(o.w),c:'#ff5a3a',dur:+o.t.toFixed(2)});
     else if(o.k==='cone')gz.push({k:'cone',x:Math.round(o.x),y:Math.round(o.y),a:+o.a.toFixed(2),r:Math.round(o.r),sp:o.sp||.5,c:'#ff5a3a',dur:+o.t.toFixed(2)})}

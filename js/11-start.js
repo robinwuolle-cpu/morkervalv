@@ -1327,19 +1327,20 @@ function vdInit(m){m.vm=1;m.urInit=1;const D=VD[Z.z];const c=Z.camps.find(x=>x.i
  else{m.el=1;m.mhp*=3.2;m.hp=m.mhp;m.dmg=vdDmg(m.lv,m.t);m.pat=c.pat;m.grp=c.grp;if(b.rng){m.ranged=1;m.cast=2+Math.random()*2}}
  m.xp=Math.round(m.xp*(m.vb?6:2.5));m.hx=c.x;m.hy=c.y}
 {const _u=update;update=function(dt){_u.apply(this,arguments);if(!Z||!VD[Z.z]||VD[Z.z].old)return;try{const D=VD[Z.z];for(const m of mobs)if(!m.urInit&&m.cid&&String(m.cid).startsWith(Z.z+':'))vdInit(m);
- if(Z.vdExit&&Z.cs[Z.z+':boss5']&&Z.cs[Z.z+':boss5'].dead>Date.now()&&Math.hypot(P.x-Z.vdExit.x,P.y-Z.vdExit.y+30)<40&&portalCd<=0){msg('Du har tagit dig igenom '+D.n+'!');travel(D.host)}}catch(e){}}}
+ if(Z.vdExit&&Z.cs[Z.z+':boss'+(D.bossN||5)]&&Z.cs[Z.z+':boss'+(D.bossN||5)].dead>Date.now()&&Math.hypot(P.x-Z.vdExit.x,P.y-Z.vdExit.y+30)<40&&portalCd<=0){msg('Du har tagit dig igenom '+D.n+'!');travel(D.host)}}catch(e){}}}
 function vdAdd(t,x,y,lv){const m=mkMobFrom(t,lv,x,y,{});m.urAdd=1;m.urInit=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg=vdDmg(lv,t);m.xp=0;m.rewarded=1;if(MT[t].rng){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 // bossarnas mekaniker byggs av byggklossar
 function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a'),z=Z.z;
- if(m.vchan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){m.vchan=0;m.sp=m.sp0||m.sp;pop(m.x,m.y-m.r*2-40,'Avbruten!','#ffd34d')}else{m.vchan-=dt;m.acd=Math.max(m.acd,.3);m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.3;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.4,c:'#ffe27a',t:.3,m:.3})}if(m.vchan<=0){m.sp=m.sp0||m.sp;m.dmg*=m.vbuf||1.3;m.hard=(m.hard||0)+1;say('Härdad! ('+m.hard+')','#ff5a3a')}}return}
+ if(m.vchan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){m.vchan=0;m.sp=m.sp0||m.sp;pop(m.x,m.y-m.r*2-40,'Avbruten!','#ffd34d')}else{m.vchan-=dt;m.acd=Math.max(m.acd,.3);m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.3;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.4,c:'#ffe27a',t:.3,m:.3})}if(m.vchan<=0){m.sp=m.sp0||m.sp;if(m.vdrain){m.vdrain=0;hurtP(m.dmg*(m.vdx||1.8));m.hp=Math.min(m.mhp,m.hp+m.mhp*.02);say('Själsdräneringen lyckades!','#ff3a5a')}else{m.dmg*=m.vbuf||1.3;m.hard=(m.hard||0)+1;say('Härdad! ('+m.hard+')','#ff5a3a')}}}return}
  B.me.forEach((e,i)=>{const id='e'+i;if(e.hpMax!=null&&f>e.hpMax)return;if(e.hpMin!=null&&f<e.hpMin)return;
   const cnt=e.cn===1?Math.max(2,vdGroupN()-1):e.cn===2?Math.max(2,Math.ceil(vdGroupN()/2)):(e.c||2);
   if(e.once){if(m.mt['o'+i])return;m.mt['o'+i]=1;if(e.k==='adds'){say(e.n);for(let j=0;j<cnt;j++){const aa=Math.random()*6.28;vdAdd(VDM[e.t],m.x+Math.cos(aa)*130,m.y+Math.sin(aa)*85,m.lv)}}return}
-  if(e.k==='chan'){if(urCD(m,id,e.cd,e.f)){m.vchan=e.dur||3;m.vbuf=e.buf||1.3;m.sp0=m.sp0||m.sp;m.sp=0;say(e.n+'…  AVBRYT!','#ffe27a');msg(B.n.split(',')[0]+' '+e.n.toLowerCase()+' – avbryt med en bedövning!')}return}
+  if(e.k==='chan'){if(urCD(m,id,e.cd,e.f)){m.vchan=e.dur||3;m.vbuf=e.buf||1.3;m.vdrain=e.drain?1:0;m.vdx=e.x;m.sp0=m.sp0||m.sp;m.sp=0;say(e.n+'…  AVBRYT!','#ffe27a');msg(B.n.split(',')[0]+' '+e.n.toLowerCase()+' – avbryt med en bedövning!')}return}
   if(e.k==='enrage'){if(f<e.at&&!m.rage){m.rage=1;m.dmg*=1.3;m.sp*=1.25;say(e.n+'!','#ff3a3a')}return}
   if(e.k==='fly'){if(f<e.at&&!m.flew){m.flew=1;m.flyT=8;say(e.n+'!','#c8b8ff');msg(e.n+'! Spring undan markeringarna.');for(let s=0;s<6;s++)setTimeout(()=>{if(Z&&Z.z===z&&P.dead<=0)for(let j=0;j<3;j++)urTel({k:'circle',x:P.x+(Math.random()-.5)*240,y:P.y+(Math.random()-.5)*160,r:55,m:1.3,dmg:m.dmg*1.6})},s*1300)}return}
   if(e.k==='freeze'){if(f<e.at&&urCD(m,id,e.cd||14,0)){say(e.n+'!','#9be0ff');applyPDeb('freeze')}return}
   if(!urCD(m,id,e.cd,e.f))return;
+  if(typeof avMech==='function'&&avMech(m,e,id,d,a,say))return;
   if(e.k==='adds'){say(e.n);for(let j=0;j<(e.c||2);j++){const aa=Math.random()*6.28;vdAdd(VDM[e.t],m.x+Math.cos(aa)*130,m.y+Math.sin(aa)*85,m.lv)}}
   else if(e.k==='ring'){say(e.n+'!');urTel({k:'ring',x:m.x,y:m.y,r:e.r||170,m:1.6,dmg:m.dmg*(e.x||2),deb:e.deb})}
   else if(e.k==='charge'){say(e.n+'!');const ln=Math.min(420,d+120),aa=a;urTel({k:'line',x:m.x,y:m.y,a:aa,len:ln,w:30,m:1.2,dmg:m.dmg*(e.x||1.8),cb:()=>{const nx=m.x+Math.cos(aa)*ln*.9,ny=m.y+Math.sin(aa)*ln*.9;if(!blocked(nx,ny,m.r))Object.assign(m,{x:nx,y:ny})}})}
@@ -1360,9 +1361,9 @@ function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.
  if(b.au&&!(m.flyT>0)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=m.vb?.55:.3;const rr=m.r*(m.vb?2.2:1.6);const gl=g.createRadialGradient(m.x,m.y,2,m.x,m.y,rr);gl.addColorStop(0,b.au);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.beginPath();g.ellipse(m.x,m.y,rr,rr*.5,0,0,7);g.fill();g.restore()}
  if(m.flyT>0){g.save();g.globalAlpha=.35+.15*Math.sin(tm*6);g.strokeStyle='#d8e8ff';g.fillStyle='rgba(200,220,255,.18)';g.lineWidth=3;g.beginPath();g.ellipse(m.x,m.y-m.r,m.r*1.8,m.r*2,0,0,7);g.fill();g.stroke();g.restore()}}}
 // markeringar och utgång ritas även i de nya dungeonerna
-{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{if(!Z||!VD[Z.z]||VD[Z.z].old||!Z.vdExit)return;const st=Z.cs[Z.z+':boss5'];if(st&&st.dead>Date.now()){const e=Z.vdExit,c=VD[Z.z].col;g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(e.x,e.y-30,0,e.x,e.y-30,60);gl.addColorStop(0,c);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.globalAlpha=.8;g.beginPath();g.arc(e.x,e.y-30,60,0,7);g.fill();g.restore()}}catch(e){}}}
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{if(!Z||!VD[Z.z]||VD[Z.z].old||!Z.vdExit)return;const st=Z.cs[Z.z+':boss'+(VD[Z.z].bossN||5)];if(st&&st.dead>Date.now()){const e=Z.vdExit,c=VD[Z.z].col;g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(e.x,e.y-30,0,e.x,e.y-30,60);gl.addColorStop(0,c);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.globalAlpha=.8;g.beginPath();g.arc(e.x,e.y-30,60,0,7);g.fill();g.restore()}}catch(e){}}}
 // portaler i varje zon
-{const _pg=postGen;postGen=function(Zn){const r=_pg.apply(this,arguments);try{for(const k of VDK){const D=VD[k];if(Zn&&Zn.z===D.host&&!Zn['vdP'+k]){Zn['vdP'+k]=1;const s=openSpot(Zn,(Zn.C+9)*T,(Zn.C-4)*T)||openSpot(Zn,Zn.C*T,Zn.C*T);if(s){Zn.portals.push({x:s.x,y:s.y,to:k});Zn.labels.push({x:s.x,y:s.y-70,t:D.n+' · nivå '+D.req+'+ · 5 spelare'})}}}}catch(e){}return r}}
+{const _pg=postGen;postGen=function(Zn){const r=_pg.apply(this,arguments);try{for(const k of VDK){const D=VD[k];if(Zn&&Zn.z===D.host&&!Zn['vdP'+k]){Zn['vdP'+k]=1;const po=D.pofs||[9,-4];const s=openSpot(Zn,(Zn.C+po[0])*T,(Zn.C+po[1])*T)||openSpot(Zn,Zn.C*T,Zn.C*T);if(s){Zn.portals.push({x:s.x,y:s.y,to:k});Zn.labels.push({x:s.x,y:s.y-70,t:D.n+(D.raid?' · raid':'')+' · nivå '+D.req+'+ · 5 spelare'})}}}}catch(e){}return r}}
 {const _tr=travel;travel=function(to,o){const D=VD[to];if(D&&!D.old&&hero&&hero.lvl<D.req){msg(D.n+' kräver nivå '+D.req);portalCd=2;P.y+=30;return}const r=_tr.apply(this,arguments);if(D&&!D.old){UTG.length=0;setTimeout(()=>msg(D.n+' · ta med en tank, en healer och massor av dps'),800)}return r}}
 {const _di=die;die=function(){if(Z&&VD[Z.z]&&!VD[Z.z].old){const g0=hero.gold;const r=_di.apply(this,arguments);hero.gold=g0;return r}return _di.apply(this,arguments)}}
 // ======= lore-uppdrag för varje dungeon =======
@@ -1370,15 +1371,15 @@ function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.
 function dqGet(k){hero.dgq=hero.dgq||{};return hero.dgq[k]}
 function dqCheck(){if(!hero||!Z||CIN)return;hero.dgq=hero.dgq||{};for(const k in VD){const D=VD[k];if(Z.z===D.host&&hero.lvl>=D.req&&!hero.dgq[k]){hero.dgq[k]={s:1,b:0};dirty=1;msg('Nytt dungeonuppdrag: '+D.q.t);try{startCin(D.giver,D.q.intro+' Portalen till '+D.n+' finns här i '+ZN[D.host]+'.',P.x,P.y,9)}catch(e){}try{snd('quest')}catch(e){}break}}}
 function dqBoss(m){if(!hero||!Z)return;const k=Z.z,D=VD[k];if(!D)return;const i=D.old?m.ub:m.vb;if(!i)return;const q=dqGet(k);if(!q||q.s!==1)return;const bit=1<<(i-1);if(q.b&bit)return;q.b|=bit;dirty=1;let n=0;for(let j=0;j<5;j++)if(q.b&(1<<j))n++;
- msg(D.q.t+': '+n+'/5 bossar fällda');if(n>=5){q.s=2;const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.6);hero.gold+=lv*120;bagAdd(mkItem(Math.min(62,lv+2),.8,hero.cls));msg('Uppdraget klart! +'+lv*120+' guld och en fin belöning i väskan');try{snd('lvl')}catch(e){}setTimeout(()=>{try{startCin(D.giver,D.q.end,P.x,P.y,8)}catch(e){}},1500)}}
-function dqTrack(qt){if(!hero||!hero.dgq)return;for(const k in hero.dgq){const q=hero.dgq[k],D=VD[k];if(!D||q.s!==1)continue;let n=0;for(let j=0;j<5;j++)if(q.b&(1<<j))n++;qt.push('Dungeon: '+D.q.t+' '+n+'/5')}}
+ const NB=D.bossN||5;msg(D.q.t+': '+n+'/'+NB+(NB>1?' bossar fällda':' fälld'));if(n>=NB){q.s=2;const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.6);hero.gold+=lv*120;bagAdd(mkItem(Math.min(62,lv+2),.8,hero.cls));msg('Uppdraget klart! +'+lv*120+' guld och en fin belöning i väskan');try{snd('lvl')}catch(e){}setTimeout(()=>{try{startCin(D.giver,D.q.end,P.x,P.y,8)}catch(e){}},1500)}}
+function dqTrack(qt){if(!hero||!hero.dgq)return;for(const k in hero.dgq){const q=hero.dgq[k],D=VD[k];if(!D||q.s!==1)continue;let n=0;for(let j=0;j<5;j++)if(q.b&(1<<j))n++;qt.push((D.raid?'Raid: ':'Dungeon: ')+D.q.t+' '+n+'/'+(D.bossN||5))}}
 {const _k=kill;kill=function(m){const was=m&&m.dead;const r=_k.apply(this,arguments);try{if(m&&!was&&(m.vb||m.ub))dqBoss(m)}catch(e){}return r}}
 {const _tr2=travel;travel=function(){const r=_tr2.apply(this,arguments);setTimeout(()=>{try{dqCheck()}catch(e){}},2500);return r}}
 {const _bg=begin;begin=function(h){const r=_bg.apply(this,arguments);setTimeout(()=>{try{dqCheck()}catch(e){}},6000);return r}}
 {let _dqt=0;const _u=update;update=function(dt){_u.apply(this,arguments);_dqt-=dt||0;if(_dqt<=0){_dqt=3;try{dqCheck()}catch(e){}}}}
 {const _fh=fixHero;fixHero=function(h){const n=_fh(h);if(n&&h&&h.dgq&&typeof h.dgq==='object'){n.dgq={};for(const k in h.dgq){const q=h.dgq[k];if(VD[k]&&q&&typeof q==='object')n.dgq[k]={s:Math.max(1,Math.min(2,q.s|0)),b:(q.b|0)&31}}}return n}}
 {const _ql=pQuestLog;pQuestLog=function(){_ql.apply(this,arguments);try{const rows=[];for(const k in VD){const D=VD[k],q=hero.dgq&&hero.dgq[k];let n=0;if(q)for(let j=0;j<5;j++)if(q.b&(1<<j))n++;
- rows.push(LI(D.q.t+' · '+D.n,!q?(hero.lvl<D.req?'Låses upp på nivå '+D.req+' i '+ZN[D.host]:'Res till '+ZN[D.host]+' och prata med '+D.giver):q.s===2?'Klar':'Bossar fällda '+n+'/5 · portalen finns i '+ZN[D.host],q&&q.s===2?'#9fe39a':D.col||'#9fe39a'))}
+ rows.push(LI(D.q.t+' · '+D.n,!q?(hero.lvl<D.req?'Låses upp på nivå '+D.req+' i '+ZN[D.host]:'Res till '+ZN[D.host]+' och prata med '+D.giver):q.s===2?'Klar':'Bossar fällda '+n+'/'+(D.bossN||5)+' · portalen finns i '+ZN[D.host],q&&q.s===2?'#9fe39a':D.col||'#9fe39a'))}
  pnlB.append(H3('Dungeonuppdrag'),el('div',{className:'list'},...rows))}catch(e){}}}
 // hjälande förmågor: hälften så starka och 20 % dyrare
 {const VHT=new Set(['grpheal','allyheal','hotally','hot','chainheal','nova']);const _al=abList;abList=function(){return _al().map(a=>{if(!a||a.t==='basic')return a;const isH=VHT.has(a.t)||(a.heal&&(a.t==='target'||a.t==='buff'));if(!isH)return a;const o=Object.assign({},a);if(o.f)o.f*=.5;if(o.heal)o.heal*=.5;if(o.mp)o.mp=Math.ceil(o.mp*1.2);return o})}}
@@ -1504,7 +1505,59 @@ function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Mat
 function vdGroupN(){let n=1;if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(q&&q.z===Z.z)n++}return Math.max(1,Math.min(5,n))}
 function vdBossHP(L,n){return 15000*Math.max(1,L)*(.4+.12*Math.max(3,n))}
 function vdScale(m){if(m.vdS)return;m.vdS=1;const n=vdGroupN(),L=m.lv|0;
- if(m.vb||m.ub){const k=(m.vbc&&m.vbc.hpk)||1;m.mhp=vdBossHP(L,n)*k;m.hp=m.mhp;m.dmg*=(.85+.03*Math.max(3,n))}
+ if(m.vb||m.ub){const D=VD[Z.z];if(D&&D.hpFix){m.mhp=D.hpFix;m.hp=m.mhp}else{const k=(m.vbc&&m.vbc.hpk)||1;m.mhp=vdBossHP(L,n)*k;m.hp=m.mhp;m.dmg*=(.85+.03*Math.max(3,n))}}
  else if(!m.urAdd){m.mhp*=PVE.DTRASH;m.hp=m.mhp}}
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(Z&&vdz(Z.z))for(const m of mobs)if(m.urInit&&!m.vdS&&!m.dead)vdScale(m)}catch(e){}}}
+// ======= Raid: Avgrundsporten – Morgrim, Avgrundens väktare (design/PvE.md kap. 8). 5 spelare, nivå 60, fast svårighetsgrad, veckolås =======
+vdMob('morgrim',{n:'Morgrim',col:'#3a1a5a',hp:90,dmg:14,sp:70,r:22,look:3,au:'#b46aff'});
+vdMob('tomhet',{n:'Tomhetsvarelse',col:'#8a5aff',hp:30,dmg:12,sp:115,r:12,look:2,rng:1,au:'#b46aff'});
+VD.avgrund={n:'Avgrundsporten',host:'borg',req:60,lv:[60,60],giver:'Ärkemagikern Ilvara',col:'#b46aff',decor:'kristall',bossN:1,raid:1,hpFix:2500000,pofs:[-9,-4],
+ pal:{f:['#161226','#18142a','#141022','#1a162e'],w:['#2e2450','#2a204a','#342a58','#2c2250'],top:'#8a6ad8',face:'#0a0814',fog:.82},
+ mobs:['tomhet'],a:'Porten',b:'Avgrundens hjärta',
+ boss:[{n:'Morgrim, Avgrundens väktare',m:'morgrim',sc:3,tint:'#4a2a7a',me:[
+  M_('claw','Avgrundsklor',{cd:15,f:5,x:2.2}),
+  M_('chain','Skuggkedjor',{cd:20,f:10,hpMin:.3,x:.35}),
+  M_('sweep','Avgrundsöga',{cd:20,f:15,x:2.6,deb:'silence',hpMin:.65}),
+  M_('adds','Tomhetsvarelser',{cd:45,f:30,t:'tomhet',c:2,hpMin:.65}),
+  M_('soak','Avgrundssplitter',{cd:20,f:5,hpMax:.65,hpMin:.3,x:3}),
+  M_('chan','Själsdränering',{cd:12,f:10,dur:2.5,hpMax:.65,hpMin:.3,drain:1,x:1.8}),
+  M_('collapse','Kollaps',{cd:30,f:2,hpMax:.3}),
+  M_('sweep','Avgrundsöga',{cd:12,f:6,x:3,deb:'silence',hpMax:.3,wide:1})]}],
+ q:{t:'Bortom porten',intro:'Under Isborgen har Isdrottningens död öppnat en spricka. Bakom den väntar Morgrim, Avgrundens väktare, den som håller porten mellan vår värld och Avgrunden. Han kan bara fällas av fem som litar på varandra. Hans skatter delas bara ut en gång i veckan.',
+  end:'Porten är stängd, för den här veckan. Morgrim kommer att resa sig igen ur mörkret, men nu vet vi att han kan fällas. Ingen i Kronstad har gjort det före dig.'}};
+VDK.push('avgrund');{const D=VD.avgrund;ZN.avgrund=D.n;ZLV.avgrund=D.lv;PCOL.avgrund=D.col;WINST.avgrund=D.n;PAL.avgrund=D.pal;DECOR.avgrund=D.decor;D.boss.forEach(b=>{b.t=VDM[b.m]})}
+// rummet: en korridor från porten till en rund sal
+GEN11.avgrund=(Z,R)=>{const N=Z.N,M=Z.M,C=Z.C||Math.floor(N/2);M.fill(1);const set=(x,y)=>{if(x>0&&y>0&&x<N-1&&y<N-1)M[y*N+x]=0};
+ const RR=13;for(let y=-RR;y<=RR;y++)for(let x=-RR;x<=RR;x++)if(Math.hypot(x,y)<=RR)set(C+x,C+y);
+ for(let x=C-RR-26;x<=C-RR+1;x++)for(let y=C-2;y<=C+2;y++)set(x,y);
+ const cx=(C+.5)*T,cy=(C+.5)*T,sx=(C-RR-24)*T;Z.avC={x:cx,y:cy,r:RR*T};Z.avR=RR*T;
+ Z.camps.push({id:'avgrund:boss1',x:cx,y:cy,t:VDM.morgrim,boss:true,rare:VD.avgrund.boss[0].n,vb:1});
+ Z.sx=sx;Z.sy=cy;Z.portals=[{x:sx-60,y:cy-40,to:'borg'}];Z.vdExit={x:cx,y:cy+RR*T*.55};
+ Z.labels.push({x:sx,y:cy-80,t:'Avgrundsporten · 5 spelare'},{x:cx,y:cy-RR*T-30,t:'Avgrundens hjärta'});
+ for(let k=0;k<12;k++){const a=k/12*6.283;Z.torches.push({x:cx+Math.cos(a)*(RR-1)*T,y:cy+Math.sin(a)*(RR-1)*T,post:1})}
+ for(let x=C-RR-24;x<C-RR;x+=3){Z.torches.push({x:(x+.5)*T,y:(C-2.2)*T,post:1},{x:(x+.5)*T,y:(C+2.8)*T,post:1})}};
+// nya mekaniker för raidbossen (körs från vdBoss)
+function avDmg(m,x){return m.dmg*(x||1)}
+function avMech(m,e,id,d,a,say){const z=Z.z;
+ if(e.k==='claw'){say(e.n+'!','#c45cff');if(d<170)msg('Avgrundsklor på dig – använd ett skydd!');const hit=()=>{if(Z&&Z.z===z&&!m.dead&&P.dead<=0&&Math.hypot(P.x-m.x,P.y-m.y)<170)hurtP(avDmg(m,e.x))};setTimeout(hit,1200);setTimeout(hit,1600);fx.push({k:'ring',x:m.x,y:m.y,r:170,c:'#c45cff',t:1.2,m:1.2});return true}
+ if(e.k==='chain'){const ps=[...peers.values()].filter(q=>q.z===z&&!q.dead);if(!ps.length)return true;const q=ps[(Math.random()*ps.length)|0];say(e.n+'!','#b46aff');msg('Skuggkedja till '+(q.n||'en vän')+' – håll er nära varandra!');let k=0;const iv=setInterval(()=>{k++;if(k>24||!Z||Z.z!==z||P.dead>0){clearInterval(iv);return}const qq=peers.get(q.id)||q;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:qq.x,y2:qq.y-20,c:Math.hypot(qq.x-P.x,qq.y-P.y)>250?'#ff3a5a':'#b46aff',t:.5,m:.5});if(Math.hypot(qq.x-P.x,qq.y-P.y)>250)hurtP(avDmg(m,e.x))},500);return true}
+ if(e.k==='sweep'){say(e.n+'!','#ff5a8a');const n=e.wide?5:3,sp=e.wide?.8:.6;for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*sp;setTimeout(()=>{if(Z&&Z.z===z&&!m.dead)urTel({k:'line',x:m.x,y:m.y,a:aa,len:700,w:42,m:e.wide?1.2:1.5,dmg:avDmg(m,e.x),deb:e.deb})},i*450)}return true}
+ if(e.k==='soak'){say(e.n+'!','#b46aff');msg('Avgrundssplitter: ställ er i de lila cirklarna (siffran = hur många)!');const need=[2,2,1];for(let i=0;i<3;i++){const aa=i/3*6.283+Math.random();const o={k:'soak',x:m.x+Math.cos(aa)*190,y:m.y+Math.sin(aa)*120,r:70,t:3,m:3,need:need[i],dmg:0,cb:null};
+   o.cb=()=>{let c=urInside({k:'circle',x:o.x,y:o.y,r:o.r},P.x,P.y)?1:0;for(const q of peers.values())if(q.z===z&&!q.dead&&urInside({k:'circle',x:o.x,y:o.y,r:o.r},q.x,q.y))c++;if(c===0){pop(o.x,o.y-30,'Splittret exploderar!','#ff3a5a');hurtP(avDmg(m,e.x))}};UTG.push(o)}return true}
+ if(e.k==='collapse'){const C=Z.avC;if(!C)return true;Z.avR=Math.max(6*T,(Z.avR||C.r)-1.5*T);say(e.n+'!','#ff8a3a');msg('Golvet rasar – gå in mot mitten!');return true}
+ return false}
+// golvet utanför den krympande ringen bränns i fas 3; hårt raseri efter 7 minuter
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{if(!Z||Z.z!=='avgrund'||!hero)return;const C=Z.avC;
+ if(C&&Z.avR<C.r&&P.dead<=0){Z.avT=(Z.avT||0)-dt;if(Z.avT<=0){Z.avT=.5;fx.push({k:'ring',x:C.x,y:C.y,r:Z.avR,c:'#ff6a2a',t:.5,m:.5});if(Math.hypot(P.x-C.x,(P.y-C.y))>Z.avR)hurtP(500)}}
+ const b=mobs.find(m=>m.vb&&!m.dead);if(b&&b.aggro){b.pull=b.pull||performance.now();const s=(performance.now()-b.pull)/1000;if(s>420&&!b.hard7){b.hard7=1;b.dmg*=10;b.sp*=1.5;msg('Avgrunden sluter sig!');pop(b.x,b.y-120,'AVGRUNDEN SLUTER SIG','#ff3a5a')}
+  if(!b._tb||performance.now()-b._tb>1000){b._tb=performance.now();const left=Math.max(0,420-s|0);b.nm=VD.avgrund.boss[0].n.split(',')[0]+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')}}
+ if(b&&!b.aggro&&Z.avR!==C.r){Z.avR=C.r}}catch(e){}}}
+// lila cirklar ritas i 2D (3D ritas i js/15-zon3d.js)
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{if(!Z||!UTG.length)return;for(const o of UTG){if(o.k!=='soak')continue;const k=1-o.t/(o.m||3);g.save();g.fillStyle='rgba(180,106,255,'+(.15+.2*k)+')';g.strokeStyle='#d0a0ff';g.lineWidth=3;g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.font='900 22px Cinzel,serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(String(o.need||1),o.x,o.y+8);g.restore()}}catch(e){}}}
+// veckolås och exklusivt byte
+const AVLOOT=[['vapen','Avgrundsklon'],['hjalm','Morgrims krona'],['axlar','Väktarens axelskydd'],['mantel','Tomrummets mantel'],['ring','Kedjebrytarens ring']];
+function avLoot(){const wk=weekNo();hero.cnt=hero.cnt||{};if((hero.cnt.rlk|0)===wk){msg('Du har redan fått Morgrims byte den här veckan');return}
+ const give=()=>{hero.cnt.rlk=wk;dirty=1;const [s,n]=AVLOOT[(Math.random()*AVLOOT.length)|0];let it=null;for(let i=0;i<300;i++){const t=mkItem(62,.97,hero.cls,s);if(!it||t.r>it.r)it=t;if(t.r>=3)break}it.n=n;it.ex='morgrim';try{it.v=value(it)}catch(e){}bagAdd(it);msg('Morgrims byte: '+n+'!');pop(P.x,P.y-90,n,'#ff8a1e');try{snd('lvl')}catch(e){}};
+ if(typeof db!=='undefined'&&db&&uid){const ref=db.doc('raidlock/'+uid+'_'+hero.id+'_'+weekKey());ref.get().then(s=>{if(s.exists){hero.cnt.rlk=wk;msg('Du har redan fått Morgrims byte den här veckan');return}ref.set({morgrim:true,t:Date.now()}).then(give).catch(give)}).catch(give)}else give()}
+{const _k=kill;kill=function(m){const was=m&&m.dead;const r=_k.apply(this,arguments);try{if(m&&!was&&m.vb&&Z&&Z.z==='avgrund'){setTimeout(avLoot,800);Z.avR=Z.avC?Z.avC.r:Z.avR}}catch(e){}return r}}
 requestAnimationFrame(frame);

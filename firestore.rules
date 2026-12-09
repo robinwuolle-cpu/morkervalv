@@ -19,10 +19,12 @@ service cloud.firestore {
     match /maps/{doc} { allow read: if true; allow write: if admin(); }
     // Felrapporter: alla kan skicka, bara du läser
     match /errs/{doc} { allow create: if signedIn(); allow read, delete: if admin(); }
+    // Raidlås (Avgrundsporten): ett dokument per hjälte och vecka, får bara skapas – aldrig ändras eller tas bort
+    match /raidlock/{id} { allow read: if signedIn(); allow create: if signedIn() && id.matches(request.auth.uid + '_.*'); allow update, delete: if false; }
     // Allt annat delat (topplistor, auktionshus, guilder, lås …): inloggade spelare
     match /{col}/{doc} {
       allow read: if signedIn();
-      allow write: if signedIn() && !(col in ['meta', 'maps', 'errs', 'data']);
+      allow write: if signedIn() && !(col in ['meta', 'maps', 'errs', 'data', 'raidlock']);
     }
   }
 }
