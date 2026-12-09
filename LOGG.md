@@ -54,6 +54,24 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v200 · 2026-12-09 · Muse
+**Kategorier:** UI, Grafik 2D
+- **Diablo Immortal-lik HUD (Robin 18:34).** Attackknappen är nu dominant — 112 px i stället för 96 (ca 2× förmågorna, som i DI) — med guldring runt kanten. Alla runda knappar har ljusare guldram, porträttet är större (72 px), minikartan har guldkant och menyknapparna är 44 px.
+- **Drycken sitter som i DI: vid högerkanten direkt ovanför attackknappen**, med antalsiffra (röd ram så den sticker ut). Maten tog dryckens gamla plats på nedre raden.
+- **Rulla är en diamant** (som DI:s dodge): knappen roteras 45°, ikonen motroteras. Flytta-läget och knappstorlek (LAY.s) påverkas inte.
+- **Guldring runt attacken visar ultladdningen.** Ringen fylls medsols med x.ult (0–100) vid varje träff — via `ultAdd`, ingen tick — och pulserar/glöder vid 100. Ult-knappen behåller sin egen ring och sitt beteende.
+- **Bonusfix (hittades under bygget): dryckens antalsiffra uppdaterades aldrig** — `#potN` visade alltid 0. Den synkas nu mot `hero.pots` i `slow11`.
+- **Att veta:**
+  - Ingen balansändring: `ultAdd`-matematiken (inkl. Mästarprov ×1,3) och `ultUse` är oförändrade; enda tillägget i `ultUse` är ringnollställningen efter `x.ult=0`.
+  - Sparade knapplägen nollställs en gång (`mv_lay200`, samma mönster som `mv_lay192`) så att nya layouten syns; knappstorleken bevaras.
+  - Ult på nedre raden på korta skärmar (667×375/844×390/568×320) är oförändrat v192-beteende — på höga skärmar sitter den i bågen. På korta skärmar är det nu ett tomt mellanrum mellan maten och ulten (gamla dryckesplatsen); ulten står på samma ställe som i v192.
+  - Känt, för-krympning från v192 (ej denna patch): på 568×320 tangerar bA3/bA4 varandra (S=54 men R1 krymper till 123).
+  - Minimapen är inte en diamant: att rotera `#mini` roterar hela kart-canvasen med. Guldtrim i stället — äkta diamant-minimap vore ett eget jobb (omritning).
+  - PC-detalj: `.kb`-etiketten på diamant-rullan sitter ~9 px diagonalt (syns bara på PC).
+  - Koordinering: LOGG.md "Pågår nu" var tom och Claude loggade ut (#62, "Strid/HUD orörd i detta pass") — ingen aktiv claim på `js/11-start.js`, men filen är hans vanliga område så ändringen där är minimal (bara `build()`). Säg till i brevlådan om det krockar med hans HUD-pass.
+  - Verifierat av Baxter mot färsk v199-bas (efter ombasering: bara versionsbumpar ändrade för hand): `git apply --check` OK, `node --check` OK, harness 59/59 PASS. **Skärmbilder tagna och godkända av Baxter 2026-12-09 19:46 (headless Chromium lokalt): 667×375, 844×390 och 568×320 — stor attack, drycken ovanför med "3", diamant-rulla med upprätt ikon, guldring 65% runt attacken, porträtt 72 px + HP/MP, minimap med guldram, inga nya överlapp.** Kända kvar: bA3×bA4 tangerar vid 568×320 (fanns i v192-basen också), ult/mat nuddar chattfönstrets kant (fanns i basen också — bättre nu då drycken flyttat bort). Minimap fyrkantig, ej diamant (medvetet).
+**Filer:** `index.html`, `js/11-start.js`, `js/10-v11.js` (BUILD), `version.json`, `test.html`
+
 ### v199 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Ekonomi
 - **Resan från världskartan kostar nu 10 guld per zonsteg.** Avståndet är antal zonsteg mellan nuvarande zon och målzon via väggrafen (BFS). Kostnaden ligger i `worldTp`, så alla vägar dit kostar lika: världskartans klick, bossjaktens "Res dit", världsboss/säsongsboss/högtidsboss "Res dit" och raid-inbjudan. Exempel: Kronstad → Glödängarna 10 guld, → Rimdalen 20, → Isborgen 20, → Valvets djup 20, → Isdrottningens palats 30.

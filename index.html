@@ -96,8 +96,8 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #hud.low-health::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 48px 10px #bc1e35a6}
 .playing #hud,.playing #pad{display:block}#hud,#pad{display:none}
 .tl{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;gap:10px;align-items:flex-start}
-.pfw{position:relative;width:66px;height:66px;flex:none;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#8a6a3a,#f3d58a,#7a5a2a,#e8c070,#8a6a3a);box-shadow:0 0 0 2px #000,0 4px 14px #000c}
-#pf{width:60px;height:60px;border-radius:50%;display:block;background:radial-gradient(circle at 50% 35%,#4a2a24,#120a0a)}
+.pfw{position:relative;width:72px;height:72px;flex:none;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#8a6a3a,#f3d58a,#7a5a2a,#e8c070,#8a6a3a);box-shadow:0 0 0 2px #000,0 4px 14px #000c}
+#pf{width:66px;height:66px;border-radius:50%;display:block;background:radial-gradient(circle at 50% 35%,#4a2a24,#120a0a)}
 #lvB{position:absolute;left:-4px;bottom:-4px;min-width:24px;height:24px;border-radius:12px;background:linear-gradient(#3a2418,#120a08);border:1.5px solid #e8c070;font:800 12px/21px Cinzel,serif;color:#f3d58a;text-align:center;padding:0 4px}
 .bars{display:grid;gap:3px;width:min(26vw,220px);padding-top:2px}
 .nmr{display:flex;gap:8px;align-items:baseline;font:800 13px Cinzel,serif;color:#f3e3c0;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden}
@@ -115,7 +115,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #party{display:flex;gap:8px}
 #party div{width:76px;display:grid;gap:2px;font:700 11px 'Alegreya Sans',sans-serif;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0c0707b0;border:1px solid #5a4026;border-radius:8px;padding:3px 5px}
 #party i{display:block;height:5px;background:linear-gradient(#ff5a5a,#9a0a1a);border-radius:2px}
-.evt{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 82px);width:min(21vw,180px);background:linear-gradient(#2a1a10e8,#160d09e0);border:1px solid #6b5230;border-radius:6px;box-shadow:0 6px 18px #000a,inset 0 1px #ffffff12;padding:6px 9px 7px;display:grid;gap:3px}
+.evt{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 82px);width:min(21vw,180px);background:linear-gradient(#2a1a10e8,#160d09e0);border:1px solid #6b5230;border-left:3px solid #d9a441;border-radius:6px;box-shadow:0 6px 18px #000a,inset 0 1px #ffffff12;padding:6px 9px 7px;display:grid;gap:3px}
 .skb{border:1px solid var(--line);border-radius:10px;background:#120c0b;padding:8px;margin-bottom:8px;display:grid;gap:6px}.skb.lk{opacity:.55}
 .skh{display:grid;grid-template-columns:40px 1fr;column-gap:8px;align-items:center}.skh b{font-size:15px}.skh small{grid-column:2;color:var(--mut);font-size:12px}
 .skic{grid-row:span 2;width:40px;height:40px;border-radius:50%;background-size:cover;border:1.5px solid #8a6a3a;box-shadow:0 0 0 1px #000}
@@ -132,10 +132,10 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #banner[hidden]{display:none}
 .tr{position:absolute;right:max(2px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:row-reverse;gap:8px;align-items:flex-start}
 .mmw{display:grid;justify-items:center;gap:2px}
-#mini{width:118px;height:118px;border-radius:10px;border:2px solid #8a6a3a;box-shadow:0 0 0 2px #000,0 6px 18px #000c;background:#000;transform:rotate(0deg)}
+#mini{width:118px;height:118px;border-radius:10px;border:2px solid #d9a441;box-shadow:0 0 0 2px #000,0 0 0 4px #8a6a3a88,0 6px 18px #000c;background:#000;transform:rotate(0deg)}
 #online{font-size:11px;font-weight:700;text-shadow:0 1px 2px #000;color:#cfe7c4}
-.trb{display:grid;grid-template-columns:repeat(3,40px);gap:6px}#bMenu{grid-column:3}
-.mb{width:40px;height:40px;border-radius:8px;border:1.5px solid #8a6a3a;background:linear-gradient(#5a1a16,#2a0c0a);display:grid;place-items:center;box-shadow:0 0 0 1.5px #000,0 4px 12px #000a,inset 0 1px #ffffff22;padding:0}
+.trb{display:grid;grid-template-columns:repeat(3,44px);gap:6px}#bMenu{grid-column:3}
+.mb{width:44px;height:44px;border-radius:8px;border:1.5px solid #c9a26a;background:linear-gradient(#5a1a16,#2a0c0a);display:grid;place-items:center;box-shadow:0 0 0 1.5px #000,0 4px 12px #000a,inset 0 1px #ffffff22;padding:0}
 .mb[hidden]{display:none}.mb.gm{background:linear-gradient(#5a4012,#2a1c06)}
 .mb svg{width:58%;height:58%;fill:none;stroke:#f1d9a6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tr button,#pad button,#act,#testEnd,.chw,.evt{pointer-events:auto}
@@ -151,7 +151,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #act[hidden],#testEnd[hidden]{display:none}
 #testEnd{position:absolute;left:50%;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 92px);transform:translateX(-50%)}
 #pad{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:260px;height:240px;z-index:6;pointer-events:none;transform-origin:100% 100%}
-.rb{position:absolute;border-radius:50%;border:2px solid #8a6a3a;background:radial-gradient(circle at 40% 30%,#3a2620,#120b0a);background-size:cover;display:grid;place-items:center;box-shadow:0 0 0 2px #000,0 6px 16px #000c,inset 0 0 10px #000;touch-action:none;padding:0;overflow:visible}
+.rb{position:absolute;border-radius:50%;border:2px solid #c9a26a;background:radial-gradient(circle at 40% 30%,#3a2620,#120b0a);background-size:cover;display:grid;place-items:center;box-shadow:0 0 0 2px #000,0 6px 16px #000c,inset 0 0 10px #000;touch-action:none;padding:0;overflow:visible}
 .rb[hidden]{display:none}
 .kb{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);z-index:3;min-width:18px;padding:0 5px;height:17px;border-radius:5px;background:#0b0707;border:1px solid #c9a26a;color:#ffe3a8;font:800 11px/15px 'Alegreya Sans',sans-serif;text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px #000}body.pc .kb{display:block}
 .rb svg{width:50%;height:50%;fill:none;stroke:#f1d9a6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -160,7 +160,12 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 .ab span{font:800 13px Cinzel,serif;color:#f6e6c0;text-shadow:0 1px 3px #000,0 0 6px #000;position:relative;z-index:1}
 .ab.dim{filter:grayscale(.85) brightness(.7)}
 .ab.aiming{border-color:#7fd0ff;box-shadow:0 0 0 2px #000,0 0 22px #5ab0ff}
-#bAtk{right:6px;bottom:6px;width:96px;height:96px;border-color:#c0303f;border-width:3px;background:radial-gradient(circle at 45% 35%,#7a1a22,#2a0608)}
+#bAtk{--ult:0;right:6px;bottom:6px;width:96px;height:96px;border-color:#c0303f;border-width:3px;background:radial-gradient(circle at 45% 35%,#7a1a22,#2a0608);box-shadow:0 0 0 2px #000,0 0 0 4px #d9a44159,0 6px 16px #000c,inset 0 0 10px #000}
+/* v200 · DI: guldring runt attacken visar ultladdningen (x.ult 0–100, sätts av ultRingSync i js/10-v11.js).
+   Samma beprövade maskteknik som .ab::before (js/11-start.js): ringen är osynlig vid --ult:0. */
+#bAtk::after{content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(#ffd34d calc(var(--ult)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}
+#bAtk.ultfull{box-shadow:0 0 0 2px #000,0 0 0 4px #d9a44159,0 0 24px #ffd34d,0 6px 16px #000c,inset 0 0 10px #000;animation:ultRingP 1s ease-in-out infinite alternate}
+@keyframes ultRingP{to{box-shadow:0 0 0 2px #000,0 0 0 4px #d9a44159,0 0 34px #ffb347,0 6px 16px #000c,inset 0 0 14px #ffd34d}}
 #bAtk svg{width:46%;height:46%}
 #bAtk.iact{border-color:#e0b440;background:radial-gradient(circle at 45% 35%,#8a6a2a,#2a1c08)}
 #bAtk.ikick{border-color:#7fd0ff;background:radial-gradient(circle at 45% 35%,#2a6ab8,#081a3a)}
@@ -172,7 +177,14 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #bA3{right:12px;bottom:134px;width:56px;height:56px}
 #bA4{right:194px;bottom:76px;width:52px;height:52px;border-color:#5ab0ff}
 #bRace{right:145px;bottom:159px;width:38px;height:38px;border-color:#d9a441}
-#bPot{right:203px;bottom:17px;width:38px;height:38px}
+#bPot{right:203px;bottom:17px;width:38px;height:38px;border-color:#d94a3f}
+/* v200 · DI: rulla är en diamant (som dodgen i Diablo Immortal). Rotationen ligger på knappen,
+   ikonen motroteras; LAY.s (style.scale) och dragningen (right/bottom) påverkas inte.
+   :active/.on måste behålla rotationen eftersom .rb:active sätter transform. */
+#pad #bRoll{border-radius:12px;transform:rotate(45deg)}
+#pad #bRoll svg{transform:rotate(-45deg)}
+#pad #bRoll:active,#pad #bRoll.on{transform:rotate(45deg) scale(.93)}
+#bRoll .kb{transform:translateX(-50%) rotate(-45deg)}
 .rb em{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--red);font:700 12px/20px 'Alegreya Sans',sans-serif;font-style:normal;text-align:center;padding:0 4px;border:1px solid #000}
 body:has(#chat:not([hidden])) #pad{display:none}
 body.pc.playing:has(#chat:not([hidden])) #pad{display:block}
@@ -475,10 +487,10 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/5-grafik.js?v=197"></script>
 <script src="js/6-v5.js?v=197"></script>
 <script src="js/7-v6.js?v=197"></script>
-<script src="js/8-v7-v9.js?v=199"></script>
+<script src="js/8-v7-v9.js?v=197"></script>
 <script src="js/9-v10.js?v=198"></script>
-<script src="js/10-v11.js?v=199"></script>
-<script src="js/11-start.js?v=197"></script>
+<script src="js/10-v11.js?v=200"></script>
+<script src="js/11-start.js?v=200"></script>
 <script src="js/12-hudfit.js?v=197"></script>
 <script src="js/14-stad3d.js?v=15"></script>
 <script src="js/15-zon3d.js?v=18"></script>

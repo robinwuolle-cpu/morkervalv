@@ -41,10 +41,14 @@ function abUsed(i){const now=performance.now();KB=KB.filter(k=>now-k.t<4000);KB.
  const w=hero.eq.vapen;if(!w||!RUNES[w.ru])return;const near=r=>mobs.filter(m=>!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<r);
  if(w.ru==='eld')for(const m of near(200))applyDeb(m,'burn',3,S.dmg*.25);else if(w.ru==='is'){for(const m of near(200))applyDeb(m,'slow',2.5)}else if(w.ru==='blod'){P.hp=Math.min(S.mhp,P.hp+S.mhp*.03)}else if(w.ru==='storm'){const L=near(280).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,2);for(const m of L){fx.push({k:'beam',x1:P.x,y1:P.y-30,x2:m.x,y2:m.y-14,c:'#c9b8ff',t:.25,m:.25});hitMob(m,S.dmg*.8,{})}}}
 let ulting=false;
-function ultAdd(v){const x=X11();if(ulting||x.ult>=100)return;x.ult=Math.min(100,x.ult+v*(x.mast?1.3:1))}
+/* v200 · DI: guldringen runt attackknappen (#bAtk::after, --ult i index.html) visar ultladdningen.
+   Anropas från ultAdd (varje träff, ingen tick behövs) och ultUse; slow11 synkar dessutom
+   som fallback vid hjältebyte/laddning. Ingen balansändring: bara spegling av x.ult. */
+function ultRingSync(){try{if(!hero)return;const b=$('#bAtk');if(!b)return;const u=X11().ult|0;b.style.setProperty('--ult',(u/100).toFixed(2));b.classList.toggle('ultfull',u>=100)}catch(e){}}
+function ultAdd(v){const x=X11();if(ulting||x.ult>=100)return;x.ult=Math.min(100,x.ult+v*(x.mast?1.3:1));ultRingSync()}
 const _dlogH11=dlogH;dlogH=function(m,d,crit,o){_dlogH11(m,d,crit,o);if(!o.dot&&S&&S.dmg)ultAdd(Math.min(4,d/S.dmg*1.2));if(m.dummy)DUM.push({t:performance.now(),v:d})};
 const _dlogT11=dlogT;dlogT=function(d,pvp){_dlogT11(d,pvp);if(S&&S.mhp)ultAdd(d/S.mhp*40)};
-function ultUse(){if(!hero||P.dead>0||layEdit||CIN)return;const x=X11();if(x.ult<100){msg('Ultimat förmåga laddas: '+Math.floor(x.ult)+' %');return}x.ult=0;cntAdd('ult');const k=x.mast?12:8,R0=x.mast?260:220;
+function ultUse(){if(!hero||P.dead>0||layEdit||CIN)return;const x=X11();if(x.ult<100){msg('Ultimat förmåga laddas: '+Math.floor(x.ult)+' %');return}x.ult=0;ultRingSync();cntAdd('ult');const k=x.mast?12:8,R0=x.mast?260:220;
  ulting=true;try{for(const m of targets())if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<R0){hitMob(m,S.dmg*k,{});if(!m.dead&&!m.wb&&!m.raidb)applyDeb(m,'stun',1.5)}}finally{ulting=false}
  P.hp=Math.min(S.mhp,P.hp+S.mhp*.25);if((buffV('dmg')||0)<1.3)setBuff('dmg',1.3,6);fx.push({k:'boom',x:P.x,y:P.y,r:R0,t:.7,m:.7},{k:'pillar',x:P.x,y:P.y,t:1.2,m:1.2},{k:'ring',x:P.x,y:P.y,r:R0,c:'#ffd34d',t:.6,m:.6});addShake(10);snd('boss');pop(P.x,P.y-110,ULTN[hero.cls]||'Ultimat!','#ffd34d');dirty=1}
 /* ---------- 3 mästarprovet ---------- */
@@ -180,7 +184,11 @@ const _meny11=PANELS.meny;PANELS.meny=T2=>{_meny11(T2);const B=(t,f)=>{const b=e
 /* ---------- rita och uppdatera ---------- */
 let t11s=0,t11l=0,v11Err=0,ultK='';
 function v11Upd(dt){if(!hero||!Z)return;try{towerTick(dt);af2Tick(dt);lootTick(dt);ambTick(dt);t11s-=dt;if(t11s<=0){t11s=.5;slow11()}}catch(e){if(v11Err++<3)repErr(e.message,'v11Upd')}}
-function slow11(){const x=X11(),b=$('#bUlt');if(b){const k=Math.floor(x.ult)+'';if(k!==ultK){ultK=k;b.style.setProperty('--cd',(1-x.ult/100).toFixed(2));b.classList.toggle('full',x.ult>=100)}}if(Z.z==='stad')dummyTick();
+function slow11(){const x=X11(),b=$('#bUlt');if(b){const k=Math.floor(x.ult)+'';if(k!==ultK){ultK=k;b.style.setProperty('--cd',(1-x.ult/100).toFixed(2));b.classList.toggle('full',x.ult>=100)}}
+ /* v200 · fallback för attackringens laddning (hjältebyte/laddning) + dryckens antalsiffra.
+    #potN uppdaterades aldrig av någon kod (visade alltid 0) — nu synkas den här, 2 ggr/s. */
+ ultRingSync();{const pn=$('#potN');if(pn){const s=String(hero?hero.pots|0:0);if(pn.textContent!==s)pn.textContent=s}}
+ if(Z.z==='stad')dummyTick();
  const wk=wxNow()||'';if(wk!==wxK){const old=wxK;wxK=wk;recalc();if(wk&&old!==undefined)msg('Väder · '+WXE[wk].s)}
  if(db&&!verOn)verWatch();t11l-=.5;if(t11l>0)return;t11l=10;tmogTick();friendDays();wevSync();gqFlush();{const dc=dcGet(),nd=hero.cnt.deaths||0;if(dc.b.deaths!==nd){dc.b.deaths=nd;dc.el=0}}}
 function v11Over(){try{const now=performance.now();g.save();g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000c';for(const m of mobs){if(m.dead||!vis10(m))continue;
@@ -194,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=199;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=200;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1525,7 +1533,7 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
  const Wd=WCS*WCOLS,Hd=WCS*WROWS,c=el('canvas',{width:Wd,height:Hd,style:'width:100%;max-width:1040px;max-height:calc(100dvh - 140px);object-fit:contain;display:block;margin:0 auto;border-radius:10px;border:2px solid #6b5230;cursor:pointer'});pnlB.append(c);drawWorldMap2(c.getContext('2d'),Wd,Hd);
  c.onclick=e=>{const p=cpos(c,e,Wd,Hd),z=wmCellAt(p.x,p.y);if(!z)return;if(typeof isAdmin==='function'&&isAdmin()){const w=wmToWorld(z,p.x,p.y);if(z===Z.z){zoneTp(w.x,w.y);return}const Zt=getZone(z),s=openSpot(Zt,w.x,w.y);closePnl();travel(z,s?{x:s.x,y:s.y}:null);msg('Admin: teleporterade till '+ZN[z]);return}worldTp(z)};
  for(const [k,n] of Object.entries(WINST)){}
- pnlB.append(Pp(isAdmin()?'Admin: klicka var som helst på kartan för att teleportera exakt dit.':'Tryck på en zon för att resa till en upplåst waypoint där · 10 guld per zonsteg. Blå prickar är dina waypoints, romber är ingångar till dungeons och raider.','small','margin-top:6px;text-align:center'))}}
+ pnlB.append(Pp(isAdmin()?'Admin: klicka var som helst på kartan för att teleportera exakt dit.':'Tryck på en zon för att resa till en upplåst waypoint där. Blå prickar är dina waypoints, romber är ingångar till dungeons och raider.','small','margin-top:6px;text-align:center'))}}
 
 /* =================== spellbok: 15 förmågor per klass, välj 5 till knapparna =================== */
 const SPN={

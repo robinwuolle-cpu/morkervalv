@@ -1713,15 +1713,17 @@ requestAnimationFrame(frame);
  addEventListener('keydown',e=>{if(e.key==='Escape'){const s=document.querySelector('.det.sheet .sheetBack');if(s){e.stopPropagation();s.click()}}},true);
 }
 
-// ===== v192 · ny knapplayout (Robin 16:35): förmågorna i en båge runt attackknappen,
-// försvar (rulla, parera, rasförmåga) i en yttre båge vid sidan, ult ovanför attack, dryck och mat längst ut =====
+// ===== v200 · DI-layout (Robin 18:34): förmågorna i en båge runt attackknappen,
+// försvar (rulla, parera, rasförmåga) i en yttre båge vid sidan, ult ovanför attack,
+// drycken uppe vid attacken (som i Diablo Immortal) och maten längst ut.
+// Primary är nu dominant (~2× förmågorna, som DI) och rulla är en diamant (CSS i index.html). =====
 {
  const st=document.createElement('style');st.id='mvRingCss';document.head.appendChild(st);
  // cx,cy = attackknappens mitt mätt från höger/nederkant. Vinkel 180 = rakt åt vänster, 90 = rakt upp.
  const place=(cx,cy,R,deg,size)=>{const a=deg*Math.PI/180,L=-R*Math.cos(a),U=R*Math.sin(a);return{r:Math.max(4,Math.round(cx+L-size/2)),b:Math.max(4,Math.round(cy+U-size/2))}};
  const build=()=>{
   const h=innerHeight,k=Math.max(.72,Math.min(1,(h-40)/340)); // krymp på låga skärmar
-  const A=Math.round(96*k),cx=6+A/2,cy=6+A/2;
+  const A=Math.round(112*k),cx=6+A/2,cy=6+A/2;
   const S=Math.max(54,Math.round(58*k)),R1=Math.round(150*k);
   const D=Math.max(50,Math.round(50*k)),R2=Math.round(214*k);
   const css=[`#pad #bAtk{right:6px;bottom:6px;width:${A}px;height:${A}px}`];
@@ -1735,12 +1737,13 @@ requestAnimationFrame(frame);
    // får den inte plats under minikartan (korta skärmar) hamnar den på nedre raden bredvid dryck och mat
    if(p.b>maxB)p={r:xr+2*(P+Math.round(8*k)),b:8};
    css.push(`#pad #bUlt{right:${p.r}px;bottom:${p.b}px;width:${U}px;height:${U}px}`)}
-  css.push(`#pad #bPot{right:${xr}px;bottom:8px;width:${P}px;height:${P}px}`);
-  css.push(`#pad #bQk{right:${xr+P+Math.round(8*k)}px;bottom:8px;width:${P}px;height:${P}px}`);
+  // drycken sitter som i DI: vid högerkanten direkt ovanför attackknappen, med antalsiffra (#potN)
+  css.push(`#pad #bPot{right:6px;bottom:${6+A+Math.round(10*k)}px;width:${P}px;height:${P}px}`);
+  css.push(`#pad #bQk{right:${xr}px;bottom:8px;width:${P}px;height:${P}px}`);
   css.push(`#pad #bPar{border-color:#e8e1cf}#pad #bRoll{border-color:#7fd0ff}#pad #bRace{border-color:#d9a441}`);
   st.textContent=css.join('\n');
  };
  build();addEventListener('resize',build);addEventListener('orientationchange',()=>setTimeout(build,200));
  // En gång: gamla egna knapplägen nollställs så att den nya layouten syns (de kan flyttas igen i Inställningar)
- try{if(!localStorage.getItem('mv_lay192')){localStorage.setItem('mv_lay192','1');if(typeof LAY!=='undefined'&&Object.keys(LAY).some(k=>k!=='s')){const s=LAY.s;LAY={};if(s)LAY.s=s;saveLay();applyLay()}}}catch(e){}
+ try{if(!localStorage.getItem('mv_lay200')){localStorage.setItem('mv_lay200','1');if(typeof LAY!=='undefined'&&Object.keys(LAY).some(k=>k!=='s')){const s=LAY.s;LAY={};if(s)LAY.s=s;saveLay();applyLay()}}}catch(e){}
 }
