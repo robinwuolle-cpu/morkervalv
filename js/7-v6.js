@@ -217,7 +217,8 @@ function padAimStart(slot,btn){if(AIM&&!AIM.pad)return false;/* touch drar redan
  AIM={i:slot,btn:btn,pad:1,v:null,dragging:1,t:null};const b=typeof $==='function'?$('#bA'+slot):null;if(b)b.classList.add('aiming');return true}
 function padAimCancel(){if(!AIM||!AIM.pad)return;const s=AIM.i;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+s):null;if(b)b.classList.remove('aiming')}
 function padAimFinish(){if(!AIM||!AIM.pad)return;const a=AIM;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+a.i):null;if(b)b.classList.remove('aiming');
- const ab=typeof abList==='function'?abList()[a.i]:null;if(!ab)return;const t=a.v?clampAim(ab,P.x+a.v.x*ab.range,P.y+a.v.y*ab.range):aimDefault(ab);useAb(a.i,t)}
+ const ab=typeof abList==='function'?abList()[a.i]:null;if(!ab)return;/* ingen siktvektor just nu (spaken centrerad): ta senaste siktriktningen (a.lv) — aldrig P.face, som kan ha svängt till gångriktning/närmaste fiende sedan siktet började */
+ const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);useAb(a.i,t)}
 function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padSeen.idx!==padIdx))padSeen={id:gp.id||'Handkontroll',map:gp.mapping||'',idx:padIdx};
  if(!gp){padClear();return}if(!hero)return;
  /* vissa kontroller (t.ex. Backbone i Safari) saknar knappar/axlar som vanliga arrayer — normalisera så ett udda gamepad-objekt aldrig kastar och dödar update() */

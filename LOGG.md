@@ -55,6 +55,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v180 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Strid, Buggfix
+- Kon-aim: en siktad kona (t.ex. jägarens Siktat skott) fryser nu i siktad riktning — när spaken centreras eller fingret glider tillbaka mot knappens mitt mitt i siktet faller kastet inte längre tillbaka till karaktärens vändning. Ny `AIM.lv` (senaste siktriktning) används vid kastet i stället för `P.face`. Samma frysning gäller markmål (aimT).
+- Arena-väntrum: ett eget rum med stengolv, murar och skylten VÄNTRUM att stå i under nedräkningen (både din och botens sida). En klammer håller spelaren i rummet tills grindarna öppnas — även med flygande fäste. Nedräkningstexten är nu "Väntrum · Grindarna öppnas om N". Grindöppning (30 s), matchstart och bot-spawn oförändrade.
+- **Att veta:** rummet var redan slutet till fots (osynliga väggar) men såg ut som läktare — nu syns det som ett rum. js/11-start.js rörs minimalt trots Claudes raid-claim (1 block + 3 enradsanrop). Flötet/linan i v179 och rummet här är inte visuellt kollade i spelet — Robin kollar live.
+**Filer:** js/6-v5.js, js/7-v6.js, js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
 ### v179 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Strid
 - Fiske: betet kastas ut mot vattnet i stället för att landa vid fötterna — ny `fishBobber()` räknar ut flötets punkt längs spelarens riktning (sista vattenrutan inom 170 px, fallback närmaste vattenruta) och ritar lina + flöte på canvasen under minispelet.

@@ -641,6 +641,24 @@ function rkGrant(){setBuff('rkspd',1,2);recalc();P.rollCd=0;pop(P.x,P.y-100,'Jä
 // Västra lilla rummet, ruta (2,15) — innanför grind x=4. Östra lilla rummet, ruta (27,15) — innanför grind x=25.
 const AR_SPAWN_W={x:2.5*T,y:15.5*T};
 const AR_SPAWN_E={x:27.5*T,y:15.5*T};
+// Väntrum: varsitt rum (väst/öst) där man står under nedräkningen — stenväggar, golv och skylt,
+// så det syns att man väntar och inte försöker gå iväg. Kanter i rutor, samma som GEN11.ar1 ritar ut.
+const AR_ROOM={W:{x0:1,y0:13,x1:4,y1:18},E:{x0:26,y0:13,x1:29,y1:18}};
+const arRoom=()=>AR.m&&AR.m.side?AR_ROOM.E:AR_ROOM.W;
+// håll spelaren i väntrummet under nedräkningen — även med flygande fäste (move() hoppar över
+// kollision då, så murarna räcker inte ensamma)
+function arWaitClamp(){const m=AR.m;if(!m||m.state!=='wait'||!arIn())return;const R=arRoom(),r=P.r||14;P.x=Math.max(R.x0*T+r,Math.min(R.x1*T-r,P.x));P.y=Math.max(R.y0*T+r,Math.min(R.y1*T-r,P.y))}
+// rita väntrummen: stengolv, murar (öppning vid grinden) och skylt
+function arDrawRooms(){if(!arIn())return;for(const s of [0,1]){const R=s?AR_ROOM.E:AR_ROOM.W,x0=R.x0*T,y0=R.y0*T,x1=R.x1*T,y1=R.y1*T,gy0=14*T,gy1=17*T,ix=s?x0:x1;g.save();
+ g.fillStyle='#6a563e';g.fillRect(x0,y0,x1-x0,y1-y0);
+ g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=2;for(let x=x0+T;x<x1;x+=T){g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()}for(let y=y0+T;y<y1;y+=T){g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke()}
+ g.strokeStyle='#4a3a2c';g.lineWidth=10;
+ g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.moveTo(x0,y1);g.lineTo(x1,y1);g.stroke();
+ g.beginPath();if(s){g.moveTo(x1,y0);g.lineTo(x1,y1)}else{g.moveTo(x0,y0);g.lineTo(x0,y1)}g.stroke();
+ g.beginPath();g.moveTo(ix,y0);g.lineTo(ix,gy0);g.moveTo(ix,gy1);g.lineTo(ix,y1);g.stroke();
+ g.strokeStyle='#c9a26a';g.lineWidth=2;g.strokeRect(x0+7,y0+7,x1-x0-14,y1-y0-14);
+ g.fillStyle='#ffcf6a';g.font='800 20px Cinzel,serif';g.textAlign='center';g.fillText('VÄNTRUM',(x0+x1)/2,y0+36);
+ g.restore()}}
 /* =================== Arena 1 mot 1: kö, matchning, kolosseum med grindar och strid till döden =================== */
 Object.assign(ZN,{ar1:'Kolosseum'});ZLV.ar1=[1,60];PCOL.ar1='#ffb84a';PAL.ar1=Object.assign({},PAL.oken||PAL.stad,{fog:.15});
 GEN11.ar1=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,n=30;M.fill(1);const set=(x,y)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=0};
@@ -692,6 +710,7 @@ function arTick(dt){if(!hero)return;arNet();const n=performance.now();AR.bt=(AR.
  if(AR.pend){const left=(AR.pend.exp-n)/1000;if(arBox&&arBox._bar)arBox._bar.style.width=Math.max(0,left/10*100)+'%';if(left<=0)arCancel(AR.pend.me?'Motståndaren svarade inte':'Tiden gick ut')}
  const m=AR.m;if(!m)return;if(!arIn()){if(m.state!=='done'){AR.m=null;P.duel=null}return}
  if(m.state==='wait'&&n>=m.open)arOpen();
+ if(m.state==='wait')arWaitClamp();
  if(!m.bot&&m.state!=='done'){const q=peers.get(m.opp);if(!q||q.z!==Z.z){m.gone+=dt;if(m.gone>8){msg(m.n+' lämnade arenan');arEnd(true)}}else m.gone=0}
  mobs=mobs.filter(x=>x.arb);if(m.bot&&m.bref&&!m.bref.dead&&m.bref.hp>0&&!mobs.includes(m.bref))mobs.push(m.bref);if(m.bot){const b=m.bref;if(b&&(b.dead||b.hp<=0)&&m.state!=='done')arEnd(true)}
 }
@@ -700,7 +719,7 @@ function arTick(dt){if(!hero)return;arNet();const n=performance.now();AR.bt=(AR.
 // HUD: nedräkning och status
 {const _dw=drawWeather;drawWeather=function(){_dw.apply(this,arguments);try{const t=[];const n=performance.now();
  if(AR.q&&!AR.m){const s=Math.floor((Date.now()-AR.qT)/1000);t.push(['I kön · Arena 1 mot 1 · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'#ffcf6a',13])}
- const m=AR.m;if(m&&arIn()){if(m.state==='wait'){const s=Math.ceil((m.open-n)/1000);t.push(['Grindarna öppnas om '+s,'#ffcf6a',s<=5?30:20])}else if(m.state==='fight'&&n-m.open<1500)t.push(['STRID!','#ff5a3a',40]);else if(m.state==='done')t.push([m.res?'SEGER':'FÖRLUST',m.res?'#9fe39a':'#ff5a5a',40])}
+ const m=AR.m;if(m&&arIn()){if(m.state==='wait'){const s=Math.ceil((m.open-n)/1000);t.push(['Väntrum · Grindarna öppnas om '+s,'#ffcf6a',s<=5?30:20])}else if(m.state==='fight'&&n-m.open<1500)t.push(['STRID!','#ff5a3a',40]);else if(m.state==='done')t.push([m.res?'SEGER':'FÖRLUST',m.res?'#9fe39a':'#ff5a5a',40])}
  g.save();g.textAlign='center';let y=Math.max(150,H*.36);for(const [s,c,fs] of t){g.font='800 '+fs+'px Cinzel,serif';g.lineWidth=Math.max(4,fs/5);g.strokeStyle='#000';g.strokeText(s,W/2,y);g.fillStyle=c;g.fillText(s,W/2,y);y+=fs+8}g.restore()}catch(e){}}}
 // kolosseumets utseende: sandmönster, läktare och fällgaller
 {const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!arIn())return;try{arStands(tm);const cx=15*T,cy=15*T;g.save();g.strokeStyle='rgba(120,80,40,.35)';g.lineWidth=3;g.beginPath();g.ellipse(cx,cy,3*T,3*T,0,0,7);g.stroke();g.beginPath();g.ellipse(cx,cy,7*T,7*T,0,0,7);g.stroke();
@@ -721,7 +740,7 @@ function arStands(tm){const cx=15*T,cy=15*T,R0=10.35*T,R1=14.5*T;g.save();
  // baner över grindarna
  for(const s of [-1,1]){const x=cx+s*(R0+4),y=cy-T*1.6;g.fillStyle=s<0?'#8a1a22':'#1a3a7a';g.fillRect(x-7,y,14,26);g.beginPath();g.moveTo(x-7,y+26);g.lineTo(x,y+33);g.lineTo(x+7,y+26);g.fill();g.fillStyle='#d9a441';g.beginPath();g.arc(x,y+11,3.5,0,7);g.fill()}
  g.restore()}
-{const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);if(!arIn()||!Z.gates)return;try{const n=performance.now(),m=AR.m,k=m&&m.state!=='wait'?Math.min(1,(n-m.open)/900):0;
+{const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);if(!arIn()||!Z.gates)return;try{arDrawRooms();const n=performance.now(),m=AR.m,k=m&&m.state!=='wait'?Math.min(1,(n-m.open)/900):0;
  for(const gt of Z.gates){const gx=gt.x*T,gy0=gt.y0*T,gy1=(gt.y1+1)*T,lift=k*(gy1-gy0+9)/* +9: vid k=1 ligger gallrets nederkant (gy1+8, spetsarna) strax ovanför öppningen, så hålet blir helt fritt */;g.save();g.beginPath();g.rect(gx-4,gy0-T*2,T+8,gy1-gy0+T*2);g.clip();g.translate(0,-lift);
   g.fillStyle='#2a2420';g.fillRect(gx+2,gy0-6,T-4,6);g.strokeStyle='#3a3430';g.lineWidth=5;for(let i=0;i<4;i++){const xx=gx+6+i*(T-12)/3;g.beginPath();g.moveTo(xx,gy0);g.lineTo(xx,gy1);g.stroke()}
   g.lineWidth=4;for(let y=gy0+14;y<gy1;y+=22){g.beginPath();g.moveTo(gx+4,y);g.lineTo(gx+T-4,y);g.stroke()}g.fillStyle='#5a5048';for(let i=0;i<4;i++){const xx=gx+6+i*(T-12)/3;g.beginPath();g.moveTo(xx-3,gy1);g.lineTo(xx,gy1+8);g.lineTo(xx+3,gy1);g.fill()}g.restore()}}catch(e){}}}

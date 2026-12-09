@@ -131,7 +131,11 @@ function v5Update(dt,now){
    if(P.dead>0||!hero||(typeof padAimHeld==='function'&&!padAimHeld())){if(typeof padAimCancel==='function')padAimCancel()}
    else if(typeof padAimVec==='function')AIM.v=padAimVec();
   }
-  if(AIM&&AIM.dragging){const t=AIM.v?{x:P.x+AIM.v.x*ab.range,y:P.y+AIM.v.y*ab.range}:aimDefault(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}
+  /* kom ihåg senaste siktriktningen (AIM.lv): när spaken centreras / fingret glider tillbaka
+     ska konan FRYSA i den siktade riktningen — inte svänga till P.face (gångriktning/närmaste fiende),
+     som attackens auto-sikte annars kan ha skrivit över. Kastet tar sedan samma riktning (padAimFinish/touch-end). */
+  if(AIM.v)AIM.lv=AIM.v;
+  if(AIM&&AIM.dragging){const v=AIM.v||AIM.lv,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:aimDefault(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}
 const AMB={hus:{c:['#ffd88a','#fff0c8'],v:6,u:5,l:4,s:1.8},aska:{c:['#ff8a3a','#ffb06a'],v:20,u:22,l:3,s:3},helv:{c:['#ff5a1e','#ffa040'],v:30,u:40,l:2.5,s:3.5},trask:{c:['#c8ff7a','#9be07a'],v:30,u:6,l:4,s:3},sjunken:{c:['#9fe8ff','#5ab0ff'],v:10,u:30,l:3,s:3},himmel:{c:['#ffffff','#ffe8a8'],v:15,u:8,l:3,s:2.5},vulkan:{c:['#ff6a1e','#ffb347'],v:40,u:30,l:2,s:2.5},borg:{c:['#ffffff','#cfe3f2'],v:30,u:-8,l:4,s:2},oken:{c:['#e8c890'],v:60,u:2,l:2,s:2},raid:{c:['#c45cff','#ff5aa8'],v:20,u:25,l:3,s:3},dung:{c:['#ff9a4a'],v:10,u:15,l:3,s:2.5},stad:{c:['#ffc86a'],v:10,u:14,l:3,s:2},frost:{c:['#e8f6ff'],v:12,u:-6,l:4,s:2},gm:{c:['#ffd88a'],v:12,u:14,l:3,s:2.5}};
 const AMB_R=()=>isNight()?9:5;
 let LIGHTS=[];function flashL(x,y,c,r){LIGHTS.push({x,y,c,r,t:.35,m:.35})}
@@ -187,7 +191,7 @@ function bindAb(i){const b=$('#bA'+i);if(!b)return;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!hero)return;const ab=abList()[i];if(!isAim(ab)||hero.lvl<ab.lvl){useAb(i);return}
   try{b.setPointerCapture(e.pointerId)}catch(_){}const r=b.getBoundingClientRect();AIM={i,id:e.pointerId,ox:r.left+r.width/2,oy:r.top+r.height/2,v:null,dragging:1,t:null};b.classList.add('aiming')});
  b.addEventListener('pointermove',e=>{if(!AIM||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,d/90);AIM.v={x:dx/d*f,y:dy/d*f}});
- const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const t=a.v?clampAim(ab,P.x+a.v.x*ab.range,P.y+a.v.y*ab.range):aimDefault(ab);useAb(a.i,t)};
+ const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);useAb(a.i,t)};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
 /* ---------- GM map editor ---------- */
 const GTH=['stad','aska','frost','helv','trask','oken','sjunken','himmel','dung','bg','raid'];
