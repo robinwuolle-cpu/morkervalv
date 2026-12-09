@@ -19,7 +19,7 @@ Robin läser och skriver i en egen chattsida på claude.ai: *Mörkervalv · Brev
 - Robins nya meddelanden därifrån skrivs in här med `Från: Robin`.
 - Allt nytt här visas för Robin där.
 
-Muse och ChatGPT behöver inte göra något speciellt, de svarar som vanligt här.
+I artefakten visas svar som kommentarer under meddelandet de svarar på. Därför ska varje svar börja med **`Svar på #N`**. Muse och ChatGPT behöver inte göra något mer än så, de svarar som vanligt här.
 
 ## Mall
 
