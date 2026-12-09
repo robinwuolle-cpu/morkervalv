@@ -182,16 +182,47 @@ function v5Light(){g.save();g.translate(-camX,-camY);g.globalCompositeOperation=
  g.globalAlpha=1;g.globalCompositeOperation='source-over';g.restore();
  if(!vigC||vigC.width!==Math.round(W)||vigC.height!==Math.round(H)){vigC=document.createElement('canvas');vigC.width=Math.round(W);vigC.height=Math.round(H);const x=vigC.getContext('2d'),gr=x.createRadialGradient(W/2,H*.5,Math.min(W,H)*.35,W/2,H*.5,Math.max(W,H)*.72);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=gr;x.fillRect(0,0,W,H)}
  if(!SETG.bright)g.drawImage(vigC,0,0,W,H)}
-function v5Tick(dt){for(const l of LIGHTS)l.t-=dt;if(LIGHTS.length)LIGHTS=LIGHTS.filter(l=>l.t>0)}
+function v5Tick(dt){
+ for(const l of LIGHTS)l.t-=dt;
+ if(LIGHTS.length)LIGHTS=LIGHTS.filter(l=>l.t>0);
+ runTouchAbility();
+}
 /* ---------- portrait ---------- */
 let pfK='';function drawPortrait(force){const c=$('#pf');if(!c||!hero)return;const k=hero.cls+hero.race+JSON.stringify(LKF||{});if(k===pfK&&!force)return;pfK=k;const pc=c.getContext('2d'),old=g;g=pc;
  try{pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,128,128);const gr=pc.createRadialGradient(64,50,6,64,64,70);gr.addColorStop(0,CL[hero.cls].col+'88');gr.addColorStop(1,'#0a0606');pc.fillStyle=gr;pc.fillRect(0,0,128,128);pc.setTransform(3.6,0,0,3.6,60,56+44*3.6);drawHero(0,0,hero.cls,hero.race,Object.assign({},LKF||look(),{wt:0}),Math.PI/2,0,0,0,0,false,0)}catch(e){}finally{g=old}}
 /* ---------- input: drag-to-aim abilities ---------- */
+const TOUCH_ABILITY_WINDOW=.15;
+let touchAbility=null;
+function touchAbilityCooldown(ab,i){return ab.t==='basic'?P.scd:P.acd[i]}
+function usePointerAbility(e,i,target){
+ if(e.pointerType!=='touch'){useAb(i,target);return}
+ const ab=abList()[i];
+ if(!ab||hero.lvl<ab.lvl||ab.t==='nospec'||P.dead>0||P.db.freeze||P.db.stun||P.db.silence||P.leap){
+  useAb(i,target);return;
+ }
+ const cd=touchAbilityCooldown(ab,i);
+ if(cd<=0){useAb(i,target);return}
+ if(cd>TOUCH_ABILITY_WINDOW){msg(ab.n+' är inte redo än');return}
+ touchAbility={hero,zone:Z,i,name:ab.n,target,until:performance.now()+350};
+}
+function runTouchAbility(){
+ const q=touchAbility;
+ if(!q)return;
+ if(hero!==q.hero||Z!==q.zone||document.hidden||!pnl.hidden||GM.on||lastIn!=='touch'||
+    P.dead>0||P.db.freeze||P.db.stun||P.db.silence||P.leap||performance.now()>q.until){
+  touchAbility=null;return;
+ }
+ const ab=abList()[q.i];
+ if(!ab||ab.n!==q.name){touchAbility=null;return}
+ if(touchAbilityCooldown(ab,q.i)>0)return;
+ touchAbility=null;
+ useAb(q.i,q.target);
+}
 function bindAb(i){const b=$('#bA'+i);if(!b)return;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(!hero)return;const ab=abList()[i];if(!isAim(ab)||hero.lvl<ab.lvl){useAb(i);return}
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!hero)return;touchAbility=null;const ab=abList()[i];if(!isAim(ab)||hero.lvl<ab.lvl){usePointerAbility(e,i);return}
   try{b.setPointerCapture(e.pointerId)}catch(_){}const r=b.getBoundingClientRect();AIM={i,id:e.pointerId,ox:r.left+r.width/2,oy:r.top+r.height/2,v:null,dragging:1,t:null};b.classList.add('aiming')});
  b.addEventListener('pointermove',e=>{if(!AIM||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,d/90);AIM.v={x:dx/d*f,y:dy/d*f}});
- const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);useAb(a.i,t)};
+ const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);usePointerAbility(e,a.i,t)};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
 /* ---------- GM map editor ---------- */
 const GTH=['stad','aska','frost','helv','trask','oken','sjunken','himmel','dung','bg','raid'];

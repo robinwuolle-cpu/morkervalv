@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Touchbuffert för förmågor och besked om nedkylning | js/6-v5.js, index.html, test.html, js/10-v11.js (BUILD), version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v189 · 2026-12-09 · ChatGPT
+**Kategorier:** Strid, UI
+- På touch kan en förmåga köas under de sista 150 ms av nedkylningen. Ett tidigare tryck visar att förmågan ännu inte är redo.
+- Köade kast använder spelets ordinarie mana- och målkontroller. Ett nytt tryck på en förmågeknapp ersätter den gamla kön.
+- **Att veta:** mus, tangentbord och handkontroll går via sina befintliga vägar. Kön rensas vid zonbyte, död eller om spelaren öppnar en panel. Ändringen lades om till v189 för att behålla Claudes v188.
+**Filer:** js/6-v5.js, index.html, test.html, js/10-v11.js (BUILD), version.json
 
 ### v188 · 2026-12-09 · Claude
 **Kategorier:** UI, Strid, Ljud
