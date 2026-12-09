@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v193 · 2026-12-09 · Claude
+**Kategorier:** Buggfix, Mobil
+- Robins buggrapport (#41): i väskans föremålsvy på mobil gick det inte att gå tillbaka, stänga eller slänga. Vyn använde `position:sticky` inuti en scrollande fast ruta, där iPhone ofta missar tryck. Nu: fast rad överst (← Tillbaka och ✕ som stänger panelen), scrollande mitt (`.sheetBody`) och fast knapprad längst ner (`.sheetBar`). `inset` ersatt med top/left/right/bottom för äldre iOS.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v192 · 2026-12-09 · Claude
 **Kategorier:** UI, Mobil
 - Robins önskemål 16:35: förmåga 1–5 ligger i en båge runt attackknappen (förmåga 1 närmast tummen, 5 högst upp). Parera, rulla och rasförmåga ligger i en yttre båge vid sidan, ult ovanför attackknappen, läkedryck och mat längst ut till vänster.

@@ -1652,12 +1652,15 @@ requestAnimationFrame(frame);
 {
  const MQ='(max-width:900px),(max-height:600px)';
  const st=document.createElement('style');st.id='mvSheetCss';
- st.textContent=`.sheetBack{display:none}
+ st.textContent=`.sheetBack,.sheetX{display:none}
 @media ${MQ}{
- .det.sheet{position:fixed;inset:0;z-index:60;background:#140c0a;margin:0;border:0;max-height:none!important;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;
-  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
- .det.sheet .sheetBack{display:flex;align-items:center;justify-content:center;min-height:46px;font-size:17px;position:sticky;top:0;z-index:2;flex:0 0 auto}
- .det.sheet .sheetBar{position:sticky;bottom:0;margin-top:auto;background:#140c0a;border-top:1px solid #3a2c26;padding:8px 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+ .det.sheet{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:#140c0a;margin:0;border:0;max-height:none!important;overflow:hidden;display:flex;flex-direction:column;
+  padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+ .det.sheet .sheetTop{display:flex;gap:8px;flex:none;padding-bottom:6px;border-bottom:1px solid #3a2c26}
+ .det.sheet .sheetBack{display:flex;align-items:center;justify-content:center;min-height:46px;font-size:17px;flex:1 1 auto}
+ .det.sheet .sheetX{display:flex;align-items:center;justify-content:center;min-height:46px;min-width:52px;font-size:18px;flex:none}
+ .det.sheet .sheetBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 0;display:flex;flex-direction:column;gap:8px}
+ .det.sheet .sheetBar{flex:none;background:#140c0a;border-top:1px solid #3a2c26;padding:8px 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
  .det.sheet .sheetBar .row{display:flex;flex-wrap:wrap;gap:8px;margin:0}
  .det.sheet .sheetBar .btn{flex:1 1 30%;min-height:48px;font-size:16px}
  .det.sheet .sheetBar input{min-height:44px;font-size:16px;flex:1 1 40%}
@@ -1699,8 +1702,10 @@ requestAnimationFrame(frame);
   if(!it||!d||!mobile())return d;
   d.classList.add('sheet');
   const back=Bt('← Tillbaka',()=>{clearSel();d.remove();try{renderPnl()}catch(e){}});back.classList.add('sheetBack');
-  d.prepend(back);
-  const rows=[...d.children].filter(c=>c.classList&&c.classList.contains('row'));
+  const x=Bt('✕',()=>{clearSel();d.remove();try{closePnl()}catch(e){}});x.classList.add('sheetX');x.setAttribute('aria-label','Stäng');
+  const kids=[...d.childNodes],rows=kids.filter(c=>c.classList&&c.classList.contains('row'));
+  const body=el('div',{className:'sheetBody'});kids.filter(c=>!rows.includes(c)).forEach(c=>body.append(c));
+  d.append(el('div',{className:'sheetTop'},back,x),body);
   if(rows.length){const bar=el('div',{className:'sheetBar'});rows.forEach(r=>bar.append(r));d.append(bar)}
  }catch(e){}return d};
  {const _f=itemDetail;itemDetail=function(it,buttons){return sheetify(_f.apply(this,arguments),it)}}
