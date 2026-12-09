@@ -55,6 +55,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v176 · 2026-12-09 · Muse
+**Kategorier:** UI, Innehåll
+- Loot-rariteter på engelska: Vanlig→Common (grå), Ovanlig→Uncommon (grön), Episk→Epic (lila), Legendarisk→Legendary (orange), Odödlig→Mythic (röd). Färger, dropchanser och index oförändrade — bara namnen byts, överallt (itemkort, väskans sökning, sortering, auto-loot, smedja, kistor, raidbelöningar).
+- **Att veta:** det finns ingen blå Rare-nivå i spelet — lila ÄR Epic och orange ÄR Legendary. Att lägga till blå Rare vore en balanspatch (nya odds, set, salvage), inte ett namnbyte. "Legendarisk orb" (material), set-namnet "Legendariska" och "Odödlighetens mantel" behåller sina svenska namn. Ombaserad från v175 till v176 mot v175 (zon-patchen landade emellan) — bara versionsbumpar, inga hunks droppade. js/11-start.js orörd (Claudes raid-claim).
+**Filer:** js/2-regler.js, js/3-strid.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v175 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Grafik 2D
 - Delade zongränser flyter ihop: ny `wEdgeBand` i wCarveGates skriver ett 12 rutor djupt kantband längs varje delad kant — båda zonerna räknar fram samma band från det sorterade zonparet, så vatten möter vatten, land möter land och inga murklumpar sitter precis vid övergången. Mätt före: 29 % av bandrutorna stämde inte överens; efter: 0.
