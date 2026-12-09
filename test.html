@@ -175,19 +175,32 @@ body.pc.playing:has(#chat:not([hidden])) #pad{display:block}
 body.pc #chat{right:auto;margin:0;max-width:none;gap:0}body.pc #emoRow,body.pc #micB,body.pc #chat .btn.gold{display:none}
 body.pc #chat .crow{background:#0a0606ee;border:1px solid #c9a26a;border-radius:6px;padding:3px;gap:4px}
 body.pc #chat select,body.pc #chat input{min-height:30px;height:30px;font-size:13px;padding:0 8px}body.pc #chat .btn{min-height:30px;height:30px;padding:0 10px;font-size:13px}body.pc #chat .x{width:30px;height:30px;min-height:30px}
-/* v203 · WoW-actionbar på PC (Robin 20:06): när body.pc är aktiv (mus/tangentbord använt senast, sätts av kbTick0 i js/10-v11.js) läggs #pad:s 12 knappar i en horisontell rad centrerad längst ner i stället för touchbågarna. Samma knappar, samma klickhantering — bara layouten byts. Den genererade CSS:en från build() (mvRingCss, #pad #id) slås ut med !important här; build() rörs inte så touchlayouten är byte-identisk utan .pc. Växlingen sker live via kbTick (1/s + vid varje tangent/mus-tryck). */
-body.pc.playing #pad{left:50%;right:auto;transform:translateX(-50%);bottom:10px;width:auto;height:auto;display:flex;flex-direction:row;align-items:center;gap:6px;padding:0}
+/* v203/v206 · WoW-actionbar på PC (Robin 20:06 + 21:07): när body.pc är aktiv (mus/tangentbord använt senast, sätts av kbTick0 i js/10-v11.js) läggs #pad:s 12 knappar i två rader centrerade längst ner i stället för touchbågarna — v206: 1-5 fyrkantiga på egen rad underst, attack/ult/dryck/mat/rulla/parera/ras i raden ovanför. Samma knappar, samma klickhantering — bara layouten byts. Den genererade CSS:en från build() (mvRingCss, #pad #id) slås ut med !important här; build() rörs inte så touchlayouten är byte-identisk utan .pc. Växlingen sker live via kbTick (1/s + vid varje tangent/mus-tryck). */
+body.pc.playing #pad{left:50%;right:auto;transform:translateX(-50%);bottom:10px;width:358px;height:auto;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:0}
 body.pc.playing:has(#chat:not([hidden])) #pad{display:flex}
 body.pc #pad .rb{position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;width:46px!important;height:46px!important;flex:0 0 46px;margin:0}
-body.pc #pad #bAtk{order:1}body.pc #pad #bA0{order:2}body.pc #pad #bA1{order:3}body.pc #pad #bA2{order:4}body.pc #pad #bA3{order:5}body.pc #pad #bA4{order:6}body.pc #pad #bUlt{order:7}body.pc #pad #bPot{order:8}body.pc #pad #bQk{order:9}body.pc #pad #bRoll{order:10}body.pc #pad #bPar{order:11}body.pc #pad #bRace{order:12}
+body.pc #pad #bAtk{order:1}body.pc #pad #bUlt{order:2}body.pc #pad #bPot{order:3}body.pc #pad #bQk{order:4}body.pc #pad #bRoll{order:5}body.pc #pad #bPar{order:6}body.pc #pad #bRace{order:7}body.pc #pad #bA0{order:8}body.pc #pad #bA1{order:9}body.pc #pad #bA2{order:10}body.pc #pad #bA3{order:11}body.pc #pad #bA4{order:12}
+body.pc #pad #bA0,body.pc #pad #bA1,body.pc #pad #bA2,body.pc #pad #bA3,body.pc #pad #bA4{border-radius:8px}
 body.pc #pad .kb{position:absolute;top:2px;bottom:auto;left:2px;right:auto;transform:none;min-width:14px;height:14px;padding:0 3px;font-size:10px;line-height:12px}
 /* chatten: nedre vänstra hörnet i PC-läge (WoW-stil). Loggen tar inga musklick så att klick i världen (gå) går igenom — bara chattknappen är klickbar. fitHud (js/12-hudfit.js) flyttar inte chatten i PC-läge utan rensar bara ev. inline-stilar från touchläget. */
-body.pc .chw{left:8px!important;right:auto;transform:none!important;bottom:8px;width:min(20vw,280px,calc((100vw - 618px)/2 - 16px));pointer-events:none}
+body.pc #mini{width:164px;height:164px}
+body.pc .chw{left:8px!important;right:auto;transform:none!important;bottom:8px;width:min(26vw,340px,calc((100vw - 358px)/2 - 16px));pointer-events:none}
 body.pc .chw #bChat{pointer-events:auto}
-body.pc #clog{height:calc(5 * 15px + 6px)}
-body.pc #clog.open{height:min(34vh,180px)}
-@media (max-width:1150px){body.pc #pad .rb{width:40px!important;height:40px!important;flex-basis:40px}body.pc #pad{gap:5px}body.pc .chw{width:min(22vw,230px,calc((100vw - 546px)/2 - 16px))}}
-@media (max-width:960px){body.pc .chw{width:min(16vw,170px,calc((100vw - 546px)/2 - 16px))}}
+body.pc #clog{height:calc(10 * 15px + 6px)}
+body.pc #clog.open{height:min(50vh,320px)}
+@media (max-width:1150px){body.pc #pad{width:310px}body.pc #pad .rb{width:40px!important;height:40px!important;flex-basis:40px}body.pc #pad{gap:5px}body.pc .chw{width:min(22vw,230px,calc((100vw - 310px)/2 - 16px))}}
+@media (max-width:960px){body.pc .chw{width:min(16vw,170px,calc((100vw - 310px)/2 - 16px))}}
+/* v206 · PC-paneler (Robin 21:07): spellbook och väska ska inte täcka hela skärmen på PC. En regel längre ner
+   gör alla .panel helskärm även på PC (ovillkorlig override av den centrerade panelregeln) — här återställs bara spellbook (.spbPnl)
+   och väska (.invPnl, sätts i renderPnl i 3-strid.js) till centrerade paneler, max 1000 px breda och 80 vh höga.
+   Övriga paneler är helskärm som förut. Väskcellerna: align-content:start så raderna inte sträcks ut till
+   hela panelhöjden (det gjorde cellerna ~470 px höga i Robins skärmbild) — cellerna blir 54 px igen. */
+body.pc .panel.spbPnl,body.pc .panel.invPnl{left:50%;top:50%;transform:translate(-50%,-50%);width:min(96vw,1000px);height:auto;max-height:80vh;max-height:80dvh;border-radius:14px;border:1px solid #6b5230;padding:14px 14px 16px}
+body.pc .panel.bagPnl .bagR .grid.bag{align-content:start;grid-auto-rows:minmax(54px,auto)}
+body.pc .spcard .sph i{width:30px;height:30px;border-radius:6px;background-size:cover;background-position:center}
+body.pc .spslot .spic{width:28px;height:28px;border-radius:6px;background-size:cover;background-position:center;flex:none}
+body.pc .spslot.drp{border-color:#ffd97a;box-shadow:0 0 0 2px #ffd97a55}
+body.pc .spcard{cursor:grab}
 #rot{display:none;position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 40%,#2a0a10,#0b0809 70%);place-items:center;align-content:center;gap:10px;text-align:center;padding:24px}
 #rot h2{color:var(--gold);font-size:26px}#rot p{color:var(--mut);margin:0}
 #rot svg{animation:rotp 2.2s ease-in-out infinite}@keyframes rotp{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -436,18 +449,18 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <button id="cinSkip" class="btn gold" hidden>Hoppa över</button>
 
 <div id="pad">
- <button id="bAtk" class="rb" aria-label="Attack"><svg viewBox="0 0 24 24"><path d="M19 3l-9 9M19 3h-4M19 3v4M7 11l6 6M5 19l4-4M8 14l-4 4"/></svg></button>
+ <button id="bAtk" class="rb" aria-label="Attack" title="Attack"><svg viewBox="0 0 24 24"><path d="M19 3l-9 9M19 3h-4M19 3v4M7 11l6 6M5 19l4-4M8 14l-4 4"/></svg></button>
  <button id="bA0" class="rb ab" aria-label="Förmåga 1"><span></span></button>
  <button id="bA1" class="rb ab" aria-label="Förmåga 2"><span></span></button>
  <button id="bA2" class="rb ab" aria-label="Förmåga 3"><span></span></button>
  <button id="bA3" class="rb ab" aria-label="Förmåga 4"><span></span></button>
  <button id="bA4" class="rb ab ut" aria-label="Förmåga 5"><span></span></button>
  <button id="bRace" class="rb ab" aria-label="Rasförmåga"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"/></svg></button>
- <button id="bRoll" class="rb ab" aria-label="Rulla undan"><svg viewBox="0 0 24 24"><path d="M5 14a7 7 0 1 0 2-8M5 3v5h5"/></svg></button>
- <button id="bPar" class="rb ab" aria-label="Parera"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 11l2 2 4-4"/></svg></button>
- <button id="bUlt" class="rb ab" aria-label="Ultimat förmåga"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></button>
- <button id="bQk" class="rb" aria-label="Snabbanvänd mat"><span>Mat</span><em>0</em></button>
- <button id="bPot" class="rb" aria-label="Drick läkedryck"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 8V3"/><path d="M7 15h10" stroke="#ff5a5a"/></svg><em id="potN">0</em></button>
+ <button id="bRoll" class="rb ab" aria-label="Rulla undan" title="Rulla undan (Shift)"><svg viewBox="0 0 24 24"><path d="M5 14a7 7 0 1 0 2-8M5 3v5h5"/></svg></button>
+ <button id="bPar" class="rb ab" aria-label="Parera" title="Parera (R)"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 11l2 2 4-4"/></svg></button>
+ <button id="bUlt" class="rb ab" aria-label="Ultimat förmåga" title="Ultimat förmåga (U)"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></button>
+ <button id="bQk" class="rb" aria-label="Snabbanvänd mat" title="Mat (Z)"><span>Mat</span><em>0</em></button>
+ <button id="bPot" class="rb" aria-label="Drick läkedryck" title="Läkande dryck (E)"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 8V3"/><path d="M7 15h10" stroke="#ff5a5a"/></svg><em id="potN">0</em></button>
 </div>
 
 <div id="rot" aria-live="polite"><svg viewBox="0 0 64 64" width="88" height="88"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="#d9a441" stroke-width="3"/><path d="M50 40a20 20 0 0 1-16 16" fill="none" stroke="#d9a441" stroke-width="3"/><path d="M30 58l4-2-2-4" fill="none" stroke="#d9a441" stroke-width="3"/></svg><h2>Vrid telefonen</h2><p>Mörkervalv spelas i liggande läge.</p></div>
@@ -469,14 +482,14 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="firebase-bridge.js?v=197"></script>
 <script src="js/1-grund.js?v=197"></script>
 <script src="js/2-regler.js?v=202"></script>
-<script src="js/3-strid.js?v=202"></script>
+<script src="js/3-strid.js?v=206"></script>
 <script src="js/4-system.js?v=197"></script>
-<script src="js/5-grafik.js?v=204"></script>
+<script src="js/5-grafik.js?v=206"></script>
 <script src="js/6-v5.js?v=197"></script>
 <script src="js/7-v6.js?v=205"></script>
-<script src="js/8-v7-v9.js?v=205"></script>
+<script src="js/8-v7-v9.js?v=206"></script>
 <script src="js/9-v10.js?v=202"></script>
-<script src="js/10-v11.js?v=205"></script>
+<script src="js/10-v11.js?v=206"></script>
 <script src="js/11-start.js?v=200"></script>
 <script src="js/12-hudfit.js?v=203"></script>
 <script src="js/14-stad3d.js?v=9"></script>

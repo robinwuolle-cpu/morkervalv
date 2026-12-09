@@ -526,7 +526,9 @@ const mc=$('#mini').getContext('2d');
    till 2D-pixlar med samma formel som to2() i 14-stad3d.js (U=T=48). I zoner är P auktoritativ och
    utan D3() (?gammalstad=1) blir det P som förr. */
 function miniPos(){let x=P.x,y=P.y;try{if(Z&&Z.z==='stad'&&document.body.classList.contains('stad3d')&&typeof D3==='function'){const d=D3();if(d&&d.vis&&isFinite(d.hx)&&isFinite(d.hz)&&isFinite(Z.sx)&&isFinite(Z.sy)){x=Z.sx+d.hx*T;y=Z.sy+(d.hz-1)*T}}}catch(e){}return{x,y}}
-function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc.imageSmoothingEnabled=false;mc.fillStyle='#000';mc.fillRect(0,0,s,s);
+function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc.imageSmoothingEnabled=false;mc.fillStyle='#285a78';mc.fillRect(0,0,s,s);
+/* v206 · utanför zonen: hav i stället för svart tomrum (Robin 21:11). #285a78 = rgb(40,90,120) = Wa, samma färg
+   som zonens vattenrutor får i minimapen (1-grund.js:133, 6-v5.js:247, zeMini i 10-v11.js:945). Gäller även touch — ritningsfix. */
  mc.drawImage(Z.mm,tx-span/2,ty-span/2,span,span,0,0,s,s);
  const dot=(x,y,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc((x/T-tx)*k+s/2,(y/T-ty)*k+s/2,r,0,7);mc.fill()};trackMini(dot);if(Z.doors)for(const d of Z.doors)dot(d.x,d.y,'#f2d04a',4);
  for(const p of Z.portals)dot(p.x,p.y,PCOL[p.to]||'#fff',8);for(const st2 of Z.st)dot(st2.x,st2.y,'#f2d04a',5);for(const w of Z.wps)dot(w.x,w.y,'#5ab0ff',5);

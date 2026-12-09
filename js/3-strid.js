@@ -163,6 +163,15 @@ const typing=()=>document.activeElement&&(document.activeElement.tagName==='INPU
 addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();keys.add(k);
  if(k==='j')atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='t')useRacial();if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j')atkHeld=0});
+/* v206 · B/I stänger väskan även när fokus ligger inne i panelen (Robins buggrapport 21:07): huvudhanteraren
+   ovan returnerar tidigt vid typing() och väskans sökruta tar tillbaka fokus vid varje filtrering (srchIn i
+   9-v10.js:246), så B skrev bara 'b' i sökfältet i stället för att stänga. Capture-lyssnare som P/C (10-v11.js:1720):
+   stänger väskan när fokus är inne i #pnl; chatten och andra fält ligger utanför #pnl och påverkas inte.
+   Escape stänger här också vilken panel som helst när fokus är inne i den. Känd tradeoff: 'b' går inte längre
+   att skriva i väskans sökfält medan det har fokus (sök 'åge' för Båge). */
+addEventListener('keydown',e=>{if(!hero||GM.on)return;const k=e.key.toLowerCase();if(!pnl||pnl.hidden||!pnl.contains(document.activeElement))return;
+ if((k==='b'||k==='i')&&!e.ctrlKey&&!e.metaKey&&pnlK==='inv'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl()}
+ else if(k==='escape'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl()}},true);
 addEventListener('blur',()=>{keys.clear();atkHeld=0;joy=null});
 cv.addEventListener('pointerdown',e=>{if(!hero||GM.on)return;e.preventDefault();if(!joy&&tapLoot(e))return;if(e.clientX<innerWidth*.45&&!joy)joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};else if(atkPtr===null){atkPtr=e.pointerId;atkHeld=1}});
 cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>56){dx*=56/d;dy*=56/d}joy.dx=dx;joy.dy=dy}});
@@ -191,10 +200,10 @@ function updAtkBtn(){if(!hero||!bAtk)return;let mode='atk',lab='',ico='';
  if(typeof CIN!=='undefined'&&CIN){mode='skip';lab='Hoppa över';ico='⏭'}else if(hrKickAvail()){mode='kick';lab='AVBRYT';ico='✋'}else if(ACT){mode='act';lab=ACT.l||'';ico=atkIconFor(ACT)}
  actB.hidden=true;/* pillen ersätts av attack-knappen */
  if(mode===atkModeCur&&lab===atkLabCur)return;atkModeCur=mode;atkLabCur=lab;if(mode!=='skip')ATKMODE=mode;
- if(mode==='atk'){bAtk.classList.remove('iact','ikick');bAtk.innerHTML=atkSVG;bAtk.setAttribute('aria-label','Attack');if(typeof KBK!=='undefined')KBK.bAtk='H-klick'}
+ if(mode==='atk'){bAtk.classList.remove('iact','ikick');bAtk.innerHTML=atkSVG;bAtk.setAttribute('aria-label','Attack');bAtk.title='Attack';if(typeof KBK!=='undefined')KBK.bAtk='H-klick'}
  else{bAtk.classList.add(mode==='kick'?'ikick':'iact');bAtk.classList.remove(mode==='kick'?'iact':'ikick');
   bAtk.replaceChildren(el('span',{className:'ai',textContent:ico}),el('span',{className:'al',textContent:lab}));
-  bAtk.setAttribute('aria-label',lab);if(typeof KBK!=='undefined')KBK.bAtk=mode==='kick'?'6':mode==='skip'?'A':'F'}}
+  bAtk.setAttribute('aria-label',lab);bAtk.title=lab;if(typeof KBK!=='undefined')KBK.bAtk=mode==='kick'?'6':mode==='skip'?'A':'F'}}
 $('#bRace').addEventListener('pointerdown',e=>{e.preventDefault();useRacial()});
 $('#bPot').addEventListener('pointerdown',e=>{e.preventDefault();potion()});
 $('#bBag').addEventListener('click',()=>toggleInv());$('#bSoc').addEventListener('click',()=>pnlK==='soc'?closePnl():openPnl('soc'));$('#bMap').addEventListener('click',()=>pnlK==='map'?closePnl():openPnl('map'));
@@ -266,8 +275,12 @@ function toggleInv(){if(pnlK==='inv')closePnl();else openPnl('inv')}
 $('#pnlX').addEventListener('click',closePnl);
 const iname=it=>it.n+(it.lp?' '+'★'.repeat(it.lp):'')+(it.up?' +'+it.up:'');
 function statLines(it){return['dmg','def','hp','mp','res','crit','block','hit','dodge'].filter(k=>itemStat(it,k)).map(k=>'+'+itemStat(it,k)+(PCT.includes(k)?' % ':' ')+STN[k])}
+/* v206 · symbol per föremålstyp i väskcellerna (Robin 21:07): hjälm/skor/svärd osv. */
+const ITSYM={hjalm:'🪖',axlar:'🎽',mantel:'🧥',rustning:'🛡️',handskar:'🧤',stovlar:'👢',ring:'💍',skold:'🛡️',pet:'🐾'};
+const ITWSYM={Svärd:'⚔️',Yxa:'🪓',Klubba:'🔨',Dolk:'🗡️',Båge:'🏹',Stav:'🪄',Glaiv:'🌀'};
+const itSym=it=>it.s==='vapen'?(ITWSYM[it.b]||'⚔️'):(ITSYM[it.s]||'');
 function cell(it,label,onSel,off){const b=el('button',{type:'button',className:'cell'+(sel&&it&&sel.id===it.id?' sel':'')+(off?' off':'')});
- if(it){b.append(el('span',{textContent:it.b+(it.up?' +'+it.up:''),style:'font-weight:700;color:'+RAR[it.r].c}),el('small',{textContent:it.s==='pet'?it.n:statLines(it)[0]||''}));if(it.lk)b.append(el('span',{className:'lkd',textContent:'🔒'}));if(isUpg(it))b.append(el('span',{className:'upg',textContent:'▲',title:'Bättre än det du bär'}));b.style.borderColor=RAR[it.r].c+'88';b.onclick=()=>{sel=it;if(onSel)onSel(it);renderPnl()}}
+ if(it){const sy=itSym(it);b.append(el('span',{textContent:(sy?sy+' ':'')+it.b+(it.up?' +'+it.up:''),style:'font-weight:700;color:'+RAR[it.r].c}),el('small',{textContent:it.s==='pet'?it.n:statLines(it)[0]||''}));if(it.lk)b.append(el('span',{className:'lkd',textContent:'🔒'}));if(isUpg(it))b.append(el('span',{className:'upg',textContent:'▲',title:'Bättre än det du bär'}));b.style.borderColor=RAR[it.r].c+'88';b.onclick=()=>{sel=it;if(onSel)onSel(it);renderPnl()}}
  else{b.append(el('small',{textContent:label||''}));b.disabled=true}return b}
 function bagGrid(onSel,mark,list,size){list=list||hero.bag;size=size||BAG;const cells=[];for(let i=0;i<size;i++)cells.push(cell(list[i],'',onSel,mark&&list[i]&&mark(list[i])));return el('div',{className:'grid bag'},...cells)}
 function tabs(cur,list,set){return el('div',{className:'tabs'},...list.map(([k,l])=>el('button',{type:'button',textContent:l,ariaPressed:String(cur===k),on:()=>{set(k);sel=null;renderPnl()}})))}
@@ -278,7 +291,7 @@ const Pp=(t,cls,st)=>el('p',{className:cls===undefined?'small':cls,textContent:t
 const H3=t=>el('h3',{textContent:t});
 const bar=(v,c)=>el('div',{className:'xp',style:'height:8px;margin:4px 0'},el('i',{style:'width:'+Math.max(0,Math.min(100,v*100))+'%;background:'+(c||'var(--gold)')}));
 const PANELS={};
-function renderPnl(){if(!hero||!pnlK)return;pnlB.replaceChildren();const T2=$('#pnlT');const f=PANELS[pnlK];if(f)f(T2);else closePnl();pnl.classList.toggle('bagPnl',pnlK==='inv'&&invTab==='eq')}
+function renderPnl(){if(!hero||!pnlK)return;pnlB.replaceChildren();const T2=$('#pnlT');const f=PANELS[pnlK];if(f)f(T2);else closePnl();pnl.classList.toggle('bagPnl',pnlK==='inv'&&invTab==='eq');pnl.classList.toggle('spbPnl',pnlK==='spb');pnl.classList.toggle('invPnl',pnlK==='inv')}
 function itemCardBody(it){const d=el('div');
  d.append(el('p',{textContent:iname(it),style:'font-weight:700;font-size:18px;color:'+RAR[it.r].c}),Pp(RAR[it.r].n+' '+SLN[it.s].toLowerCase()+' ('+it.b.toLowerCase()+') · nivå '+it.lv+(it.pvp?' · PvP':'')));
  if(it.s==='pet')d.append(Pp('Ett husdjur som följer dig. Kan handlas och säljas tills du lär dig det.',''));

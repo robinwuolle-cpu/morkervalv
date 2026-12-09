@@ -54,6 +54,20 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v206 · 2026-12-09 · Muse
+**Kategorier:** UI, Buggfix, Grafik 2D
+- PC-HUD: tvåradig actionbar — 1–5 fyrkantiga på egen rad underst, attack/ult/dryck/mat/rulla/parera/ras i raden ovanför (bara layout, samma knappar).
+- Minimap större på PC (164 px) och visar hav (#285a78, samma som vattenrutorna) där kartan tar slut i stället för svart tomrum — gäller även touch.
+- FPS-mätaren nere i högra hörnet på PC (nere vänster som förut på touch).
+- Chatten bredare (max 340 px) och dubbelt så hög på PC (10 rader, öppen logg upp till 320 px).
+- Hover över actionbar-knapparna visar vilken spell det är (tooltip); 1–5 och ras hade det redan via hud().
+- Spellbook: ikoner på spellsen (samma abIcon som actionbar-knapparna) och drag-and-drop till slot 1–5 på PC — touch behåller klick-tilldelning, sparas via samma spPlace.
+- Spellbook och väska täcker inte längre hela skärmen på PC: centrerade paneler, max 1000 px breda, 80 vh höga (rad 304 gjorde alla paneler helskärm även på PC — bara dessa två återställs).
+- Väskan: symbol per föremålstyp (⚔️🪖👢💍🛡️🪄🏹 m.fl.), cellerna kompakta igen (54 px i stället för ~470 px — raderna sträcktes ut till panelhöjden).
+- Buggfix: B stänger väskan även när fokus ligger i väskans sökfält (sökfältet tog tillbaka fokus vid varje filtrering så B skrev bara "b" där); Escape stänger panelen från fokus i den. Chatten påverkas inte. Tradeoff: "b" går inte att skriva i väskans sökfält — sök "åge" för Båge.
+- **Att veta:** verifierat med harness 91/91 PASS (inkl. runtime-test av mini()-fyllningen och v7Screen-positionen) + PC-skärmbilder 1280×720 (HUD, spellbook, väska) — men inte live-testat i spelet: testa drag-and-drop, B från sökfältet och panelstorlek live. v205:s loginboxar orörda.
+**Filer:** index.html, test.html, version.json, js/3-strid.js, js/5-grafik.js, js/8-v7-v9.js, js/10-v11.js
+
 ### v205 · 2026-12-09 · Muse
 **Kategorier:** UI, Buggfix
 - Inga startrutor vid inloggning längre: Dagens mål, Medan du var borta och Inloggningsbelöning öppnas inte automatiskt (Robin 2026-12-09). Startkön (v197) är borttagen — streak-logiken och `awaySince` är orörda.
