@@ -1708,3 +1708,31 @@ requestAnimationFrame(frame);
  // Stäng arket med webbläsarens/telefonens bakåt-tangent (Escape på PC)
  addEventListener('keydown',e=>{if(e.key==='Escape'){const s=document.querySelector('.det.sheet .sheetBack');if(s){e.stopPropagation();s.click()}}},true);
 }
+
+// ===== v192 · ny knapplayout (Robin 16:35): förmågorna i en båge runt attackknappen,
+// försvar (rulla, parera, rasförmåga) i en yttre båge vid sidan, ult ovanför attack, dryck och mat längst ut =====
+{
+ const st=document.createElement('style');st.id='mvRingCss';document.head.appendChild(st);
+ // cx,cy = attackknappens mitt mätt från höger/nederkant. Vinkel 180 = rakt åt vänster, 90 = rakt upp.
+ const place=(cx,cy,R,deg,size)=>{const a=deg*Math.PI/180,L=-R*Math.cos(a),U=R*Math.sin(a);return{r:Math.max(4,Math.round(cx+L-size/2)),b:Math.max(4,Math.round(cy+U-size/2))}};
+ const build=()=>{
+  const h=innerHeight,k=Math.max(.72,Math.min(1,(h-40)/340)); // krymp på låga skärmar
+  const A=Math.round(96*k),cx=6+A/2,cy=6+A/2;
+  const S=Math.round(58*k),R1=Math.round(150*k);
+  const D=Math.round(50*k),R2=Math.round(214*k);
+  const css=[`#pad #bAtk{right:6px;bottom:6px;width:${A}px;height:${A}px}`];
+  // bA0 närmast tummen (vänster), sedan uppåt i bågen; bA4 (blå kant) högst upp
+  ['bA0','bA1','bA2','bA3','bA4'].forEach((id,i)=>{const p=place(cx,cy,R1,184-i*22.5,S);css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${S}px;height:${S}px}`)});
+  [['bPar',172],['bRoll',150],['bRace',128]].forEach(([id,d])=>{const p=place(cx,cy,R2,d,D);css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${D}px;height:${D}px}`)});
+  const U=Math.round(44*k);
+  {const p=place(cx,cy,R1+Math.round(62*k),92,U);css.push(`#pad #bUlt{right:${p.r}px;bottom:${p.b}px;width:${U}px;height:${U}px}`)}
+  const P=Math.round(44*k),xr=cx+R2+Math.round(D/2)+Math.round(14*k);
+  css.push(`#pad #bPot{right:${xr}px;bottom:8px;width:${P}px;height:${P}px}`);
+  css.push(`#pad #bQk{right:${xr+P+Math.round(8*k)}px;bottom:8px;width:${P}px;height:${P}px}`);
+  css.push(`#pad #bPar{border-color:#e8e1cf}#pad #bRoll{border-color:#7fd0ff}#pad #bRace{border-color:#d9a441}`);
+  st.textContent=css.join('\n');
+ };
+ build();addEventListener('resize',build);addEventListener('orientationchange',()=>setTimeout(build,200));
+ // En gång: gamla egna knapplägen nollställs så att den nya layouten syns (de kan flyttas igen i Inställningar)
+ try{if(!localStorage.getItem('mv_lay192')){localStorage.setItem('mv_lay192','1');if(typeof LAY!=='undefined'&&Object.keys(LAY).some(k=>k!=='s')){const s=LAY.s;LAY={};if(s)LAY.s=s;saveLay();applyLay()}}}catch(e){}
+}

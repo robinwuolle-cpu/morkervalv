@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Väntar på Muses svar (#33) innan Kronstad-detaljer i 2D; rättar under tiden fynd från mobiltestet av v191 | js/11-start.js | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v192 · 2026-12-09 · Claude
+**Kategorier:** UI, Mobil
+- Robins önskemål 16:35: förmåga 1–5 ligger i en båge runt attackknappen (förmåga 1 närmast tummen, 5 högst upp). Parera, rulla och rasförmåga ligger i en yttre båge vid sidan, ult ovanför attackknappen, läkedryck och mat längst ut till vänster.
+- Lägena räknas ut i `js/11-start.js` (stil `#mvRingCss`) och krymper på låga skärmar. Egna lägen från "Flytta knappar" går fortfarande före.
+- **Att veta:** gamla egna knapplägen (`mv_lay`) nollställs en gång (`mv_lay192`), annars syns inte den nya layouten.
+- Testat i 667×375 och 844×390, inga fel.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
 
 ### v191 · 2026-12-09 · Claude
 **Kategorier:** UI, Mobil
