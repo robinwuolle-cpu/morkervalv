@@ -54,6 +54,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v220 · 2026-12-09 · Muse
+**Kategorier:** UI, Chatt
+- Bildlänkar i chatten visas som bilder: en URL som slutar på .png/.jpg/.jpeg/.gif/.webp renderas inline i chattloggen, under texten i samma meddelande. Klick på bilden öppnar den i full storlek i en ny flik.
+- Detektering i renderChatLog (inte sändningen): bara http(s), max 2 bilder per meddelande, query-string/fragment fungerar, javascript:/data: blir aldrig bild. Texten står kvar som vanligt och renderas säkert som förut (ingen innerHTML).
+- Bilden laddas med loading="lazy", max 100 % bred / 200 px hög, och trasiga länkar döljs automatiskt (onerror).
+- **Att veta:** meddelanden är max 120 tecken så långa bild-URL:er får inte plats; loggen renderas om var 3:e sekund så bilden laddas om från cache (kan blinka vid långsam uppkoppling). På PC fick bilden pointer-events:auto — annars hade klicket gått igenom chattwidgeten till världen.
+**Filer:** js/3-strid.js, index.html, test.html, js/10-v11.js (BUILD), version.json
+
 ### v219 · 2026-12-09 · Muse
 **Kategorier:** UI, Buggfix
 - Enter-hinten ("Enter"-pillen) låg nere i mitten av skärmen, halvt avklippt: det är tangenthinten `.kb` för chattknappen `#bChat`, och PC-regeln som flyttar hintar gäller bara `#pad`, så hinten behöll `left:50%/bottom:-9px` mot `.chw`. Nu ligger den i chattknappen direkt bredvid "Chatt" under textrutan, fullt synlig, på både PC och touch (touch visar ingen hint som förut).

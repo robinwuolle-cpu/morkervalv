@@ -553,8 +553,14 @@ PANELS.pvpv=T2=>{T2.textContent='Gladiatormästaren';const lv=Math.max(10,hero.l
 const CHN={a:'Allmän',h:'Handel',p:'Grupp',g:'Guild',w:'Viska',s:'System'},CHC={a:'#f3ead8',h:'#ffcf6a',p:'#8fd0ff',g:'#7dff9a',w:'#ff9ce8',s:'#f2d04a'};
 const chatLog=[];let chatCh='a',whisperTo='',whisperName='';
 function addChat(ch,n,t){chatLog.push({ch,n,t,at:performance.now()});if(chatLog.length>80)chatLog.shift();renderChatLog()}
+/* v220 · bild-URL:er i chatten — http(s)-URL som slutar på bildändelse (även med query-string).
+   Bara http/https, aldrig javascript:/data:. URL:en valideras med new URL + protokollkoll;
+   bilden byggs med DOM-noder (aldrig innerHTML) så länktexten kan inte injicera HTML. */
+const IMGRE=/https?:\/\/[^\s<>"']+?\.(?:png|jpe?g|gif|webp)(?:[?#][^\s<>"']*)?(?=[\s<>"'.,;:!?)]|$)/gi;
+function chatImgs(t){const out=[];IMGRE.lastIndex=0;let m;while((m=IMGRE.exec(t))&&out.length<2){const u=m[0].replace(/[.,;:!?)]+$/,'');try{const p=new URL(u);if(p.protocol==='http:'||p.protocol==='https:')out.push(p.href)}catch(e){}}return out}
 function renderChatLog(){const c=$('#clog');if(!c)return;const open=!chatF.hidden,now=performance.now();const L=chatLog.slice(open?-30:-12);
- c.replaceChildren(...L.map(l=>{const d=el('div');const b=el('b',{textContent:'['+CHN[l.ch]+'] '+l.n+': '});b.style.color=CHC[l.ch];d.append(b,document.createTextNode(l.t));return d}));c.classList.toggle('open',open);c.scrollTop=c.scrollHeight}
+ c.replaceChildren(...L.map(l=>{const d=el('div');const b=el('b',{textContent:'['+CHN[l.ch]+'] '+l.n+': '});b.style.color=CHC[l.ch];d.append(b,document.createTextNode(l.t));
+ for(const u of chatImgs(l.t)){const a=el('a',{href:u,target:'_blank',rel:'noopener',title:'Öppna bilden i ny flik'});const im=el('img',{src:u,loading:'lazy',className:'cimg',alt:'Bild från chatten'});im.onerror=()=>a.remove();a.append(im);d.append(a)}return d}));c.classList.toggle('open',open);c.scrollTop=c.scrollHeight}
 setInterval(()=>{if(chatLog.length)renderChatLog()},3000);
 function sendChat(t){t=clean(t).slice(0,120);if(!t||!hero)return;if(t[0]==='/'){const c=t.slice(1).split(' ')[0].toLowerCase();const map={dansa:'dans',dans:'dans',vinka:'vinka',sitt:'sitt',skratta:'skratta',buga:'buga'};if(map[c]){emote(map[c]);return}}
  if(chatCh==='p'&&!P.party){msg('Du är inte i en grupp');return}if(chatCh==='g'&&!hero.guild){msg('Du är inte med i en guild');return}if(chatCh==='w'&&!whisperTo){msg('Välj vem du viskar till');return}

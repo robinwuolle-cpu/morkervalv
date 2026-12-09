@@ -1,1 +1,1 @@
-{"v": 219, "note": "Chatt-fixar: Enter-hinten ligger nu bredvid \"Chatt\" under textrutan i stället för nere i mitten där den klipptes, och chattloggen går att scrolla med mushjulet på PC när chatten är öppen."}
+{"v": 220, "note": "Bildlänkar i chatten visas som bilder: en URL som slutar på .png/.jpg/.jpeg/.gif/.webp renderas inline i chattloggen (klick öppnar bilden i ny flik)."}
