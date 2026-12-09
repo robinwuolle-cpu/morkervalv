@@ -54,6 +54,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v217 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, UI
+- Väskan stängs på riktigt: B, ✕ och Escape döljer nu panelen visuellt, inte bara i tillståndet.
+- Rotorsak (bevisad i headless Chrome mot riktiga index.html): `.panel.bagPnl{display:flex}` (rad 359) har lika specificitet som `.panel[hidden]{display:none}` (rad 248) men ligger senare i filen, så döljregeln förlorade — panelen låg kvar synlig trots `pnlK=null` och `hidden=true`. C fungerade eftersom karaktärspanelen aldrig får `bagPnl`-klassen.
+- Fix: `.panel[hidden],#chat[hidden]{display:none!important}` i `index.html` och `test.html`. Öppen väska oförändrad (`display:flex` kvar).
+- **Att veta:** v215:s probe var grön för att den bara kollade tillstånd (`pnlK`/`hidden`), aldrig beräknad `display`. Andra fynd, ej fixat här: vid öppen duell-/handels-/gruppförfrågan (`miniK`) avfärdar B/✕ bara förfrågan, inte väskan; `#bBag` är `display:none` på PC så B är enda sättet att öppna väskan där.
+**Filer:** index.html, test.html, version.json, js/10-v11.js
+
 ### v216 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, Grafik 2D
 - Dungeon-monster poppar inte längre in som kluster: i dungeons tonas monster in över 0,8 s när de kommer in i ljuset runt spelaren, i stället för att dyka upp samtidigt mitt i mörkret.

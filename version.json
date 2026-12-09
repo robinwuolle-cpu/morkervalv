@@ -1,1 +1,1 @@
-{"v": 216, "note": "Dungeon-monster poppar inte längre in som kluster: i dungeons tonas monster in över 0,8 s när de kommer in i ljuset runt spelaren, i stället för att dyka upp samtidigt mitt i mörkret. Inga balansändringar."}
+{"v": 217, "note": "Väskan stängs på riktigt: panelen låg kvar synlig efter B/✕ trots att den var stängd — CSS-regeln .panel.bagPnl (display:flex) slog ut [hidden]. Nu döljs dolda paneler alltid."}
