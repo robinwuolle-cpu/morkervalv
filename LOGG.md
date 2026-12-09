@@ -23,7 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Skapa karaktär anpassad efter 3D-modellen; basmodell bara kalsonger, items klär karaktären | startby/rig.js, startby/spel.js, startby/zon.js | 2026-12-09 |## Att göra (från Robin)
+| Muse | Skapa karaktär anpassad efter 3D-modellen; basmodell bara kalsonger, items klär karaktären (GLB:erna pushas av Claude — Baxter kan inte pusha binärt; texten kommer som v159 efteråt) | startby/rig.js, startby/spel.js, startby/zon.js, startby/paladin*.glb | 2026-12-09 |## Att göra (från Robin)
 
 | Uppgift | Vem | Status |
 |---|---|---|
