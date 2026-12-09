@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=233;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=234;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1686,7 +1686,7 @@ function spGiveHot(v,dur){P.hot={t:dur,f:v/S.mhp};pop(P.x,P.y-90,'+'+v+'/s','#7d
  case 'execute':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);const low=t.hp/t.mhp<.35;if(t.id){pvpHit(t,D*ab.m*(low?2:1));return}hitMob(t,D*ab.m*(low?2:1));if(low)pop(t.x,t.y-60,'Exekvera!','#ff3a4a');return}
  case 'chainheal':{let cur=spAlly(450,true);if(!cur){heal(ab.f*S.healm);return}let f=ab.f*S.healm,px=P.x,py=P.y;const done=new Set();
   for(let j=0;j<(ab.jumps||4)&&cur;j++){const cx=cur.self?P.x:cur.x,cy=cur.self?P.y:cur.y;fx.push({k:'beam',x1:px,y1:py-20,x2:cx,y2:cy-20,c:'#fff3b0',t:.5,m:.5});
-   if(cur.self)heal(f);else{room&&room.emit('heal',{to:cur.id,f:Math.min(.8,f)}).catch(()=>{});pop(cx,cy-70,'+','#7dff9a')}done.add(cur.self?'me':cur.id);px=cx;py=cy;f*=.7;
+   if(cur.self)heal(f);else{room&&room.emit('heal',{to:cur.id,f:Math.min(.8,f)}).catch(()=>{});pop(cx,cy-70,'+','#7dff9a')}done.add(cur.self?'me':cur.id);px=cx;py=cy;f=ab.fseq?(ab.fseq[j+1]||0)*S.healm:f*.7;if(ab.fseq&&!f)break;
    let nx=null,bd=240;const cand=[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&!enemyPeer(q)&&!done.has(q.id));if(!done.has('me'))cand.push({self:1,x:P.x,y:P.y});for(const q of cand){const d=Math.hypot(q.x-cx,q.y-cy);if(d<bd){bd=d;nx=q}}cur=nx}
   cntAdd('heals');thrHeal&&thrHeal(S.mhp*ab.f*S.healm);return}
  case 'absorb':{const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v);else{spSend(q,{k:'abs',v});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}

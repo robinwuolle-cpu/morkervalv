@@ -1855,3 +1855,36 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 }
 // Bara Paladin, Warrior, Rogue och Priest går att välja för nya hjältar (Robin 00:05). Befintliga hjältar av andra klasser finns kvar.
 {const KEEP=['paladin','krigare','rogue','prast'];for(const c of Object.keys(CL))if(!KEEP.includes(c))CL[c].hidden=1}
+
+// ===== Håll och släpp (Robin 00:14) =====
+// Heligt ljus: sikta en cirkel på dig själv eller en vän, släpp för att läka ETT mål (lägst liv i cirkeln).
+// Läkande ljus: studsar till upp till 3 kamrater: 20 %, 11 %, 4 % av livet, med ljusbåge.
+// Försoning: sikta en större ring och släpp. PC: håll in tangenten för att sikta, släpp för att kasta.
+{
+ const HL={t:'allyheal',f:.09,aimT:1,ground:1,r:60,range:260,allyAim:1};let NOAIM=0;
+ const TF=a=>{if(!a)return a;
+  if(a.n==='Heligt ljus')return Object.assign({},a,HL,{d:'Håll in och sikta en cirkel på dig eller en vän, släpp för att läka den med minst liv i cirkeln (9 % av livet)'},NOAIM?{aimT:0}:{});
+  if(a.n==='Läkande ljus')return Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.2,.11,.04],f:.2,d:'Läker den som behöver det mest och studsar till 2 kamrater till i närheten: 20 %, 11 % och 4 % av livet'});
+  if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:260,ringHeal:1,d:'Håll in och sikta en stor ring, släpp för att läka alla i den (18 % av livet)'});
+  return a};
+ {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(TF)}catch(e){return l}}}
+ if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(TF)}catch(e){return l}}}
+ // välj vän i cirkeln (lägst andel liv); peers utan fiender i samma zon
+ const pickIn=(t,r)=>{let best=null,bh=2;const me={id:'me',x:P.x,y:P.y,hp:P.hp/S.mhp};
+  for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;if(Math.hypot(q.x-t.x,q.y-t.y)>r)continue;const h=q===me?me.hp:num(q.hp,1);if(h<bh){bh=h;best=q}}return best};
+ {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];
+  if(ab&&ab.allyAim&&tg&&typeof tg.x==='number'){const q=pickIn(tg,ab.r);if(!q){msg('Ingen vän i cirkeln');return}const o=allyF;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0}}
+  if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
+   P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;const f=ab.f*S.healm;let n=0;
+   if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r){heal(f);n++}
+   for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-tg.x,q.y-tg.y)>ab.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
+   fx.push({k:'ring',x:tg.x,y:tg.y,r:ab.r,c:'#fff3b0',t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
+ }catch(e){}return _ua.apply(this,arguments)}}
+ // PC: håll tangent = sikta med musen, släpp = kasta
+ const KS={q:0,1:0,2:1,3:2,4:3,5:4};let kbIv=0;
+ const kbUpd=()=>{if(!AIM||!AIM.kb){clearInterval(kbIv);kbIv=0;return}const ab=abList()[AIM.i];if(!ab||!mouseW)return;const w=gmWorld(mouseW.cx,mouseW.cy),dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy)||1,f=Math.min(1,d/ab.range);AIM.v={x:dx/d*f,y:dy/d*f}};
+ {const _am=aimMouse;aimMouse=function(i){const ab=abList()[i];if(!ab||!isAim(ab)||!mouseW||hero.lvl<ab.lvl)return _am.apply(this,arguments);if(AIM)return;AIM={i,kb:1,dragging:1,v:null,t:null};kbUpd();if(!kbIv)kbIv=setInterval(kbUpd,30)}}
+ addEventListener('keyup',e=>{const s=KS[(e.key||'').toLowerCase()];if(s==null||!AIM||!AIM.kb||AIM.i!==s)return;const a=AIM;AIM=null;const ab=abList()[a.i];const t=a.t||(ab?aimDefault(ab):null);useAb(a.i,t)});
+ addEventListener('blur',()=>{if(AIM&&AIM.kb)AIM=null});
+}
+{const _sd=spDesc;spDesc=function(ab){return ab&&ab.d&&(ab.allyAim||ab.fseq||ab.ringHeal)?ab.d:_sd.apply(this,arguments)}}

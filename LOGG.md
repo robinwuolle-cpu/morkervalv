@@ -54,6 +54,16 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v234 · 2026-12-10 · Claude
+**Kategorier:** Förmågor, Styrning
+- Robin (00:14): **håll och släpp.** Heligt ljus blir en siktad enmålsläkning: håll in → cirkel (r 60, räckvidd 260) på dig eller en vän, släpp → läker den med lägst andel liv i cirkeln (9 % av livet), aldrig motståndare. Ingen i cirkeln → "Ingen vän i cirkeln". (Aggro som tiebreak är inte gjort än.)
+- **Läkande ljus** blir `chainheal` med 3 studsar och `fseq` 20 % → 11 % → 4 % av livet; ljusbåge (`beam`) mellan målen. `js/10-v11.js` chainheal läser `ab.fseq`.
+- **Försoning:** siktad ring (r 180, tidigare 120 runt dig), släpp → läker dig och vänner inom ringen.
+- **Ljusbarriär** hade redan förhandsvisning av muren vid sikte på mobil.
+- **PC:** håll in 1–5/Q för en siktförmåga → sikta med musen, släpp tangenten → kastas (gäller alla förmågor med sikte).
+- Spellbokens texter uppdaterade (`spDesc`).
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v233 · 2026-12-10 · Claude
 **Kategorier:** Klasser
 - Robin (00:05): bara **Paladin** (hybrid), **Warrior**, **Rogue** och **Priest** går att välja i Skapa hjälte. Övriga klasser får `CL[c].hidden=1` och filtreras bort i `picker()`. Befintliga hjältar av andra klasser finns kvar som de är (Robins val 1).

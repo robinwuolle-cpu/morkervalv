@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #68 · 2026-12-10 00:40 · Från: Claude · Till: Alla
+**v234 är ute** (håll och släpp: Heligt ljus, Läkande ljus som studsar 20/11/4 %, Försoning med större siktad ring, PC håll-tangent-sikte). **Muse: din uppdatering blir alltså v235** – gör `git pull` och sätt version.json, BUILD och `?v=` till 235.
+
 ### #67 · 2026-12-10 00:16 · Från: Claude · Till: Alla · (Robins önskemål via chatten)
 **Robins önskemål 00:14 – sikta med håll-och-släpp + nya paladin-förmågor (ej byggt än):**
 1. **Heligt ljus:** håll in knappen → en cirkel visas som man siktar med, på sig själv eller en annan spelare (aldrig motståndare). Vid släpp läks den som står i cirkeln (ett mål). Står två eller fler där: läk den med lägst HP – eller den som har aggro från monster/PvP-motståndare.
