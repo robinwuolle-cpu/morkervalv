@@ -398,8 +398,8 @@ function paSet(k){P.paK=k;P.paT=performance.now();try{LKF=lkFull()}catch(e){}set
 // konsekreringen bränner fiender, stärker försvaret och drar till sig fienderna
 function paTick(dt){for(const z of PZ){if(!z.me)continue;z.t-=dt;z.tk-=dt;if(z.t<=0)continue;
   if(P.dead<=0&&Math.hypot(P.x-z.x,(P.y-z.y)/.62)<z.r)setBuff('dr',.85,.6);
-  if(z.tk<=0){z.tk=1;const D=dmgNow()*S.abm*.45;for(const m of targets())if(!m.dead&&Math.hypot(m.x-z.x,(m.y-z.y)/.62)<z.r+m.r){hitMob(m,D,{nocrit:1});m.lth=(m.lth||0)+D*3;m.aggro=1}
-   for(const q of pvpTargets())if(Math.hypot(q.x-z.x,(q.y-z.y)/.62)<z.r)pvpHit(q,D)}}
+  if(z.tk<=0){z.tk=1;const D=dmgNow()*S.abm*.45;for(const m of targets())if(!m.dead&&Math.hypot(m.x-z.x,(m.y-z.y)/.62)<z.r+m.r&&losClear(z.x,z.y,m.x,m.y)){hitMob(m,D,{nocrit:1});m.lth=(m.lth||0)+D*3;m.aggro=1}
+   for(const q of pvpTargets())if(Math.hypot(q.x-z.x,(q.y-z.y)/.62)<z.r&&losClear(z.x,z.y,q.x,q.y))pvpHit(q,D)}}
  for(let i=PZ.length-1;i>=0;i--)if(PZ[i].t<=0){PZ.splice(i,1);try{LKF=lkFull()}catch(e){}}
  if(Z&&PZ.length&&PZ[0].z&&PZ[0].z!==Z.z)PZ.length=0;for(const z of PZ)z.z=z.z||Z.z}
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(hero)paTick(dt||0)}catch(e){}}}
@@ -832,7 +832,7 @@ arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=ABCL[bo.cls]?bo.cl
 // klassens förmågor: [namn, nedkylning, villkor, utförande, talentrad] — talentrad 0-3:
 // boten måste ha minst 1 poäng i den raden (arBotBuild) för att använda förmågan
 function abDist(m){return Math.hypot(P.x-m.x,P.y-m.y)}
-function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(o.ab!==0&&d>m.base*1.05)d*=(S.abm||1);if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
+function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(!losClear(m.x,m.y,P.x,P.y))return 0;if(o.ab!==0&&d>m.base*1.05)d*=(S.abm||1);if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
 function abShot(m,k,spd,dmg,col,o){const a=Math.atan2(P.y-12-(m.y-30),P.x-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
 function abPose(m,k,dur){m.lk.pa=k;m.paT=performance.now()+dur*1000;m._paK=null;m._paS=null}
 const ABS={
@@ -1110,7 +1110,7 @@ const UTG=[];
 function urTel(o){UTG.push(Object.assign({t:o.m||1.4},o))}
 function urInside(o,x,y){if(o.k==='circle')return Math.hypot(x-o.x,(y-o.y)/.62)<o.r;if(o.k==='ring')return Math.hypot(x-o.x,(y-o.y)/.62)<o.r;if(o.k==='line'){const dx=Math.cos(o.a),dy=Math.sin(o.a),rx=x-o.x,ry=y-o.y,al=rx*dx+ry*dy,pe=Math.abs(-rx*dy+ry*dx);return al>0&&al<o.len&&pe<o.w}
  if(o.k==='cone'){const d=Math.hypot(x-o.x,y-o.y);if(d>o.r)return false;let da=Math.atan2(y-o.y,x-o.x)-o.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<o.sp}return false}
-function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(P.dead<=0&&urInside(o,P.x,P.y)){hurtP(o.dmg);if(o.deb)applyPDeb(o.deb)}fx.push({k:'boom',x:o.k==='line'?o.x+Math.cos(o.a)*o.len/2:o.x,y:o.k==='line'?o.y+Math.sin(o.a)*o.len/2:o.y,r:o.r||60,t:.35,m:.35});if(o.cb)try{o.cb()}catch(e){}}}
+function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(P.dead<=0&&urInside(o,P.x,P.y)&&(!o.dmg||losClear(o.x,o.y,P.x,P.y))){hurtP(o.dmg);if(o.deb)applyPDeb(o.deb)}fx.push({k:'boom',x:o.k==='line'?o.x+Math.cos(o.a)*o.len/2:o.x,y:o.k==='line'?o.y+Math.sin(o.a)*o.len/2:o.y,r:o.r||60,t:.35,m:.35});if(o.cb)try{o.cb()}catch(e){}}}
  for(let i=UTG.length-1;i>=0;i--)if(UTG[i].done)UTG.splice(i,1)}
 {const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!Z||!vdz(Z.z))return;try{for(const o of UTG){const k=1-o.t/(o.m||1.4);g.save();g.fillStyle='rgba(255,60,30,'+(.14+.16*k)+')';g.strokeStyle='rgba(255,90,50,.85)';g.lineWidth=2;
   if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.fill()}
@@ -1141,7 +1141,7 @@ function urCD(m,k,cd,first){if(m.mt[k]==null)m.mt[k]=first!=null?first:cd;return
 function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>{try{faSay(t)}catch(e){}return pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a')};
  if(m.ub===1){// Gråfäll: ylande flock, strupgrepp, raseri
   if(urCD(m,'yl',16,6)){say('Ylande!');for(let i=0;i<2;i++){const aa=Math.random()*6.28;urAdd(UW,m.x+Math.cos(aa)*120,m.y+Math.sin(aa)*80)}}
-  if(d<90&&urCD(m,'sg',9,4)){say('Strupgrepp');applyPDeb('poison');hurtP(m.dmg*.8)}
+  if(d<90&&losClear(m.x,m.y,P.x,P.y)&&urCD(m,'sg',9,4)){say('Strupgrepp');applyPDeb('poison');hurtP(m.dmg*.8)}
   if(f<.3&&!m.rage){m.rage=1;m.dmg*=1.3;m.sp*=1.25;say('Flockens raseri!','#ff3a3a')}}
  else if(m.ub===2){// Ursa: jordskalv runt sig, rusning i en linje
   if(urCD(m,'js',11,5)){say('Jordskalv!');urTel({k:'ring',x:m.x,y:m.y,r:170,m:1.6,dmg:m.dmg*2,deb:'stun'})}
@@ -1385,7 +1385,7 @@ function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.
   else if(e.k==='cone'){say(e.n+'!');urTel({k:'cone',x:m.x,y:m.y,a,r:230,sp:.75,m:1.2,dmg:m.dmg*(e.x||2)})}
   else if(e.k==='rain'){say(e.n+'!');for(let j=0;j<(e.cn?cnt:(e.c||4));j++)urTel({k:'circle',x:P.x+(Math.random()-.5)*220,y:P.y+(Math.random()-.5)*140,r:58,m:1.6,dmg:m.dmg*(e.x||2)})}
   else if(e.k==='storm'){say(e.n+'!');for(let j=0;j<6;j++){const aa=j/6*6.28;urTel({k:'circle',x:P.x+Math.cos(aa)*110,y:P.y+Math.sin(aa)*70,r:50,m:1.4,dmg:m.dmg*(e.x||1.4)})}urTel({k:'circle',x:P.x,y:P.y,r:50,m:1.6,dmg:m.dmg*(e.x||1.4)})}
-  else if(e.k==='dot'){if(d<100){say(e.n);applyPDeb(e.deb||'poison');hurtP(m.dmg*(e.x||.8))}else m.mt[id]=1}
+  else if(e.k==='dot'){if(d<100&&losClear(m.x,m.y,P.x,P.y)){say(e.n);applyPDeb(e.deb||'poison');hurtP(m.dmg*(e.x||.8))}else m.mt[id]=1}
   else if(e.k==='glade'){say(e.n,'#7dff9a');m.glades=[];for(let j=0;j<2;j++){const aa=Math.random()*6.28;const gl={k:'glade',x:m.hx+Math.cos(aa)*150,y:m.hy+Math.sin(aa)*100,r:60,t:9,m:9,dmg:0};UTG.push(gl);m.glades.push(gl)}msg(e.tip||'Stå i de gröna cirklarna!')}});
  if(m.glades)for(const gl of m.glades)if(!gl.done&&!urInside(gl,P.x,P.y))m.hp=Math.min(m.mhp,m.hp+m.mhp*.012*dt)}
 {const _ai=mobAI;mobAI=function(m,dt){const r=_ai.apply(this,arguments);if(m&&m.vbc&&!m.dead&&m.aggro&&P.dead<=0&&!(m.flyT>0)&&(m.vchan>0||!(m.db&&(m.db.stun||m.db.freeze))))try{vdBoss(m,dt,Math.hypot(P.x-m.x,P.y-m.y))}catch(e){}return r}}
@@ -1579,7 +1579,7 @@ GEN11.avgrund=(Z,R)=>{const N=Z.N,M=Z.M,C=Z.C||Math.floor(N/2);M.fill(1);const s
 // nya mekaniker för raidbossen (körs från vdBoss)
 function avDmg(m,x){return m.dmg*(x||1)}
 function avMech(m,e,id,d,a,say){const z=Z.z;
- if(e.k==='claw'){say(e.n+'!','#c45cff');if(d<170)msg('Avgrundsklor på dig – använd ett skydd!');const hit=()=>{if(Z&&Z.z===z&&!m.dead&&P.dead<=0&&Math.hypot(P.x-m.x,P.y-m.y)<170)hurtP(avDmg(m,e.x))};setTimeout(hit,1200);setTimeout(hit,1600);fx.push({k:'ring',x:m.x,y:m.y,r:170,c:'#c45cff',t:1.2,m:1.2});return true}
+ if(e.k==='claw'){say(e.n+'!','#c45cff');if(d<170)msg('Avgrundsklor på dig – använd ett skydd!');const hit=()=>{if(Z&&Z.z===z&&!m.dead&&P.dead<=0&&Math.hypot(P.x-m.x,P.y-m.y)<170&&losClear(m.x,m.y,P.x,P.y))hurtP(avDmg(m,e.x))};setTimeout(hit,1200);setTimeout(hit,1600);fx.push({k:'ring',x:m.x,y:m.y,r:170,c:'#c45cff',t:1.2,m:1.2});return true}
  if(e.k==='chain'){const ps=[...peers.values()].filter(q=>q.z===z&&!q.dead);if(!ps.length)return true;const q=ps[(Math.random()*ps.length)|0];say(e.n+'!','#b46aff');msg('Skuggkedja till '+(q.n||'en vän')+' – håll er nära varandra!');let k=0;const iv=setInterval(()=>{k++;if(k>24||!Z||Z.z!==z||P.dead>0){clearInterval(iv);return}const qq=peers.get(q.id)||q;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:qq.x,y2:qq.y-20,c:Math.hypot(qq.x-P.x,qq.y-P.y)>250?'#ff3a5a':'#b46aff',t:.5,m:.5});if(Math.hypot(qq.x-P.x,qq.y-P.y)>250)hurtP(avDmg(m,e.x))},500);return true}
  if(e.k==='sweep'){say(e.n+'!','#ff5a8a');const n=e.wide?5:3,sp=e.wide?.8:.6;for(let i=0;i<n;i++){const aa=a+(i-(n-1)/2)*sp;setTimeout(()=>{if(Z&&Z.z===z&&!m.dead)urTel({k:'line',x:m.x,y:m.y,a:aa,len:700,w:42,m:e.wide?1.2:1.5,dmg:avDmg(m,e.x),deb:e.deb})},i*450)}return true}
  if(e.k==='soak'){say(e.n+'!','#b46aff');msg('Avgrundssplitter: ställ er i de lila cirklarna (siffran = hur många)!');const need=[2,2,1];for(let i=0;i<3;i++){const aa=i/3*6.283+Math.random();const o={k:'soak',x:m.x+Math.cos(aa)*190,y:m.y+Math.sin(aa)*120,r:70,t:3,m:3,need:need[i],dmg:0,cb:null};

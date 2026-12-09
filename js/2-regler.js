@@ -367,10 +367,10 @@ function raidUpdate(dt,now){
  if(lastK===null)lastK=s.k||0;
  if(s.dd&&s.k&&s.k!==lastK){lastK=s.k;raidReward(s)}
  if(!s.dd&&P.dead<=0){meleeCd-=dt;const enr=s.h<s.m*.3;
-  if(s.tg===myLab&&Math.hypot(BM.x-P.x,BM.y-P.y)<105&&meleeCd<=0){meleeCd=1.6;BM.lunge=.25;fx.push({k:'arc',x:BM.x,y:BM.y,a:Math.atan2(P.y-BM.y,P.x-BM.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1))}
+  if(s.tg===myLab&&Math.hypot(BM.x-P.x,BM.y-P.y)<105&&losClear(BM.x,BM.y,P.x,P.y)&&meleeCd<=0){meleeCd=1.6;BM.lunge=.25;fx.push({k:'arc',x:BM.x,y:BM.y,a:Math.atan2(P.y-BM.y,P.x-BM.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1))}
   for(const a of (s.ao||[])){if(!aoeSeen.has(a.i))aoeSeen.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul})}
   if(rb.adds){addT-=dt;if(addT<=0){addT=12;for(let i=0;i<2;i++){const a=Math.random()*6.28;const m=mkMobFrom(2,30,P.x+Math.cos(a)*220,P.y+Math.sin(a)*220,{local:1});m.mhp*=(DIFF[s.df||0]||DIFF[0]).hp;m.hp=m.mhp;mobs.push(m)}msg('Skuggor dyker upp!')}}}
- for(const [i,a] of aoeSeen){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Z.z==='raid'&&Math.hypot(P.x-a.x,P.y-a.y)<78){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)aoeSeen.delete(i)}}
+ for(const [i,a] of aoeSeen){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Z.z==='raid'&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)aoeSeen.delete(i)}}
 function hitBoss(d){if(BM.dead)return;BM.hit=.12;if(leaderNow){B.hp-=d}else if(room){room.emit('rdmg',{d:Math.round(d)}).catch(()=>{});BM.hp-=d}}
 function raidReward(s){const st=s.st||0,df=s.df||0,ilv=Math.max(26,hero.lvl)+DIFF[df].ilv;cntAdd('rboss');const rb=RB[st];msg(rb.n+' har fallit!');bossFx(BM.x,BM.y,true);const orbs=(st===3?2:1)+df;gainMat('orb',orbs);bpXp(40);pop(P.x,P.y-90,'+'+orbs+' legendarisk orb','#ff8a1e');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});setTimeout(()=>msg('+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb')+' · smid i smedjan'),1400);
  const drops=[mkItem(ilv,.35+df*.1,hero.cls)];if(Math.random()<.5)drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));

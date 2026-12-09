@@ -52,7 +52,7 @@ let parCd=0;
 function parry(){if(!hero||P.dead>0||parCd>0||CIN||layEdit)return;parCd=3;const n=performance.now();P.par={t0:n,until:n+650};P.swing=.25;P.swc=(P.swc||0)+1;fx.push({k:'ring',x:P.x,y:P.y,r:40,c:'#e8e1cf',t:.3,m:.3});snd('swing')}
 function parryMul(pvp){const p=P.par;if(!p)return 1;const now=performance.now();if(now>p.until){P.par=null;return 1}
  if(now-p.t0<300){P.par=null;parCd=Math.min(parCd,.8);pop(P.x,P.y-74,'Parerat!','#ffe38a');addShake(6);fx.push({k:'ring',x:P.x,y:P.y,r:72,c:'#ffe38a',t:.45,m:.45});snd('ready');cntAdd('parry');
-  if(!pvp){let b=null,bd=120;for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;b=m}}if(b){if(!b.wb&&!b.raidb)applyDeb(b,'stun',1.2);hitMob(b,S.dmg*1.5,{})}}return 0}
+  if(!pvp){let b=null,bd=120;for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(b){if(!b.wb&&!b.raidb)applyDeb(b,'stun',1.2);hitMob(b,S.dmg*1.5,{})}}return 0}
  pop(P.x,P.y-74,'Blockerat','#d9d9d9');return .3}
 /* ---------- 8 bossfaser ---------- */
 let TEL=[];
@@ -66,7 +66,7 @@ function bossMech(m,dt){if(!(m.boss||m.rare||m.wb)||m.dead||!m.aggro||P.dead>0||
 function telTick(dt){if(!TEL.length)return;for(const t of TEL){if(t.src&&!t.src.dead){t.x=t.src.x;t.y=t.src.y}t.t-=dt;if(t.t<=0&&!t.done){t.done=1;let hit=false;
   if(t.k==='line'){const dx=P.x-t.x,dy=P.y-t.y,ca=Math.cos(t.a),sa=Math.sin(t.a),al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);hit=al>-10&&al<t.len&&pe<t.w/2+P.r;fx.push({k:'beam',x1:t.x,y1:t.y-10,x2:t.x+ca*t.len,y2:t.y+sa*t.len-10,c:'#ff5a3a',t:.35,m:.35})}
   else{hit=Math.hypot(P.x-t.x,P.y-t.y)<t.r+(t.k==='pool'?P.r*.5:0);fx.push({k:'boom',x:t.x,y:t.y,r:t.r,c:t.k==='nova'?'frost':undefined,t:.4,m:.4})}
-  if(hit&&P.dead<=0)hurtP(t.dmg)}}TEL=TEL.filter(t=>t.t>-.05)}
+  if(hit&&P.dead<=0&&losClear(t.x,t.y,P.x,P.y))hurtP(t.dmg)}}TEL=TEL.filter(t=>t.t>-.05)}
 function drawTel(){for(const t of TEL){if(t.done)continue;const p=Math.min(1,1-t.t/t.m);g.save();g.fillStyle=t.c;g.strokeStyle=t.c;g.lineWidth=2;
  if(t.k==='line'){g.translate(t.x,t.y);g.rotate(t.a);g.globalAlpha=.16;g.fillRect(0,-t.w/2,t.len,t.w);g.globalAlpha=.45;g.fillRect(0,-t.w/2,t.len*p,t.w);g.globalAlpha=.85;g.strokeRect(0,-t.w/2,t.len,t.w)}
  else{g.globalAlpha=.14;g.beginPath();g.arc(t.x,t.y,t.r,0,7);g.fill();g.globalAlpha=.85;g.stroke();g.globalAlpha=.38;g.beginPath();g.arc(t.x,t.y,t.r*p,0,7);g.fill()}g.restore()}}
@@ -121,7 +121,7 @@ function act10(){if(Z.sec){const x=X10();for(const s of Z.sec)if(!x.sec.includes
 /* ---------- 17 husdjur slåss ---------- */
 function petLv(k){const x=X10();return x.pl[k]||(x.pl[k]={l:1,x:0})}
 let petCd=0;
-function petTick(dt){if(!hero.pet||!PETS[hero.pet]||P.dead>0||!wild()||safeAt(P.x,P.y))return;petCd-=dt;if(petCd>0)return;const pl=petLv(hero.pet);let b=null,bd=200;for(const m of mobs){if(m.dead||m.raidb)continue;const d=Math.hypot(m.x-P.px,m.y-P.py);if(d<bd&&(m.aggro||d<120)){bd=d;b=m}}if(!b){petCd=.4;return}petCd=1.4;fx.push({k:'beam',x1:P.px,y1:P.py-10,x2:b.x,y2:b.y-14,c:'#ffd97a',t:.22,m:.22});hitMob(b,S.dmg*(.1+.012*pl.l),{pet:1,nocrit:1})}
+function petTick(dt){if(!hero.pet||!PETS[hero.pet]||P.dead>0||!wild()||safeAt(P.x,P.y))return;petCd-=dt;if(petCd>0)return;const pl=petLv(hero.pet);let b=null,bd=200;for(const m of mobs){if(m.dead||m.raidb)continue;const d=Math.hypot(m.x-P.px,m.y-P.py);if(d<bd&&(m.aggro||d<120)&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(!b){petCd=.4;return}petCd=1.4;fx.push({k:'beam',x1:P.px,y1:P.py-10,x2:b.x,y2:b.y-14,c:'#ffd97a',t:.22,m:.22});hitMob(b,S.dmg*(.1+.012*pl.l),{pet:1,nocrit:1})}
 function petXp(v){const k=hero.pet;if(!k||!PETS[k])return;const pl=petLv(k);if(pl.l>=30)return;pl.x+=v;const need=20*pl.l;if(pl.x>=need){pl.x-=need;pl.l++;pop(P.px,P.py-40,PETS[k].n+' nivå '+pl.l+'!','#ffd97a');msg(PETS[k].n+' nådde nivå '+pl.l+' och slår hårdare');dirty=1}}
 PANELS.pets=T2=>{T2.textContent='Husdjur';if(!hero.pets.length){pnlB.append(Pp('Du har inga husdjur än. De hittas som sällsynta byten och kan köpas hos handlaren.',''));return}
  pnlB.append(Pp('Ditt aktiva husdjur slåss nu vid din sida i vildmarken och går upp i nivå när du dödar monster. Högre nivå ger mer skada (max nivå 30).',''));

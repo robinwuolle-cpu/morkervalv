@@ -3,20 +3,20 @@
 function targets(){return Z.z==='raid'?(BM.dead?mobs:[BM,...mobs]):mobs}
 const enemyPeer=q=>q.z===Z.z&&!q.dead&&((P.duel&&P.duel.with===q.id)||gwOn(q)||laEnemy(q)||(pvpOn()&&q.pv&&(inArena(P.x,P.y)||(Z.z==='bg'?bgEnemy(q):q.fa!==FA(hero.race)))));
 const pvpTargets=()=>[...peers.values()].filter(enemyPeer);
-function nearest(range){let b=null,bd=range;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd){bd=d;b=m}}
- for(const q of pvpTargets()){const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd){bd=d;b=q}}return b}
+function nearest(range){let b=null,bd=range;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}
+ for(const q of pvpTargets()){const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}return b}
 function aim(range){const t=nearest(range);if(t)P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;return t}
 function shoot(a,k,d,c,gc,deb){const sp=k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480;shots.push({x:P.x+Math.cos(a)*16,y:P.y-10+Math.sin(a)*16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,l:1.1,a,c:c||'#9fb8ff',gc:gc||'#5a7dff',deb})}
 function pvpHit(q,d){if(!room)return;pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');room.emit('pvp',{to:q.id,d:Math.round(d)}).catch(()=>{})}
 function heal(f){const v=S.mhp*f;P.hp=Math.min(S.mhp,P.hp+v);pop(P.x,P.y-60,'+'+Math.round(v),'#7dff9a')}
 function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
 const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
-function area(r,mult,col,deb,dd){fx.push({k:'ring',x:P.x,y:P.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<r+m.r){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<r)pvpHit(q,dmgNow()*mult)}
+function area(r,mult,col,deb,dd){fx.push({k:'ring',x:P.x,y:P.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<r+m.r&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<r&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
 function cs(){const c=CL[hero.cls];if(hero.cls==='druid'&&P.form===1)return Object.assign({},c,{st:'m',rng:62,cd:.55});if(hero.cls==='druid'&&P.form===2)return Object.assign({},c,{st:'m',rng:54,cd:.3});return c}
 function actBreak(){P.lastAct=performance.now();P.stealth=false;if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
 function attack(){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();const MM=mountMul();P.cd=c.cd*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;if(P.stealth)pop(P.x,P.y-72,'Bakhåll!','#d6d6e6');actBreak();aim(c.rng+40);P.swing=.25;P.swc++;let D=dmgNow()*mult*MM.d;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
  if(c.st==='m'){fx.push({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
-  for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fx.push({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14))pvpHit(q,D*(.85+Math.random()*.3))}
+  for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fx.push({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3))}
  else{shoot(P.face,c.st,D,c.bc,c.gc);if(fin){shoot(P.face-.14,c.st,D*.6,c.bc,c.gc);shoot(P.face+.14,c.st,D*.6,c.bc,c.gc)}}}
 function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const c0=CL[hero.cls],k=hero.cls,c=ab?Object.assign({},c0,{sc:ab.mp}):c0;if(P.mp<c.sc){msg('Inte nog med mana');P.scd=.4;return}
  let t=null;if(k==='warlock'){if(ab&&ab.aimT){t=nearPoint(tg||aimDefault(ab),130);if(!t){msg('Inget mål där');P.scd=.3;return}}else{t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}}
@@ -27,7 +27,7 @@ function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är t
  else if(k==='druid'){heal(.25*S.healm);area(140,1.5*S.abm,'#9be07a')}
  else if(k==='rogue'){if(!(ab&&ab.aimT))t=nearest(330);if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),rr=(t.r||14)+18,nx=t.x+Math.cos(a)*rr,ny=t.y+Math.sin(a)*rr;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}P.face=a+Math.PI;P.lock=.5;if(t.id)pvpHit(t,D*3*mult);else hitMob(t,D*3*mult)}
   else{for(let i=0;i<6;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20)}}
- else if(k==='dh'){P.wg=.7;const hit=new Set(),a=P.face,ox=P.x,oy=P.y;for(let i=0;i<10;i++){move(P,Math.cos(a)*20,Math.sin(a)*20);for(const m of targets())if(!m.dead&&!hit.has(m)&&Math.hypot(m.x-P.x,m.y-P.y)<50+m.r){hit.add(m);hitMob(m,D*2)}for(const q of pvpTargets())if(!hit.has(q)&&Math.hypot(q.x-P.x,q.y-P.y)<50){hit.add(q);pvpHit(q,D*2)}}
+ else if(k==='dh'){P.wg=.7;const hit=new Set(),a=P.face,ox=P.x,oy=P.y;for(let i=0;i<10;i++){move(P,Math.cos(a)*20,Math.sin(a)*20);for(const m of targets())if(!m.dead&&!hit.has(m)&&Math.hypot(m.x-P.x,m.y-P.y)<50+m.r&&losClear(P.x,P.y,m.x,m.y)){hit.add(m);hitMob(m,D*2)}for(const q of pvpTargets())if(!hit.has(q)&&Math.hypot(q.x-P.x,q.y-P.y)<50&&losClear(P.x,P.y,q.x,q.y)){hit.add(q);pvpHit(q,D*2)}}
   fx.push({k:'beam',x1:ox,y1:oy-18,x2:P.x,y2:P.y-18,c:'#7dff6a',t:.35,m:.35})}
  else if(k==='warlock'){const d=D*2.4;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#c77dff',t:.45,m:.45});if(t.id)pvpHit(t,d);else hitMob(t,d);heal(d*.5/S.mhp)}
  else if(k==='jagare'){for(let i=-2;i<=2;i++)shoot(P.face+i*.17,'pil',D*.9)}
@@ -51,7 +51,7 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  case 'volley':actBreak();if(!ab.cone)aim(500);for(let i=0;i<ab.n2;i++)shoot(P.face+(i-(ab.n2-1)/2)*ab.spread,ab.k2,D*ab.m,CL[hero.cls].bc,CL[hero.cls].gc);return;
  case 'beam':{actBreak();if(!ab.cone)aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:'#7dff6a',t:.5,m:.5});
   const segD=(px,py)=>{const vx=x2-P.x,vy=y2-P.y,l2=vx*vx+vy*vy,tt=Math.max(0,Math.min(1,((px-P.x)*vx+(py-P.y)*vy)/l2));return Math.hypot(P.x+vx*tt-px,P.y+vy*tt-py)};
-  for(const m of targets())if(!m.dead&&segD(m.x,m.y)<30+m.r)hitMob(m,D*ab.m);for(const q of pvpTargets())if(segD(q.x,q.y)<30)pvpHit(q,D*ab.m);return}
+  for(const m of targets())if(!m.dead&&segD(m.x,m.y)<30+m.r&&losClear(P.x,P.y,m.x,m.y))hitMob(m,D*ab.m);for(const q of pvpTargets())if(segD(q.x,q.y)<30&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*ab.m);return}
  case 'blink':fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});for(let i=0;i<11;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20);fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});return;
  case 'stealth':P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});return;
  case 'hot':P.hot={t:ab.dur,f:ab.f*S.healm/ab.dur};fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#7dff9a',t:.5,m:.5});return;
@@ -64,7 +64,7 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
   if(hero.tamed&&hero.beast>=0){hero.useTamed=1;P.cp={k:'beast',t:hero.beast,x:P.x,y:P.y,acd:0};msg('Ditt tämjda djur är här');return}msg('Inget vilddjur i närheten');return false}
  case 'summon':P.cp={k:'imp',t:0,x:P.x,y:P.y,acd:0};fx.push({k:'puff',x:P.x+30,y:P.y,c:'#c77dff',t:.6,m:.6});msg('En demon lyder dig');return}}
 /* siktade range-spells: närmaste fiende vid en siktpunkt (inom r), för aimT-förmågor */
-function nearPoint(t,r){let best=null,bd=r;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-t.x,m.y-t.y)-m.r;if(d<bd){bd=d;best=m}}for(const q of pvpTargets()){const d=Math.hypot(q.x-t.x,q.y-t.y)-14;if(d<bd){bd=d;best=q}}return best}
+function nearPoint(t,r){let best=null,bd=r;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-t.x,m.y-t.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}for(const q of pvpTargets()){const d=Math.hypot(q.x-t.x,q.y-t.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;best=q}}return best}
 /* aimT: markmål — förmågan träffar närmaste fiende vid siktpunkten; ingen där = misslyckat kast (ingen mana/cooldown) */
 function castAimTarget(ab,t){const c=clampAim(ab,t.x,t.y),best=nearPoint(c,130);if(!best){msg('Inget mål där');return false}return castAb(ab,best)}
 /* cone: riktningskona — förmågan kastas i siktets riktning (P.face sätts från siktpunkten, inget auto-sikte) */
@@ -90,7 +90,7 @@ function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=share
  if(MT[m.t].beast&&Math.random()<.6){hero.mat.lader=(hero.mat.lader||0)+1;pop(m.x,m.y-40,'+1 läder','#c9f2a0');profUp('flan',1)}
  if(m.rare){cntAdd('rares');storyProg('rare')}if(m.wb){cntAdd('wb');gainMat('orb',3);msg('Jättedraken är besegrad! +3 orber')}
  if(m.wb||m.boss)bossFx(m.x,m.y,true);else if(m.el)bossFx(m.x,m.y,false);
- if(m.aff==='brinn'){fx.push({k:'boom',x:m.x,y:m.y,r:90,t:.45,m:.45});if(Math.hypot(P.x-m.x,P.y-m.y)<90)hurtP(m.dmg*1.2)}
+ if(m.aff==='brinn'){fx.push({k:'boom',x:m.x,y:m.y,r:90,t:.45,m:.45});if(Math.hypot(P.x-m.x,P.y-m.y)<90&&losClear(m.x,m.y,P.x,P.y))hurtP(m.dmg*1.2)}
  if(m.rg)riftDone();else if(m.boss&&isDung(Z.z)&&!(P.dm&&P.dm.rift))dungDone();
  const night=isNight()?.05:0;const n=m.wb?6:m.boss?5:m.rare?4:m.el?3:1,boost=(m.wb?.5:m.boss?.4:m.rare?.35:m.el?.15:0)+night+(P.dm&&P.dm.lvl?.02*P.dm.lvl:0);
  for(let i=0;i<n;i++){const j=()=>(Math.random()-.5)*(m.r*2+20);

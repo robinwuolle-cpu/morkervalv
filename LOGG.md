@@ -54,6 +54,18 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v214 · 2026-12-09 · Muse
+**Kategorier:** Strid, Buggfix, Teknik
+- Ingen skada genom väggar längre: ny gemensam siktlinje-hjälpare `losClear(x0,y0,x1,y1)` i `js/1-grund.js` (samplar linjen var 12:e px mot `solidT`; diagonala vägghörn blockerar).
+- Stormslag (`stormProc`) kedjar inte längre genom väggar — kedjan hoppar bara till mobbar med fri siktlinje från nuvarande kedjemob.
+- Grindat: närstrid, `nearest()`/`nearPoint()` (målval för aim/warlock-beam/backstab/skills), `area()`-ringar, DH-dash, `castAb`-beam, `castAim` mark-AoE, leap-landning, markzon-tickar (GZ), legendarisk kedja + aska-explosion, ult-AoE, runor, 'charge' (avståndsvakt om chargen stoppades av vägg), admin-bot-målval, konsekrering, pet/husdjur-målval, parera-ripost, eldklot-explosion.
+- Grindat mot spelaren: mob-närstrid, världsboss-explosion (hade ingen räckviddskontroll alls), boss-telegrafer (TEL) och dungeon-telegrafer (UTG, bara när `o.dmg` — soak/glade orörda), raid-AoE-pooler och raidboss-närstrid, mob-död 'brinn'-explosion, arenabot-förmågor (centralt i `abHitP`), dungeonboss 'Strupgrepp'/'dot'/'claw'.
+- Redan OK: projektiler (spelare, fiender, arenabotar) dör på vägg. DoT som redan ligger på ett mål tickar vidare som förut (ingen central grind i `hitMob`).
+- Känt kvar: eldspår (TRAIL, v213:s jobb — orört här), skriptade raid/drake-mekaniker (drTrue/hrTrue), soak/chain-fails, vampyr-drain-kanal, 'Domens slag'-hammarens flygtid.
+- Inga balanssiffror, räckvidder eller cooldowns ändrade.
+- **Att veta:** bas v210; live gick till v211 + v213 under bygget — ombaserad vid push (v211 rörde `js/3-strid.js` typing/closePnl + `BUILD`; v213 tog bort `PWS.eld` i `js/7-v6.js`; alla i andra regioner än grindarna). Harness 117/117 PASS (dynamisk bas-mot-arbete-kontrast + statiska grindkontroller + version/`node --check`). Ej live-testat.
+**Filer:** `index.html`, `test.html`, `version.json`, `js/1-grund.js`, `js/2-regler.js`, `js/3-strid.js`, `js/4-system.js`, `js/6-v5.js`, `js/7-v6.js`, `js/9-v10.js`, `js/10-v11.js`, `js/11-start.js`
+
 ### v213 · 2026-12-09 · Muse
 
 **Kategorier:** Buggfix, Strid, Grafik 2D

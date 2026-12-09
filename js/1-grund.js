@@ -188,6 +188,10 @@ const blockedN=(x,y,r)=>{const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=
   const cx=Math.max(tx*T,Math.min(x,(tx+1)*T)),cy=Math.max(ty*T,Math.min(y,(ty+1)*T)),dx=x-cx,dy=y-cy;
   if(dx*dx+dy*dy<r*r)n++}return n};
 const blocked=(x,y,r)=>blockedN(x,y,r)>0;
+/* v212 · siktlinje: ingen skada genom väggar. Samplar linjen var 12:e px; en vägg-ruta
+   (M 1/2, Z.fb eller Z.wl) på linjen blockerar. Ändpunkterna testas inte — angripare och
+   mål står aldrig inne i en vägg. Diagonala vägghörn blockerar: linjen genom hörnrutan stoppas. */
+function losClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/12));for(let i=1;i<n;i++){const t=i/n;if(solidT(Math.floor((x0+(x1-x0)*t)/T),Math.floor((y0+(y1-y0)*t)/T)))return false}return true}
 const wild=()=>!!ZLV[Z.z]||isDung(Z.z)||!!Z.gm||invOn();
 const safeAt=(x,y)=>Z.safe?Math.hypot(x/T-Z.safe.x,y/T-Z.safe.y)<Z.safe.r:invOn()?Math.hypot(x/T-36.5,y/T-36.5)<7:!wild();
 const inArena=(x,y)=>Z.z==='stad'&&Math.hypot(x/T-36.5,y/T-57.5)<9;

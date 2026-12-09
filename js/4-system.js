@@ -18,15 +18,15 @@ function mobAI(m,dt){const b=MT[m.t],db=m.db;m.acd-=dt;m.hit-=dt;m.lunge-=dt;
  if(db.stun||db.freeze)return;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,sp=m.sp*(db.slow?.5:1);
  if(db.fear){move(m,-dx/d*sp*dt,-dy/d*sp*dt,1);return}
  const aggroR=P.stealth?90:m.aggro?520:310;
- if(P.dead<=0&&d<aggroR&&!safeAt(P.x,P.y)){m.aggro=1;if(d>m.r+P.r+4)move(m,dx/d*sp*dt,dy/d*sp*dt,1);else if(m.acd<=0){m.acd=m.wb?1.4:1.1;m.lunge=.2;const died=hurtP(m.dmg);if(!died&&b.deb&&Math.random()<b.deb[1])applyPDeb(b.deb[0])}
-  if(m.wb&&Math.random()<dt*.25){fx.push({k:'boom',x:P.x,y:P.y,r:90,t:.45,m:.45});if(Math.random()<.5)hurtP(m.dmg*.6)}}
+ if(P.dead<=0&&d<aggroR&&!safeAt(P.x,P.y)){m.aggro=1;if(d>m.r+P.r+4)move(m,dx/d*sp*dt,dy/d*sp*dt,1);else if(m.acd<=0&&losClear(m.x,m.y,P.x,P.y)){m.acd=m.wb?1.4:1.1;m.lunge=.2;const died=hurtP(m.dmg);if(!died&&b.deb&&Math.random()<b.deb[1])applyPDeb(b.deb[0])}
+  if(m.wb&&losClear(m.x,m.y,P.x,P.y)&&Math.random()<dt*.25){fx.push({k:'boom',x:P.x,y:P.y,r:90,t:.45,m:.45});if(Math.random()<.5)hurtP(m.dmg*.6)}}
  else{m.aggro=0;const hd=Math.hypot(m.hx-m.x,m.hy-m.y);if(hd>260){move(m,(m.hx-m.x)/hd*sp*.6*dt,(m.hy-m.y)/hd*sp*.6*dt,1);return}
   m.wt-=dt;if(m.wt<=0){m.wt=1.5+Math.random()*2;m.wa=Math.random()*6.28;m.idle=Math.random()<.4}if(!m.idle)move(m,Math.cos(m.wa)*sp*.35*dt,Math.sin(m.wa)*sp*.35*dt,1)}}
-function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){const tb=hero.useTamed&&hero.tamed&&hero.beast>=0;P.cp={k:tb?'beast':(hero.pk==='bjorn'?'bjorn':'varg'),t:tb?hero.beast:0,x:P.x-30,y:P.y+20,acd:0}}const c=P.cp;if(!c)return;if(c.lunge>0)c.lunge-=dt;c.acd-=dt;const imp=c.k==='imp';let best=null,bd=300;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-c.x,m.y-c.y);if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<520){bd=d;best=m}}
+function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){const tb=hero.useTamed&&hero.tamed&&hero.beast>=0;P.cp={k:tb?'beast':(hero.pk==='bjorn'?'bjorn':'varg'),t:tb?hero.beast:0,x:P.x-30,y:P.y+20,acd:0}}const c=P.cp;if(!c)return;if(c.lunge>0)c.lunge-=dt;c.acd-=dt;const imp=c.k==='imp';let best=null,bd=300;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-c.x,m.y-c.y);if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<520&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}
  const tx=best?best.x:P.x-Math.cos(P.face)*40+20,ty=best?best.y:P.y+20,d=Math.hypot(tx-c.x,ty-c.y);const reach=imp?240:best?(best.r+20):30;
  c.mv=0;if(d>reach){const sp=(imp?200:c.k==='bjorn'?220:260)*dt*(hero.cls==='jagare'?1.2:1);c.x+=(tx-c.x)/d*Math.min(sp,d-reach+1);c.y+=(ty-c.y)/d*Math.min(sp,d-reach+1);c.mv=1;c.face=Math.atan2(ty-c.y,tx-c.x)}
  if(Math.hypot(c.x-P.x,c.y-P.y)>700){c.x=P.x;c.y=P.y}c.wk=(c.wk||0)+dt*8;
- let pq=null;if(!best&&!imp&&pvpOn()){let pd=260;for(const q of pvpTargets()){const dd=Math.hypot(q.x-c.x,q.y-c.y);if(dd<pd&&Math.hypot(q.x-P.x,q.y-P.y)<520){pd=dd;pq=q}}if(pq){const dq=Math.hypot(pq.x-c.x,pq.y-c.y);if(dq>30){const sp=240*dt;c.x+=(pq.x-c.x)/dq*Math.min(sp,dq-29);c.y+=(pq.y-c.y)/dq*Math.min(sp,dq-29)}}}
+ let pq=null;if(!best&&!imp&&pvpOn()){let pd=260;for(const q of pvpTargets()){const dd=Math.hypot(q.x-c.x,q.y-c.y);if(dd<pd&&Math.hypot(q.x-P.x,q.y-P.y)<520&&losClear(P.x,P.y,q.x,q.y)){pd=dd;pq=q}}if(pq){const dq=Math.hypot(pq.x-c.x,pq.y-c.y);if(dq>30){const sp=240*dt;c.x+=(pq.x-c.x)/dq*Math.min(sp,dq-29);c.y+=(pq.y-c.y)/dq*Math.min(sp,dq-29)}}}
  if(pq&&Math.hypot(pq.x-c.x,pq.y-c.y)<40&&c.acd<=0){c.acd=1.1;c.lunge=.2;pvpHit(pq,dmgNow()*.25);emit(pq.x,pq.y-16,6,{e:'blood',sp:110,life:.3,size:5})}
  if(best&&d<=reach+4&&c.acd<=0){const br=c.k==='bjorn';c.acd=imp?1.4:br?1.6:.9;const bst=!imp&&hero.tal.spec==='bestar';let dmg=dmgNow()*(imp?.32:bst?.8:.5)*(br?1.7:1);if(imp){fx.push({k:'beam',x1:c.x,y1:c.y-14,x2:best.x,y2:best.y-14,c:'#ff8a2e',t:.25,m:.25})}
   else{c.n=(c.n||0)+1;c.lunge=.2;c.face=Math.atan2(best.y-c.y,best.x-c.x);const big=c.n%5===0;if(big){dmg*=2;applyDeb(best,'poison',4,dmg*.15);fx.push({k:'shock',x:best.x,y:best.y,r:60,c:'#ff3a4a',t:.3,m:.3});}emit(best.x,best.y-14,big?14:5,{e:'blood',sp:big?160:90,life:.35,size:big?7:5})}
@@ -80,7 +80,7 @@ if(P.dead<=0&&!flying())for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m
   if(hit&&s.k!=='eld')emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5});
   if(!hit)for(const m of targets()){if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+8){hit=1;if(s.k!=='eld'){hitMob(m,s.d);if(s.deb&&!m.dead)applyDeb(m,s.deb.k,s.deb.dd,s.deb.dps)}break}}
   if(!hit)for(const q of pts){if(Math.hypot(q.x-s.x,q.y-20-s.y)<20){hit=1;if(s.k!=='eld')pvpHit(q,s.d*(.85+Math.random()*.3));break}}
-  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fx.push({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});for(const m of targets())if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r)hitMob(m,s.d);for(const q of pts)if(Math.hypot(q.x-s.x,q.y-s.y)<95)pvpHit(q,s.d)}}
+  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fx.push({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});for(const m of targets())if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of pts)if(Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
   else if((s.k==='eld'||s.k==='big')&&Math.random()<.5)fx.push({k:'ember',x:s.x,y:s.y,t:.4,m:.4})}
  shots=shots.filter(s=>s.l>0);mobs=mobs.filter(m=>!m.dead);
  for(const l of loot){if(P.dead<=0&&Math.hypot(l.x-P.x,l.y-P.y)<30&&pick(l))l.gone=1}
