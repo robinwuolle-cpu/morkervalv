@@ -54,6 +54,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v201 · 2026-12-09 · Muse
+**Kategorier:** UI
+- **Ingen zontext vid zonbyte längre.** `travel()` visade zonnamnet + nivåspann som en ruta i ~3 sekunder vid varje zonbyte (t.ex. "Glödängarna · nivå 5–9"). Den raden är borttagen — zonbytet i sig är orört (storyProg, HUD-uppdatering, resize).
+- **Zonnamnet syns fortfarande uppe till vänster** i HUD:en (`#zone` i 5-grafik.js, orörd) — bara popupen vid bytet är borta.
+- **Att veta:** Inloggningsmeddelandet ("Välkommen tillbaka …") och admin-teleportens meddelande är orörda. Bas: färsk main v200. Verifierat av Baxter: `git apply --check` OK, applicerad kopia byte-identisk med work/, `node --check` OK, harness 15/15 PASS.
+- **Bonusfix i samma push:** v200:s ombasering råkade sätta `js/8-v7-v9.js?v=197` i index.html/test.html fast filen ändrades i v199 (resekostnaden) — referensen är återställd till ?v=199. Filens innehåll var orört på main hela tiden, så resekostnaden har varit live; bara cache-nyckeln var fel.
+- **Att testa live:** byt zon (världskartan, portal, waypoint) — ingen ruta ska dyka upp; zonnamnet uppe till vänster ska fortfarande bytas till nya zonen.
+**Filer:** `js/3-strid.js`, `js/10-v11.js` (BUILD), `version.json`, `index.html`, `test.html`
+
 ### v200 · 2026-12-09 · Muse
 **Kategorier:** UI, Grafik 2D
 - **Diablo Immortal-lik HUD (Robin 18:34).** Attackknappen är nu dominant — 112 px i stället för 96 (ca 2× förmågorna, som i DI) — med guldring runt kanten. Alla runda knappar har ljusare guldram, porträttet är större (72 px), minikartan har guldkant och menyknapparna är 44 px.

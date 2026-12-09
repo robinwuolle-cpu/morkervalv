@@ -133,7 +133,7 @@ function travel(to,o){o=o||{};v10Travel(to);const from=Z&&Z.z;
  if(to==='raid'){lastK=null;aoeSeen.clear();remoteB=null;B.init=0;B.st=0;leaderNow=false;BM.dead=1}
  if(to==='bg'){bgLast=null}
  if(to==='helv')fortTax();
- msg(ZN[to]+(ZLV[to]?' · nivå '+ZLV[to][0]+'–'+ZLV[to][1]:''));storyProg('zone');hud(true);resize()}
+ storyProg('zone');hud(true);resize()}
 function cancelChan(){chan=null}
 function startGather(n){const pk=n.ore?'gruv':'ort',req=NEEDP[n.tier];if(hero.prof[pk]<req){msg('Kräver '+(n.ore?'gruvdrift':'örtkunskap')+' '+req);return}chan={k:'node',n,t:1.3,m:1.3,x:P.x,y:P.y}}
 function finishGather(n){const pk=n.ore?'gruv':'ort',req=NEEDP[n.tier],sk=hero.prof[pk];const amt=1+(Math.random()*2|0)+(sk>req+30?1:0);gainMat(n.m,amt);
