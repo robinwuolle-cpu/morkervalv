@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=166;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=167;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -680,7 +680,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   armLine(wS.x,wHand,W||(robe?ac:acH));
   if(showW&&!(ranged&&!att)){g.save();g.translate(wHand[0],wHand[1]);g.rotate(wa);GW(16);cbWeapon(wb,wr,lk,tm,c);g.shadowBlur=0;g.restore()}
   handDot(wHand,W||glove,3.6);
-  if(showW&&ranged&&!att){g.save();g.translate(wHand[0],wHand[1]);g.rotate(-.2*sT);cbWeapon(wb,wr,lk,tm,c);g.restore()}
+  if(showW&&ranged&&!att){g.save();g.translate(wHand[0],wHand[1]);g.rotate(-.2*sT);if(sT<0)g.scale(-1,1);cbWeapon(wb,wr,lk,tm,c);g.restore()}
   if(GX){if(sT<0&&GX!=='mine'){g.save();g.translate(wHand[0],wHand[1]);g.scale(-1,1);gxTool(GX,0,0,-aS,tm,gph,lk,GX0);g.restore()}else gxTool(GX,wHand[0],wHand[1],aS,tm,gph,lk,GX0)}
   if(lk.hd==='Klor'){const o=sT<-.1?-1:1;g.strokeStyle='#e8e1cf';g.lineWidth=1.3;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(wHand[0]+2*o,wHand[1]+i*2);g.lineTo(wHand[0]+8*o,wHand[1]+i*3);g.stroke()}}};
  const shieldArm=()=>{armL(sS.x,sHand,W||(robe?ac:acS),W||shadeC(glove,-.1),3.4);
@@ -2163,7 +2163,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const weaponDraw=(a)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
   const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1,kF=Math.max(-1,Math.min(1,sT+oSide*.6*Math.abs(cP)));if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):idleUp&&wkind!=='quick'?-Math.PI/2+.42*sT+.22*oSide*Math.abs(cP):wa-.85*kF;if(tq>=0&&!att)wa=-Math.PI/2+.12*sT;if(pk==='kon'&&pq>=.35)wa=Math.PI/2-.15*sT;else if(pk==='kon')wa=-Math.PI/2+.2*sT;if(pk==='hl')wa=Math.PI/2-.35*sT;if(pk==='hj')wa=Math.atan2(dy,dx);if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+(run?.28:.08)*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tcol=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;g.strokeStyle=tcol;g.lineWidth=9;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=wa;g.arc(a.sh[0],a.sh[1],44,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
-  g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
+  g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}if(ranged&&Math.sin(wa)*sT<0)g.scale(1,-1);GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{if(!lk.sh||dead)return;const fz2=Math.abs(cP)*.6+.4,os=a.ha[0]>=0?1:-1;g.save();g.translate(a.ha[0]+os*4.5*Math.abs(cP),a.ha[1]-3);g.scale(1.25*Math.max(.35,a.sh[2]>=0?1-.5*sP:.5),1.25);
   if(lk.sh===2){// tornsköld: hög kopparram med nitar, mörk järnplatta med inristat märke och taggar på ytterkanten
    g.translate(0,3);g.scale(1.4,1.4);
@@ -2431,7 +2431,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const weaponDraw=(a)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
   const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1,kF=Math.max(-1,Math.min(1,sT+oSide*.6*Math.abs(cP)));if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):idleUp&&wkind!=='quick'?-Math.PI/2+.42*sT+.22*oSide*Math.abs(cP):wa-.85*kF;if(tq>=0&&!att)wa=-Math.PI/2+.12*sT;if(pk==='kon'&&pq>=.35)wa=Math.PI/2-.15*sT;else if(pk==='kon')wa=-Math.PI/2+.2*sT;if(pk==='hl')wa=Math.PI/2-.35*sT;if(pk==='hj')wa=Math.atan2(dy,dx);if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+(run?.28:.08)*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tcol=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;g.strokeStyle=tcol;g.lineWidth=9;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=wa;g.arc(a.sh[0],a.sh[1],44,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
-  g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
+  g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}if(ranged&&Math.sin(wa)*sT<0)g.scale(1,-1);GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{if(!lk.sh||dead)return;const fz2=Math.abs(cP)*.6+.4,os=a.ha[0]>=0?1:-1;g.save();g.translate(a.ha[0]+os*4.5*Math.abs(cP),a.ha[1]-3);g.scale(1.25*Math.max(.35,a.sh[2]>=0?1-.5*sP:.5),1.25);
   if(lk.sh===2){// tornsköld: hög kopparram med nitar, mörk järnplatta med inristat märke och taggar på ytterkanten
    g.translate(0,3);g.scale(1.4,1.4);

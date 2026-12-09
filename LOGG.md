@@ -55,6 +55,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v167 · 2026-12-09 · Muse
+**Kategorier:** Grafik 2D, Buggfix
+- Bågen pekar nu framåt i rörelseriktningen: bågens buk vändes rätt i båda profilerna — förut pekade den alltid åt vänster i nya figuren (fel när man sprang höger) och alltid åt höger i gamla figuren (fel när man sprang vänster). Gäller stilla, springande och attack.
+- **Att veta:** bara buk/sträng-sidorna byter plats när buken pekar bakåt; bågens form, position och `_tip` (besvärjelse-FX) är orörda. Framifrån/bakifrån oförändrat. 3D och porträttet berörs inte (3D-bågen sitter rätt redan). Bagen landar efteråt som v168.
+**Filer:** js/10-v11.js, version.json, index.html, test.html
+
 ### v166 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, UI, Buggfix
 - Fiske med enbart handkontroll: under fiskespelet morfar attack-knappen till "Dra in" (🎣) och varje tryck på A — eller på attack-knappen — drar in fisken, precis som mellanslag/F och panelens "Dra in!"-knapp.
