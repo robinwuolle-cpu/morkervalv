@@ -169,8 +169,8 @@ cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.cli
 const endPtr=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerId===atkPtr){atkPtr=null;atkHeld=0}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('contextmenu',e=>e.preventDefault());
 const bAtk=$('#bAtk');
-bAtk.addEventListener('pointerdown',e=>{e.preventDefault();if(atkPress())return;atkHeld=1;bAtk.classList.add('on')});
-for(const ev of ['pointerup','pointercancel','pointerleave'])bAtk.addEventListener(ev,()=>{atkHeld=0;bAtk.classList.remove('on')});
+bAtk.addEventListener('pointerdown',e=>{e.preventDefault();if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;bAtk.classList.add('on');return}if(atkPress())return;atkHeld=1;bAtk.classList.add('on')});
+for(const ev of ['pointerup','pointercancel','pointerleave'])bAtk.addEventListener(ev,()=>{atkHeld=0;if(typeof reelHeld!=='undefined')reelHeld=false;bAtk.classList.remove('on')});
 /* attack-knappen blir interaktionsknapp när något går att interagera med (fiske, vein, avbryt ...) —
    samma tryck som på attack-knappen utför då interaktionen i stället för ett anfall, och den gamla
    pill-knappen (#act) visas inte längre. Avbryt (raid) har företräde framför övriga interaktioner. */
@@ -235,8 +235,8 @@ function wildFish(now){
  Z.fish.push(f);
  return Math.hypot(f.x-P.x,f.y-P.y)<55?f:null;
 }
-/* under fiskespelet (FG) blir attack-knappen "Dra in" — annars skulle A starta om kastet i stället för att dra in */
-function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&&FG.f)return{k:'reel',l:'Dra in'};const now=performance.now();if(Z.mon&&Math.hypot(Z.mon.x-P.x,Z.mon.y-P.y)<130)return{k:'mon',l:'Salutera monumentet'};{const a10=act10();if(a10)return a10}
+/* under fiskespelet (FG) blir attack-knappen "Håll in" — håll inne för att bromsa kroken i det gröna fältet; annars skulle A starta om kastet i stället för att hålla kvar */
+function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&&FG.f)return{k:'reel',l:'Håll in'};const now=performance.now();if(Z.mon&&Math.hypot(Z.mon.x-P.x,Z.mon.y-P.y)<130)return{k:'mon',l:'Salutera monumentet'};{const a10=act10();if(a10)return a10}
  if(Z.doors)for(const d of Z.doors)if(Math.hypot(d.x-P.x,d.y-P.y)<52)return{k:'door',d,l:d.l};
  for(const s of Z.st)if(Math.hypot(s.x-P.x,s.y-P.y)<70)return{k:'st',s,l:s.k==='qg'?'Uppdrag hos '+s.n:STL[s.k]};
  for(const w of Z.wps)if(Math.hypot(w.x-P.x,w.y-P.y)<60)return{k:'wp',l:'Använd waypointen'};
@@ -249,7 +249,7 @@ function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&
  if(Z.fort&&Math.hypot(Z.fort.x-P.x,Z.fort.y-P.y)<130)return{k:'fort',l:hero.guild?'Erövra Askfortet':'Askfortet (kräver guild)'};
  let bq=null,bd=95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||q.dummy||q.bot||q.lk.st)continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;bq=q}}
  if(bq)return{k:'peer',q:bq,l:bq.n+' · alternativ'};return null}
-function doAct(){const a=ACT;if(!a)return;if(a.k==='mon'){salute();return}if(a.k==='v10'){a.f();return}if(a.k==='st'){if(a.s.k==='qg')qgZone=a.s.zq;openPnl(a.s.k)}else if(a.k==='node')startGather(a.n);else if(a.k==='fish')startFish(a.f);else if(a.k==='reel'){if(typeof fishTap==='function')fishTap()}else if(a.k==='chest')openChest(a.c);else if(a.k==='wp')openPnl('wp');
+function doAct(){const a=ACT;if(!a)return;if(a.k==='mon'){salute();return}if(a.k==='v10'){a.f();return}if(a.k==='st'){if(a.s.k==='qg')qgZone=a.s.zq;openPnl(a.s.k)}else if(a.k==='node')startGather(a.n);else if(a.k==='fish')startFish(a.f);else if(a.k==='reel'){/* håll in via knapp/A/mellanslag (reelHeld) — inget tryck här */}else if(a.k==='chest')openChest(a.c);else if(a.k==='wp')openPnl('wp');
  else if(a.k==='peer'){plrSel=a.q.id;openPnl('plr')}else if(a.k==='npc')npcSay(a.n,performance.now());else if(a.k==='plot'){ahSeller=a.p.seller;ahTab='kop';openPnl('ah')}else if(a.k==='fort')fortStart();else if(a.k==='door')useDoor(a.d)}
 actB.addEventListener('click',doAct);
 let qgZone='aska',plrSel=null,ahSeller='';

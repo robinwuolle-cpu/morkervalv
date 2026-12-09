@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v179 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Strid
+- Fiske: betet kastas ut mot vattnet i stället för att landa vid fötterna — ny `fishBobber()` räknar ut flötets punkt längs spelarens riktning (sista vattenrutan inom 170 px, fallback närmaste vattenruta) och ritar lina + flöte på canvasen under minispelet.
+- Minispelet är nu hålla-kvar i stället för tryck: håll in attack-knappen/A/mellanslag/"Håll in!" när kroken är i det gröna fältet — markören bromsas till ×0.15 hastighet och mätaren fylls (+1/s innanför, −0.5/s utanför). Fångst efter 4 s innanför zonen (timer 10 s som förut).
+- "Dra in" är borta (tryck-mekaniken `fishTap` borttagen); knappen heter nu "Håll in". 2 fiskar vid snabb fångst (≥4 s kvar av timern). Cooldown 20 s, fångst per zon och fiske-XP oförändrade.
+- **Att veta:** `atkHeld` rörs aldrig (annars skulle fiske-hållet börja slåss — auto-attack vid hållen attack-knapp). AVBRYT (boss) har företräde framför fiske-hållet. js/11-start.js orörd (Claudes raid-claim). Kon-aim-fixens patch rör också js/3-strid.js/js/7-v6.js (andra regioner) — samordna vid push om den landar först. Flötet/linan är inte visuellt kollat i spelet (bara overlayn i headless Chromium) — Robin kollar live.
+**Filer:** js/3-strid.js, js/5-grafik.js, js/7-v6.js, js/9-v10.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
 ### v178 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Balans
 - Items kan nu rulla fyra nya egenskaper (procentenheter): kritisk chans (vapen/handskar/ring/hjälm/axlar/rustning), blockchans (bara sköld, bara krigare/paladin), träffchans (nästan alla slots) och undvika (stövlar/mantel).

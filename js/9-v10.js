@@ -129,13 +129,16 @@ PANELS.pets=T2=>{T2.textContent='Husdjur';if(!hero.pets.length){pnlB.append(Pp('
 /* ---------- 18 fiskespel ---------- */
 let FG=null;
 const _ff10=finishFish;finishFish=function(f){fishStart(f)};
-function fishStart(f){FG={f,pos:0,v:.85+hero.prof.fiske/400,zone:.3+Math.random()*.4,zw:.2,zv:(Math.random()<.5?-1:1)*.14,hits:0,miss:0,t:10,x:P.x,y:P.y};fishUI(true);snd('ready')}
-function fishUI(on){let o=$('#fishG');if(!o){const tap=el('button',{type:'button',className:'btn gold',textContent:'Dra in!'});tap.addEventListener('pointerdown',e=>{e.preventDefault();fishTap()});o=el('div',{id:'fishG'},el('div',{className:'fgt',textContent:'Napp! Tryck när kroken är i det gröna fältet'}),el('div',{className:'fgb'},el('i',{className:'fgz'}),el('b',{className:'fgm'})),el('div',{className:'fgs'}),tap,Bt('Släpp',()=>fishEnd(false)));document.body.append(o)}o.hidden=!on}
-function fishTap(){if(!FG)return;const p=FG.pos;if(p>=FG.zone-.02&&p<=FG.zone+FG.zw+.02){FG.hits++;snd('ready');FG.zone=Math.random()*(1-FG.zw);FG.v*=1.15;if(FG.hits>=3)fishEnd(true)}else{FG.miss++;snd('hurt');if(FG.miss>=3)fishEnd(false)}}
-function fishTick(dt){if(!FG)return;FG.t-=dt;FG.pos+=FG.v*dt;if(FG.pos>1){FG.pos=1;FG.v=-Math.abs(FG.v)}if(FG.pos<0){FG.pos=0;FG.v=Math.abs(FG.v)}FG.zone+=FG.zv*dt;if(FG.zone<0||FG.zone>1-FG.zw){FG.zv*=-1;FG.zone=Math.max(0,Math.min(1-FG.zw,FG.zone))}
- if(FG.t<=0||P.dead>0||Math.hypot(P.x-FG.x,P.y-FG.y)>50){fishEnd(false);return}const o=$('#fishG');if(o){o.querySelector('.fgz').style.cssText='left:'+(FG.zone*100).toFixed(1)+'%;width:'+(FG.zw*100)+'%';o.querySelector('.fgm').style.left=(FG.pos*100).toFixed(1)+'%';o.querySelector('.fgs').textContent='Fångst '+FG.hits+'/3 · missar '+FG.miss+'/3 · '+Math.ceil(FG.t)+' s'}}
-function fishEnd(ok){const F=FG;FG=null;fishUI(false);if(!F)return;const f=F.f;f.cd=performance.now()+20000;cntAdd('fish');profUp('fiske',ok?1:.4);if(!ok){pop(P.x,P.y-60,'Den slank undan','#8fd0ff');dirty=1;return}
- const n=F.miss===0?2:1;gainMat(f.f,n);pop(P.x,P.y-60,'+'+n+' '+MATN[f.f]+(n>1?' · perfekt!':''),'#8fd0ff');gainXp(6*n);X10().fish+=n;if(Math.random()<.03+hero.prof.fiske/2000){gainMat('orb',1);pop(P.x,P.y-82,'En orb i fiskmagen!','#ff8a1e')}dirty=1}
+let reelHeld=false;
+function fishBobber(){const fa=P.face,dx=Math.cos(fa),dy=Math.sin(fa);let best=null;for(let d=24;d<=170;d+=12){const x=P.x+dx*d,y=P.y+dy*d;if(at(Math.floor(x/T),Math.floor(y/T))===3)best={x,y};else if(best)break}if(best)return best;let bd=1e9;const tx0=Math.floor(P.x/T),ty0=Math.floor(P.y/T);for(let y=ty0-4;y<=ty0+4;y++)for(let x=tx0-4;x<=tx0+4;x++){if(at(x,y)!==3)continue;const cx=(x+.5)*T,cy=(y+.5)*T,dd=Math.hypot(cx-P.x,cy-P.y);if(dd<bd){bd=dd;best={x:cx,y:cy}}}return best||{x:P.x,y:P.y}}
+function fishStart(f){const bb=fishBobber();FG={f,pos:0,v:.85+hero.prof.fiske/400,zone:.3+Math.random()*.4,zw:.2,zv:(Math.random()<.5?-1:1)*.14,prog:0,need:4,t:10,x:P.x,y:P.y,bx:bb.x,by:bb.y};fishUI(true);snd('ready')}
+function fishUI(on){let o=$('#fishG');if(!o){const tap=el('button',{type:'button',className:'btn gold',textContent:'Håll in!'});tap.addEventListener('pointerdown',e=>{e.preventDefault();reelHeld=true});for(const ev of ['pointerup','pointercancel','pointerleave'])tap.addEventListener(ev,()=>{reelHeld=false});o=el('div',{id:'fishG'},el('div',{className:'fgt',textContent:'Håll in när kroken är i det gröna fältet — fyll mätaren!'}),el('div',{className:'fgb'},el('i',{className:'fgh'}),el('i',{className:'fgz'}),el('b',{className:'fgm'})),el('div',{className:'fgs'}),tap,Bt('Släpp',()=>fishEnd(false)));document.body.append(o)}o.hidden=!on}
+function fishTick(dt){if(!FG)return;FG.t-=dt;FG.pos+=FG.v*(reelHeld?0.15:1)*dt;if(FG.pos>1){FG.pos=1;FG.v=-Math.abs(FG.v)}if(FG.pos<0){FG.pos=0;FG.v=Math.abs(FG.v)}FG.zone+=FG.zv*dt;if(FG.zone<0||FG.zone>1-FG.zw){FG.zv*=-1;FG.zone=Math.max(0,Math.min(1-FG.zw,FG.zone))}
+ const inn=FG.pos>=FG.zone-.02&&FG.pos<=FG.zone+FG.zw+.02;FG.prog=Math.max(0,Math.min(FG.need,FG.prog+(inn?dt:-.5*dt)));
+ if(FG.prog>=FG.need){fishEnd(true);return}
+ if(FG.t<=0||P.dead>0||Math.hypot(P.x-FG.x,P.y-FG.y)>50){fishEnd(false);return}const o=$('#fishG');if(o){o.querySelector('.fgz').style.cssText='left:'+(FG.zone*100).toFixed(1)+'%;width:'+(FG.zw*100)+'%';o.querySelector('.fgm').style.left=(FG.pos*100).toFixed(1)+'%';const fh=o.querySelector('.fgh');if(fh)fh.style.width=(FG.prog/FG.need*100).toFixed(1)+'%';o.querySelector('.fgs').textContent='Håll kvar '+FG.prog.toFixed(1)+' / '+FG.need+' s · '+Math.ceil(FG.t)+' s kvar'}}
+function fishEnd(ok){const F=FG;FG=null;reelHeld=false;fishUI(false);if(!F)return;const f=F.f;f.cd=performance.now()+20000;cntAdd('fish');profUp('fiske',ok?1:.4);if(!ok){pop(P.x,P.y-60,'Den slank undan','#8fd0ff');dirty=1;return}
+ const n=F.t>=4?2:1;gainMat(f.f,n);pop(P.x,P.y-60,'+'+n+' '+MATN[f.f]+(n>1?' · perfekt!':''),'#8fd0ff');gainXp(6*n);X10().fish+=n;if(Math.random()<.03+hero.prof.fiske/2000){gainMat('orb',1);pop(P.x,P.y-82,'En orb i fiskmagen!','#ff8a1e')}dirty=1}
 /* ---------- 19 mat ---------- */
 const goldMul=()=>{const f=hero.food&&hero.food.until>Date.now()?hero.food.k:'';return(f==='guld'?1.15:1)*(1+.01*X10().pt.guld)*(gData&&gData.up&&gData.up.skatt?1.05:1)};
 function v10St(o){const x=X10(),pt=x.pt;o.dmg*=1+.005*pt.kraft;o.mhp=Math.round(o.mhp*(1+.01*pt.liv));o.def=Math.round(o.def*(1+.01*pt.skydd));o.crit=Math.min(.75,o.crit+.002*pt.krit);o.spd*=1+.004*pt.fart;
@@ -302,6 +305,8 @@ function v10Over(tm){if(!hero)return;try{drawEsh();drawMobIcons()}catch(e){if(v1
   for(const ev of ['click','pointerup'])pad.addEventListener(ev,e=>{if(layEdit&&e.target.closest&&e.target.closest('.rb')){e.stopPropagation();e.preventDefault()}},true)}
  const lx=$('#layX');if(lx)lx.addEventListener('click',layStop);const ps=$('#photoShare');if(ps)ps.addEventListener('click',shareShot);
  const ci=$('#chatIn');if(ci&&ci.after&&!$('#micB')){const mb=el('button',{type:'button',className:'btn',id:'micB',textContent:'🎤',ariaLabel:'Prata in ett meddelande'});mb.addEventListener('click',voiceSay);ci.after(mb)}
- addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();if(FG&&(k===' '||k==='f')){e.preventDefault();e.stopImmediatePropagation();fishTap();return}if(k==='r')parry();if(k==='z')qkUse()},true);
+ addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();if(FG&&(k===' '||k==='f')){e.preventDefault();e.stopImmediatePropagation();reelHeld=true;return}if(k==='r')parry();if(k==='z')qkUse()},true);
+ addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k===' '||k==='f')reelHeld=false},true);
+ addEventListener('blur',()=>{reelHeld=false},true);
  applyLay();document.body.classList.toggle('bright',!!SETG.bright)}
 

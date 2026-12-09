@@ -199,7 +199,7 @@ function padPick(){let best=null,bi=-1;try{const L=navigator.getGamepads?navigat
   if(padPrev.length)padPrev[0]=false}return best}
 /* nollställ kontrollens tillstånd (vid frånkoppling, flikbyte eller när ingen kontroll finns):
    annars kan gubben fortsätta gå eller anfalla med en knapp som inte längre är nedtryckt */
-function padClear(){if(typeof padAimCancel==='function')padAimCancel();if(padJoy){joy=null;padJoy=false}if(padAtk){atkHeld=0;padAtk=false}padPrev=[];padIdx=-1}
+function padClear(){if(typeof padAimCancel==='function')padAimCancel();if(padJoy){joy=null;padJoy=false}if(padAtk){atkHeld=0;padAtk=false}if(typeof reelHeld!=='undefined')reelHeld=false;padPrev=[];padIdx=-1}
 /* ---------- siktbara förmågor med handkontroll: håll in knappen, sikta med höger spak, släpp för att kasta ---------- */
 /* höger spak som siktvektor (samma konvention som touch-drag i js/6-v5.js: riktning * andel av räckvidden,
    fullt utslag = full räckvidd; under dödzonen .35 = inget utslag — målet blir då rakt framåt på full räckvidd) */
@@ -228,7 +228,7 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
  /* höger spak: spara siktvektorn till v5Update (AIM.v) — spaken sätter annars bara P.face (js/10-v11.js) */
  {const rx=AX[2]||0,ry=AX[3]||0,rm=Math.hypot(rx,ry);padAimVecV=rm>.35?{x:rx/rm*Math.min(1,rm),y:ry/rm*Math.min(1,rm)}:null}
- if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof atkPress==='function'&&atkPress())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false}}
+ if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;padAtk=false}else if(typeof atkPress==='function'&&atkPress())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false;if(typeof reelHeld!=='undefined')reelHeld=false}}
  /* B avbryter ett pågående siktläge i stället för att rulla */
  if(edge(1)){if(AIM&&AIM.pad)padAimCancel();else roll()}
  /* andra diskreta knappar mitt i ett siktläge avbryter det utan att kasta (menyn/riddjur/dryck/rasförmåga);
