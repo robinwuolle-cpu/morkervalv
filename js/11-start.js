@@ -1621,7 +1621,7 @@ function faReport(){try{const now=performance.now(),recent=FA_HITS.filter(h=>now
  const ul=document.createElement('div');ul.style.cssText='margin-top:6px;font-size:14px;opacity:.9';ul.textContent='Största träffarna: '+top.map(x=>Math.round(x.d)+' ('+(x.what||'Skada')+(x.who?', '+x.who:'')+')').join(' · ');
  const tp=document.createElement('div');tp.style.cssText='margin-top:8px;color:#ffd27a;font-size:14px';tp.textContent='Tips: '+faTip(last,recent);const cl=document.createElement('div');cl.style.cssText='margin-top:6px;font-size:12px;opacity:.6';cl.textContent='Tryck för att stänga';
  e.append(h,c,ul,tp,cl);e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},12000);FA_HITS.length=0}catch(x){}}
-{const _di=die;die=function(){const was=P.dead>0;const r=_di.apply(this,arguments);try{if(!was&&P.dead>0&&!(P.duel))faReport()}catch(e){}return r}}
+{const _di=die;die=function(){const was=P.dead>0;const r=_di.apply(this,arguments);try{if(!was&&P.dead>0&&!(P.duel))setTimeout(faReport,0)}catch(e){}return r}} /* die anropas inifrån hurtP: vänta tills den dödande träffen hunnit registreras (ChatGPT #23) */
 // --- nivåvarning i målramen ---
 const FA_LV=['', 'Lite starkare', 'Starkare', 'Krossande slag (kliv ur konen)', 'Krossande slag · läker sig vid 50 % – avbryt!', 'Krossande slag · läker sig – avbryt! · raseri under 25 %'];
 const FA_LVC=['', '#ffe28a', '#ffc85a', '#ff9a3a', '#ff5a3a', '#ff3a6a'];

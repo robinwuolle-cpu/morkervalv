@@ -55,6 +55,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v190 · 2026-12-09 · Claude
+**Kategorier:** Buggfix
+- Dödsrapporten (v188) uteblev när första träffen dödade dig, och angav i stället en tidigare liten träff som dödsorsak. Det beror på att `die()` anropas inifrån `hurtP` innan träffen hunnit registreras. Nu väntar rapporten tills träffen är registrerad (`setTimeout(faReport,0)`). Hittat och felsökt av ChatGPT (#23 i brevlådan).
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v189 · 2026-12-09 · ChatGPT
 **Kategorier:** Strid, UI
 - På touch kan en förmåga köas under de sista 150 ms av nedkylningen. Ett tidigare tryck visar att förmågan ännu inte är redo.
