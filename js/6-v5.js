@@ -124,7 +124,14 @@ function v5Update(dt,now){
  for(const p of PT){p.l-=dt;const k=Math.max(0,1-p.dr*dt);p.vx*=k;p.vy=p.vy*k+p.gr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}if(PT.length)PT=PT.filter(p=>p.l>0);
  if(!SETG.lowfx&&Math.random()<dt*AMB_R()){const a=AMB[Z.gm?'gm':Z.inside?'hus':Z.z]||AMB[isDung(Z.z)?'dung':'x'];if(a){const x=P.x+(Math.random()-.5)*W,y=P.y+(Math.random()-.5)*H;PT.push({x,y,vx:(Math.random()-.5)*a.v,vy:-a.u*(.5+Math.random()),l:a.l,m:a.l,s:a.s*(.6+Math.random()*.8),c:a.c[Math.random()*a.c.length|0],add:true,gr:0,dr:.2,sh:false,amb:1})}}
  if(NETQ.length&&now-netT>110){netT=now;if(room){const e=NETQ.splice(0,14);room.emit('fx',{e}).catch(()=>{})}else NETQ.length=0}
- if(AIM&&AIM.dragging){const ab=abList()[AIM.i];if(ab){const t=AIM.v?{x:P.x+AIM.v.x*ab.range,y:P.y+AIM.v.y*ab.range}:aimDefault(ab);AIM.t=clampAim(ab,t.x,t.y)}}}
+ if(AIM&&AIM.dragging){const ab=abList()[AIM.i];if(ab){
+  if(AIM.pad){
+   /* handkontroll: höger spak flyttar siktet (padPoll körs före v5Update varje frame, så spakvärdet är färskt).
+      Avbryt om hjälten dör eller om knappen inte längre hålls (t.ex. byte av kontroll mitt i siktet). */
+   if(P.dead>0||!hero||(typeof padAimHeld==='function'&&!padAimHeld())){if(typeof padAimCancel==='function')padAimCancel()}
+   else if(typeof padAimVec==='function')AIM.v=padAimVec();
+  }
+  if(AIM&&AIM.dragging){const t=AIM.v?{x:P.x+AIM.v.x*ab.range,y:P.y+AIM.v.y*ab.range}:aimDefault(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}
 const AMB={hus:{c:['#ffd88a','#fff0c8'],v:6,u:5,l:4,s:1.8},aska:{c:['#ff8a3a','#ffb06a'],v:20,u:22,l:3,s:3},helv:{c:['#ff5a1e','#ffa040'],v:30,u:40,l:2.5,s:3.5},trask:{c:['#c8ff7a','#9be07a'],v:30,u:6,l:4,s:3},sjunken:{c:['#9fe8ff','#5ab0ff'],v:10,u:30,l:3,s:3},himmel:{c:['#ffffff','#ffe8a8'],v:15,u:8,l:3,s:2.5},vulkan:{c:['#ff6a1e','#ffb347'],v:40,u:30,l:2,s:2.5},borg:{c:['#ffffff','#cfe3f2'],v:30,u:-8,l:4,s:2},oken:{c:['#e8c890'],v:60,u:2,l:2,s:2},raid:{c:['#c45cff','#ff5aa8'],v:20,u:25,l:3,s:3},dung:{c:['#ff9a4a'],v:10,u:15,l:3,s:2.5},stad:{c:['#ffc86a'],v:10,u:14,l:3,s:2},frost:{c:['#e8f6ff'],v:12,u:-6,l:4,s:2},gm:{c:['#ffd88a'],v:12,u:14,l:3,s:2.5}};
 const AMB_R=()=>isNight()?9:5;
 let LIGHTS=[];function flashL(x,y,c,r){LIGHTS.push({x,y,c,r,t:.35,m:.35})}

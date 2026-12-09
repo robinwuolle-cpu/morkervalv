@@ -55,6 +55,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v169 · 2026-12-09 · Muse
+**Kategorier:** Strid, UI
+- Siktbara förmågor med handkontroll: håll in förmågeknappen (X/Y/LB/RB/RT) så öppnas siktläget — sikta med höger spak, släpp för att kasta. Samma båge + målcirkel och samma räckviddsgräns som touch.
+- B avbryter siktet utan att kasta (rullar inte under siktet). Snabbt tryck kastar rakt framåt som förut.
+- **Att veta:** höger spak styrde redan riktningen (P.face) — under siktet flyttar den målpunkten i stället. I 3D (stad/zon) syns inte siktets båge/cirkel (2D-canvasen ligger under iframen), så där kastas siktbara förmågor direkt framåt som förut. Jägarens Bakåtvolt hoppar bakåt från riktningen som förut — spaken pekar på det man hoppar bort från. js/11-start.js orörd (Claudes raid-claim). Ombaserad från v167 till v169 mot v168 (bågen v167 + bagen v168 landade emellan) — bara versionsbumpar, inga hunks droppade.
+**Filer:** js/6-v5.js, js/7-v6.js, js/10-v11.js, version.json, index.html, test.html
+
 ### v168 · 2026-12-09 · Muse
 **Kategorier:** UI, Grafik 2D
 - Nytt bag-gränssnitt (Diablo Immortal-stil): öppnar man väskan syns karaktärens preview och equippade gear till vänster, och itemrutnätet till höger. I stående läge staplas kolumnerna.

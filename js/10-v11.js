@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=168;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=169;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -361,13 +361,15 @@ const _padPollC=padPoll;padPoll=function(){let gp=null;try{gp=(typeof padPick===
  const rx=AX[2]||0,ry=AX[3]||0;padAimDir=Math.hypot(rx,ry)>.35?Math.atan2(ry,rx):null;if(padAimDir!=null&&!(atkHeld||P.swing>0)){P.face=padAimDir;P.lock=.2}
  if(pnlK&&edge(1)){closePnl();padPrev2=BT.map(x=>!!(x&&x.pressed));BT[1]&&(padPrev[1]=true);return}
  _padPollC();
+ /* ult/interagera/parera/snabbplats mitt i ett siktläge avbryter siktet utan att kasta */
+ if(typeof padAimCancel==='function'&&AIM&&AIM.pad&&(edge(14)||edge(15)||edge(10)||edge(11)))padAimCancel();
  try{if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse()}catch(e){}
  padPrev2=BT.map(x=>!!(x&&x.pressed))};
 addEventListener('gamepaddisconnected',()=>{padPrev2=[];padIdx2=-1;padAimDir=null;if(lastIn==='pad')lastIn='touch'});
 PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
  {const ps=(typeof padSeen!=='undefined'&&padSeen)?padSeen:null;pnlB.append(Pp(ps?('Handkontroll ansluten: '+ps.id+(ps.map?' ('+ps.map+')':'')):'Ingen handkontroll hittad · tryck på en knapp på kontrollen — i Safari syns kontrollen först efter ett knapptryck, och spelet måste öppnas i Safari (inte inifrån en annan app).','small'))}
  pnlB.append(H3('Dator · mus och tangentbord'),el('div',{className:'list'},R('W A S D / piltangenter','Gå (avbryter musens gång)'),R('Vänster musknapp','Gå dit du klickar · håll in för att styra'),R('1 2 3 4 5','Förmågorna · siktade förmågor hamnar vid muspekaren'),R('Höger musknapp (håll in)','Slå mot muspekaren · håll in båda musknapparna för att gå och slå samtidigt'),R('Mellanslag','Plocka upp, plocka örter, bryta malm, fiska, öppna kistor och prata · slår aldrig (F fungerar också)'),R('Klicka på föremål','Plocka upp'),R('Mittenknapp eller Shift','Rulla undan'),R('C','Karaktärsfönstret: utrustning, egenskaper, färdigheter, rykte och valuta'),R('U','Ultimat förmåga'),R('R','Parera'),R('Z','Snabbplats'),R('E','Läkedryck'),R('T','Rasförmåga'),R('F','Prata / plocka upp / interagera'),R('X','Riddjur'),R('I eller B','Väskan'),R('M','Kartan'),R('O','Vänner och socialt'),R('V','Emotes'),R('Enter','Chatt'),R('Esc','Stäng fönster')));
- pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('Kronstad 3D','I 3D-byn styr vänster spak + A · ingen zoom i stan'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
+ pnlB.append(H3('Handkontroll (Xbox / PlayStation)'),el('div',{className:'list'},R('Vänster spak','Gå'),R('Höger spak','Sikta'),R('Håll in X / Y / LB / RB / RT','Sikta en siktbar förmåga (hopp, teleport, mur, markzon) med höger spak · släpp för att kasta · B avbryter'),R('Kronstad 3D','I 3D-byn styr vänster spak + A · ingen zoom i stan'),R('A / ✕ (håll in)','Anfall'),R('B / ◯','Rulla · stänger fönster · avbryter siktet'),R('X / ▢','Klassförmågan'),R('Y / △','Förmåga 2'),R('LB / L1','Förmåga 3'),R('RB / R1','Specförmåga'),R('RT / R2','Förmåga 5'),R('LT / L2','Rasförmåga'),R('Pil upp','Riddjur'),R('Pil ner','Läkedryck'),R('Pil vänster','Ultimat förmåga'),R('Pil höger','Interagera / plocka upp'),R('L3 / R3','Parera / snabbplats'),R('Start / Options','Väskan'),R('Select / Share','Kartan')))};
 
 /* =================== figurer i blockstil: framifrån, enkla former, tjocka konturer =================== */
 const _drawHeroOld=drawHero;

@@ -199,7 +199,25 @@ function padPick(){let best=null,bi=-1;try{const L=navigator.getGamepads?navigat
   if(padPrev.length)padPrev[0]=false}return best}
 /* nollställ kontrollens tillstånd (vid frånkoppling, flikbyte eller när ingen kontroll finns):
    annars kan gubben fortsätta gå eller anfalla med en knapp som inte längre är nedtryckt */
-function padClear(){if(padJoy){joy=null;padJoy=false}if(padAtk){atkHeld=0;padAtk=false}padPrev=[];padIdx=-1}
+function padClear(){if(typeof padAimCancel==='function')padAimCancel();if(padJoy){joy=null;padJoy=false}if(padAtk){atkHeld=0;padAtk=false}padPrev=[];padIdx=-1}
+/* ---------- siktbara förmågor med handkontroll: håll in knappen, sikta med höger spak, släpp för att kasta ---------- */
+/* höger spak som siktvektor (samma konvention som touch-drag i js/6-v5.js: riktning * andel av räckvidden,
+   fullt utslag = full räckvidd; under dödzonen .35 = inget utslag — målet blir då rakt framåt på full räckvidd) */
+let padAimVecV=null,padAimHeldV=false;
+function padAimVec(){return padAimVecV}
+function padAimHeld(){return padAimHeldV}
+/* siktets båge/cirkel ritas på 2D-canvasen som i 3D ligger under iframen och inte syns — i 3D kastas
+   siktbara förmågor som förut (direkt framåt) i stället för att hamna i ett osynligt siktläge */
+function padAim3d(){try{if(document.body&&document.body.classList.contains('stad3d'))return true;if(typeof zone3dOn==='function'&&zone3dOn())return true;if(typeof D3==='function'&&D3().vis)return true}catch(e){}return false}
+/* får den här förmågan siktas just nu? Samma villkor som useAb ger felmeddelande för — då ska trycket
+   i stället gå direkt till useAb så spelaren får beskedet (inte nog med mana / fel nivå / tystad) */
+function padAimOk(i){if(typeof abList!=='function')return false;const ab=abList()[i];if(!ab||!ab.aim||ab.lockMsg)return false;if(!hero||hero.lvl<ab.lvl)return false;
+ if(P&&(P.dead>0||P.leap||(P.acd&&P.acd[i]>0)||(P.db&&(P.db.silence||P.db.freeze||P.db.stun))))return false;if(P&&typeof P.mp==='number'&&P.mp<ab.mp)return false;return true}
+function padAimStart(slot,btn){if(AIM&&!AIM.pad)return false;/* touch drar redan ett sikte: låt det vara, knappen kastar direkt nedan */
+ AIM={i:slot,btn:btn,pad:1,v:null,dragging:1,t:null};const b=typeof $==='function'?$('#bA'+slot):null;if(b)b.classList.add('aiming');return true}
+function padAimCancel(){if(!AIM||!AIM.pad)return;const s=AIM.i;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+s):null;if(b)b.classList.remove('aiming')}
+function padAimFinish(){if(!AIM||!AIM.pad)return;const a=AIM;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+a.i):null;if(b)b.classList.remove('aiming');
+ const ab=typeof abList==='function'?abList()[a.i]:null;if(!ab)return;const t=a.v?clampAim(ab,P.x+a.v.x*ab.range,P.y+a.v.y*ab.range):aimDefault(ab);useAb(a.i,t)}
 function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padSeen.idx!==padIdx))padSeen={id:gp.id||'Handkontroll',map:gp.mapping||'',idx:padIdx};
  if(!gp){padClear();return}if(!hero)return;
  /* vissa kontroller (t.ex. Backbone i Safari) saknar knappar/axlar som vanliga arrayer — normalisera så ett udda gamepad-objekt aldrig kastar och dödar update() */
@@ -208,7 +226,25 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  const stad3d=typeof D3==='function'&&D3().vis;
  const ax=AX[0]||0,ay=AX[1]||0,m=Math.hypot(ax,ay);if(m>.2){if(!stad3d){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}}else if(padJoy){joy=null;padJoy=false}
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
- if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof atkPress==='function'&&atkPress())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false}}if(edge(1))roll();if(edge(2))useAb(0);if(edge(3))useAb(1);if(edge(4))useAb(2);if(edge(5))useAb(3);if(edge(7))useAb(4);if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
+ /* höger spak: spara siktvektorn till v5Update (AIM.v) — spaken sätter annars bara P.face (js/10-v11.js) */
+ {const rx=AX[2]||0,ry=AX[3]||0,rm=Math.hypot(rx,ry);padAimVecV=rm>.35?{x:rx/rm*Math.min(1,rm),y:ry/rm*Math.min(1,rm)}:null}
+ if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof atkPress==='function'&&atkPress())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false}}
+ /* B avbryter ett pågående siktläge i stället för att rulla */
+ if(edge(1)){if(AIM&&AIM.pad)padAimCancel();else roll()}
+ /* andra diskreta knappar mitt i ett siktläge avbryter det utan att kasta (menyn/riddjur/dryck/rasförmåga);
+    A (anfall, håll in) avbryter inte — som på touch kan man slå medan man siktar */
+ if(AIM&&AIM.pad&&[6,8,9,12,13].some(i=>edge(i)))padAimCancel();
+ /* förmågeknappar (X/Y/LB/RB/RT = plats 0–4): siktbar förmåga = håll in för att sikta, släpp för att kasta */
+ for(const [btn,slot] of [[2,0],[3,1],[4,2],[5,3],[7,4]]){
+  if(edge(btn)){
+   if(AIM&&AIM.pad&&AIM.i!==slot)padAimCancel();/* annan knapp mitt i siktet: avbryt utan att kasta */
+   if(padAimOk(slot)&&!padAim3d())padAimStart(slot,btn);else useAb(slot);
+  }else if(!b(btn)&&padPrev[btn]&&AIM&&AIM.pad&&AIM.i===slot&&AIM.btn===btn){
+   padAimFinish();
+  }
+ }
+ if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
+ if(AIM&&AIM.pad)padAimHeldV=!!b(AIM.btn);
  padPrev=BT.map(x=>!!(x&&x.pressed))}
 addEventListener('gamepadconnected',()=>{padIdx=-1;msg('Handkontroll ansluten')});
 addEventListener('gamepaddisconnected',()=>{padClear();msg('Handkontrollen kopplades från')});
