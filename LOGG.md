@@ -54,6 +54,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v221 · 2026-12-09 · Muse
+**Kategorier:** UI, Buggfix
+- Chatt-bilder v2: bild-URL:en skrivs inte längre ut i chatten — bara bilden visas (annan text står kvar, URL:en stryks ur renderingen; lagrad text orörd).
+- Pratbubblan ovanför spelaren visar en liten miniatyr av bilden (max 64×64, överst i bubblan, texten under). Gäller både den egna hjälten och andra spelare (bild-URL:en skickas med i presence som `si`, valideras med samma regler som i loggen).
+- Bilden i chatten är inte längre klickbar — ingen länk, ingen ny flik. v219:s scroll fungerar fortfarande (mushjulet scrollar loggen när chatten är öppen).
+- **Att veta:** miniatyren dyker upp när bilden laddats klart; trasig bild ger ingen miniatyr (texten visas ändå). Loggen renderas om var 3:e s som förut.
+**Filer:** index.html, test.html, version.json, js/3-strid.js, js/5-grafik.js, js/10-v11.js
+
 ### v220 · 2026-12-09 · Muse
 **Kategorier:** UI, Chatt
 - Bildlänkar i chatten visas som bilder: en URL som slutar på .png/.jpg/.jpeg/.gif/.webp renderas inline i chattloggen, under texten i samma meddelande. Klick på bilden öppnar den i full storlek i en ny flik.

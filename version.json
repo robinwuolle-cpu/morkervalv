@@ -1,1 +1,1 @@
-{"v": 220, "note": "Bildlänkar i chatten visas som bilder: en URL som slutar på .png/.jpg/.jpeg/.gif/.webp renderas inline i chattloggen (klick öppnar bilden i ny flik)."}
+{"v": 221, "note": "Chatt-bilder: bild-URL:en skrivs inte längre ut i chatten (bara bilden visas), bilden är inte klickbar, och pratbubblan ovanför spelaren visar en liten miniatyr av bilden."}

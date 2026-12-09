@@ -558,19 +558,22 @@ function addChat(ch,n,t){chatLog.push({ch,n,t,at:performance.now()});if(chatLog.
    bilden byggs med DOM-noder (aldrig innerHTML) så länktexten kan inte injicera HTML. */
 const IMGRE=/https?:\/\/[^\s<>"']+?\.(?:png|jpe?g|gif|webp)(?:[?#][^\s<>"']*)?(?=[\s<>"'.,;:!?)]|$)/gi;
 function chatImgs(t){const out=[];IMGRE.lastIndex=0;let m;while((m=IMGRE.exec(t))&&out.length<2){const u=m[0].replace(/[.,;:!?)]+$/,'');try{const p=new URL(u);if(p.protocol==='http:'||p.protocol==='https:')out.push(p.href)}catch(e){}}return out}
+/* v221 · URL:en skrivs aldrig ut — chatNoImgs stryker bild-URL:er ur den visade texten
+   (lagrad text orörd). Kvarvarande text städas: dubbla mellanslag + mellanslag före skiljetecken. */
+function chatNoImgs(t){return t.replace(IMGRE,'').replace(/\s{2,}/g,' ').replace(/\s+([.,;:!?])/g,'$1').trim()}
 function renderChatLog(){const c=$('#clog');if(!c)return;const open=!chatF.hidden,now=performance.now();const L=chatLog.slice(open?-30:-12);
- c.replaceChildren(...L.map(l=>{const d=el('div');const b=el('b',{textContent:'['+CHN[l.ch]+'] '+l.n+': '});b.style.color=CHC[l.ch];d.append(b,document.createTextNode(l.t));
- for(const u of chatImgs(l.t)){const a=el('a',{href:u,target:'_blank',rel:'noopener',title:'Öppna bilden i ny flik'});const im=el('img',{src:u,loading:'lazy',className:'cimg',alt:'Bild från chatten'});im.onerror=()=>a.remove();a.append(im);d.append(a)}return d}));c.classList.toggle('open',open);c.scrollTop=c.scrollHeight}
+ c.replaceChildren(...L.map(l=>{const d=el('div');const b=el('b',{textContent:'['+CHN[l.ch]+'] '+l.n+': '});b.style.color=CHC[l.ch];d.append(b);const txt=chatNoImgs(l.t);if(txt)d.append(document.createTextNode(txt));
+ for(const u of chatImgs(l.t)){const im=el('img',{src:u,loading:'lazy',className:'cimg',alt:'Bild från chatten'});im.onerror=()=>im.remove();d.append(im)}return d}));c.classList.toggle('open',open);c.scrollTop=c.scrollHeight}
 setInterval(()=>{if(chatLog.length)renderChatLog()},3000);
 function sendChat(t){t=clean(t).slice(0,120);if(!t||!hero)return;if(t[0]==='/'){const c=t.slice(1).split(' ')[0].toLowerCase();const map={dansa:'dans',dans:'dans',vinka:'vinka',sitt:'sitt',skratta:'skratta',buga:'buga'};if(map[c]){emote(map[c]);return}}
  if(chatCh==='p'&&!P.party){msg('Du är inte i en grupp');return}if(chatCh==='g'&&!hero.guild){msg('Du är inte med i en guild');return}if(chatCh==='w'&&!whisperTo){msg('Välj vem du viskar till');return}
- if(chatCh==='a'||chatCh==='n'){P.say=t.slice(0,60);P.bub=performance.now()}
+ if(chatCh==='a'||chatCh==='n'){P.say=chatNoImgs(t).slice(0,60);P.sayImg=chatImgs(t)[0]||null;P.bub=performance.now()}
  addChat(chatCh,hero.name+(chatCh==='w'?' → '+whisperName:''),t);
  if(room)room.emit('chat',{ch:chatCh,t,n:hero.name,z:Z.z,pid:P.party?P.party.id:'',g:hero.guild?hero.guild.id:'',to:whisperTo}).catch(()=>{})}
 function onChat(m){if(m.sameTab||!hero)return;if(!nearOk(m))return;ttsChat(m);const d=m.data||{},ch=d.ch;const t=clean(d.t).slice(0,120),n=clean(d.n).slice(0,16)||'Någon';if(!t||!CHN[ch]||ch==='s')return;
  if(ch==='a'&&(!Z||d.z!==Z.z))return;if(ch==='p'&&(!P.party||d.pid!==P.party.id))return;if(ch==='g'&&(!hero.guild||d.g!==hero.guild.id))return;if(ch==='w'&&d.to!==myLab)return;
  if(ch==='w'){whisperTo=m.peer;whisperName=n}addChat(ch,n,t)}
-function emote(k){if(!EMO[k])return;P.em={k,t:performance.now()};if(k==='skratta'){P.say='Haha!';P.bub=performance.now()}if(k==='vinka'){P.say='Hej!';P.bub=performance.now()}}
+function emote(k){if(!EMO[k])return;P.em={k,t:performance.now()};P.sayImg=null;if(k==='skratta'){P.say='Haha!';P.bub=performance.now()}if(k==='vinka'){P.say='Hej!';P.bub=performance.now()}}
 /* =================== party =================== */
 let pinv=null;
 function partyInvite(q){if(!room){msg('Kräver uppkoppling');return}if(P.party&&P.party.lead!==myLab){msg('Bara gruppledaren kan bjuda in');return}if(P.party&&P.party.mem.length>=5){msg('Gruppen är full');return}
@@ -792,16 +795,20 @@ function peerInterp(q,dt){const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,d
  else{const l=sm[n-1];if(rt>=l.t){x=l.x;y=l.y;const p=sm[n-2];if(p&&rt-l.t<110&&l.t-p.t<450&&l.h===l.t){const f=(rt-l.t)/(l.t-p.t||1);x=l.x+(l.x-p.x)*f;y=l.y+(l.y-p.y)*f}}
   else for(let i=n-2;i>=0;i--){const a=sm[i],b=sm[i+1];if(rt>=a.t){const f=(rt-a.t)/((b.t-a.t)||1);x=a.x+(b.x-a.x)*f;y=a.y+(b.y-a.y)*f;break}}}
  if(Math.hypot(x-q.x,y-q.y)>500){q.x=x;q.y=y}else{const k=Math.min(1,dt*30);q.x+=(x-q.x)*k;q.y+=(y-q.y)*k}}
+/* v221 · peer-bubbla med bildminiatyr: si = första bild-URL:en i avsändarens bubbeltext.
+   Valideras med chatImgs (samma regler som i loggen) så en ful presence inte kan
+   plantera vilken URL som helst. Bildlös text nollställer miniatyren. */
+function peerSay(q,s,now){const nsi=typeof s.si==='string'?chatImgs(s.si)[0]||null:null;if((typeof s.s==='string'&&s.s&&s.s!==q.say)||nsi!==q.sayImg){q.say=typeof s.s==='string'?clean(s.s).slice(0,60):'';q.sayImg=nsi;q.bub=now}}
 function onPeers(ch){const now=performance.now(),seen=new Set();
  for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
-  let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',bub:-1e9};peers.set(p.peer,q)}
+  let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
   q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;q.lk=fixLook(s.lk);q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.mt=Array.isArray(s.mt)?s.mt.slice(0,4).map(v=>Math.max(0,num(v))):null;q.ra=raIn(s.ra);q.dr=drIn(s.dr);q.drs=s.drs?1:0;q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;
   q.bgs=s.bgs&&typeof s.bgs==='object'&&Array.isArray(s.bgs.p)?{p:s.bgs.p.slice(0,3).map(v=>Math.max(-100,Math.min(100,num(v)))),s:(Array.isArray(s.bgs.s)?s.bgs.s:[0,0]).slice(0,2).map(v=>Math.max(0,Math.min(400,num(v)))),w:s.bgs.w==='a'||s.bgs.w==='h'?s.bgs.w:'',k:num(s.bgs.k)}:null;
   if(s.sw!==q.lsw){q.lsw=s.sw;q.swing=.25}
-  if(typeof s.s==='string'&&s.s&&s.s!==q.say){q.say=clean(s.s).slice(0,60);q.bub=now}}
+  peerSay(q,s,now)}
  for(const k of [...peers.keys()])if(!seen.has(k)){peers.delete(k);if(P.party){if(P.party.lead===myLab&&P.party.mem.some(x=>x.p===k)){P.party.mem=P.party.mem.filter(x=>x.p!==k);partyBroadcast();if(P.party.mem.length<=1)P.party=null}else if(P.party.lead===k){P.party=null;msg('Gruppledaren lämnade, gruppen upplöstes')}}if(P.duel&&P.duel.with===k)P.duel=null}}
 function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero)return;const q=peers.get(m.peer);if(!q||q.z!==Z.z)return;const duel=P.duel&&P.duel.with===m.peer;
  if(!duel&&!gwOn(q)&&!laEnemy(q)){if(!pvpOn()||!q.pv)return;if(!inArena(P.x,P.y)&&(Z.z==='bg'?!bgEnemy(q):q.fa===FA(hero.race)))return}
@@ -810,7 +817,7 @@ function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)retur
  if(inArena(P.x,P.y)){const opp=Math.max(0,Math.min(4000,num(d.ar,1500)));const E=1/(1+10**((opp-hero.ar)/400));hero.ar=Math.round(hero.ar+32*(1-E));msg('Seger! Arenarating: '+hero.ar)}if(q&&q.by)claimBounty(q.by);dirty=1}
 let presT=0,presK='',ivT=0,ivC=null;
 function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
- const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
+ const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  if(MTR.last&&performance.now()-MTR.last<60000)o.mt=[Math.round(MTR.d),Math.round(MTR.h),Math.round(MTR.th),Math.round((MTR.last-MTR.t0)/100)];if(Z.z==='raid'&&RA.lead&&RA.init)o.ra=raOut();if(Z.z==='drake'){if(DR.lead&&DR.init)o.dr=drOut();if(P.db.stun&&P.db.stun.dr)o.drs=1}if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
  if(Z.z==='bg'){o.bt=bgTeam();if(bgL)o.bgs=bgS}
  const k=JSON.stringify(o);if(k===presK)return;presK=k;o.ts=Math.round(now);room.presence(o).catch(()=>{})}

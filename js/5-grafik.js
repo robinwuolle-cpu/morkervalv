@@ -397,9 +397,20 @@ function drawLoot(l){g.save();g.translate(l.x,l.y);
  else{const c=RAR[l.it.r].c;if(l.it.r>=1){const gr=g.createLinearGradient(0,-90,0,0);gr.addColorStop(0,c+'00');gr.addColorStop(1,c+'66');g.fillStyle=gr;g.fillRect(-6,-90,12,90)}g.fillStyle='#0008';g.fillRect(-8,-6,16,8);g.fillStyle=c;g.fillRect(-7,-8,14,6)}
  g.restore()}
 function wrapT(s,max){const w=s.split(' '),out=[];let cur='';for(const x of w){const t=cur?cur+' '+x:x;if(g.measureText(t).width>max&&cur){out.push(cur);cur=x}else cur=t}if(cur)out.push(cur);return out.slice(0,3)}
-function bubble(x,y,s){g.font='600 13px "Alegreya Sans",sans-serif';const ls=wrapT(s,170);const w=Math.max(...ls.map(l=>g.measureText(l).width))+16,h=ls.length*16+10;
+/* v221 · pratbubbla med bildminiatyr: imgU = bild-URL eller null. Miniatyren (max 64x64)
+   ligger överst i bubblan, texten under. Bilden cachas (max 50 URL:er) och ritas först
+   när den laddats (spelet ritar om varje bildruta, så den dyker upp av sig själv).
+   Trasig bild = ingen miniatyr; tom text + ingen miniatyr = ingen bubbla alls. */
+const sayImgC={};
+function sayImgEl(u){let im=sayImgC[u];if(!im){if(Object.keys(sayImgC).length>=50)delete sayImgC[Object.keys(sayImgC)[0]];im=new Image();im.onerror=()=>{im._e=1};sayImgC[u]=im;im.src=u}return im}
+function bubble(x,y,s,imgU){g.font='600 13px "Alegreya Sans",sans-serif';let tw=0,th=0,im=null;
+ if(imgU){im=sayImgEl(imgU);if(!im._e&&im.complete&&im.naturalWidth>0){const sc=Math.min(64/im.naturalWidth,64/im.naturalHeight);tw=Math.round(im.naturalWidth*sc);th=Math.round(im.naturalHeight*sc)}}
+ const ls=s?wrapT(s,170):[];const twd=ls.length?Math.max(...ls.map(l=>g.measureText(l).width)):0;
+ const w=Math.max(twd,tw)+16,h=ls.length*16+10+th+(th&&ls.length?6:0);
+ if(!ls.length&&!th)return;
  g.fillStyle='#f3ead8';g.beginPath();g.roundRect(x-w/2,y-h,w,h,8);g.fill();g.beginPath();g.moveTo(x-5,y);g.lineTo(x+5,y);g.lineTo(x,y+6);g.fill();
- g.fillStyle='#1a1010';g.textAlign='center';ls.forEach((l,i)=>g.fillText(l,x,y-h+19+i*16))}
+ if(th)g.drawImage(im,x-tw/2,y-h+5,tw,th);
+ g.fillStyle='#1a1010';g.textAlign='center';ls.forEach((l,i)=>g.fillText(l,x,y-h+19+th+(th?6:0)+i*16))}
 function tag(x,y,name,col,hp,font){g.font=font||'700 13px "Alegreya Sans",sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText(name,x+1,y+1);g.fillStyle=col;g.fillText(name,x,y);
  if(hp!=null){g.fillStyle='#000a';g.fillRect(x-18,y+4,36,4);g.fillStyle='#d23';g.fillRect(x-18,y+4,36*hp,4)}}
 function hole(x,y,r,a){const sx=(x-camX)/FS,sy=(y-camY)/FS,rr=r/FS;if(sx<-rr||sy<-rr||sx>fog.width+rr||sy>fog.height+rr)return;const gr=fg.createRadialGradient(sx,sy,0,sx,sy,rr);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(.55,'rgba(0,0,0,'+a*.7+')');gr.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=gr;fg.beginPath();fg.arc(sx,sy,rr,0,7);fg.fill()}
@@ -509,8 +520,8 @@ function draw(now){const tm=now/1000;
  LBL.length=0;const lootLbl=[];{const LL=loot.filter(l=>l.k==='sak'&&l.it&&Math.hypot(l.x-P.x,l.y-P.y)<280);if(LL.length>14)LL.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(const l of loot)if(l.k==='sak')l._ly=null;for(const l of LL.slice(0,14)){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';const w=g.measureText(l.it.n).width+10;let y=l.y+8;
   for(let i=0,gd=0;i<LBL.length&&gd<300;i+=3,gd++){if(Math.abs(LBL[i]-l.x)<(LBL[i+1]+w)/2&&Math.abs(LBL[i+2]-y)<18){y=LBL[i+2]+18;i=-3}}
   if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);lootLbl.push({x:l.x,w,y,c:RAR[l.it.r].c,n:l.it.n})}}
- for(const q of peers.values()){if(q.z!==Z.z||q.lk.st||underHud(q.x,q.y-112))continue;const oy=q.lk.mo?(MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly?34:4):0;tag(q.x,q.y-127-oy,dispName(q.n,q.lk.ti)+' · '+q.l,nmCol(q));hpBar(q.x,q.y-107-oy,q.hp);if(q.gn)tag(q.x,q.y-112-oy,'<'+q.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q.bub<6000)bubble(q.x,q.y-(q.gn?140:126)-oy,q.say)}
- {const oy=P.mounted?(flying()?34:4):0;tag(P.x,P.y-127-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(P.x,P.y-107-oy,P.hp/S.mhp);if(hero.guild)tag(P.x,P.y-112-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?140:126)-oy,P.say)}
+ for(const q of peers.values()){if(q.z!==Z.z||q.lk.st||underHud(q.x,q.y-112))continue;const oy=q.lk.mo?(MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly?34:4):0;tag(q.x,q.y-127-oy,dispName(q.n,q.lk.ti)+' · '+q.l,nmCol(q));hpBar(q.x,q.y-107-oy,q.hp);if(q.gn)tag(q.x,q.y-112-oy,'<'+q.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q.bub<6000)bubble(q.x,q.y-(q.gn?140:126)-oy,q.say,q.sayImg)}
+ {const oy=P.mounted?(flying()?34:4):0;tag(P.x,P.y-127-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(P.x,P.y-107-oy,P.hp/S.mhp);if(hero.guild)tag(P.x,P.y-112-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?140:126)-oy,P.say,P.sayImg)}
  const numberScale=SETG.combatText===0?.85:SETG.combatText===2?1.35:1;
  for(const t of txt){
   const number=/^[+-]?\d+(?:!| HP)?$/.test(t.s),crit=/^\d+!$/.test(t.s);
