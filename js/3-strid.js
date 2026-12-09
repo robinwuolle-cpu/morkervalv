@@ -191,6 +191,39 @@ $('#bBag').addEventListener('click',()=>toggleInv());$('#bSoc').addEventListener
 /* context action (button at the top) */
 const actB=$('#act');let ACT=null,actK='';
 const STL={gmp:'Kartportalen · GM-världar',ah:'Öppna auktionshuset',bank:'Öppna banken',smith:'Smedjan',alch:'Brygga hos alkemisten',vendor:'Handla hos handlaren',pvpv:'Gladiatormästaren',barber:'Barberaren och transmog',kock:'Laga mat hos kocken',juvel:'Juveleraren',fortr:'Förtrollerskan',story:'Prata med Ilvara',board:'Dagliga uppdrag',qm:'Kvartermästaren',dmaster:'Valvets djup och Mytisk+',wp:'Använd waypointstenen',tomte:'Prata med Tomten',qg:'Uppdrag',raidd:'Raidens svårighetsgrad'};
+/* fiske vid vatten utan utplacerat fiskeställe: står du på en landruta intill en
+   vattenruta (M===3) skapas ett fiskeställe på strandrutan där du står — samma
+   minispel, samma cooldown (20 s per ställe, sätts i fishEnd) och samma fångst
+   per zon som generatorns ställen (trask=ål, stad=gädda, annars djuphavsfisk).
+   Stället återanvänds så länge du står kvar (samma ruta) och ritas som de andra
+   (drawFishSpot). Zoner utan vatten (dungeons, interiörer, raid, frost, oken,
+   aska, helv, himmel) får inget — där finns inga vattenrutor att stå intill. */
+function wildFish(now){
+ if(!Z||!Z.M)return null;
+ const tx=Math.floor(P.x/T),ty=Math.floor(P.y/T),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ let shore=null;
+ if(at(tx,ty)===0){for(const [dx,dy] of dirs)if(at(tx+dx,ty+dy)===3){shore=[tx,ty];break}}
+ if(!shore){
+  /* vadar i vattnet: närmaste landruta intill vatten inom räckhåll */
+  if(at(tx,ty)!==3)return null;
+  let best=null,bd=1e9;
+  for(let y=ty-2;y<=ty+2;y++)for(let x=tx-2;x<=tx+2;x++){
+   if(at(x,y)!==0)continue;
+   let w=false;for(const [dx,dy] of dirs)if(at(x+dx,y+dy)===3){w=true;break}
+   if(!w)continue;
+   const d=Math.hypot((x+.5)*T-P.x,(y+.5)*T-P.y);
+   if(d<bd){bd=d;best=[x,y]}
+  }
+  if(!best||bd>70)return null;
+  shore=best;
+ }
+ const sx=(shore[0]+.5)*T,sy=(shore[1]+.5)*T;
+ /* återanvänd ett ställe som redan finns på samma ruta (utplacerat eller vilt) */
+ for(const f of Z.fish)if(Math.hypot(f.x-sx,f.y-sy)<30)return now>=f.cd&&Math.hypot(f.x-P.x,f.y-P.y)<55?f:null;
+ const f={x:sx,y:sy,f:Z.z==='trask'?'al':Z.z==='stad'?'gadda':'djupfisk',cd:0};
+ Z.fish.push(f);
+ return Math.hypot(f.x-P.x,f.y-P.y)<55?f:null;
+}
 /* under fiskespelet (FG) blir attack-knappen "Dra in" — annars skulle A starta om kastet i stället för att dra in */
 function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&&FG.f)return{k:'reel',l:'Dra in'};const now=performance.now();if(Z.mon&&Math.hypot(Z.mon.x-P.x,Z.mon.y-P.y)<130)return{k:'mon',l:'Salutera monumentet'};{const a10=act10();if(a10)return a10}
  if(Z.doors)for(const d of Z.doors)if(Math.hypot(d.x-P.x,d.y-P.y)<52)return{k:'door',d,l:d.l};
@@ -198,6 +231,7 @@ function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&
  for(const w of Z.wps)if(Math.hypot(w.x-P.x,w.y-P.y)<60)return{k:'wp',l:'Använd waypointen'};
  for(const c of Z.chests)if(!hero.ch.includes(c.id)&&Math.hypot(c.x-P.x,c.y-P.y)<55)return{k:'chest',c,l:'Öppna den dolda kistan'};
  for(const f of Z.fish)if(now>=f.cd&&Math.hypot(f.x-P.x,f.y-P.y)<55)return{k:'fish',f,l:'Fiska'};
+ {const wf=wildFish(now);if(wf)return{k:'fish',f:wf,l:'Fiska'}}
  for(const n of Z.npcs)if(!npcAsleep(n)&&Math.hypot(n.x-P.x,n.y-P.y)<60)return{k:'npc',n,l:'Prata med '+n.n};
  for(const n of Z.nodes)if(now>=n.cd&&Math.hypot(n.x-P.x,n.y-P.y)<40)return{k:'node',n,l:(n.ore?'Bryt ':'Plocka ')+MATN[n.m].toLowerCase()};
  for(const p of Z.plots)if(p.seller&&Math.hypot(p.x-P.x,p.y-P.y)<55)return{k:'plot',p,l:'Titta i '+p.sn+'s stånd'};

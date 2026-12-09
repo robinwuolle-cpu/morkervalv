@@ -55,6 +55,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v173 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Buggfix
+- Fiska längs alla vattendrag: "Fiska" dyker upp var som helst intill vatten, inte bara vid utplacerade fiskeställen. Står du på en strandruta intill vatten (eller vadar nära stranden) skapas ett fiskeställe där — samma minispel, samma 20 s cooldown per ställe och samma fångst per zon som förut (trask=Träskål, Kronstad=Gädda, annars Djuphavsfisk).
+- Befintliga fiskeställen är orörda och vinner om de finns i räckhåll. Zoner utan vatten (dungeons, interiörer, raid, frost, oken, aska, helv, himmel) får ingen fiske — där finns inga vattenrutor.
+- **Att veta:** bara js/3-strid.js rörs (ny wildFish + 1 rad i findAct); minispelet, belöningar och "Dra in"-morfningen med kontroll (v166) är oförändrade. Vilda ställen syns bara på den egna klienten och försvinner vid zonbyte. Fiske i lava i vulkan fanns redan via utplacerade ställen — samma regel gäller nu överallt. js/11-start.js orörd (Claudes raid-claim). Ombaserad från v169 till v173 mot v172 (bagen v168, aim v169, skip v170, bot-spegeln v171, bag-scroll v172 landade emellan) — bara versionsbumpar, inga hunks droppade.
+**Filer:** js/3-strid.js, js/10-v11.js, version.json, index.html, test.html
+
 ### v172 · 2026-12-09 · Muse
 **Kategorier:** UI, väskan
 - Väskans eq-flik är nu fast höjd utan hel-scroll: panelen (`#pnl`) och `#pnlB` har `overflow:hidden`; header, flikar, stats, valuta-rad och "Plocka isär"-raden syns alltid.
