@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v229 · 2026-12-09 · Claude
+**Kategorier:** Balans, Förmågeträd
+- Genomgång av alla 9 klasser (109 noder). Noder utan procent (sekunder, bedövning, murlängd, radie) ändrade fortfarande 12–50 %. Nu mäts den verkliga effekten vid full nivå och skalas så att inget värde ändras mer än 5 %. Kvar: manakostnad avrundas till hela mana (±1).
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v228 · 2026-12-09 · Claude
 **Kategorier:** Balans, Förmågeträd
 - Robin (23:45): alla noder i förmågeträden försvagade. `skNodes` lindas: procentnoder skalas så att full nivå ger högst 5 % totalt (t.ex. +10 %×5 → +1 % per poäng; +8 %×3 → +1,67 %). Övriga noder (sekunder, radie, rutor) ger totalt lika mycket som en poäng gav förut. Beskrivningarna visar de nya värdena.

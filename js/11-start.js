@@ -1824,8 +1824,12 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 {
  const pctOf=d=>{const m=String(d||'').match(/(\d+(?:[.,]\d+)?)\s*%/);return m?parseFloat(m[1].replace(',','.')):0};
  const fmt=v=>(Math.round(v*100)/100).toString().replace('.',',');
- {const _sk=skNodes;skNodes=function(){const N=_sk.apply(this,arguments);try{return N.map(n=>{if(!n||n.weak||!n.ap)return n;const mx=Math.max(1,n.max|0),p=pctOf(n.d);
-  const s=p>0?Math.min(1,5/(p*mx)):1/mx,ap=n.ap;
+ {const _sk=skNodes;skNodes=function(){const N=_sk.apply(this,arguments),A=arguments;try{return N.map(n=>{if(!n||n.weak||!n.ap)return n;const mx=Math.max(1,n.max|0),p=pctOf(n.d);
+  // mät den verkliga effekten vid full nivå och skala så att inget värde ändras mer än 5 %
+  let s=p>0?Math.min(1,5/(p*mx)):1/mx;const ap=n.ap;
+  try{const ab=A[0],b=JSON.parse(JSON.stringify(ab)),x=JSON.parse(JSON.stringify(ab));ap(x,mx);let rel=0;
+   for(const k in x){if(typeof x[k]!=='number')continue;const o=b[k];if(typeof o==='number'&&o!==0)rel=Math.max(rel,Math.abs(x[k]/o-1));else if(o==null&&k!=='dmx')rel=Math.max(rel,Math.abs(x[k]-1))}
+   if(rel>0)s=Math.min(1,.05/rel)}catch(e){}
   const d=String(n.d).replace(/(\d+(?:[.,]\d+)?)/,v=>fmt(parseFloat(v.replace(',','.'))*s));
   return Object.assign({},n,{weak:1,d,ap:(a,r)=>ap(a,r*s)})})}catch(e){return N}}}
 }
