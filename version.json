@@ -1,1 +1,1 @@
-{"v": 207, "note": "Zon-streaming steg 2: zon-cachen cappas till max 4 zoner (LRU) och grannzonen genereras först nära gränsen. Stridstexter separeras: skada, heal, labels och skada på hjälten får egna banor och driver inte längre upp i namnplattan."}
+{"v": 208, "note": "Loot-labels ligger nu som overlay överst: itemtexten trycks inte längre ner under hjälten när man står på ett item."}

@@ -54,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v208 · 2026-12-09 · Muse
+**Kategorier:** UI, Buggfix, Grafik 2D
+- **Loot-labels som overlay överst (Robin 21:39, skärmbilder).** När hjälten stod på ett loot-item trycktes itemtexten ner under hjälten (`y=P.y+26` i `js/5-grafik.js:498`) och blev svårläst. Nu samlas labels som förut (samma urval: max 14 närmaste inom 280 px, samma dekollision och underHud-regel) men ritas i ett separat overlay-pass sist i världspasset — efter figurer, namnplattor och stridstexter — så itemtexten alltid ligger ovanpå. Nedtrycknings-hacket är borttaget (även pet-varianten `P.py+24`); labeln stannar vid itemets egen position (`l.y+8`) och hoppar inte när man går över itemet. Tryckytan för upphämtning (`LBL`/`_ly`/`_lw`, `js/10-v11.js:246`) pekar på samma y som det som ritas.
+- **Att veta:** samma platta (`#000c`, 17 px), samma RAR-färger och samma typsnitt — bara ordning och y-läge är ändrat. Ingen fast offset uppåt behövs: namnplattan sitter ~135 px ovanför labeln. Verifierat med harness 33/33 PASS mot riktig kod (basen reproducerar buggen) + före/efter-mock — men ej live-testat: kolla att texten stannar vid itemet när du står på det och att tryck på labeln plockar upp.
+**Filer:** `js/5-grafik.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v207 · 2026-12-09 · Muse
 **Kategorier:** Teknik, Strid, UI
 - **Zon-streaming steg 2 (Robin 21:18, 60-listans jobb 1).** Zon-cachen cappas till max 4 zoner (LRU, äldsta icke-aktuella åker ut först). En evictad zon återskapas identiskt från sitt seed — läger-respawn (`Z.cs`) och nod-/fiske-cooldowns bevaras över eviction i `ZSTATE`; minikartan (172 KB/zon) droppas först vid eviction och ritas om från `M`. Nuvarande zon, spelarkartor (`gm:`) och arena-instanser (`ar1:`) evictas aldrig. Grannzonen genereras först när spelaren är ≤15 rutor från kanten; tills dess ritas remsan speglad från eget kantband (byte-identiskt per `wEdgeBand`).

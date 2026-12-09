@@ -495,9 +495,13 @@ function draw(now){const tm=now/1000;
  for(const m of mobs){if(!vis(m,200))continue;const top=m.wb?m.y-150:m.y-m.r*5-14;if(m.hp<m.mhp||m.el){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
   if(m.rare)tag(m.x,top-6,m.rare+' '+m.lv,m.wb?'#ff5a3a':'#ff8a1e');else if(m.el)tag(m.x,top-6,'Mäster-'+MT[m.t].n.toLowerCase()+' '+m.lv,'#f2d04a');
   {const ks=Object.keys(m.db).filter(k=>BFI[k]);if(ks.length){const sz=12,w=ks.length*(sz+2)-2,yy=top-((m.rare||m.el)?24:9);ks.forEach((k,i)=>{const d=m.db[k];if(!d._m||d.t>d._m)d._m=d.t;bfDraw(g,m.x-w/2+sz/2+i*(sz+2),yy,sz,{k,t:d.t,max:d._m})})}}}
- LBL.length=0;{const LL=loot.filter(l=>l.k==='sak'&&l.it&&Math.hypot(l.x-P.x,l.y-P.y)<280);if(LL.length>14)LL.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(const l of loot)if(l.k==='sak')l._ly=null;for(const l of LL.slice(0,14)){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';const w=g.measureText(l.it.n).width+10;let y=l.y+8;if(Math.abs(l.x-P.x)<70&&l.y>P.y-80&&l.y<P.y+20)y=Math.max(y,P.y+26);if(hero.pet&&Math.abs(l.x-P.px)<60&&l.y>P.py-50&&l.y<P.py+20)y=Math.max(y,P.py+24);
+ /* v208 · loot-labels: samlas här (urval/dekollision/underHud/LBL/_ly/_lw som förut) men
+    RITAS i overlay-passet efter namnplattor och stridstexter — se lootLbl-loopen nedan.
+    Nedtrycknings-hacket är borttaget: y=l.y+8 alltid, så labeln hoppar inte när hjälten
+    går över itemet. Namnplattan sitter ~135 px ovanför (P.y-127), så ingen krock där. */
+ LBL.length=0;const lootLbl=[];{const LL=loot.filter(l=>l.k==='sak'&&l.it&&Math.hypot(l.x-P.x,l.y-P.y)<280);if(LL.length>14)LL.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(const l of loot)if(l.k==='sak')l._ly=null;for(const l of LL.slice(0,14)){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';const w=g.measureText(l.it.n).width+10;let y=l.y+8;
   for(let i=0,gd=0;i<LBL.length&&gd<300;i+=3,gd++){if(Math.abs(LBL[i]-l.x)<(LBL[i+1]+w)/2&&Math.abs(LBL[i+2]-y)<18){y=LBL[i+2]+18;i=-3}}
-  if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);g.fillStyle='#000c';g.fillRect(l.x-w/2,y,w,17);g.fillStyle=RAR[l.it.r].c;g.fillText(l.it.n,l.x,y+13)}}
+  if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);lootLbl.push({x:l.x,w,y,c:RAR[l.it.r].c,n:l.it.n})}}
  for(const q of peers.values()){if(q.z!==Z.z||q.lk.st||underHud(q.x,q.y-112))continue;const oy=q.lk.mo?(MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly?34:4):0;tag(q.x,q.y-127-oy,dispName(q.n,q.lk.ti)+' · '+q.l,nmCol(q));hpBar(q.x,q.y-107-oy,q.hp);if(q.gn)tag(q.x,q.y-112-oy,'<'+q.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q.bub<6000)bubble(q.x,q.y-(q.gn?140:126)-oy,q.say)}
  {const oy=P.mounted?(flying()?34:4):0;tag(P.x,P.y-127-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(P.x,P.y-107-oy,P.hp/S.mhp);if(hero.guild)tag(P.x,P.y-112-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?140:126)-oy,P.say)}
  const numberScale=SETG.combatText===0?.85:SETG.combatText===2?1.35:1;
@@ -511,6 +515,11 @@ function draw(now){const tm=now/1000;
   g.strokeText(t.s,t.x,t.y);g.fillStyle=crit?'#ffd34d':t.c;g.fillText(t.s,t.x,t.y);
   g.globalAlpha=1;
  }
+ /* v208 · loot-labels som overlay överst: samma platta/färg/typsnitt som förut, men ritas
+    sist i världspasset (efter figurer, namnplattor och stridstexter) så itemtexten alltid
+    ligger ovanpå hjälten i stället för att tryckas ner under honom. LBL/_ly/_lw (tryckytan
+    i js/10-v11.js:246) sattes i samlingssteget ovan och matchar denna y. */
+ for(const lb of lootLbl){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.fillStyle='#000c';g.fillRect(lb.x-lb.w/2,lb.y,lb.w,17);g.fillStyle=lb.c;g.fillText(lb.n,lb.x,lb.y+13)}
  g.restore();
  if(!BM.dead)bmDeadT=0;else if(!bmDeadT)bmDeadT=now;const bmA=BM.dead?Math.max(0,1-(now-bmDeadT-3000)/800):1;
  if(Z.z==='raid'&&BM.mhp>1&&bmA>0){g.save();g.globalAlpha=bmA;const s=bossState()||{},w=Math.min(W*.26,250),x=(W-w)/2,y=26,f=Math.max(0,BM.hp/BM.mhp);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,13,4);g.fill();const gr=g.createLinearGradient(0,y,0,y+7);gr.addColorStop(0,'#ff5a6a');gr.addColorStop(1,'#7a0614');g.fillStyle=gr;g.fillRect(x,y,w*f,7);g.strokeStyle='#c9a26a';g.lineWidth=1;g.beginPath();g.roundRect(x-3,y-3,w+6,13,4);g.stroke();
