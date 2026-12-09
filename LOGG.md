@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v228 · 2026-12-09 · Claude
+**Kategorier:** Balans, Förmågeträd
+- Robin (23:45): alla noder i förmågeträden försvagade. `skNodes` lindas: procentnoder skalas så att full nivå ger högst 5 % totalt (t.ex. +10 %×5 → +1 % per poäng; +8 %×3 → +1,67 %). Övriga noder (sekunder, radie, rutor) ger totalt lika mycket som en poäng gav förut. Beskrivningarna visar de nya värdena.
+- Test: paladin 60, "Helig kraft" 5/5 → skada ×1,05.
+- Ej ändrat: Talanger (talR) och paragonträdet (PTREE) – fråga Robin.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v227 · 2026-12-09 · Claude
 **Kategorier:** UI, Föremål
 - Robin: setbonusar ska bort helt. Raden "Set: … (x/5 på dig) · 2 delar …" på föremålskortet och sektionen "Setbonus · x/8 på dig" visas inte längre; texten om set säger nu att set bara ger utseende.

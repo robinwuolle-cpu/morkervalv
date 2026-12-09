@@ -1819,3 +1819,13 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 }
 // Setbonusar borttagna (Robin 23:40): inga set räknas som aktiva
 {activeSet=function(){return null};setCount=function(){return {}}}
+// ===== Förmågeträd försvagade (Robin 23:45): varje nod ger högst 5 % totalt vid full nivå.
+// Procentnoder skalas så att max-nivån = 5 %; övriga noder (radie, sekunder, effekter) ger högst en poängs effekt totalt. =====
+{
+ const pctOf=d=>{const m=String(d||'').match(/(\d+(?:[.,]\d+)?)\s*%/);return m?parseFloat(m[1].replace(',','.')):0};
+ const fmt=v=>(Math.round(v*100)/100).toString().replace('.',',');
+ {const _sk=skNodes;skNodes=function(){const N=_sk.apply(this,arguments);try{return N.map(n=>{if(!n||n.weak||!n.ap)return n;const mx=Math.max(1,n.max|0),p=pctOf(n.d);
+  const s=p>0?Math.min(1,5/(p*mx)):1/mx,ap=n.ap;
+  const d=String(n.d).replace(/(\d+(?:[.,]\d+)?)/,v=>fmt(parseFloat(v.replace(',','.'))*s));
+  return Object.assign({},n,{weak:1,d,ap:(a,r)=>ap(a,r*s)})})}catch(e){return N}}}
+}
