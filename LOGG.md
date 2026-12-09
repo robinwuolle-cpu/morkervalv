@@ -1,6 +1,6 @@
 # Arbetslogg · Mörkervalv
 
-Delad logg för alla som ändrar i spelet (Robin, Claude, Muse). **Läs den innan du börjar och skriv i den när du är klar.**
+Delad logg för alla som ändrar i spelet (Robin, Claude, Muse, ChatGPT). **Läs den innan du börjar och skriv i den när du är klar.**
 
 ## Regler
 
