@@ -1731,8 +1731,11 @@ requestAnimationFrame(frame);
   [['bPar',174],['bRoll',152],['bRace',130]].forEach(([id,d])=>{const p=place(cx,cy,R2,d,D);css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${D}px;height:${D}px}`)});
   const U=Math.max(42,Math.round(44*k));
   // ult i yttre bågen ovanför; hålls under minikartan så att hudfit inte krymper hela klustret
-  {const p=place(cx,cy,R2,108,U),tr=document.querySelector('.tr'),trB=tr?tr.getBoundingClientRect().bottom:0,maxB=Math.max(8,h-(trB>0?trB:110)-12-U);p.b=Math.min(p.b,maxB);css.push(`#pad #bUlt{right:${p.r}px;bottom:${p.b}px;width:${U}px;height:${U}px}`)}
   const P=Math.max(42,Math.round(44*k)),xr=cx+R2+Math.round(D/2)+Math.round(14*k);
+  {let p=place(cx,cy,R2,108,U);const tr=document.querySelector('.tr'),trB=tr?tr.getBoundingClientRect().bottom:0,maxB=h-(trB>0?trB:110)-12-U;
+   // får den inte plats under minikartan (korta skärmar) hamnar den på nedre raden bredvid dryck och mat
+   if(p.b>maxB)p={r:xr+2*(P+Math.round(8*k)),b:8};
+   css.push(`#pad #bUlt{right:${p.r}px;bottom:${p.b}px;width:${U}px;height:${U}px}`)}
   css.push(`#pad #bPot{right:${xr}px;bottom:8px;width:${P}px;height:${P}px}`);
   css.push(`#pad #bQk{right:${xr+P+Math.round(8*k)}px;bottom:8px;width:${P}px;height:${P}px}`);
   css.push(`#pad #bPar{border-color:#e8e1cf}#pad #bRoll{border-color:#7fd0ff}#pad #bRace{border-color:#d9a441}`);

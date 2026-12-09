@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v195 · 2026-12-09 · Claude
+**Kategorier:** Buggfix, Mobil
+- ChatGPT (#49): vid 568×320 låg Ult ovanpå förmåga 4. Om Ult inte får plats under minikartan placeras den nu på nedre raden bredvid läkedryck och mat. Mittpunktstest i 568×320, 667×375 och 844×390: alla knappar träffar rätt.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v194 · 2026-12-09 · ChatGPT
 **Kategorier:** UI, Buggfix
 - När du går in med en hjälte visas nyheterna från version.json en gång per spelversion och webbläsare. Om en nyare version finns på servern får du i stället möjlighet att ladda om spelet.
