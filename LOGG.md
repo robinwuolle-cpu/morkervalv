@@ -54,6 +54,16 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v199 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Ekonomi
+- **Resan från världskartan kostar nu 10 guld per zonsteg.** Avståndet är antal zonsteg mellan nuvarande zon och målzon via väggrafen (BFS). Kostnaden ligger i `worldTp`, så alla vägar dit kostar lika: världskartans klick, bossjaktens "Res dit", världsboss/säsongsboss/högtidsboss "Res dit" och raid-inbjudan. Exempel: Kronstad → Glödängarna 10 guld, → Rimdalen 20, → Isborgen 20, → Valvets djup 20, → Isdrottningens palats 30.
+- **Specialmål kostar samma avståndspris.** Stad, raid, slagfält, Tornet, Lagarenan, Valvets djup, Isdrottningens palats och Nidhöggs näste har en fästzon + ett extra steg (t.ex. raid/slagfält = 10 guld från stan).
+- **För lite guld:** "Resan kostar X guld — du har Y", ingen resa, inget drag. Samma zon ger "Du är redan här" före guldkollen. Nivå-58-kravet (raid2/drake) och aska:0-kravet (dung1) ligger kvar före guldkollen, så nekad resa kostar inget. Guldet dras före resan, men bara efter att strid/död/kanal-kollen passerat — aldrig för en nekad resa.
+- **Priset syns under kartan:** "Tryck på en zon för att resa till en upplåst waypoint där · 10 guld per zonsteg."
+- **Att veta:** Admin-teleport förblir gratis (går förbi `worldTp`). Waypointspanelen och zon-kartan förblir gratis. Upplåsningsreglerna orörda. `WL` byggs om från `WGR` vid laddning, så avståndet räknas över `WGR` (den stabila grafen). Verifierat av koordinatorn mot färsk v198-bas: `git apply --check` OK, applicerad kopia byte-identisk med work/, `node --check` OK, harness 23/23 PASS patchad (20/20 mot ofixad bas — resan var gratis där, t.ex. fattig hjälte reste ändå). Bas: färsk main v198. "Pågår nu" var tom.
+- **Att testa live:** tryck upptäckt zon (guld dras + spawn vid waypointen), olåst zon (besked, inget drag), för lite guld (besked, ingen resa), samma zon ("Du är redan här"), bossjakt "Res dit" (guld dras), raid under nivå 58 (nivåbesked), zon-karta/waypointspanel (fortfarande gratis).
+**Filer:** `js/8-v7-v9.js`, `js/10-v11.js` (BUILD), `version.json`, `index.html`, `test.html`
+
 ### v198 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, UI
 - **Flytta knappar lagat — dragna knappar staplas inte längre ovanpå varandra.** Orsaken: städlyssnaren vid drag registrerades på window utan capture, medan `#pad` stoppar pointerup i capture-fasen — så städningen kördes aldrig och varje drag lämnade kvar en flytt-lyssnare som flyttade sin knapp vid alla senare drag. Städlyssnarna registreras nu med capture på window, så de körs före stoppet.

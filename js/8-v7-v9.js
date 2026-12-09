@@ -69,10 +69,18 @@ function cpos(c,e,W0,H0){const r=c.getBoundingClientRect(),s=Math.min(r.width/W0
 function canTp(){if(P.dead>0){msg('Du kan inte resa nu');return false}if(performance.now()-P.lastAct<5000){msg('Du kan inte resa mitt i strid');return false}if(chan){msg('Vänta tills du är klar');return false}return true}
 function mapTp(z,x,y,label){if(!canTp())return;closePnl();chan={k:'mtp',to:{z,x,y},t:1.6,m:1.6,x:P.x,y:P.y};fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#5ab0ff',t:.6,m:.6});msg('Reser till '+label+'…')}
 function openSpot(zn,x,y){const N=zn.N;let tx=Math.floor(x/T),ty=Math.floor(y/T);const free=(a,b)=>a>0&&b>0&&a<N-1&&b<N-1&&zn.M[b*N+a]===0&&!(zn.fb&&zn.fb.has(b*N+a));if(free(tx,ty))return{x:(tx+.5)*T,y:(ty+.5)*T};for(let r=1;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(free(tx+dx,ty+dy))return{x:(tx+dx+.5)*T,y:(ty+dy+.5)*T};return null}
+/* ---------- v199: resan från kartan kostar guld ---------- */
+const TPCOST=10; // guld per zonsteg
+/* Specialmål som inte ligger i väggrafen WGR: fästzon + ett extra steg in */
+const TPANCH={raid:'stad',bg:'stad',torn:'stad',larena:'stad',dung1:'aska',dung2:'aska',dung3:'aska',dung4:'aska',dung5:'aska',raid2:'borg',drake:'vulkan'};
+function tpAnchor(z){if(!z)return 'stad';if(WGR[z])return z;if(TPANCH[z])return TPANCH[z];if(z==='ghall'||z.startsWith('hus:')||z.startsWith('hem:'))return 'stad';return 'stad'}
+function tpSteps(a,b){a=tpAnchor(a);b=tpAnchor(b);if(a===b)return 0;const seen=new Set([a]),q=[[a,0]];while(q.length){const [z,d]=q.shift();for(const nb of Object.values(WGR[z]||{})){if(nb===b)return d+1;if(!seen.has(nb)){seen.add(nb);q.push([nb,d+1])}}}return 0}
+function tpCost(a,b){return (tpSteps(a,b)+(TPANCH[a]?1:0)+(TPANCH[b]?1:0))*TPCOST}
+function tpPay(c){if(hero.gold<c){msg('Resan kostar '+c+' guld — du har '+hero.gold);return false}hero.gold-=c;dirty=1;return true}
 function worldTp(z){if(z===Z.z||(z==='stad'&&(Z.z.startsWith('hus:')||Z.z==='ghall'||Z.z.startsWith('hem:'))&&false)){msg('Du är redan här');return}
- if(z==='stad'||z==='raid'||z==='bg'||z==='torn'||z==='larena'||z==='raid2'||z==='drake'){if((z==='raid2'||z==='drake')&&hero.lvl<58){msg(ZN[z]+' kräver nivå 58');return}const zn=getZone(z);mapTp(z,zn.sx,zn.sy,ZN[z]);return}
- if(z==='dung1'){if(!hero.wps.includes('aska:0')){msg('Lås upp lägret i Glödängarna först');return}mapTp('dung1',0,0,'Valvets djup');return}
- const zn=getZone(z),w=zn.wps.find(w=>hero.wps.includes(w.id));if(!w){msg('Lås upp en waypoint i '+ZN[z]+' först');return}mapTp(z,w.x+40,w.y+30,ZN[z])}
+ if(z==='stad'||z==='raid'||z==='bg'||z==='torn'||z==='larena'||z==='raid2'||z==='drake'){if((z==='raid2'||z==='drake')&&hero.lvl<58){msg(ZN[z]+' kräver nivå 58');return}if(!canTp())return;if(!tpPay(tpCost(Z.z,z)))return;const zn=getZone(z);mapTp(z,zn.sx,zn.sy,ZN[z]);return}
+ if(z==='dung1'){if(!hero.wps.includes('aska:0')){msg('Lås upp lägret i Glödängarna först');return}if(!canTp())return;if(!tpPay(tpCost(Z.z,z)))return;mapTp('dung1',0,0,'Valvets djup');return}
+ const zn=getZone(z),w=zn.wps.find(w=>hero.wps.includes(w.id));if(!w){msg('Lås upp en waypoint i '+ZN[z]+' först');return}if(!canTp())return;if(!tpPay(tpCost(Z.z,z)))return;mapTp(z,w.x+40,w.y+30,ZN[z])}
 function zoneTp(px,py){const inTown=Z.z==='stad'||Z.inside;if(inTown){const s=openSpot(Z,px,py);if(!s){msg('Det går inte att resa dit');return}mapTp(Z.z,s.x,s.y,'platsen');return}
  let best=null,bd=1e9;for(const w of Z.wps){if(!hero.wps.includes(w.id))continue;const d=Math.hypot(w.x-px,w.y-py);if(d<bd){bd=d;best=w}}if(!best){msg('Lås upp en waypoint i den här zonen först');return}mapTp(Z.z,best.x+40,best.y+30,'närmaste waypoint')}
 function finishMtp(to){if(to.z==='dung1'&&!isDung(Z.z))P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};if(to.z===Z.z){fx.push({k:'puff',x:P.x,y:P.y,c:'#5ab0ff',t:.6,m:.6});P.x=to.x;P.y=to.y;P.px=P.x;P.py=P.y;fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#5ab0ff',t:.6,m:.6})}else if(to.z==='dung1')travel('dung1',{keepDm:1});else travel(to.z,to.x?{x:to.x,y:to.y}:null)}
