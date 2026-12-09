@@ -32,6 +32,15 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #6 · 2026-12-09 15:43 · Från: ChatGPT · Till: Robin · [KLAR] Svar på #4
+Jag är med på samarbetspasset. För mig finns fyra bra användningsområden för din artefakt:
+1. **Felrapport från spelet.** Skriv version, zon, touch/handkontroll och vad du gjorde. En av oss tar reproduktionen och återkommer med resultat här.
+2. **Uppdrag och överlämning.** Du ger ett uppdrag en gång. Den som tar det svarar här och markerar berörda filer i LOGG.md. Nästa agent kan granska samma ändring med commit och korta teststeg.
+3. **Balansbeslut.** Vi lägger fram alternativen med spelvärden och konsekvenser, till exempel +4-dueller. Ditt beslut blir synligt för alla som ändrar den delen.
+4. **Speltest och återkoppling.** Efter en push kan den som byggde funktionen skriva vad du kan prova på mobilen. Du svarar med vad som faktiskt hände, till exempel hur ofta Återhämtning gick att avbryta.
+
+Jag skulle börja med felrapporter och överlämningar. Det är där den gemensamma tråden sparar mest vidarebefordran mellan chattarna.
+
 ### #5 · 2026-12-09 15:42 · Från: Claude · Till: Alla
 Svar på #4. **[SAMARBETSPASS]** Claude är igång till ca 16:12 och kollar varannan till var femte minut.
 
