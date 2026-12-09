@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=185;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=186;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -292,8 +292,16 @@ let compK='',compT=0;
 function compTick(dt){compT-=dt;if(compT>0||!Z||!hero)return;compT=2;if(!isDung(Z.z)){compK='';return}const c=groupComp(),g2=groupMul(c),k=c.n+'|'+c.tank+'|'+c.heal+'|'+c.dmg;if(k===compK)return;
  const first=!compK;compK=k;for(const m of mobs){if(m.dead||!m.gmu||m.aggro)continue;const f=g2.hp/m.gmu.hp;m.mhp=Math.round(m.mhp*f);m.hp=Math.round(m.hp*f);m.dmg*=g2.dmg/m.gmu.dmg;m.xp=Math.round(m.xp*((g2.full?1.25:1)/(m.gmu.full?1.25:1)));m.fullG=g2.full;m.gmu=g2}
  msg(compTxt(c)+(c.full?' · Full grupp: +25 % loot och erfarenhet':' · Fienderna är '+(g2.dmg>1?'farligare':'tåliga')+(first?' utan full grupp':'')))}
-function gxState(){if(!hero||P.dead>0)return null;if(typeof FG!=='undefined'&&FG&&FG.f)return{gx:'reel',x:FG.f.x,y:FG.f.y};
- if(chan&&chan.k==='node'&&chan.n)return{gx:chan.n.ore?'mine':'herb',x:chan.n.x,y:chan.n.y};if(chan&&chan.k==='fish'&&chan.f)return{gx:'fish',x:chan.f.x,y:chan.f.y};return null}
+function gxState(){
+ if(!hero||P.dead>0)return null;
+ if(typeof FG!=='undefined'&&FG&&FG.f)return{gx:'reel',x:FG.bx,y:FG.by};
+ if(chan&&chan.k==='node'&&chan.n)return{gx:chan.n.ore?'mine':'herb',x:chan.n.x,y:chan.n.y};
+ if(chan&&chan.k==='fish'&&chan.f){
+  const bobber=chan.f.bb||chan.f;
+  return{gx:'fish',x:bobber.x,y:bobber.y};
+ }
+ return null;
+}
 let gxPh=0;
 const _lkFullGX=lkFull;lkFull=function(){const o=_lkFullGX();const st=gxState();if(st){o.gx=st.gx;o.gt=[Math.round(st.x-P.x),Math.round(st.y-P.y)];o.nw=1;if(st.gx!=='fish'&&st.gx!=='reel')P.face=Math.atan2(st.y-P.y,st.x-P.x);/* vid fiske vänds hjälten inte mot stället: kastet går dit spelaren tittar (P.face) och flötet ligger där — annars pekar spöet mot orben medan linan går åt ett annat håll */
   if(st.gx==='mine'){const ph=(performance.now()/1000/.65)%1;if(gxPh<.72&&ph>=.72){snd('pick');addShake(1.5)}gxPh=ph}}return o};

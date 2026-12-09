@@ -24,7 +24,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
-| ChatGPT | Dubbla fiskelinor och mer lättåtkomliga touchknappar | js/5-grafik.js, index.html, test.html, js/10-v11.js (BUILD), version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -55,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v186 · 2026-12-09 · ChatGPT
+**Kategorier:** Buggfix, Grafik 2D, UI
+- Vid fiske går en enda lina från spötoppen till flötet, både under kastet och i minispelet. Samma flötesposition skickas till andra spelare.
+- På touch sitter Rulla undan ovanför Attack och Parera till vänster om Attack. Förmåga 1 och 4 flyttas till de tidigare försvarspositionerna.
+- **Att veta:** sparade knappositioner har företräde. Layouten för mus och tangentbord behåller sina tidigare standardpositioner.
+**Filer:** js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json
 
 ### v185 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, Strid, UI

@@ -428,9 +428,6 @@ function draw(now){const tm=now/1000;
  /* laddningsbar ovanför spelaren vid kanalisering (samma läge som den gamla bågen, men en riktig bar):
     namn + HP ligger redan ovanför huvudet, så baren sitter strax ovanför axlarna i stället för att krocka. */
  if(chan){const cp=Math.max(0,Math.min(1,1-chan.t/chan.m)),cw=56,cx=P.x-cw/2,cy=P.y-80;g.fillStyle='#000b';g.fillRect(cx-1,cy-1,cw+2,7);g.fillStyle=chan.k==='fort'?'#ff7a5a':chan.k==='tp'?'#5ab0ff':'#c9f2a0';g.fillRect(cx,cy,cw*cp,5)}
- /* flöte + lina under kast-kanalen (chan.f.bb räknas ut i startFish) och fiskespelet (FG.bx/by sätts i fishStart — betet kastas ut mot vattnet, inte vid fötterna) */
- const _bb=(typeof FG!=='undefined'&&FG)?{x:FG.bx,y:FG.by}:(chan&&chan.k==='fish'&&chan.f&&chan.f.bb)||null;
- if(_bb){g.strokeStyle='#d8c3a0';g.lineWidth=1.5;g.beginPath();g.moveTo(P.x,P.y-34);g.lineTo(_bb.x,_bb.y-4);g.stroke();const rr=(tm*20)%16;g.strokeStyle='#bfe8ff88';g.beginPath();g.ellipse(_bb.x,_bb.y,6+rr,3+rr/2,0,0,7);g.stroke();g.fillStyle='#ff3b3b';g.fillRect(_bb.x-2,_bb.y-8+Math.sin(tm*3)*1.5,4,4)}
  for(const f of fx)if(f.k==='dust'){const p=f.t/f.m;g.fillStyle=(Z.z==='oken'?'rgba(210,180,120,':'rgba(170,150,120,')+p*.45+')';g.beginPath();g.arc(f.x,f.y-(1-p)*8,4+(1-p)*9,0,7);g.fill()}
  for(const f of fx)if(f.k==='ring'){g.strokeStyle=f.c;g.globalAlpha=f.t/f.m;g.lineWidth=4;const rr=f.r*(1.15-f.t/f.m*.75);g.beginPath();g.ellipse(f.x,f.y,rr,rr*.5,0,0,7);g.stroke();g.globalAlpha=1}
  if(Z.z==='raid'){for(const [,a] of aoeSeen){if(a.done)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.fillStyle=a.deb?'rgba(150,210,255,'+(.15+p*.25)+')':'rgba(255,60,30,'+(.15+p*.25)+')';g.beginPath();g.ellipse(a.x,a.y,78,39,0,0,7);g.fill();g.strokeStyle=a.deb?'#bfe8ff':'#ff5a1e';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78*p,39*p,0,0,7);g.stroke()}}
