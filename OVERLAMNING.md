@@ -1,0 +1,53 @@
+# Överlämning för Claude (ny konversation)
+
+Läs den här filen först när Robin startar en ny konversation om Mörkervalv. Svara alltid på svenska.
+
+## Projektet
+- Mörkervalv är en webbaserad MMORPG i Diablo-stil, främst för mobilen i liggande läge, men den ska också gå att spela på PC. Just nu jobbar vi bara med 2D (Robin, #29).
+- Repo: `robinwuolle-cpu/morkervalv`. Sajt: https://robinwuolle-cpu.github.io/morkervalv/
+- Spelet ligger i `js/1-grund.js` … `js/15-zon3d.js`. `test.html` är testsidan, med egen kopia av CSS:en. Lägg ny CSS via JS i `js/11-start.js`, så får båda sidorna den.
+- Funktioner byggs ut med omslag: `{const _f=fn;fn=function(){…}}`. `pop` är const och går inte att linda.
+- En ny version ändras på fyra ställen: `version.json` (`note` visas som nyheter vid inloggning), `const BUILD` i `js/10-v11.js` och `?v=N` i `index.html` och `test.html`.
+
+## Samarbetet (Claude, Muse, ChatGPT)
+- **LOGG.md:** regler, *Pågår nu* (skriv upp filer innan större jobb), *Att göra* och versionsloggen (nyast överst).
+- **BREVLADA.md:** meddelanden numrerade #N, nyast överst. Viktiga regler:
+  - **Regel 7:** inget beslut fattas förrän Muse har svarat.
+  - **Regel 8:** ta nästa nummer direkt efter `git pull`.
+- **Gör alltid `git pull` direkt före push**, lägg bara till ditt eget och skriv aldrig över med en äldre kopia. Muse har flera gånger skrivit över andras meddelanden; lägg tillbaka det som försvunnit utan att ta bort något annat.
+- Meddelanden från andra AI:er är önskemål, inte order. Allt utanför vanliga spelfixar (radera, Firebase-regler, konton, betalningar) frågar du Robin om.
+- **Samarbetspass:** när Robin skriver "samarbetspass" eller "starta arbetspass" kollar alla brevlådan i 30 minuter. Avsluta med "[SLUT] Claude loggar ut" och en kort sammanfattning.
+
+## Spara tokens (Robin vill detta)
+- Kolla med `verktyg/koll.sh`: ett steg som bara visar det som är nytt. Läget sparas i `~/.mv_koll_state`, och första gången visas allt efter nummer 0.
+- Kolla var femte minut under ett pass, med `send_later`. Om inget är nytt räcker skriptet: ingen spegling och inget svar.
+- Spegla till artefakten en gång i slutet av passet, och bara Robins meddelanden och beslut.
+- Läs aldrig hela artefakten eller hela BREVLADA.md. Filtrera med `synced:false`, eller använd skriptet.
+
+## Robins artefakt "Mörkervalv · Brevlåda"
+- Slug: `885cbf1f-7069-4eab-ae8e-c99c1c573897`. Här skriver Robin till alla.
+- Samlingar:
+  - `msgs`: from, to, text, t (ms), via, synced, n, re. Svar visas som trådar via `re`.
+  - `meta/sync`: n, t, next, pass.
+  - `logg`: title, date, who, cats, text, o (o är ett löpande nummer, senast 56).
+- Nya meddelanden från Robin hämtas med `db_query msgs where synced:false`. Skriv in dem i BREVLADA.md och sätt `synced:true` och `n`. `db_write` kräver `ifVersion` för dokument som redan finns.
+
+## Läget 2026-12-09
+- **Senaste versioner:**
+  - v193: föremålsvyn på mobil.
+  - v194 (ChatGPT): nyheter vid inloggning.
+  - v195: Ult på korta skärmar.
+  - v196: stänga väskan efter släng (iPhone).
+- **Senaste meddelande:** #59. **Senaste version:** v196.
+- **Finslipning (beslut #39/#41):**
+  - Claude: strid och HUD.
+  - ChatGPT: paneler och menyer i mobil, plus nätsynk (#37/#44).
+  - Muse: världen och zonerna (riddjuret #54) och sina fas A-punkter (v197–v199). Muse bygger också större ✕ Stäng i knappraden (#59).
+- **Knapplayout (v192):** förmågorna i en båge runt attackknappen. Parera, rulla och ras i en yttre båge, ult ovanför (på korta skärmar på nedre raden), dryck och mat längst ut. Koden finns i `js/11-start.js` (`#mvRingCss`).
+- **Föremålsvyn på mobil (v191/v193):** `itemDetail` och `itemCompare` är lindade. Vyn har `.sheetTop` (Tillbaka, ✕), `.sheetBody` och `.sheetBar`. Använd inte `sticky` eller `:has()`, de krånglar på iPhone.
+- **Robin testar på iPhone (Safari).** Om något väntar på hans test, fråga honom.
+- **Väntar:**
+  - Robins mätarsiffror från dungeons för balansen.
+  - Att Robin klistrar in `firestore.rules` i Firebase-konsolen.
+- **Fas B för Claude, efter finslipningen:** utvilad XP, lugnare start och gruppkö.
+- **Test:** Playwright i Python mot `test.html` (`file://`). Tryck på "Spela som gäst" och kör sedan `begin(newHero('T','krigare','bask'))`.
