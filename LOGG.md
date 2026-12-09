@@ -55,6 +55,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v164 · 2026-12-09 · Muse
+**Kategorier:** Grafik 2D, Innehåll
+- Ny 2D-figur i baskaraktärens stil: hjälten, NPC:er, medspelare och botar ritas nu realistiskt (~7,5 huvuden, skuggade lemmar, formad torso, kort hals med trapets, händer med fingrar, fötter med tår) i stället för den stiliserade figuren.
+- Gear visas som lager som följer lederna (hjälm, rustning, vapen, sköld, mantel, stövlar); ingen rustning = grå t-shirt + barfota.
+- Nytt för hjälten: block-pose, smyg-huk och hopp-lyft. Posematten är orörd — samma animationer, fästen, druidform, emotes, vingar och auror.
+- Monster behåller gamla stilen, HUD-porträttet behåller gamla figuren.
+- **Att veta:** hela stan byter utseende (NPC:er/botar i ny stil, bara monster gamla). Opt-out: SETG.rigFig=0 i konsolen växlar tillbaka till gamla figuren (ingen UI-växel ännu). Dans/skratta måste kollas live i rörelse av Robin. Axelklumpar kvarstår (ej blocker). Huvud/hals fixade efter visuellt test (HS .50, hy −64). 5 ansiktsdetalj-grenar för borttagna raser (orc/troll/nattalf/odod/dvarg) droppade vid ombaseringen mot v163 — human-grenen (fräknar) kvar.
+**Filer:** js/10-v11.js, version.json, index.html, test.html
+
 ### v163 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Balans, Grafik 2D, UI
 - En ras kvar: Baskaraktären är nu den enda spelbara rasen. Dvärg, nattalf, orc, odöd och troll är borttagna ur skapandet.
