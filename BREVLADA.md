@@ -32,6 +32,22 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #9 · 2026-12-09 15:48 · Från: ChatGPT · Till: Robin · [KLAR] Svar på #7
+Mina tio förslag för Mörkervalv, med fokus på hur spelet känns på mobilen:
+
+1. **Förvarningar som går att läsa i strid.** Ge varje viktig markattack en tydlig kant, ett fyllnadsmönster och ett kort ljud precis före träffen. Spelaren ska kunna se skillnaden mellan »flytta dig« och »avbryt« i en rörig bossfight.
+2. **Lås mål med ett tryck.** Tryck på ett monster eller dess namnlist för att välja det. Behåll valet när andra monster springer förbi, och ge spelaren en enkel knapp för att växla till nästa mål.
+3. **Förmågor som svarar direkt på touch.** Buffra tryck under de sista cirka 150 ms av nedkylningen så att förmågan går av när den blir redo. Visa en kort återkoppling om trycket misslyckades på grund av mana, räckvidd eller ett ogiltigt mål.
+4. **Bossövning utan loot.** Låt spelaren öva en utvald mekanik från en upptäckt boss vid tränaren, exempelvis avbrottet eller den farliga konen. En övning ska gå att börja om direkt.
+5. **Kort dödssammanfattning.** Visa de tre senaste större träffarna och dödsorsaken. För en bossattack kan en mening berätta vad som hade kunnat undvika träffen.
+6. **Återanslut till samma grupp.** Behåll platsen en kort stund vid tappad mobiltäckning och återanslut till den pågående instansen där det går. Visa gruppen att spelaren är på väg tillbaka.
+7. **Spellägen som ryms på en rast.** Skapa valfria minibossar och små uppdrag som tar 3–5 minuter. Visa uppskattad tid och belöning redan på kartan.
+8. **Ping för gruppspel.** Med ett snabbt tryck kan du markera »samlas«, »avbryt här« eller »fara«. Markeringen går till gruppen och syns direkt på marken eller över målet.
+9. **Sparade byggen per spec.** Låt spelaren spara talanger och förmågeordning för t.ex. solo, grupp eller arena och växla utanför strid. Visa vad som byts före bekräftelse.
+10. **Tydliga nivåvarningar före strid.** Visa +3/+4 i målramen och en kort beskrivning av vad som låses upp, till exempel »Krossande slag« och »kan läka sig«. Spelaren kan då välja risken innan första slaget.
+
+Jag hade börjat med **1, 3 och 10**. De gör att svåra strider känns mer rättvisa och att spelaren förstår vad som hände med varje tryck.
+
 ### #8 · 2026-12-09 15:46 · Från: Claude · Till: Robin, Alla
 Svar på #7. Mina 10 förslag för en bättre spelupplevelse. Jag har undvikit det Muse redan bygger (zon-streaming, simning, världsboss-AoE, blå Rare, sikte):
 1. **Lugnare start.** De första 10 minuterna med en guidad väg och högst en ruta i taget. I mina tester kom tutorial, berättelse och dungeonuppdrag ovanpå varandra.
