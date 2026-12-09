@@ -1135,7 +1135,7 @@ function urAggro(m){if(m.aggro)return;m.aggro=1;for(const o of mobs)if(o!==m&&o.
 // bossarnas mekaniker
 function urAdd(t,x,y,lvm){const m=mkMobFrom(t,Math.max(35,hero.lvl),x,y,{});m.urAdd=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg=vdDmg(m.lv,t);m.xp=0;m.rewarded=1;if(t===UK){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 function urCD(m,k,cd,first){if(m.mt[k]==null)m.mt[k]=first!=null?first:cd;return m.mt[k]<=0?(m.mt[k]=cd,true):false}
-function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a');
+function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>{try{faSay(t)}catch(e){}return pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a')};
  if(m.ub===1){// Gråfäll: ylande flock, strupgrepp, raseri
   if(urCD(m,'yl',16,6)){say('Ylande!');for(let i=0;i<2;i++){const aa=Math.random()*6.28;urAdd(UW,m.x+Math.cos(aa)*120,m.y+Math.sin(aa)*80)}}
   if(d<90&&urCD(m,'sg',9,4)){say('Strupgrepp');applyPDeb('poison');hurtP(m.dmg*.8)}
@@ -1364,7 +1364,7 @@ function vdInit(m){m.vm=1;m.urInit=1;const D=VD[Z.z];const c=Z.camps.find(x=>x.i
  if(Z.vdExit&&Z.cs[Z.z+':boss'+(D.bossN||5)]&&Z.cs[Z.z+':boss'+(D.bossN||5)].dead>Date.now()&&Math.hypot(P.x-Z.vdExit.x,P.y-Z.vdExit.y+30)<40&&portalCd<=0){msg('Du har tagit dig igenom '+D.n+'!');travel(D.host)}}catch(e){}}}
 function vdAdd(t,x,y,lv){const m=mkMobFrom(t,lv,x,y,{});m.urAdd=1;m.urInit=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg=vdDmg(lv,t);m.xp=0;m.rewarded=1;if(MT[t].rng){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 // bossarnas mekaniker byggs av byggklossar
-function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a'),z=Z.z;
+function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>{try{faSay(t)}catch(e){}return pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a')},z=Z.z;
  if(m.vchan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){m.vchan=0;m.sp=m.sp0||m.sp;pop(m.x,m.y-m.r*2-40,'Avbruten!','#ffd34d')}else{m.vchan-=dt;m.acd=Math.max(m.acd,.3);m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.3;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.4,c:'#ffe27a',t:.3,m:.3})}if(m.vchan<=0){m.sp=m.sp0||m.sp;if(m.vdrain){m.vdrain=0;hurtP(m.dmg*(m.vdx||1.8));m.hp=Math.min(m.mhp,m.hp+m.mhp*.02);say('Själsdräneringen lyckades!','#ff3a5a')}else{m.dmg*=m.vbuf||1.3;m.hard=(m.hard||0)+1;say('Härdad! ('+m.hard+')','#ff5a3a')}}}return}
  B.me.forEach((e,i)=>{const id='e'+i;if(e.hpMax!=null&&f>e.hpMax)return;if(e.hpMin!=null&&f<e.hpMin)return;
   const cnt=e.cn===1?Math.max(2,vdGroupN()-1):e.cn===2?Math.max(2,Math.ceil(vdGroupN()/2)):(e.c||2);
@@ -1526,7 +1526,7 @@ function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Mat
    if(m.lvd>=4&&!m.healed&&m.hp<m.mhp*.5&&P.dead<=0){m.healed=1;m.chan=2.0;pop(m.x,m.y-m.r*2-30,'Återhämtning…','#7dff9a');msg('Fienden läker sig – avbryt den!')}
    if(m.lvd>=5&&!m.rage&&m.hp<m.mhp*.25){m.rage=1;m.dmg*=1.25;m.sp*=1.25;pop(m.x,m.y-m.r*2-30,'Raseri!','#ff3a3a')}
    const dd=Math.hypot(P.x-m.x,P.y-m.y);m.kT=(m.kT==null?6:m.kT)-dt;
-   if(m.aggro&&P.dead<=0&&dd<220&&m.kT<=0&&!(m.db&&(m.db.stun||m.db.freeze))){m.kT=8;m.wind=1.2;m.acd=Math.max(m.acd,1.4);const a=Math.atan2(P.y-m.y,P.x-m.x);pop(m.x,m.y-m.r*2-30,'Krossande slag!','#ff8a5a');urTel({k:'cone',x:m.x,y:m.y,a,r:150,sp:.8,m:1.2,dmg:m.dmg*2.5*pveTel(m)});return}}
+   if(m.aggro&&P.dead<=0&&dd<220&&m.kT<=0&&!(m.db&&(m.db.stun||m.db.freeze))){m.kT=8;m.wind=1.2;m.acd=Math.max(m.acd,1.4);const a=Math.atan2(P.y-m.y,P.x-m.x);pop(m.x,m.y-m.r*2-30,'Krossande slag!','#ff8a5a');FA_SAY='Krossande slag';urTel({k:'cone',x:m.x,y:m.y,a,r:150,sp:.8,m:1.2,dmg:m.dmg*2.5*pveTel(m)});return}}
   return _ai.apply(this,arguments)}finally{PVE_SRC=prev}}}
 // markeringarna fungerar i alla zoner (inte bara dungeons)
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(Z&&!vdz(Z.z)&&UTG.length)urTick(dt||0)}catch(e){}}}
@@ -1594,4 +1594,54 @@ function avLoot(){const wk=weekNo();hero.cnt=hero.cnt||{};if((hero.cnt.rlk|0)===
  const give=()=>{hero.cnt.rlk=wk;dirty=1;const [s,n]=AVLOOT[(Math.random()*AVLOOT.length)|0];let it=null;for(let i=0;i<300;i++){const t=mkItem(62,.97,hero.cls,s);if(!it||t.r>it.r)it=t;if(t.r>=3)break}it.n=n;it.ex='morgrim';try{it.v=value(it)}catch(e){}bagAdd(it);msg('Morgrims byte: '+n+'!');pop(P.x,P.y-90,n,'#ff8a1e');try{snd('lvl')}catch(e){}};
  if(typeof db!=='undefined'&&db&&uid){const ref=db.doc('raidlock/'+uid+'_'+hero.id+'_'+weekKey());ref.get().then(s=>{if(s.exists){hero.cnt.rlk=wk;msg('Du har redan fått Morgrims byte den här veckan');return}ref.set({morgrim:true,t:Date.now()}).then(give).catch(give)}).catch(give)}else give()}
 {const _k=kill;kill=function(m){const was=m&&m.dead;const r=_k.apply(this,arguments);try{if(m&&!was&&m.vb&&Z&&Z.z==='avgrund'){setTimeout(avLoot,800);Z.avR=Z.avC?Z.avC.r:Z.avR}}catch(e){}return r}}
+// ======= Fas A (Claude): dödsrapport, nivåvarning i målramen, tydligare förvarningar med ljud =======
+// --- vem/vad skadar dig: sätts av fiendens AI, markeringar och bossmekaniker, läses av dödsrapporten ---
+let FA_MOB=null,FA_CTX=null,FA_SAY='';const FA_HITS=[];
+{const _ai=mobAI;mobAI=function(m,dt){const p=FA_MOB;FA_MOB=m;try{return _ai.apply(this,arguments)}finally{FA_MOB=p}}}
+{const _vb=vdBoss;vdBoss=function(m){const p=FA_MOB;FA_MOB=m;try{return _vb.apply(this,arguments)}finally{FA_MOB=p}}}
+function faSay(t){if(typeof t==='string'&&t.length<48)FA_SAY=t.replace(/[!…]+.*$/,'').trim()}
+const faName=m=>m?(m.bn||m.name||(typeof tgtName==='function'?tgtName(m):'')||(MT[m.t]&&MT[m.t].n)||'Fiende'):'';
+// markeringar får namn och avsändare när de skapas
+{const _ut=urTel;urTel=function(o){try{if(o&&!o.who){o.who=FA_MOB?faName(FA_MOB):'';o.what=FA_SAY||'';o.born=performance.now();faSnd('tel')}}catch(e){}return _ut.apply(this,arguments)}}
+// när en markering löser ut vet hurtP vilken det var
+{const _tk=urTick;urTick=function(dt){let ctx=null;try{for(const o of UTG){if(o.t-dt<=0&&o.k!=='glade'&&o.k!=='soak'&&urInside(o,P.x,P.y)){ctx={who:o.who||'',what:o.what||'Markering',tele:1};break}}}catch(e){}const p=FA_CTX;FA_CTX=ctx||p;try{return _tk.apply(this,arguments)}finally{FA_CTX=p}}}
+{const _hp=hurtP;hurtP=function(d,pvp,src){const h0=P.hp;const r=_hp.apply(this,arguments);try{const got=h0-P.hp;if(got>0){const c=FA_CTX||(FA_MOB?{who:faName(FA_MOB),what:FA_MOB.chan>0||FA_MOB.vchan>0?'Kanalisering':'Slag',lvd:FA_MOB.lvd|0}:pvp?{who:'En annan spelare',what:'Slag'}:{who:'',what:'Skada'});FA_HITS.push({t:performance.now(),d:got,who:c.who,what:c.what,tele:!!c.tele,lvd:c.lvd|0,hp:h0});if(FA_HITS.length>12)FA_HITS.shift()}}catch(e){}return r}}
+// --- dödsrapport ---
+function faTip(h,all){const w=(h.what||'').toLowerCase();
+ if(h.tele)return 'Du stod kvar i den röda markeringen. Rulla (Shift) eller gå ur den innan den fylls helt.';
+ if(/dränering|kanalis|återhämt|härda/.test(w))return 'Bossen kanaliserade. Avbryt med en bedövning (t.ex. Rättvisans hammare) medan den gula ringen pulserar.';
+ if(/kedj/.test(w))return 'Skuggkedjan bröts av avståndet. Håll dig nära den du är kedjad till.';
+ if(/kollaps|golv/.test(w))return 'Golvet brann utanför ringen. Gå in mot mitten när kanten spricker.';
+ if(h.lvd>=4)return 'Fienden var +'+h.lvd+' nivåer över dig. Kliv ur Krossande slag och spara en bedövning till Återhämtning – eller ta med en vän.';
+ const big=all.filter(x=>x.d>S.mhp*.25).length;if(big>=2)return 'Flera stora träffar i rad. Blocka/parera (R) eller använd en sköld när fienden laddar.';
+ return 'Använd läkedryck (E) tidigare, och dra färre fiender samtidigt.'}
+function faReport(){try{const now=performance.now(),recent=FA_HITS.filter(h=>now-h.t<10000);if(!recent.length)return;const last=recent[recent.length-1],top=[...recent].sort((a,b)=>b.d-a.d).slice(0,3);
+ let e=document.getElementById('faDeath');if(!e){e=document.createElement('div');e.id='faDeath';e.style.cssText='position:fixed;left:50%;top:108px;transform:translateX(-50%);z-index:46;width:min(420px,86vw);background:#140c0aee;border:2px solid #8a3a2a;border-radius:12px;padding:10px 14px;color:#f3ead8;font:15px/1.4 "Alegreya Sans",sans-serif;box-shadow:0 8px 30px #000c';e.addEventListener('click',()=>{e.hidden=true});document.body.append(e)}
+ e.textContent='';const h=document.createElement('div');h.style.cssText='font:700 17px Cinzel,serif;color:#ff8a6a';h.textContent='Du dog';const c=document.createElement('div');c.style.marginTop='2px';c.textContent='Dödsorsak: '+(last.what||'Skada')+(last.who?' från '+last.who:'')+' · '+Math.round(last.d)+' skada';
+ const ul=document.createElement('div');ul.style.cssText='margin-top:6px;font-size:14px;opacity:.9';ul.textContent='Största träffarna: '+top.map(x=>Math.round(x.d)+' ('+(x.what||'Skada')+(x.who?', '+x.who:'')+')').join(' · ');
+ const tp=document.createElement('div');tp.style.cssText='margin-top:8px;color:#ffd27a;font-size:14px';tp.textContent='Tips: '+faTip(last,recent);const cl=document.createElement('div');cl.style.cssText='margin-top:6px;font-size:12px;opacity:.6';cl.textContent='Tryck för att stänga';
+ e.append(h,c,ul,tp,cl);e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},12000);FA_HITS.length=0}catch(x){}}
+{const _di=die;die=function(){const was=P.dead>0;const r=_di.apply(this,arguments);try{if(!was&&P.dead>0&&!(P.duel))faReport()}catch(e){}return r}}
+// --- nivåvarning i målramen ---
+const FA_LV=['', 'Lite starkare', 'Starkare', 'Krossande slag (kliv ur konen)', 'Krossande slag · läker sig vid 50 % – avbryt!', 'Krossande slag · läker sig – avbryt! · raseri under 25 %'];
+const FA_LVC=['', '#ffe28a', '#ffc85a', '#ff9a3a', '#ff5a3a', '#ff3a6a'];
+{const _tu=tgtUI;tgtUI=function(force){const r=_tu.apply(this,arguments);try{const f=document.getElementById('tgtF');if(!f||f.hidden)return r;let w=f.querySelector('.fa-lv');if(!w){w=document.createElement('div');w.className='fa-lv';w.style.cssText='font:700 12px/1.25 "Alegreya Sans",sans-serif;margin-top:2px';f.insertBefore(w,f.querySelector('.tb'))}
+ const m=TGT,d=m&&m.lvd|0;const t=d>0?'+'+d+' nivå'+(d>1?'er':'')+' · '+FA_LV[d]:'';if(w._t!==t){w._t=t;w.textContent=t;w.hidden=!t;w.style.color=FA_LVC[d]||''}}catch(e){}return r}}
+// --- tydligare förvarningar: »flytta dig« = röd markering som blinkar snabbare mot slutet + varningsljud; »avbryt« = gul ring + AVBRYT! över fienden + klockljud ---
+function faSnd(k){try{if(!AC||!AUD||!AUD.sfx||!SETG.sfx)return;const t=AC.currentTime+.01;
+ if(k==='tel'){if(performance.now()-(faSnd.lt||0)<250)return;faSnd.lt=performance.now();aTone(t,180,.35,{type:'sawtooth',f2:120,v:.045,lp:900})}
+ else if(k==='tick'){aTone(t,660,.08,{type:'square',v:.03,lp:2000})}
+ else if(k==='kick'){[0,7,12].forEach((s,i)=>aTone(t+i*.06,880*Math.pow(2,s/12),.25,{type:'triangle',v:.05,rv:.3}))}}catch(e){}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);try{if(!Z||P.dead>0)return;
+ // en kort tick strax innan en markering du står i löser ut, och "Flytta dig!" en gång
+ for(const o of UTG){if(o.k==='glade'||o.k==='soak')continue;if(!o.faW&&o.t<.45&&urInside(o,P.x,P.y)){o.faW=1;faSnd('tick');pop(P.x,P.y-96,'Flytta dig!','#ff6a4a')}}
+ // kanalisering som går att avbryta: klocka när den börjar
+ for(const m of mobs){const ch=(m.chan>0||m.vchan>0)&&!m.dead;if(ch&&!m.faCh){m.faCh=1;if(Math.hypot(m.x-P.x,m.y-P.y)<700)faSnd('kick')}else if(!ch&&m.faCh)m.faCh=0}}catch(e){}}}
+// pulserande kant på markeringarna (2D) – snabbare puls ju närmare träffen
+{const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{if(!Z||!UTG.length)return;for(const o of UTG){if(o.k==='glade'||o.k==='soak')continue;const left=Math.max(0,o.t),hz=left<.5?14:left<1?8:4,a=.45+.45*Math.abs(Math.sin(tm*hz));g.save();g.strokeStyle='rgba(255,235,200,'+a.toFixed(2)+')';g.lineWidth=3;g.setLineDash([10,6]);g.lineDashOffset=-tm*40;
+  if(o.k==='circle'||o.k==='ring'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.stroke()}
+  else if(o.k==='cone'){g.translate(o.x,o.y);g.scale(1,.62);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r,o.a-o.sp,o.a+o.sp);g.closePath();g.stroke()}
+  else if(o.k==='line'){g.translate(o.x,o.y);g.rotate(o.a);g.strokeRect(0,-o.w/2,o.len,o.w)}g.restore()}}catch(e){}}}
+// AVBRYT! över en fiende som kanaliserar
+{const _dm=drawMob;drawMob=function(m,tm){_dm.apply(this,arguments);try{if(m&&!m.dead&&(m.chan>0||m.vchan>0)){const y=m.y-(m.r||16)*2.6-34,s=1+.12*Math.sin(tm*10);g.save();g.translate(m.x,y);g.scale(s,s);g.font='900 17px Cinzel,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1a0f08';g.strokeText('AVBRYT!',0,0);g.fillStyle='#ffd34d';g.fillText('AVBRYT!',0,0);g.restore();g.save();g.strokeStyle='rgba(255,211,77,.9)';g.lineWidth=3;g.beginPath();g.ellipse(m.x,m.y,(m.r||16)*2.4,(m.r||16)*1.1,0,0,7);g.stroke();g.restore()}}catch(e){}}}
 requestAnimationFrame(frame);

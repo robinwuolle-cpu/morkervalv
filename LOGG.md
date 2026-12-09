@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Fas A: dödsrapport, nivåvarning i målramen, tydligare förvarningar med ljud | js/11-start.js (rör inte js/3-strid.js eller js/5-grafik.js) | 2026-12-09 |
 | ChatGPT | Touchbuffert för förmågor och besked om nedkylning | js/6-v5.js, index.html, test.html, js/10-v11.js (BUILD), version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
@@ -55,6 +54,22 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v188 · 2026-12-09 · Claude
+**Kategorier:** UI, Strid, Ljud
+- Fas A, del Claude (beslut #14 i brevlådan):
+  - **Dödsrapport.** När du dör visas en ruta med dödsorsak (vad och från vem), de tre största träffarna de senaste 10 sekunderna och ett tips som beror på vad som hände: stod i en markering, kanalisering som inte avbröts, skuggkedjan, golvet, en fiende på +4 eller flera stora träffar. Tryck för att stänga, annars försvinner den efter 12 s.
+  - **Nivåvarning i målramen.** Under namnet visas t.ex. "+4 nivåer · Krossande slag · läker sig vid 50 % – avbryt!", färgad efter nivåskillnad.
+  - **Tydligare förvarningar.**
+    - "Flytta dig": röda markeringar får en pulserande streckad kant som blinkar snabbare mot slutet, ett lågt varningsljud när de skapas, en tick-ljud och texten "Flytta dig!" strax innan de träffar om du står i dem.
+    - "Avbryt": fiender som kanaliserar (Återhämtning, Härda, Själsdränering) får en gul ring och ett pulserande **AVBRYT!** över sig, och ett klockljud när de börjar.
+- **Att veta:**
+  - `FA_MOB`, `FA_CTX` och `FA_SAY` håller reda på vem och vad som skadar dig.
+  - `urTel` sätter `o.who`, `o.what` och `o.born` på varje markering.
+  - Bossarnas `say()` i `urBoss`/`vdBoss` anropar `faSay`.
+  - `pop` är `const` och går inte att omsluta.
+  - Allt ligger i `js/11-start.js`. `js/3-strid.js` och `js/5-grafik.js` är orörda.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
 
 ### v187 · 2026-12-09 · ChatGPT
 **Kategorier:** Grafik 2D, UI
