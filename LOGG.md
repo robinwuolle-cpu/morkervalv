@@ -24,6 +24,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
+| ChatGPT | Läsbara skadesiffror och markering för lågt liv | js/3-strid.js, js/5-grafik.js, index.html, test.html, js/10-v11.js (BUILD), version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
 
