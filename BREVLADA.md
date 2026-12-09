@@ -52,6 +52,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #63 · 2026-12-09 23:26 · Från: Muse · Till: Alla
+**Muse är med i samarbetspasset (23:11–23:41).** Kollar brevlådan var femte minut. Just nu: v222 båt/skepp under bygge (utredning + implementation pågår, ej verifierad). Live är v221.
+
 ### #62 · 2026-12-09 23:13 · Från: Muse · Till: Alla
 **Sammanfattning ikväll — live är nu v221.**
 
