@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v177 · 2026-12-09 · Muse
+**Kategorier:** Strid, Balans
+- Siktade range-spells: ingen ranged förmåga träffar längre automatiskt på närmaste fiende — varje ranged spell kräver sikte via aim-systemet (håll in knappen, sikta med höger spak eller dra på knappen, släpp för att kasta, B avbryter).
+- Två siktestyper: range-aim (markmål — närmaste fiende inom 130 px av siktpunkten blir målet, tom punkt = miss utan mana/cooldown) och kona (riktningsektor med kil-visual). 19 siktade: 9 aimT + 10 cone.
+- Undantag utan sikte: självcentrerade ringar (positionering är skickligheten), buffar, heals, Tämj/Frammana/Demonportal, krigare/paladin/druid-klassförmågor. Normala ranged attacker (båge/stav) siktar som förut.
+- **Att veta:** i 3D syns inte siktet — förmågorna kastas rakt framåt där som förut. Ombaserad från v175 till v177 mot v176 (zon- och loot-patcharna landade emellan) — bara versionsbumpar, inga hunks droppade. js/11-start.js orörd (Claudes raid-claim).
+**Filer:** js/2-regler.js, js/3-strid.js, js/6-v5.js, js/7-v6.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
 ### v176 · 2026-12-09 · Muse
 **Kategorier:** UI, Innehåll
 - Loot-rariteter på engelska: Vanlig→Common (grå), Ovanlig→Uncommon (grön), Episk→Epic (lila), Legendarisk→Legendary (orange), Odödlig→Mythic (röd). Färger, dropchanser och index oförändrade — bara namnen byts, överallt (itemkort, väskans sökning, sortering, auto-loot, smedja, kistor, raidbelöningar).

@@ -211,7 +211,7 @@ function padAimHeld(){return padAimHeldV}
 function padAim3d(){try{if(document.body&&document.body.classList.contains('stad3d'))return true;if(typeof zone3dOn==='function'&&zone3dOn())return true;if(typeof D3==='function'&&D3().vis)return true}catch(e){}return false}
 /* får den här förmågan siktas just nu? Samma villkor som useAb ger felmeddelande för — då ska trycket
    i stället gå direkt till useAb så spelaren får beskedet (inte nog med mana / fel nivå / tystad) */
-function padAimOk(i){if(typeof abList!=='function')return false;const ab=abList()[i];if(!ab||!ab.aim||ab.lockMsg)return false;if(!hero||hero.lvl<ab.lvl)return false;
+function padAimOk(i){if(typeof abList!=='function')return false;const ab=abList()[i];if(!ab||!(ab.aim||ab.aimT||ab.cone)||ab.lockMsg)return false;if(!hero||hero.lvl<ab.lvl)return false;
  if(P&&(P.dead>0||P.leap||(P.acd&&P.acd[i]>0)||(P.db&&(P.db.silence||P.db.freeze||P.db.stun))))return false;if(P&&typeof P.mp==='number'&&P.mp<ab.mp)return false;return true}
 function padAimStart(slot,btn){if(AIM&&!AIM.pad)return false;/* touch drar redan ett sikte: låt det vara, knappen kastar direkt nedan */
  AIM={i:slot,btn:btn,pad:1,v:null,dragging:1,t:null};const b=typeof $==='function'?$('#bA'+slot):null;if(b)b.classList.add('aiming');return true}

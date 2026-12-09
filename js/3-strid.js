@@ -18,13 +18,14 @@ function attack(){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs(
  if(c.st==='m'){fx.push({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
   for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fx.push({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14))pvpHit(q,D*(.85+Math.random()*.3))}
  else{shoot(P.face,c.st,D,c.bc,c.gc);if(fin){shoot(P.face-.14,c.st,D*.6,c.bc,c.gc);shoot(P.face+.14,c.st,D*.6,c.bc,c.gc)}}}
-function skill(ab){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const c0=CL[hero.cls],k=hero.cls,c=ab?Object.assign({},c0,{sc:ab.mp}):c0;if(P.mp<c.sc){msg('Inte nog med mana');P.scd=.4;return}
- let t=null;if(k==='warlock'){t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}
- const mult=P.stealth?2:1;actBreak();P.mp-=c.sc;P.scd=(ab?ab.cd:.9)*S.cdm;aim(500);P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
+function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const c0=CL[hero.cls],k=hero.cls,c=ab?Object.assign({},c0,{sc:ab.mp}):c0;if(P.mp<c.sc){msg('Inte nog med mana');P.scd=.4;return}
+ let t=null;if(k==='warlock'){if(ab&&ab.aimT){t=nearPoint(tg||aimDefault(ab),130);if(!t){msg('Inget mål där');P.scd=.3;return}}else{t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}}
+ if(k==='rogue'&&ab&&ab.aimT){t=nearPoint(tg||aimDefault(ab),130);if(!t){msg('Inget mål där');P.scd=.3;return}}
+ const mult=P.stealth?2:1;actBreak();P.mp-=c.sc;P.scd=(ab?ab.cd:.9)*S.cdm;if(ab&&ab.cone){const tp=tg||aimDefault(ab);P.face=Math.atan2(tp.y-P.y,tp.x-P.x);P.lock=.35}else aim(500);P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
  if(k==='krigare'){P.spin=.45;area(125,1.8*S.abm,'#ffb1a1')}
  else if(k==='paladin'){heal(.086*S.healm);area(115,1.4*S.abm,'#ffd97a')}
  else if(k==='druid'){heal(.25*S.healm);area(140,1.5*S.abm,'#9be07a')}
- else if(k==='rogue'){t=nearest(330);if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),rr=(t.r||14)+18,nx=t.x+Math.cos(a)*rr,ny=t.y+Math.sin(a)*rr;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}P.face=a+Math.PI;P.lock=.5;if(t.id)pvpHit(t,D*3*mult);else hitMob(t,D*3*mult)}
+ else if(k==='rogue'){if(!(ab&&ab.aimT))t=nearest(330);if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),rr=(t.r||14)+18,nx=t.x+Math.cos(a)*rr,ny=t.y+Math.sin(a)*rr;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}P.face=a+Math.PI;P.lock=.5;if(t.id)pvpHit(t,D*3*mult);else hitMob(t,D*3*mult)}
   else{for(let i=0;i<6;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20)}}
  else if(k==='dh'){P.wg=.7;const hit=new Set(),a=P.face,ox=P.x,oy=P.y;for(let i=0;i<10;i++){move(P,Math.cos(a)*20,Math.sin(a)*20);for(const m of targets())if(!m.dead&&!hit.has(m)&&Math.hypot(m.x-P.x,m.y-P.y)<50+m.r){hit.add(m);hitMob(m,D*2)}for(const q of pvpTargets())if(!hit.has(q)&&Math.hypot(q.x-P.x,q.y-P.y)<50){hit.add(q);pvpHit(q,D*2)}}
   fx.push({k:'beam',x1:ox,y1:oy-18,x2:P.x,y2:P.y-18,c:'#7dff6a',t:.35,m:.35})}
@@ -32,20 +33,23 @@ function skill(ab){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tyst
  else if(k==='jagare'){for(let i=-2;i<=2;i++)shoot(P.face+i*.17,'pil',D*.9)}
  else shoot(P.face,'eld',D*2.3)}
 function abList(){return abBase().map((x,i)=>abMod(x,i))}
-function abBase(){const a=[{n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9}];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
+/* klassförmågans sikte (steg 1, siktade range-spells): cone = riktningskona (halv vinkel i radianer),
+   aimT = markmål (närmaste fiende vid punkten). krigare/paladin/druid har självcentrerad förmåga = inget sikte. */
+const SKILLKIND={jagare:{cone:.4,range:500},magiker:{cone:.25,range:500},dh:{cone:.5,range:200},warlock:{aimT:1,range:440},rogue:{aimT:1,range:330}};
+function abBase(){const a=[Object.assign({n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9},SKILLKIND[hero.cls]||{})];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
 function useAb(i,tg){if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return;const ab=abList()[i];if(!ab)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
- if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab)}finally{ABX=1}return}if(P.db.silence){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
+ if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab,tg)}finally{ABX=1}return}if(P.db.silence){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
  if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}
- let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
-function castAb(ab){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
+ let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg||aimDefault(ab)):ab.cone?castCone(ab,tg||aimDefault(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim&&!ab.aimT&&!ab.cone)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
+function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  switch(ab.t){
  case 'buff':setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;
  case 'ring':actBreak();area(ab.r,ab.m*S.abm*mult,(ELC[(ICON[ab.n]||['phys'])[0]]||ELC.phys)[1],ab.deb,ab.dd);return;
- case 'target':case 'dot':t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
+ case 'target':case 'dot':t=tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
   if(t.id){pvpHit(t,D*ab.m);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead)applyDeb(t,ab.deb,ab.dd,D*ab.m*(ab.t==='dot'?.6:.25));return;
- case 'shot':actBreak();aim(500);shoot(P.face,'big',D*ab.m,CL[hero.cls].bc||'#ffd97a',CL[hero.cls].gc||'#ff8a2e',ab.deb?{k:ab.deb,dd:ab.dd,dps:D*.3}:null);return;
- case 'volley':actBreak();aim(500);for(let i=0;i<ab.n2;i++)shoot(P.face+(i-(ab.n2-1)/2)*ab.spread,ab.k2,D*ab.m,CL[hero.cls].bc,CL[hero.cls].gc);return;
- case 'beam':{actBreak();aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:'#7dff6a',t:.5,m:.5});
+ case 'shot':actBreak();if(!ab.cone)aim(500);shoot(P.face,'big',D*ab.m,CL[hero.cls].bc||'#ffd97a',CL[hero.cls].gc||'#ff8a2e',ab.deb?{k:ab.deb,dd:ab.dd,dps:D*.3}:null);return;
+ case 'volley':actBreak();if(!ab.cone)aim(500);for(let i=0;i<ab.n2;i++)shoot(P.face+(i-(ab.n2-1)/2)*ab.spread,ab.k2,D*ab.m,CL[hero.cls].bc,CL[hero.cls].gc);return;
+ case 'beam':{actBreak();if(!ab.cone)aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:'#7dff6a',t:.5,m:.5});
   const segD=(px,py)=>{const vx=x2-P.x,vy=y2-P.y,l2=vx*vx+vy*vy,tt=Math.max(0,Math.min(1,((px-P.x)*vx+(py-P.y)*vy)/l2));return Math.hypot(P.x+vx*tt-px,P.y+vy*tt-py)};
   for(const m of targets())if(!m.dead&&segD(m.x,m.y)<30+m.r)hitMob(m,D*ab.m);for(const q of pvpTargets())if(segD(q.x,q.y)<30)pvpHit(q,D*ab.m);return}
  case 'blink':fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});for(let i=0;i<11;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20);fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});return;
@@ -59,6 +63,12 @@ function castAb(ab){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
    hero.beast=best.t;hero.tamed=1;hero.useTamed=1;P.cp={k:'beast',t:best.t,x:best.x,y:best.y,acd:0};msg('Du tämjde '+MT[best.t].n.toLowerCase()+'!');dirty=1;return}
   if(hero.tamed&&hero.beast>=0){hero.useTamed=1;P.cp={k:'beast',t:hero.beast,x:P.x,y:P.y,acd:0};msg('Ditt tämjda djur är här');return}msg('Inget vilddjur i närheten');return false}
  case 'summon':P.cp={k:'imp',t:0,x:P.x,y:P.y,acd:0};fx.push({k:'puff',x:P.x+30,y:P.y,c:'#c77dff',t:.6,m:.6});msg('En demon lyder dig');return}}
+/* siktade range-spells: närmaste fiende vid en siktpunkt (inom r), för aimT-förmågor */
+function nearPoint(t,r){let best=null,bd=r;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-t.x,m.y-t.y)-m.r;if(d<bd){bd=d;best=m}}for(const q of pvpTargets()){const d=Math.hypot(q.x-t.x,q.y-t.y)-14;if(d<bd){bd=d;best=q}}return best}
+/* aimT: markmål — förmågan träffar närmaste fiende vid siktpunkten; ingen där = misslyckat kast (ingen mana/cooldown) */
+function castAimTarget(ab,t){const c=clampAim(ab,t.x,t.y),best=nearPoint(c,130);if(!best){msg('Inget mål där');return false}return castAb(ab,best)}
+/* cone: riktningskona — förmågan kastas i siktets riktning (P.face sätts från siktpunkten, inget auto-sikte) */
+function castCone(ab,t){const c=clampAim(ab,t.x,t.y);P.face=Math.atan2(c.y-P.y,c.x-P.x);P.lock=.35;return castAb(ab)}
 function useRacial(){if(!hero||P.dead>0)return;if(P.rcd>0){msg(RACIAL[hero.race].n+' är inte redo');return}const r=hero.race;P.rcd=RACIAL[r].cd;
  P.db={};
  fx.push({k:'ring',x:P.x,y:P.y,r:80,c:'#f2d04a',t:.6,m:.6});pop(P.x,P.y-74,RACIAL[r].n,'#f2d04a')}

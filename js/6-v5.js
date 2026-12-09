@@ -59,7 +59,7 @@ const UT={magiker:{n:'Magisk mur',lvl:5,mp:25,cd:16,t:'wall',len:5,dur:18,wk:'ar
  krigare:{n:'Heroiskt hopp',lvl:8,mp:15,cd:12,t:'leap',range:320,m:1.4,aim:1},rogue:{n:'Skuggsprång',lvl:8,mp:12,cd:10,t:'tele',range:300,el:'shadow',aim:1},dh:{n:'Glidhopp',lvl:8,mp:12,cd:10,t:'leap',range:340,m:1,el:'fel',aim:1},
  jagare:{n:'Bakåtvolt',lvl:8,mp:10,cd:10,t:'leap',range:260,m:0,el:'nature',aim:1},warlock:{n:'Demonportal',lvl:8,mp:15,cd:20,t:'gate',aim:0}};
 AB.magiker[1]={n:'Teleport',lvl:5,mp:14,cd:7,t:'tele',range:380,el:'arcane',aim:1};
-const isAim=ab=>!!(ab&&ab.aim);
+const isAim=ab=>!!(ab&&(ab.aim||ab.aimT||ab.cone));
 function aimDefault(ab){const r=ab.t==='wall'?Math.min(ab.range,110):ab.range;return{x:P.x+Math.cos(P.face)*r,y:P.y+Math.sin(P.face)*r}}
 function clampAim(ab,tx,ty){const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,ab.range);return{x:P.x+dx/d*r,y:P.y+dy/d*r}}
 function landSpot(x0,y0,x1,y1){for(let k=0;k<=24;k++){const t=1-k/24,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(!blocked(x,y,P.r)&&!(Z.gm&&x<T)&&!inWater(x,y))return{x,y}}return null}
@@ -165,7 +165,8 @@ function v5World(tm){
   g.globalCompositeOperation='lighter';for(const p of PT){if(p.smoke)continue;const a=p.l/p.m,s=p.sh?p.s*(.4+a*.6):p.s*(p.amb?Math.sin(a*Math.PI):1);g.globalAlpha=p.amb?a*.6:Math.min(1,a*1.4);g.drawImage(spr(p.c),p.x-s*2,p.y-s*2,s*4,s*4)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
  for(const s of shots){if(s.k==='pil'||s.k==='glaiv')continue;const e=shotEl(s)||'phys',c=ELC[e],big=s.k==='eld'||s.k==='big';g.globalCompositeOperation='lighter';g.drawImage(spr(c[1]),s.x-(big?34:20),s.y-(big?34:20),big?68:40,big?68:40);g.drawImage(spr(c[0]),s.x-(big?12:7),s.y-(big?12:7),big?24:14,big?24:14);g.globalCompositeOperation='source-over'}
  if(AIM&&AIM.t&&!GM.on){const ab=abList()[AIM.i];if(ab){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='#5ab0ff55';g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.ellipse(P.x,P.y,ab.range,ab.range*.5,0,0,7);g.stroke();g.setLineDash([]);
-  if(ab.t==='wall'){for(const id of wallTiles(ab,AIM.t.x,AIM.t.y)){const x=(id%Z.N)*T,y=Math.floor(id/Z.N)*T;g.fillStyle='rgba(160,120,255,.35)';g.fillRect(x+2,y+2,T-4,T-4);g.strokeStyle='#c8a8ff';g.strokeRect(x+2,y+2,T-4,T-4)}}
+  if(ab.cone){const a=Math.atan2(AIM.t.y-P.y,AIM.t.x-P.x);g.save();g.translate(P.x,P.y);g.scale(1,.5);g.fillStyle='rgba(90,176,255,.20)';g.strokeStyle='#9fd8ff';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.arc(0,0,ab.range,a-ab.cone,a+ab.cone);g.closePath();g.fill();g.stroke();g.restore()}
+  else if(ab.t==='wall'){for(const id of wallTiles(ab,AIM.t.x,AIM.t.y)){const x=(id%Z.N)*T,y=Math.floor(id/Z.N)*T;g.fillStyle='rgba(160,120,255,.35)';g.fillRect(x+2,y+2,T-4,T-4);g.strokeStyle='#c8a8ff';g.strokeRect(x+2,y+2,T-4,T-4)}}
   else{g.strokeStyle='#9fd8ff';g.lineWidth=3;g.beginPath();g.ellipse(AIM.t.x,AIM.t.y,ab.ground?ab.r:26,ab.ground?ab.r*.5:13,0,0,7);g.stroke();g.beginPath();g.moveTo(P.x,P.y-10);g.quadraticCurveTo((P.x+AIM.t.x)/2,Math.min(P.y,AIM.t.y)-60,AIM.t.x,AIM.t.y);g.setLineDash([6,6]);g.stroke();g.setLineDash([])}g.restore()}}
  if(P.gate&&P.gate.z===Z.z&&performance.now()<P.gate.until){g.save();g.globalCompositeOperation='lighter';g.drawImage(spr('#5aff3a'),P.gate.x-40,P.gate.y-60,80,80);g.restore()}
  if(P.lh>0){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(P.x,P.y+2,16-P.lh*.08,6,0,0,7);g.fill()}}

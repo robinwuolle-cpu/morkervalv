@@ -42,22 +42,22 @@ const ROLEN={dmg:'Skada',tank:'Tank',heal:'Helare',speed:'Snabbhet'};
 /* abilities: index 0 is the class skill (CL.sk); 1 at lvl 10, 2 at lvl 20, 3 = spec ability at lvl 10 when a spec is chosen */
 const AB={
  krigare:[{n:'Stridsrop',lvl:10,mp:15,cd:20,t:'buff',k:'dmg',v:1.3,dur:8},{n:'Chockvåg',lvl:20,mp:18,cd:12,t:'ring',r:120,m:1.2,deb:'stun',dd:2}],
- paladin:[{n:'Rättvisans hammare',lvl:10,mp:15,cd:10,t:'target',m:2,range:300,deb:'stun',dd:2.5},{n:'Gudomlig sköld',lvl:20,mp:20,cd:60,t:'buff',k:'immune',v:1,dur:4}],
- rogue:[{n:'Gift',lvl:10,mp:12,cd:8,t:'dot',range:120,deb:'poison',m:.5,dd:6},{n:'Försvinna',lvl:20,mp:15,cd:30,t:'stealth'}],
- dh:[{n:'Ögonstråle',lvl:10,mp:18,cd:10,t:'beam',len:300,m:2.5},{n:'Undanglidning',lvl:20,mp:15,cd:30,t:'buff',k:'dodge',v:1,dur:3}],
+ paladin:[{n:'Rättvisans hammare',lvl:10,mp:15,cd:10,t:'target',m:2,range:300,deb:'stun',dd:2.5,aimT:1},{n:'Gudomlig sköld',lvl:20,mp:20,cd:60,t:'buff',k:'immune',v:1,dur:4}],
+ rogue:[{n:'Gift',lvl:10,mp:12,cd:8,t:'dot',range:120,deb:'poison',m:.5,dd:6,aimT:1},{n:'Försvinna',lvl:20,mp:15,cd:30,t:'stealth'}],
+ dh:[{n:'Ögonstråle',lvl:10,mp:18,cd:10,t:'beam',len:300,m:2.5,cone:.25,range:300},{n:'Undanglidning',lvl:20,mp:15,cd:30,t:'buff',k:'dodge',v:1,dur:3}],
  jagare:[{n:'Frostfälla',lvl:10,mp:15,cd:14,t:'ring',r:130,m:.6,deb:'freeze',dd:3},{n:'Snabbskytte',lvl:20,mp:15,cd:25,t:'buff',k:'haste',v:1.5,dur:6}],
  magiker:[{n:'Frostnova',lvl:10,mp:18,cd:12,t:'ring',r:140,m:.8,deb:'freeze',dd:3},{n:'Blink',lvl:20,mp:12,cd:10,t:'blink',d:220}],
- warlock:[{n:'Korruption',lvl:10,mp:14,cd:6,t:'dot',range:420,deb:'burn',m:.6,dd:8},{n:'Rädsla',lvl:20,mp:15,cd:15,t:'target',m:.3,range:380,deb:'fear',dd:4}],
- druid:[{n:'Rötter',lvl:10,mp:14,cd:10,t:'target',m:.5,range:380,deb:'freeze',dd:3},{n:'Föryngring',lvl:20,mp:18,cd:15,t:'hot',f:.35,dur:8}]};
+ warlock:[{n:'Korruption',lvl:10,mp:14,cd:6,t:'dot',range:420,deb:'burn',m:.6,dd:8,aimT:1},{n:'Rädsla',lvl:20,mp:15,cd:15,t:'target',m:.3,range:380,deb:'fear',dd:4,aimT:1}],
+ druid:[{n:'Rötter',lvl:10,mp:14,cd:10,t:'target',m:.5,range:380,deb:'freeze',dd:3,aimT:1},{n:'Föryngring',lvl:20,mp:18,cd:15,t:'hot',f:.35,dur:8}]};
 const SAB={
- vapen:{n:'Dödsstöt',mp:20,cd:9,t:'target',m:4,range:110},raseri:{n:'Blodtörst',mp:15,cd:20,t:'buff',k:'haste',v:1.4,dur:8,heal:.15},skydd:{n:'Sköldvägg',mp:15,cd:40,t:'buff',k:'dr',v:.5,dur:6},
+ vapen:{n:'Dödsstöt',mp:20,cd:9,t:'target',m:4,range:110,aimT:1},raseri:{n:'Blodtörst',mp:15,cd:20,t:'buff',k:'haste',v:1.4,dur:8,heal:.15},skydd:{n:'Sköldvägg',mp:15,cd:40,t:'buff',k:'dr',v:.5,dur:6},
  helig:{n:'Läkande ljus',mp:20,cd:6,t:'allyheal',f:.35},vederg:{n:'Gudomlig storm',mp:22,cd:10,t:'ring',r:130,m:2.5},
- mord:{n:'Mordförsök',mp:18,cd:8,t:'target',m:3.2,range:110,bonusDeb:'poison'},strid:{n:'Klingstorm',mp:20,cd:12,t:'ring',r:110,m:2},skarpa:{n:'Skuggdans',mp:18,cd:30,t:'buff',k:'crit',v:1,dur:4},
- forodelse:{n:'Metamorfos',mp:25,cd:45,t:'buff',k:'dmg',v:1.4,dur:10,wings:1},hamnd:{n:'Demonspikar',mp:15,cd:20,t:'buff',k:'dr',v:.6,dur:6},kaos:{n:'Glaivkast',mp:18,cd:8,t:'volley',n2:3,spread:.3,k2:'glaiv',m:1.3},
- bestar:{n:'Tämj djur',mp:20,cd:20,t:'tame'},skytte:{n:'Siktat skott',mp:18,cd:8,t:'shot',m:4},overlev:{n:'Explosiv fälla',mp:18,cd:12,t:'ring',r:120,m:2,deb:'burn',dd:4},
- arkan:{n:'Arkana missiler',mp:20,cd:6,t:'volley',n2:5,spread:.12,k2:'bolt',m:.8},eld:{n:'Pyroblast',mp:25,cd:9,t:'shot',m:4,deb:'burn',dd:5},frost:{n:'Isstorm',mp:24,cd:12,t:'ring',r:160,m:2,deb:'slow',dd:4},
- plaga:{n:'Själseld',mp:20,cd:7,t:'shot',m:3},demono:{n:'Frammana demon',mp:25,cd:20,t:'summon'},forstor:{n:'Kaosbult',mp:22,cd:8,t:'shot',m:4},
- balans:{n:'Stjärnfall',mp:22,cd:10,t:'ring',r:150,m:2.5},vildhet:{n:'Riv',mp:16,cd:8,t:'dot',range:120,deb:'poison',m:1,dd:6},aterst:{n:'Läkande blom',mp:20,cd:6,t:'allyheal',f:.35}};
+ mord:{n:'Mordförsök',mp:18,cd:8,t:'target',m:3.2,range:110,bonusDeb:'poison',aimT:1},strid:{n:'Klingstorm',mp:20,cd:12,t:'ring',r:110,m:2},skarpa:{n:'Skuggdans',mp:18,cd:30,t:'buff',k:'crit',v:1,dur:4},
+ forodelse:{n:'Metamorfos',mp:25,cd:45,t:'buff',k:'dmg',v:1.4,dur:10,wings:1},hamnd:{n:'Demonspikar',mp:15,cd:20,t:'buff',k:'dr',v:.6,dur:6},kaos:{n:'Glaivkast',mp:18,cd:8,t:'volley',n2:3,spread:.3,k2:'glaiv',m:1.3,cone:.3,range:480},
+ bestar:{n:'Tämj djur',mp:20,cd:20,t:'tame'},skytte:{n:'Siktat skott',mp:18,cd:8,t:'shot',m:4,cone:.25,range:500},overlev:{n:'Explosiv fälla',mp:18,cd:12,t:'ring',r:120,m:2,deb:'burn',dd:4},
+ arkan:{n:'Arkana missiler',mp:20,cd:6,t:'volley',n2:5,spread:.12,k2:'bolt',m:.8,cone:.3,range:480},eld:{n:'Pyroblast',mp:25,cd:9,t:'shot',m:4,deb:'burn',dd:5,cone:.25,range:500},frost:{n:'Isstorm',mp:24,cd:12,t:'ring',r:160,m:2,deb:'slow',dd:4},
+ plaga:{n:'Själseld',mp:20,cd:7,t:'shot',m:3,cone:.25,range:500},demono:{n:'Frammana demon',mp:25,cd:20,t:'summon'},forstor:{n:'Kaosbult',mp:22,cd:8,t:'shot',m:4,cone:.25,range:500},
+ balans:{n:'Stjärnfall',mp:22,cd:10,t:'ring',r:150,m:2.5},vildhet:{n:'Riv',mp:16,cd:8,t:'dot',range:120,deb:'poison',m:1,dd:6,aimT:1},aterst:{n:'Läkande blom',mp:20,cd:6,t:'allyheal',f:.35}};
 const RACIAL={bask:{n:'Varje man för sig',cd:120,d:'Tar bort alla negativa effekter'},human:{n:'Varje man för sig',cd:120,d:'Tar bort alla negativa effekter'}};
 const CLP={krigare:{n:'Krigarhjärta',d:'+10 % maxliv, +5 styrka och +4 % blockchans'},paladin:{n:'Helig aura',d:'+10 % läkning och +10 % försvar'},rogue:{n:'Skuggfotad',d:'+10 smidighet, +5 % kritisk chans och +10 % rörelsefart'},dh:{n:'Demonsyn',d:'+5 % undvikande och +10 % attackfart'},
  jagare:{n:'Spårare',d:'+20 % rörelsefart · ser malmådror och örter på minikartan och får pilar mot dem'},magiker:{n:'Arkant intellekt',d:'+10 intellekt · återfår 5 % av maxmana var 5:e sekund'},warlock:{n:'Själsband',d:'+5 intellekt · 5 % av skadan du gör läker dig'},druid:{n:'Naturens ande',d:'+10 % läkning, dubbel livsåterhämtning och ser örter på minikartan'}};
