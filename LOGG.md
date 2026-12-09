@@ -54,6 +54,19 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v237 · 2026-12-10 · Muse
+**Kategorier:** Innehåll, Båten, Kanaler
+- Robin (00:01, med karta): de gröna cirklarna ska vara stopp där båten stannar, den ska gå igenom ALLA stopp, och stoppet i Kronstad ska vara vid Dammen. Dessutom: båten gled på marken på vissa ställen och "teleporterade" sig på andra.
+- **Färjan stannar nu vid varje zons centrum (105,105)** — 20 ben kant↔centrum (in-ben dw=0, ut-ben dw=8), alla ben axelparallella så kanalen korsar kantbandet vinkelrätt vid k=c. Slingan himmel→sjunken→oken→trask→helv→aska→frost→vulkan→borg→vulkan, cykel ~528 s. Eldfjället besöks två gånger per varv (Isborgen är återvändsgränd i WGR) — båten stannar bara en gång där, andra gången seglar den igenom centrum utan uppehåll.
+- **Skytteln går till Dammen:** Dammen (51,64) → södra porten → Glödängarnas centrum → porten → Dammen. Uppehåll vid Dammen och vid Glödängarnas centrum (byte med Färjan). Cykel ~77 s. Ny kanal Dammen→porten i `boatCarve` (söder om arenan, undviker husen).
+- **Kanal-glapp fixade (två mekanismer):** (1) kantbandet (`wEdgeBand`) skrev över diagonalernas kanal till land — nu korsar alla ben bandet vinkelrätt; (2) vägen centrum→grind (`wCarveGates` disk) skrev över kanalen — disken hoppar nu över kanalrutor (`Zn.canal.has`).
+- **Teleport fixad:** båten ritas nu i grannremsan (`wNbDraw`, speglad position) när den korsar kanten, i stället för att försvinna vid gränsen. Båtens världsposition är kontinuerlig (bevisas i harnesset).
+- **Portal-gard:** `update()`s portalcheck hoppar över ombord-passagerare (`!P.boat`) — båten seglar rakt genom centrumportalen i varje zon.
+- **Bryggor bara vid stopp** (dw>0); Färjan + Skytteln delar Glödängarnas centrum — en brygga, skylt "Brygga · Färjan + Skytteln".
+- **Att veta:** v230:s "centrum fritt" är upphävt av Robins karta — kanalen går genom centrum, så spawn/portalen/waypointen ligger vid kanalkanten (vatten, gångbart). Spelaren spawnar i grunt vatten. Claudes v223–v236 intakta (stat-system, klassfilter, håll-och-släpp heals, mana-regen S.mpr). v235 var reserverad för båtfixen men live hann till v236 — därför v237.
+- **Verifiering (Baxter):** harness 279/279 PASS (byggaren levererade 274/279 — 4 fel hittade och fixade av Baxter: dubbelt uppehåll vid Eldfjället, uppehållsgräns i flyttal, wNbDraw-markör). Probe grön i webbläsaren: stopp vid alla 9 gröna cirklarna, Skytteln vid Dammen, ombord/färd/zonbyte ombord (aska→frost, hamnade INTE i stad), avstigning på land, touch. Båten i grannremsan bevisad visuellt (fokuserad kantprobe: speglad position skärm x=200, syns i remsan). Skärmbilder granskade (brygga, Dammen, färd, kant).
+**Filer:** `js/1-grund.js`, `js/10-v11.js`, `js/4-system.js`, `index.html`, `test.html`, `version.json`
+
 ### v236 · 2026-12-10 · Claude
 **Kategorier:** Balans, Mana
 - Robin (00:30): en healer-paladin gick för snabbt OOM. Ny stat `S.mpr` läggs på manaåterhämtningen (`js/4-system.js`, `rg+(S.mpr||0)`):

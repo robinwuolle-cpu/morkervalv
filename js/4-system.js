@@ -57,7 +57,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
   if(atkHeld&&!chan&&!P.leap&&!CIN&&!P.roll)attack();
   const rg=1+(S.regen||0);P.mp=Math.min(S.mmp,P.mp+dt*((2+hero.lvl*.25)*(rg+(S.mpr||0))+(hero.cls==='magiker'?S.mmp*.01:0)));P.hp=Math.min(S.mhp,P.hp+dt*(.5+hero.lvl*.08)*(hero.cls==='druid'?2:1)*rg);
   if(Z.shrine&&Math.hypot(P.x-Z.shrine.x,P.y-Z.shrine.y)<80){P.hp=Math.min(S.mhp,P.hp+S.mhp*.5*dt);P.mp=Math.min(S.mmp,P.mp+S.mmp*.5*dt)}
-  if(portalCd<=0&&!fly)for(const p of Z.portals)if(Math.hypot(P.x-p.x,P.y-p.y)<26){travel(p.to,isDung(p.to)?{keepDm:1}:null);return}
+  if(portalCd<=0&&!fly&&!P.boat)for(const p of Z.portals)if(Math.hypot(P.x-p.x,P.y-p.y)<26){travel(p.to,isDung(p.to)?{keepDm:1}:null);return} /* v237 · ombord: båten seglar genom centrumportalen — ingen teleport */
   for(const w of Z.wps)if(!hero.wps.includes(w.id)&&Math.hypot(P.x-w.x,P.y-w.y)<70){hero.wps.push(w.id);msg('Ny waypoint upplåst: '+ZN[w.z]);dirty=1}
   const zk=Z.z==='stad'?(inArena(P.x,P.y)?'arena':'stad'):safeAt(P.x,P.y)?'safe':'wild';
   if(zk!==P.town){const prev=P.town;P.town=zk;if(prev){if(zk==='arena')msg('Arenan · PvP är på');else if(prev==='arena')msg('Du lämnade arenan');else if(zk==='wild')msg(Z.z==='helv'?'Brandgapet · PvP mot '+FAN[FA(hero.race)==='a'?'h':'a']:isDung(Z.z)?ZN[Z.z]:ZN[Z.z]+' · nivå '+lvAt(P.x,P.y));else if(zk==='safe')msg('Lägret · här är du trygg')}}

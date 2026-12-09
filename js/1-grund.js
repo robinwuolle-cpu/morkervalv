@@ -49,26 +49,37 @@ const ZN_N=210,ZS=ZN_N/150,ZA=ZS*ZS,ZLD=68*ZS;
 /* v222 · Färjan: två båtar på fasta rutter längs kartans lila linjer.
    Deterministiska — positionen är en ren funktion av väggklockan, samma för
    alla klienter (ingen server-state). pts = rutt i rutor (T=48 px/ruta);
-   varje ben börjar med en hållplats (dw = uppehåll i sekunder). */
+   v237 · varje ben är kant↔centrum: benet in till centrum har dw=0, benet
+   ut från centrum har dw=8 — båten stannar bara vid varje zons centrum
+   (de gröna cirklarna på kartan) och vid Dammen i Kronstad. */
 const BOAT_EPOCH=Date.UTC(2026,11,9),BOAT_SPEED=220;
 const BOAT_ROUTES=[
  {n:'Färjan',legs:[
-  {z:'himmel',pts:[[105,209],[209,105]],dw:8},
-  {z:'sjunken',pts:[[0,105],[105,130],[209,105]],dw:8},
-  {z:'oken',pts:[[0,105],[105,209]],dw:8},
-  {z:'trask',pts:[[105,0],[130,105],[105,209]],dw:8},
-  {z:'helv',pts:[[105,0],[0,105]],dw:8},
-  {z:'aska',pts:[[209,105],[105,130],[0,105]],dw:8},
-  {z:'frost',pts:[[209,105],[105,0]],dw:8},
-  {z:'vulkan',pts:[[105,209],[0,105]],dw:8},
-  {z:'borg',pts:[[209,105],[170,105]],dw:8},
-  {z:'borg',pts:[[170,105],[209,105]],dw:8},
-  {z:'vulkan',pts:[[0,105],[105,0]],dw:8}]},
+  {z:'himmel',pts:[[105,209],[105,105]],dw:0},
+  {z:'himmel',pts:[[105,105],[209,105]],dw:8},
+  {z:'sjunken',pts:[[0,105],[105,105]],dw:0},
+  {z:'sjunken',pts:[[105,105],[209,105]],dw:8},
+  {z:'oken',pts:[[0,105],[105,105]],dw:0},
+  {z:'oken',pts:[[105,105],[105,209]],dw:8},
+  {z:'trask',pts:[[105,0],[105,105]],dw:0},
+  {z:'trask',pts:[[105,105],[105,209]],dw:8},
+  {z:'helv',pts:[[105,0],[105,105]],dw:0},
+  {z:'helv',pts:[[105,105],[0,105]],dw:8},
+  {z:'aska',pts:[[209,105],[105,105]],dw:0},
+  {z:'aska',pts:[[105,105],[0,105]],dw:8},
+  {z:'frost',pts:[[209,105],[105,105]],dw:0},
+  {z:'frost',pts:[[105,105],[105,0]],dw:8},
+  {z:'vulkan',pts:[[105,209],[105,105]],dw:0},
+  {z:'vulkan',pts:[[105,105],[0,105]],dw:8},
+  {z:'borg',pts:[[209,105],[105,105]],dw:0},
+  {z:'borg',pts:[[105,105],[209,105]],dw:8},
+  {z:'vulkan',pts:[[0,105],[105,105]],dw:0},
+  {z:'vulkan',pts:[[105,105],[105,0]],dw:0}]},
  {n:'Skytteln',legs:[
-  {z:'stad',pts:[[23,69],[23,71]],dw:8},
-  {z:'aska',pts:[[105,1],[130,14],[130,130],[105,130]],dw:8},
-  {z:'aska',pts:[[105,130],[130,130],[130,14],[105,1]],dw:8},
-  {z:'stad',pts:[[23,71],[23,69]],dw:8}]}];
+  {z:'stad',pts:[[51,64],[51,70],[23,70],[23,71]],dw:8},
+  {z:'aska',pts:[[105,1],[105,105]],dw:0},
+  {z:'aska',pts:[[105,105],[105,1]],dw:8},
+  {z:'stad',pts:[[23,71],[23,70],[51,70],[51,64]],dw:0}]}];
 /* kanalen per zon (polyline i rutor) + kantband mot kanalen (z|riktning) */
 const BOAT_CANAL={},BOAT_EDGE={};
 for(const R of BOAT_ROUTES){R.cycle=0;for(const l of R.legs){(BOAT_CANAL[l.z]=BOAT_CANAL[l.z]||[]).push(l.pts);
