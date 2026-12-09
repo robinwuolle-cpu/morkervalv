@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v227 · 2026-12-09 · Claude
+**Kategorier:** UI, Föremål
+- Robin: setbonusar ska bort helt. Raden "Set: … (x/5 på dig) · 2 delar …" på föremålskortet och sektionen "Setbonus · x/8 på dig" visas inte längre; texten om set säger nu att set bara ger utseende.
+**Filer:** `js/3-strid.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v226 · 2026-12-09 · Claude
 **Kategorier:** Föremål, Balans
 - Robin (23:39–23:40): **legendariska krafter** borttagna – `mkItem`/`mkSet` ger inga `pw`, och `pw` tas bort från väska, utrustning och bank vid inloggning (`begin`). Kopieras inte heller till de virtuella platsföremålen.
