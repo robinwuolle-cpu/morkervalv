@@ -54,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v224 · 2026-12-09 · Claude
+**Kategorier:** UI, Föremål
+- Robin: väskan såg tråkig ut med "Inga stats …" i varje ruta. `statLines` visar nu kort: effekt (t.ex. Eld-effekt), Specialkraft, PvP-motstånd och "Platsnivå N".
+- `isUpg` (▲): visas bara när föremålets plats är tom, eftersom föremål inte längre har stats att jämföra.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v223 · 2026-12-09 · Claude
 **Kategorier:** Stats, Föremål, Ekonomi
 - Robins beslut (#64, 23:26): **föremål ger inga stats.** `st()` räknar nu med en virtuell "normalgrej" per plats på spelarens level (Uncommon-nivå, `baseStats` × `RAR[1].m`). Riktiga föremål behåller utseende och specialeffekter (`fx`, `pw`, `en`, `imm`, PvP-motstånd). Föremålskorten visar "Inga stats …" (`statLines`).
