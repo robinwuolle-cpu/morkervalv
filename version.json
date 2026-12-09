@@ -1,1 +1,1 @@
-{"v": 211, "note": "B öppnar/stänger väskan pålitligt: fokus fastnar inte längre i en dold sökruta efter stängning, så nästa B-tryck fungerar direkt."}
+{"v": 213, "note": "Eldspår borttaget: items lämnar inte längre eldspår efter sig — varken eld på marken eller spårskada. Itemen finns kvar med sina övriga stats och får en annan legendarisk kraft vid laddning."}

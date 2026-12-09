@@ -54,6 +54,18 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v213 · 2026-12-09 · Muse
+
+**Kategorier:** Buggfix, Strid, Grafik 2D
+
+- Eldspår borttaget: items lämnar inte längre eldspår efter sig — varken eld på marken eller spårskada. Itemen finns kvar med sina övriga stats.
+- Legendariska kraften `PWS.eld` ("Eldspår") borttagen ur kraftlistan (5 krafter kvar: Kedjeblixt, Blodtörst, Iskyla, Askexplosion, Skuggklon); nya Epic+-items får aldrig Eldspår igen.
+- Spårkoden i `v6Update` borttagen (spawn + eld-partiklar + skada var 0,4:e sekund). Gamla Eldspårs-items får en annan giltig kraft vid laddning via `fixItem` (deterministiskt per item-id); itemkortets "Legendarisk kraft"-rad försvinner automatiskt för dem.
+- Bonusfix: `fixItem`:s `%6` blev `%Object.keys(PWS).length` — med 5 krafter kvar hade gamla koden kunnat ge `undefined` (item utan kraft).
+- **Att veta:** kosmetiska spåret "Eldspår" (Stil-val, ingen skada), boss-labeln för drakens eldmekanik och vapenelementet Eld är orörda — bara item-kraften är borttagen. `TRAIL`-deklarationen ligger kvar som inert kod (alltid tom nu). Ej live-testat.
+
+**Filer:** `js/7-v6.js`, `js/2-regler.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v211 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, UI
 - B öppnar/stänger väskan pålitligt: fokus fastnade i sökrutan inne i den dolda panelen efter stängning, så `typing()` var true för alltid och nästa B-tryck svaldes — väskan gick inte att öppna igen utan klick. `typing()` ignorerar nu inputs som inte syns, och `closePnl()` blurrar fokus inne i panelen.
