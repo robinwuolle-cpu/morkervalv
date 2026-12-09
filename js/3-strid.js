@@ -159,7 +159,12 @@ function ensureDaily(){const d=dayKey(),w=weekKey();const pick=(n,len,seed)=>{co
 const qProg=(q,o,k)=>{const base=k==='pvpk'?(o.b.pvpk||0):(o.b[k]||0);const now=k==='pvpk'?hero.pvpk:(hero.cnt[k]||0);return Math.max(0,now-(k==='pvpk'?(o.b.pvpkH||o.b.pvpk||0):base))};
 /* =================== input =================== */
 const keys=new Set();let joy=null,atkHeld=0,atkPtr=null;
-const typing=()=>document.activeElement&&(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='SELECT');
+/* v211 · typing() ignorerar inputs som inte syns: efter stängning av en panel (B/Escape/✕) kunde fokus stanna kvar
+   i en sökruta inne i den nu dolda panelen — activeElement var fortfarande INPUT så typing() var true för alltid
+   och nästa B-tryck svaldes av huvudhanterarens early return (väskan öppnades aldrig igen förrän man klickade
+   någonstans). Dolda element har inga client-rects (.panel[hidden]{display:none}), så synliga fält (chatten,
+   namnfältet) påverkas inte. Samma fälla slog ut ALLA enkel-tangenter (P/C/L/U/m.fl.) — de delar typing(). */
+const typing=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&a.isConnected&&a.getClientRects().length)};
 addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();keys.add(k);
  if(k==='j')atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='t')useRacial();if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j')atkHeld=0});
@@ -270,7 +275,7 @@ let qgZone='aska',plrSel=null,ahSeller='';
 /* =================== panels =================== */
 const pnl=$('#pnl'),pnlB=$('#pnlB');let pnlK=null,sel=null,invTab='eq',ahTab='kop',ahSlot='alla',smTab='smide',barbTab='ut',socTab='van',bankTab='bank',topTab='l';let bagF=Math.PI/2,bagDrag=null;
 function openPnl(k){pnlK=k;sel=null;if(k==='barber')barbAp=null;pnl.hidden=false;renderPnl()}
-function closePnl(){if(pnlK==='trade'&&TR)tradeCancel(true);if(pnlK==='ah')ahSeller='';pnlK=null;pnl.hidden=true}
+function closePnl(){if(pnlK==='trade'&&TR)tradeCancel(true);if(pnlK==='ah')ahSeller='';if(pnl&&document.activeElement&&pnl.contains(document.activeElement))document.activeElement.blur();pnlK=null;pnl.hidden=true}
 function toggleInv(){if(pnlK==='inv')closePnl();else openPnl('inv')}
 $('#pnlX').addEventListener('click',closePnl);
 const iname=it=>it.n+(it.lp?' '+'★'.repeat(it.lp):'')+(it.up?' +'+it.up:'');
@@ -746,7 +751,7 @@ function closeChat(){chatF.hidden=true;chatIn.blur();renderChatLog()}
 function openChat(){chatF.hidden=false;chatIn.value='';const s=$('#chSel');s.value=chatCh;renderChatLog();placeChat();requestAnimationFrame(placeChat);chatIn.focus()}
 addEventListener('resize',()=>{if(!chatF.hidden)placeChat()});
 chatIn.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeChat()}});
-$('#bChat').addEventListener('click',()=>{if(chatF.hidden)openChat();else{chatF.hidden=true;renderChatLog()}});
+$('#bChat').addEventListener('click',()=>{if(chatF.hidden)openChat();else closeChat()});/* v211: closeChat() blurrar chatIn; gamla grenen dolde chatten utan blur — samma fastnade-fokus-fälla som väskan */
 $('#chSel').addEventListener('change',e=>{chatCh=e.target.value;if(chatCh==='w'&&!whisperTo)msg('Viska: välj en spelare och tryck "Viska"')});
 for(const b of document.querySelectorAll('#emoRow button'))b.addEventListener('click',()=>emote(b.dataset.e));
 chatF.addEventListener('submit',e=>{e.preventDefault();const s=chatIn.value;chatIn.value='';if(!clean(s)){closeChat();return}sendChat(s);closeChat()});

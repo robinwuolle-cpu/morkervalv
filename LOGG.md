@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v211 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, UI
+- B öppnar/stänger väskan pålitligt: fokus fastnade i sökrutan inne i den dolda panelen efter stängning, så `typing()` var true för alltid och nästa B-tryck svaldes — väskan gick inte att öppna igen utan klick. `typing()` ignorerar nu inputs som inte syns, och `closePnl()` blurrar fokus inne i panelen.
+- Samma fälla lagad för Escape/✕/AH-sökrutan och för alla enkel-tangenter (P/C/L/U m.fl. delar `typing()`-grinden). Chattens `#bChat`-växling använder nu `closeChat()` (blur).
+- **Att veta:** `b` går fortfarande inte att skriva i väskans sökfält (B stänger i stället, som i v206). Chatten orörd: B skriver `b` där som vanligt. Ej live-testat — kolla B, sök, B, B på PC och iPhone.
+**Filer:** js/3-strid.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v210 · 2026-12-09 · Muse
 **Kategorier:** Grafik 2D, UI
 - **Dimmyren mindre dimmig (Robin 21:45).** Två lager gjorde zonen oläsbar och båda tunnas för trask: volymetrisk dimma `.6`→`.25` (lager 2 `.35`→`.145`) via nytt per-zon-fält `fogA` i `GZTH`, och mörker-overlayn `PAL.trask fog:.9`→`.55` (fa i vildmark dag `.9`→`.55`). Terräng, monster och hjälten syns igen; dimkänslan, fireflies och vädret "Dimma" finns kvar. Andra zoner orörda.
