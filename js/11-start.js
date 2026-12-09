@@ -1669,7 +1669,6 @@ requestAnimationFrame(frame);
  #pnl .tabs .btn,#pnl .tab{min-height:42px}
  #pnl .grid.bag{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
  #pnl .li,#pnl li{min-height:44px}
- #pnl:has(.det.sheet) header{visibility:hidden}
  #pnl .tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  #pnl .tabs::-webkit-scrollbar{display:none}
  #pnl .tabs>*{flex:none}
