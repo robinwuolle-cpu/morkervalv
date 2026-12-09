@@ -1833,3 +1833,14 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   const d=String(n.d).replace(/(\d+(?:[.,]\d+)?)/,v=>fmt(parseFloat(v.replace(',','.'))*s));
   return Object.assign({},n,{weak:1,d,ap:(a,r)=>ap(a,r*s)})})}catch(e){return N}}}
 }
+// ===== Spellboken grupperad (Robin 23:50): Healing, Damage, Protection, Övrigt =====
+{
+ const CAT=[['Healing',/läker|läkning|liv per sekund|återställer liv/i],['Protection',/sköld|immun|mindre skada|mur\b|barriär|skydd|bubbl|absorber/i],['Damage',/skada|slag|skadar|brinner|bränner|träffar/i]];
+ const catOf=t=>{for(const [n,rx] of CAT)if(rx.test(t))return n;return 'Övrigt'};
+ {const _rp=renderPnl;renderPnl=function(){const r=_rp.apply(this,arguments);try{const g=pnlB.querySelector('.spgrid:not(.spcat)');if(!g)return r;const h=g.previousElementSibling;if(!h||!/Alla förmågor/.test(h.textContent))return r;
+  const groups={Healing:[],Protection:[],Damage:[],Övrigt:[]};
+  [...g.children].forEach(c=>{const d=c.querySelector('p,.spd')||c;const txt=(c.textContent||'').replace(/På knapp/,'');groups[catOf(d===c?txt:d.textContent+' '+txt)].push(c)});
+  const frag=document.createDocumentFragment();
+  for(const k of ['Healing','Damage','Protection','Övrigt']){if(!groups[k].length)continue;frag.append(H3(k),el('div',{className:'spgrid spcat'},...groups[k]))}
+  h.textContent='Alla förmågor';h.after(frag);g.remove()}catch(e){}return r}}
+}

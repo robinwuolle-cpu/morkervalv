@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v230 · 2026-12-09 · Claude
+**Kategorier:** UI, Spellbok
+- Robin (23:50): "Alla förmågor" i spellboken (`PANELS.spb`) grupperas i **Healing**, **Damage**, **Protection** och **Övrigt** efter förmågans beskrivning (läker → Healing; sköld/immun/mindre skada/mur/barriär → Protection; skada/slag → Damage). Korten flyttas med sina klick och drag, så knappvalet fungerar som förut. Paladin: 5 Healing, 5 Damage, 4 Protection, 1 Övrigt (Hån).
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v229 · 2026-12-09 · Claude
 **Kategorier:** Balans, Förmågeträd
 - Genomgång av alla 9 klasser (109 noder). Noder utan procent (sekunder, bedövning, murlängd, radie) ändrade fortfarande 12–50 %. Nu mäts den verkliga effekten vid full nivå och skalas så att inget värde ändras mer än 5 %. Kvar: manakostnad avrundas till hela mana (±1).
