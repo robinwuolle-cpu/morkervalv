@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v178 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Balans
+- Items kan nu rulla fyra nya egenskaper (procentenheter): kritisk chans (vapen/handskar/ring/hjälm/axlar/rustning), blockchans (bara sköld, bara krigare/paladin), träffchans (nästan alla slots) och undvika (stövlar/mantel).
+- Träffchans är en ärlig ny mekanik: mot monster på högre nivå än dig kan du missa ("Miss" i grått) — träffchans motverkar missen. Mot samma eller lägre nivå missar du aldrig, så vanligt spel ändras inte. DoTs missar aldrig; PvP påverkas inte.
+- Gamla items får inga nya egenskaper retroaktivt — bara nya drops. Itemkortet och jämförelsen visar de nya egenskaperna med % och ±-tabell.
+- **Att veta:** crit/block/undvika fanns redan som spelarstats men kom aldrig från items förr. Ombaserad från v175 till v178 mot v177 (zon-, loot- och aim-patcharna landade emellan) — bara versionsbumpar, inga hunks droppade. js/11-start.js orörd (Claudes raid-claim).
+**Filer:** js/2-regler.js, js/3-strid.js, js/7-v6.js, js/9-v10.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v177 · 2026-12-09 · Muse
 **Kategorier:** Strid, Balans
 - Siktade range-spells: ingen ranged förmåga träffar längre automatiskt på närmaste fiende — varje ranged spell kräver sikte via aim-systemet (håll in knappen, sikta med höger spak eller dra på knappen, släpp för att kasta, B avbryter).

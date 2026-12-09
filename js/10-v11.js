@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=177;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=178;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -799,7 +799,7 @@ PANELS.char=T2=>{const sp=specOf();T2.textContent=hero.name+' · nivå '+hero.lv
   const stats=el('div',{className:'cstats'},
    box('Föremålsnivå',el('div',{className:'cil',textContent:String(ilvlAvg())}),el('div',{className:'small ctr',textContent:'Gearscore '+gearScore()})),
    box('Egenskaper',row('Styrka',(st.str|0)+(hero.cls==='krigare'?5:0)),row('Smidighet',(st.agi|0)+(hero.cls==='rogue'?10:0)),row('Intellekt',(st.int|0)+(hero.cls==='magiker'?10:hero.cls==='warlock'?5:0)),row('Uthållighet',st.sta|0),row('Skada',Math.round(S.dmg)),row('Rustning',S.def),row('Liv',S.mhp),row('Mana',S.mmp)),
-   box('Förbättringar',row('Kritisk träff',pct(S.crit)),row('Undvika',pct(S.dodge)),row('Blockera',pct(S.block||0)),row('Hastighet',pct((S.haste||1)-1)),row('Läkning',pct((S.healm||1)-1)),row('Rörelsefart',pct((S.spd||1)-1)),row('PvP-motstånd',S.res),row('Roll',ROLN?ROLN[myRole()]:'')));
+   box('Förbättringar',row('Kritisk träff',pct(S.crit)),row('Undvika',pct(S.dodge)),row('Blockera',pct(S.block||0)),row('Träffchans',pct(S.hit||0)),row('Hastighet',pct((S.haste||1)-1)),row('Läkning',pct((S.healm||1)-1)),row('Rörelsefart',pct((S.spd||1)-1)),row('PvP-motstånd',S.res),row('Roll',ROLN?ROLN[myRole()]:'')));
   pnlB.append(el('div',{className:'cwin'},el('div',{className:'cpaper'},L,mid,R),stats));
   if(sel){const it=sel,worn=hero.eq[it.s]&&hero.eq[it.s].id===it.id;pnlB.append(itemDetail(it,[Bt(worn?'Ta av':'Utrusta',()=>equipToggle(it))]))}
   else pnlB.append(Pp('Tryck på ett föremål för att se det. Dra i figuren för att vrida den.','small'));
@@ -968,9 +968,9 @@ const _onAdmZE=onAdm;onAdm=function(m){const d=m.data||{};if(d.cmd==='zone'&&m.b
 /* admin: /drop <namn> [nivå|antal] – skapa föremål, material, husdjur, riddjur */
 const dNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
 const DRR=[['vanlig',0],['magisk',1],['sallsynt',2],['legendarisk',3],['leg',3]];
-function admMk(s,b,r,lv,n){const rr=RAR[r],it={id:nid(),s,b,r,lv:Math.max(1,Math.min(60,lv|0)),dmg:0,def:0,hp:0,mp:0,res:0,n:b,v:0};
+function admMk(s,b,r,lv,n){const rr=RAR[r],it={id:nid(),s,b,r,lv:Math.max(1,Math.min(60,lv|0)),dmg:0,def:0,hp:0,mp:0,res:0,crit:0,block:0,hit:0,dodge:0,n:b,v:0};
  baseStats(it,(.9+Math.random()*.2)*rr.m);
- for(let i=0;i<rr.a;i++){const k=['dmg','def','hp','mp'][Math.random()*4|0];it[k]+=Math.round((k==='dmg'?1+it.lv*.8:k==='def'?2+it.lv:4+it.lv*2.5)*(.6+Math.random()*.6))}
+ for(let i=0;i<rr.a;i++)affRoll(it,pickAff(s),r)
  const low=b.toLowerCase();it.n=n||(r===2?PRE[Math.random()*PRE.length|0]+' '+low+' av '+SUF[Math.random()*SUF.length|0]:r===1?PRE[Math.random()*PRE.length|0]+' '+low:r===3?LEG[s][Math.random()*LEG[s].length|0]:b);
  if(r>=3&&s==='vapen')it.fx=Object.keys(FXN)[Math.random()*4|0];if(r>=3)it.pw=randPw();it.v=value(it);return it}
 function dropCat(){const C=[],cls=hero.cls;

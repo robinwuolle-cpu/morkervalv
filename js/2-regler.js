@@ -134,7 +134,11 @@ const RAR=[{n:'Common',c:'#c8c8c8',m:1,a:0},{n:'Uncommon',c:'#3ade4a',m:1.3,a:1}
 const PRE=['Kungens','Skuggans','Kråkans','Valvets','Drakens','Häxans','Vargens','Gravens'];
 const SUF=['glöd','frost','ödet','smärta','skuggor','storm'];
 const LEG={vapen:['Gravsång','Själaklyvaren','Nattens tand'],hjalm:['Benkronan','Vaktens visir','Askans huva'],rustning:['Askmanteln','Järnvargens skal','Likvaktarens kåpa'],stovlar:['Skuggsteg','Glödgångarna'],axlar:['Domedagens axlar','Titanens bördor'],handskar:['Själsgreppet','Blodklorna'],mantel:['Kråkvingen','Blodfanan'],ring:['Morgonstjärnan','Ormens öga','Blodstenen']};
-const STN={dmg:'skada',def:'försvar',hp:'liv',mp:'mana',res:'PvP-motstånd'};
+const STN={dmg:'skada',def:'försvar',hp:'liv',mp:'mana',res:'PvP-motstånd',crit:'kritisk chans',block:'blockchans',hit:'träffchans',dodge:'undvika'};
+const PCT=['crit','block','hit','dodge'];
+const AFFPOOL={vapen:[['dmg',4],['crit',2],['hit',2],['def',1]],hjalm:[['def',3],['hp',2],['crit',1],['hit',1],['mp',1]],axlar:[['def',3],['hp',2],['crit',1],['hit',1]],rustning:[['def',4],['hp',3],['crit',1],['hit',1]],handskar:[['dmg',2],['def',2],['crit',2],['hit',2],['hp',1]],stovlar:[['def',3],['dodge',2],['hp',1],['hit',1]],mantel:[['def',2],['mp',2],['dodge',2],['hp',1]],ring:[['dmg',2],['crit',2],['hit',2],['hp',1],['mp',1]],skold:[['block',4],['def',3],['hp',2]]};
+function pickAff(s){const t=AFFPOOL[s]||AFFPOOL.rustning;let tot=0;for(const [,w] of t)tot+=w;let r=Math.random()*tot;for(const [k,w] of t){r-=w;if(r<=0)return k}return t[0][0]}
+function affRoll(it,k,r){if(PCT.includes(k))it[k]+=1+((Math.random()*(2+r))|0);else it[k]+=Math.round((k==='dmg'?1+it.lv*.8:k==='def'?2+it.lv:4+it.lv*2.5)*(.6+Math.random()*.6))}
 const BAG=24;
 let iid=0;
 const nid=()=>Date.now().toString(36)+(iid++).toString(36)+(Math.random()*1e4|0).toString(36);
@@ -148,14 +152,14 @@ function baseStats(it,q){const lv=it.lv;
  else if(it.s==='mantel'){it.def=Math.round((1+lv*.8)*q);it.mp=Math.round(lv*1.5*q)}
  else if(it.s==='skold'){it.def=Math.round((3+lv*2)*q);it.hp=Math.round(lv*1.2*q)}
  else{it.hp=Math.round((4+lv*3)*q*.6);it.mp=Math.round((3+lv*2)*q*.6)}}
-function value(it){return Math.max(1,Math.round((it.dmg*3+it.def*2+it.hp+it.mp+it.res*2)*(1+it.r*.6)/2))}
+function value(it){return Math.max(1,Math.round((it.dmg*3+it.def*2+it.hp+it.mp+it.res*2+(it.crit||0)*10+(it.block||0)*10+(it.hit||0)*8+(it.dodge||0)*8)*(1+it.r*.6)/2))}
 function mkItem(lv,boost,cls,slot){
  const x=Math.random()-boost,r=x<.012?3:x<.08?2:x<.32?1:0,rr=RAR[r];
  const s=slot||SLOTS[Math.random()*SLOTS.length|0];
  const b=s==='vapen'&&cls&&Math.random()<.7?CLW[cls][Math.random()*CLW[cls].length|0]:SL[s][Math.random()*SL[s].length|0];
- const it={id:nid(),s,b,r,lv:Math.max(1,Math.round(lv)),dmg:0,def:0,hp:0,mp:0,res:0,n:b,v:0};
+ const it={id:nid(),s,b,r,lv:Math.max(1,Math.round(lv)),dmg:0,def:0,hp:0,mp:0,res:0,crit:0,block:0,hit:0,dodge:0,n:b,v:0};
  baseStats(it,(.8+Math.random()*.4)*rr.m);
- for(let i=0;i<rr.a;i++){const k=['dmg','def','hp','mp'][Math.random()*4|0];it[k]+=Math.round((k==='dmg'?1+it.lv*.8:k==='def'?2+it.lv:4+it.lv*2.5)*(.6+Math.random()*.6))}
+ for(let i=0;i<rr.a;i++)affRoll(it,pickAff(s),r)
  const pre=PRE[Math.random()*PRE.length|0],low=b.toLowerCase();
  it.n=r===3?LEG[s][Math.random()*LEG[s].length|0]:r===2?pre+' '+low+' av '+SUF[Math.random()*SUF.length|0]:r===1?pre+' '+low:b;
  if(r>=3&&s==='vapen')it.fx=Object.keys(FXN)[Math.random()*4|0];if(r>=3)it.pw=randPw();
@@ -187,7 +191,7 @@ function newHero(name,cls,race){return{v:4,id:nid(),race:RC[race]?race:'bask',na
  prof:{gruv:1,ort:1,smide:1,alkemi:1,fiske:1,matlag:1,flan:1,juvel:1,fortr:1},elix:{frost:0,eld:0},raids:0,t:0,app:defAp(race),unl:[],pets:[],pet:'',mounts:[],mount:'',aura:'',title:'',
  st:{str:0,agi:0,int:0,sta:0},sp:0,tal:{spec:'',p:{}},par:0,pxp:0,cnt:{},rep:{vakt:0,aska:0,jagare:0,djup:0},wps:['stad'],ch:[],qa:{},qd:[],story:0,sb:0,dq:null,wq:null,key:2,ar:1500,arS:monthKey(),bank:[],guild:null,fr:[],food:null,beast:-1,coll:[],tm:{},gift:'',wing:0,tut:0,ach:[]}}
 function fixItem(it){if(!it||typeof it!=='object'||!SL[it.s])return null;const b=String(it.b||'');const o={id:String(it.id||nid()).slice(0,40),s:it.s,b:SL[it.s].includes(b)?b:SL[it.s][0],r:Math.max(0,Math.min(4,num(it.r)|0)),lv:Math.max(1,Math.min(99,num(it.lv,1)|0)),n:clean(it.n||it.b||'Föremål').slice(0,40)};
- for(const k of ['dmg','def','hp','mp','res'])o[k]=Math.max(0,Math.min(5000,num(it[k])|0));o.v=Math.max(1,Math.min(1e6,num(it.v,1)|0));if(it.pvp)o.pvp=1;if(it.imm)o.imm=1;if(SETS[it.set])o.set=it.set;if(FXN[it.fx])o.fx=it.fx;if(it.lk)o.lk=1;if(o.r>=3&&o.s!=='pet'&&!it.imm)o.pw=PWS[it.pw]?it.pw:Object.keys(PWS)[hash(o.id)%6];if(it.s==='pet'){if(!PETS[it.pk])return null;o.pk=it.pk}
+ for(const k of ['dmg','def','hp','mp','res'])o[k]=Math.max(0,Math.min(5000,num(it[k])|0));for(const k of ['crit','block','hit','dodge'])o[k]=Math.max(0,Math.min(50,num(it[k])|0));o.v=Math.max(1,Math.min(1e6,num(it.v,1)|0));if(it.pvp)o.pvp=1;if(it.imm)o.imm=1;if(SETS[it.set])o.set=it.set;if(FXN[it.fx])o.fx=it.fx;if(it.lk)o.lk=1;if(o.r>=3&&o.s!=='pet'&&!it.imm)o.pw=PWS[it.pw]?it.pw:Object.keys(PWS)[hash(o.id)%6];if(it.s==='pet'){if(!PETS[it.pk])return null;o.pk=it.pk}
  const up=Math.max(0,Math.min(10,num(it.up)|0));if(up)o.up=up;const lp=Math.max(0,Math.min(3,num(it.lp)|0));if(lp&&o.r>=3)o.lp=lp;if(Array.isArray(it.so))o.so=it.so.slice(0,2).map(x=>GEMS[x]?x:'');if(['eld','liv','frost','skydd'].includes(it.en))o.en=it.en;if(RUNES[it.ru])o.ru=it.ru;return o}
 const fixList=(a,n)=>(Array.isArray(a)?a:[]).map(fixItem).filter(Boolean).slice(0,n);
 function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=newHero(clean(h.name||'Hjälte').slice(0,16)||'Hjälte',h.cls,h.race);n.id=clean(h.id).slice(0,40)||'gammal';
@@ -231,15 +235,15 @@ function arBotBuild(cls){const sp=specOf(),role=sp?sp.r:'',list=SPEC[cls]||[];
 function arBotTalR(m,i){return m&&m.tal&&m.tal.p?(m.tal.p[m.tal.spec+':'+i]||0):0}
 function buffV(k){const b=P.buffs[k];return b&&b.until>performance.now()?b.v:0}
 let fortMine=false;
-function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0;
- for(const k of [...SLOTS,'skold']){const it=hero.eq[k];if(k==='skold'&&!(typeof shieldOK==='function'&&shieldOK()))continue;if(it){d+=itemStat(it,'dmg');df+=itemStat(it,'def');hp+=itemStat(it,'hp');mp+=itemStat(it,'mp');res+=itemStat(it,'res')}}
+function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0,cr=0,bl=0,ht=0,dg=0;
+ for(const k of [...SLOTS,'skold']){const it=hero.eq[k];if(k==='skold'&&!(typeof shieldOK==='function'&&shieldOK()))continue;if(it){d+=itemStat(it,'dmg');df+=itemStat(it,'def');hp+=itemStat(it,'hp');mp+=itemStat(it,'mp');res+=itemStat(it,'res');cr+=itemStat(it,'crit');bl+=itemStat(it,'block');ht+=itemStat(it,'hit');dg+=itemStat(it,'dodge')}}
  const now=performance.now(),sp=specOf(),role=sp?sp.r:'',cl=hero.cls,s=Object.assign({},hero.st),melee=c.st==='m',par=1+.01*Math.min(100,hero.par);if(cl==='krigare')s.str+=5;if(cl==='rogue')s.agi+=10;if(cl==='magiker')s.int+=10;if(cl==='warlock')s.int+=5;
  let dm=(c.dmg+(l-1)*2.2+d+(melee?s.str:s.int)*.35)*(P.bE>now?1.25:1)*(1+.03*talR(0))*(role==='dmg'?1.1:1)*par;
  let de=(df*(P.bF>now?1.25:1))*(1+(role==='tank'?.06*talR(3):0))*(role==='tank'?1.15:1);
  let mhp=(c.hp+(l-1)*12+hp+s.sta*5)*(1+.04*talR(1))*(role==='tank'?1.2:1)*par;
  const mmp=(c.mp+(l-1)*5+mp+s.int*3);
- const o={dmg:dm,def:Math.round(de),res,mhp:Math.round(mhp),mmp:Math.round(mmp),crit:Math.min(.6,.05+s.agi*.0005+.02*talR(2)),dodge:Math.min(.35,.03+s.agi*.0004+(role==='tank'?.02*talR(3):0)),
-  block:(hero.cls==='krigare'||hero.cls==='paladin')?Math.min(.4,.08+de*.0001):0,abm:1+(role==='dmg'?.08*talR(3):0),healm:1+(role==='heal'?.3+.12*talR(3):0),cdm:1-(role==='speed'?.06*talR(3):0),spd:1+(role==='speed'?.03*talR(3):0),haste:role==='speed'?1.1:1,xpm:1,regen:0};
+ const o={dmg:dm,def:Math.round(de),res,mhp:Math.round(mhp),mmp:Math.round(mmp),crit:Math.min(.7,.05+s.agi*.0005+.02*talR(2)+cr/100),dodge:Math.min(.35,.03+s.agi*.0004+(role==='tank'?.02*talR(3):0)+dg/100),
+  block:(hero.cls==='krigare'||hero.cls==='paladin')?Math.min(.4,.08+de*.0001+bl/100):0,hit:Math.min(.2,ht/100),abm:1+(role==='dmg'?.08*talR(3):0),healm:1+(role==='heal'?.3+.12*talR(3):0),cdm:1-(role==='speed'?.06*talR(3):0),spd:1+(role==='speed'?.03*talR(3):0),haste:role==='speed'?1.1:1,xpm:1,regen:0};
  const sc=setCount();for(const k in sc){if(sc[k]>=2){if(k==='n')o.xpm=1.05;if(k==='g')o.res+=5;if(k==='r')o.dmg*=1.05}if(sc[k]>=2&&k==='l')o.dmg*=1.08;if(sc[k]>=4){if(k==='n')o.mhp=Math.round(o.mhp*1.1);if(k==='g')o.res+=15;if(k==='r')o.dmg*=1.1;if(k==='l'){o.mhp=Math.round(o.mhp*1.1);o.def=Math.round(o.def*1.1)}}}if((sc.l||0)>=6)o.crit=Math.min(.7,o.crit+.08);if((sc.l||0)>=8)o.dmg*=1.15;{const wt=hero.wing|0;if(wt){const f=1+.02*wt;o.dmg*=f;o.mhp=Math.round(o.mhp*f);o.mmp=Math.round(o.mmp*f);o.def=Math.round(o.def*f);o.res=Math.round(o.res*f)}}
  if(cl==='krigare'){o.mhp=Math.round(o.mhp*1.1);o.block=Math.min(.45,o.block+.04)}if(cl==='paladin'){o.healm+=.1;o.def=Math.round(o.def*1.1)}if(cl==='rogue'){o.crit=Math.min(.65,o.crit+.05);o.spd*=1.1}if(cl==='dh'){o.dodge=Math.min(.4,o.dodge+.05);o.haste*=1.1}if(cl==='jagare')o.spd*=1.2;if(cl==='druid')o.healm+=.1;
  if(P.form===1){o.def=Math.round(o.def*1.5+5);o.mhp=Math.round(o.mhp*1.2)}if(P.form===2)o.dmg*=1.1;

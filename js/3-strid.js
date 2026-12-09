@@ -76,7 +76,8 @@ function applyDeb(m,k,dur,dps){if(m.dead||m.wb&&(k==='stun'||k==='freeze'||k==='
 function applyPDeb(k){if(P.dead>0||buffV('pimm')||buffV('immune')||rollImm()||CIN)return;const d={poison:[5,.025],burn:[3,.04],slow:[3,0],freeze:[1.2,0],silence:[3,0],stun:[1,0]}[k];if(!d)return;P.db[k]={t:d[0],dps:d[1]*S.mhp,tk:.5};pop(P.x,P.y-84,DEBN[k],DEBC[k])}
 function potion(){if(P.dead>0)return;if(hero.pots<=0){msg('Inga läkedrycker kvar');return}if(P.hp>=S.mhp){msg('Du har redan fullt liv');return}
  hero.pots--;P.hp=Math.min(S.mhp,P.hp+S.mhp*.45);fx.push({k:'ring',x:P.x,y:P.y,r:50,c:'#ff4d4d',t:.4,m:.4});dirty=1}
-function hitMob(m,d,o){if(m.dead)return;o=o||{};const crit=!o.nocrit&&(buffV('crit')||Math.random()<S.crit);if(!o.dot)d*=(.85+Math.random()*.3);if(crit)d*=2;if(crit&&!o.dot){hitStop=Math.max(hitStop,.035);critFx(m,d)}
+function missCh(m){return Math.min(.2,Math.max(0,(m.lv-hero.lvl)*.02-((S&&S.hit)||0)))}
+function hitMob(m,d,o){if(m.dead)return;o=o||{};if(!o.dot&&Math.random()<missCh(m)){pop(m.x,m.y-m.r*2-14,'Miss','#bbb');return}const crit=!o.nocrit&&(buffV('crit')||Math.random()<S.crit);if(!o.dot)d*=(.85+Math.random()*.3);if(crit)d*=2;if(crit&&!o.dot){hitStop=Math.max(hitStop,.035);critFx(m,d)}
  pop(m.x,m.y-m.r*2-14,Math.round(d)+(crit?'!':''),o.dot?'#c9f2a0':crit?'#ffd34d':'#ffffff');for(let i=0;i<(crit?5:2);i++)fx.push({k:'spark',x:m.x+(Math.random()-.5)*16,y:m.y-14,vx:(Math.random()-.5)*160,vy:-Math.random()*140,t:.35,m:.35,c:crit?'#ffd34d':'#fff3c0'});
  const w=hero.eq.vapen;if(w&&w.en&&!o.dot){if(w.en==='eld'&&Math.random()<.15)applyDeb(m,'burn',3,S.dmg*.2);if(w.en==='frost'&&Math.random()<.15)applyDeb(m,'slow',2);if(w.en==='liv')P.hp=Math.min(S.mhp,P.hp+d*.04)}
  dlogH(m,d,crit,o);legHit(m,d,crit,o);if(m.raidb){hitBoss(d,m);return}
@@ -260,7 +261,7 @@ function closePnl(){if(pnlK==='trade'&&TR)tradeCancel(true);if(pnlK==='ah')ahSel
 function toggleInv(){if(pnlK==='inv')closePnl();else openPnl('inv')}
 $('#pnlX').addEventListener('click',closePnl);
 const iname=it=>it.n+(it.lp?' '+'★'.repeat(it.lp):'')+(it.up?' +'+it.up:'');
-function statLines(it){return['dmg','def','hp','mp','res'].filter(k=>itemStat(it,k)).map(k=>'+'+itemStat(it,k)+' '+STN[k])}
+function statLines(it){return['dmg','def','hp','mp','res','crit','block','hit','dodge'].filter(k=>itemStat(it,k)).map(k=>'+'+itemStat(it,k)+(PCT.includes(k)?' % ':' ')+STN[k])}
 function cell(it,label,onSel,off){const b=el('button',{type:'button',className:'cell'+(sel&&it&&sel.id===it.id?' sel':'')+(off?' off':'')});
  if(it){b.append(el('span',{textContent:it.b+(it.up?' +'+it.up:''),style:'font-weight:700;color:'+RAR[it.r].c}),el('small',{textContent:it.s==='pet'?it.n:statLines(it)[0]||''}));if(it.lk)b.append(el('span',{className:'lkd',textContent:'🔒'}));if(isUpg(it))b.append(el('span',{className:'upg',textContent:'▲',title:'Bättre än det du bär'}));b.style.borderColor=RAR[it.r].c+'88';b.onclick=()=>{sel=it;if(onSel)onSel(it);renderPnl()}}
  else{b.append(el('small',{textContent:label||''}));b.disabled=true}return b}
@@ -343,7 +344,7 @@ function pTal(){const sp=specOf(),s=hero.st;hero.sk=hero.sk||{};
  if(hero.cls==='jagare'){pnlB.append(H3('Ditt djur'),el('div',{className:'tabs'},...[['varg','Varg · snabba bett'],['bjorn','Björn · tunga slag']].concat(hero.tamed&&hero.beast>=0?[['tamd',MT[hero.beast].n+' (tämjd)']]:[]).map(([k,n])=>el('button',{type:'button',textContent:n,ariaPressed:String(k==='tamd'?!!hero.useTamed:(!hero.useTamed&&(hero.pk||'varg')===k)),on:()=>{if(k==='tamd')hero.useTamed=1;else{hero.useTamed=0;hero.pk=k}P.cp=null;dirty=1;renderPnl()}}))))}
  const SN={str:['Styrka','Mer närstridsskada'],agi:['Smidighet','Kritisk chans och undvika'],int:['Intellekt','Mer magiskada och mana'],sta:['Uthållighet','Mer liv']};
  pnlB.append(H3('Statpoäng · '+hero.sp+' kvar (5 per nivå)'),el('div',{className:'list'},...Object.keys(SN).map(k=>LI(SN[k][0]+': '+s[k],SN[k][1],'',Bt('+1',()=>{if(hero.sp<1)return;hero.sp--;s[k]++;recalc();dirty=1;renderPnl()},'',hero.sp<1),Bt('+5',()=>{const n=Math.min(5,hero.sp);hero.sp-=n;s[k]+=n;recalc();dirty=1;renderPnl()},'',hero.sp<1)))));
- pnlB.append(kv([['Kritisk chans',Math.round(S.crit*100)+' %'],['Undvika',Math.round(S.dodge*100)+' %'],['Blockera',Math.round(S.block*100)+' %']]));
+ pnlB.append(kv([['Kritisk chans',Math.round(S.crit*100)+' %'],['Undvika',Math.round(S.dodge*100)+' %'],['Blockera',Math.round(S.block*100)+' %'],['Träffchans',Math.round(((S&&S.hit)||0)*100)+' %']]));
  pnlB.append(Bt('Återställ statpoäng · 100 guld',()=>{if(hero.gold<100){msg('Inte nog med guld');return}hero.gold-=100;const t=s.str+s.agi+s.int+s.sta;s.str=s.agi=s.int=s.sta=0;hero.sp+=t;recalc();dirty=1;renderPnl()},'',hero.gold<100));
  pnlB.append(H3('Specialisering'));
  if(hero.lvl<10)pnlB.append(Pp('Du väljer specialisering på nivå 10.'));
@@ -466,7 +467,7 @@ const UPC=[100,95,90,80,70,60,50,40,30,20];
 let smSlotL='vapen';
 const LSETC=()=>LSET[hero.cls]||'Titanens',legLv=()=>Math.min(65,Math.max(30,hero.lvl+3)),LCOST=s=>({orb:s==='vapen'||s==='rustning'?3:2,mork:4}),WCOST=t=>({orb:100*2**(t-1)});
 function wingPrev(c2,t){const pc2=c2.getContext('2d'),old=g;g=pc2;try{pc2.setTransform(1,0,0,1,0,0);pc2.clearRect(0,0,c2.width,c2.height);const k2=1.3*Math.min(1,1.45/(.75+Math.min(10,t)*.14));pc2.setTransform(k2,0,0,k2,0,0);drawHero(120/k2,188/k2,hero.cls,hero.race,Object.assign({},LKF,{wt:t,mo:undefined,fo:undefined,st:undefined,em:undefined}),Math.PI/2,0,0,0,0,false,performance.now()/1000)}catch(e){}finally{g=old}}
-function legendify(it){const m=RAR[3].m/RAR[it.r].m;for(const k of ['dmg','def','hp','mp','res'])it[k]=Math.round((it[k]||0)*m);for(let i=it.r;i<3;i++){const k=['dmg','def','hp','mp'][Math.random()*4|0];it[k]+=Math.round((k==='dmg'?1+it.lv*.8:k==='def'?2+it.lv:4+it.lv*2.5)*(.6+Math.random()*.6))}if(!it.set&&LEG[it.s])it.n=LEG[it.s][Math.random()*LEG[it.s].length|0];if(it.s==='vapen'&&!it.fx)it.fx=Object.keys(FXN)[Math.random()*4|0];if(!it.pw)it.pw=randPw();it.r=3}
+function legendify(it){const m=RAR[3].m/RAR[it.r].m;for(const k of ['dmg','def','hp','mp','res','crit','block','hit','dodge'])it[k]=Math.round((it[k]||0)*m);for(let i=it.r;i<3;i++)affRoll(it,pickAff(it.s),3);if(!it.set&&LEG[it.s])it.n=LEG[it.s][Math.random()*LEG[it.s].length|0];if(it.s==='vapen'&&!it.fx)it.fx=Object.keys(FXN)[Math.random()*4|0];if(!it.pw)it.pw=randPw();it.r=3}
 function pLeg(){const t=hero.wing|0,sc=setCount().l||0;
  pnlB.append(Pp('Legendariska orber: '+(hero.mat.orb||0)+'. Varje raidboss släpper alltid orber (Ärkedemonen fler, och mer på Heroisk och Mytisk). Med dem smider du '+LSETC()+' set och lysande vingar.'));
  pnlB.append(H3('Setbonus · '+sc+'/8 på dig'),el('div',{className:'list'},...[[2,SETS.l.b2],[4,SETS.l.bonus],[6,SETS.l.b6],[8,SETS.l.b8]].map(([n,d])=>LI(n+' delar',d,sc>=n?'#ff8a1e':'#7a6a5a'))));
