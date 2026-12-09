@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v183 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Grafik 2D, Buggfix
+- Arena-rummet: hjälten syns nu i rummet under nedräkningen. Rummen ritades i v5World-fasen (efter hjälten), så det opaka stengolvet målade över hjälten — bara huvudet/namnet stack upp. Rummen ritas nu i v5Floor-fasen, under figurerna.
+- "Väntrum" står inte längre någonstans: skylten på golvet är borttagen och nedräkningstexten är bara "Grindarna öppnas om N". Rummet finns kvar men skyltas inte.
+- Porten: i stället för att hela fallgallret lyfts rakt upp i luften (där blev en bit kvar svävande ovanför öppningen under hela matchen) är gallret nu delat — övre halvan glider upp i väggen och nedre ner i väggen, så öppningen blir helt fri. Vid stängd grind ser gallret ut exakt som förut. Samma för båda grindarna.
+- **Att veta:** ombaserad från v182 till v183 eftersom Claude tog v182 under tiden (fiske-rutans placering). Endast versionsnummer ändrade — kodändringarna är desamma. Grindens tid (900 ms) och arOpen() är orörda. js/11-start.js rörs trots Claudes raid-claim (1 ny funktion arDrawGate + 2 wrappers + 3 små ändringar). 3D-grinden är orörd (3D pausad) — den lyfter fortfarande upp om 3D slås på.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
 ### v182 · 2026-12-09 · Claude
 **Kategorier:** UI
 - Claude tar över medan Muse har pausat. Muses okollade saker från v179 och v180 är nu kollade i spelet:
