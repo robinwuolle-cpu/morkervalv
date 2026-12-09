@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=174;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=175;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1342,6 +1342,29 @@ const WGR={stad:{s:'aska'},aska:{n:'stad',w:'frost',e:'helv'},frost:{e:'aska',n:
 const WOPP={n:'s',s:'n',e:'w',w:'e'},WGW=3;// grindens halva bredd i rutor
 const WOUT=new Set(Object.keys(WGR).filter(z=>z!=='stad'));
 function wGate(Zn,d){const N=Zn.N,c=Zn.z==='stad'?23:Math.floor(N/2);return d==='n'||d==='s'?{x:c,y:d==='n'?0:N-1}:{x:d==='w'?0:N-1,y:c}}
+/* ---------- delat kantband: samma terräng på båda sidor om en delad kant ---------- */
+// Båda zonerna räknar fram samma band från det sorterade zonparet — ingen zon behöver
+// läsa grannens karta vid generering. Vatten möter vatten, land möter land, inga murar
+// precis vid övergången. Vatten bara där ingen sida är lava och minst en sida har vatten;
+// annars land. Vägen vid mitten hålls som land så den når fram till gränsen. Bandet går
+// efter vägarna i wCarveGates, så det skriver även över hörn där murbygget annars hade
+// klippt sönder landremsan — och wOpenEdges strandrör sedan bara rutor som fortfarande
+// är mur, så bandet överlever dit.
+const WBAND=12;
+function wEdgeBand(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
+ const side=(d,k,j)=>d==='n'?[k,j]:d==='s'?[k,N-1-j]:d==='w'?[j,k]:[N-1-j,k];
+ const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v};
+ const c=Math.floor(N/2);
+ for(const d of ['n','s','e','w']){const to=G[d];if(!to||to==='stad'||z==='stad')continue;
+  const water=!WLAVA.has(z)&&!WLAVA.has(to)&&(palOf(z).wat||palOf(to).wat);
+  let sd=hash([z,to].sort().join('|')+':kantband');
+  const rnd=()=>{sd=Math.imul(sd^sd>>>15,2246822507)^Math.imul(sd^sd>>>13,3266489909);return((sd>>>0)%1000)/1000};
+  let left=0,depth=0;
+  for(let k=0;k<N;k++){let w=0;
+   if(left>0){left--;depth=Math.max(2,Math.min(8,depth+(rnd()<.5?-1:1)));w=depth}
+   else if(water&&rnd()<.012){depth=3+((rnd()*5)|0);left=8+((rnd()*16)|0);w=depth}
+   if(Math.abs(k-c)<=5||k<WBAND||k>=N-WBAND)w=0; // vägen + hörnen (där 3 zoner möts) är alltid land
+   for(let j=0;j<WBAND;j++){const [x,y]=side(d,k,j);set(x,y,j<w?3:0)}}}}
 function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;Zn.exits=[];let sd=hash(z+':kant');const rnd=()=>{sd=Math.imul(sd^sd>>>15,2246822507)^Math.imul(sd^sd>>>13,3266489909);return((sd>>>0)%1000)/1000};
  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v},disk=(x0,y0,r)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r){const X=x0+x,Y=y0+y;if(X>0&&Y>0&&X<N-1&&Y<N-1)M[Y*N+X]=0}};
  const side=(d,k,j)=>d==='n'?[k,j]:d==='s'?[k,N-1-j]:d==='w'?[j,k]:[N-1-j,k];
@@ -1356,6 +1379,8 @@ function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
  // vägar från mitten till grannarna
  for(const d in G){if(z==='stad'){const g=wGate(Zn,d);for(let y=48;y<N-1;y++)for(let x=g.x-2;x<=g.x+2;x++)if(M[y*N+x]===1)M[y*N+x]=0;continue}
   const C=Zn.C,g=wGate(Zn,d),ex=d==='w'?3:d==='e'?N-4:g.x,ey=d==='n'?3:d==='s'?N-4:g.y,ns=Math.round(Math.hypot(ex-C,ey-C)*1.3);for(let s2=0;s2<=ns;s2++){const t=s2/ns;disk(Math.round(C+(ex-C)*t+Math.sin(t*7+d.charCodeAt(0))*4*(1-t)),Math.round(C+(ey-C)*t+Math.cos(t*6+d.charCodeAt(0))*4*(1-t)),2)}}
+ // delat kantband över gränsen (efter vägarna, före skyltar/minikarta)
+ wEdgeBand(Zn);
  Zn.portals=Zn.portals.filter(p=>!(WOUT.has(p.to)||(z!=='stad'&&p.to==='stad')));
  Zn.labels=Zn.labels||[];for(const e of Zn.exits){const g=wGate(Zn,e.d),off=7,lx=e.d==='w'?off:e.d==='e'?N-1-off:g.x,ly=e.d==='n'?off:e.d==='s'?N-1-off:g.y;Zn.labels.push({x:(lx+.5)*T,y:(ly+.5)*T-30,t:(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to]+(ZLV[e.to]?' · nv '+ZLV[e.to][0]+'–'+ZLV[e.to][1]:'')})}
  try{zeMini(Zn)}catch(e){}}

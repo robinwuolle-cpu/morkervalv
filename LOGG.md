@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v175 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Grafik 2D
+- Delade zongränser flyter ihop: ny `wEdgeBand` i wCarveGates skriver ett 12 rutor djupt kantband längs varje delad kant — båda zonerna räknar fram samma band från det sorterade zonparet, så vatten möter vatten, land möter land och inga murklumpar sitter precis vid övergången. Mätt före: 29 % av bandrutorna stämde inte överens; efter: 0.
+- Vatten bara där ingen sida är lava och minst en sida har vatten (trask–oken, oken–sjunken, sjunken–himmel får sjöar som korsar gränsen); övriga kanter blir landband. Vägen vid mitten hålls som land och hörnen där 3 zoner möts är alltid land.
+- Laddningen ändras inte: fortfarande en zon i taget, procedurellt från seed, ingen extra data — grannzonen genereras bara när den syns eller beträds, som förut.
+- **Att veta:** ombaserad från v173 till v175 mot v174 (chase-patchen tog v174 under arbetet) — bara versionsbumpar + hörnfix. Samma fil som chase (js/10-v11.js) men olika ställen: chase rör wEdgeTick, den här wCarveGates. Stadens flanker (strandvatten mot stadens landkant) och äkta sömlöshet (en karta) är steg 2. js/11-start.js orörd (Claudes raid-claim).
+**Filer:** js/10-v11.js, index.html, test.html, version.json
+
 ### v174 · 2026-12-09 · Muse
 **Kategorier:** Strid, Innehåll
 - Monster jagar över zongränsen: jagande monster inom 650 px från spelaren följer med över kanten till nästa vildmarkszon och spawnar vid grinden med samma liv och aggro (max 5).
