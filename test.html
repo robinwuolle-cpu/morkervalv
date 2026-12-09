@@ -91,6 +91,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 .small{font-size:13px;color:var(--mut);margin:0}
 .ctr{text-align:center}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud.low-health::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 48px 10px #bc1e35a6}
 .playing #hud,.playing #pad{display:block}#hud,#pad{display:none}
 .tl{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;gap:10px;align-items:flex-start}
 .pfw{position:relative;width:66px;height:66px;flex:none;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#8a6a3a,#f3d58a,#7a5a2a,#e8c070,#8a6a3a);box-shadow:0 0 0 2px #000,0 4px 14px #000c}
@@ -449,19 +450,19 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <div class="crow" id="emoRow"><button type="button" class="btn" data-e="dans">Dansa</button><button type="button" class="btn" data-e="vinka">Vinka</button><button type="button" class="btn" data-e="sitt">Sitt</button><button type="button" class="btn" data-e="skratta">Skratta</button><button type="button" class="btn" data-e="buga">Buga</button></div></form>
 
 <script src="test-mock.js"></script>
-<script src="firebase-bridge.js?v=186"></script>
-<script src="js/1-grund.js?v=186"></script>
-<script src="js/2-regler.js?v=186"></script>
-<script src="js/3-strid.js?v=186"></script>
-<script src="js/4-system.js?v=186"></script>
-<script src="js/5-grafik.js?v=186"></script>
-<script src="js/6-v5.js?v=186"></script>
-<script src="js/7-v6.js?v=186"></script>
-<script src="js/8-v7-v9.js?v=186"></script>
-<script src="js/9-v10.js?v=186"></script>
-<script src="js/10-v11.js?v=186"></script>
-<script src="js/11-start.js?v=186"></script>
-<script src="js/12-hudfit.js?v=186"></script>
+<script src="firebase-bridge.js?v=187"></script>
+<script src="js/1-grund.js?v=187"></script>
+<script src="js/2-regler.js?v=187"></script>
+<script src="js/3-strid.js?v=187"></script>
+<script src="js/4-system.js?v=187"></script>
+<script src="js/5-grafik.js?v=187"></script>
+<script src="js/6-v5.js?v=187"></script>
+<script src="js/7-v6.js?v=187"></script>
+<script src="js/8-v7-v9.js?v=187"></script>
+<script src="js/9-v10.js?v=187"></script>
+<script src="js/10-v11.js?v=187"></script>
+<script src="js/11-start.js?v=187"></script>
+<script src="js/12-hudfit.js?v=187"></script>
 <script src="js/14-stad3d.js?v=9"></script>
 <script src="js/15-zon3d.js?v=11"></script>
 </body>

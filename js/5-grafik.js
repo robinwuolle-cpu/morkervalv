@@ -500,7 +500,17 @@ function draw(now){const tm=now/1000;
   if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);g.fillStyle='#000c';g.fillRect(l.x-w/2,y,w,17);g.fillStyle=RAR[l.it.r].c;g.fillText(l.it.n,l.x,y+13)}}
  for(const q of peers.values()){if(q.z!==Z.z||q.lk.st||underHud(q.x,q.y-112))continue;const oy=q.lk.mo?(MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly?34:4):0;tag(q.x,q.y-112-oy,dispName(q.n,q.lk.ti)+' · '+q.l,nmCol(q));hpBar(q.x,q.y-107-oy,q.hp);if(q.gn)tag(q.x,q.y-127-oy,'<'+q.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q.bub<6000)bubble(q.x,q.y-(q.gn?140:126)-oy,q.say)}
  {const oy=P.mounted?(flying()?34:4):0;tag(P.x,P.y-112-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(P.x,P.y-107-oy,P.hp/S.mhp);if(hero.guild)tag(P.x,P.y-127-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?140:126)-oy,P.say)}
- for(const t of txt){const cr=t.s.endsWith('!'),age=1-t.t,sc=cr?1+Math.max(0,.5-age*3):1+Math.max(0,.25-age*2);g.globalAlpha=Math.min(1,t.t*2);g.font='800 '+Math.round((cr?22:16)*sc)+'px '+(cr?'Cinzel,serif':'"Alegreya Sans",sans-serif');g.textAlign='center';g.lineWidth=4;g.strokeStyle='#000c';g.strokeText(t.s,t.x,t.y);g.fillStyle=t.c;g.fillText(t.s,t.x,t.y);g.globalAlpha=1}
+ const numberScale=SETG.combatText===0?.85:SETG.combatText===2?1.35:1;
+ for(const t of txt){
+  const number=/^[+-]?\d+(?:!| HP)?$/.test(t.s),crit=/^\d+!$/.test(t.s);
+  const age=1-t.t,pulse=1+Math.max(0,crit?.22-age:0);
+  const size=number?Math.round((crit?24:19)*numberScale*pulse):16;
+  g.globalAlpha=Math.min(1,t.t*2);
+  g.font='800 '+size+'px '+(crit?'Cinzel,serif':'"Alegreya Sans",sans-serif');
+  g.textAlign='center';g.lineWidth=4;g.strokeStyle='#000e';
+  g.strokeText(t.s,t.x,t.y);g.fillStyle=crit?'#ffd34d':t.c;g.fillText(t.s,t.x,t.y);
+  g.globalAlpha=1;
+ }
  g.restore();
  if(!BM.dead)bmDeadT=0;else if(!bmDeadT)bmDeadT=now;const bmA=BM.dead?Math.max(0,1-(now-bmDeadT-3000)/800):1;
  if(Z.z==='raid'&&BM.mhp>1&&bmA>0){g.save();g.globalAlpha=bmA;const s=bossState()||{},w=Math.min(W*.26,250),x=(W-w)/2,y=26,f=Math.max(0,BM.hp/BM.mhp);g.fillStyle='#000d';g.beginPath();g.roundRect(x-3,y-3,w+6,13,4);g.fill();const gr=g.createLinearGradient(0,y,0,y+7);gr.addColorStop(0,'#ff5a6a');gr.addColorStop(1,'#7a0614');g.fillStyle=gr;g.fillRect(x,y,w*f,7);g.strokeStyle='#c9a26a';g.lineWidth=1;g.beginPath();g.roundRect(x-3,y-3,w+6,13,4);g.stroke();
@@ -524,6 +534,7 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
 let hudK='',hudT=0;
 function hud(force){const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
  const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;const tot=[...peers.values()].filter(q=>!q.dummy&&!q.bot).length;
+ $('#hud').classList.toggle('low-health',P.dead<=0&&P.hp>0&&P.hp<S.mhp*.25);
  $('#hpI').style.width=Math.max(0,P.hp/S.mhp*100)+'%';$('#hpT').textContent=Math.ceil(Math.max(0,P.hp))+' / '+Math.round(S.mhp);
  $('#mpI').style.width=Math.max(0,P.mp/S.mmp*100)+'%';$('#mpT').textContent=Math.floor(P.mp);$('#lvB').textContent=hero.lvl;$('#nmT').textContent=hero.name;drawPortrait();
  $('#lvT').textContent='Nivå '+hero.lvl+(hero.par?' · P'+hero.par:'')+(isNight()?' · natt':'');$('#xpB').style.width=(hero.lvl>=60?Math.min(100,hero.pxp/parNeed()*100):Math.min(100,hero.xp/need(hero.lvl)*100))+'%';$('#goldT').textContent=hero.gold+' guld'+(hero.sp||talPts()>talUsed()?' · ✦ poäng':'');

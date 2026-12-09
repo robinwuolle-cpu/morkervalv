@@ -328,6 +328,10 @@ PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl+(h
  else if(invTab==='inst'){
   pnlB.append(H3('Ljud'),el('div',{className:'row',style:'margin-top:0'},Bt('Musik: '+(SETG.mus?'på':'av'),()=>{SETG.mus=SETG.mus?0:1;saveSet();music();renderPnl()}),Bt('Ljudeffekter: '+(SETG.sfx?'på':'av'),()=>{SETG.sfx=SETG.sfx?0:1;saveSet();renderPnl()})));
   {const fm=SETG.fxm||'auto';pnlB.append(H3('Grafik'),el('div',{className:'row',style:'margin-top:0'},Bt('Effekter: '+({auto:'automatiska',hi:'höga',ul:'ultra',lo:'låga'}[fm])+(fm==='auto'?(SETG.lowfx?' (just nu låga)':' (just nu höga)'):''),()=>{const n={auto:'hi',hi:'ul',ul:'lo',lo:'auto'}[fm];SETG.fxm=n;SETG.lowfx=n==='lo'?1:0;fpsLowT=0;saveSet();resize();renderPnl()}),Bt('Visa FPS: '+(SETG.fps?'på':'av'),()=>{SETG.fps=SETG.fps?0:1;saveSet();renderPnl()}),Bt('3D-grafik: '+(SETG.d3?'på':'av'),()=>{SETG.d3=SETG.d3?0:1;saveSet();msg(SETG.d3?'3D-grafik på':'3D-grafik av — 2D-läge');renderPnl()})),Pp('Automatiska effekter sänks själva om spelet börjar hacka. Låga effekter sparar batteri. 3D-grafik är av som standard — slå på den här för att se världen i 3D igen.','small'))}
+  const combatText=SETG.combatText??1;
+  pnlB.append(Bt('Stridssiffror · '+['Små','Normala','Stora'][combatText],()=>{
+   SETG.combatText=(combatText+1)%3;saveSet();renderPnl();
+  }));
   pnlB.append(H3('Lägg spelet på hemskärmen'),Pp('Android (Chrome): öppna menyn med tre prickar och välj "Lägg till på startskärmen". iPhone (Safari): tryck på dela-knappen och välj "Lägg till på hemskärmen". Spelet öppnas då i helskärm som en app.',''));
   pnlB.append(H3('Kontroller'),Pp('Vänster tumme: gå. Höger tumme: attack och fem förmågor. Dra från en förmåga med blått eller guld ljus för att sikta (teleport, murar, hopp) och släpp för att kasta. Ett snabbt tryck kastar framåt. Dator: WASD, mellanslag, 1–5 (siktar mot muspekaren), T, E, F, I, O, M, R, Enter.',''));
   pnlB.append(el('div',{className:'row'},Bt('Byt hjälte',toStart)));

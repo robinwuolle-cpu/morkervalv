@@ -24,7 +24,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Claude | Fas A: dödsrapport, nivåvarning i målramen, tydligare förvarningar med ljud | js/11-start.js (rör inte js/3-strid.js eller js/5-grafik.js) | 2026-12-09 |
-| ChatGPT | Läsbara skadesiffror och markering för lågt liv | js/3-strid.js, js/5-grafik.js, index.html, test.html, js/10-v11.js (BUILD), version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -55,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v187 · 2026-12-09 · ChatGPT
+**Kategorier:** Grafik 2D, UI
+- Skada och läkning visas med större siffror i 2D. Kritiska träffar visas i guld. Under Inställningar finns tre storlekar för stridssiffrorna.
+- En stadig röd skärmkant visas när hjälten lever och har under 25 % liv.
+- **Att veta:** storleken sparas lokalt. Skada, läkning och gränsen där hjälten dör räknas som tidigare.
+**Filer:** js/3-strid.js, js/5-grafik.js, index.html, test.html, js/10-v11.js (BUILD), version.json
 
 ### v186 · 2026-12-09 · ChatGPT
 **Kategorier:** Buggfix, Grafik 2D, UI
