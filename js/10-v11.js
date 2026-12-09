@@ -184,7 +184,7 @@ const _meny11=PANELS.meny;PANELS.meny=T2=>{_meny11(T2);const B=(t,f)=>{const b=e
 /* ---------- rita och uppdatera ---------- */
 let t11s=0,t11l=0,v11Err=0,ultK='';
 function v11Upd(dt){if(!hero||!Z)return;try{towerTick(dt);af2Tick(dt);lootTick(dt);ambTick(dt);t11s-=dt;if(t11s<=0){t11s=.5;slow11()}}catch(e){if(v11Err++<3)repErr(e.message,'v11Upd')}}
-function slow11(){const x=X11(),b=$('#bUlt');if(b){const k=Math.floor(x.ult)+'';if(k!==ultK){ultK=k;b.style.setProperty('--cd',(1-x.ult/100).toFixed(2));b.classList.toggle('full',x.ult>=100)}}
+function slow11(){giftTick();const x=X11(),b=$('#bUlt');if(b){const k=Math.floor(x.ult)+'';if(k!==ultK){ultK=k;b.style.setProperty('--cd',(1-x.ult/100).toFixed(2));b.classList.toggle('full',x.ult>=100)}}
  /* v200 · fallback för attackringens laddning (hjältebyte/laddning) + dryckens antalsiffra.
     #potN uppdaterades aldrig av någon kod (visade alltid 0) — nu synkas den här, 2 ggr/s. */
  ultRingSync();{const pn=$('#potN');if(pn){const s=String(hero?hero.pots|0:0);if(pn.textContent!==s)pn.textContent=s}}
@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=204;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=205;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}

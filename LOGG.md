@@ -54,6 +54,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v205 · 2026-12-09 · Muse
+**Kategorier:** UI, Buggfix
+- Inga startrutor vid inloggning längre: Dagens mål, Medan du var borta och Inloggningsbelöning öppnas inte automatiskt (Robin 2026-12-09). Startkön (v197) är borttagen — streak-logiken och `awaySince` är orörda.
+- "Medan du var borta" har nu en menyknapp (Meny → "Medan du var borta", med antal när det finns nyheter) — panelen saknade menyingång tidigare. Dagens mål fanns redan i menyn.
+- Inloggningsbelöningen har en 🎁-knapp uppe till höger (vänster om menyn) som öppnar belöningspanelen — syns bara när dagens belöning är ohämtad, ingen tyst auto-hämtning. Menyns belöningsknapp visar "🎁 Belöning" när ohämtad.
+- Patch notes och uppdateringsrutan (stale build) är helt orörda.
+- **Att veta:** "Medan du var borta"-antalet i menyn räknas från `awayRows()` vid menyöppning. 🎁-knappen synkas 2 ggr/s via `slow11()`. Skärmbilder (mock med riktig CSS): `shots/` i arbetsmappen. Verifierat av Baxter mot färsk v204-bas (ombaserad från v202): `git apply --check` OK, byte-identisk, `node --check` OK, harness 53/53 PASS. Ej live-testat — kolla vid inloggning att ingen ruta öppnas och att 🎁 försvinner efter hämtning.
+**Filer:** `index.html`, `test.html`, `version.json`, `js/7-v6.js`, `js/8-v7-v9.js`, `js/10-v11.js`
+
 ### v204 · 2026-12-09 · Muse
 **Kategorier:** UI
 - **Guildnamnet under spelarnamnet (Robin 20:58).** Över hjälten och andra spelare stod `<Guild>` ovanför namnet; nu står namnet överst och guildnamnet under det, med HP-baren orörd under. Gäller både hjälten och andra spelare (`js/5-grafik.js`, två rader — namn `-112`→`-127`, guild `-127`→`-112`). Pratbubblans avstånd orört.

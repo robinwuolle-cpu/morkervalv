@@ -135,6 +135,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #online{font-size:11px;font-weight:700;text-shadow:0 1px 2px #000;color:#cfe7c4}
 .trb{display:grid;grid-template-columns:repeat(3,40px);gap:6px}#bMenu{grid-column:3}
 .mb{width:40px;height:40px;border-radius:8px;border:1.5px solid #8a6a3a;background:linear-gradient(#5a1a16,#2a0c0a);display:grid;place-items:center;box-shadow:0 0 0 1.5px #000,0 4px 12px #000a,inset 0 1px #ffffff22;padding:0}
+#bGift{font-size:20px;animation:giftP 1.8s ease-in-out infinite}@keyframes giftP{50%{box-shadow:0 0 0 1.5px #000,0 4px 12px #000a,0 0 14px #ffd34d}}
 .mb[hidden]{display:none}.mb.gm{background:linear-gradient(#5a4012,#2a1c06)}
 .mb svg{width:58%;height:58%;fill:none;stroke:#f1d9a6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tr button,#pad button,#act,#testEnd,.chw,.evt{pointer-events:auto}
@@ -232,7 +233,7 @@ body:not(.pc) #partyF{top:96px;left:max(8px,env(safe-area-inset-left));width:112
 body:not(.pc) #meterF{top:96px;right:auto;left:calc(max(8px,env(safe-area-inset-left)) + 118px);width:150px;padding:3px}body:not(.pc) .mh button{font-size:9px;padding:2px 0}body:not(.pc) .mr{height:13px;font-size:9px}body:not(.pc) .mr span,body:not(.pc) .mr em{top:1px}
 @media(orientation:portrait){body:not(.pc) #partyF{top:150px}body:not(.pc) #meterF{top:150px}body:not(.pc) #tgtF{top:70px}}
 .hofwf{display:flex;flex-direction:column;gap:2px;background:linear-gradient(90deg,#3a2a10,#140c0b);border:1px solid #d9a441;border-radius:10px;padding:10px}.hofwf b{font:800 16px Cinzel,serif;color:#ffcf6a}.hofwf span{color:#d8ccb4;font-size:13px}
-#partyF[hidden],#meterF[hidden],#tgtF[hidden]{display:none!important}.trb .mb:not(#bMenu){display:none!important}
+#partyF[hidden],#meterF[hidden],#tgtF[hidden]{display:none!important}.trb .mb:not(#bMenu):not(#bGift){display:none!important}
 .mg{font:800 12px Cinzel,serif;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin:12px 2px 6px}.mg:first-child{margin-top:2px}.mtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}.mt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;border:1px solid #3a2a22;background:#140c0b;color:var(--ink);cursor:pointer;font:700 12px 'Alegreya Sans',sans-serif;text-align:center;line-height:1.1}.mt i{font-style:normal;font-size:22px;line-height:1}.mt:active,.mt:hover{border-color:var(--gold)}.mtg.big .mt{background:#1e130f;border-color:#6b5230}.mtg.big .mt i{font-size:26px}
 body:not(.pc) .bars{width:min(20vw,170px)}
 .spbar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.spslot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid #6b5230;background:#140c0b;color:var(--ink);font:700 13px 'Alegreya Sans',sans-serif;min-height:58px}.spslot b{color:var(--gold);font-family:Cinzel,serif}.spslot.pick{border-color:#ffd97a;box-shadow:0 0 0 2px #ffd97a55;cursor:pointer}
@@ -289,7 +290,7 @@ body:not(.pc) .bars{width:min(20vw,170px)}
 #pnlB .grid.bag{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}@media(max-width:620px){.two{grid-template-columns:1fr}}
 #mini{pointer-events:auto;cursor:pointer}
-@media (prefers-reduced-motion:reduce){.fl{animation:none}.orb i{transition:none}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}.orb i{transition:none}#bGift{animation:none}}
 
 #bPar{right:255px;bottom:121px;width:38px;height:38px;border-color:#e8e1cf}
 @media (pointer:coarse){
@@ -414,6 +415,7 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
   <button id="bSoc" class="mb" hidden aria-label="Socialt"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M14 15c3 0 6 1 6 5"/></svg></button>
   <button id="bMap" class="mb" aria-label="Waypoints"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <button id="bMenu" class="mb" aria-label="Meny"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button id="bGift" class="mb" hidden aria-label="Inloggningsbelöning">🎁</button>
   <button id="bMount" class="mb" aria-label="Rida"><svg viewBox="0 0 24 24"><path d="M4 18l2-6 4-2 5 1 3-4 2 2-2 3v6M7 18v3M16 17v4M10 10l-1-4"/></svg></button>
   <button id="bForm" class="mb" aria-label="Byt form" hidden><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-4 8-4 8 0 0 2-2 3-4 3s-4-1-4-3z"/></svg></button>
   <button id="bSea" class="mb" hidden aria-label="Säsong"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.4 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg></button>
@@ -471,10 +473,10 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/4-system.js?v=197"></script>
 <script src="js/5-grafik.js?v=204"></script>
 <script src="js/6-v5.js?v=197"></script>
-<script src="js/7-v6.js?v=197"></script>
-<script src="js/8-v7-v9.js?v=199"></script>
+<script src="js/7-v6.js?v=205"></script>
+<script src="js/8-v7-v9.js?v=205"></script>
 <script src="js/9-v10.js?v=202"></script>
-<script src="js/10-v11.js?v=204"></script>
+<script src="js/10-v11.js?v=205"></script>
 <script src="js/11-start.js?v=200"></script>
 <script src="js/12-hudfit.js?v=203"></script>
 <script src="js/14-stad3d.js?v=9"></script>

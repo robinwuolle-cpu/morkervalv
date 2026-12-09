@@ -40,30 +40,15 @@ const LOGR=[{gold:100},{pots:3},{gold:250},{mat:'stoft',q:5},{gold:500},{item:1}
 function loginCheck(){const dn=dayNum();if(!hero.lg)hero.lg={d:0,st:0,c:0};const L=hero.lg;if(L.d!==dn){L.st=L.d===dn-1?L.st+1:1;L.d=dn;dirty=1}
  /* v197: spara förra sessionens sista spar-tidpunkt (save() i begin() skriver över hero.t direkt efter) */
  awaySince=hero.t||0;
- startQ=[{k:'daily'},{k:'away'},{k:'login'}];
- setTimeout(startQNext,1800)}
-/* ---------- v197: startkö — max en startruta i taget ----------
-   Ordning: dagens mål → medan du var borta → inloggningsbelöning.
-   Varje steg visas bara om det har innehåll just då (bedöms när det är
-   stegets tur, så auktions- och guilddata hinner laddas). Kön väntar
-   medan en panel är öppen, medan uppdateringsrutan (#updBox) visas
-   eller medan en filmsekvens pågår — aldrig två rutor samtidigt.
-   Patch-notes-rutan (v194, js/10-v11.js showPatchNotes) använder samma
-   #updBox-id som uppdateringsrutan, så kön väntar även på den via
-   updOpen() — ingen egen väntan behövs. */
-let startQ=[],startQT=null,awaySince=0;
-const updOpen=()=>!!document.getElementById('updBox');
-const startBusy=()=>!hero||updOpen()||!!pnlK||(typeof CIN!=='undefined'&&!!CIN);
-function startQNext(){
- if(startQT){clearTimeout(startQT);startQT=null}
- if(!hero||!startQ.length)return;
- if(startBusy()){startQT=setTimeout(startQNext,700);return}
- const s=startQ[0];
- if(s.k==='daily'&&(hero.dqHide===dayKey()||!dailyTodo())){startQ.shift();startQNext();return}
- if(s.k==='away'&&!awayRows().length){startQ.shift();startQNext();return}
- if(s.k==='login'&&hero.lg.c===dayNum()){startQ.shift();startQNext();return}
- startQ.shift();openPnl(s.k);
- startQT=setTimeout(startQNext,700)}
+ giftTick()}
+/* v205: startkön (v197) är borttagen — Dagens mål, Medan du var borta och
+   Inloggningsbelöning öppnas inte längre automatiskt vid inloggning (Robin
+   2026-12-09). Panelerna nås via menyn; belöningen har dessutom 🎁-knappen
+   uppe till höger (giftTick). Patch notes + uppdateringsrutan är orörda. */
+let awaySince=0;
+/* v205: 🎁-markeringen för ohämtad inloggningsbelöning — knappen uppe till
+   höger syns bara när dagens belöning inte är hämtad. Synkas av slow11 (2 ggr/s). */
+function giftTick(){const b=$('#bGift');if(!b)return;b.hidden=!hero||!hero.lg||hero.lg.c===dayNum()}
 /* v197: nya guildloggsrader sedan sist. Guildloggen (gData.log, max 30 rader)
    har inga tidsstämplar — bara datum — så ett vattenmärke (hero.glog =
    senaste sedda raden) avgör vad som är nytt. Hittas inte märket längre
