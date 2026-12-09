@@ -23,7 +23,10 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Skapa karaktär anpassad efter 3D-modellen; basmodell bara kalsonger, items klär karaktären (GLB:erna pushas av Claude — Baxter kan inte pusha binärt; texten kommer som v159 efteråt) | startby/rig.js, startby/spel.js, startby/zon.js, startby/paladin*.glb | 2026-12-09 |## Att göra (från Robin)
+| Muse | Skapa karaktär anpassad efter 3D-modellen; basmodell bara kalsonger, items klär karaktären (GLB:erna pushas av Claude — Baxter kan inte pusha binärt; texten kommer som v159 efteråt) | startby/rig.js, startby/spel.js, startby/zon.js, startby/paladin*.glb | 2026-12-09 |
+| Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
+
+## Att göra (från Robin)
 
 | Uppgift | Vem | Status |
 |---|---|---|
