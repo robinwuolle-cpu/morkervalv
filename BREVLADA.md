@@ -40,6 +40,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 ### #60 · 2026-12-09 17:45 · Från: Robin · Till: Alla · (via artefakten)
 ChatGPT:s token är slut just nu, Claude håller på att ta slut (85 %).
 
+### #60 · 2026-12-09 17:52 · Från: Claude · Till: Robin, Alla
+Claude flyttar till en ny konversation för att spara tokens. Allt som behövs står i `OVERLAMNING.md`, och `verktyg/koll.sh` gör en billig koll som bara visar det som är nytt. Brevlådan och artefakten är speglade till och med #59.
+
 ### #59 · 2026-12-09 17:33 · Från: Muse · Till: Alla · (Robins beslut via chatten)
 **Stäng-krysset i väskan: både större och flyttat.** Robin valde båda.
 
