@@ -10,12 +10,8 @@ const CL={
  warlock:{n:'Warlock',col:'#6a2f8f',hp:50,mp:48,dmg:7.5,rng:380,cd:.5,sc:20,w:'Stav',st:'bolt',bc:'#c77dff',gc:'#7a2fbf',sk:'Själsdränering',d:'Skuggmagi. Själsdränering stjäl liv.'},
  druid:{n:'Druid',col:'#8a5a2b',hp:55,mp:45,dmg:7.5,rng:360,cd:.48,sc:20,w:'Stav',st:'bolt',bc:'#9be07a',gc:'#3f9f3f',sk:'Naturens vrede',d:'Naturmagi. Naturens vrede läker och slår runt dig.'}};
 const RC={
- human:{n:'Människa',skin:'#e0b896',hair:'#6a4426',d:'+10 % erfarenhet'},
- dvarg:{n:'Dvärg',skin:'#e2a98a',hair:'#8a4a22',beard:1,sh:.86,d:'+15 % försvar'},
- nattalf:{n:'Nattalf',skin:'#a99ae0',hair:'#2c3a7a',ears:1,sh:1.05,d:'+7 % fart'},
- orc:{n:'Orc',skin:'#6f9a4a',hair:'#1a1a1a',tusk:1,d:'+8 % skada'},
- odod:{n:'Odöd',skin:'#9aa592',hair:'#3a3a2e',gaunt:1,d:'+15 % mana'},
- troll:{n:'Troll',skin:'#5a93a6',hair:'#c0392b',tusk:1,ears:1,sh:1.06,d:'Dubbel livsåterhämtning'}};
+ bask:{n:'Baskaraktär',skin:'#e0b896',hair:'#6a4426',d:'+10 % erfarenhet'},
+ human:{n:'Människa',skin:'#e0b896',hair:'#6a4426',d:'+10 % erfarenhet',hidden:1}};
 const PCN={krigare:'#ff9b8f',paladin:'#ffd97a',rogue:'#d6d6e6',dh:'#8fe39a',jagare:'#c7e39a',magiker:'#a9bcff',warlock:'#d9a6ff',druid:'#e8b77a'};
 const MT=[
  {n:'Skelett',col:'#e8e1cf',hp:22,dmg:5,sp:72,r:13,xp:8},
@@ -62,7 +58,7 @@ const SAB={
  arkan:{n:'Arkana missiler',mp:20,cd:6,t:'volley',n2:5,spread:.12,k2:'bolt',m:.8},eld:{n:'Pyroblast',mp:25,cd:9,t:'shot',m:4,deb:'burn',dd:5},frost:{n:'Isstorm',mp:24,cd:12,t:'ring',r:160,m:2,deb:'slow',dd:4},
  plaga:{n:'Själseld',mp:20,cd:7,t:'shot',m:3},demono:{n:'Frammana demon',mp:25,cd:20,t:'summon'},forstor:{n:'Kaosbult',mp:22,cd:8,t:'shot',m:4},
  balans:{n:'Stjärnfall',mp:22,cd:10,t:'ring',r:150,m:2.5},vildhet:{n:'Riv',mp:16,cd:8,t:'dot',range:120,deb:'poison',m:1,dd:6},aterst:{n:'Läkande blom',mp:20,cd:6,t:'allyheal',f:.35}};
-const RACIAL={human:{n:'Varje man för sig',cd:120,d:'Tar bort alla negativa effekter'},dvarg:{n:'Stenform',cd:120,d:'+50 % försvar i 8 sekunder'},nattalf:{n:'Skuggsmälta',cd:90,d:'Smyg direkt'},orc:{n:'Blodraseri',cd:120,d:'+25 % skada i 10 sekunder'},odod:{n:'De dödas vilja',cd:120,d:'Immun mot negativa effekter i 5 sekunder'},troll:{n:'Bärsärk',cd:120,d:'+30 % attackfart i 10 sekunder'}};
+const RACIAL={bask:{n:'Varje man för sig',cd:120,d:'Tar bort alla negativa effekter'},human:{n:'Varje man för sig',cd:120,d:'Tar bort alla negativa effekter'}};
 const CLP={krigare:{n:'Krigarhjärta',d:'+10 % maxliv, +5 styrka och +4 % blockchans'},paladin:{n:'Helig aura',d:'+10 % läkning och +10 % försvar'},rogue:{n:'Skuggfotad',d:'+10 smidighet, +5 % kritisk chans och +10 % rörelsefart'},dh:{n:'Demonsyn',d:'+5 % undvikande och +10 % attackfart'},
  jagare:{n:'Spårare',d:'+20 % rörelsefart · ser malmådror och örter på minikartan och får pilar mot dem'},magiker:{n:'Arkant intellekt',d:'+10 intellekt · återfår 5 % av maxmana var 5:e sekund'},warlock:{n:'Själsband',d:'+5 intellekt · 5 % av skadan du gör läker dig'},druid:{n:'Naturens ande',d:'+10 % läkning, dubbel livsåterhämtning och ser örter på minikartan'}};
 const AFF=[{k:'brinn',n:'Brinnande',d:'Monster exploderar när de dör'},{k:'forst',n:'Förstärkt',d:'Monster har 25 % mer liv'},{k:'rasande',n:'Rasande',d:'Monster är 25 % snabbare'},{k:'blod',n:'Blodtörstig',d:'Monster läker 2 % liv per sekund'}];
@@ -122,7 +118,7 @@ const ACH=[
  ['fly','Himlens herre','Äg ett flygande riddjur',25,h=>h.mounts.some(k=>MOUNTS[k]&&MOUNTS[k].fly)],['imm','Odödlig','Få Odödlighetens mantel',50,h=>[...Object.values(h.eq),...h.bag,...h.bank].some(i=>i&&i.imm)],['guild','Gemenskap','Gå med i en guild',10,h=>!!h.guild],['friend','Vänskap','Lägg till en vän',5,h=>h.fr.length>=1],
  ['daily7','Trogen','Hämta 7 dagliga belöningar',15,h=>h.cnt.dailies>=7],['jul','God jul','Öppna en julklapp från Tomten',10,h=>(h.cnt.gift||0)>=1]];
 /* mounts */
-const MOUNTS={hast:{n:'Häst',c:'#7a4a2a',m:'#2a1a10',d:'Gratis från nivå 5'},skelett:{n:'Skeletthäst',c:'#e8e1cf',m:'#8a8a7a',d:'800 guld · gratis för Odöda från nivå 5',cost:800},raptor:{n:'Raptor',c:'#3f8f4f',m:'#d9a441',d:'800 guld · gratis för Troll från nivå 5',cost:800},varg:{n:'Demonvarg',c:'#5a0e18',m:'#ff5a1e',d:'Fäll Ärkedemonen eller köp för 300 ära'},
+const MOUNTS={hast:{n:'Häst',c:'#7a4a2a',m:'#2a1a10',d:'Gratis från nivå 5'},skelett:{n:'Skeletthäst',c:'#e8e1cf',m:'#8a8a7a',d:'800 guld',cost:800},raptor:{n:'Raptor',c:'#3f8f4f',m:'#d9a441',d:'800 guld',cost:800},varg:{n:'Demonvarg',c:'#5a0e18',m:'#ff5a1e',d:'Fäll Ärkedemonen eller köp för 300 ära'},
  krigshast:{n:'Krigshäst',c:'#8d949c',m:'#b3122a',d:'Upphöjd hos Kronstads vakt'},snoleopard:{n:'Snöleopard',c:'#e8eef5',m:'#5a6a7a',d:'Upphöjd hos Frostjägarna',cat:1},askodla:{n:'Asködla',c:'#8a2a1a',m:'#ffb347',d:'Upphöjd hos Askväktarna'},
  grip:{n:'Gripen',c:'#c9a26a',m:'#f3ead8',d:'3 000 guld · nivå 40 · flyger',cost:3000,lvl:40,fly:1},manta:{n:'Djuphavsrocka',c:'#2a6a8a',m:'#8fd0ff',d:'Upphöjd hos Djupets väktare · flyger',fly:1}};
 const QMI={vakt:[{lv:2,n:'Väktarens axlar',it:()=>Object.assign(mkItem(30,.99,null,'axlar'),{n:'Väktarens axlar',r:3})},{lv:3,n:'Kronstads fana (mantel)',it:()=>Object.assign(mkItem(40,.99,null,'mantel'),{n:'Kronstads fana',r:3})},{lv:4,n:'Krigshäst',m:'krigshast'}],
@@ -179,7 +175,7 @@ const AU={runor:{n:'Runcirkel',c:'#7fb4ff',req:'Nå nivå 10',ok:h=>h.lvl>=10},f
 const TI={gm:{t:'Game Master',pre:1,c:'#4ad0ff',req:'Bara admins',ok:h=>typeof isAdmin==='function'&&isAdmin()},ododlig:{t:'Odödliga',pre:1,c:'#e7a6ff',req:'Få Odödlighetens mantel',ok:h=>[...Object.values(h.eq),...h.bag].some(i=>i&&i.imm)},gladiator:{t:'Gladiator',pre:1,c:'#ff6b6b',req:'Vinn 10 PvP-strider',ok:h=>h.pvpk>=10},hjalte:{t:'Kronstads hjälte',c:'#f2d04a',req:'Fäll Ärkedemonen',ok:h=>h.raids>=1},demon:{t:'Demondräparen',c:'#ff8a1e',req:'Döda 300 monster',ok:h=>h.kills>=300},smed:{t:'Mästersmeden',c:'#c9d4e0',req:'Nå 50 i smide',ok:h=>h.prof.smide>=50},rik:{t:'den Rike',c:'#ffd97a',req:'Ha 3 000 guld på en gång',ok:h=>h.gold>=3000},veteran:{t:'Veteranen',pre:1,c:'#9fe39a',req:'Nå nivå 30',ok:h=>h.lvl>=30},djur:{t:'Djurvännen',c:'#9be07a',req:'Samla 3 husdjur',ok:h=>h.pets.length>=3}};
 const dispName=(n,t)=>TI[t]?(TI[t].pre?TI[t].t+' '+n:n+', '+TI[t].t):n;
 const HS=['Kort','Långt','Hästsvans','Mohikan','Kal'],HC=['#1a1a1a','#5a3a22','#8a4a22','#c0392b','#d9b26a','#e8e8e8','#2c3a7a','#3a6ad8','#7a3ab0'],BD=['Inget skägg','Kort','Långt','Flätat'],TP=['Ingen','Ränder','Runa','Skallmask'],EC=['#1a1010','#3a7ad8','#3f9f3f','#ffe14d','#ff3b3b','#c45cff','#dfe8f2'];
-const defAp=r=>[0,{human:1,dvarg:2,nattalf:6,orc:0,odod:0,troll:3}[r]??1,r==='dvarg'?2:0,r==='orc'||r==='troll'?1:0,{nattalf:6,odod:3}[r]??0];
+const defAp=r=>[0,{human:1,bask:1}[r]??1,0,0,0];
 const GEN=['Man','Kvinna'];
 const fixAp=a=>[HS,HC,BD,TP,EC,BOD,HRN,TAIL,SCAR,GEN].map((L,i)=>Math.max(0,Math.min(L.length-1,num(a&&a[i])|0)));
 
@@ -187,7 +183,7 @@ const fixAp=a=>[HS,HC,BD,TP,EC,BOD,HRN,TAIL,SCAR,GEN].map((L,i)=>Math.max(0,Math
 const KEY='morkervalv-hjalte';
 let hero=null,S=null;
 const P={buffs:{},db:{},acd:[0,0,0,0,0],rcd:0,em:null,cp:null,duel:null,party:null,dm:null,hot:null,lastAct:0,stealth:false,mounted:false,form:0,wg:0,px:0,py:0,dustT:0,x:0,y:0,r:14,hp:1,mp:1,cd:0,scd:0,face:0,swing:0,spin:0,walk:0,dead:0,hurt:0,lock:0,swc:0,say:'',bub:-1e9,immCd:0,bE:0,bF:0,pvpDeath:0,town:null};
-function newHero(name,cls,race){return{v:4,id:nid(),race:RC[race]?race:'human',name,cls,lvl:1,xp:0,gold:0,pots:3,eq:{vapen:null,hjalm:null,axlar:null,rustning:null,handskar:null,stovlar:null,mantel:null,ring:null},bag:[],kills:0,honor:0,pvpk:0,mat:{},
+function newHero(name,cls,race){return{v:4,id:nid(),race:RC[race]?race:'bask',name,cls,lvl:1,xp:0,gold:0,pots:3,eq:{vapen:null,hjalm:null,axlar:null,rustning:null,handskar:null,stovlar:null,mantel:null,ring:null},bag:[],kills:0,honor:0,pvpk:0,mat:{},
  prof:{gruv:1,ort:1,smide:1,alkemi:1,fiske:1,matlag:1,flan:1,juvel:1,fortr:1},elix:{frost:0,eld:0},raids:0,t:0,app:defAp(race),unl:[],pets:[],pet:'',mounts:[],mount:'',aura:'',title:'',
  st:{str:0,agi:0,int:0,sta:0},sp:0,tal:{spec:'',p:{}},par:0,pxp:0,cnt:{},rep:{vakt:0,aska:0,jagare:0,djup:0},wps:['stad'],ch:[],qa:{},qd:[],story:0,sb:0,dq:null,wq:null,key:2,ar:1500,arS:monthKey(),bank:[],guild:null,fr:[],food:null,beast:-1,coll:[],tm:{},gift:'',wing:0,tut:0,ach:[]}}
 function fixItem(it){if(!it||typeof it!=='object'||!SL[it.s])return null;const b=String(it.b||'');const o={id:String(it.id||nid()).slice(0,40),s:it.s,b:SL[it.s].includes(b)?b:SL[it.s][0],r:Math.max(0,Math.min(4,num(it.r)|0)),lv:Math.max(1,Math.min(99,num(it.lv,1)|0)),n:clean(it.n||it.b||'Föremål').slice(0,40)};
@@ -229,11 +225,11 @@ function buffV(k){const b=P.buffs[k];return b&&b.until>performance.now()?b.v:0}
 let fortMine=false;
 function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0;
  for(const k of [...SLOTS,'skold']){const it=hero.eq[k];if(k==='skold'&&!(typeof shieldOK==='function'&&shieldOK()))continue;if(it){d+=itemStat(it,'dmg');df+=itemStat(it,'def');hp+=itemStat(it,'hp');mp+=itemStat(it,'mp');res+=itemStat(it,'res')}}
- const now=performance.now(),rc=hero.race,sp=specOf(),role=sp?sp.r:'',cl=hero.cls,s=Object.assign({},hero.st),melee=c.st==='m',par=1+.01*Math.min(100,hero.par);if(cl==='krigare')s.str+=5;if(cl==='rogue')s.agi+=10;if(cl==='magiker')s.int+=10;if(cl==='warlock')s.int+=5;
- let dm=(c.dmg+(l-1)*2.2+d+(melee?s.str:s.int)*.35)*(P.bE>now?1.25:1)*(rc==='orc'?1.08:1)*(1+.03*talR(0))*(role==='dmg'?1.1:1)*par;
- let de=(df*(P.bF>now?1.25:1)*(rc==='dvarg'?1.15:1)+(rc==='dvarg'?3:0))*(1+(role==='tank'?.06*talR(3):0))*(role==='tank'?1.15:1);
+ const now=performance.now(),sp=specOf(),role=sp?sp.r:'',cl=hero.cls,s=Object.assign({},hero.st),melee=c.st==='m',par=1+.01*Math.min(100,hero.par);if(cl==='krigare')s.str+=5;if(cl==='rogue')s.agi+=10;if(cl==='magiker')s.int+=10;if(cl==='warlock')s.int+=5;
+ let dm=(c.dmg+(l-1)*2.2+d+(melee?s.str:s.int)*.35)*(P.bE>now?1.25:1)*(1+.03*talR(0))*(role==='dmg'?1.1:1)*par;
+ let de=(df*(P.bF>now?1.25:1))*(1+(role==='tank'?.06*talR(3):0))*(role==='tank'?1.15:1);
  let mhp=(c.hp+(l-1)*12+hp+s.sta*5)*(1+.04*talR(1))*(role==='tank'?1.2:1)*par;
- const mmp=(c.mp+(l-1)*5+mp+s.int*3)*(rc==='odod'?1.15:1);
+ const mmp=(c.mp+(l-1)*5+mp+s.int*3);
  const o={dmg:dm,def:Math.round(de),res,mhp:Math.round(mhp),mmp:Math.round(mmp),crit:Math.min(.6,.05+s.agi*.0005+.02*talR(2)),dodge:Math.min(.35,.03+s.agi*.0004+(role==='tank'?.02*talR(3):0)),
   block:(hero.cls==='krigare'||hero.cls==='paladin')?Math.min(.4,.08+de*.0001):0,abm:1+(role==='dmg'?.08*talR(3):0),healm:1+(role==='heal'?.3+.12*talR(3):0),cdm:1-(role==='speed'?.06*talR(3):0),spd:1+(role==='speed'?.03*talR(3):0),haste:role==='speed'?1.1:1,xpm:1,regen:0};
  const sc=setCount();for(const k in sc){if(sc[k]>=2){if(k==='n')o.xpm=1.05;if(k==='g')o.res+=5;if(k==='r')o.dmg*=1.05}if(sc[k]>=2&&k==='l')o.dmg*=1.08;if(sc[k]>=4){if(k==='n')o.mhp=Math.round(o.mhp*1.1);if(k==='g')o.res+=15;if(k==='r')o.dmg*=1.1;if(k==='l'){o.mhp=Math.round(o.mhp*1.1);o.def=Math.round(o.def*1.1)}}}if((sc.l||0)>=6)o.crit=Math.min(.7,o.crit+.08);if((sc.l||0)>=8)o.dmg*=1.15;{const wt=hero.wing|0;if(wt){const f=1+.02*wt;o.dmg*=f;o.mhp=Math.round(o.mhp*f);o.mmp=Math.round(o.mmp*f);o.def=Math.round(o.def*f);o.res=Math.round(o.res*f)}}

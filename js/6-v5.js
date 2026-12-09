@@ -198,7 +198,7 @@ function gmToZone(d,zid){const N=d.N;const th=GTH[d.th||0];const Zg={z:zid,N,M:d
   if(o.k==='spawn'){Zg.sx=x;Zg.sy=y;Zg.safe={x:o.x+.5,y:o.y+.5,r:2.5}}else if(o.k==='exit')Zg.portals.push({x,y,to:'stad'});else if(o.k==='torch')Zg.torches.push({x,y,post:1});else if(o.k==='wtorch')Zg.torches.push({x,y:o.y*T+4});
   else if(o.k==='chest')Zg.chests.push({id:zid+':c'+o.x+'_'+o.y,x,y,lv:Math.max(1,num(o.lv,d.lv))});else if(o.k==='label')Zg.labels.push({x,y:y-20,t:clean(o.n).slice(0,30)});else if(o.k==='shrine')Zg.shrine={x,y};
   else if(o.k==='dec')Zg.decor.push({x,y,k:GDEC.includes(o.v)?o.v:'sten',s:1,ph:o.x});
-  else if(o.k==='npc'){const n=mkNpc([clean(o.n).slice(0,20)||'Invånare','folk',['human','dvarg','nattalf','orc','odod','troll'][hash(o.n||'')%6],o.x+.5,o.y+.5,1.5]);n.k='folk';n.lines=[clean(o.t).slice(0,120)||'Välkommen, vandrare.'];Zg.npcs.push(n)}
+  else if(o.k==='npc'){const n=mkNpc([clean(o.n).slice(0,20)||'Invånare','folk','bask',o.x+.5,o.y+.5,1.5]);n.k='folk';n.lines=[clean(o.t).slice(0,120)||'Välkommen, vandrare.'];Zg.npcs.push(n)}
   else if(o.k==='mob'){const t=Math.max(0,Math.min(MT.length-1,o.t|0));Zg.camps.push({id:zid+':m'+i,x,y,t,lv:Math.max(1,Math.min(70,num(o.lv,d.lv)|0)),rare:o.boss?(clean(o.n).slice(0,24)||'Mörkerherren'):undefined,boss:o.boss?1:0})}});
  const mm=document.createElement('canvas');mm.width=mm.height=N;const c=mm.getContext('2d'),id=c.createImageData(N,N);const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
  for(let i=0;i<N*N;i++){const p=PAL[GTH[d.TH[i]]]||PAL.aska,v=d.M[i],col=v===2?[150,60,50]:v===3?[40,90,120]:v?hx(p.w[0]).map(q=>q*.6):hx(p.f[0]).map(q=>Math.min(255,q*1.8));id.data.set([col[0],col[1],col[2],255],i*4)}c.putImageData(id,0,0);Zg.mm=mm;return Zg}
@@ -359,8 +359,8 @@ function genInterior(i){i=Math.max(0,Math.min(HOUSES.length-1,i|0));const H0=HOU
  for(const x of [5,14])Zi.torches.push({x:(x+.5)*T,y:4*T-2});Zi.torches.push({x:3*T+4,y:8*T},{x:17*T-4,y:8*T});
  for(const f of D.f){const [k,x,y,w]=f,ww=w||1;Zi.furn.push({k,x,y,w:ww});if(!['rug','chand','chair','herbs','net','sack'].includes(k))for(let j=0;j<ww;j++)Zi.fb.add(y*N+x+j)}
  if(D.st){const cnt=Zi.furn.find(f=>f.k==='counter');const sx=cnt?cnt.x+cnt.w/2:10,sy=cnt?Math.max(4.5,cnt.y-.4):6.5;Zi.st.push({k:D.st[0],...P2b(sx,sy),n:D.st[1]})}
- if(D.npc){const n=mkNpc([D.npc[0],'folk','human',9.5,6.5,1.2]);n.lines=[D.npc[1]];Zi.npcs.push(n)}
- for(const [nm,l] of D.pat||[]){const n=mkNpc([nm,'folk',['dvarg','orc','human'][nm.length%3],6+Zi.npcs.length*5,9.5,.6]);n.lines=[l];Zi.npcs.push(n)}
+ if(D.npc){const n=mkNpc([D.npc[0],'folk','bask',9.5,6.5,1.2]);n.lines=[D.npc[1]];Zi.npcs.push(n)}
+ for(const [nm,l] of D.pat||[]){const n=mkNpc([nm,'folk','bask',6+Zi.npcs.length*5,9.5,.6]);n.lines=[l];Zi.npcs.push(n)}
  ZN[Zi.z]=H0[4];
  const mm=document.createElement('canvas');mm.width=mm.height=N;const c=mm.getContext('2d');c.fillStyle='#1a120c';c.fillRect(0,0,N,N);c.fillStyle='#8a6a48';c.fillRect(3,4,14,8);c.fillRect(9,12,2,1);c.fillStyle='#4a3424';for(const k of Zi.fb)c.fillRect(k%N,k/N|0,1,1);Zi.mm=mm;return Zi}
 const P2b=(x,y)=>({x:x*T,y:y*T});

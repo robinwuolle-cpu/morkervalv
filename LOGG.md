@@ -55,6 +55,16 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v163 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Balans, Grafik 2D, UI
+- En ras kvar: Baskaraktären är nu den enda spelbara rasen. Dvärg, nattalf, orc, odöd och troll är borttagna ur skapandet.
+- Baskaraktären är mekaniskt en kopia av människan: rasförmåga "Varje man för sig" (tar bort negativa effekter), +10 % erfarenhet, Alliansen. Standardutseende: kort brunt hår, ljus hud.
+- Människa finns kvar dold i koden (hidden-flagga i RC) om Robin ångrar sig — den syns ingenstans i spelet: inte i skapandet, inte som NPC, bot eller arenabot.
+- Gamla hjältar av borttagna raser blir baskaraktärer vid nästa laddning (fallback i newHero); gear, stats och framsteg rörs inte. Gamla human-hjältar stannar som Människa.
+- Rasbonusar som försvinner med raserna: orc +8 % skada, dvarg +15 % försvar, odöd +15 % mana, nattalf +7 % fart, troll dubbel livsåterhämtning + gratis raptor, odöd gratis skeletthäst.
+- **Att veta:** js/11-start.js är claimad av Claude (raiden) — patchen rör den minimalt (4 rader: standardras, hidden-filter, arenabotar). 2D-ritstilen är oförändrad (drawHero2) — baskaraktären syns som värden, inte som riggens realistiska stil; det är B-porten. Rasnamnet "Baskaraktär" är ett arbetsnamn (en rad i js/2-regler.js).
+**Filer:** js/2-regler.js, js/1-grund.js, js/3-strid.js, js/4-system.js, js/6-v5.js, js/10-v11.js, js/11-start.js, version.json, index.html, test.html
+
 ### v162 · 2026-12-09 · Muse
 **Kategorier:** 3D, UI
 - 3D är pausad — 2D är standard igen överallt (stan, zoner, arena, dungeons, raider). Ny flagga SETG.d3 (standard av) och grind i båda 3D-filerna; 3D-iframen laddas inte när den är av. Ny knapp i Meny → Väska → Inställningar → Grafik: "3D-grafik: på/av" — växeln verkar direkt utan omladdning, och `?3d=1` i adressen tvingar 3D för test.

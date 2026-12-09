@@ -163,7 +163,7 @@ async function pubLoad(c){c=clean(c).toUpperCase().replace(/\s/g,'').slice(0,8);
 PANELS.hsida=T2=>{T2.textContent='Hjältesidor';if(!db||!uid){pnlB.append(Pp('Hjältesidor kräver inloggning.',''));return}const x=X11(),c=pubCode();
  pnlB.append(Pp('Din hjältes kod: '+c+(x.pubc?'':' (inte publicerad än)'),''),el('div',{className:'row'},Bt(x.pubc?'Uppdatera min sida':'Publicera min sida',()=>pubWrite(),'gold'),Bt('Dela koden',async()=>{const t='Kolla in min hjälte '+hero.name+' i Mörkervalv! Öppna Meny → Hjältesidor och skriv koden '+c+'. '+REFURL;try{if(navigator.share){await navigator.share({title:'Mörkervalv',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);msg('Texten kopierades')}catch(e){msg('Koden: '+c)}})));
  const inp=el('input',{placeholder:'Skriv en kod, t.ex. H1A2B3C',maxLength:8,className:'srch',autocapitalize:'characters'});pnlB.append(H3('Visa en hjälte'),inp,el('div',{className:'row'},Bt('Visa',()=>pubLoad(inp.value),'gold')),...(pubMsg?[Pp(pubMsg)]:[]));
- if(pubView){const d=pubView,cv2=el('canvas',{width:240,height:220,style:'width:150px;height:138px;display:block;margin:8px auto;background:radial-gradient(circle,#2a1e16,#0e0908);border-radius:10px;border:1px solid #6b5230'});try{drawPrevOn(cv2,CL[d.c]?d.c:'krigare',RC[d.r]?d.r:'human',fixLook(d.lk))}catch(e){}
+ if(pubView){const d=pubView,cv2=el('canvas',{width:240,height:220,style:'width:150px;height:138px;display:block;margin:8px auto;background:radial-gradient(circle,#2a1e16,#0e0908);border-radius:10px;border:1px solid #6b5230'});try{drawPrevOn(cv2,CL[d.c]?d.c:'krigare',RC[d.r]?d.r:'bask',fixLook(d.lk))}catch(e){}
   pnlB.append(H3(dispName(clean(d.n).slice(0,16),TI[d.ti]?d.ti:'')),cv2,kv([['Klass',(RC[d.r]?RC[d.r].n:'')+' '+(CL[d.c]?CL[d.c].n:'')],['Nivå',(num(d.l)|0)+(d.par?' · paragon '+(num(d.par)|0):'')],['Gearscore',num(d.gs)|0],['Prestationer',num(d.ac)|0],['Tornet',(num(d.tw)|0)+' våningar'],['Guild',clean(d.gu).slice(0,20)||'–']]),el('div',{className:'list',style:'margin-top:8px'},...(Array.isArray(d.eq)?d.eq:[]).slice(0,10).map(e=>LI(clean(e[1]).slice(0,30),(SLN[e[0]]||'')+' · nivå '+(num(e[3])|0),RAR[e[2]]?RAR[e[2]].c:''))))}};
 /* ---------- kill, panelhooks, meny ---------- */
 const _kill11=kill;kill=function(m){if(m.dummy){m.hp=m.mhp;return}const was=m.dead;_kill11(m);if(!was&&m.dead&&hero)try{v11Kill(m)}catch(e){repErr(e.message,'v11Kill')}};
@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=162;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=163;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -750,12 +750,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if(fem&&!(ap[2]|0)){g.fillStyle='#c4566acc';g.beginPath();g.ellipse(face.x,6.3,1.6*Math.max(.5,fz),.8,0,0,7);g.fill()}
   if(rc.tusk){for(const s of [-1,1]){const tx=face.x+s*3.8*Math.max(.4,fz);if(s*Math.sign(sT+.001)<0&&fz<.3)continue;g.beginPath();g.moveTo(tx-1.2,8.6);g.lineTo(tx,3.2);g.lineTo(tx+1.2,8.6);g.closePath();cbF('#f3ead8',.9)}}
   if(typeof GFX_EX!=='undefined'&&GFX_EX&&!W){if(GFX_EX==='arg'){g.strokeStyle=OL;g.lineWidth=1.5;for(const e of [eL,eR]){if(e.z<.15)continue;const w=Math.max(.35,e.z),inn=Math.sign(face.x-e.x)||1;g.beginPath();g.moveTo(e.x-inn*2.4*w,ey-5.4);g.lineTo(e.x+inn*2.2*w,ey-3.3);g.stroke()}}else if(GFX_EX==='glad'){g.fillStyle='#ff7a7a77';for(const e of [eL,eR])if(e.z>.2){g.beginPath();g.ellipse(e.x,3.6,2.4*e.z,1.3,0,0,7);g.fill()}g.strokeStyle=shadeC(skin,-.55);g.lineWidth=1.3;const mw2=2.8*Math.max(.45,fz);g.beginPath();g.moveTo(face.x-mw2,5.4);g.quadraticCurveTo(face.x,8.8,face.x+mw2,5.4);g.stroke()}}
-  if(fz>.25&&!W){if(race==='orc'){g.strokeStyle='#5a1a12aa';g.lineWidth=1.3;for(const e of [eL,eR])if(e.z>.2){g.beginPath();g.moveTo(e.x-1.4*e.z,2.4);g.lineTo(e.x-1.4*e.z,5.2);g.moveTo(e.x+1.2*e.z,2.4);g.lineTo(e.x+1.2*e.z,5);g.stroke()}}
-   else if(race==='troll'){g.fillStyle='#e8f0ffcc';for(const e of [eL,eR])if(e.z>.2)for(let k=0;k<3;k++){g.beginPath();g.arc(e.x+(k-1)*1.6*e.z,3.6+(k%2)*.8,.6,0,7);g.fill()}}
-   else if(race==='nattalf'){g.strokeStyle='rgba(210,235,255,'+(.55+.3*Math.sin(tm*2))+')';g.lineWidth=1.1;g.beginPath();g.moveTo(face.x-3.5*fz,-6.3);g.quadraticCurveTo(face.x,-9.3,face.x+3.5*fz,-6.3);g.stroke();g.fillStyle='#e8f4ff';g.beginPath();g.arc(face.x,-8,.8,0,7);g.fill()}
-   else if(race==='odod'){g.strokeStyle='#3a3a30';g.lineWidth=.9;const sx2=face.x+4*fz;g.beginPath();g.moveTo(sx2-2,1);g.lineTo(sx2+2,6);for(let k=0;k<3;k++){const t=k/2;g.moveTo(sx2-2+4*t-1.2,1+5*t+.6);g.lineTo(sx2-2+4*t+1.2,1+5*t-.6)}g.stroke()}
-   else if(race==='dvarg'){g.fillStyle='#ff9a5a55';for(const e of [eL,eR])if(e.z>.2){g.beginPath();g.ellipse(e.x,3.6,2.2*e.z,1.2,0,0,7);g.fill()}}
-   else if(race==='human'){g.fillStyle='#8a5a3a66';for(const e of [eL,eR])if(e.z>.3)for(let k=0;k<3;k++)g.fillRect(e.x-1.5+k*1.3,3+(k%2)*.7,.7,.7)}}
+  if(fz>.25&&!W){if(race==='human'){g.fillStyle='#8a5a3a66';for(const e of [eL,eR])if(e.z>.3)for(let k=0;k<3;k++)g.fillRect(e.x-1.5+k*1.3,3+(k%2)*.7,.7,.7)}}
   if(tp===1){g.fillStyle='#b3122a';const w=20*Math.max(.45,fz);g.fillRect(face.x-w/2,-3.6,w,1.5);g.fillRect(face.x-w/2,.4,w,1.5)}else if(tp===2){g.fillStyle='#5ab0ff';g.shadowColor='#5ab0ff';g.shadowBlur=6;g.fillRect(face.x-1,-12,2.2,4);g.shadowBlur=0}
   if((ap[8]|0)===1&&eR.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eR.x-1,-6.5);g.lineTo(eR.x+1.4,2.5);g.stroke()}else if((ap[8]|0)===2&&eL.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eL.x+1,1.5);g.lineTo(eL.x+3,4.6);g.stroke()}
   if(bdN){g.save();if(sP>.2){g.beginPath();g.rect(-16,-1+sP*3.2,32,30);g.clip()}bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,fz>.3);g.restore()}}
@@ -1671,7 +1666,7 @@ function hzHeal(x,y,r,f){let n=0;for(const q of hzAllies(x,y,r)){n++;if(!q)heal(
 /* läkdocka i Kronstad */
 const HD={id:'__lakdocka',hp:.55,abs:0,hot:null,log:[],burstT:6};
 function hdPeer(){const st=Z.st&&Z.st.find(s=>s.k==='dummy'),bx=st?st.x+110:30*T,by=st?st.y+70:36*T;
- return{id:HD.id,dummy:1,z:'stad',x:bx,y:by,tx:bx,ty:by,px:bx,py:by,n:'Skadad rekryt',c:'krigare',r:'human',fa:FA(hero.race),l:hero.lvl,hp:HD.hp,lk:{h:'Hjälm',a:'Brynja',w:'Svärd',sh:1,ap:fixAp(defAp('human'))},f:Math.PI/2,wk:0,swing:0,dead:0,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',sw:0}}
+ return{id:HD.id,dummy:1,z:'stad',x:bx,y:by,tx:bx,ty:by,px:bx,py:by,n:'Skadad rekryt',c:'krigare',r:'bask',fa:FA(hero.race),l:hero.lvl,hp:HD.hp,lk:{h:'Hjälm',a:'Brynja',w:'Svärd',sh:1,ap:fixAp(defAp('bask'))},f:Math.PI/2,wk:0,swing:0,dead:0,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',sw:0}}
 function hdHeal(f,who){const before=HD.hp;HD.hp=Math.min(1,HD.hp+f);const eff=HD.hp-before;HD.log.push({t:performance.now(),e:eff,o:f-eff});const q=peers.get(HD.id);if(q)pop(q.x,q.y-70,'+'+Math.round(eff*100)+' %','#7dff9a')}
 function hdTick(dt){if(!hero||!Z||Z.z!=='stad'){peers.delete(HD.id);return}
  HD.hp=Math.max(.08,HD.hp-.03*dt);HD.burstT-=dt;if(HD.burstT<=0){HD.burstT=7+Math.random()*4;let d=.22;if(HD.abs>0){const u=Math.min(HD.abs,d);HD.abs-=u;d-=u}HD.hp=Math.max(.05,HD.hp-d);const q0=peers.get(HD.id);if(q0){pop(q0.x,q0.y-60,d>0?'-'+Math.round(d*100)+' %':'Absorberat','#ff6a5a');fx.push({k:'boom',x:q0.x,y:q0.y,r:40,t:.3,m:.3})}}
@@ -1814,7 +1809,7 @@ function krBuild(Zn){const N=Zn.N,M=Zn.M,inRect=(x,y,r)=>x>=r[0]&&x<r[0]+r[2]&&y
  const FOLK=[['Fiskhandlerskan Maj',16,28,'Färsk gädda från dammen!'],['Lärlingen Ivar',13,17.5,'Mästersmeden vill ha mer järn.'],['Dvärgen Brokk',22,18,'Bästa ölet finns hos kocken.'],['Tjuven Sly',28,21,'Jag har inte sett någonting...'],['Pilgrimen Ebba',36.5,20.5,'Har du sett draken på väggen? Den fälldes av hjältar.'],
   ['Kanalvakten Rolf',44,27,'Akta er för kanten, vattnet är kallt.'],['Budbäraren Siv',50,30,'Brev till Isborgen, brev till Isborgen!'],['Gamle Arne',53,21.5,'Jag har suttit på auktionen i trettio år.'],['Skomakaren Nils',28,30,'Nya stövlar? Gå till marknaden.'],['Barnet Tilde',33,49,'Jag ska bli gladiator när jag blir stor!'],
   ['Präst Halvard',40,49,'Ljuset vakar över Kronstad.'],['Musikern Elof',47,40,'Lyssna på kanalens sång…']];
- for(const [n,x,y,l] of FOLK){const s=openSpot(Zn,x*T,y*T);if(!s)continue;const o=mkNpc([n,'folk',['human','dvarg','nattalf','orc','troll','human'][hash(n)%6],s.x/T,s.y/T,2.2]);o.k='folk';o.lines=[l];Zn.npcs.push(o)}
+ for(const [n,x,y,l] of FOLK){const s=openSpot(Zn,x*T,y*T);if(!s)continue;const o=mkNpc([n,'folk','bask',s.x/T,s.y/T,2.2]);o.k='folk';o.lines=[l];Zn.npcs.push(o)}
  try{zeMini(Zn)}catch(e){}}
 {const _gzK=genZone;genZone=function(z){const Zn=_gzK(z);if(z==='stad')try{krBuild(Zn)}catch(e){repErr&&repErr('krBuild '+e.message,'stad')}return Zn}}
 STC.hof='#ffcf6a';
@@ -1932,7 +1927,7 @@ for(const c of Object.keys(CL)){PANELS['gmv_'+c]=T2=>{T2.textContent=CL[c].n+'-f
 /* ---------- botar ---------- */
 const BOTS=[];let botN=0;
 const BOTDEF={tank:{cls:'krigare',n:'Tank',lk:{h:'Hjälm',a:'Pansar',w:'Svärd',sh:1}},heal:{cls:'prast',n:'Healer',lk:{h:'Huva',a:'Klädnad',w:'Stav'}},dps:{cls:'magiker',n:'DPS',lk:{h:'Spetshatt',a:'Klädnad',w:'Stav'}}};
-function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');return}if(BOTS.length>=4){msg('Max 4 botar (en full grupp med dig)');return}const d=BOTDEF[role]||BOTDEF.dps,race=['human','dvarg','orc','nattalf'][botN%4];
+function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');return}if(BOTS.length>=4){msg('Max 4 botar (en full grupp med dig)');return}const d=BOTDEF[role]||BOTDEF.dps,race='bask';
  const b={id:'bot:'+(++botN),bot:1,role,n:'Bot-'+d.n+(BOTS.filter(x=>x.role===role).length+1),c:d.cls,r:race,lk:Object.assign({ap:fixAp(defAp(race)),ro:role==='heal'?'heal':role},d.lk),x:P.x+(Math.random()-.5)*80,y:P.y+50,f:Math.PI/2,wk:0,hp:1,mhp:1,cd:0,dead:0,resp:0,swing:0};
  BOTS.push(b);botStats();msg(b.n+' går med i din grupp');pfLast=''}
 function botStats(){for(const b of BOTS){const m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr}}
@@ -2296,12 +2291,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if(fem&&!(ap[2]|0)){g.fillStyle='#c4566acc';g.beginPath();g.ellipse(face.x,6.3,1.6*Math.max(.5,fz),.8,0,0,7);g.fill()}
   if(rc.tusk){for(const s of [-1,1]){const tx=face.x+s*3.8*Math.max(.4,fz);if(s*Math.sign(sT+.001)<0&&fz<.3)continue;g.beginPath();g.moveTo(tx-1.2,8.6);g.lineTo(tx,3.2);g.lineTo(tx+1.2,8.6);g.closePath();cbF('#f3ead8',.9)}}
   if(typeof GFX_EX!=='undefined'&&GFX_EX&&!W){if(GFX_EX==='arg'){g.strokeStyle=OL;g.lineWidth=1.5;for(const e of [eL,eR]){if(e.z<.15)continue;const w=Math.max(.35,e.z),inn=Math.sign(face.x-e.x)||1;g.beginPath();g.moveTo(e.x-inn*2.4*w,ey-5.4);g.lineTo(e.x+inn*2.2*w,ey-3.3);g.stroke()}}else if(GFX_EX==='glad'){g.fillStyle='#ff7a7a77';for(const e of [eL,eR])if(e.z>.2){g.beginPath();g.ellipse(e.x,3.6,2.4*e.z,1.3,0,0,7);g.fill()}g.strokeStyle=shadeC(skin,-.55);g.lineWidth=1.3;const mw2=2.8*Math.max(.45,fz);g.beginPath();g.moveTo(face.x-mw2,5.4);g.quadraticCurveTo(face.x,8.8,face.x+mw2,5.4);g.stroke()}}
-  if(fz>.25&&!W){if(race==='orc'){g.strokeStyle='#5a1a12aa';g.lineWidth=1.3;for(const e of [eL,eR])if(e.z>.2){g.beginPath();g.moveTo(e.x-1.4*e.z,2.4);g.lineTo(e.x-1.4*e.z,5.2);g.moveTo(e.x+1.2*e.z,2.4);g.lineTo(e.x+1.2*e.z,5);g.stroke()}}
-   else if(race==='troll'){g.fillStyle='#e8f0ffcc';for(const e of [eL,eR])if(e.z>.2)for(let k=0;k<3;k++){g.beginPath();g.arc(e.x+(k-1)*1.6*e.z,3.6+(k%2)*.8,.6,0,7);g.fill()}}
-   else if(race==='nattalf'){g.strokeStyle='rgba(210,235,255,'+(.55+.3*Math.sin(tm*2))+')';g.lineWidth=1.1;g.beginPath();g.moveTo(face.x-3.5*fz,-6.3);g.quadraticCurveTo(face.x,-9.3,face.x+3.5*fz,-6.3);g.stroke();g.fillStyle='#e8f4ff';g.beginPath();g.arc(face.x,-8,.8,0,7);g.fill()}
-   else if(race==='odod'){g.strokeStyle='#3a3a30';g.lineWidth=.9;const sx2=face.x+4*fz;g.beginPath();g.moveTo(sx2-2,1);g.lineTo(sx2+2,6);for(let k=0;k<3;k++){const t=k/2;g.moveTo(sx2-2+4*t-1.2,1+5*t+.6);g.lineTo(sx2-2+4*t+1.2,1+5*t-.6)}g.stroke()}
-   else if(race==='dvarg'){g.fillStyle='#ff9a5a55';for(const e of [eL,eR])if(e.z>.2){g.beginPath();g.ellipse(e.x,3.6,2.2*e.z,1.2,0,0,7);g.fill()}}
-   else if(race==='human'){g.fillStyle='#8a5a3a66';for(const e of [eL,eR])if(e.z>.3)for(let k=0;k<3;k++)g.fillRect(e.x-1.5+k*1.3,3+(k%2)*.7,.7,.7)}}
+  if(fz>.25&&!W){if(race==='human'){g.fillStyle='#8a5a3a66';for(const e of [eL,eR])if(e.z>.3)for(let k=0;k<3;k++)g.fillRect(e.x-1.5+k*1.3,3+(k%2)*.7,.7,.7)}}
   if(tp===1){g.fillStyle='#b3122a';const w=20*Math.max(.45,fz);g.fillRect(face.x-w/2,-3.6,w,1.5);g.fillRect(face.x-w/2,.4,w,1.5)}else if(tp===2){g.fillStyle='#5ab0ff';g.shadowColor='#5ab0ff';g.shadowBlur=6;g.fillRect(face.x-1,-12,2.2,4);g.shadowBlur=0}
   if((ap[8]|0)===1&&eR.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eR.x-1,-6.5);g.lineTo(eR.x+1.4,2.5);g.stroke()}else if((ap[8]|0)===2&&eL.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eL.x+1,1.5);g.lineTo(eL.x+3,4.6);g.stroke()}
   if(bdN){g.save();if(sP>.2){g.beginPath();g.rect(-16,-1+sP*3.2,32,30);g.clip()}bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,fz>.3);g.restore()}}

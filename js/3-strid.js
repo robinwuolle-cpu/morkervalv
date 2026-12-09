@@ -60,7 +60,7 @@ function castAb(ab){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
   if(hero.tamed&&hero.beast>=0){hero.useTamed=1;P.cp={k:'beast',t:hero.beast,x:P.x,y:P.y,acd:0};msg('Ditt tämjda djur är här');return}msg('Inget vilddjur i närheten');return false}
  case 'summon':P.cp={k:'imp',t:0,x:P.x,y:P.y,acd:0};fx.push({k:'puff',x:P.x+30,y:P.y,c:'#c77dff',t:.6,m:.6});msg('En demon lyder dig');return}}
 function useRacial(){if(!hero||P.dead>0)return;if(P.rcd>0){msg(RACIAL[hero.race].n+' är inte redo');return}const r=hero.race;P.rcd=RACIAL[r].cd;
- if(r==='human'){P.db={}}else if(r==='dvarg'){setBuff('def',1.5,8);P.db={}}else if(r==='nattalf'){P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0}else if(r==='orc')setBuff('dmg',1.25,10);else if(r==='odod'){P.db={};setBuff('pimm',1,5)}else setBuff('haste',1.3,10);
+ P.db={};
  fx.push({k:'ring',x:P.x,y:P.y,r:80,c:'#f2d04a',t:.6,m:.6});pop(P.x,P.y-74,RACIAL[r].n,'#f2d04a')}
 function applyDeb(m,k,dur,dps){if(m.dead||m.wb&&(k==='stun'||k==='freeze'||k==='fear'))return;m.db=m.db||{};m.db[k]={t:dur,dps:dps||0,tk:.5}}
 function applyPDeb(k){if(P.dead>0||buffV('pimm')||buffV('immune')||rollImm()||CIN)return;const d={poison:[5,.025],burn:[3,.04],slow:[3,0],freeze:[1.2,0],silence:[3,0],stun:[1,0]}[k];if(!d)return;P.db[k]={t:d[0],dps:d[1]*S.mhp,tk:.5};pop(P.x,P.y-84,DEBN[k],DEBC[k])}
@@ -91,7 +91,7 @@ function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=share
  if(m.rare==='Pumpkungen'&&Math.random()<.5)loot.push({x:m.x,y:m.y,k:'sak',it:Object.assign(mkItem(Math.max(10,hero.lvl),.99,null,'hjalm'),{b:'Hjälm',n:'Pumphuvudet'})});
  dirty=1}
 let gxBuf=0;
-function gainXp(x){x*=mentorXp()*(hero.race==='human'?1.1:1)*(S&&S.xpm||1)*(1+.01*Math.min(10,guildLv()))*(gData&&gData.up&&gData.up.alt?1.05:1);
+function gainXp(x){x*=mentorXp()*(hero.race==='human'||hero.race==='bask'?1.1:1)*(S&&S.xpm||1)*(1+.01*Math.min(10,guildLv()))*(gData&&gData.up&&gData.up.alt?1.05:1);
  if(hero.lvl>=60){hero.pxp+=x;while(hero.pxp>=parNeed()){hero.pxp-=parNeed();hero.par++;recalc();fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});snd('lvl');msg('Paragon '+hero.par+'!')}return}
  hero.xp+=x;while(hero.lvl<60&&hero.xp>=need(hero.lvl)){hero.xp-=need(hero.lvl);hero.lvl++;hero.sp+=5;recalc();P.hp=S.mhp;P.mp=S.mmp;fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});fx.push({k:'ring',x:P.x,y:P.y,r:140,c:'#ffd66b',t:.8,m:.8});snd('lvl');msg('Nivå '+hero.lvl+'! +5 statpoäng');storyProg('lvl');save()}}
 function addRep(k,v){const before=repLv(hero.rep[k]||0);hero.rep[k]=Math.min(99999,(hero.rep[k]||0)+v);const after=repLv(hero.rep[k]);if(after>before)msg(REP[k]+': '+REPL[after][1])}
@@ -671,7 +671,7 @@ function peerInterp(q,dt){const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,d
 function onPeers(ch){const now=performance.now(),seen=new Set();
  for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
   let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',bub:-1e9};peers.set(p.peer,q)}
-  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'human';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;q.lk=fixLook(s.lk);q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.mt=Array.isArray(s.mt)?s.mt.slice(0,4).map(v=>Math.max(0,num(v))):null;q.ra=raIn(s.ra);q.dr=drIn(s.dr);q.drs=s.drs?1:0;q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;

@@ -153,7 +153,7 @@ const blocked=(x,y,r)=>blockedN(x,y,r)>0;
 const wild=()=>!!ZLV[Z.z]||isDung(Z.z)||!!Z.gm||invOn();
 const safeAt=(x,y)=>Z.safe?Math.hypot(x/T-Z.safe.x,y/T-Z.safe.y)<Z.safe.r:invOn()?Math.hypot(x/T-36.5,y/T-36.5)<7:!wild();
 const inArena=(x,y)=>Z.z==='stad'&&Math.hypot(x/T-36.5,y/T-57.5)<9;
-const FA=r=>['human','dvarg','nattalf'].includes(r)?'a':'h';
+const FA=r=>['human','bask'].includes(r)?'a':'h';
 const FAN={a:'Alliansen',h:'Horden'};
 const pvpOn=()=>(Z.gm&&Z.pvp&&!safeAt(P.x,P.y))||Z.z==='bg'||(Z.z==='helv'&&!safeAt(P.x,P.y))||inArena(P.x,P.y);
 function flying(){return !!(P.mounted&&hero&&MOUNTS[hero.mount]&&MOUNTS[hero.mount].fly&&!isDung(Z.z)&&Z.z!=='raid'&&Z.z!=='bg')}
@@ -170,15 +170,15 @@ const NPCL={vakt:['Håll ordning i Kronstad.','Portalerna leder till farliga pla
  folk:['Har du hört? Någon sålde en legendarisk yxa på auktionshuset!','Smeden behöver mer järnmalm från Glödängarna.','Rimdalen är kall som en grav.','Har du sett min katt? Hon är grå och heter Sot.','Läkeört växer i Glödängarna, sägs det.','Odödlighetens mantel… finns den på riktigt?','Min kusin gick in i den lila portalen och kom aldrig tillbaka.','Bröd! Färskt bröd!','Alkemisten säger att eldrot bara växer i Brandgapet.'],
  utropare:['Hör, hör! Ärkedemonen hotar Kronstad! Samla en grupp och gå genom den lila portalen!','Hör, hör! Gladiatormästaren belönar segrar i arenan med ära!','Hör, hör! Handla säkert på auktionshuset i norr!','Hör, hör! Nya äventyrare välkomnas, börja i Glödängarna genom den orange portalen!'],
  bard:['La-la-la… en visa om Valvets hjältar!','Hjältar kommer, hjältar går, men guldet stannar på auktionshuset.','Sjung med nu, alla!','En sång om manteln som aldrig dör…']};
-const NPCS=[['Vakt Brann','vakt','human',35,47.6,1.5],['Vakt Hilda','vakt','dvarg',38,47.6,1.5],['Vakt Torvald','vakt','human',36.5,25.5,6],['Vakt Grosh','vakt','orc',24,36.5,5],['Vakt Ilyra','vakt','nattalf',49,36.5,5],
- ['Ylva','folk','human',33,34,7],['Gorm','folk','dvarg',40,39,7],['Saga','folk','nattalf',30,24,5],['Holger','folk','human',22,44,6],["Zul'kai",'folk','troll',50,44,6],['Mira','folk','human',44,20,4],['Bertil','folk','odod',16,24,5],['Thrak','folk','orc',58,43,4],
- ['Utroparen Ansgar','utropare','human',36.5,33.6,1],['Barden Lirka','bard','nattalf',41,20.5,2]];
+const NPCS=[['Vakt Brann','vakt','bask',35,47.6,1.5],['Vakt Hilda','vakt','bask',38,47.6,1.5],['Vakt Torvald','vakt','bask',36.5,25.5,6],['Vakt Grosh','vakt','bask',24,36.5,5],['Vakt Ilyra','vakt','bask',49,36.5,5],
+ ['Ylva','folk','bask',33,34,7],['Gorm','folk','bask',40,39,7],['Saga','folk','bask',30,24,5],['Holger','folk','bask',22,44,6],["Zul'kai",'folk','bask',50,44,6],['Mira','folk','bask',44,20,4],['Bertil','folk','bask',16,24,5],['Thrak','folk','bask',58,43,4],
+ ['Utroparen Ansgar','utropare','bask',36.5,33.6,1],['Barden Lirka','bard','bask',41,20.5,2]];
 function mkNpc([n,k,race,x,y,rad]){const pick=a=>a[Math.random()*a.length|0];let cls=pick(['krigare','druid','magiker','paladin','rogue']),lk;
  if(k==='vakt'){cls='krigare';lk={w:'Svärd',wr:1,h:'Hjälm',hr:0,a:'Pansar',ar:1,b:1,m:1}}
  else if(k==='utropare'){cls='paladin';lk={a:'Klädnad',h:'Spetshatt',hr:2,nw:1,m:2}}
  else if(k==='bard'){cls='druid';lk={a:'Klädnad',h:'Huva',hr:1,nw:1,m:1}}
  else{lk={nw:1};const a=pick(['Klädnad','Läderrustning','']);if(a){lk.a=a;lk.ar=0}if(Math.random()<.4){lk.h='Huva';lk.hr=0}}
- lk.ap=[Math.random()*5|0,Math.random()*6|0,race==='dvarg'?2:Math.random()<.35?1:0,0,defAp(race)[4]];
+ lk.ap=[Math.random()*5|0,Math.random()*6|0,Math.random()<.35?1:0,0,defAp(race)[4]];
  return{n,k,race,cls,lk,x:x*T,y:y*T,hx:x*T,hy:y*T,tx:x*T,ty:y*T,rad:rad*T,r:12,wait:Math.random()*4,wk:0,f:Math.PI/2,ns:3+Math.random()*14,say:'',bub:-1e9}}
 function npcSay(n,now){const L=n.lines||NPCL[n.k]||NPCL.vakt;n.say=L[Math.random()*L.length|0];n.bub=now;n.ns=(n.k==='utropare'?9:14)+Math.random()*16}
 function npcUpdate(dt,now){for(const n of Z.npcs){n.ns-=dt;const dp=Math.hypot(P.x-n.x,P.y-n.y);if(n.ns<=0){if(dp<420)npcSay(n,now);else n.ns=4}
