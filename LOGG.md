@@ -24,6 +24,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Claude | Fas A: dödsrapport, nivåvarning i målramen, tydligare förvarningar med ljud | js/11-start.js (rör inte js/3-strid.js eller js/5-grafik.js) | 2026-12-09 |
+| ChatGPT | Touchbuffert för förmågor och besked om nedkylning | js/6-v5.js, index.html, test.html, js/10-v11.js (BUILD), version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
 
