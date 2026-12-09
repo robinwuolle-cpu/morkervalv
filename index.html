@@ -307,6 +307,32 @@ body.layedit #pad{z-index:41}
 .icard{border:1px solid var(--line);border-radius:10px;background:#0d0909;padding:10px 12px;min-width:0}
 .icard .tag{font-size:12px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
 .icard p{margin:2px 0}
+/* Väska: fast panel — hela rutan scrollar inte, itemrutnätet scrollar internt */
+.panel.bagPnl{display:flex;flex-direction:column;overflow:hidden}
+.panel.bagPnl header{flex:none}
+.panel.bagPnl #pnlB{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.panel.bagPnl #pnlB>.stats,.panel.bagPnl #pnlB>.tabs,.panel.bagPnl #pnlB>.row{flex:none}
+.panel.bagPnl #pnlB>.bag2{flex:1 1 auto;min-height:100px;overflow:hidden;align-items:stretch}
+.panel.bagPnl #pnlB>.det{flex:0 0.5 auto;max-height:46%;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.panel.bagPnl #pnlB>p.small{flex:none}
+.panel.bagPnl .bagL,.panel.bagPnl .bagR{min-height:0;min-width:0}
+.panel.bagPnl .bagL{overflow-y:auto;overscroll-behavior:contain}
+.panel.bagPnl .bagR{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.panel.bagPnl .bagR>h3,.panel.bagPnl .bagR>.srch{flex:none}
+.panel.bagPnl .bagR .grid.bag{flex:1 1 auto;min-height:60px;overflow-y:auto;overscroll-behavior:contain}
+.panel.bagPnl .bagR .row{flex:none}
+.panel.bagPnl .bagR .row .btn{min-height:36px;padding:0 8px;font-size:14px}
+@media (orientation:portrait){
+.panel.bagPnl #pnlB>.bag2{display:flex;flex-direction:column}
+.panel.bagPnl .bagL{flex:0 1 auto}
+.panel.bagPnl .bagR{flex:1 1 auto}
+.panel.bagPnl #pnlB:has(>.det>.cmp2)>.bag2 .bagL{display:none}
+.panel.bagPnl #pnlB:has(>.det>.cmp2)>.det{max-height:40%}
+}
+@media (max-height:560px){
+.panel.bagPnl #pnlB>.stats{display:none}
+.panel.bagPnl #pnlB>.det:not(:has(.cmp2,.row)){display:none}
+}
 .srch{width:100%;box-sizing:border-box;margin:4px 0 6px;padding:9px 12px;border-radius:8px;border:1px solid #6b5230;background:#1a100c;color:#f3ead8;font-size:16px}
 #micB{min-width:48px}#micB.on{background:#7a1a22;color:#fff}
 body.bright #cv{filter:brightness(1.16) contrast(1.05)}
@@ -431,20 +457,20 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <form id="chat" hidden><div class="crow"><select id="chSel" aria-label="Kanal"><option value="a">Allmän</option><option value="h">Handel</option><option value="p">Grupp</option><option value="g">Guild</option><option value="w">Viska</option><option value="n">Nära</option></select><input id="chatIn" maxlength="120" placeholder="Skriv… (/dansa, /vinka)" enterkeyhint="send"><button class="btn gold">Skicka</button><button type="button" class="x" id="chClose" aria-label="Stäng chatten">✕</button></div>
 <div class="crow" id="emoRow"><button type="button" class="btn" data-e="dans">Dansa</button><button type="button" class="btn" data-e="vinka">Vinka</button><button type="button" class="btn" data-e="sitt">Sitt</button><button type="button" class="btn" data-e="skratta">Skratta</button><button type="button" class="btn" data-e="buga">Buga</button></div></form>
 
-<script src="firebase-config.js?v=171"></script>
-<script src="firebase-bridge.js?v=171"></script>
-<script src="js/1-grund.js?v=171"></script>
-<script src="js/2-regler.js?v=171"></script>
-<script src="js/3-strid.js?v=171"></script>
-<script src="js/4-system.js?v=171"></script>
-<script src="js/5-grafik.js?v=171"></script>
-<script src="js/6-v5.js?v=171"></script>
-<script src="js/7-v6.js?v=171"></script>
-<script src="js/8-v7-v9.js?v=171"></script>
-<script src="js/9-v10.js?v=171"></script>
-<script src="js/10-v11.js?v=171"></script>
-<script src="js/11-start.js?v=171"></script>
-<script src="js/12-hudfit.js?v=171"></script>
+<script src="firebase-config.js?v=172"></script>
+<script src="firebase-bridge.js?v=172"></script>
+<script src="js/1-grund.js?v=172"></script>
+<script src="js/2-regler.js?v=172"></script>
+<script src="js/3-strid.js?v=172"></script>
+<script src="js/4-system.js?v=172"></script>
+<script src="js/5-grafik.js?v=172"></script>
+<script src="js/6-v5.js?v=172"></script>
+<script src="js/7-v6.js?v=172"></script>
+<script src="js/8-v7-v9.js?v=172"></script>
+<script src="js/9-v10.js?v=172"></script>
+<script src="js/10-v11.js?v=172"></script>
+<script src="js/11-start.js?v=172"></script>
+<script src="js/12-hudfit.js?v=172"></script>
 <script src="js/14-stad3d.js?v=15"></script>
 <script src="js/15-zon3d.js?v=18"></script>
 </body>

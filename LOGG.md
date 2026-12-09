@@ -55,6 +55,18 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v172 · 2026-12-09 · Muse
+**Kategorier:** UI, väskan
+- Väskans eq-flik är nu fast höjd utan hel-scroll: panelen (`#pnl`) och `#pnlB` har `overflow:hidden`; header, flikar, stats, valuta-rad och "Plocka isär"-raden syns alltid.
+- Itemrutnätet (`.grid.bag`) scrollar internt (`overflow-y:auto`, min 1 rad) när items inte får plats — det är där man scrollar nu, inte i rutan.
+- Karaktärspreview-kolumnen (`.bagL`) scrollar internt på korta skärmar så figuren behåller full storlek; jämförelsekorten (`.det`, max 46 % av panelen) scrollar internt om de är långa.
+- Porträtt-fix i jämförelseläge: i stående läge döljs preview-kolumnen rent när jämförelse visas (annars kollapsade den till slivers och sökrutan skars mitt i) och jämförelsen får max 40 % i stället för 46 %, så sökrutan + en hel rutnätsrad + sorteringsrad syns.
+- På korta skärmar (≤560 px höjd) döljs stats-raden i väskan och den tomma hint-texten, så rutnätet får mer plats.
+- Sorteringsknapparna är mindre i väskan (36 px) så de ryms på en rad i liggande läge.
+- Ny klass `bagPnl` sätts bara på väskans eq-flik via `renderPnl` (1 rad JS) — övriga paneler/flikar orörda.
+**Att veta:** verifierat i headless Chromium (liggande 844×390 + stående 390×844, bas/jämförelse/full väska): panelen scrollar aldrig, rutnätet scrollar internt, inga JS-fel. Avvägningar att kolla live: liggande + jämförelse är trångt (väskan blir en ~100 px sliver), rotationsknapparna kräver kolumn-scroll, "Ta på" nås via scroll i jämförelseområdet. `test.html` saknar sedan v168 bas-CSS för väskan (förbefintligt). Ombaserad från v171 till v172 mot v171 (arena-botar landade emellan) — bara versionsbumpar + porträtt-fixen, inga hunks droppade. js/11-start.js orörd (Claudes raid-claim).
+**Filer:** `index.html`, `test.html`, `js/3-strid.js`, `js/10-v11.js` (bara BUILD), `version.json`
+
 ### v171 · 2026-12-09 · Muse
 **Kategorier:** Strid, Balans, UI
 - Arena-botar speglar spelaren: samma nivå, paragon och gearscore, lika många utlagda talentpoäng som du — i botens egen klass — och förmågorna väljs efter talangerna. Botens namn visar nu dess spec (t.ex. "Magikern · Eld (Normal)").
