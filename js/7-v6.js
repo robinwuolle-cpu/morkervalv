@@ -37,7 +37,68 @@ function giveRew(r){if(r.gold)hero.gold+=r.gold;if(r.orb)gainMat('orb',r.orb);if
 /* ---------- 9 login calendar ---------- */
 const dayNum=()=>Math.floor((Date.now()/6e4-new Date().getTimezoneOffset())/1440);
 const LOGR=[{gold:100},{pots:3},{gold:250},{mat:'stoft',q:5},{gold:500},{item:1},{orb:5}];
-function loginCheck(){const dn=dayNum();if(!hero.lg)hero.lg={d:0,st:0,c:0};const L=hero.lg;if(L.d!==dn){L.st=L.d===dn-1?L.st+1:1;L.d=dn;dirty=1}if(L.c!==dn)setTimeout(()=>{if(hero&&!pnlK)openPnl('login')},1800)}
+function loginCheck(){const dn=dayNum();if(!hero.lg)hero.lg={d:0,st:0,c:0};const L=hero.lg;if(L.d!==dn){L.st=L.d===dn-1?L.st+1:1;L.d=dn;dirty=1}
+ /* v197: spara förra sessionens sista spar-tidpunkt (save() i begin() skriver över hero.t direkt efter) */
+ awaySince=hero.t||0;
+ startQ=[{k:'daily'},{k:'away'},{k:'login'}];
+ setTimeout(startQNext,1800)}
+/* ---------- v197: startkö — max en startruta i taget ----------
+   Ordning: dagens mål → medan du var borta → inloggningsbelöning.
+   Varje steg visas bara om det har innehåll just då (bedöms när det är
+   stegets tur, så auktions- och guilddata hinner laddas). Kön väntar
+   medan en panel är öppen, medan uppdateringsrutan (#updBox) visas
+   eller medan en filmsekvens pågår — aldrig två rutor samtidigt.
+   Patch-notes-rutan (v194, js/10-v11.js showPatchNotes) använder samma
+   #updBox-id som uppdateringsrutan, så kön väntar även på den via
+   updOpen() — ingen egen väntan behövs. */
+let startQ=[],startQT=null,awaySince=0;
+const updOpen=()=>!!document.getElementById('updBox');
+const startBusy=()=>!hero||updOpen()||!!pnlK||(typeof CIN!=='undefined'&&!!CIN);
+function startQNext(){
+ if(startQT){clearTimeout(startQT);startQT=null}
+ if(!hero||!startQ.length)return;
+ if(startBusy()){startQT=setTimeout(startQNext,700);return}
+ const s=startQ[0];
+ if(s.k==='daily'&&(hero.dqHide===dayKey()||!dailyTodo())){startQ.shift();startQNext();return}
+ if(s.k==='away'&&!awayRows().length){startQ.shift();startQNext();return}
+ if(s.k==='login'&&hero.lg.c===dayNum()){startQ.shift();startQNext();return}
+ startQ.shift();openPnl(s.k);
+ startQT=setTimeout(startQNext,700)}
+/* v197: nya guildloggsrader sedan sist. Guildloggen (gData.log, max 30 rader)
+   har inga tidsstämplar — bara datum — så ett vattenmärke (hero.glog =
+   senaste sedda raden) avgör vad som är nytt. Hittas inte märket längre
+   (loggen har rullat över 30 rader) visas inget nytt: hellre tyst än fel. */
+function awayGuildNew(){
+ if(!hero.guild||!gData||!Array.isArray(gData.log))return[];
+ const log=gData.log,wm=hero.glog||'';
+ if(wm){const ix=log.lastIndexOf(wm);if(ix>=0)return log.slice(ix+1);return[]}
+ const d0=awaySince?new Date(awaySince).toLocaleDateString('sv-SE'):'';
+ return d0?log.filter(e=>String(e).slice(0,10)>d0):log.slice(-3)}
+/* v197: "medan du var borta" — bara belagda händelser, inget påhittat:
+   sålda auktioner som väntar på hämtning (ahList, Firestore), nya
+   guildloggsrader (gData.log) och aktiva uppdrag som är klara att lämna
+   in (hero.qa). Uppdrag som redan lämnats in medan du var borta går
+   INTE att belägga — hero.qd saknar tidsstämplar — och visas därför inte. */
+function awayRows(){
+ const rows=[];
+ if(!ahLoad&&typeof uid!=='undefined'&&uid){
+  const mine=ahList.filter(l=>l.s===uid&&l.sold);
+  if(mine.length){const g2=mine.reduce((a,l)=>a+Math.floor(Math.max(1,num(l.p,1)|0)*.95),0);
+   rows.push({t:'Auktionshuset',s:mine.length+' sålda '+(mine.length===1?'auktion':'auktioner')+' att hämta · +'+g2+' guld',b:['Hämta i auktionshuset',()=>openPnl('ah')]})}}
+ if(hero.guild&&gData&&Array.isArray(gData.log)){
+  const nw=awayGuildNew();
+  for(const e of nw.slice(0,3))rows.push({t:'Guilden '+(gData.n||''),s:e});
+  if(nw.length>3)rows.push({t:'Guilden '+(gData.n||''),s:'+'+(nw.length-3)+' till i guildloggen · se Socialt'})}
+ for(const id of Object.keys(hero.qa)){const q=Q.find(x=>x.id===id);
+  if(q&&hero.qa[id]>=q.c)rows.push({t:q.n,s:'Klar att lämna in · '+ZN[q.z],b:['Visa uppdrag',()=>{invTab='quest';openPnl('inv')}]})}
+ return rows}
+PANELS.away=T2=>{T2.textContent='Medan du var borta';const rows=awayRows();
+ if(awaySince)pnlB.append(Pp('Sedan '+new Date(awaySince).toLocaleString('sv-SE')+'.',''));
+ if(!rows.length)pnlB.append(Pp('Inget nytt sedan sist.',''));
+ pnlB.append(el('div',{className:'list'},...rows.map(r=>LI(r.t,r.s,'',r.b?Bt(r.b[0],r.b[1],'gold'):null))));
+ if(hero.guild&&!gData&&db)pnlB.append(Pp('Guilddata hämtas fortfarande — guildloggen syns under Socialt.','small','margin-top:8px'));
+ if(db&&uid&&ahLoad)pnlB.append(Pp('Auktionshuset hämtas fortfarande — sålda auktioner syns under Auktionshuset.','small','margin-top:8px'));
+ if(hero.guild&&gData&&Array.isArray(gData.log)&&gData.log.length){hero.glog=gData.log[gData.log.length-1];dirty=1}};
 /* ---------- 10 + mounts (fire/cloud) ---------- */
 MOUNTS.eld={n:'Eldriddjur',c:'#ff6a1e',m:'#ffd34d',d:'Fyra gånger så hårda men fyra gånger så långsamma attacker'};MOUNTS.moln={n:'Molnriddjur',c:'#e8eef8',m:'#9fd0ff',d:'Fyra gånger så snabba men fyra gånger så svaga attacker'};
 const ELEM=k=>k==='eld'||k==='moln';

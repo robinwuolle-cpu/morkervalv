@@ -396,8 +396,18 @@ function pQuestLog(){ensureDaily();const s=STORY[hero.story];pnlB.append(H3('Ber
  const ids=Object.keys(hero.qa);pnlB.append(H3('Aktiva uppdrag ('+ids.length+'/6)'));if(!ids.length)pnlB.append(Pp('Inga. Uppdragsgivare står vid lägret i varje zon.'));
  pnlB.append(el('div',{className:'list'},...ids.map(id=>{const q=Q.find(x=>x.id===id);return LI(q.n+' · '+ZN[q.z],q.d+' '+hero.qa[id]+'/'+q.c,hero.qa[id]>=q.c?'#9fe39a':'',Bt('Avbryt',()=>{delete hero.qa[id];dirty=1;renderPnl()}))})));
  pnlB.append(H3('Dagliga och veckouppdrag'),Pp('Hämtas på anslagstavlan i Kronstad.'))}
-function dailyRows(o,list,kind){return o.ix.map(i=>{const q=list[i],k=q.k,cur=k==='pvpk'?hero.pvpk:(hero.cnt[k]||0),p=Math.max(0,cur-(o.b[k]||0)),done=o.done.includes(i);
- return LI(q.n,done?'Hämtad':Math.min(p,q.c)+'/'+q.c,done?'#7a6a5a':p>=q.c?'#9fe39a':'',Bt(done?'Klar':'Hämta',()=>{if(done||p<q.c)return;o.done.push(i);const lv=hero.lvl;if(kind==='d'){hero.gold+=lv*30;gainXp(need(Math.min(59,lv))*.15);addRep('vakt',100);cntAdd('dailies');bpXp(30);msg('+'+lv*30+' guld')}else{hero.gold+=lv*100;hero.honor+=50;gainMat('orb',3);bagAdd(mkItem(lv,.5,hero.cls));msg('+'+lv*100+' guld, 50 ära, 3 orber och ett föremål')}snd('coin');dirty=1;renderPnl()},'gold',done||p<q.c))})}
+function dailyRows(o,list,kind,extra){return o.ix.map(i=>{const q=list[i],k=q.k,cur=k==='pvpk'?hero.pvpk:(hero.cnt[k]||0),p=Math.max(0,cur-(o.b[k]||0)),done=o.done.includes(i);
+ return LI(q.n,done?'Hämtad':Math.min(p,q.c)+'/'+q.c,done?'#7a6a5a':p>=q.c?'#9fe39a':'',Bt(done?'Klar':'Hämta',()=>{if(done||p<q.c)return;o.done.push(i);const lv=hero.lvl;if(kind==='d'){hero.gold+=lv*30;gainXp(need(Math.min(59,lv))*.15);addRep('vakt',100);cntAdd('dailies');bpXp(30);msg('+'+lv*30+' guld')}else{hero.gold+=lv*100;hero.honor+=50;gainMat('orb',3);bagAdd(mkItem(lv,.5,hero.cls));msg('+'+lv*100+' guld, 50 ära, 3 orber och ett föremål')}snd('coin');dirty=1;renderPnl()},'gold',done||p<q.c),extra?extra(i,q,p,done):null)})}
+/* v197: finns det något dagligt mål kvar att hämta i dag? */
+function dailyTodo(){ensureDaily();return!!(hero.dq&&hero.dq.done.length<hero.dq.ix.length)}
+/* v197: Följ-knapp till dagliga mål — ett följt mål syns överst i spårningen (#qtrack) */
+function dqFollowBtn(i,q,p,done){if(done)return null;const on=hero.dqf===i;
+ return Bt(on?'Följer ✓':'Följ',()=>{hero.dqf=on?-1:i;dirty=1;renderPnl()},on?'gold':'')}
+PANELS.daily=T2=>{T2.textContent='Dagens mål';ensureDaily();const lv=hero.lvl;
+ pnlB.append(Pp('Tre nya mål varje dag. Belöning per mål: +'+lv*30+' guld · +15 % erfarenhet · +100 rykte hos Kronstads vakt · +30 säsongspoäng.',''));
+ pnlB.append(el('div',{className:'list'},...dailyRows(hero.dq,DAILY,'d',dqFollowBtn)));
+ pnlB.append(el('div',{className:'row'},Bt('Öppna anslagstavlan',()=>openPnl('board'),'gold'),Bt('Dölj i dag',()=>{hero.dqHide=dayKey();dirty=1;closePnl()})));
+ pnlB.append(Pp('Målen hämtas på anslagstavlan i Kronstad. Tryck på Följ för att se målet överst i spårningen.','small','margin-top:8px'))};
 PANELS.board=T2=>{T2.textContent='Anslagstavlan';ensureDaily();pnlB.append(H3('Dagens uppdrag'),el('div',{className:'list'},...dailyRows(hero.dq,DAILY,'d')),H3('Veckans uppdrag'),el('div',{className:'list'},...dailyRows(hero.wq,WEEKLY,'w')),Pp('Nya dagliga uppdrag varje dag och nya veckouppdrag varje måndag.','small','margin-top:8px'))};
 PANELS.story=T2=>{T2.textContent='Ärkemagikern Ilvara';const s=STORY[hero.story];pnlB.append(el('p',{textContent:s.txt,style:'font-style:italic;font-size:17px'}));
  if(s.ty!=='done'){pnlB.append(Pp('Kapitel '+(hero.story+1)+': '+s.n+' · '+hero.sb+'/'+s.c),bar(hero.sb/s.c,'#e7a6ff'));

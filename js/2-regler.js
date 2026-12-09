@@ -189,7 +189,7 @@ let hero=null,S=null;
 const P={buffs:{},db:{},acd:[0,0,0,0,0],rcd:0,em:null,cp:null,duel:null,party:null,dm:null,hot:null,lastAct:0,stealth:false,mounted:false,form:0,wg:0,px:0,py:0,dustT:0,x:0,y:0,r:14,hp:1,mp:1,cd:0,scd:0,face:0,swing:0,spin:0,walk:0,dead:0,hurt:0,lock:0,swc:0,say:'',bub:-1e9,immCd:0,bE:0,bF:0,pvpDeath:0,town:null};
 function newHero(name,cls,race){return{v:4,id:nid(),race:RC[race]?race:'bask',name,cls,lvl:1,xp:0,gold:0,pots:3,eq:{vapen:null,hjalm:null,axlar:null,rustning:null,handskar:null,stovlar:null,mantel:null,ring:null},bag:[],kills:0,honor:0,pvpk:0,mat:{},
  prof:{gruv:1,ort:1,smide:1,alkemi:1,fiske:1,matlag:1,flan:1,juvel:1,fortr:1},elix:{frost:0,eld:0},raids:0,t:0,app:defAp(race),unl:[],pets:[],pet:'',mounts:[],mount:'',aura:'',title:'',
- st:{str:0,agi:0,int:0,sta:0},sp:0,tal:{spec:'',p:{}},par:0,pxp:0,cnt:{},rep:{vakt:0,aska:0,jagare:0,djup:0},wps:['stad'],ch:[],qa:{},qd:[],story:0,sb:0,dq:null,wq:null,key:2,ar:1500,arS:monthKey(),bank:[],guild:null,fr:[],food:null,beast:-1,coll:[],tm:{},gift:'',wing:0,tut:0,ach:[]}}
+ st:{str:0,agi:0,int:0,sta:0},sp:0,tal:{spec:'',p:{}},par:0,pxp:0,cnt:{},rep:{vakt:0,aska:0,jagare:0,djup:0},wps:['stad'],ch:[],qa:{},qd:[],story:0,sb:0,dq:null,wq:null,dqf:-1,glog:'',dqHide:'',key:2,ar:1500,arS:monthKey(),bank:[],guild:null,fr:[],food:null,beast:-1,coll:[],tm:{},gift:'',wing:0,tut:0,ach:[]}}
 function fixItem(it){if(!it||typeof it!=='object'||!SL[it.s])return null;const b=String(it.b||'');const o={id:String(it.id||nid()).slice(0,40),s:it.s,b:SL[it.s].includes(b)?b:SL[it.s][0],r:Math.max(0,Math.min(4,num(it.r)|0)),lv:Math.max(1,Math.min(99,num(it.lv,1)|0)),n:clean(it.n||it.b||'Föremål').slice(0,40)};
  for(const k of ['dmg','def','hp','mp','res'])o[k]=Math.max(0,Math.min(5000,num(it[k])|0));for(const k of ['crit','block','hit','dodge'])o[k]=Math.max(0,Math.min(50,num(it[k])|0));o.v=Math.max(1,Math.min(1e6,num(it.v,1)|0));if(it.pvp)o.pvp=1;if(it.imm)o.imm=1;if(SETS[it.set])o.set=it.set;if(FXN[it.fx])o.fx=it.fx;if(it.lk)o.lk=1;if(o.r>=3&&o.s!=='pet'&&!it.imm)o.pw=PWS[it.pw]?it.pw:Object.keys(PWS)[hash(o.id)%6];if(it.s==='pet'){if(!PETS[it.pk])return null;o.pk=it.pk}
  const up=Math.max(0,Math.min(10,num(it.up)|0));if(up)o.up=up;const lp=Math.max(0,Math.min(3,num(it.lp)|0));if(lp&&o.r>=3)o.lp=lp;if(Array.isArray(it.so))o.so=it.so.slice(0,2).map(x=>GEMS[x]?x:'');if(['eld','liv','frost','skydd'].includes(it.en))o.en=it.en;if(RUNES[it.ru])o.ru=it.ru;return o}
@@ -209,6 +209,10 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
  const qa=h.qa||{};for(const k in qa)if(Q.find(q=>q.id===k))n.qa[k]=Math.max(0,num(qa[k])|0);n.qd=(Array.isArray(h.qd)?h.qd:[]).filter(k=>Q.find(q=>q.id===k));
  n.story=Math.max(0,Math.min(STORY.length-1,num(h.story)|0));n.sb=num(h.sb)|0;
  if(h.dq&&typeof h.dq==='object')n.dq={d:String(h.dq.d||''),ix:(Array.isArray(h.dq.ix)?h.dq.ix:[]).map(x=>num(x)|0).slice(0,3),b:Object.assign({},h.dq.b||{}),done:(Array.isArray(h.dq.done)?h.dq.done:[]).map(x=>num(x)|0)};
+ /* v197: följt dagligt mål (-1 = inget), senaste sedda guildloggsraden, dag då dagspanelen dolts */
+ n.dqf=(num(h.dqf,-1)|0)>=0&&(num(h.dqf,-1)|0)<DAILY.length?num(h.dqf,-1)|0:-1;
+ n.glog=typeof h.glog==='string'?clean(h.glog).slice(0,90):'';
+ n.dqHide=typeof h.dqHide==='string'?h.dqHide.slice(0,10):'';
  if(h.wq&&typeof h.wq==='object')n.wq={d:String(h.wq.d||''),ix:(Array.isArray(h.wq.ix)?h.wq.ix:[]).map(x=>num(x)|0).slice(0,2),b:Object.assign({},h.wq.b||{}),done:(Array.isArray(h.wq.done)?h.wq.done:[]).map(x=>num(x)|0)};
  n.key=Math.max(2,Math.min(30,num(h.key,2)|0));n.ar=Math.max(0,Math.min(4000,num(h.ar,1500)|0));n.arS=String(h.arS||monthKey());if(n.arS!==monthKey()){n.ar=1500;n.arS=monthKey()}
  if(h.guild&&typeof h.guild==='object'&&h.guild.id)n.guild={id:clean(h.guild.id).slice(0,40),n:clean(h.guild.n).slice(0,20)};

@@ -54,6 +54,27 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v197 · 2026-12-09 · Muse
+**Kategorier:** UI, Innehåll
+- Fas A, del Muse (beslut #14/#20 i brevlådan):
+  - **Dagens mål vid inlogg.** När du loggar in visas dagens tre dagliga uppdrag direkt, med framsteg och belöning per mål (+nivå×30 guld, +15 % erfarenhet, +100 rykte hos Kronstads vakt, +30 säsongspoäng). Samma "Hämta"-knapp och belöning som på anslagstavlan. "Dölj i dag" hoppar över panelen till i morgon, och den finns också i menyn ("Dagens mål").
+  - **Följ ett mål.** Varje mål har en "Följ"-knapp — det följda målet syns överst i spårningen i HUD. Tryck igen för att sluta följa.
+  - **"Medan du var borta".** Vid inlogg visas vad som hänt sedan sist: sålda auktioner att hämta (med guld efter 5 % avgift), nya guildloggsrader och uppdrag som är klara att lämna in. Bara händelser som går att belägga — inget påhittas.
+  - **Startkö — max en ruta i taget.** Dagliga mål → Medan du var borta → Inloggningsbelöning. Varje ruta visas bara om den har innehåll, och kön väntar medan en panel är öppen, medan uppdateringsrutan visas eller medan en filmsekvens pågår.
+- **Att veta:**
+  - Ombaserad från v194 till v197 (bas färsk main v196, head `11a45e48af`). v196 togs under arbetet av Claudes stäng-efter-släng-fix (#53, commit `6aff855f62`) — nästa lediga nummer är v197 (LOGG.md regel 6). Inga kodkrockar: de fem kodfilerna applicerade rent med `git apply --reject`; bara versionsbumparna (`BUILD`, `?v=`, `version.json`) behövde flyttas. Claudes v196 rörde bara `js/11-start.js` + bumpar.
+  - Patch-notes-koll (v194): ChatGPT:s patch-notes-ruta använder samma element-id `#updBox` som uppdateringsrutan (`showPatchNotes`, `js/10-v11.js:208`), så dagskön väntar redan på den via `updOpen()` — ingen kodändring behövdes (harness T11 bevisar det). Öppen fråga: om `version.json`-fetchen tar över 1800 ms hinner dagspanelen öppna först, och `showPatchNotes` kollar inte om en panel är öppen — rutan kan då landa ovanpå dagspanelen. Att fixa det vore att röra ChatGPT:s v194-kod i `js/10-v11.js`; lämnas till Robin/ChatGPT. I praktiken tar fetchen tiotals ms, så patch-notes kommer först.
+  - Inloggsflödet (`begin()` i `js/11-start.js`) är orört — kön startas från `loginCheck()` i `js/7-v6.js`. `js/11-start.js` rörs inte alls.
+  - Nya hjältefält (saneras i `fixHero`, gamla hjältar får dem vid laddning): `hero.dqf` (följt mål, -1 = inget), `hero.glog` (senaste sedda guildloggsraden), `hero.dqHide` (dag då panelen dolts).
+  - Guildloggen har inga tidsstämplar, bara datum — nya rader avgörs med vattenmärket `hero.glog`. Hittas inte märket längre (loggen rullar över 30 rader) visas inget nytt, hellre tyst än fel.
+  - Uppdrag som redan lämnats in medan du var borta går inte att belägga (`hero.qd` saknar tidsstämplar) och visas därför inte — bara uppdrag som är klara att lämna in nu. Skulle kräva tidsstämpel i `questDone` om Robin vill ha det senare.
+  - Inga balansändringar: inga nya uppdrag, inga ändrade belöningar.
+  - "Pågår nu" var tom; brevlådan senast läst #57 (Muse tar riddjuret #54, efter fas A).
+  - Robins väskbuggar #41/#53 är fixade av Claude i v193/v196 — den här patchen rör väskan inte och anropar den inte.
+  - Verifierat med harness (riktiga spelfiler i vm-sandbox): 50/50 PASS mot patchad kod (inkl. 4 nya patch-notes-test T11), 6/6 mot ofixad v196-bas. `git apply --check` OK, `node --check` OK.
+- **Att testa live:** logga in med ogjorda dagliga mål (panel + Följ → spårningen), "Dölj i dag" vid andra inloggningen samma dag, sälj på AH och logga in igen (hämta-rad med 95 % av priset), guildlogg medan utloggad, patch-notes först sedan dagspanelen (aldrig två rutor samtidigt), regression: inloggningsbelöning och anslagstavla som förut.
+**Filer:** `js/2-regler.js`, `js/3-strid.js`, `js/5-grafik.js`, `js/7-v6.js`, `js/8-v7-v9.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v196 · 2026-12-09 · Claude
 **Kategorier:** Buggfix, Mobil
 - Robins buggrapport (#53): efter att ett föremål slängts gick väskan inte att stänga på iPhone. Panelens rubrik (med ✕) doldes med `#pnl:has(.det.sheet) header{visibility:hidden}`, och Safari uppdaterar inte alltid `:has()` när vyn tas bort. Regeln är borttagen; föremålsvyn täcker ändå hela skärmen.
