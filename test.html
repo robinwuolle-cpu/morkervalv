@@ -174,6 +174,19 @@ body.pc.playing:has(#chat:not([hidden])) #pad{display:block}
 body.pc #chat{right:auto;margin:0;max-width:none;gap:0}body.pc #emoRow,body.pc #micB,body.pc #chat .btn.gold{display:none}
 body.pc #chat .crow{background:#0a0606ee;border:1px solid #c9a26a;border-radius:6px;padding:3px;gap:4px}
 body.pc #chat select,body.pc #chat input{min-height:30px;height:30px;font-size:13px;padding:0 8px}body.pc #chat .btn{min-height:30px;height:30px;padding:0 10px;font-size:13px}body.pc #chat .x{width:30px;height:30px;min-height:30px}
+/* v203 · WoW-actionbar på PC (Robin 20:06): när body.pc är aktiv (mus/tangentbord använt senast, sätts av kbTick0 i js/10-v11.js) läggs #pad:s 12 knappar i en horisontell rad centrerad längst ner i stället för touchbågarna. Samma knappar, samma klickhantering — bara layouten byts. Den genererade CSS:en från build() (mvRingCss, #pad #id) slås ut med !important här; build() rörs inte så touchlayouten är byte-identisk utan .pc. Växlingen sker live via kbTick (1/s + vid varje tangent/mus-tryck). */
+body.pc.playing #pad{left:50%;right:auto;transform:translateX(-50%);bottom:10px;width:auto;height:auto;display:flex;flex-direction:row;align-items:center;gap:6px;padding:0}
+body.pc.playing:has(#chat:not([hidden])) #pad{display:flex}
+body.pc #pad .rb{position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;width:46px!important;height:46px!important;flex:0 0 46px;margin:0}
+body.pc #pad #bAtk{order:1}body.pc #pad #bA0{order:2}body.pc #pad #bA1{order:3}body.pc #pad #bA2{order:4}body.pc #pad #bA3{order:5}body.pc #pad #bA4{order:6}body.pc #pad #bUlt{order:7}body.pc #pad #bPot{order:8}body.pc #pad #bQk{order:9}body.pc #pad #bRoll{order:10}body.pc #pad #bPar{order:11}body.pc #pad #bRace{order:12}
+body.pc #pad .kb{position:absolute;top:2px;bottom:auto;left:2px;right:auto;transform:none;min-width:14px;height:14px;padding:0 3px;font-size:10px;line-height:12px}
+/* chatten: nedre vänstra hörnet i PC-läge (WoW-stil). Loggen tar inga musklick så att klick i världen (gå) går igenom — bara chattknappen är klickbar. fitHud (js/12-hudfit.js) flyttar inte chatten i PC-läge utan rensar bara ev. inline-stilar från touchläget. */
+body.pc .chw{left:8px!important;right:auto;transform:none!important;bottom:8px;width:min(20vw,280px,calc((100vw - 618px)/2 - 16px));pointer-events:none}
+body.pc .chw #bChat{pointer-events:auto}
+body.pc #clog{height:calc(5 * 15px + 6px)}
+body.pc #clog.open{height:min(34vh,180px)}
+@media (max-width:1150px){body.pc #pad .rb{width:40px!important;height:40px!important;flex-basis:40px}body.pc #pad{gap:5px}body.pc .chw{width:min(22vw,230px,calc((100vw - 546px)/2 - 16px))}}
+@media (max-width:960px){body.pc .chw{width:min(16vw,170px,calc((100vw - 546px)/2 - 16px))}}
 #rot{display:none;position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 40%,#2a0a10,#0b0809 70%);place-items:center;align-content:center;gap:10px;text-align:center;padding:24px}
 #rot h2{color:var(--gold);font-size:26px}#rot p{color:var(--mut);margin:0}
 #rot svg{animation:rotp 2.2s ease-in-out infinite}@keyframes rotp{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -461,9 +474,9 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/7-v6.js?v=197"></script>
 <script src="js/8-v7-v9.js?v=199"></script>
 <script src="js/9-v10.js?v=202"></script>
-<script src="js/10-v11.js?v=202"></script>
+<script src="js/10-v11.js?v=203"></script>
 <script src="js/11-start.js?v=200"></script>
-<script src="js/12-hudfit.js?v=197"></script>
+<script src="js/12-hudfit.js?v=203"></script>
 <script src="js/14-stad3d.js?v=9"></script>
 <script src="js/15-zon3d.js?v=11"></script>
 </body>

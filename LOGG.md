@@ -54,6 +54,16 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v203 · 2026-12-09 · Muse
+**Kategorier:** UI
+- **WoW-lik actionbar på PC (Robin 20:06).** När mus/tangentbord använts senast (`body.pc`, sätts av `kbTick0`) ligger de 12 knapparna i en horisontell rad centrerad längst ner — attack, förmåga 1–5, ult, dryck, mat, rulla, parera, rasförmåga — 46 px per slot. Samma knappar som i touchläget, bara layouten byts; touchbågarna är helt borta i PC-läge.
+- **Tangentbordslabels syns i baren** uppe till vänster i varje slot (H-klick, 1–5, U, E, Z, Shift, R, T).
+- **Chatten flyttas till nedre vänstra hörnet i PC-läge** (WoW-stil) och är **större (Robin 20:49)**: upp till 280 px bred och loggen visar 5 rader i stället för 3. Loggen tar inga musklick så att klick i världen går igenom — bara chattknappen är klickbar. Bredden har ett tak mot baren så den aldrig överlappar den (67 px glapp vid 1280×720, 8 px vid 1024×600). Porträtt, HP/MP, minimap och menyknappar är orörda.
+- **Växlingen sker live** via `kbTick` (1/s + vid varje tangent/mus-tryck) — ingen omladdning när man byter mellan touch och PC.
+- **Att veta:** Lösningen är ren CSS (`body.pc`-regler) som slår ut `build()`:s genererade positionering; `build()` i js/11-start.js är orörd så touchlayouten är byte-identisk. Enda JS-ändringen är i `js/12-hudfit.js`: `fitHud` skalar inte klustret och flyttar inte chatten i PC-läge (inline-stilar skulle slå ut CSS:en), den rensar bara ev. stilar kvar från touchläget. "Flytta knappar" på PC flyttar inget synligt — sparade knapplägen gäller bara touchlayouten. Verifierat av Baxter mot färsk v202-bas: `git apply --check` OK, byte-identisk, `node --check` OK, harness 57/57 PASS, skärmbilder PC 1280×720 + 1024×600 och touch 667×375 (regression) lästa och godkända. Bas: färsk main v202 (e180500e).
+- **Att testa live (PC):** baren med alla 12 knappar + labels vid mus/tangentbord; större chatt nere vänster (5 rader); växla till touch och tillbaka; chatten nere vänster ska inte blockera klick i världen.
+**Filer:** `index.html`, `test.html`, `js/12-hudfit.js`, `js/10-v11.js` (BUILD), `version.json`
+
 ### v202 · 2026-12-09 · Muse
 **Kategorier:** UI, Strid
 - **HP-baren sitter högre över mobbarna.** Baren i världsrenderingen växte som `2·m.r` medan figuren växer som ~`4,1·m.r` — på stora mobbar låg baren tvärs över ansiktet. Ny formel `m.y-m.r*5-14` friar huvudet för alla storlekar. Namnet och debuff-ikonerna ovanför baren hänger på samma `top` och flyttas med.

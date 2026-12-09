@@ -10,22 +10,29 @@ function fitHud(){
  HUDR.length=0;
  if(!pad||!tr||!chw||!document.body.classList.contains('playing')||document.body.classList.contains('photo'))return;
  const B=document.body.classList.contains('layedit');
+ /* v203 · PC-actionbar: i PC-läge ligger knapparna i en rad längst ner (CSS i index.html)
+    och chatten nere vänster — fitHud ska varken skala klustret (inline transform skulle
+    slå ut barens translateX(-50%)) eller flytta chatten (inline left/width skulle slå ut
+    CSS:en). Rensa bara ev. inline-stilar kvar från touchläget. */
+ const PC=document.body.classList.contains('pc');
  /* 1. skala knappklustret */
  let s=1;
- if(!B){const trR=tr.getBoundingClientRect(),pr=pad.getBoundingClientRect(),cur=HUDFIT.s,lim=trR.bottom+6;
+ if(!B&&!PC){const trR=tr.getBoundingClientRect(),pr=pad.getBoundingClientRect(),cur=HUDFIT.s,lim=trR.bottom+6;
   if(trR.width&&pr.height){for(const id of PADIDS){const b=document.getElementById(id);if(!b||b.hidden)continue;const r=b.getBoundingClientRect();if(!r.width)continue;
    /* läget utan skalning, räknat från nuvarande skala */
    const top=pr.bottom-(pr.bottom-r.top)/cur,left=pr.right-(pr.right-r.left)/cur,right=pr.right-(pr.right-r.right)/cur;
    if(right<trR.left||left>trR.right||top>=lim)continue;const d=pr.bottom-top;if(d>0)s=Math.min(s,(pr.bottom-lim)/d)}}
   s=Math.max(.7,Math.min(1,s))}
- if(Math.abs(s-HUDFIT.s)>.004){HUDFIT.s=s;pad.style.transform=s<1?'scale('+s.toFixed(3)+')':''}
+ if(PC){if(pad.style.transform)pad.style.transform='';HUDFIT.s=1}
+ else if(Math.abs(s-HUDFIT.s)>.004){HUDFIT.s=s;pad.style.transform=s<1?'scale('+s.toFixed(3)+')':''}
  /* 2. chatten: standard är centrerad, min(30vw,280px) bred */
  const c=chw.getBoundingClientRect(),w0=Math.min(innerWidth*.3,280);let padL=1e9;
  for(const id of PADIDS){const b=document.getElementById(id);if(!b||b.hidden)continue;const r=b.getBoundingClientRect();if(!r.width)continue;HUDR.push(r);if(r.bottom>c.top-4&&r.left<padL)padL=r.left}
  const minL=10;
  let L=-1,Wd=-1;
  if(innerWidth/2+w0/2>padL-8){const right=padL-8;Wd=Math.max(150,Math.min(w0,right-minL));L=Math.max(minL,right-Wd)}
- if(L!==HUDFIT.cl||Wd!==HUDFIT.cw){HUDFIT.cl=L;HUDFIT.cw=Wd;
+ if(PC){if(chw.style.left||chw.style.width||chw.style.transform){chw.style.left='';chw.style.width='';chw.style.transform='';HUDFIT.cl=-1;HUDFIT.cw=-1}}
+ else if(L!==HUDFIT.cl||Wd!==HUDFIT.cw){HUDFIT.cl=L;HUDFIT.cw=Wd;
   if(L<0){chw.style.left='';chw.style.width='';chw.style.transform=''}else{chw.style.left=L+'px';chw.style.width=Wd+'px';chw.style.transform='none'}}
  /* tutorialrutan: centrera i luckan mellan livbarerna och menyknapparna */
  const tut=$('#tut');if(tut&&!tut.hidden){const br=$('.bars'),tb=$('.trb');if(br&&tb){const l=br.getBoundingClientRect().right+8,r=tb.getBoundingClientRect().left-8,gap=r-l;
