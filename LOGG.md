@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v166 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, UI, Buggfix
+- Fiske med enbart handkontroll: under fiskespelet morfar attack-knappen till "Dra in" (🎣) och varje tryck på A — eller på attack-knappen — drar in fisken, precis som mellanslag/F och panelens "Dra in!"-knapp.
+- Buggen som fixas: under spelet visade attack-knappen "Fiska" och ett A-tryck startade om kastet i stället för att dra in (kanalen nollställde spelet).
+- Hela flödet med kontroll: gå till stället, A för att kasta, A i gröna zonen för att dra in. "Släpp" kräver fortfarande touch — med kontroll går man iväg eller väntar ut 10 s-timern.
+- **Att veta:** bara 3 kodrader i js/3-strid.js (ny morfningsgren "reel" i v143:s mönster); minispelet, belöningar och tangentbord/touch är oförändrade. js/11-start.js orörd (Claudes raid-claim). Förberedd som v167, omnumrerad till v166 vid push (bagen landar efteråt som v167).
+**Filer:** js/3-strid.js, js/10-v11.js, version.json, index.html, test.html
+
 ### v165 · 2026-12-09 · Muse
 **Kategorier:** UI
 - Partylistan flyttad åt höger förbi kameran/notchen (`left:max(8px, env(safe-area-inset-left))`, ~51 px på iPhone); skademätaren följer med så den inte krockar.
