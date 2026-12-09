@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v182 · 2026-12-09 · Claude
+**Kategorier:** UI
+- Claude tar över medan Muse har pausat. Muses okollade saker från v179 och v180 är nu kollade i spelet:
+  - **Fiske:** rutan täckte figuren och flötet. Den ligger nu kompakt uppe i mitten (`#fishG` i `index.html` och `test.html`: `top:64px`, smalare, mindre knappar), så att figur, lina och flöte syns.
+  - **Arena-väntrummet** (v180) syns som ett rum med murar, skylt och nedräkning. Det fungerar och är oförändrat.
+- **Att veta:** `test.html` har en egen kopia av CSS:en, så en stiländring måste göras i båda filerna.
+**Filer:** `index.html`, `test.html`, `js/10-v11.js` (BUILD), `version.json`
+
 ### v181 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, Strid
 - Kon-aim, grundförmågan: Pilregn (jägare), Eldklot (magiker) och Kaosrus (DH) kastades åt karaktärens vändning i stället för åt konans håll — trots att kilen pekade rätt och v180:s AIM.lv-frysning fungerade. Orsaken var en annan: präst-wrappern i js/10-v11.js (`skill=function(ab){...return _skillR(ab)}`) tog bara emot `ab` och tappade siktpunkten `tg` som useAb skickar med — så skill() föll tillbaka till aimDefault (P.face). Enradsfix: `skill=function(ab,tg){...return _skillR(ab,tg)}`.
