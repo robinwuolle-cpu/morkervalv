@@ -243,7 +243,7 @@ function v6Update(dt,now){
  P.rollCd=(P.rollCd||0)-dt;if(P.roll){const r=P.roll;r.t+=dt;const k=1-r.t/r.m;move(P,Math.cos(r.a)*440*Math.max(.25,k)*dt,Math.sin(r.a)*440*Math.max(.25,k)*dt);if(Math.random()<.5&&!SETG.lowfx)fx.push({k:'dust',x:P.x,y:P.y+2,t:.45,m:.45});if(r.t>=r.m)P.roll=null}
  if(rollImm()){delete P.db.slow;delete P.db.freeze}
  {const ax=$('#autoX');if(ax.hidden!==!P.auto)ax.hidden=!P.auto}
- if(CIN){CIN.t-=dt;CIN.e=CIN.t>.7?Math.min(1,CIN.e+dt*1.6):Math.max(0,CIN.e-dt*1.6);if(CIN.t<=0)CIN=null}
+ if(CIN){CIN.t-=dt;CIN.e=CIN.t>.7?Math.min(1,CIN.e+dt*1.6):Math.max(0,CIN.e-dt*1.6);if(CIN.t<=0)CIN=null}const cs=$('#cinSkip');if(cs&&cs.hidden!==!CIN)cs.hidden=!CIN;
  for(const s of SHD){s.t-=dt;if(s.t<=0&&!s.m.dead){fx.push({k:'puff',x:s.m.x-20,y:s.m.y,c:'#7a4ab8',t:.4,m:.4},{k:'beam',x1:s.m.x-26,y1:s.m.y-26,x2:s.m.x,y2:s.m.y-14,c:'#b47cff',t:.2,m:.2});hitMob(s.m,s.d,{leg:1,nocrit:1})}}SHD=SHD.filter(s=>s.t>0&&!s.m.dead);
  if(S&&S.pw&&S.pw.eld&&P.dead<=0){trailT-=dt;if(trailT<=0&&Math.hypot(P.x-(P.tx0||0),P.y-(P.ty0||0))>18){trailT=.15;P.tx0=P.x;P.ty0=P.y;TRAIL.push({x:P.x,y:P.y,t:2.5});if(TRAIL.length>24)TRAIL.shift()}}
  for(const p of TRAIL){p.t-=dt;if(!SETG.lowfx&&Math.random()<.35)emit(p.x,p.y-4,1,{e:'fire',sp:20,life:.4,size:5,up:30})}TRAIL=TRAIL.filter(p=>p.t>0);trailDT-=dt;
@@ -286,6 +286,7 @@ function v6Screen(tm){g.save();g.translate(-camX,-camY);
 SAB.frost=Object.assign({},SAB.frost,{aim:1,ground:1,range:420,dur:3,e:'frost'});SAB.balans=Object.assign({},SAB.balans,{aim:1,ground:1,range:400,dur:0,e:'arcane'});
 Object.assign(PAL.stad,{f:['#5a5248','#57504a','#5d554b','#554e46'],w:['#8a8478','#857f73','#8f897c','#87817a'],top:'#c8c2b4',face:'#5a554c',fog:.3});
 STL.ghp='Guildhallen';STL.homep='Hemporten';STL.homeshop='Snickaren';STC.ghp='#2d4aa8';STC.homep='#c97a3a';STC.homeshop='#8a6a44';
-$('#bRoll').addEventListener('pointerdown',e=>{e.preventDefault();roll()});$('#bSea').addEventListener('click',()=>pnlK==='bp'?closePnl():openPnl('bp'));$('#bEmo').addEventListener('click',()=>pnlK==='emo'?closePnl():openPnl('emo'));
+$('#bRoll').addEventListener('pointerdown',e=>{e.preventDefault();roll()});
+$('#cinSkip').addEventListener('click',()=>{CIN=null;try{if(typeof raidBan!=='undefined')raidBan=null}catch(e){}});$('#bSea').addEventListener('click',()=>pnlK==='bp'?closePnl():openPnl('bp'));$('#bEmo').addEventListener('click',()=>pnlK==='emo'?closePnl():openPnl('emo'));
 $('#photoX').addEventListener('click',()=>setPhoto(false));$('#autoX').addEventListener('click',autoCancel);$('#tutX').addEventListener('click',()=>{if(hero){hero.tut=99;for(const id of ['#bAtk','#bBag'])$(id).classList.remove('pulse');dirty=1}});
 

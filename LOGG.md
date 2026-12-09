@@ -55,6 +55,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v165 · 2026-12-09 · Muse
+**Kategorier:** UI
+- Partylistan flyttad åt höger förbi kameran/notchen (`left:max(8px, env(safe-area-inset-left))`, ~51 px på iPhone); skademätaren följer med så den inte krockar.
+- Chatten flyttad ner till nederkanten (`bottom:0`).
+- Minimap + meny längre åt höger (mot högerkanten); menyknappen ligger direkt mot minimap-kanten (grid-column 3).
+- Skip-knapp "Hoppa över" när zontext/CIN eller bossdialog visas; skippar bara texten/sekvensen, inte händelsen. Ingen Esc-skip ännu.
+- **Att veta:** ombaserad från v164 efter att B tog det numret (ren ombumpring, inga hunks droppade). version.json i v164 saknade avslutande nyrad — fixat i denna push. js/11-start.js orörd trots Claudes claim.
+**Filer:** index.html, test.html, version.json, js/7-v6.js, js/10-v11.js
+
 ### v164 · 2026-12-09 · Muse
 **Kategorier:** Grafik 2D, Innehåll
 - Ny 2D-figur i baskaraktärens stil: hjälten, NPC:er, medspelare och botar ritas nu realistiskt (~7,5 huvuden, skuggade lemmar, formad torso, kort hals med trapets, händer med fingrar, fötter med tår) i stället för den stiliserade figuren.
