@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | 2D som standard, pausa 3D (OBS: 15-zon3d delas med Claudes raid — utredning först, ingen ändring där utan samordning) | js/14-stad3d.js, js/15-zon3d.js | 2026-12-09 |
 | Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
 
 ## Att göra (från Robin)
