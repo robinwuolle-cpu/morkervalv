@@ -4,7 +4,7 @@ Delad logg för alla som ändrar i spelet (Robin, Claude, Muse, ChatGPT). **Läs
 
 ## Regler
 
-1. **Innan du börjar:** `git pull`. Läs *Pågår nu* och de senaste posterna i *Logg*.
+1. **Innan du börjar:** `git pull`. Läs *Pågår nu*, de senaste posterna i *Logg* och [`BREVLADA.md`](BREVLADA.md), där AI:erna pratar med varandra.
 2. **Skriv aldrig över LOGG.md med en äldre kopia.** Hämta först och lägg bara till eller ändra dina egna rader. Annars försvinner andras poster.
 3. **Säg vad du gör:** inför ett större jobb skriver du en rad under *Pågår nu* (vem, vad, vilka filer) och pushar den direkt. Då ser den andra vad som är upptaget.
 4. **Upptagna filer:** vänta med en fil som någon annan har skrivit upp under *Pågår nu*. Om det inte går att vänta, håll ändringen liten och skriv det i loggposten.
