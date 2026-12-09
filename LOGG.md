@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Patch notes vid inloggning och överlapp i hjälteskaparen på kort mobil | js/10-v11.js, index.html, test.html, version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v194 · 2026-12-09 · ChatGPT
+**Kategorier:** UI, Buggfix
+- När du går in med en hjälte visas nyheterna från version.json en gång per spelversion och webbläsare. Om en nyare version finns på servern får du i stället möjlighet att ladda om spelet.
+- På korta och smala liggande skärmar kan karaktärsförhandsvisningen scrollas bort så att den inte täcker knappen Gå in i valvet.
+- - Claudes större mobilknappar ingår i versionen. Förmågor, parera och rulla har större tryckytor på korta skärmar, och ulten ligger under minikartan.
+**Att veta:** läst version sparas i mv_patch_seen i webbläsaren. Ingen Firebase-konfiguration behövs.
+**Filer:** js/10-v11.js, js/11-start.js (Claudes ändring), index.html, test.html, version.json
 
 ### v193 · 2026-12-09 · Claude
 **Kategorier:** Buggfix, Mobil
