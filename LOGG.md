@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v171 · 2026-12-09 · Muse
+**Kategorier:** Strid, Balans, UI
+- Arena-botar speglar spelaren: samma nivå, paragon och gearscore, lika många utlagda talentpoäng som du — i botens egen klass — och förmågorna väljs efter talangerna. Botens namn visar nu dess spec (t.ex. "Magikern · Eld (Normal)").
+- Ny hjälpare `arBotBuild` i js/2-regler.js: boten tar en spec med samma roll som spelarens (dmg/tank/heal/speed) och kopierar radfördelningen (max 3/rad). Varje förmåga i ABS har fått en talentrad 0–3; boten kan bara använda förmågor vars rad den har poäng i. Grundattacker fungerar alltid, så en lågnivå-bot har färre skills — precis som spelaren.
+- Övningspanelens text korrigerad: den lovade förut "samma talanger och förmågeträd i siffror", vilket inte stämde. Förmågeträdet och paragonträdet speglas inte ännu (steg 2).
+- **Att veta:** ingen dubbelräkning — botens HP/skada/mana är fortsatt spelarens S-värden, talangerna styr bara skillvalet. Paragon lagras som `m.parLv` (m.par är parering!). js/11-start.js rörs minimalt trots Claudes raid-claim (raiden Avgrundsporten) — ny kod ligger i js/2-regler.js. Bara övningsbotar påverkas; PvP mot riktiga spelare och botar utanför arenan är orörda.
+**Filer:** js/2-regler.js, js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
 ### v170 · 2026-12-09 · Muse
 **Kategorier:** UI, Strid
 - Skip i zontext och bossdialog med handkontroll: attack-knappen (A) skippar texten — trycket konsumeras, så ingen attack, prat eller fiske startar samtidigt.

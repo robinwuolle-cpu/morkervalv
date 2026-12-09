@@ -221,6 +221,14 @@ function specOf(){return (SPEC[hero.cls]||[]).find(s=>s.k===hero.tal.spec)||null
 function talR(i){const sp=hero.tal.spec;return sp?hero.tal.p[sp+':'+i]||0:0}
 const talPts=()=>Math.max(0,Math.floor((hero.lvl-5)/5))+Math.floor(Math.min(100,hero.par)/10);
 const talUsed=()=>Object.values(hero.tal.p).reduce((a,b)=>a+b,0);
+/* arena-botens spegelbygge: samma antal utlagda talentpoäng som spelaren, samma
+   fördelning över raderna (max 3/rad), och en spec i botens klass med samma roll
+   som spelarens spec (annars klassens första spec). Botens förmågor väljs därefter. */
+function arBotBuild(cls){const sp=specOf(),role=sp?sp.r:'',list=SPEC[cls]||[];
+ const spec=(role&&list.find(s=>s.r===role))||list[0]||null,p={};let used=0;
+ if(spec)for(let i=0;i<4;i++){const v=Math.min(3,talR(i));if(v>0){p[spec.k+':'+i]=v;used+=v}}
+ return{spec:spec?spec.k:'',role:spec?spec.r:'',p,used,avail:talPts()}}
+function arBotTalR(m,i){return m&&m.tal&&m.tal.p?(m.tal.p[m.tal.spec+':'+i]||0):0}
 function buffV(k){const b=P.buffs[k];return b&&b.until>performance.now()?b.v:0}
 let fortMine=false;
 function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0;
