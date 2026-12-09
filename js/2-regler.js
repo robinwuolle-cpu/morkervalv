@@ -274,7 +274,7 @@ let LK={};
 let mobs=[],shots=[],fx=[],txt=[],loot=[],fullMsg=0,portalCd=0,chan=null,campT=0;
 const msgEl=$('#msg');let msgT=0;
 function msg(s){msgEl.textContent=s;msgEl.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>msgEl.classList.remove('on'),2800)}
-const pop=(x,y,s,c)=>txt.push({x,y,s,c,t:1});
+const pop=(x,y,s,c,sm)=>txt.push({x,y,s,c,t:1,sm:sm||0});
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d};
 const dayPhase=()=>(Date.now()/1000/1200)%1;
 const isNight=()=>{const p=dayPhase();return p>.62&&p<.97};

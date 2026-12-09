@@ -83,7 +83,7 @@ function healTick(m,dt){if(m.role!=='heal'||m.dead||!m.aggro)return;m.hcd=(m.hcd
 /* ---------- 10 kritiska träffar, 11 statusikoner, 12 stridslogg ---------- */
 function critFx(m,d){if(SETG.lowfx)return;const big=d>S.dmg*3;addShake(big?7:3.5);fx.push({k:'ring',x:m.x,y:m.y,r:big?60:36,c:'#ffd34d',t:.3,m:.3});if(big)pop(m.x,m.y-m.r*2-40,'KRITISK!','#ff8a1e')}
 const vis10=o=>o.x>camX-90&&o.x<camX+W+90&&o.y>camY-90&&o.y<camY+H+140;
-function drawMobIcons(){g.save();g.textAlign='center';g.font='800 9px "Alegreya Sans",sans-serif';for(const m of mobs){if(m.dead||!vis10(m))continue;const ks=m.db?Object.keys(m.db):[];if(ks.length){let x0=m.x-(ks.length-1)*7;const y=m.y-m.r*2-62;
+function drawMobIcons(){g.save();g.textAlign='center';g.font='800 9px "Alegreya Sans",sans-serif';for(const m of mobs){if(m.dead||!vis10(m))continue;const ks=m.db?Object.keys(m.db):[];if(ks.length){let x0=m.x-(ks.length-1)*7;const y=m.y-m.r*5-52;
   for(const k of ks){g.fillStyle='#000b';g.beginPath();g.arc(x0,y,6.5,0,7);g.fill();g.fillStyle=DEBC[k]||'#fff';g.beginPath();g.arc(x0,y,5.2,0,7);g.fill();g.fillStyle='#000';g.fillText(DEBI[k]||'',x0,y+3.2);x0+=14}}
  if(m.role||m.sb){g.font='800 13px "Alegreya Sans",sans-serif';g.lineWidth=3;g.strokeStyle='#000c';const s=m.role==='heal'?'✚':m.role==='ranged'?'➹':m.sb?'♛':'';if(s){g.fillStyle=m.role==='heal'?'#7dff6a':'#ffcf6a';g.strokeText(s,m.x+m.r+9,m.y-m.r*2-6);g.fillText(s,m.x+m.r+9,m.y-m.r*2-6)}g.font='800 9px "Alegreya Sans",sans-serif'}}g.restore()}
 const DLOG=[];

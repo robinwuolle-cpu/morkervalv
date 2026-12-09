@@ -492,7 +492,7 @@ function draw(now){const tm=now/1000;
  if(Z.fort&&vis(Z.fort,200))tag(Z.fort.x,Z.fort.y-118,'Askfortet'+(fortD&&fortD.gn?' · '+fortD.gn:''),'#ffb08a',null,'800 15px Cinzel,serif');
  if(Z.bgp)Z.bgp.forEach(p=>{if(vis(p,200))tag(p.x,p.y-80,p.n,'#f3ead8',null,'800 14px Cinzel,serif')});
  for(const n of Z.npcs)if(vis(n,120)&&!underHud(n.x,n.y-104)){tag(n.x,n.y-104,n.n,n.k==='vakt'?'#c8d4e0':'#cfc3a8');if(now-n.bub<6000)bubble(n.x,n.y-118,n.say)}
- for(const m of mobs){if(!vis(m,200))continue;const top=m.wb?m.y-150:m.y-m.r*2-24;if(m.hp<m.mhp||m.el){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
+ for(const m of mobs){if(!vis(m,200))continue;const top=m.wb?m.y-150:m.y-m.r*5-14;if(m.hp<m.mhp||m.el){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
   if(m.rare)tag(m.x,top-6,m.rare+' '+m.lv,m.wb?'#ff5a3a':'#ff8a1e');else if(m.el)tag(m.x,top-6,'Mäster-'+MT[m.t].n.toLowerCase()+' '+m.lv,'#f2d04a');
   {const ks=Object.keys(m.db).filter(k=>BFI[k]);if(ks.length){const sz=12,w=ks.length*(sz+2)-2,yy=top-((m.rare||m.el)?24:9);ks.forEach((k,i)=>{const d=m.db[k];if(!d._m||d.t>d._m)d._m=d.t;bfDraw(g,m.x-w/2+sz/2+i*(sz+2),yy,sz,{k,t:d.t,max:d._m})})}}}
  LBL.length=0;{const LL=loot.filter(l=>l.k==='sak'&&l.it&&Math.hypot(l.x-P.x,l.y-P.y)<280);if(LL.length>14)LL.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(const l of loot)if(l.k==='sak')l._ly=null;for(const l of LL.slice(0,14)){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';const w=g.measureText(l.it.n).width+10;let y=l.y+8;if(Math.abs(l.x-P.x)<70&&l.y>P.y-80&&l.y<P.y+20)y=Math.max(y,P.y+26);if(hero.pet&&Math.abs(l.x-P.px)<60&&l.y>P.py-50&&l.y<P.py+20)y=Math.max(y,P.py+24);
@@ -504,7 +504,7 @@ function draw(now){const tm=now/1000;
  for(const t of txt){
   const number=/^[+-]?\d+(?:!| HP)?$/.test(t.s),crit=/^\d+!$/.test(t.s);
   const age=1-t.t,pulse=1+Math.max(0,crit?.22-age:0);
-  const size=number?Math.round((crit?24:19)*numberScale*pulse):16;
+  const size=number?Math.round((crit?24:19)*numberScale*pulse*(t.sm||1)):16;
   g.globalAlpha=Math.min(1,t.t*2);
   g.font='800 '+size+'px '+(crit?'Cinzel,serif':'"Alegreya Sans",sans-serif');
   g.textAlign='center';g.lineWidth=4;g.strokeStyle='#000e';

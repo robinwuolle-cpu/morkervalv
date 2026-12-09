@@ -54,6 +54,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v202 · 2026-12-09 · Muse
+**Kategorier:** UI, Strid
+- **HP-baren sitter högre över mobbarna.** Baren i världsrenderingen växte som `2·m.r` medan figuren växer som ~`4,1·m.r` — på stora mobbar låg baren tvärs över ansiktet. Ny formel `m.y-m.r*5-14` friar huvudet för alla storlekar. Namnet och debuff-ikonerna ovanför baren hänger på samma `top` och flyttas med.
+- **Debuff-ikonerna följer med.** `drawMobIcons()` i `js/9-v10.js` hade samma skalningsfel (`m.y-m.r*2-62`) — ikonerna låg på kroppen/huvudet på stora mobbar. Nu `m.y-m.r*5-52`, dvs. 38 px över nya bartoppen som förut. Rollmarkören (✚/➹/♛) är orörd.
+- **DoT-tickar är mindre och lila.** Skadesiffror från skada-över-tid är nu 30 % mindre (ny `sm`-parameter i `pop()`) och lila `#d68aff` i stället för ljusgrönt — distinkt från vit normalträff och guld krit. Alla DoT-tickar går genom samma `hitMob`-rad.
+- **Att veta:** Hjälte/peer-barerna och arena/AI-barerna (-107/-112) är medvetet orörda — de sitter redan ~49 px över huvudet. Världsboss-baren (-150) orörd. `pop()`-ändringen är bakåtkompatibel (`sm` valfri, default 1). Bas: färsk main v201. Verifierat av Baxter (HP/DoT-delen byggd av medarbetare, ombaserad + verifierad av Baxter; ikonfixen av Baxter): `git apply --check` OK, applicerad kopia byte-identisk med work/, `node --check` OK, harness 47/47 PASS, före/efter-skärmbild tagen (headless Chromium, mockrendering i sann skala — baren fri över huvudet, DoT-siffror mindre + lila).
+- **Att testa live:** stor mobb med DoT på sig — baren ska sväva fritt över huvudet, debuff-ikoner ovanför baren, DoT-tickar små och lila.
+**Filer:** `js/5-grafik.js`, `js/9-v10.js`, `js/3-strid.js`, `js/2-regler.js`, `js/10-v11.js` (BUILD), `version.json`, `index.html`, `test.html`
+
 ### v201 · 2026-12-09 · Muse
 **Kategorier:** UI
 - **Ingen zontext vid zonbyte längre.** `travel()` visade zonnamnet + nivåspann som en ruta i ~3 sekunder vid varje zonbyte (t.ex. "Glödängarna · nivå 5–9"). Den raden är borttagen — zonbytet i sig är orört (storyProg, HUD-uppdatering, resize).
