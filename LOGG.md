@@ -55,6 +55,16 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v185 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, Strid, UI
+- Fiska fritt längs vattnet: "Fiska" dyker nu upp vid varje strandkant — vildfiske vinner över utplacerade orbar, så du fiskar där du står i stället för vid närmaste orb.
+- Kastet går dit du tittar: hjälten vänds inte längre mot stället under kastet och minispelet (spöet pekade mot orben medan linan gick åt ett annat håll). Sikta med högerspaken (handkontroll) eller gå åt det hållet först (touch).
+- Fiske från vadande längre ut: strand inom 120 px (var 70 px). Vatten diagonalt räcker nu för att en ruta ska räknas som strand.
+- Oförändrat: fångst per zon (ål/gädda/djupfisk), 20 s cooldown per ställe, minispelet, XP. Inga nya vattenrutor — aska/frost/helv/dungeons/raid/arena har fortfarande inget vatten att fiska i.
+- **Att veta:** fiske var redan möjligt långt från orbar (v173), men `findAct` tog orben först och `lkFull` vred hjälten mot orben varje bildruta — därför kändes det ställesbundet. Mitt ute i sjön (>120 px från strand) går det fortfarande inte att fiska. Högerspaks-sikte behöver kollas live.
+- **Att testa live:** stå vid en strand utan orb i närheten — "Fiska" ska dyka upp och kastet gå dit du tittar; stå vid en strand med en orb åt sidan och vänd dig bort från den — kastet ska inte gå mot orben; vada ~100 px ut i trask/sjunken och fiska; regression: fiska vid en orb som vanligt, cooldown 20 s på samma ruta, minispelet som förut.
+**Filer:** js/3-strid.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v184 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, Fiske
 - Fiskets flöte hamnade vid fötterna i stället för ute i vattnet — orsaken var att kantbandet från v175 strandade fiskeställen: ställen som placerades intill vatten fick sitt vatten raderat när bandet skrevs över (borg 9 av 28 ställen, sjunken 1 av 28). fishBobber hittade inget vatten och föll tillbaka till spelarens position.
