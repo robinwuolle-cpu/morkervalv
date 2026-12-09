@@ -57,8 +57,9 @@ function genZone(z){
  const P2=(x,y)=>({x:x*T,y:y*T});
  const cave=(dens,iters)=>{for(let i=0;i<N*N;i++)M[i]=R()<dens?1:0;for(let k=0;k<iters;k++){const n=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let c=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)c+=at0(x+i,y+j);n[y*N+x]=c>=5?1:0}M.set(n)}};
  const floorSpot=(minD,cx,cy)=>{for(let t=0;t<400;t++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]===0&&Math.hypot(x-cx,y-cy)>=minD)return[x,y]}return null};
- const addCamps=(n,cx,cy,minD,types,lvf,rareNames)=>{for(let i=0;i<n;i++){const p=floorSpot(minD,cx,cy);if(!p)continue;const t=types[(R()*types.length)|0];Z.camps.push({id:z+':'+i,x:(p[0]+.5)*T,y:(p[1]+.5)*T,t,lv:lvf(p[0],p[1])})}
-  if(rareNames)rareNames.forEach((nm,i)=>{const p=floorSpot(minD+20,cx,cy);if(p)Z.camps.push({id:z+':r'+i,x:(p[0]+.5)*T,y:(p[1]+.5)*T,t:types[i%types.length],lv:lvf(p[0],p[1])+2,rare:nm})})};
+ const campSpot=(minD,cx,cy,minCamp)=>{for(let t=0;t<400;t++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]===0&&Math.hypot(x-cx,y-cy)>=minD&&!Z.camps.some(c=>Math.hypot(c.x/T-.5-x,c.y/T-.5-y)<minCamp))return[x,y]}return null};
+ const addCamps=(n,cx,cy,minD,types,lvf,rareNames,minCamp=0)=>{for(let i=0;i<n;i++){let p=minCamp?campSpot(minD,cx,cy,minCamp):floorSpot(minD,cx,cy);if(!p&&minCamp)p=campSpot(minD,cx,cy,Math.ceil(minCamp/2));if(!p&&minCamp)p=floorSpot(minD,cx,cy);if(!p)continue;const t=types[(R()*types.length)|0];Z.camps.push({id:z+':'+i,x:(p[0]+.5)*T,y:(p[1]+.5)*T,t,lv:lvf(p[0],p[1])})}
+  if(rareNames)rareNames.forEach((nm,i)=>{let p=minCamp?campSpot(minD+20,cx,cy,minCamp):floorSpot(minD+20,cx,cy);if(!p&&minCamp)p=floorSpot(minD+20,cx,cy);if(p)Z.camps.push({id:z+':r'+i,x:(p[0]+.5)*T,y:(p[1]+.5)*T,t:types[i%types.length],lv:lvf(p[0],p[1])+2,rare:nm})})};
  const addDecor=(n,minD,cx,cy)=>{for(let i=0;i<n;i++){const p=floorSpot(minD,cx,cy);if(p)Z.decor.push({x:(p[0]+.5)*T+(R()-.5)*20,y:(p[1]+.5)*T,k:DECOR[z]||'dodtrad',s:.8+R()*.5,ph:R()*6})}};
  if(z==='stad'){
   const HS=HOUSES;
@@ -100,7 +101,7 @@ function genZone(z){
   Z.portals.push({...P2(sxT-1.5,syT+.5),to:'stad'});
   if(fl<3||fl===4)Z.portals.push({...P2(exT+1.5,eyT+.5),to:'dung'+(fl+1)});
   else{Z.camps.push({id:z+':boss',x:(exT+.5)*T,y:(eyT+.5)*T,t:fl===5?5:3,lv:0,rare:fl===5?'Askdrottningen':'Gravkungen',boss:1});if(fl===3)Z.portals.push({...P2(exT+.5,eyT-3.5),to:'dung4'})}
-  const lvf=()=>0;addCamps(38,sxT,syT,10,ZMOB[z],lvf,null);
+  const lvf=()=>0;addCamps(38,sxT,syT,10,ZMOB[z],lvf,null,4);
   for(let k=0;k<120;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1))Z.torches.push({x:x*T+T/2,y:y*T+4})}
  }else{
   const C=Z.C,p=palOf(z);cave(z==='oken'?.4:z==='himmel'?.5:.45,4);

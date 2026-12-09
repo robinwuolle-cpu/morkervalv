@@ -1,1 +1,1 @@
-{"v": 217, "note": "Väskan stängs på riktigt: panelen låg kvar synlig efter B/✕ trots att den var stängd — CSS-regeln .panel.bagPnl (display:flex) slog ut [hidden]. Nu döljs dolda paneler alltid."}
+{"v": 218, "note": "Dungeon-läger håller avstånd: läger i dungeons placeras minst 4 rutor (192 px) isär så monster inte längre står i klump på samma plats. Antal, nivåer och stats orörda."}

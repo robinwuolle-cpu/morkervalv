@@ -54,6 +54,19 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v218 · 2026-12-09 · Muse
+
+**Kategorier:** Buggfix, Grafik 2D
+
+- Dungeon-läger håller nu minst 4 rutor (192 px) avstånd från varandra, så monster står inte längre i klump på samma plats.
+- Ny hjälpare `campSpot` i `genZone` (`js/1-grund.js`): samma slumpmässiga placering som förut, men en punkt som ligger för nära ett redan placerat läger avvisas. Tvåstegs-fallback (halverat avstånd, sedan ingen spacing) garanterar att alla 38 läger per dungeon fortfarande placeras.
+- Bosslägret vid utgången respekteras automatiskt (det ligger redan i `Z.camps` när slumpläger placeras).
+- Vildmarken orörd (samma anrop, ingen spacing där).
+
+- **Att veta:** Rotorsaken var att `floorSpot` bara kollade avstånd från zonens mittpunkt — det fanns ingen min-avståndsregel mellan läger alls, så två läger kunde hamna 1 ruta (48 px) isär i trånga korridorer. Antal, nivåer, stats, droprates och spawnradie (900 px) är orörda. Decor/facklor i dungeons kan ha flyttat sig något (fler RNG-drag vid avvisningar), fortfarande deterministiskt per seed.
+
+**Filer:** `js/1-grund.js`, `js/10-v11.js` (BUILD 218), `index.html`, `test.html`, `version.json`
+
 ### v217 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, UI
 - Väskan stängs på riktigt: B, ✕ och Escape döljer nu panelen visuellt, inte bara i tillståndet.
