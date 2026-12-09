@@ -54,6 +54,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v225 · 2026-12-09 · Claude
+**Kategorier:** Balans, PvP
+- Robin (23:37): alla level 60 ska vara lika starka tills platsuppgraderingen ger skillnad. `st()` räknar med `hero.par=0` – paragon ger ingen styrka (nivån finns kvar).
+- Mana: förmågors kostnad räknas om till procent av maxmana (grundkostnad/500), läkningar ×1,25. Paladin 60: Heligt ljus 20→~30 mana, Ljusbarriär 55→~75.
+- Blockering högst 30 %.
+- PvP (`pvpCtx()`): läkningen avtar 1 % per 10 s strid (minst 40 %) utöver gamla −30 %; tankrollens bonus halveras (liv +10 %, försvar +7,5 %).
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v224 · 2026-12-09 · Claude
 **Kategorier:** UI, Föremål
 - Robin: väskan såg tråkig ut med "Inga stats …" i varje ruta. `statLines` visar nu kort: effekt (t.ex. Eld-effekt), Specialkraft, PvP-motstånd och "Platsnivå N".

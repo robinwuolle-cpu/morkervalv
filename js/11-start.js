@@ -1793,3 +1793,19 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  if(PANELS.smith){const _sm=PANELS.smith;PANELS.smith=function(){const r=_sm.apply(this,arguments),b=Bt('⬆ Platsuppgradering ('+(hero.vo|0)+' valvorber)',()=>{closePnl();openPnl('vorb')});
   if(Array.isArray(r)){r.unshift(b);return r}try{(r&&r.prepend?r:pnlB).prepend(b)}catch(e){}return r}}
 }
+
+// ===== v225 · Rättvis styrka (Robin 23:37): alla level 60 lika starka (paragon ger ingen styrka),
+// mana-kostnad i procent av maxmana (läkning dyrare), blocktak 30 %, och PvP-regler mot "omöjlig att döda" =====
+{
+ const HEALRX=/läk|heligt ljus|helande|förnyelse|vård|bön|livets|regn|ljusbarriär/i;
+ const isHealAb=a=>a&&(a.t==='allyheal'||a.t==='hot'||HEALRX.test(a.n||''));
+ // 1) paragon ger ingen styrka i stats (nivån och titeln finns kvar)
+ {const _st=st;st=function(){if(!hero)return _st.apply(this,arguments);const rp=hero.par;hero.par=0;let o;try{o=_st.apply(this,arguments)}finally{hero.par=rp}
+  try{if(o){if(o.block>.3)o.block=.3;
+   // 4) PvP: tankrollens bonus halveras (liv +10 % i st f +20 %, försvar +7,5 % i st f +15 %)
+   const sp=specOf();if(sp&&sp.r==='tank'&&typeof pvpCtx==='function'&&pvpCtx()){o.mhp=Math.round(o.mhp*1.1/1.2);o.def=Math.round(o.def*1.075/1.15)}}}catch(e){}return o}}
+ // 2) mana-kostnad: grundkostnaden räknas om till procent av maxmana (designat för ~500 mana); läkning ×1,25
+ {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{const mm=(S&&S.mmp)||400;return l.map(a=>{if(!a||!a.mp||a.mpPct)return a;const pct=a.mp/500*(isHealAb(a)?1.25:1);return Object.assign({},a,{mp:Math.max(1,Math.round(mm*pct)),mpPct:1})})}catch(e){return l}}}
+ // 3) PvP: läkningen avtar 1 % per 10 s strid (minst 40 %), utöver den gamla −30 %
+ let pvp0=0;{const _he=heal;heal=function(f){try{if(typeof pvpCtx==='function'&&pvpCtx()){const now=performance.now();if(!pvp0||now-pvp0>60000&&!P.duel)pvp0=now;f*=Math.max(.4,1-.01*Math.floor((now-pvp0)/10000))}else pvp0=0}catch(e){}return _he.call(this,f)}}
+}
