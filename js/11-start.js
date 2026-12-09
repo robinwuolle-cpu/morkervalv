@@ -1645,3 +1645,66 @@ function faSnd(k){try{if(!AC||!AUD||!AUD.sfx||!SETG.sfx)return;const t=AC.curren
 // AVBRYT! över en fiende som kanaliserar
 {const _dm=drawMob;drawMob=function(m,tm){_dm.apply(this,arguments);try{if(m&&!m.dead&&(m.chan>0||m.vchan>0)){const y=m.y-(m.r||16)*2.6-34,s=1+.12*Math.sin(tm*10);g.save();g.translate(m.x,y);g.scale(s,s);g.font='900 17px Cinzel,serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1a0f08';g.strokeText('AVBRYT!',0,0);g.fillStyle='#ffd34d';g.fillText('AVBRYT!',0,0);g.restore();g.save();g.strokeStyle='rgba(255,211,77,.9)';g.lineWidth=3;g.beginPath();g.ellipse(m.x,m.y,(m.r||16)*2.4,(m.r||16)*1.1,0,0,7);g.stroke();g.restore()}}catch(e){}}}
 requestAnimationFrame(frame);
+
+// ===== v191 · mobilvänlig väska och handlare (Robins #21, ChatGPT #24) =====
+// På korta/smala skärmar öppnas föremålsdetaljen som egen helskärmsvy med Tillbaka överst
+// och knapparna i en fast list längst ner. Rutnätet får då hela panelen.
+{
+ const MQ='(max-width:900px),(max-height:600px)';
+ const st=document.createElement('style');st.id='mvSheetCss';
+ st.textContent=`.sheetBack{display:none}
+@media ${MQ}{
+ .det.sheet{position:fixed;inset:0;z-index:60;background:#140c0a;margin:0;border:0;max-height:none!important;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+ .det.sheet .sheetBack{display:flex;align-items:center;justify-content:center;min-height:46px;font-size:17px;position:sticky;top:0;z-index:2;flex:0 0 auto}
+ .det.sheet .sheetBar{position:sticky;bottom:0;margin-top:auto;background:#140c0a;border-top:1px solid #3a2c26;padding:8px 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+ .det.sheet .sheetBar .row{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+ .det.sheet .sheetBar .btn{flex:1 1 30%;min-height:48px;font-size:16px}
+ .det.sheet .sheetBar input{min-height:44px;font-size:16px;flex:1 1 40%}
+ .det.sheet .cmp,.det.sheet .icard{flex:0 0 auto}
+ #pnl .btn{min-height:44px}
+ #pnl .tabs .btn,#pnl .tab{min-height:42px}
+ #pnl .grid.bag{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+ #pnl .li,#pnl li{min-height:44px}
+ #pnl:has(.det.sheet) header{visibility:hidden}
+ #pnl .tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #pnl .tabs::-webkit-scrollbar{display:none}
+ #pnl .tabs>*{flex:none}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .panel.bagPnl #pnlB>.bag2{display:grid!important;grid-template-columns:minmax(230px,40%) minmax(0,1fr);gap:10px}
+ .panel.bagPnl .bagL h3,.panel.bagPnl .bagL .rotB{display:none}
+ .panel.bagPnl .cpaper{grid-template-columns:58px 1fr 58px;gap:4px;padding:4px}
+ .panel.bagPnl .cpaper .cslot{min-height:0;height:52px}
+ .panel.bagPnl .cmid canvas{max-height:200px;width:100%;object-fit:contain}
+ .panel.bagPnl .bagR>h3{margin:0 0 2px}
+ .panel.bagPnl .bagR .srch{padding:6px 10px;margin:0 0 4px}
+ .panel.bagPnl .bagR .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+ .panel.bagPnl .bagR .row .btn{flex:none;min-height:38px}
+ .panel.bagPnl #pnlB>p.small{display:none}
+ .panel.bagPnl #pnlB>.row{margin:4px 0 0}
+ .panel.bagPnl #pnlB>.row .btn{min-height:40px}
+ .panel.bagPnl .bagR .grid.bag{min-height:120px}
+}
+@media (orientation:portrait) and (max-width:900px){
+ .panel.bagPnl .bagL{max-height:42%;flex:0 1 auto}
+ .panel.bagPnl .cpaper .cslot{height:56px}
+ .panel.bagPnl .cmid canvas{max-height:240px;width:100%;object-fit:contain}
+}`;
+ document.head.appendChild(st);
+ const SELV=['sel','sellSel','binSel','spSel','secSel','inspSel'];
+ const clearSel=()=>{for(const v of SELV){try{if(eval('typeof '+v)!=='undefined')eval(v+'=null')}catch(e){}}};
+ const mobile=()=>{try{return matchMedia(MQ).matches}catch(e){return false}};
+ const sheetify=(d,it)=>{try{
+  if(!it||!d||!mobile())return d;
+  d.classList.add('sheet');
+  const back=Bt('← Tillbaka',()=>{clearSel();d.remove();try{renderPnl()}catch(e){}});back.classList.add('sheetBack');
+  d.prepend(back);
+  const rows=[...d.children].filter(c=>c.classList&&c.classList.contains('row'));
+  if(rows.length){const bar=el('div',{className:'sheetBar'});rows.forEach(r=>bar.append(r));d.append(bar)}
+ }catch(e){}return d};
+ {const _f=itemDetail;itemDetail=function(it,buttons){return sheetify(_f.apply(this,arguments),it)}}
+ {const _f=itemCompare;itemCompare=function(it){return sheetify(_f.apply(this,arguments),it)}}
+ // Stäng arket med webbläsarens/telefonens bakåt-tangent (Escape på PC)
+ addEventListener('keydown',e=>{if(e.key==='Escape'){const s=document.querySelector('.det.sheet .sheetBack');if(s){e.stopPropagation();s.click()}}},true);
+}

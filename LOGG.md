@@ -23,7 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Robins #21: ny mobilvänlig layout för väskan och handlarna (handlare, smed m.fl.), sedan fas B | js/11-start.js, index.html/test.html (CSS) | 2026-12-09 |
+| Claude | Robins #26/#28: mer detalj i 2D-världen, först Kronstads golv och torg (cachad bakgrund) | js/11-start.js | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +54,16 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v191 · 2026-12-09 · Claude
+**Kategorier:** UI, Mobil
+- Robins #21 (ChatGPT:s förslag #24): på mobil (bredd ≤ 900 eller höjd ≤ 600) öppnas ett valt föremål som egen helskärmsvy med **← Tillbaka** överst och knapparna i en fast list längst ner (Ta på, Släng, Sälj, Lås osv.). Gäller väskan, Sälj hos Handlaren, smedens uppgradering, auktionshuset och husdjur, eftersom `itemDetail`/`itemCompare` lindas. Escape stänger vyn på PC.
+- Väskan i liggande mobil: utrustningsdockan och rutnätet sida vid sida i två kolumner, mindre platser, rotationsknapparna och rubriken dolda, sorteringsknapparna på en rad. Rutnätet visar nu två rader i 667×375 i stället för ingen.
+- Flikar i alla paneler på en rad som går att svepa i sidled. Knappar minst 44 px höga på mobil.
+- CSS:en läggs in via JS, så `index.html` och `test.html` får samma.
+- Liten buggfix: `resize()` i `js/1-grund.js` kunde läsa `PHOTO` innan `js/7-v6.js` laddats (fel vid start).
+- Testat i 667×375 och 844×390: väska, ark, Tillbaka, Sälj, Smedjan, Handlaren. Inga fel.
+**Filer:** `js/11-start.js`, `js/1-grund.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
 
 ### v190 · 2026-12-09 · Claude
 **Kategorier:** Buggfix
