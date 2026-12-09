@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v219 · 2026-12-09 · Muse
+**Kategorier:** UI, Buggfix
+- Enter-hinten ("Enter"-pillen) låg nere i mitten av skärmen, halvt avklippt: det är tangenthinten `.kb` för chattknappen `#bChat`, och PC-regeln som flyttar hintar gäller bara `#pad`, så hinten behöll `left:50%/bottom:-9px` mot `.chw`. Nu ligger den i chattknappen direkt bredvid "Chatt" under textrutan, fullt synlig, på både PC och touch (touch visar ingen hint som förut).
+- Chattloggen går nu att scrolla med mushjulet på PC när chatten är öppen: `#clog` får `pointer-events:auto` bara när formuläret är öppet. Stängd chatt = klick i världen går igenom som förut.
+- **Att veta:** bara CSS i index.html/test.html + BUILD-bump; knappens funktion och chattkoden orörda. Loggen hoppar till botten vid nästa meddelande (befintligt beteende).
+**Filer:** index.html, test.html, js/10-v11.js, version.json
+
 ### v218 · 2026-12-09 · Muse
 
 **Kategorier:** Buggfix, Grafik 2D
