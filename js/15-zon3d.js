@@ -40,7 +40,7 @@ const drSmoke=s=>{let sm=0;if(s&&Array.isArray(s.ev))for(const e of s.ev){if(e.k
 const chanLab=c=>{if(!c)return'';if(c.k==='node'&&c.n)return(c.n.ore?'Bryt ':'Plocka ')+(typeof MATN!=='undefined'&&MATN[c.n.m]?MATN[c.n.m].toLowerCase():'');if(c.k==='fish')return'Fiska';if(c.k==='tp')return'Reser…';if(c.k==='fort')return'Erövrar fortet…';if(c.k==='mtp')return'Hemstenen…';return''};
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=16';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=17';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null;visSince=0;d3noteHide()}}
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});
@@ -84,14 +84,18 @@ try{
   try{const gz=[];
    if(typeof GZ!=='undefined')for(const z of GZ)if(z.t>0&&Math.hypot(z.x-P.x,z.y-P.y)<R)gz.push({x:Math.round(z.x),y:Math.round(z.y),r:Math.round(z.r),c:ELC3[z.e]||ELC3.frost,dur:+z.t.toFixed(2)});
    if(typeof HZV!=='undefined')for(const z of HZV)if(z.t>0&&Math.hypot(z.x-P.x,z.y-P.y)<R)gz.push({x:Math.round(z.x),y:Math.round(z.y),r:Math.round(z.r),c:z.c==='nature'?'#8ae05a':'#ffd84a',heal:1,dur:+z.t.toFixed(2)});
-   /* Dungeonerna (urskog + de åtta nya): bossarnas marktelegrafer (UTG, js/11-start.js) syns inte i 3D annars — cirkel/ring/glänta direkt,
-      linje/kon som omslutande cirkel (hela formen ryms i cirkeln, aldrig tvärtom) */
+   /* Marktelegrafer (UTG, js/11-start.js) i alla zoner — cirkel/ring/glänta direkt, linje/kon
+      som sann form (v157:s Krossande slag är en kon; en omslutande cirkel täcker inte konens
+      ytterhörn, så faran skulle underskattas). Rött = fara, som i 2D; glänta grön = säker. */
    if(typeof UTG!=='undefined'&&UTG.length)for(const o of UTG){if(!(o.t>0))continue;
     if(o.k==='circle')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ff5a3a',dur:+o.t.toFixed(2)});
-    else if(o.k==='ring')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ffb84a',dur:+o.t.toFixed(2)});
+    else if(o.k==='ring')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#ff5a3a',dur:+o.t.toFixed(2)});
     else if(o.k==='glade')gz.push({x:Math.round(o.x),y:Math.round(o.y),r:Math.round(o.r),c:'#8ae05a',heal:1,dur:+o.t.toFixed(2)});
-    else if(o.k==='line')gz.push({x:Math.round(o.x+Math.cos(o.a)*o.len/2),y:Math.round(o.y+Math.sin(o.a)*o.len/2),r:Math.round(Math.max(o.len/2,o.w*2)),c:'#ff5a3a',dur:+o.t.toFixed(2)});
-    else if(o.k==='cone')gz.push({x:Math.round(o.x+Math.cos(o.a)*o.r*.55),y:Math.round(o.y+Math.sin(o.a)*o.r*.55),r:Math.round(o.r*.6),c:'#ff5a3a',dur:+o.t.toFixed(2)})}
+    else if(o.k==='line')gz.push({k:'line',x:Math.round(o.x),y:Math.round(o.y),a:+o.a.toFixed(2),len:Math.round(o.len),w:Math.round(o.w),c:'#ff5a3a',dur:+o.t.toFixed(2)});
+    else if(o.k==='cone')gz.push({k:'cone',x:Math.round(o.x),y:Math.round(o.y),a:+o.a.toFixed(2),r:Math.round(o.r),sp:o.sp||.5,c:'#ff5a3a',dur:+o.t.toFixed(2)})}
+   /* Raid: bossens mark-AoE (aoeSeen, js/2-regler.js) ritas rött i 2D men skickades aldrig
+      till 3D — röd cirkel (r:78, samma som skadans radie) tills den smäller. */
+   if(Z.z==='raid'&&typeof aoeSeen!=='undefined')for(const[,a]of aoeSeen){if(a.done)continue;const dur=(a.at-now)/1000;if(dur<=0)continue;gz.push({x:Math.round(a.x),y:Math.round(a.y),r:78,c:'#ff5a3a',dur:+dur.toFixed(2)})}
    /* Nidhögg (drake): telegrafer + rök — samma källa som 2D (drState().ev), så 3D är
       exakt lika snabb som 2D för alla i gruppen. */
    if(Z.z==='drake'&&typeof drState==='function'){try{const s=drState();for(const g of drGz(s))gz.push(g);const sm=drSmoke(s);if(Math.abs(sm-lastSmoke)>.04){lastSmoke=sm;post({t:'smoke',v:+sm.toFixed(2)})}}catch(e){}}

@@ -364,9 +364,12 @@ function drawSpells(now,dt){
   if(h.cp){const c=h.cp.k==='imp'?[.75,.22,.16]:h.cp.k==='beast'?[.55,.42,.25]:[.6,.6,.65];ball(h.cp.x/UNIT,.5,h.cp.y/UNIT,.35,c,.9)}}
  for(const p of PEERS.values()){one(p.lk||{},p.state.pos,p.state.facing);tipGlow(p.rig,p.state.attack,[.62,.72,1])}
  for(let i=GZ3D.length-1;i>=0;i--){const z=GZ3D[i];z.age+=dt;if(z.age>z.dur){GZ3D.splice(i,1);continue}
-  /* Nidhögg: kon (eldandning) som sektor + pentagram (stjärnlinjer) — cirkelskiva vore fel form */
-  if(z.k==='cone'){const R=Math.max(.5,z.r/UNIT);gl.uniform1i(U.kind,5);gl.uniformMatrix4fv(U.model,false,mTRS([z.x/UNIT,.07,z.y/UNIT],R,1,R));gl.uniform4f(U.fxq,z.x/UNIT,z.y/UNIT,R,Math.PI/2-(z.a||0));gl.uniform2f(U.fxh,.3+.12*Math.sin(now*.012),.5);col(hexc(z.c),1);gl.bindVertexArray(FXG.disc.vao);gl.drawArrays(gl.TRIANGLES,0,6)}
+  /* Kon (eldandning, Krossande slag, boss-kon) som sektor + pentagram (stjärnlinjer) + linje
+     (rusning/hornstöt) som platt remsa — cirkelskiva vore fel form. Konens halvvinkel (sp)
+     kommer från avsändaren (boss .75, Krossande slag .8, Nidhögg .5); utan sp gäller .5. */
+  if(z.k==='cone'){const R=Math.max(.5,z.r/UNIT);gl.uniform1i(U.kind,5);gl.uniformMatrix4fv(U.model,false,mTRS([z.x/UNIT,.07,z.y/UNIT],R,1,R));gl.uniform4f(U.fxq,z.x/UNIT,z.y/UNIT,R,Math.PI/2-(z.a||0));gl.uniform2f(U.fxh,.3+.12*Math.sin(now*.012),z.sp||.5);col(hexc(z.c),1);gl.bindVertexArray(FXG.disc.vao);gl.drawArrays(gl.TRIANGLES,0,6)}
   else if(z.k==='star'){const pts=[];for(let j=0;j<5;j++){const an=(z.a||0)+j*Math.PI*2/5-Math.PI/2;pts.push([z.x/UNIT+Math.cos(an)*z.r/UNIT,z.y/UNIT+Math.sin(an)*z.r/UNIT])}const ord=[0,2,4,1,3,0];gl.uniform1i(U.kind,6);col(hexc(z.c),.55+.2*Math.sin(now*.012));for(let j=0;j<5;j++){gl.uniformMatrix4fv(U.model,false,mLine([pts[ord[j]][0],.08,pts[ord[j]][1]],[pts[ord[j+1]][0],.08,pts[ord[j+1]][1]],.12));gl.bindVertexArray(FXG.box.vao);gl.drawArrays(gl.TRIANGLES,0,36)}}
+  else if(z.k==='line'){const mx=(z.x+Math.cos(z.a||0)*(z.len||0)/2)/UNIT,mz=(z.y+Math.sin(z.a||0)*(z.len||0)/2)/UNIT;gl.uniform1i(U.kind,6);col(hexc(z.c),.35+.15*Math.sin(now*.012));gl.uniformMatrix4fv(U.model,false,mRotY(-(z.a||0),[mx,.08,mz],Math.max(.25,(z.len||0)/2/UNIT),1,Math.max(.1,(z.w||0)/UNIT)));gl.bindVertexArray(FXG.disc.vao);gl.drawArrays(gl.TRIANGLES,0,6)}
   else disc(z.x/UNIT,z.y/UNIT,Math.max(.5,z.r/UNIT),hexc(z.c),z.heal?.3:.38);
   if(!z.k&&PART.length<120&&Math.random()<.4){const a=Math.random()*6.28,r=Math.random()*z.r/UNIT;spark(z.x/UNIT+Math.cos(a)*r,.6,z.y/UNIT+Math.sin(a)*r,1,hexc(z.c))}}
  for(const w of WALLS){const c=w.k==='thorn'?[.55,.85,.35]:w.k==='holy'?[1,.85,.3]:[.7,.5,1];gl.uniform1i(U.kind,6);col(c,.3);gl.uniformMatrix4fv(U.model,false,mTRS([w.x/UNIT,.8,w.y/UNIT],.85,1.6,.85));gl.bindVertexArray(FXG.box.vao);gl.drawArrays(gl.TRIANGLES,0,36)}

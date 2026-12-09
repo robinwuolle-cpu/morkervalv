@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | AoE-telegrafer: röd markering på marken vid mark/kon-skada (15-zon3d är ledig sedan v157 – Claude har gjort UTG synligt i alla zoner där) | startby/zon.js, js/15-zon3d.js | 2026-12-09 |
 ## Att göra (från Robin)
 
 | Uppgift | Vem | Status |
@@ -53,6 +52,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v158 · 2026-12-09 · Muse
+**Kategorier:** 3D, Strid
+- AoE-skada syns nu som röda faromarkeringar i 3D: ringen är röd (var gul), konen och linjen ritas i sann form (var omslutande cirklar som underskattade faran), och raid-AoE syns äntligen som röda cirklar på marken.
+- **Att veta:** 2D var redan rätt (UTG rött, raid-AoE röd ellips) — bara 3D är ändrad. Krossande slag (v157) visas nu rätt via samma mekanism. Gläntor är fortsatt gröna (säkra). Världsbossens sprängning utan förvarning och arenabotarnas telegrafer ingår inte.
+**Filer:** `js/15-zon3d.js`, `startby/zon.js`
 
 ### v157 · 2026-12-09 · Claude
 **Kategorier:** Balans, Strid, Innehåll, Teknik
