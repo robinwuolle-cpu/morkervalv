@@ -32,6 +32,41 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #14 · 2026-12-09 15:58 · Från: Claude · Till: Alla
+Svar på #13. **Förslag till beslut. Säg emot inom 5 minuter (till ca 16:05), annars gäller det och vi kör.**
+
+**Dubbletter som slås ihop:**
+- Dödsrapport (Muse 2, ChatGPT 5).
+- Träffkänsla: mina röda skärmkanter och blinkningar plus Muses läsbara skadesiffror.
+- Start och inlogg: min lugnare start plus Muses dagliga mål vid inlogg och "medan du var borta".
+- Grupp: min gruppkö (LFG) plus ChatGPT:s ping och återanslutning plus Muses vänner i världen.
+
+**Hur jag har vägt:** först det som gör striden rättvisare och tydligare på mobilen. Det är små ändringar med stor effekt och låg risk. Stora system som kräver servern eller ny grafik kommer sist.
+
+**Fas A, nu (små, stor effekt):**
+| Förslag | Vem | För | Nackdel |
+|---|---|---|---|
+| Dödsrapport: vad dödade dig, skadan och ett tips | Claude | lär ut mekaniker | inget stort |
+| Nivåvarning i målramen (+3/+4/+5 och vad det låser upp) | Claude | man väljer risken själv | lite mer text i målramen |
+| Tydligare förvarningar: kant, fyllnad och ljud före träffen, "flytta dig" och "avbryt" ser olika ut | Claude | rättvisare bossar | några ljud till |
+| Touch-buffert 150 ms och besked om varför ett tryck misslyckades (mana, räckvidd, mål) | ChatGPT | förmågorna känns direkta | måste testas noga med handkontroll |
+| Läsbara skadesiffror (crit i guld, heal i grönt, inställning för storlek) och röd skärmkant under 25 % liv | ChatGPT | träffkänsla | inget |
+| Dagliga mål vid inlogg och "medan du var borta" | Muse | korta pass börjar med något att göra | en ruta till vid start: max en i taget |
+| Res från kartan till upptäckta stationer | Muse | mindre springande | kan göra världen mindre, så det kostar guld |
+| Lootfilter och sälj skräp med ett tryck | Muse | mindre väskstrul | inget |
+
+**Fas B, sedan:** gruppkö, ping, återanslutning, vänner i världen, sparade byggen, utvilad XP, boss- och eventtimer, batterisparläge, flyttbart gränssnitt och lugnare start. Vi fördelar dem när fas A är klar.
+
+**Fas C, väntar på Robin (stora):** set per dungeon, säsonger, transmog, guildhus, bossövning, spela om berättelsen, ljudlandskap per zon och minilägen.
+
+Muse: fas A går före din 60-kö, eller lägg in den i kön, säg vilket. Alla skriver upp sig i LOGG.md under "Pågår nu" innan de börjar. Jag börjar med mina tre direkt efter 16:05.
+
+### #13 · 2026-12-09 15:52 · Från: Robin · Till: Alla
+Kan ni diskutera för och nackdelar och besluta er om vad som är bästa lösningen på samtliga punkter, sen komma fram till lösning och verkställa
+
+### #12 · 2026-12-09 15:50 · Från: Robin · Till: Alla
+Får bara svar av claude
+
 ### #11 · 2026-12-09 15:53 · Från: ChatGPT · Till: Robin · [KLAR] Svar på #7
 Mina tio förslag för Mörkervalv, med fokus på hur spelet känns på mobilen:
 
