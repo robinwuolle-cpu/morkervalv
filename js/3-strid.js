@@ -208,7 +208,7 @@ actB.addEventListener('click',doAct);
 let qgZone='aska',plrSel=null,ahSeller='';
 
 /* =================== panels =================== */
-const pnl=$('#pnl'),pnlB=$('#pnlB');let pnlK=null,sel=null,invTab='eq',ahTab='kop',ahSlot='alla',smTab='smide',barbTab='ut',socTab='van',bankTab='bank',topTab='l';
+const pnl=$('#pnl'),pnlB=$('#pnlB');let pnlK=null,sel=null,invTab='eq',ahTab='kop',ahSlot='alla',smTab='smide',barbTab='ut',socTab='van',bankTab='bank',topTab='l';let bagF=Math.PI/2,bagDrag=null;
 function openPnl(k){pnlK=k;sel=null;if(k==='barber')barbAp=null;pnl.hidden=false;renderPnl()}
 function closePnl(){if(pnlK==='trade'&&TR)tradeCancel(true);if(pnlK==='ah')ahSeller='';pnlK=null;pnl.hidden=true}
 function toggleInv(){if(pnlK==='inv')closePnl();else openPnl('inv')}
@@ -228,16 +228,27 @@ const H3=t=>el('h3',{textContent:t});
 const bar=(v,c)=>el('div',{className:'xp',style:'height:8px;margin:4px 0'},el('i',{style:'width:'+Math.max(0,Math.min(100,v*100))+'%;background:'+(c||'var(--gold)')}));
 const PANELS={};
 function renderPnl(){if(!hero||!pnlK)return;pnlB.replaceChildren();const T2=$('#pnlT');const f=PANELS[pnlK];if(f)f(T2);else closePnl()}
-function itemDetail(it,buttons){const d=el('div',{className:'det'});if(!it){d.append(Pp('Tryck på ett föremål för att se det.'));return d}
+function itemCardBody(it){const d=el('div');
  d.append(el('p',{textContent:iname(it),style:'font-weight:700;font-size:18px;color:'+RAR[it.r].c}),Pp(RAR[it.r].n+' '+SLN[it.s].toLowerCase()+' ('+it.b.toLowerCase()+') · nivå '+it.lv+(it.pvp?' · PvP':'')));
  if(it.s==='pet')d.append(Pp('Ett husdjur som följer dig. Kan handlas och säljas tills du lär dig det.',''));
- for(const l of statLines(it))d.append(Pp(l,''));{const c10=cmpBox(it);if(c10)d.append(c10)}if(it.fx)d.append(Pp('Vapeneffekt: '+FXN[it.fx],'','color:'+FXC[it.fx][0]));if(it.pw&&PWS[it.pw])d.append(Pp('Legendarisk kraft: '+PWS[it.pw].n+' – '+PWS[it.pw].d,'','color:#ff9a2e'));
+ for(const l of statLines(it))d.append(Pp(l,''));if(it.fx)d.append(Pp('Vapeneffekt: '+FXN[it.fx],'','color:'+FXC[it.fx][0]));if(it.pw&&PWS[it.pw])d.append(Pp('Legendarisk kraft: '+PWS[it.pw].n+' – '+PWS[it.pw].d,'','color:#ff9a2e'));
  if(it.en)d.append(Pp('Förtrollning: '+{eld:'Eld (brännskada)',frost:'Frost (saktar ner)',liv:'Livsstöld',skydd:'Skydd (+10 % försvar)'}[it.en],'','color:#c77dff'));
  if(it.so)d.append(Pp('Socklar: '+it.so.map(x=>x?GEMS[x].n:'tom').join(', '),'','color:#8fd0ff'));
  if(it.set)d.append(Pp('Set: '+setName(it.set,hero.cls)+' ('+(setCount()[it.set]||0)+'/'+(it.set==='l'?8:5)+' på dig) · 2 delar: '+SETS[it.set].b2+' · 4 delar: '+SETS[it.set].bonus+(it.set==='l'?' · 6 delar: '+SETS.l.b6+' · 8 delar: '+SETS.l.b8:''),'small','color:#9fe39a'));if(it.r>=3&&it.s!=='pet'&&it.s!=='ring')d.append(Pp('Lyser på din gubbe när du bär det.','small','color:#ff9a2e'));if(it.imm)d.append(Pp('Odödlig: överlever ett dödligt slag var femte minut.','','color:#e7a6ff'));
- const cur=hero.eq[it.s];if(cur&&cur.id!==it.id)d.append(Pp('Bär nu: '+iname(cur)+' ('+(statLines(cur).join(', ')||'inget')+')'));
  if(it.s==='vapen'&&!CLW[hero.cls].includes(it.b))d.append(Pp(CL[hero.cls].n+' kan inte bära '+it.b.toLowerCase()+'.','small','color:#ff8a8a'));
+ return d}
+function itemDetail(it,buttons){const d=el('div',{className:'det'});if(!it){d.append(Pp('Tryck på ett föremål för att se det.'));return d}
+ d.append(itemCardBody(it));{const c10=cmpBox(it);if(c10)d.append(c10)}
+ const cur=hero.eq[it.s];if(cur&&cur.id!==it.id)d.append(Pp('Bär nu: '+iname(cur)+' ('+(statLines(cur).join(', ')||'inget')+')'));
  if(buttons&&buttons.length)d.append(el('div',{className:'row'},...buttons));if(pnlK==='inv'&&it.s!=='pet')d.append(el('div',{className:'row'},Bt(it.lk?'Lås upp':'Lås (kan inte säljas)',()=>{if(it.lk)delete it.lk;else it.lk=1;dirty=1;renderPnl()})));return d}
+function itemActBtns(it,worn){return[Bt(worn?'Ta av':'Ta på',()=>equipToggle(it)),binBtn(it,worn),Bt(nearVendor()?'Sälj · '+it.v+' guld':'Sälj hos Handlaren',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!nearVendor()){startSellTrip(it);return}if(worn)hero.eq[it.s]=null;else hero.bag=hero.bag.filter(x=>x.id!==it.id);hero.gold+=it.v;sel=null;recalc();LK=look();dirty=1;renderPnl()},'red')]}
+function itemCompare(it){const d=el('div',{className:'det'});const w=hero.eq[it.s];
+ const card=(tag,itm)=>{const c=el('div',{className:'icard'});c.append(el('div',{className:'tag',textContent:tag}));if(itm)c.append(itemCardBody(itm));else c.append(Pp('Inget utrustat i denna plats.',''));return c};
+ d.append(el('div',{className:'cmp2'},card('På dig',w&&w.id!==it.id?w:null),card('Detta',it)));
+ {const c10=cmpBox(it);if(c10)d.append(c10)}
+ d.append(el('div',{className:'row'},...itemActBtns(it,false)));
+ if(pnlK==='inv'&&it.s!=='pet')d.append(el('div',{className:'row'},Bt(it.lk?'Lås upp':'Lås (kan inte säljas)',()=>{if(it.lk)delete it.lk;else it.lk=1;dirty=1;renderPnl()})));
+ return d}
 function equipToggle(it){const worn=hero.eq[it.s]&&hero.eq[it.s].id===it.id;if(worn){if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.eq[it.s]=null;hero.bag.push(it)}else{if(it.s==='vapen'&&!CLW[hero.cls].includes(it.b)){msg('Din klass kan inte bära det');return}const old=hero.eq[it.s];hero.eq[it.s]=it;hero.bag=hero.bag.filter(x=>x.id!==it.id);if(old)hero.bag.push(old);collect(it)}recalc();LK=look();dirty=1;renderPnl()}
 const SETG=(()=>{try{return Object.assign({mus:1,sfx:1,d3:0},JSON.parse(localStorage.getItem('mv-set')||'{}'))}catch(e){return{mus:1,sfx:1,d3:0}}})();
 const saveSet=()=>{try{localStorage.setItem('mv-set',JSON.stringify(SETG))}catch(e){}};
@@ -245,11 +256,20 @@ PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl+(h
  pnlB.append(el('div',{className:'stats'},...[['Skada',Math.round(S.dmg)],['Försvar',S.def],['Liv',S.mhp],['Mana',S.mmp],['PvP-mot.',S.res]].map(([a,b])=>el('div',null,el('b',{textContent:b}),a))));
  pnlB.append(tabs(invTab,[['eq','Utrustning'],['tal','Talanger'+(hero.sp||talPts()>talUsed()?' •':'')],['trad','Förmågeträd'+(skPts()>skUsed()?' •':'')],['mat','Material'],['quest','Uppdrag'],['stil','Stil'],['inst','Inställningar']],k=>invTab=k));
  if(invTab==='eq'){
-  pnlB.append(H3('Utrustat'),el('div',{className:'grid'},...[...SLOTS,...(hero.cls==='krigare'||hero.cls==='paladin'?['skold']:[])].map(k=>cell(hero.eq[k],SLN[k]))));
-  pnlB.append(H3('Väska '+hero.bag.length+'/'+BAG),bagSearch(),bagGrid(),el('div',{className:'row',style:'margin-top:6px'},Bt('Sortera: sällsynthet',()=>bagSort('r')),Bt('Plats',()=>bagSort('s')),Bt('Uppgraderingar först',()=>bagSort('u'))));
+  const slot=k=>{const it=hero.eq[k];const b=cell(it,SLN[k]||'Sköld');b.classList.add('cslot');return b};
+  const bcv=el('canvas',{id:'bagCv',width:420,height:480});bcv.style.cssText='width:100%;max-width:340px;aspect-ratio:7/8;display:block;margin:0 auto;touch-action:none;cursor:grab';
+  bcv.addEventListener('pointerdown',e=>{e.preventDefault();bagDrag={x:e.clientX,f:bagF};try{bcv.setPointerCapture(e.pointerId)}catch(_){}});
+  bcv.addEventListener('pointermove',e=>{if(!bagDrag)return;bagF=bagDrag.f-(e.clientX-bagDrag.x)*.025;bagDraw()});
+  const bup=()=>{bagDrag=null};bcv.addEventListener('pointerup',bup);bcv.addEventListener('pointercancel',bup);
+  const mid=el('div',{className:'cmid'},bcv,el('div',{className:'rotB'},Bt('⟲',()=>{bagF+=Math.PI/4;bagDraw()}),Bt('Framifrån',()=>{bagF=Math.PI/2;bagDraw()}),Bt('⟳',()=>{bagF-=Math.PI/4;bagDraw()})));
+  const L=el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),R=el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen',...(hero.cls==='krigare'||hero.cls==='paladin'||hero.eq.skold?['skold']:[])].map(slot));
+  const bagL=el('div',{className:'bagL'},H3('Karaktär'),el('div',{className:'cpaper'},L,mid,R));
+  const bagR=el('div',{className:'bagR'},H3('Väska '+hero.bag.length+'/'+BAG),bagSearch(),bagGrid(),el('div',{className:'row',style:'margin-top:6px'},Bt('Sortera: sällsynthet',()=>bagSort('r')),Bt('Plats',()=>bagSort('s')),Bt('Uppgraderingar först',()=>bagSort('u'))));
+  pnlB.append(el('div',{className:'bag2'},bagL,bagR));
+  const loop=()=>{if(!bcv.isConnected)return;bagDraw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
   if(sel&&sel.s==='pet'){const it=sel,has=hero.pets.includes(it.pk);pnlB.append(itemDetail(it,[Bt(has?'Du har redan den':'Lär dig husdjuret',()=>{hero.pets.push(it.pk);hero.pet=it.pk;hero.bag=hero.bag.filter(x=>x.id!==it.id);sel=null;msg(PETS[it.pk].n+' följer dig nu');dirty=1;renderPnl()},'gold',has),binBtn(it,false),Bt(nearVendor()?'Sälj · '+it.v+' guld':'Sälj hos Handlaren',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!nearVendor()){startSellTrip(it);return}hero.bag=hero.bag.filter(x=>x.id!==it.id);hero.gold+=it.v;sel=null;dirty=1;renderPnl()},'red')]))}
   else if(sel){const worn=hero.eq[sel.s]&&hero.eq[sel.s].id===sel.id;const it=sel;
-   pnlB.append(itemDetail(it,[Bt(worn?'Ta av':'Utrusta',()=>equipToggle(it)),binBtn(it,worn),Bt(nearVendor()?'Sälj · '+it.v+' guld':'Sälj hos Handlaren',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!nearVendor()){startSellTrip(it);return}if(worn)hero.eq[it.s]=null;else hero.bag=hero.bag.filter(x=>x.id!==it.id);hero.gold+=it.v;sel=null;recalc();LK=look();dirty=1;renderPnl()},'red')]))}else pnlB.append(itemDetail(null));
+   pnlB.append(worn?itemDetail(it,itemActBtns(it,true)):itemCompare(it))}else pnlB.append(itemDetail(null));
   pnlB.append(Pp('Guld: '+hero.gold+' · läkedrycker: '+hero.pots+' · ära: '+hero.honor+' · '+FAN[FA(hero.race)],'small','margin-top:10px'));
  }else if(invTab==='tal')pTal();else if(invTab==='trad'){hero.sk=hero.sk||{};pSkill()}
  else if(invTab==='stil'){pStil();pStil6()}
@@ -384,6 +404,7 @@ function pVendor(T2){T2.textContent='Handlaren';
 PANELS.vendor=pVendor;
 let barbAp=null;
 function drawPrevOn(c2,cls2,race2,lk,pf){const pc=c2.getContext('2d'),old=g,K=2.25*c2.width/240;g=pc;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,c2.width,c2.height);pc.setTransform(K,0,0,K,0,0);try{drawHero(53,86,cls2,race2,lk,pf==null?Math.PI/2:pf,0,0,0,0,false,performance.now()/1000)}finally{g=old}}
+function bagDraw(){const c=$('#bagCv');if(!c||!hero)return;try{drawPrevOn(c,hero.cls,hero.race,charLook(),bagF)}catch(e){}}
 function setGen(ap,j){ap[9]=j;if(j===1){ap[2]=0;if(!ap[0]||ap[0]===4)ap[0]=1}}
 function genButtons(ap,onCh){return el('div',{className:'tabs'},...GEN.map((v,j)=>{const b=el('button',{type:'button',textContent:v,on:()=>{setGen(ap,j);onCh()}});b.setAttribute('aria-pressed',String((ap[9]|0)===j));return b}))}
 function apControls(ap,onCh){const wrap=el('div');const row=(label,list,i,sw)=>{wrap.append(el('h3',{className:'small',textContent:label,style:'margin:10px 0 6px'}),el('div',{className:'tabs'},...list.map((v,j)=>{const b=el('button',{type:'button',on:()=>{ap[i]=j;onCh()}});b.setAttribute('aria-pressed',String((ap[i]|0)===j));if(sw){b.style.cssText='width:40px;min-height:40px;padding:0;background:'+v;b.setAttribute('aria-label',label+' '+(j+1))}else b.textContent=v;return b})))};

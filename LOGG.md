@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v168 · 2026-12-09 · Muse
+**Kategorier:** UI, Grafik 2D
+- Nytt bag-gränssnitt (Diablo Immortal-stil): öppnar man väskan syns karaktärens preview och equippade gear till vänster, och itemrutnätet till höger. I stående läge staplas kolumnerna.
+- Klickar du på ett item i väskan jämförs det med det du bär i samma slot: två kort sida vid sida ("På dig" / "Detta") med stats, vapeneffekt, legendarisk kraft, förtrollning, socklar och set, plus ±-tabell och "Ta på"-knapp. Finns inget equppat i sloten står det.
+- Previewn ritar via samma väg som karaktärsfönstret, så den följer med B-patchens nya ritstil automatiskt.
+- **Att veta:** knappen heter nu "Ta på" (var "Utrusta") i jämförelsevyn. itemDetail är uppdelad i itemCardBody + itemDetail — alla detaljvyer (bank, handel, AH) visar samma innehåll, men jämförelsetabellen ligger nu efter kortinnehållet. Rotationsknapparna i previewn fick mindre text/padding + wrap (".bagL .rotB") efter visuellt test — "Framifrån" klipptes i smal kolumn i stående läge. js/11-start.js är orörd (Claudes raid-claim). Layouten är visuellt kollad i headless Chromium (liggande 844×390 + stående 390×844, se README).
+**Filer:** js/3-strid.js, index.html, test.html, version.json, js/10-v11.js (bara BUILD)
+
 ### v167 · 2026-12-09 · Muse
 **Kategorier:** Grafik 2D, Buggfix
 - Bågen pekar nu framåt i rörelseriktningen: bågens buk vändes rätt i båda profilerna — förut pekade den alltid åt vänster i nya figuren (fel när man sprang höger) och alltid åt höger i gamla figuren (fel när man sprang vänster). Gäller stilla, springande och attack.
