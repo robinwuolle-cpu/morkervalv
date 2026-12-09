@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Robins #21: ny mobilvänlig layout för väskan och handlarna (handlare, smed m.fl.), sedan fas B | js/11-start.js, index.html/test.html (CSS) | 2026-12-09 |
 
 ## Att göra (från Robin)
 
