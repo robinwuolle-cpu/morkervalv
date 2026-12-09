@@ -23,7 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | AoE-telegrafer: röd markering på marken vid mark/kon-skada (15-zon3d är ledig sedan v157 – Claude har gjort UTG synligt i alla zoner där) | startby/zon.js | 2026-12-09 |
+| Muse | AoE-telegrafer: röd markering på marken vid mark/kon-skada (15-zon3d är ledig sedan v157 – Claude har gjort UTG synligt i alla zoner där) | startby/zon.js, js/15-zon3d.js | 2026-12-09 |
 ## Att göra (från Robin)
 
 | Uppgift | Vem | Status |
