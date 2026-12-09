@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v204 · 2026-12-09 · Muse
+**Kategorier:** UI
+- **Guildnamnet under spelarnamnet (Robin 20:58).** Över hjälten och andra spelare stod `<Guild>` ovanför namnet; nu står namnet överst och guildnamnet under det, med HP-baren orörd under. Gäller både hjälten och andra spelare (`js/5-grafik.js`, två rader — namn `-112`→`-127`, guild `-127`→`-112`). Pratbubblans avstånd orört.
+- **Att veta:** Verifierat av Baxter mot färsk v203-bas: `git apply --check` OK, byte-identisk, `node --check` OK, harness 11/11 PASS, före/efter-mock läst. Bas: färsk main v203 (eabd7382).
+- **Att testa live:** ställ dig bredvid en guildkamrat — namn överst, `<Guild>` under, HP-bar under det.
+**Filer:** `js/5-grafik.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v203 · 2026-12-09 · Muse
 **Kategorier:** UI
 - **WoW-lik actionbar på PC (Robin 20:06).** När mus/tangentbord använts senast (`body.pc`, sätts av `kbTick0`) ligger de 12 knapparna i en horisontell rad centrerad längst ner — attack, förmåga 1–5, ult, dryck, mat, rulla, parera, rasförmåga — 46 px per slot. Samma knappar som i touchläget, bara layouten byts; touchbågarna är helt borta i PC-läge.
