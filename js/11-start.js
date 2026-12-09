@@ -1767,11 +1767,11 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   for(const k of VO_SLOTS){const r=hero.eq[k];if(k==='skold'&&!r)continue;
    const it={id:'v'+k,s:k,b:r?r.b:(SL[k]||[''])[0],r:1,lv:Math.max(1,l),dmg:0,def:0,hp:0,mp:0,res:0,crit:0,block:0,hit:0,dodge:0,vg:1};
    baseStats(it,RAR[1].m*(1+VO_STEP*(up[k]|0)));
-   if(r){for(const f of ['fx','pw','en','imm','pvp'])if(r[f]!=null)it[f]=r[f];if(r.pvp)it.res=r.res|0}
+   if(r){for(const f of ['fx','en','imm','pvp'])if(r[f]!=null)it[f]=r[f];if(r.pvp)it.res=r.res|0}
    e[k]=it}
   vcK=key;vcE=e;return e};
  {const _st=st;st=function(){if(!hero||!hero.eq)return _st.apply(this,arguments);const real=hero.eq;hero.eq=virtEq();try{return _st.apply(this,arguments)}finally{hero.eq=real}}}
- {const _sl=statLines;statLines=function(it){if(it&&!it.vg){const o=[];if(it.fx&&FXN[it.fx])o.push(FXN[it.fx]+'-effekt');if(it.pw)o.push('Specialkraft');if(it.pvp)o.push('PvP-motstånd');if(VO_SLOTS.includes(it.s))o.push('Platsnivå '+((hero.vu||{})[it.s]|0));return o}return _sl.apply(this,arguments)}}
+ {const _sl=statLines;statLines=function(it){if(it&&!it.vg){const o=[];if(it.fx&&FXN[it.fx])o.push(FXN[it.fx]+'-effekt');if(it.pvp)o.push('PvP-motstånd');if(VO_SLOTS.includes(it.s))o.push('Platsnivå '+((hero.vu||{})[it.s]|0));return o}return _sl.apply(this,arguments)}}
  // ---- valvorber ----
  const voGain=(n,why)=>{hero.vo=(hero.vo|0)+n;try{pop(P.x,P.y-110,'+'+n+' valvorber'+(why?' ('+why+')':''),'#9fd0ff')}catch(e){}try{save&&save()}catch(e){}};
  let lastDeath=0;{const _di=die;die=function(){const was=P.dead>0,r=_di.apply(this,arguments);if(!was&&P.dead>0)lastDeath=Date.now();return r}}
@@ -1809,3 +1809,13 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  // 3) PvP: läkningen avtar 1 % per 10 s strid (minst 40 %), utöver den gamla −30 %
  let pvp0=0;{const _he=heal;heal=function(f){try{if(typeof pvpCtx==='function'&&pvpCtx()){const now=performance.now();if(!pvp0||now-pvp0>60000&&!P.duel)pvp0=now;f*=Math.max(.4,1-.01*Math.floor((now-pvp0)/10000))}else pvp0=0}catch(e){}return _he.call(this,f)}}
 }
+
+// ===== Legendariska krafter borttagna (Robin 23:39): nya föremål får ingen kraft, gamla tappar den vid inloggning =====
+{
+ const strip=it=>{if(it&&it.pw!=null)delete it.pw;return it};
+ {const _mk=mkItem;mkItem=function(){return strip(_mk.apply(this,arguments))}}
+ if(typeof mkSet==='function'){const _ms=mkSet;mkSet=function(){return strip(_ms.apply(this,arguments))}}
+ {const _bg=begin;begin=function(h){try{if(h){for(const it of (h.bag||[]))strip(it);for(const k in (h.eq||{}))strip(h.eq[k]);for(const it of (h.bank||[]))strip(it)}}catch(e){}return _bg.apply(this,arguments)}}
+}
+// Setbonusar borttagna (Robin 23:40): inga set räknas som aktiva
+{activeSet=function(){return null};setCount=function(){return {}}}

@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v226 · 2026-12-09 · Claude
+**Kategorier:** Föremål, Balans
+- Robin (23:39–23:40): **legendariska krafter** borttagna – `mkItem`/`mkSet` ger inga `pw`, och `pw` tas bort från väska, utrustning och bank vid inloggning (`begin`). Kopieras inte heller till de virtuella platsföremålen.
+- **Setbonusar** borttagna: `activeSet()` ger `null`, `setCount()` ger `{}`. Test: 5 setdelar på paladin 60 ger samma HP/skada som utan.
+- Kvar på föremål: utseende, elementeffekt (`fx`/`en`), PvP-motstånd på Gladiatorns.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v225 · 2026-12-09 · Claude
 **Kategorier:** Balans, PvP
 - Robin (23:37): alla level 60 ska vara lika starka tills platsuppgraderingen ger skillnad. `st()` räknar med `hero.par=0` – paragon ger ingen styrka (nivån finns kvar).
