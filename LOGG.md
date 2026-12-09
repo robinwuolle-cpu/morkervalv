@@ -55,6 +55,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v184 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, Fiske
+- Fiskets flöte hamnade vid fötterna i stället för ute i vattnet — orsaken var att kantbandet från v175 strandade fiskeställen: ställen som placerades intill vatten fick sitt vatten raderat när bandet skrevs över (borg 9 av 28 ställen, sjunken 1 av 28). fishBobber hittade inget vatten och föll tillbaka till spelarens position.
+- Ny fixFishSpots(Zn) i slutet av wCarveGates (efter wEdgeBand): strandade ställen flyttas till närmaste strandruta (BFS, max 80 rutor, deterministisk); ställen utan strand inom 80 rutor tas bort. Alla ställen bevarade: borg 28/28, sjunken 28/28, trask 28/28, stad 4/4.
+- Flötet syns nu redan under 3 s kast-kanalen (punkten räknas ut i startFish och ritas i draw()), och fishStart återanvänder samma punkt så flötet inte hoppar när minispelet startar. fishBobber-fallbacken vidgad från ±4 till ±6 rutor.
+- **Att veta:** verifierat med harness mot riktig genZone/fishBobber: 0/2112 fall vid fötterna efter fixen (ofixad v183: 112 fall). Flötets riktning under kanalen är fortfarande alltid mot stället (lkFull styr P.face) — höger spak siktar inte kastet, separat designbeslut. js/11-start.js och #fishG orörda.
+**Filer:** js/10-v11.js, js/9-v10.js, js/3-strid.js, js/5-grafik.js, index.html, test.html, version.json
+
 ### v183 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Grafik 2D, Buggfix
 - Arena-rummet: hjälten syns nu i rummet under nedräkningen. Rummen ritades i v5World-fasen (efter hjälten), så det opaka stengolvet målade över hjälten — bara huvudet/namnet stack upp. Rummen ritas nu i v5Floor-fasen, under figurerna.

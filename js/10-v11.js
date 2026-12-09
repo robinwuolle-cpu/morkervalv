@@ -194,7 +194,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=183;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=184;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1351,6 +1351,20 @@ function wGate(Zn,d){const N=Zn.N,c=Zn.z==='stad'?23:Math.floor(N/2);return d===
 // klippt sönder landremsan — och wOpenEdges strandrör sedan bara rutor som fortfarande
 // är mur, så bandet överlever dit.
 const WBAND=12;
+/* fiskeställen som tappat sitt vatten när kantbandet skrevs över (v175) flyttas till närmaste strand — annars hamnar flötet vid fötterna (fishBobber hittar inget vatten inom strålen/fallbacken). Ställen utan strand inom 80 rutor tas bort. */
+function fixFishSpots(Zn){const N=Zn.N,M=Zn.M,t=(x,y)=>x<0||y<0||x>=N||y>=N?1:M[y*N+x];
+ const shore=(x,y)=>t(x,y)===0&&(t(x+1,y)===3||t(x-1,y)===3||t(x,y+1)===3||t(x,y-1)===3);
+ const seen=new Set();
+ for(const f of Zn.fish){const tx=Math.floor(f.x/T),ty=Math.floor(f.y/T);
+  if(shore(tx,ty)){seen.add(ty*N+tx);continue}
+  let found=null;const q=[[tx,ty,0]],vis=new Set([ty*N+tx]);
+  for(let h=0;h<q.length&&!found;h++){const [x,y,d]=q[h];if(d>=80)continue;
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=ny*N+nx;
+    if(nx<1||ny<1||nx>=N-1||ny>=N-1||vis.has(k))continue;vis.add(k);
+    if(shore(nx,ny)&&!seen.has(k)){found=[nx,ny];break}q.push([nx,ny,d+1])}}
+  if(found&&!seen.has(found[1]*N+found[0])){f.x=(found[0]+.5)*T;f.y=(found[1]+.5)*T;seen.add(found[1]*N+found[0])}
+  else f._dry=1}
+ Zn.fish=Zn.fish.filter(f=>!f._dry)}
 function wEdgeBand(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
  const side=(d,k,j)=>d==='n'?[k,j]:d==='s'?[k,N-1-j]:d==='w'?[j,k]:[N-1-j,k];
  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v};
@@ -1381,6 +1395,7 @@ function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
   const C=Zn.C,g=wGate(Zn,d),ex=d==='w'?3:d==='e'?N-4:g.x,ey=d==='n'?3:d==='s'?N-4:g.y,ns=Math.round(Math.hypot(ex-C,ey-C)*1.3);for(let s2=0;s2<=ns;s2++){const t=s2/ns;disk(Math.round(C+(ex-C)*t+Math.sin(t*7+d.charCodeAt(0))*4*(1-t)),Math.round(C+(ey-C)*t+Math.cos(t*6+d.charCodeAt(0))*4*(1-t)),2)}}
  // delat kantband över gränsen (efter vägarna, före skyltar/minikarta)
  wEdgeBand(Zn);
+ fixFishSpots(Zn); // ställen som tappat sitt vatten i bandet flyttas till närmaste strand
  Zn.portals=Zn.portals.filter(p=>!(WOUT.has(p.to)||(z!=='stad'&&p.to==='stad')));
  Zn.labels=Zn.labels||[];for(const e of Zn.exits){const g=wGate(Zn,e.d),off=7,lx=e.d==='w'?off:e.d==='e'?N-1-off:g.x,ly=e.d==='n'?off:e.d==='s'?N-1-off:g.y;Zn.labels.push({x:(lx+.5)*T,y:(ly+.5)*T-30,t:(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to]+(ZLV[e.to]?' · nv '+ZLV[e.to][0]+'–'+ZLV[e.to][1]:'')})}
  try{zeMini(Zn)}catch(e){}}

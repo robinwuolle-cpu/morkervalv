@@ -140,7 +140,7 @@ function finishGather(n){const pk=n.ore?'gruv':'ort',req=NEEDP[n.tier],sk=hero.p
  const gain=sk<req+40?1:.3;profUp(pk,gain);n.cd=performance.now()+90000;pop(n.x,n.y-30,'+'+amt+' '+MATN[n.m],'#c9f2a0');gainXp(3+n.tier*4);cntAdd('gather');
  if(n.ore&&Math.random()<.12){const gk=Object.keys(GEMS)[Math.random()*4|0];gainMat(gk,1);pop(n.x,n.y-50,'+1 '+GEMS[gk].n,GEMS[gk].c);profUp('juvel',.5)}dirty=1}
 function gainMat(k,v){hero.mat[k]=(hero.mat[k]||0)+v;questMat(k,v)}
-function startFish(f){chan={k:'fish',f,t:3,m:3,x:P.x,y:P.y}}
+function startFish(f){chan={k:'fish',f,t:3,m:3,x:P.x,y:P.y};if(f)try{f.bb=fishBobber()}catch(e){}}
 function finishFish(f){const ok=Math.random()<.55+hero.prof.fiske/250;f.cd=performance.now()+20000;cntAdd('fish');profUp('fiske',ok?1:.4);if(!ok){pop(P.x,P.y-60,'Den slank undan','#8fd0ff');return}gainMat(f.f,1);pop(P.x,P.y-60,'+1 '+MATN[f.f],'#8fd0ff');gainXp(6);dirty=1}
 function openChest(c){if(hero.ch.includes(c.id))return;hero.ch.push(c.id);cntAdd('chests');const g2=Math.round(c.lv*20*(.7+Math.random()*.6));hero.gold+=g2;pop(c.x,c.y-40,'+'+g2+' guld','#f2d04a');
  const it=mkItem(c.lv,.3,hero.cls);if(!bagAdd(it))loot.push({x:c.x,y:c.y+30,k:'sak',it});else msg('Kistan innehöll: '+it.n);if(Math.random()<.1)loot.push({x:c.x,y:c.y+30,k:'sak',it:mkPet(['drake','spokkatt','kraka'][Math.random()*3|0])});fx.push({k:'ring',x:c.x,y:c.y,r:60,c:'#f2d04a',t:.6,m:.6});snd('coin');dirty=1}
