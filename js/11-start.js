@@ -9,7 +9,7 @@ function drawPrev(){drawPrevOn($('#prev'),cls,race,{w:CL[cls].w,ap:app},prevF)}
  const up=()=>{prevDrag=null;pv.style.cursor='grab'};pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)}
  const rl=$('#rotL'),rr=$('#rotR'),rf=$('#rotF');if(rl)rl.onclick=()=>{prevF+=Math.PI/4;drawPrev()};if(rr)rr.onclick=()=>{prevF-=Math.PI/4;drawPrev()};if(rf)rf.onclick=()=>{prevF=Math.PI/2;drawPrev()}}
 let mkOpen='';
-function picker(){const cats=$('#mkCats');if(!cats)return;const K=Object.keys(RC).filter(k=>!RC[k].hidden),C=Object.keys(CL),fem=(app[9]|0)===1;
+function picker(){const cats=$('#mkCats');if(!cats)return;const K=Object.keys(RC).filter(k=>!RC[k].hidden),C=Object.keys(CL).filter(c=>!CL[c].hidden),fem=(app[9]|0)===1;
  const sw=c=>el('i',{className:'sw',style:'background:'+c});
  const AP=[['Frisyr',HS,0],['Hårfärg',HC,1,1],['Skägg',BD,2],['Krigsmålning',TP,3],['Ögon',EC,4,1],['Kropp',BOD,5],['Horn',HRN,6],['Svans',TAIL,7],['Ärr',SCAR,8]].filter(r=>!(fem&&r[2]===2));
  const rows=[{k:'gen',n:'Kön',len:2,cur:app[9]|0,set:j=>setGen(app,j),val:()=>GEN[app[9]|0],body:()=>genButtons(app,picker)},
@@ -1853,3 +1853,5 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(nerf)}catch(e){return l}}}
  if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(nerf)}catch(e){return l}}}
 }
+// Bara Paladin, Warrior, Rogue och Priest går att välja för nya hjältar (Robin 00:05). Befintliga hjältar av andra klasser finns kvar.
+{const KEEP=['paladin','krigare','rogue','prast'];for(const c of Object.keys(CL))if(!KEEP.includes(c))CL[c].hidden=1}
