@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Patch notes vid inloggning och överlapp i hjälteskaparen på kort mobil | js/10-v11.js, index.html, test.html, version.json | 2026-12-09 |
 
 ## Att göra (från Robin)
 
