@@ -70,7 +70,7 @@ catch(e){console.error(e);say('Kunde inte ladda: '+e.message+'. Sidan måste öp
 const grid=K.blockMap(town.model,town.posed);
 /* inbäddat läge (?inb=1): byn ligger över Kronstads spel; stationer ur stationer.json, tangenter och slag kommer från huvudspelet */
 const EMB=/[?&]inb=1/.test(location.search);let SLOTS=null;
-if(EMB){document.body.classList.add('inb');try{SLOTS=await (await fetch('startby/stationer.json?v=2')).json()}catch(e){say('Kunde inte läsa stationer: '+e.message)}}
+if(EMB){document.body.classList.add('inb');try{SLOTS=await (await fetch('startby/stationer.json?v=4')).json()}catch(e){say('Kunde inte läsa stationer: '+e.message)}}
 const lbl=$('#lbls'),LB=[];
 if(SLOTS)for(const s of [...SLOTS.st,...SLOTS.portals.map(p=>({n:p.n,x:p.x,z:p.z})),...SLOTS.doors]){const d=document.createElement('div');d.className='lb';d.textContent=s.n;lbl.append(d);LB.push({d,x:s.x,z:s.z})}
 const chanEl=document.createElement('div');chanEl.className='lb cb';lbl.append(chanEl);/* laddningsbar ovanför hjälten vid kanalisering (tp/hemsten m.fl.) */

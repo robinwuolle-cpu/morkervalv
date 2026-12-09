@@ -141,6 +141,12 @@
  ],
  "portals": [
   {
+   "to": "aska",
+   "n": "Glödängarna",
+   "x": 0.0,
+   "z": 17.0
+  },
+  {
    "to": "raid",
    "n": "Raidportalen",
    "x": 15.2,

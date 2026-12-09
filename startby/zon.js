@@ -163,7 +163,19 @@ function buildMap(N,M){for(const c of chunks)gl.deleteVertexArray(c.vao);chunks=
     if(wall(nb[3])&&(hn=hAt(x-1,y))<H)quad(B,[x,hn,y],[x,hn,y+1],[x,H,y+1],[x,H,y],sd.map(v=>v*.75));}}
   {const x1=Math.min(N,cx+CH),y1=Math.min(N,cy+CH);quad(B,[cx,-.3,cy],[x1,-.3,cy],[x1,-.3,y1],[cx,-.3,y1],F[0]);/* underplatta under hela chunken — tätar varenda springa under kartan så himlen aldrig syns igenom */}
   if(B.p.length){const g=upload(B);g.cx=cx+CH/2;g.cy=cy+CH/2;chunks.push(g)}}
- if(isAr){const B=Buf();arRimCrowd(B);if(B.p.length){const g=upload(B);g.cx=15;g.cy=15;chunks.push(g)}}}
+ if(isAr){const B=Buf();arRimCrowd(B);if(B.p.length){const g=upload(B);g.cx=15;g.cy=15;chunks.push(g)}}
+ /* marken fortsätter utanför öppna kanter (grannzonen ligger där — 2D ritar den i wNbDraw,
+    js/10-v11.js). Utan den slutar världen tvärt vid kanten och man ser himlen där grannen
+    borde vara. Kanterna hittas i M (wCarveGates öppnar dem); slutna kanter får ingen
+    förlängning. En chunk per kant så avståndsutgallringen i draw() fungerar (centrum på kanten). */
+ const APRON=32,apTile=(B,x,y)=>{const h=hash(x,y,1),h2=hash(x,y,2),f=F[(h*4)|0],k=.88+.2*h2,col=f.map(v=>v*k);
+  tri(B,[x,jC(x,y+1),y+1],[x+1,jC(x+1,y+1),y+1],[x+1,jC(x+1,y),y],col);tri(B,[x,jC(x,y+1),y+1],[x+1,jC(x+1,y),y],[x,jC(x,y),y],col.map(v=>v*1.06))};
+ const apRun=row=>{const runs=[];let s=-1;for(let i=0;i<=N;i++){const open=i<N&&row(i)===0;if(open&&s<0)s=i;if(!open&&s>=0){if(i-s>=3)runs.push([s,i-1]);s=-1}}return runs};
+ const apEdge=(x0,x1,y0,y1,cx,cy)=>{const B=Buf();for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)apTile(B,x,y);if(B.p.length){const g=upload(B);g.cx=cx;g.cy=cy;chunks.push(g)}};
+ for(const [s,e] of apRun(i=>M[i]))apEdge(s,e,-APRON,-1,(s+e)/2,-APRON/2);/* norr */
+ for(const [s,e] of apRun(i=>M[(N-1)*N+i]))apEdge(s,e,N,N+APRON-1,(s+e)/2,N+APRON/2);/* söder */
+ for(const [s,e] of apRun(i=>M[i*N]))apEdge(-APRON,-1,s,e,-APRON/2,(s+e)/2);/* väster */
+ for(const [s,e] of apRun(i=>M[i*N+N-1]))apEdge(N,N+APRON-1,s,e,N+APRON/2,(s+e)/2);/* öster */}
 function buildProps(st){const B=Buf(),w=lin([226,226,230]);
  for(const n of st.nodes||[]){if(!n.a)continue;const x=n.x/UNIT,z=n.y/UNIT;
   if(n.o){box(B,x,0,z,.5,.34,.5,lin([96,110,140]));box(B,x+.08,.34,z-.04,.28,.4,.28,lin([150,176,220]))}

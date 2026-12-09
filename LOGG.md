@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Knyta ihop zonerna i 3D — gå från Kronstad söderut (OBS: 15-zon3d delas med Claudes raid — utredning först, ingen ändring där utan samordning) | startby/zon.js, js/15-zon3d.js | 2026-12-09 |
 | Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
 
 ## Att göra (från Robin)
@@ -55,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v161 · 2026-12-09 · Muse
+**Kategorier:** 3D, UI
+- Zonerna hänger nu ihop i 3D: gå söderut genom Kronstads södra port så reser du till Aska (Glödängarna) — och tillbaka norrut via Askas grind. 2D var redan ihopkopplad; gapet fanns bara i 3D. Ny skylt "Glödängarna" vid porten, och marken fortsätter 32 rutor ut bortom öppna kanter så man inte går ut i tomma luften.
+- **Att veta:** inte sömlöst — samma hårda klipp som vid alla zonbyten idag, men utlöst genom att gå. Äkta sömlöshet kräver total omskrivning (steg 2). Anti-studs: grinden beväpnas på nytt först när man lämnat porten. Duell/PvP hoppar över triggern. js/15-zon3d.js är orörd förutom ?v=-referensen till zon.html (17→18, cache).
+**Filer:** `js/14-stad3d.js`, `startby/zon.js`, `startby/spel.js`, `startby/stationer.json`, `startby/skapa.py`, `js/15-zon3d.js` (bara ?v=)
 
 ### v159 · 2026-12-09 · Muse
 **Kategorier:** 3D, Innehåll

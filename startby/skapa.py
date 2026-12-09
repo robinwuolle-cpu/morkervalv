@@ -475,6 +475,7 @@ for k,n,kat,x,z in ST:
     r=vand(x,z)
     m=stone(k) if k=='wp' else tavla() if k=='board' else staty() if k=='hof' else stall(kat,k)
     place('Stand_'+k,m,x,z,r,1.2);SL['st'].append({'k':k,'n':n,'x':x,'z':z})
+SL['portals'].append({'to':'aska','n':'Glödängarna','x':0.0,'z':17.0}) # Södra porten: skylt vid portöppningen (ingen ny geometri — porten, tornen och vägen finns redan i kartan; övergången styrs av js/14-stad3d.js)
 place('Portal_raid',portbage(),16.6,-1.0,vand(16.6,-1.0),1.5);SL['portals'].append({'to':'raid','n':'Raidportalen','x':15.2,'z':-1.0})
 for i,(n,x,z,r) in enumerate((('Stugan vid dammen',-13.2,9.4,.2),('Väverskans hus',12.0,2.4,-1.4),('Fiskarens hus',-1.8,10.6,0))):
     place('Dorr_%d'%(i+1),dorr(),x,z,r,.4);SL['doors'].append({'n':n,'i':[5,6,8][i],'x':x,'z':z})

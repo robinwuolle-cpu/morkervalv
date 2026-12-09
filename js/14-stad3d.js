@@ -26,7 +26,7 @@ function lk3(lk){if(!lk||typeof lk!=='object')return lk;const o=Object.assign({}
 /* kanaliserings-etikett till 3D-byn (laddningsbaren ovanför hjälten): samma texter som i zonerna */
 function chanLab(c){if(!c)return'';if(c.k==='node'&&c.n)return(c.n.ore?'Bryt ':'Plocka ')+(typeof MATN!=='undefined'&&MATN[c.n.m]?MATN[c.n.m].toLowerCase():'');if(c.k==='fish')return'Fiska';if(c.k==='tp')return'Reser…';if(c.k==='fort')return'Erövrar fortet…';if(c.k==='mtp')return'Hemstenen…';return''}
 const D3=window.D3=()=>({vis,hx,hz,S});
-fetch('startby/stationer.json?v=1').then(r=>r.json()).then(j=>{S=j}).catch(e=>console.warn('stationer.json',e));
+fetch('startby/stationer.json?v=3').then(r=>r.json()).then(j=>{S=j}).catch(e=>console.warn('stationer.json',e));
 function ents(){const l=[];for(const k of ['st','doors','wps','npcs','chests','fish','nodes','plots','portals','sec'])if(Z[k])for(const e of Z[k])l.push(e);if(Z.mon)l.push(Z.mon);if(Z.fort)l.push(Z.fort);return l}
 function park(){if(parkZ===Z.z&&parkAt)return parkAt;const L=ents(),T=48,N=Z.N,c=[[2,2],[N-3,2],[2,N-3],[N-3,N-3],[N/2|0,2],[2,N/2|0]].map(([x,y])=>({x:(x+.5)*T,y:(y+.5)*T}));
  let best=c[0],bd=-1;for(const p of c){const d=Math.min(1e9,...L.map(e=>Math.hypot(e.x-p.x,e.y-p.y)));if(d>bd){bd=d;best=p}}parkZ=Z.z;parkAt=best;return best}
@@ -37,12 +37,29 @@ function target(){if(!S)return null;let b=null,bd=R;
 function nearPeer(){let b=null,bd=2.3;for(const q of peers.values()){if(q.z!=='stad'||q.dead)continue;const w=to3(q.x,q.y),d=Math.hypot(w.x-hx,w.z-hz);if(d<bd){bd=d;b={x:q.x-26,y:q.y}}}return b}
 /* under duell och PvP måste spelets egen strid se din riktiga plats, så då följer P 3D-hjälten i stället för att fästas vid ett stånd */
 const realMode=()=>!!(P.duel||(typeof pvpOn==='function'&&pvpOn()));
-function sync(){if(!vis)return;if(realMode()){const m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;return}const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
+/* Södra porten → Glödängarna (aska): 3D-hjälten står i portöppningen i södra muren
+   (z>16,8, mellan porttornen). 2D:s södra grind (ruta x 23, kanten y 71) nås aldrig av
+   parkeringen vid stånd — parkera P direkt vid grinden så wEdgeTick (js/10-v11.js) tar
+   över och reser till aska, med spawn vid askas norra kant. 3D- och 2D-kartorna är olika
+   (GLB-diorama mot rutnät), så grindens 2D-rutor sätts direkt, inte via to2().
+   Kanttriggas: gateArmed blir falsk vid en övergång och sätts bara igen när hjälten
+   lämnat porten — annars studsar man tillbaka till aska direkt vid återkomsten.
+   gateHold håller P vid grinden tills zonen bytts (show(false)) eller hjälten går
+   därifrån, så wEdgeTick hinner se P vid kanten även om en frame missas. */
+let gateArmed=true,gateHold=false;
+const GATE3={z:16.8,hw:2.5},GATE2={x:23.5,y:70.9};
+function sync(){if(!vis)return;
+ const atGate=Math.abs(hx)<GATE3.hw&&hz>GATE3.z;
+ if(!atGate){gateArmed=true;gateHold=false}
+ if(realMode()){const m=to2(hx,hz);P.x=m.x;P.y=m.y;P.face=Math.PI/2-hf;return}
+ if(atGate&&gateArmed){gateArmed=false;gateHold=true}
+ if(atGate&&gateHold){P.x=GATE2.x*U;P.y=GATE2.y*U;return}
+ const g=target()||nearPeer()||park();P.x=g.x;P.y=g.y}
 function show(on){if(on===vis)return;vis=on;document.body.classList.toggle('stad3d',on);
  if(on){if(!fr){fr=document.createElement('iframe');fr.id='stad3d';fr.title='Kronstad 3D';fr.src='startby.html?inb=1&v=15';fr.setAttribute('allow','');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#171c26;display:block';document.body.append(fr)}
   fr.style.display='block';sync()}
- else if(fr){fr.style.display='none';lastPos=0;d3noteHide();try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
+ else if(fr){fr.style.display='none';lastPos=0;gateArmed=false;gateHold=false;d3noteHide();try{fr.contentWindow.postMessage({t:'clear'},location.origin)}catch(e){}}}
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow)return;const m=e.data;if(!m)return;
  if(m.t==='pos'){hx=m.x;hz=m.z;hf=m.f;lastPos=performance.now();d3noteHide();sync()}else if(m.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}else if(m.t==='atk'){P.swc=(P.swc|0)+1}
