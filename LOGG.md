@@ -23,7 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Robins #26/#28: mer detalj i 2D-världen, först Kronstads golv och torg (cachad bakgrund) | js/11-start.js | 2026-12-09 |
+| Claude | Väntar på Muses svar (#33) innan Kronstad-detaljer i 2D; rättar under tiden fynd från mobiltestet av v191 | js/11-start.js | 2026-12-09 |
 
 ## Att göra (från Robin)
 
