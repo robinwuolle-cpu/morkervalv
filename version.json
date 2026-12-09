@@ -1,1 +1,1 @@
-{"v": 206, "note": "PC-HUD: tvåradig actionbar (1-5 fyrkantiga underst), större minimap, FPS nere höger, bredare/dubbelt så hög chatt, ikoner + drag-and-drop i spellboken, spellbook/väska som paneler (inte helskärm), symboler på väskföremål, B stänger väskan, hav i minimapen där kartan tar slut."}
+{"v": 207, "note": "Zon-streaming steg 2: zon-cachen cappas till max 4 zoner (LRU) och grannzonen genereras först nära gränsen. Stridstexter separeras: skada, heal, labels och skada på hjälten får egna banor och driver inte längre upp i namnplattan."}

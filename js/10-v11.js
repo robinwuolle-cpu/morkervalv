@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=206;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=207;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1820,7 +1820,8 @@ addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLower
 {const _fhH=fixHero;fixHero=function(h){const n=_fhH(h);if(n&&h){if(h.hs&&typeof h.hs==='object'&&ZN[h.hs.z])n.hs={z:String(h.hs.z),x:num(h.hs.x),y:num(h.hs.y),n:clean(h.hs.n||'').slice(0,30)};n.hsT=num(h.hsT);if(h.lk2&&typeof h.lk2==='object')n.lk2={w:String(h.lk2.w||''),b:(Array.isArray(h.lk2.b)?h.lk2.b:[]).map(String).slice(0,40)}}return n}}
 /* ---------- 1: sömlösa kanter ---------- */
 {const _flS=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flS(x0,x1,y0,y1,tm);try{if(!Z||!Z.exits)return;const N=Z.N,W2=N*T;
- for(const e of Z.exits){if(!e.full)continue;const zt=getZone(e.to);if(!zt||!zt.mm)continue;const Nt=zt.N,s=T*N/Nt;
+ for(const e of Z.exits){if(!e.full)continue;const _ptx=(typeof P!=='undefined'&&P)?P.x/T:1e9,_pty=(typeof P!=='undefined'&&P)?P.y/T:1e9,_pd=e.d==='n'?_pty:e.d==='s'?N-1-_pty:e.d==='w'?_ptx:N-1-_ptx;if(_pd>15)continue; // streaming steg 2 (v207): samma 15-rutorsgräns som wNbDraw — annars genereras grannen varje bildruta här
+  const zt=getZone(e.to);if(!zt||!zt.mm)continue;const Nt=zt.N,s=T*N/Nt;
   let dx=0,dy=0;if(e.d==='e')dx=W2;else if(e.d==='w')dx=-Nt*s;else if(e.d==='s')dy=W2;else dy=-Nt*s;
   if(dx+Nt*s<camX||dx>camX+W/ZOOM+T||dy+Nt*s<camY||dy>camY+H/ZOOM+T)continue;
   g.save();g.imageSmoothingEnabled=false;g.globalAlpha=.85;g.drawImage(zt.mm,dx,dy,Nt*s,Nt*s);g.globalAlpha=1;
@@ -2704,7 +2705,19 @@ function wNbDraw(tm){if(!Z||!Z.exits||Z.inside||(typeof GM!=='undefined'&&GM.on)
   gr.addColorStop(0,'rgba(5,10,16,0)');gr.addColorStop(1,'rgba(5,10,16,.6)');g.fillStyle=gr;g.fillRect(Math.min(tx0,tx1)*T,Math.min(ty0,ty1)*T,(Math.abs(tx1-tx0)+1)*T,(Math.abs(ty1-ty0)+1)*T);g.restore()}
  for(const e of Z.exits){if(!e.to||!WGR[Z.z]||WGR[Z.z][e.d]!==e.to)continue;const d=e.d;
   let tx0,tx1,ty0,ty1;if(d==='n'){if(vy0>=0)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=vy0;ty1=-1}else if(d==='s'){if(vy1<N)continue;tx0=Math.max(0,vx0);tx1=Math.min(N-1,vx1);ty0=N;ty1=vy1}else if(d==='w'){if(vx0>=0)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=vx0;tx1=-1}else{if(vx1<N)continue;ty0=Math.max(0,vy0);ty1=Math.min(N-1,vy1);tx0=N;tx1=vx1}
-  let Zt;try{Zt=getZone(e.to)}catch(er){continue}if(!Zt||!Zt.M)continue;const Nt=Zt.N,od=WOPP[d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;
+  // streaming steg 2 (v207): grannen genereras först när spelaren är ≤15 rutor från kanten.
+  // Tills dess ritas remsan från vårt eget kantband (wEdgeBand gör bandet byte-identiskt på
+  // båda sidor ≤12 rutor djupt för fulla kanter; djupare än så kläms till rad 11). Utan granne:
+  // ingen dekor, bara terräng + samma dimma som vanligt. För stads-kanter (inget band) är
+  // speglingen approximativ — men stadskanten är tvungen land 7–8 rutor djupt, så det ser rätt ut.
+  const _ptx=(typeof P!=='undefined'&&P)?P.x/T:1e9,_pty=(typeof P!=='undefined'&&P)?P.y/T:1e9;
+  const _pd=d==='n'?_pty:d==='s'?N-1-_pty:d==='w'?_ptx:N-1-_ptx;
+  let Zt=null;if(_pd<=15){try{Zt=getZone(e.to)}catch(er){}}
+  if(!Zt||!Zt.M){ // fallback: spegla eget kantband ut över kanten
+   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){let k;if(d==='n')k=-1-ty;else if(d==='s')k=ty-N;else if(d==='w')k=-1-tx;else k=tx-N;if(k<0)continue;const kk=Math.min(k,11);let mx,my;if(d==='n'){mx=tx;my=kk}else if(d==='s'){mx=tx;my=N-1-kk}else if(d==='w'){mx=kk;my=ty}else{mx=N-1-kk;my=ty}if(mx<0||my<0||mx>=N||my>=N)continue;const v=Z.M[my*N+mx],sx=tx*T,sy=ty*T;if(v===0)floorTile(sx,sy,mx,my);else if(v===3)waterTile(sx,sy,mx,my,tm);else wallTile(sx,sy,mx,my,tm)}
+   g.save();let gr;if(d==='n'){gr=g.createLinearGradient(0,0,0,ty0*T)}else if(d==='s'){gr=g.createLinearGradient(0,N*T,0,(ty1+1)*T)}else if(d==='w'){gr=g.createLinearGradient(0,0,tx0*T,0)}else{gr=g.createLinearGradient(N*T,0,(tx1+1)*T,0)}
+   gr.addColorStop(0,'rgba(10,8,12,0)');gr.addColorStop(.25,'rgba(10,8,12,0)');gr.addColorStop(1,'rgba(10,8,12,.5)');g.fillStyle=gr;if(d==='n'||d==='s')g.fillRect(tx0*T,Math.min(ty0,ty1)*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);else g.fillRect(Math.min(tx0,tx1)*T,ty0*T,(tx1-tx0+1)*T,(ty1-ty0+1)*T);g.restore();continue}
+  const Nt=Zt.N,od=WOPP[d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;
   const map=a=>e.full&&gx.full?a*Nt/N:gx.c+.5+(a-(e.c+.5));
   const Zs=Z;Z=Zt;try{
    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){let ntx,nty;if(d==='n'||d==='s'){ntx=Math.floor(map(tx+.5));nty=d==='n'?Nt+ty:ty-N}else{nty=Math.floor(map(ty+.5));ntx=d==='w'?Nt+tx:tx-N}
@@ -2735,7 +2748,16 @@ function miniNb(){if(!Z||!Z.exits||!Z.mm||Z.inside)return;const s=208,span=40,k=
  const X=x=>(x-tx)*k+s/2,Y=y=>(y-ty)*k+s/2,B=5;
  for(const e of Z.exits){if(!e.to||!WGR[Z.z]||WGR[Z.z][e.d]!==e.to)continue;const d=e.d;
   if(d==='n'&&ty>span/2+1||d==='s'&&ty<N-span/2-1||d==='w'&&tx>span/2+1||d==='e'&&tx<N-span/2-1)continue;
-  let Zt;try{Zt=getZone(e.to)}catch(er){continue}if(!Zt||!Zt.mm)continue;const Nt=Zt.N,gx=(Zt.exits||[]).find(x=>x.d===WOPP[d]);if(!gx)continue;
+  // streaming steg 2 (v207): samma 15-rutorsgräns som wNbDraw — tills grannen genererats
+  // speglas vårt eget kantband (12 rutor) i minimapen i stället för grannens mm.
+  // Grannens kant rad Nt-1-k är byte-identisk med vår rad k (wEdgeBand, fulla kanter).
+  const _pd=d==='n'?ty:d==='s'?N-ty:d==='w'?tx:N-tx;
+  let Zt=null;if(_pd<=15){try{Zt=getZone(e.to)}catch(er){}}
+  if(!Zt||!Zt.mm){mc.save();mc.beginPath();
+   if(d==='n')mc.rect(X(0),Y(-12),N*k,12*k);else if(d==='s')mc.rect(X(0),Y(N),N*k,12*k);else if(d==='w')mc.rect(X(-12),Y(0),12*k,N*k);else mc.rect(X(N),Y(0),12*k,N*k);mc.clip();
+   for(let i=0;i<12;i++){if(d==='n')mc.drawImage(Z.mm,0,i,N,1,X(0),Y(-1-i),N*k,k);else if(d==='s')mc.drawImage(Z.mm,0,N-1-i,N,1,X(0),Y(N+i),N*k,k);else if(d==='w')mc.drawImage(Z.mm,i,0,1,N,X(-1-i),Y(0),k,N*k);else mc.drawImage(Z.mm,N-1-i,0,1,N,X(N+i),Y(0),k,N*k)}
+   mc.restore();continue}
+  const Nt=Zt.N,gx=(Zt.exits||[]).find(x=>x.d===WOPP[d]);if(!gx)continue;
   const full=e.full&&gx.full,sc=full?N/Nt:1,off=full?0:(gx.c-e.c);// grannens koordinat längs kanten = vår*1/sc + off
   mc.save();mc.beginPath();if(d==='n')mc.rect(X(0),Y(-Nt),N*k,Nt*k);else if(d==='s')mc.rect(X(0),Y(N),N*k,Nt*k);else if(d==='w')mc.rect(X(-Nt),Y(0),Nt*k,N*k);else mc.rect(X(N),Y(0),Nt*k,N*k);mc.clip();
   if(d==='n'||d==='s'){const x0=-off*sc,y0=d==='n'?-Nt:N;mc.drawImage(Zt.mm,0,0,Nt,Nt,X(x0),Y(y0),Nt*sc*k,Nt*k)}else{const y0=-off*sc,x0=d==='w'?-Nt:N;mc.drawImage(Zt.mm,0,0,Nt,Nt,X(x0),Y(y0),Nt*k,Nt*sc*k)}

@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v207 · 2026-12-09 · Muse
+**Kategorier:** Teknik, Strid, UI
+- **Zon-streaming steg 2 (Robin 21:18, 60-listans jobb 1).** Zon-cachen cappas till max 4 zoner (LRU, äldsta icke-aktuella åker ut först). En evictad zon återskapas identiskt från sitt seed — läger-respawn (`Z.cs`) och nod-/fiske-cooldowns bevaras över eviction i `ZSTATE`; minikartan (172 KB/zon) droppas först vid eviction och ritas om från `M`. Nuvarande zon, spelarkartor (`gm:`) och arena-instanser (`ar1:`) evictas aldrig. Grannzonen genereras först när spelaren är ≤15 rutor från kanten; tills dess ritas remsan speglad från eget kantband (byte-identiskt per `wEdgeBand`).
+- **Stridstexter separeras (Robin 21:18, skärmbild).** Skadesiffror, heal, labels (Kombo!/Rullattack!) och skada på hjälten får egna banor med sidleds-spridning och driver inte längre rakt upp i namnplattan. Max 7 pops per ankare, globalt tak 48. Färger och storlekar orörda; namnplattan (−127/−112/−107) orörd.
+- **Att veta:** Båda patcharna verifierades var för sig av Baxter mot v205-bas (zon-streaming harness 84/84, stridstext 50/50) och sammanslagna mot live v206 av Baxter: `git apply --check` OK per patch, byte-identisk sammanslagning, `node --check` OK på alla 5 ändrade JS-filer, båda harnesserna körda mot sammanslagna trädet — enda felen är deras egna versionsförväntningar (v207 vs v208, "bara två filer fick ny ?v=") eftersom versionen nu är gemensam v207. Mätning: 10 zoner ~3 MB → cappad till 4 max ~1,2 MB; vildmarkszon ~65–112 ms att generera. Ej live-testat — kolla zonbyte fram/bakåt, världskartan och strid med crit+Kombo samtidigt live.
+**Filer:** `js/1-grund.js`, `js/2-regler.js`, `js/3-strid.js`, `js/4-system.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v206 · 2026-12-09 · Muse
 **Kategorier:** UI, Buggfix, Grafik 2D
 - PC-HUD: tvåradig actionbar — 1–5 fyrkantiga på egen rad underst, attack/ult/dryck/mat/rulla/parera/ras i raden ovanför (bara layout, samma knappar).

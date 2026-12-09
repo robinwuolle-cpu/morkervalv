@@ -137,7 +137,45 @@ function genZone(z){
 const ZONES={};
 let Z=null;
 const HOUSES=[[30,12,12,6,'Auktionshuset'],[12,31,7,8,'Smedjan'],[53,31,7,8,'Alkemisten'],[13,13,7,6,'Handlaren'],[50,12,8,6,'Banken'],[55,48,7,8,'Stugan vid dammen'],[12,50,8,7,'Väverskans hus'],[55,19,6,4,'Juveleraren'],[12,60,8,5,'Fiskarens hus'],[19,24,5,4,'Barberaren'],[49,24,5,4,'Krogen']];
-const getZone=z=>ZONES[z]||(ZONES[z]=postGen(z.startsWith('hus:')?genInterior(+z.slice(4)):z==='ghall'?genHall():z.startsWith('hem:')?genHome(z):genZone(z)));
+/* ---------- zon-streaming steg 2 (v207): LRU-cache för zoner ----------
+   ZONES cappas till ZCACHE_MAX zoner. En zon som evictas återskapas
+   identiskt från sitt seed när spelaren går tillbaka (genZone är
+   deterministisk: rng(seed) + hash-baserade kanter) — utom stadens NPC-
+   utseenden (mkNpc slumpar klass/look), som är kosmetiska.
+   Sparat tillstånd som INTE sitter i Firebase/hero bevaras över eviction
+   i ZSTATE och läggs tillbaka vid återskapande: Z.cs (läger-respawn) och
+   noder/fiske-cooldowns (cd). Kistor (hero.ch) och uppdrag (hero) sitter
+   redan i hero. Admin-zondata (ZEDATA) läggs på av postGen varje gång.
+   Evictas aldrig: nuvarande zon (Z.z) och zoner getZone inte kan
+   återskapa (gm: = spelarens kartor, ar1: = arena-instanser). */
+const ZCACHE_MAX=4;
+const ZLRU=[]; // äldst först — bara zoner getZone skapat
+const ZSTATE={}; // z -> {cs, nodeCd:[], fishCd:[]}
+function zoneKeep(z){if(typeof Z!=='undefined'&&Z&&Z.z===z)return true;return z.indexOf('gm:')===0||z.indexOf('ar1:')===0}
+function zoneTouch(z){const i=ZLRU.indexOf(z);if(i>=0)ZLRU.splice(i,1);ZLRU.push(z)}
+function zoneDrop(z){const Zn=ZONES[z];if(!Zn)return;
+ const cds=a=>(a||[]).map(o=>o.cd||0);
+ const hasCd=cds(Zn.nodes).some(v=>v)||cds(Zn.fish).some(v=>v);
+ if((Zn.cs&&Object.keys(Zn.cs).length)||hasCd)ZSTATE[z]={cs:Zn.cs||{},nodeCd:cds(Zn.nodes),fishCd:cds(Zn.fish)};
+ delete Zn.mm; // minikartan (172 KB) droppas först — ritas om från M via zeMini vid behov
+ delete ZONES[z];
+ const li=ZLRU.indexOf(z);if(li>=0)ZLRU.splice(li,1)}
+function zoneRestore(Zn){const st=ZSTATE[Zn.z];if(!st)return;
+ if(st.cs){Zn.cs=Zn.cs||{};const camps=new Set((Zn.camps||[]).map(c=>c.id));
+  for(const k in st.cs)if(camps.has(k))Zn.cs[k]=st.cs[k]}
+ if(st.nodeCd&&st.nodeCd.length===(Zn.nodes||[]).length)Zn.nodes.forEach((n,i)=>{if(st.nodeCd[i])n.cd=st.nodeCd[i]});
+ if(st.fishCd&&st.fishCd.length===(Zn.fish||[]).length)Zn.fish.forEach((f,i)=>{if(st.fishCd[i])f.cd=st.fishCd[i]});
+ delete ZSTATE[Zn.z]}
+function zoneEvict(){let guard=0;
+ while(ZLRU.length>ZCACHE_MAX&&guard++<20){let vic=null;
+  for(const z of ZLRU){if(!ZONES[z]||zoneKeep(z))continue;vic=z;break}
+  if(!vic){ // bara skyddade zoner kvar: rensa döda LRU-poster, tillåt tillfällig overflow
+   for(let i=ZLRU.length-1;i>=0;i--)if(!ZONES[ZLRU[i]])ZLRU.splice(i,1);
+   break}
+  zoneDrop(vic)}}
+const getZone=z=>{const hit=ZONES[z];if(hit){zoneTouch(z);return hit}
+ const Zn=postGen(z.startsWith('hus:')?genInterior(+z.slice(4)):z==='ghall'?genHall():z.startsWith('hem:')?genHome(z):genZone(z));
+ ZONES[z]=Zn;zoneTouch(z);zoneRestore(Zn);zoneEvict();return Zn};
 const at=(x,y)=>x<0||y<0||x>=Z.N||y>=Z.N?1:Z.M[y*Z.N+x];
 const solid=(px,py)=>{const tx=Math.floor(px/T),ty=Math.floor(py/T),v=at(tx,ty);return v===1||v===2||(Z.fb&&Z.fb.has(ty*Z.N+tx))||(Z.wl&&Z.wl.size>0&&tx>=0&&ty>=0&&tx<Z.N&&ty<Z.N&&wallAt(ty*Z.N+tx))};
 const inWater=(px,py)=>at(Math.floor(px/T),Math.floor(py/T))===3;

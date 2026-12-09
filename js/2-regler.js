@@ -274,7 +274,35 @@ let LK={};
 let mobs=[],shots=[],fx=[],txt=[],loot=[],fullMsg=0,portalCd=0,chan=null,campT=0;
 const msgEl=$('#msg');let msgT=0;
 function msg(s){msgEl.textContent=s;msgEl.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>msgEl.classList.remove('on'),2800)}
-const pop=(x,y,s,c,sm)=>txt.push({x,y,s,c,t:1,sm:sm||0});
+/* Stridstext-banor (v208): alla pops steg rakt upp från samma punkt och lade sig
+   ovanpå varandra och namnplattan. pop() klassar nu varje text efter sträng/färg
+   och ger den egen bana: skadesiffror sprids i sidled och driver utåt, skada på
+   hjälten går åt vänster, heal åt höger, ord-labels (Kombo!, Rullattack m.fl.)
+   stiger långsamt och staplas i sidled (±85 px — uppåt finns bara namnplattan),
+   max stighöjd (cap) så inget driver upp i namnplattan, och max 7 pops per
+   ankare — äldsta tonas ut snabbare i stället för att staplas. Färger/storlekar
+   är orörda; renderingen i 5-grafik.js läser samma fält. */
+const popLane=(s,c)=>{
+ if(/^-\d+ HP$/.test(s))return 'hurt';
+ if(c==='#7dff9a')return 'heal';
+ if(/^[+-]?\d+!?$/.test(s))return 'dmg';
+ if(s[0]==='+')return 'loot';
+ return 'label'};
+let popSide=0;
+const pop=(x,y,s,c,sm)=>{
+ const lane=popLane(s,c);let ox=0,vx=0,vy=34,cap=46;
+ if(lane==='dmg'){ox=(popSide++%2?1:-1)*(18+Math.random()*12);vx=ox*2;cap=30}
+ else if(lane==='hurt'){ox=-30-Math.random()*10;vx=-16;vy=26;cap=40}
+ else if(lane==='heal'){ox=30+Math.random()*10;vx=16;vy=26;cap=40}
+ else if(lane==='label'){ox=(Math.random()-.5)*10;vy=16;cap=14;
+  let n=0;for(const t of txt)if(t.lane==='label'&&Math.abs(t.x-x)<170&&Math.abs(t.y-y)<60)n++;
+  if(n>0)ox=(n%2?1:-1)*85*Math.ceil(n/2)}
+ else{ox=(Math.random()-.5)*24;vy=30;cap=40}
+ x+=ox;
+ let near=0,old=null;for(const t of txt)if(Math.abs(t.x-x)<70&&Math.abs(t.y-y)<70){near++;if(!old)old=t}
+ if(near>=7&&old)old.t=Math.min(old.t,.2);
+ if(txt.length>=48)txt[0].t=Math.min(txt[0].t,.2);
+ txt.push({x,y,y0:y,s,c,t:1,sm:sm||0,lane,vx,vy,cap})};
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d};
 const dayPhase=()=>(Date.now()/1000/1200)%1;
 const isNight=()=>{const p=dayPhase();return p>.62&&p<.97};

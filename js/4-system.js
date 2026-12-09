@@ -86,7 +86,7 @@ if(P.dead<=0&&!flying())for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m
  for(const l of loot){if(P.dead<=0&&Math.hypot(l.x-P.x,l.y-P.y)<30&&pick(l))l.gone=1}
  loot=loot.filter(l=>!l.gone);if(loot.length>80)loot.splice(0,loot.length-80);
  for(const f of fx){f.t-=dt;if(f.k==='spark'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt}}fx=fx.filter(f=>f.t>0);
- for(const t of txt){t.t-=dt*.9;t.y-=dt*34}txt=txt.filter(t=>t.t>0);
+ for(const t of txt){t.t-=dt*.9;t.y-=dt*(t.vy||34);if(t.y0!=null&&t.y<t.y0-(t.cap||46))t.y=t.y0-(t.cap||46);if(t.vx)t.x+=t.vx*dt}txt=txt.filter(t=>t.t>0);
  for(const q of peers.values()){if(q.z!==Z.z)continue;const ox=q.x,oy=q.y;peerInterp(q,dt);const mv=Math.hypot(q.x-ox,q.y-oy);q.wk+=mv*.12;q.swing-=dt;if(mv>1&&Math.random()<(q.lk.mo?.4:SETG.lowfx?0:.1)&&!(q.lk.mo&&MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly))fx.push({k:'dust',x:q.x,y:q.y+2,t:.6,m:.6});petFollow(q,q.f,dt);
   if(q.lk.cp){q.cpx=q.cpx==null?q.x:q.cpx+(q.x+30-q.cpx)*Math.min(1,dt*3);q.cpy=q.cpy==null?q.y:q.cpy+(q.y+16-q.cpy)*Math.min(1,dt*3)}}
  if(P.duel){const q=peers.get(P.duel.with);if(!q||q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>900){P.duel=null;msg('Duellen avbröts')}}
