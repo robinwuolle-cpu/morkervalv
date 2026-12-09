@@ -1888,3 +1888,10 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  addEventListener('blur',()=>{if(AIM&&AIM.kb)AIM=null});
 }
 {const _sd=spDesc;spDesc=function(ab){return ab&&ab.d&&(ab.allyAim||ab.fseq||ab.ringHeal)?ab.d:_sd.apply(this,arguments)}}
+// ===== Manaåterhämtning (Robin 00:30): platsuppgraderingen ger också mana-regen, och healers får mer regen =====
+{
+ const MPR_MAX=.25; // +25 % manaåterhämtning vid alla platser på max
+ const upTot=()=>{const u=(hero&&hero.vu)||{};let t=0;for(const k of VO_SLOTS)t+=u[k]|0;return t};
+ {const _st=st;st=function(){const o=_st.apply(this,arguments);try{if(o&&hero){let m=MPR_MAX*upTot()/(VO_MAX*VO_SLOTS.length);const sp=specOf();if(sp&&sp.r==='heal')m+=.6;o.mpr=m}}catch(e){}return o}}
+ if(PANELS.vorb){const _pv=PANELS.vorb;PANELS.vorb=function(T){const r=_pv.apply(this,arguments);try{const m=Math.round(MPR_MAX*upTot()/(VO_MAX*VO_SLOTS.length)*1000)/10;pnlB.insertBefore(el('p',{className:'small'},'Varje nivå ger också manaåterhämtning: nu +'+String(m).replace('.',',')+' % (max +25 %). Healer-spec får dessutom +60 %.'),pnlB.children[2]||null)}catch(e){}return r}}
+}

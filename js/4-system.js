@@ -55,7 +55,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
    move(P,mx*spd*dt,my*spd*dt);if(P.lock<=0)P.face=Math.atan2(my,mx);P.walk+=dt*11*Math.min(1,l);if(P.em&&P.em.k!=='dans'||P.em&&now-P.em.t>4000)P.em=null}
   if(!fly&&P.wasFly)landSafe();P.wasFly=fly;
   if(atkHeld&&!chan&&!P.leap&&!CIN&&!P.roll)attack();
-  const rg=1+(S.regen||0);P.mp=Math.min(S.mmp,P.mp+dt*((2+hero.lvl*.25)*rg+(hero.cls==='magiker'?S.mmp*.01:0)));P.hp=Math.min(S.mhp,P.hp+dt*(.5+hero.lvl*.08)*(hero.cls==='druid'?2:1)*rg);
+  const rg=1+(S.regen||0);P.mp=Math.min(S.mmp,P.mp+dt*((2+hero.lvl*.25)*(rg+(S.mpr||0))+(hero.cls==='magiker'?S.mmp*.01:0)));P.hp=Math.min(S.mhp,P.hp+dt*(.5+hero.lvl*.08)*(hero.cls==='druid'?2:1)*rg);
   if(Z.shrine&&Math.hypot(P.x-Z.shrine.x,P.y-Z.shrine.y)<80){P.hp=Math.min(S.mhp,P.hp+S.mhp*.5*dt);P.mp=Math.min(S.mmp,P.mp+S.mmp*.5*dt)}
   if(portalCd<=0&&!fly)for(const p of Z.portals)if(Math.hypot(P.x-p.x,P.y-p.y)<26){travel(p.to,isDung(p.to)?{keepDm:1}:null);return}
   for(const w of Z.wps)if(!hero.wps.includes(w.id)&&Math.hypot(P.x-w.x,P.y-w.y)<70){hero.wps.push(w.id);msg('Ny waypoint upplåst: '+ZN[w.z]);dirty=1}

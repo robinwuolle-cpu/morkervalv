@@ -54,6 +54,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v236 · 2026-12-10 · Claude
+**Kategorier:** Balans, Mana
+- Robin (00:30): en healer-paladin gick för snabbt OOM. Ny stat `S.mpr` läggs på manaåterhämtningen (`js/4-system.js`, `rg+(S.mpr||0)`):
+  - Platsuppgradering ger upp till +25 % manaåterhämtning (alla platser på max), visas i panelen.
+  - Healer-spec (`r:'heal'`) får +60 %.
+- v235 är reserverad för Muse.
+**Filer:** `js/11-start.js`, `js/4-system.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v234 · 2026-12-10 · Claude
 **Kategorier:** Förmågor, Styrning
 - Robin (00:14): **håll och släpp.** Heligt ljus blir en siktad enmålsläkning: håll in → cirkel (r 60, räckvidd 260) på dig eller en vän, släpp → läker den med lägst andel liv i cirkeln (9 % av livet), aldrig motståndare. Ingen i cirkeln → "Ingen vän i cirkeln". (Aggro som tiebreak är inte gjort än.)
