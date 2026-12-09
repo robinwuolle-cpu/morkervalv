@@ -1,1 +1,1 @@
-{"v": 208, "note": "Loot-labels ligger nu som overlay överst: itemtexten trycks inte längre ner under hjälten när man står på ett item."}
+{"v": 209, "note": "Berättelsen pausar inte längre spelet vid zonbesök: ingen auto-cinematic, nytt kapitel visas som toast, texten läses i Berättelsen-fliken (menyn) och varje kapitel-cinematic kan spelas en gång därifrån."}

@@ -54,6 +54,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v209 · 2026-12-09 · Muse
+**Kategorier:** UI, Buggfix, Strid
+- **Berättelsen pausar inte längre spelet vid zonbesök (Robin 21:41, ombrief 21:42).** Den automatiska cinematicen (startCin/CIN) spelas inte längre upp när man reser in i en zon — varken dungeonintrot (t.ex. Gravväktaren Hedda i Glödängarna, `dqCheck`) eller Ilvara-kapitlet efter kapitelavslut (`storyAdvance`). I stället en kort icke-blockerande toast: "Ny berättelse: <namn> — läs under Berättelsen".
+- **Texten läses i efterhand i Berättelsen-fliken** (`js/3-strid.js`): aktuellt kapitel + alla tidigare kapitel (titel + full text) + dungeonberättelser (givare + introtext). Ny tydlig ingång: Meny → Berättelsen, och questloggens berättelse-rad har en "Läs"-knapp (förut bara via Ilvara-NPC:n i Kronstad).
+- **Varje kapitel-cinematic kan spelas max en gång** via "Visa"-knappen i fliken (`playStoryCin`, `hero.cinSeen` — sparas på hjälten via `newHero`/`fixHero`, överlever omladdning; "Visad ✓" efteråt, repris vägras). "Fortsätt berättelsen" går också via `playStoryCin`.
+- **Att veta:** tillståndsmaskinen, framsteg, belöningar och kapitelavslut är orörda; boss-/event-/raid-cinematics och dungeonuppdragets avslutningscinematic (vid sista bossen) är kvar. Verifierat med harness 88/88 PASS (dynamiskt i vm: ingen auto-startCin, en-gång-guard, fixHero-sanering). Ej live-testat — kolla toast + flik + Visa-en-gång live, och att Visad-markeringen överlever omladdning. Bas: v207-trädet; behöver ombaseras mot live v208 innan push (lootlabels rörde bara `js/5-grafik.js`).
+**Filer:** `js/2-regler.js`, `js/3-strid.js`, `js/8-v7-v9.js`, `js/10-v11.js`, `js/11-start.js`, `index.html`, `test.html`, `version.json`
+
 ### v208 · 2026-12-09 · Muse
 **Kategorier:** UI, Buggfix, Grafik 2D
 - **Loot-labels som overlay överst (Robin 21:39, skärmbilder).** När hjälten stod på ett loot-item trycktes itemtexten ner under hjälten (`y=P.y+26` i `js/5-grafik.js:498`) och blev svårläst. Nu samlas labels som förut (samma urval: max 14 närmaste inom 280 px, samma dekollision och underHud-regel) men ritas i ett separat overlay-pass sist i världspasset — efter figurer, namnplattor och stridstexter — så itemtexten alltid ligger ovanpå. Nedtrycknings-hacket är borttaget (även pet-varianten `P.py+24`); labeln stannar vid itemets egen position (`l.y+8`) och hoppar inte när man går över itemet. Tryckytan för upphämtning (`LBL`/`_ly`/`_lw`, `js/10-v11.js:246`) pekar på samma y som det som ritas.

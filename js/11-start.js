@@ -1048,8 +1048,11 @@ STORY.length=0;STORY.push(
 // Nidhögg räknas
 {const _dr=drReward;drReward=function(){const r=_dr.apply(this,arguments);try{storyProg('drake')}catch(e){}return r}}
 // kapitlen går vidare av sig själva ute i världen, bara början och slutet görs hos Ilvara
+/* v209: kapitel-cinematicen spelas inte längre upp automatiskt (den pausade spelet vid zonbesök).
+   I stället en kort toast — texten läses i Berättelsen-fliken (PANELS.story) och cinematicen kan
+   spelas därifrån en gång per kapitel via playStoryCin (hero.cinSeen). */
 function storyAdvance(){const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.4);hero.gold+=lv*40;bagAdd(mkItem(lv,.4,hero.cls));hero.story++;hero.sb=0;dirty=1;msg('Kapitel klart! +'+lv*40+' guld');try{snd('lvl')}catch(e){}
- const n=STORY[hero.story];if(n){setTimeout(()=>{try{startCin('Ärkemagikern Ilvara',n.txt.replace(/^Ilvara: /,''),P.x,P.y,5)}catch(e){}},900);setTimeout(()=>{try{storyProg('check')}catch(e){}},50)}}
+ const n=STORY[hero.story];if(n){msg('Ny berättelse: '+n.n+' — läs under Berättelsen');setTimeout(()=>{try{storyProg('check')}catch(e){}},50)}}
 {const _sp=storyProg;storyProg=function(ev,m){const s0=STORY[hero.story];if(s0&&s0.ty==='drake'&&ev==='drake'){hero.sb=1;msg('Berättelsen: gå tillbaka till Ilvara i Kronstad');dirty=1;return}
  _sp.apply(this,arguments);const s=STORY[hero.story];if(s&&s.ty!=='done'&&!s.ret&&hero.sb>=s.c)storyAdvance()}}
 // nivåkapitel och zonkapitel kontrolleras även när man går in i en zon eller går upp i nivå
@@ -1403,7 +1406,10 @@ function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.
 // ======= lore-uppdrag för varje dungeon =======
 // hero.dgq[k] = {s:1 aktiv / 2 klar, b: vilka bossar som är fällda}
 function dqGet(k){hero.dgq=hero.dgq||{};return hero.dgq[k]}
-function dqCheck(){if(!hero||!Z||CIN)return;hero.dgq=hero.dgq||{};for(const k in VD){const D=VD[k];if(Z.z===D.host&&hero.lvl>=D.req&&!hero.dgq[k]){hero.dgq[k]={s:1,b:0};dirty=1;msg('Nytt dungeonuppdrag: '+D.q.t);try{startCin(D.giver,D.q.intro+' Portalen till '+D.n+' finns här i '+ZN[D.host]+'.',P.x,P.y,9)}catch(e){}try{snd('quest')}catch(e){}break}}}
+/* v209: dungeonintrot spelas inte längre upp automatiskt vid zonbesök (CIN pausade spelet).
+   Uppdraget registreras som förut, texten läses i Berättelsen-fliken och cinematicen kan
+   spelas därifrån en gång per dungeon via playStoryCin (hero.cinSeen). */
+function dqCheck(){if(!hero||!Z||CIN)return;hero.dgq=hero.dgq||{};for(const k in VD){const D=VD[k];if(Z.z===D.host&&hero.lvl>=D.req&&!hero.dgq[k]){hero.dgq[k]={s:1,b:0};dirty=1;msg('Ny berättelse: '+D.giver+' — läs under Berättelsen');try{snd('quest')}catch(e){}break}}}
 function dqBoss(m){if(!hero||!Z)return;const k=Z.z,D=VD[k];if(!D)return;const i=D.old?m.ub:m.vb;if(!i)return;const q=dqGet(k);if(!q||q.s!==1)return;const bit=1<<(i-1);if(q.b&bit)return;q.b|=bit;dirty=1;let n=0;for(let j=0;j<5;j++)if(q.b&(1<<j))n++;
  const NB=D.bossN||5;msg(D.q.t+': '+n+'/'+NB+(NB>1?' bossar fällda':' fälld'));if(n>=NB){q.s=2;const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.6);hero.gold+=lv*120;bagAdd(mkItem(Math.min(62,lv+2),.8,hero.cls));msg('Uppdraget klart! +'+lv*120+' guld och en fin belöning i väskan');try{snd('lvl')}catch(e){}setTimeout(()=>{try{startCin(D.giver,D.q.end,P.x,P.y,8)}catch(e){}},1500)}}
 function dqTrack(qt){if(!hero||!hero.dgq)return;for(const k in hero.dgq){const q=hero.dgq[k],D=VD[k];if(!D||q.s!==1)continue;let n=0;for(let j=0;j<5;j++)if(q.b&(1<<j))n++;qt.push((D.raid?'Raid: ':'Dungeon: ')+D.q.t+' '+n+'/'+(D.bossN||5))}}

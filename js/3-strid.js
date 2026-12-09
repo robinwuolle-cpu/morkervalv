@@ -405,7 +405,7 @@ function pStil(){pnlB.append(el('div',{className:'stmark'}));const row=(name,col
  stPick('Husdjur',[{k:'',n:'Inget husdjur',c:'#a89c88'},...hero.pets.filter(k=>PETS[k]).map(k=>({k,n:PETS[k].n,c:'#f3ead8'}))],hero.pet||'',v=>hero.pet=v,Object.keys(PETS).length,hero.pets.filter(k=>PETS[k]).length);
  const sc=setCount();pnlB.append(H3('Set'),kv(Object.keys(SETS).map(k=>[setName(k,hero.cls)+' set',(sc[k]||0)+'/'+(k==='l'?8:5)])),Pp('2 och 4 delar ger bonusar, 4 delar ger också ett nytt utseende. Nybörjarens set köper du hos handlaren, Gladiatorns för ära och '+RSET[hero.cls]+' set får du i raiden. '+LSET[hero.cls]+' set smids av legendariska orber i smedjan och ger bonusar vid 2, 4, 6 och 8 delar.','small','margin-top:6px'));
  }
-function pQuestLog(){ensureDaily();const s=STORY[hero.story];pnlB.append(H3('Berättelsen'),LI(s.n,s.ty==='done'?'Klar':'Framsteg '+hero.sb+'/'+s.c+' · prata med Ilvara i Kronstad','#e7a6ff'));
+function pQuestLog(){ensureDaily();const s=STORY[hero.story];pnlB.append(H3('Berättelsen'),LI(s.n,s.ty==='done'?'Klar':'Framsteg '+hero.sb+'/'+s.c+' · läs under Berättelsen','#e7a6ff',Bt('Läs',()=>openPnl('story'),'gold')));
  const ids=Object.keys(hero.qa);pnlB.append(H3('Aktiva uppdrag ('+ids.length+'/6)'));if(!ids.length)pnlB.append(Pp('Inga. Uppdragsgivare står vid lägret i varje zon.'));
  pnlB.append(el('div',{className:'list'},...ids.map(id=>{const q=Q.find(x=>x.id===id);return LI(q.n+' · '+ZN[q.z],q.d+' '+hero.qa[id]+'/'+q.c,hero.qa[id]>=q.c?'#9fe39a':'',Bt('Avbryt',()=>{delete hero.qa[id];dirty=1;renderPnl()}))})));
  pnlB.append(H3('Dagliga och veckouppdrag'),Pp('Hämtas på anslagstavlan i Kronstad.'))}
@@ -422,9 +422,19 @@ PANELS.daily=T2=>{T2.textContent='Dagens mål';ensureDaily();const lv=hero.lvl;
  pnlB.append(el('div',{className:'row'},Bt('Öppna anslagstavlan',()=>openPnl('board'),'gold'),Bt('Dölj i dag',()=>{hero.dqHide=dayKey();dirty=1;closePnl()})));
  pnlB.append(Pp('Målen hämtas på anslagstavlan i Kronstad. Tryck på Följ för att se målet överst i spårningen.','small','margin-top:8px'))};
 PANELS.board=T2=>{T2.textContent='Anslagstavlan';ensureDaily();pnlB.append(H3('Dagens uppdrag'),el('div',{className:'list'},...dailyRows(hero.dq,DAILY,'d')),H3('Veckans uppdrag'),el('div',{className:'list'},...dailyRows(hero.wq,WEEKLY,'w')),Pp('Nya dagliga uppdrag varje dag och nya veckouppdrag varje måndag.','small','margin-top:8px'))};
-PANELS.story=T2=>{T2.textContent='Ärkemagikern Ilvara';const s=STORY[hero.story];pnlB.append(el('p',{textContent:s.txt,style:'font-style:italic;font-size:17px'}));
+/* v209: berättelse-cinematicen spelas aldrig automatiskt — den pausade spelet vid zonbesök.
+   Nytt kapitel visas som toast (storyAdvance/dqCheck), texten läses här i efterhand, och varje
+   kapitels cinematic kan spelas härifrån max en gång (hero.cinSeen, sparas via fixHero). */
+function cinSeen(id){return !!(hero&&hero.cinSeen&&hero.cinSeen[id])}
+function playStoryCin(id){if(!hero)return false;if(cinSeen(id)){msg('Cinematicen är redan visad');return false}
+ let name,text,x,y,dur;if(id.slice(0,2)==='ch'){const i=+id.slice(2),c=STORY[i];if(!c)return false;name='Ärkemagikern Ilvara';text=c.txt.replace(/^Ilvara: /,'');const st3=Z&&Z.st?Z.st.find(s=>s.k==='story'):null;x=st3?st3.x:P.x;y=st3?st3.y:P.y;dur=5}
+ else if(id.slice(0,3)==='dg:'){const D=VD[id.slice(3)];if(!D)return false;name=D.giver;text=D.q.intro+' Portalen till '+D.n+' finns här i '+ZN[D.host]+'.';x=P.x;y=P.y;dur=9}
+ else return false;hero.cinSeen=hero.cinSeen||{};hero.cinSeen[id]=1;dirty=1;closePnl();try{startCin(name,text,x,y,dur)}catch(e){}return true}
+PANELS.story=T2=>{T2.textContent='Berättelsen';const s=STORY[hero.story];pnlB.append(el('p',{textContent:s.txt,style:'font-style:italic;font-size:17px'}));
  if(s.ty!=='done'){pnlB.append(Pp('Kapitel '+(hero.story+1)+': '+s.n+' · '+hero.sb+'/'+s.c),bar(hero.sb/s.c,'#e7a6ff'));
-  if(hero.sb>=s.c)pnlB.append(el('div',{className:'row'},Bt('Fortsätt berättelsen',()=>{const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.4);hero.gold+=lv*40;bagAdd(mkItem(lv,.4,hero.cls));hero.story++;hero.sb=0;storyProg('check');msg('Kapitel klart! +'+lv*40+' guld');snd('lvl');dirty=1;closePnl();{const st3=Z.st.find(x=>x.k==='story');startCin('Ärkemagikern Ilvara',STORY[hero.story].txt.replace(/^Ilvara: /,''),st3?st3.x:P.x,st3?st3.y:P.y,5)}},'gold')))}};
+  pnlB.append(el('div',{className:'row'},Bt(cinSeen('ch'+hero.story)?'Visad ✓':'Visa cinematic',()=>playStoryCin('ch'+hero.story),'',cinSeen('ch'+hero.story)),hero.sb>=s.c?Bt('Fortsätt berättelsen',()=>{const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.4);hero.gold+=lv*40;bagAdd(mkItem(lv,.4,hero.cls));hero.story++;hero.sb=0;storyProg('check');msg('Kapitel klart! +'+lv*40+' guld');snd('lvl');dirty=1;playStoryCin('ch'+hero.story)},'gold'):null))}
+ if(hero.story>0){pnlB.append(H3('Tidigare kapitel'));for(let i=0;i<hero.story;i++){const c=STORY[i];pnlB.append(LI('Kapitel '+(i+1)+': '+c.n,c.txt.replace(/^Ilvara: /,''),'#e7a6ff',Bt(cinSeen('ch'+i)?'Visad ✓':'Visa',()=>playStoryCin('ch'+i),'',cinSeen('ch'+i))))}}
+ const dgs=Object.keys(hero.dgq||{}).filter(k=>VD[k]);if(dgs.length){pnlB.append(H3('Dungeonberättelser'));for(const k of dgs){const D=VD[k];pnlB.append(LI(D.giver+' · '+D.n,D.q.intro,D.col||'#e7a6ff',Bt(cinSeen('dg:'+k)?'Visad ✓':'Visa',()=>playStoryCin('dg:'+k),'',cinSeen('dg:'+k))))}}};
 PANELS.qg=T2=>{const z=qgZone;T2.textContent='Uppdrag · '+ZN[z];const L=Q.filter(q=>q.z===z);
  pnlB.append(el('div',{className:'list'},...L.map(q=>{const done=hero.qd.includes(q.id),act=hero.qa[q.id]!=null,p=hero.qa[q.id]||0;
   if(done)return LI(q.n,'Klart','#7a6a5a');if(act)return LI(q.n,q.d+' '+p+'/'+q.c,p>=q.c?'#9fe39a':'',Bt(p>=q.c?'Lämna in':'Pågår',()=>{if(p>=q.c){questDone(q);renderPnl()}},'gold',p<q.c));
