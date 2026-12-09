@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=209;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=210;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2891,7 +2891,7 @@ var GQ=function(){if(typeof SETG==='undefined')return 1;if(SETG.lowfx)return 0;i
 function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.25;if(SETG.fxm==='ul')return 3;return 2}
 const GCAP=[0,140,300,450];
 const ghash=(x,y)=>(((x*73856093)^(y*19349663))>>>0);
-const GZTH={aska:{g:'#ffcf8a',ga:.07,amb:'leaf',crit:'fjaril',rays:1,out:1},frost:{g:'#9fd8ff',ga:.1,amb:'snow',crit:'fagel',snow:1,out:1},borg:{g:'#a8d8ff',ga:.1,amb:'snow',snow:1,out:1},helv:{g:'#ff6a3a',ga:.1,amb:'ember',lava:1,out:1},vulkan:{g:'#ff7a2a',ga:.1,amb:'ember',lava:1,out:1},drake:{g:'#ff5a2a',ga:.1,amb:'ember',lava:1,dung:1},trask:{g:'#8fd07a',ga:.09,amb:'firefly',crit:'eldfluga',fog:1,out:1},oken:{g:'#ffcf7a',ga:.09,amb:'sand',crit:'fagel',sand:1,out:1},sjunken:{g:'#5ad0c8',ga:.1,amb:'bubble',rays:1,out:1},himmel:{g:'#efe6ff',ga:.05,amb:'cloud',crit:'fagel',out:1,wind:1},stad:{g:'#ffe0b0',ga:.05,amb:'leaf',crit:'duva',out:1},gmo:{g:'#a0f0ff',ga:.05,crit:'fjaril',amb:'leaf',out:1},bg:{g:'#ffd0a0',ga:.06,amb:'dust',out:1},larena:{g:'#ffd0a0',ga:.05,amb:'dust'}};
+const GZTH={aska:{g:'#ffcf8a',ga:.07,amb:'leaf',crit:'fjaril',rays:1,out:1},frost:{g:'#9fd8ff',ga:.1,amb:'snow',crit:'fagel',snow:1,out:1},borg:{g:'#a8d8ff',ga:.1,amb:'snow',snow:1,out:1},helv:{g:'#ff6a3a',ga:.1,amb:'ember',lava:1,out:1},vulkan:{g:'#ff7a2a',ga:.1,amb:'ember',lava:1,out:1},drake:{g:'#ff5a2a',ga:.1,amb:'ember',lava:1,dung:1},trask:{g:'#8fd07a',ga:.09,amb:'firefly',crit:'eldfluga',fog:1,fogA:.25,out:1},oken:{g:'#ffcf7a',ga:.09,amb:'sand',crit:'fagel',sand:1,out:1},sjunken:{g:'#5ad0c8',ga:.1,amb:'bubble',rays:1,out:1},himmel:{g:'#efe6ff',ga:.05,amb:'cloud',crit:'fagel',out:1,wind:1},stad:{g:'#ffe0b0',ga:.05,amb:'leaf',crit:'duva',out:1},gmo:{g:'#a0f0ff',ga:.05,crit:'fjaril',amb:'leaf',out:1},bg:{g:'#ffd0a0',ga:.06,amb:'dust',out:1},larena:{g:'#ffd0a0',ga:.05,amb:'dust'}};
 function gTheme(){const z=Z&&Z.z;if(!z)return{};if(Z.inside)return{g:'#ffd9a0',ga:.05,amb:'dust',dung:1};if(GZTH[z])return GZTH[z];if(/^dung|^raid|^torn/.test(z))return{g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1};return{g:'#ffffff',ga:0,amb:'leaf',crit:'fjaril',out:1}}
 const gOut=()=>{const t=gTheme();return!!t.out&&!Z.inside}
 // cachade bilder
@@ -3001,8 +3001,8 @@ function gfxLight(){const q=GQ();if(!q||!Z)return;const th=gTheme(),tm=performan
  if(gOut()){const p=dayPhase();let c=null,a=0,op='soft-light';if(p>.5&&p<.62){c='#ff8a3a';a=Math.sin((p-.5)/.12*Math.PI)*.35}else if(p>=.62&&p<.97){c='#3a4a8a';a=.22*Math.min(1,(p-.62)/.04,(.97-p)/.04);op='multiply'}else if(p>=.97||p<.06){c='#ff9ab0';const u=p>=.97?(p-.97)/.09:(p+.03)/.09;a=Math.sin(Math.min(1,u)*Math.PI)*.3}
   if(c&&a>.01){g.save();g.globalCompositeOperation=op;g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,W,H);g.restore()}}
  // volymetrisk dimma
- if(th.fog||th.dung){const fc=gFog(),ox=(((-camX*.6+tm*9)%256)+256)%256,oy=(((-camY*.6+tm*3)%256)+256)%256;g.save();g.globalAlpha=th.dung?.5:.6;for(let x=ox-256;x<W;x+=256)for(let y=oy-256;y<H;y+=256)g.drawImage(fc,x,y);
-  if(q>=2){const ox2=(((-camX*.85-tm*6)%256)+256)%256;g.globalAlpha=.35;for(let x=ox2-256;x<W;x+=256)for(let y=oy-256;y<H;y+=256)g.drawImage(fc,x,y+40)}g.restore()}
+ if(th.fog||th.dung){const fc=gFog(),ox=(((-camX*.6+tm*9)%256)+256)%256,oy=(((-camY*.6+tm*3)%256)+256)%256,fa=th.fogA??(th.dung?.5:.6);g.save();g.globalAlpha=fa;for(let x=ox-256;x<W;x+=256)for(let y=oy-256;y<H;y+=256)g.drawImage(fc,x,y);
+  if(q>=2){const ox2=(((-camX*.85-tm*6)%256)+256)%256;g.globalAlpha=fa*.58;for(let x=ox2-256;x<W;x+=256)for(let y=oy-256;y<H;y+=256)g.drawImage(fc,x,y+40)}g.restore()}
  // ljusstrålar (skog, ruiner, dungeons)
  if((th.rays&&gOut()&&!isNight())||th.dung){g.save();g.globalCompositeOperation='lighter';const n=q>=2?5:3,col=th.dung?'#bcc8ff':th.rays&&Z.z==='sjunken'?'#9ff0e8':'#ffe6b0',bm=gBeam(col);
   for(let i=0;i<n;i++){const base=((i*347-camX*(th.dung?.9:.35))%(W+500)+W+500)%(W+500)-250,wd=50+(i*37)%70,a=(.05+.035*Math.sin(tm*.6+i*1.7))*(th.dung?1.2:1);g.globalAlpha=a;g.save();g.translate(base,-20);g.rotate(-.38);g.drawImage(bm,-wd/2,0,wd,H*1.5);g.restore()}g.restore()}

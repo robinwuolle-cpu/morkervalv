@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v210 · 2026-12-09 · Muse
+**Kategorier:** Grafik 2D, UI
+- **Dimmyren mindre dimmig (Robin 21:45).** Två lager gjorde zonen oläsbar och båda tunnas för trask: volymetrisk dimma `.6`→`.25` (lager 2 `.35`→`.145`) via nytt per-zon-fält `fogA` i `GZTH`, och mörker-overlayn `PAL.trask fog:.9`→`.55` (fa i vildmark dag `.9`→`.55`). Terräng, monster och hjälten syns igen; dimkänslan, fireflies och vädret "Dimma" finns kvar. Andra zoner orörda.
+- **Zongränsen (Robin 21:47, "kant i kant").** Undersökt, ingen fade i denna patch: båda dimsystemen är skärmrymd styrda av aktuell zon enbart — från Dimmyren dimmas även grannremsan, från grannen syns Dimmyren-remsan klar (hårt klipp, asymmetriskt). Efter tunnandet är steget litet (lätt dis mot klart) i stället för extremt; klipp-förslag dokumenterat i README som känt kvar.
+- **Att veta:** `PAL.fog` driver mörker-overlayn (`js/5-grafik.js:472`), inte bara minimapen — briefens antagande var fel, rättat i README. Minimapen orörd (fog≥.5 ger samma faktor 2.2). Sidofynd: v208-basen har `BUILD=208` men `?v=207` för `js/10-v11.js` — bumpen till `?v=210` spolar den. Verifierat med harness 35/35 PASS + före/efter-mock (dimma + gräns). Ej live-testat — kolla Dimmyren dag/natt och steget över gränsen live. Bas: v208-trädet; behöver ombaseras mot live v209 innan push (versionsbumpar).
+**Filer:** `js/1-grund.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v209 · 2026-12-09 · Muse
 **Kategorier:** UI, Buggfix, Strid
 - **Berättelsen pausar inte längre spelet vid zonbesök (Robin 21:41, ombrief 21:42).** Den automatiska cinematicen (startCin/CIN) spelas inte längre upp när man reser in i en zon — varken dungeonintrot (t.ex. Gravväktaren Hedda i Glödängarna, `dqCheck`) eller Ilvara-kapitlet efter kapitelavslut (`storyAdvance`). I stället en kort icke-blockerande toast: "Ny berättelse: <namn> — läs under Berättelsen".
