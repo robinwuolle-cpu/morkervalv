@@ -1753,3 +1753,41 @@ requestAnimationFrame(frame);
  // En gång: gamla egna knapplägen nollställs så att den nya layouten syns (de kan flyttas igen i Inställningar)
  try{if(!localStorage.getItem('mv_lay200')){localStorage.setItem('mv_lay200','1');if(typeof LAY!=='undefined'&&Object.keys(LAY).some(k=>k!=='s')){const s=LAY.s;LAY={};if(s)LAY.s=s;saveLay();applyLay()}}}catch(e){}
 }
+
+// ===== v223 · Nytt stat-system (Robin 23:26, #64): föremål ger inga stats – styrkan kommer från level
+// och från uppgraderingar per plats som betalas med valvorber från dungeons och raids. Litet tak (+12,5 %). =====
+const VO_MAX=50,VO_STEP=.0025,VO_SLOTS=[...SLOTS,'skold'];
+const voCost=u=>10+2*u; // orber för att gå från nivå u till u+1 (totalt ~2950 per plats)
+const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handskar:'Handskar',stovlar:'Stövlar',mantel:'Mantel',ring:'Ring',skold:'Sköld'};
+{
+ let vcK='',vcE=null;
+ // en "normalgrej" per plats på spelarens level (Uncommon-nivå), förstärkt med platsens uppgradering
+ const virtEq=()=>{const up=hero.vu||(hero.vu={}),l=hero.lvl|0,key=l+'|'+VO_SLOTS.map(k=>(up[k]|0)+(hero.eq[k]?hero.eq[k].id:'')).join(',');
+  if(key===vcK&&vcE)return vcE;const e={};
+  for(const k of VO_SLOTS){const r=hero.eq[k];if(k==='skold'&&!r)continue;
+   const it={id:'v'+k,s:k,b:r?r.b:(SL[k]||[''])[0],r:1,lv:Math.max(1,l),dmg:0,def:0,hp:0,mp:0,res:0,crit:0,block:0,hit:0,dodge:0,vg:1};
+   baseStats(it,RAR[1].m*(1+VO_STEP*(up[k]|0)));
+   if(r){for(const f of ['fx','pw','en','imm','pvp'])if(r[f]!=null)it[f]=r[f];if(r.pvp)it.res=r.res|0}
+   e[k]=it}
+  vcK=key;vcE=e;return e};
+ {const _st=st;st=function(){if(!hero||!hero.eq)return _st.apply(this,arguments);const real=hero.eq;hero.eq=virtEq();try{return _st.apply(this,arguments)}finally{hero.eq=real}}}
+ {const _sl=statLines;statLines=function(it){if(it&&!it.vg)return['Inga stats – styrkan kommer från platsens nivå (valvorber hos smeden)'];return _sl.apply(this,arguments)}}
+ // ---- valvorber ----
+ const voGain=(n,why)=>{hero.vo=(hero.vo|0)+n;try{pop(P.x,P.y-110,'+'+n+' valvorber'+(why?' ('+why+')':''),'#9fd0ff')}catch(e){}try{save&&save()}catch(e){}};
+ let lastDeath=0;{const _di=die;die=function(){const was=P.dead>0,r=_di.apply(this,arguments);if(!was&&P.dead>0)lastDeath=Date.now();return r}}
+ const clean=min=>Date.now()-lastDeath>min*60000;
+ {const _dd=dungDone;dungDone=function(){const r=_dd.apply(this,arguments);try{let n=10,w=[];if(clean(10)){n+=5;w.push('inga dödsfall')}const dm=P.dm;if(dm&&dm.t0&&dm.lim&&Date.now()-dm.t0<=dm.lim){n+=3;w.push('snabb')}voGain(n,w.join(', '))}catch(e){}return r}}
+ {const _al=avLoot;avLoot=function(){const wk=weekNo(),had=hero.cnt&&(hero.cnt.rlk|0)===wk;const r=_al.apply(this,arguments);try{if(!had){let n=40;if(clean(15))n+=20;voGain(n,clean(15)?'inga dödsfall':'')}}catch(e){}return r}}
+ // ---- panel: Platsuppgradering ----
+ PANELS.vorb=function(T){try{T.textContent='Platsuppgradering'}catch(e){}const up=hero.vu||(hero.vu={});let tot=0;VO_SLOTS.forEach(k=>tot+=up[k]|0);
+  const kids=[el('h2',{},'Platsuppgradering'),
+   el('p',{className:'small'},'Föremål ger inga stats. Uppgradera platserna med valvorber från dungeons och raids. Varje nivå ger +0,25 % på platsens grundvärden, högst nivå '+VO_MAX+' (+12,5 %). Nivån sitter på platsen – du kan byta föremål fritt.'),
+   el('p',{},'Valvorber: '+(hero.vo|0)+' · Total nivå: '+tot+' / '+VO_MAX*VO_SLOTS.length)];
+  for(const k of VO_SLOTS){const u=up[k]|0,c=voCost(u),mx=u>=VO_MAX;
+   kids.push(el('div',{className:'row'},el('span',{style:'flex:1'},(voN[k]||k)+' · nivå '+u+(mx?' (max)':'')),
+    mx?el('span',{},'✔'):Bt('+1 ('+c+' orber)',()=>{if((hero.vo|0)<c){msg('Du behöver '+c+' valvorber.');return}hero.vo-=c;up[k]=u+1;recalc();try{save&&save()}catch(e){};renderPnl()})))}
+  kids.push(el('p',{className:'small'},'Valvorber: dungeon 10 (+5 utan dödsfall, +3 snabb). Raid 40 (+20 utan dödsfall), en gång per vecka.'));
+  pnlB.append(...kids.slice(1))};
+ if(PANELS.smith){const _sm=PANELS.smith;PANELS.smith=function(){const r=_sm.apply(this,arguments),b=Bt('⬆ Platsuppgradering ('+(hero.vo|0)+' valvorber)',()=>{closePnl();openPnl('vorb')});
+  if(Array.isArray(r)){r.unshift(b);return r}try{(r&&r.prepend?r:pnlB).prepend(b)}catch(e){}return r}}
+}

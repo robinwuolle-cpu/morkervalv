@@ -54,6 +54,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v223 · 2026-12-09 · Claude
+**Kategorier:** Stats, Föremål, Ekonomi
+- Robins beslut (#64, 23:26): **föremål ger inga stats.** `st()` räknar nu med en virtuell "normalgrej" per plats på spelarens level (Uncommon-nivå, `baseStats` × `RAR[1].m`). Riktiga föremål behåller utseende och specialeffekter (`fx`, `pw`, `en`, `imm`, PvP-motstånd). Föremålskorten visar "Inga stats …" (`statLines`).
+- **Platsuppgradering:** `hero.vu[plats]` 0–50, varje nivå +0,25 % på platsens grundvärden (max +12,5 %). Kostnad `10+2·nivå` valvorber (~2950 per plats, ~26 500 totalt). Panel `vorb`, knapp överst i Smedjan.
+- **Valvorber (`hero.vo`):** dungeon 10 (+5 utan dödsfall senaste 10 min, +3 inom tidsgränsen), raid (Morgrim) 40 (+20 utan dödsfall) en gång per vecka.
+- Test level 30: skada 161→171, liv 736→770, försvar 290→326 vid max på alla platser.
+- **Att veta:** gamla föremål raderas inte, de ger bara inga stats. PvE-balansen var gjord för gear – den behöver ses över (nya spelare blir starkare, fullt utrustade svagare). Hålls i `js/11-start.js`.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v221 · 2026-12-09 · Muse
 **Kategorier:** UI, Buggfix
 - Chatt-bilder v2: bild-URL:en skrivs inte längre ut i chatten — bara bilden visas (annan text står kvar, URL:en stryks ur renderingen; lagrad text orörd).
