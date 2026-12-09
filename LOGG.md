@@ -23,7 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| – | – | – | – |
+| Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
 
 ## Att göra (från Robin)
 
@@ -36,9 +36,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Värme del 1: dolda 3D-vyer och dold 2D-canvas ritar inte | Claude | Klar v152 |
 | Värme del 2: läs läget mer sällan (punkt 1) | Claude | Klar v157 (punkt 2 sparar lite eftersom figurerna alltid andas – inte gjord) |
 | PvE-balans enligt design/PvE.md | Claude | Klar v157 |
-| Raiden Avgrundsporten med Morgrim (design/PvE.md kap. 8), veckolås | Claude | Klar v160 |
-| Egen 3D-modell för Morgrim och Tomhetsvarelser (de ritas med standardmodellen nu) | Muse | Inte påbörjad |
-| Siffran i Avgrundssplitter-cirklarna syns bara i 2D – visa den i 3D | Muse | Inte påbörjad |
+| Raiden Avgrundsporten med Morgrim (design/PvE.md kap. 8), veckolås | Claude | Nästa |
 
 ## Kategorier
 
@@ -56,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v181 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, Strid
+- Kon-aim, grundförmågan: Pilregn (jägare), Eldklot (magiker) och Kaosrus (DH) kastades åt karaktärens vändning i stället för åt konans håll — trots att kilen pekade rätt och v180:s AIM.lv-frysning fungerade. Orsaken var en annan: präst-wrappern i js/10-v11.js (`skill=function(ab){...return _skillR(ab)}`) tog bara emot `ab` och tappade siktpunkten `tg` som useAb skickar med — så skill() föll tillbaka till aimDefault (P.face). Enradsfix: `skill=function(ab,tg){...return _skillR(ab,tg)}`.
+- Samma tapp drabbade warlock/rogue-grundförmågornas markmål (aimT) — de siktar nu också på den valda punkten. Prästens grundförmåga använder inte tg (närmaste fiende inom 440 px) och är oförändrad. Siktat skott/Glaivkast/Ögonstråle (spec-förmågor via castCone) var aldrig drabbade — de kastades rätt redan i v180.
+- **Att veta:** v180:s AIM.lv-frysning var korrekt och behövs fortfarande (kil + siktpunkt). Buggen syntes bara när P.face hunnit svänga bort från siktriktningen (t.ex. gå åt höger, sikta vänster) — höll man spaken kvar åt vänster pekade P.face åt samma håll och felet dolde sig. js/11-start.js orörd (Claudes raid-claim). Verifierat med nytt full-frame-harness (riktig attack() + riktig rörelse + alla 10-v11-wrappers): buggen reproducerad på v180 (Pilregn 5 pilar åt öst trots kil väst), 13/13 PASS efter fixen.
+**Filer:** js/10-v11.js (1 rad + BUILD), index.html, test.html, version.json
 
 ### v180 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Strid, Buggfix
@@ -212,22 +217,6 @@ Den nyaste posten ligger överst och följer den här mallen:
 - Zonerna hänger nu ihop i 3D: gå söderut genom Kronstads södra port så reser du till Aska (Glödängarna) — och tillbaka norrut via Askas grind. 2D var redan ihopkopplad; gapet fanns bara i 3D. Ny skylt "Glödängarna" vid porten, och marken fortsätter 32 rutor ut bortom öppna kanter så man inte går ut i tomma luften.
 - **Att veta:** inte sömlöst — samma hårda klipp som vid alla zonbyten idag, men utlöst genom att gå. Äkta sömlöshet kräver total omskrivning (steg 2). Anti-studs: grinden beväpnas på nytt först när man lämnat porten. Duell/PvP hoppar över triggern. js/15-zon3d.js är orörd förutom ?v=-referensen till zon.html (17→18, cache).
 **Filer:** `js/14-stad3d.js`, `startby/zon.js`, `startby/spel.js`, `startby/stationer.json`, `startby/skapa.py`, `js/15-zon3d.js` (bara ?v=)
-
-### v160 · 2026-12-09 · Claude
-**Kategorier:** Innehåll, Strid, Nätverk
-- Ny raid **Avgrundsporten** (zonen `avgrund`): 5 spelare, nivå 60, fast svårighetsgrad, en boss. Portalen ligger i Isborgen, 9 rutor väster och 4 norr om mitten. Rummet är en korridor fram till en rund sal.
-- **Morgrim, Avgrundens väktare** har 2 500 000 liv (fast, ingen skalning efter antal spelare) och ett hårt raseri efter 7:00. Nedräkningen syns i hans namn.
-  - Fas 1 (100–65 %): Avgrundsklor (två slag mot tanken), Skuggkedjor (en kedja till en annan spelare, max 250 px avstånd), Avgrundsöga (svep med tre linjer) och Tomhetsvarelser var 45:e s.
-  - Fas 2 (65–30 %): Avgrundssplitter (3 lila cirklar som måste fyllas med 2, 2 och 1 spelare, annars 3× skada på alla) och Själsdränering (2,5 s, måste avbrytas, annars skada och bossen läker 2 %).
-  - Fas 3 (under 30 %): Kollaps (golvet utanför en krympande ring bränner) och ett bredare Avgrundsöga med fem linjer.
-- **Veckolås:** byte från Morgrim en gång per hjälte och vecka (`hero.cnt.rlk` = veckonummer, plus Firestore `raidlock/{uid}_{hjälteId}_{vecka}`). Exklusiva föremål: Avgrundsklon, Morgrims krona, Väktarens axelskydd, Tomrummets mantel, Kedjebrytarens ring (`it.ex='morgrim'`).
-- **`firestore.rules`:** `raidlock` får bara skapas, aldrig ändras eller tas bort. **Robin: klistra in de nya reglerna i Firebase-konsolen**, annars gäller de inte.
-- Raiden har ett uppdrag, "Bortom porten", från Ilvara i Isborgen på nivå 60.
-- **Att veta:**
-  - Dungeonsystemet stöder nu `D.bossN` (antal bossar, här 1), `D.hpFix`, `D.raid` och `D.pofs` (var portalen ligger).
-  - Nya bossmekaniker: `claw`, `chain`, `sweep`, `soak` och `collapse` (i `avMech`), samt `chan` med `drain`.
-  - Markeringen `soak` ritas lila i 2D och i 3D (`js/15-zon3d.js`). I 3D används temat `dung`.
-**Filer:** `js/11-start.js`, `js/15-zon3d.js`, `firestore.rules`
 
 ### v159 · 2026-12-09 · Muse
 **Kategorier:** 3D, Innehåll
