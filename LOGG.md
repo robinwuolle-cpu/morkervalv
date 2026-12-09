@@ -55,6 +55,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v170 · 2026-12-09 · Muse
+**Kategorier:** UI, Strid
+- Skip i zontext och bossdialog med handkontroll: attack-knappen (A) skippar texten — trycket konsumeras, så ingen attack, prat eller fiske startar samtidigt.
+- Attack-knappen visar skip-symbol under tiden: när text visas morfar knappen till ⏭ + "Hoppa över" (guldkant) i stället för svärdet, och går tillbaka när texten är borta. Samma morfningsmönster som fiske ("Dra in") och AVBRYT.
+- **Att veta:** #cinSkip-knappen ("Hoppa över") finns kvar som förut. raidBan ensam i 3D-zoner skippas inte av A (bara CIN). J/Esc skippar inte. ATKMODE rörs inte under skip (bara visningen). js/11-start.js orörd (Claudes raid-claim). Ombaserad från v167 till v170 mot v169 (bågen v167, bagen v168, aim v169 landade emellan) — inga hunks droppade. Ikonen visuellt kollad i headless Chromium (⏭ + "Hoppa över" på knappen, svärdet tillbaka efter skip).
+**Filer:** js/3-strid.js, js/7-v6.js, js/10-v11.js (bara BUILD), version.json, index.html, test.html
+
 ### v169 · 2026-12-09 · Muse
 **Kategorier:** Strid, UI
 - Siktbara förmågor med handkontroll: håll in förmågeknappen (X/Y/LB/RB/RT) så öppnas siktläget — sikta med höger spak, släpp för att kasta. Samma båge + målcirkel och samma räckviddsgräns som touch.

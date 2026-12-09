@@ -323,6 +323,8 @@ SAB.frost=Object.assign({},SAB.frost,{aim:1,ground:1,range:420,dur:3,e:'frost'})
 Object.assign(PAL.stad,{f:['#5a5248','#57504a','#5d554b','#554e46'],w:['#8a8478','#857f73','#8f897c','#87817a'],top:'#c8c2b4',face:'#5a554c',fog:.3});
 STL.ghp='Guildhallen';STL.homep='Hemporten';STL.homeshop='Snickaren';STC.ghp='#2d4aa8';STC.homep='#c97a3a';STC.homeshop='#8a6a44';
 $('#bRoll').addEventListener('pointerdown',e=>{e.preventDefault();roll()});
-$('#cinSkip').addEventListener('click',()=>{CIN=null;try{if(typeof raidBan!=='undefined')raidBan=null}catch(e){}});$('#bSea').addEventListener('click',()=>pnlK==='bp'?closePnl():openPnl('bp'));$('#bEmo').addEventListener('click',()=>pnlK==='emo'?closePnl():openPnl('emo'));
+/* skip för CIN/zontext/bossdialog — samma funktion används av #cinSkip-klicket och av attack-knappen/gamepad A (via atkPress i js/3-strid.js). Returnerar true om något skippades. */
+function skipCin(){if(!CIN)return false;CIN=null;try{if(typeof raidBan!=='undefined')raidBan=null}catch(e){}return true}
+$('#cinSkip').addEventListener('click',()=>{skipCin()});$('#bSea').addEventListener('click',()=>pnlK==='bp'?closePnl():openPnl('bp'));$('#bEmo').addEventListener('click',()=>pnlK==='emo'?closePnl():openPnl('emo'));
 $('#photoX').addEventListener('click',()=>setPhoto(false));$('#autoX').addEventListener('click',autoCancel);$('#tutX').addEventListener('click',()=>{if(hero){hero.tut=99;for(const id of ['#bAtk','#bBag'])$(id).classList.remove('pulse');dirty=1}});
 

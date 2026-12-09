@@ -173,15 +173,17 @@ function atkIconFor(a){if(!a)return'';if(a.k==='node')return a.n&&a.n.ore?'⛏�
 function hrKickAvail(){try{if(typeof hrInZ!=='function'||typeof hrState!=='function'||!hrInZ())return false;const h=hrState();if(!h||!h.c)return false;if((typeof hrKcd!=='undefined'?hrKcd:0)>0)return false;if(P.dead>0)return false;const b=typeof hrCastPos==='function'?hrCastPos(h.c):null;return!!(b&&Math.hypot(b.x-P.x,b.y-P.y)<=520)}catch(e){return false}}
 function atkIsAtk(){return ATKMODE==='atk'}
 /* ett tryck på attack-knappen: true = trycket gick till interaktionen, false = vanligt anfall */
-function atkPress(){if(ATKMODE==='act'){doAct();return true}if(ATKMODE==='kick'){if(typeof hrKick==='function')hrKick();return true}return false}
+function atkPress(){if(typeof skipCin==='function'&&skipCin())return true;if(ATKMODE==='act'){doAct();return true}if(ATKMODE==='kick'){if(typeof hrKick==='function')hrKick();return true}return false}
 function updAtkBtn(){if(!hero||!bAtk)return;let mode='atk',lab='',ico='';
- if(hrKickAvail()){mode='kick';lab='AVBRYT';ico='✋'}else if(ACT){mode='act';lab=ACT.l||'';ico=atkIconFor(ACT)}
+ /* under CIN (zontext/bossdialog) blir attack-knappen skip-knapp: samma tryck som
+    skippar via atkPress() visar ⏭ + "Hoppa över" i stället för svärdet */
+ if(typeof CIN!=='undefined'&&CIN){mode='skip';lab='Hoppa över';ico='⏭'}else if(hrKickAvail()){mode='kick';lab='AVBRYT';ico='✋'}else if(ACT){mode='act';lab=ACT.l||'';ico=atkIconFor(ACT)}
  actB.hidden=true;/* pillen ersätts av attack-knappen */
- if(mode===atkModeCur&&lab===atkLabCur)return;atkModeCur=mode;atkLabCur=lab;ATKMODE=mode;
+ if(mode===atkModeCur&&lab===atkLabCur)return;atkModeCur=mode;atkLabCur=lab;if(mode!=='skip')ATKMODE=mode;
  if(mode==='atk'){bAtk.classList.remove('iact','ikick');bAtk.innerHTML=atkSVG;bAtk.setAttribute('aria-label','Attack');if(typeof KBK!=='undefined')KBK.bAtk='H-klick'}
  else{bAtk.classList.add(mode==='kick'?'ikick':'iact');bAtk.classList.remove(mode==='kick'?'iact':'ikick');
   bAtk.replaceChildren(el('span',{className:'ai',textContent:ico}),el('span',{className:'al',textContent:lab}));
-  bAtk.setAttribute('aria-label',lab);if(typeof KBK!=='undefined')KBK.bAtk=mode==='kick'?'6':'F'}}
+  bAtk.setAttribute('aria-label',lab);if(typeof KBK!=='undefined')KBK.bAtk=mode==='kick'?'6':mode==='skip'?'A':'F'}}
 $('#bRace').addEventListener('pointerdown',e=>{e.preventDefault();useRacial()});
 $('#bPot').addEventListener('pointerdown',e=>{e.preventDefault();potion()});
 $('#bBag').addEventListener('click',()=>toggleInv());$('#bSoc').addEventListener('click',()=>pnlK==='soc'?closePnl():openPnl('soc'));$('#bMap').addEventListener('click',()=>pnlK==='map'?closePnl():openPnl('map'));
