@@ -54,6 +54,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v198 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, UI
+- **Flytta knappar lagat — dragna knappar staplas inte längre ovanpå varandra.** Orsaken: städlyssnaren vid drag registrerades på window utan capture, medan `#pad` stoppar pointerup i capture-fasen — så städningen kördes aldrig och varje drag lämnade kvar en flytt-lyssnare som flyttade sin knapp vid alla senare drag. Städlyssnarna registreras nu med capture på window, så de körs före stoppet.
+- **Läckta flytt-lyssnare kan inte längre flytta knappar i vanligt spel.** Flytt-funktionen returnerar direkt när man inte flyttar knappar.
+- **Gamla staplade lägen repareras vid laddning.** Om två knappar har identiska sparade positioner (omöjligt i den riktiga layouten) nollställs alla knapppositioner — knappstorleken behålls. Annars hade Robins redan staplade lägen laddats tillbaka även efter kodfixen.
+- **Att veta:** Verifierat av koordinatorn mot färsk v197-bas (head `7048cccd`): `git apply --check` OK, applicerad kopia byte-identisk med work/, `node --check` OK, harness 11/11 PASS patchad mot 5/11 ofixad bas (buggen reproducerad: A följer med till [90,190], LAY korrumperas, läckta hanterare flyttar knappar i vanligt spel). Bas: färsk main v197. Kolla head igen före push: Claude kör ett snålt strid/HUD-pass (#61) och kan ha pushat under tiden. Workern som skulle bygga stoppades av en execution-risk check vid kloningen; koordinatorn byggde i stället med connector-metoden (inga fulla kloner).
+**Filer:** `js/9-v10.js`, `js/10-v11.js` (BUILD), `version.json`, `index.html`, `test.html`
+
 ### v197 · 2026-12-09 · Muse
 **Kategorier:** UI, Innehåll
 - Fas A, del Muse (beslut #14/#20 i brevlådan):

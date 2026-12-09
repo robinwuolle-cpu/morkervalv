@@ -228,6 +228,7 @@ let LAY={};try{LAY=JSON.parse(localStorage.getItem('mv_lay')||'{}')||{}}catch(e)
 let layEdit=false;
 function applyLay(){const s=num(LAY.s,1)||1;for(const id of PADIDS){const b=$('#'+id);if(!b)continue;const p=LAY[id];b.style.right=Array.isArray(p)?p[0]+'px':'';b.style.bottom=Array.isArray(p)?p[1]+'px':'';b.style.scale=s===1?'':String(s)}}
 function saveLay(){try{localStorage.setItem('mv_lay',JSON.stringify(LAY))}catch(e){}}
+function repairLay(){try{const seen={};let dup=false;for(const id of PADIDS){const p=LAY[id];if(!Array.isArray(p))continue;const k=p[0]+','+p[1];if(seen[k]){dup=true;break}seen[k]=1}if(dup){for(const id of PADIDS)delete LAY[id];saveLay()}}catch(e){}}
 function layStart(){layEdit=true;closePnl();document.body.classList.add('layedit');$('#layX').hidden=false;msg('Dra knapparna dit du vill ha dem')}
 function layStop(){layEdit=false;document.body.classList.remove('layedit');$('#layX').hidden=true;saveLay();msg('Knapparna sparade')}
 /* ---------- 34 snabbanvändning ---------- */
@@ -301,12 +302,12 @@ function v10Over(tm){if(!hero)return;try{drawEsh();drawMobIcons()}catch(e){if(v1
 {const pb=$('#bPar');if(pb)pb.addEventListener('pointerdown',e=>{e.preventDefault();parry()});
  const qb=$('#bQk');if(qb){let lt=0,long=false;qb.addEventListener('pointerdown',e=>{e.preventDefault();long=false;clearTimeout(lt);lt=setTimeout(()=>{long=true;qkNext()},450)});const end=()=>{clearTimeout(lt);if(!long)qkUse();long=true};qb.addEventListener('pointerup',end);qb.addEventListener('pointercancel',()=>{clearTimeout(lt);long=true})}
  const pad=$('#pad');if(pad){pad.addEventListener('pointerdown',e=>{if(!layEdit)return;const b=e.target.closest&&e.target.closest('.rb');if(!b||!PADIDS.includes(b.id))return;e.preventDefault();e.stopPropagation();const cs=getComputedStyle(b),R0=parseFloat(cs.right)||0,B0=parseFloat(cs.bottom)||0,sx=e.clientX,sy=e.clientY;
-  const mv=ev=>{const nr=Math.max(0,Math.min(innerWidth-40,R0-(ev.clientX-sx))),nb=Math.max(0,Math.min(innerHeight-40,B0-(ev.clientY-sy)));b.style.right=nr+'px';b.style.bottom=nb+'px';LAY[b.id]=[Math.round(nr),Math.round(nb)]};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
+  const mv=ev=>{if(!layEdit)return;const nr=Math.max(0,Math.min(innerWidth-40,R0-(ev.clientX-sx))),nb=Math.max(0,Math.min(innerHeight-40,B0-(ev.clientY-sy)));b.style.right=nr+'px';b.style.bottom=nb+'px';LAY[b.id]=[Math.round(nr),Math.round(nb)]};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true)};addEventListener('pointermove',mv);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)},true);
   for(const ev of ['click','pointerup'])pad.addEventListener(ev,e=>{if(layEdit&&e.target.closest&&e.target.closest('.rb')){e.stopPropagation();e.preventDefault()}},true)}
  const lx=$('#layX');if(lx)lx.addEventListener('click',layStop);const ps=$('#photoShare');if(ps)ps.addEventListener('click',shareShot);
  const ci=$('#chatIn');if(ci&&ci.after&&!$('#micB')){const mb=el('button',{type:'button',className:'btn',id:'micB',textContent:'🎤',ariaLabel:'Prata in ett meddelande'});mb.addEventListener('click',voiceSay);ci.after(mb)}
  addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();if(FG&&(k===' '||k==='f')){e.preventDefault();e.stopImmediatePropagation();reelHeld=true;return}if(k==='r')parry();if(k==='z')qkUse()},true);
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k===' '||k==='f')reelHeld=false},true);
  addEventListener('blur',()=>{reelHeld=false},true);
- applyLay();document.body.classList.toggle('bright',!!SETG.bright)}
+ repairLay();applyLay();document.body.classList.toggle('bright',!!SETG.bright)}
 
