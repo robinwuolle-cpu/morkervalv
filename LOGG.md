@@ -54,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v231 · 2026-12-09 · Claude
+**Kategorier:** Balans, Förmågor
+- Robin (23:51): stora multiplikatorer komprimeras i `abList` och `spBook` (beskrivningarna följer med). Skada `m`: ≤150 % oförändrat, överskottet halveras (Domens slag 300→225 %, Pyroblast/Dödsstöt/Siktat skott/Kaosbult 400→275 %, Dödande skott 500→325 %, Gudomlig storm 250→200 %). Läkning `f` (andel av liv): ≤10 % oförändrat, överskottet halveras (Läkande ljus 35→22,5 %, Läkande hand 30→20 %, Försoning 25→17,5 %).
+- Rangordningen mellan förmågor är densamma; bara toppen är lägre.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v230 · 2026-12-09 · Muse
 **Kategorier:** Innehåll, Grafik 2D
 **Ändringar:**

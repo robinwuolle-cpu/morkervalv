@@ -1844,3 +1844,12 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   for(const k of ['Healing','Damage','Protection','Övrigt']){if(!groups[k].length)continue;frag.append(H3(k),el('div',{className:'spgrid spcat'},...groups[k]))}
   h.textContent='Alla förmågor';h.after(frag);g.remove()}catch(e){}return r}}
 }
+// ===== Förmågor nerfade/komprimerade (Robin 23:51): stora multiplikatorer krymps.
+// Skada: upp till 150 % oförändrat, däröver halveras överskottet (300 % → 225 %, 400 % → 275 %, 500 % → 325 %).
+// Läkning i % av liv: upp till 10 % oförändrat, däröver halveras överskottet (35 % → 22,5 %). =====
+{
+ const cm=m=>m>1.5?+(1.5+(m-1.5)*.5).toFixed(3):m, cf=f=>f>.1?+(.1+(f-.1)*.5).toFixed(3):f;
+ const nerf=a=>{if(!a||a.nrf)return a;const o=Object.assign({},a,{nrf:1});if(typeof o.m==='number')o.m=cm(o.m);if(typeof o.f==='number'&&o.f<1)o.f=cf(o.f);return o};
+ {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(nerf)}catch(e){return l}}}
+ if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(nerf)}catch(e){return l}}}
+}
