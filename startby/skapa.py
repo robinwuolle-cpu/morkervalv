@@ -376,24 +376,29 @@ def paladin():
             x=k*.11
             blk(m,'p_skin',.12,.34,x,0,.065,.065);blk(m,'p_brun2',.1,.15,x,0,.085,.085)
             blk(m,'p_boot',0,.11,x,.04,.085,.1,.085,.2)
+            blk(m,'p_skin',0,.05,x,.04,.06,.08) # bar fot under stöveln; syns när stövlar saknas
         part(n_,(k*.11,.32,0),leg)
     # ---- bål: avsmalnande, kantig, med bälte, rem och solring ----
     def torso(m):
         lathe(m,'p_chest',[(.19,.3),(.225,.56),(.255,.8)],0,0,8,1.15,.8)
         lathe(m,'p_brun',[(.252,.745),(.268,.78),(.262,.82)],0,0,8,1.15,.8)
         lathe(m,'p_brun',[(.205,.37),(.226,.385),(.228,.45),(.21,.465)],0,0,8,1.15,.8)
-        lathe(m,'p_brun2',[(.2,.27),(.23,.285),(.232,.365),(.205,.37)],0,0,8,1.15,.8)
+        lathe(m,'p_kalsong',[(.2,.27),(.23,.285),(.232,.365),(.205,.37)],0,0,8,1.15,.8)
         zf=lambda y:(.19+(y-.3)*.13)*.8*math.cos(math.pi/8)+.006
         def strap(a,b,w=.018):
             (x0,y0),(x1,y1)=a,b;dx,dy=x1-x0,y1-y0;l=math.hypot(dx,dy);nx,ny=-dy/l*w,dx/l*w
             m.poly('p_brun',[(x0-nx,y0-ny,zf(y0)),(x0+nx,y0+ny,zf(y0)),(x1+nx,y1+ny,zf(y1)),(x1-nx,y1-ny,zf(y1))][::-1],shade=1)
         cy=.6;strap((-.17,.78),(-.04,cy+.04));strap((.17,.78),(.04,cy+.04));strap((0,cy-.05),(0,.46))
         oct8(m,'p_ring',(0,cy),.085,zf(cy)+.004);oct8(m,'p_chest',(0,cy),.062,zf(cy)+.008)
+        for k in(-1,1): blk(m,'p_axel',.70,.84,k*.32,0,.1,.22) # axelskydd; döljs när axlar saknas
+        m.poly('p_mantel',[(-.26,.78,-.19),(.26,.78,-.19),(.26,.18,-.24),(-.26,.18,-.24)],shade=1) # mantel; döljs när mantel saknas
+        m.poly('p_mantel',[(-.26,.78,-.19),(-.26,.18,-.24),(.26,.18,-.24),(.26,.78,-.19)],shade=1)
     part('Bal',(0,.32,0),torso)
     # ---- huvud: kubhjälm med T-visir och böjda horn ----
     def head(m):
         y0,y1,W=.79,1.45,.31
         blk(m,'p_helm',y0,y1,0,-.03,.62,.56)
+        blk(m,'p_skin',.78,1.44,0,-.02,.5,.52) # kalt huvud under hjälmen; syns när hjälm saknas
         hole=[(-.21,1.18,.21,1.31),(-.045,y0,.045,1.18),(-.045,1.31,.045,1.35)]
         solid=[(-W,1.35,W,y1),(-W,1.31,-.045,1.35),(.045,1.31,W,1.35),(-W,y0,-.21,1.31),(.21,y0,W,1.31),(-.21,y0,-.045,1.18),(.045,y0,.21,1.18)]
         for xa,ya,xb,yb in solid: blk(m,'p_helm',ya,yb,(xa+xb)/2,.275,xb-xa,.07)
@@ -407,6 +412,7 @@ def paladin():
     for n_,k in (('Arm_V',1),('Arm_H',-1)):
         def hand(m,c=HAND[n_],k=k):
             blk(m,'p_skin',c[1]-.1,c[1]+.1,c[0],c[2],.2,.2,rot=.35*k)
+            blk(m,'p_handske',c[1]-.12,c[1]+.12,c[0],c[2],.24,.24,rot=.35*k) # handske runt handen; döljs när handskar saknas
         part(n_,SH,hand)
     for n_,c in (('Grip',HAND['Arm_H']),('GripV',HAND['Arm_V'])):
         def mk(m,c=c): m.tri('p_skin',[c,(c[0]+.03,c[1],c[2]),(c[0],c[1]+.03,c[2])],[(0,0),(1,0),(0,1)],1)
@@ -620,7 +626,8 @@ PALETT={'puts':(244,232,206),'sten':(205,196,178),'plank':(196,136,82),'timmer':
  'tunika':(122,200,228),'tunika2':(96,178,214),'tunika3':(138,212,234),'helm':(92,128,204),'helm2':(138,176,222),'stal3':(196,200,212),'schild':(98,128,170),'schild3':(122,150,150),'klinga':(122,152,214),'klinga2':(94,122,190),'klinga3':(176,200,238),'iris':(40,56,110),'mantel2':(44,72,160),'byxa':(54,78,132),'laderbrun':(176,108,58),'stal':(158,164,180),'stal2':(110,122,152),'schild2':(132,164,186),'har':(112,72,60),'hud2':(196,126,92),'svart':(36,40,58),
  'vitsten':(246,240,222),'moln':(246,246,240),
  'ben':(238,232,214),'ben2':(204,194,170),'svart':(34,28,38),'zomb':(108,146,76),'zomb2':(82,110,58),'lump':(100,76,60),'gast':(178,190,238),'gast2':(138,152,216),'demon':(176,28,48),'demon2':(110,20,36),'varg':(214,226,236),'varg2':(160,176,192),
- 'v_stal':(186,194,210),'v_ed':(228,234,246),'v_skaft':(112,78,50),'v_guld':(238,186,62),'v_skold':(98,128,190),'v_skold2':(226,196,100),'v_hatt':(86,60,140)}
+ 'v_stal':(186,194,210),'v_ed':(228,234,246),'v_skaft':(112,78,50),'v_guld':(238,186,62),'v_skold':(98,128,190),'v_skold2':(226,196,100),'v_hatt':(86,60,140),
+ 'p_kalsong':(52,52,66),'p_axel':(96,96,110),'p_handske':(110,82,60),'p_mantel':(120,40,40)}
 def maling(c,seed):
     r=np.random.RandomState(seed);g=r.rand(5,5)
     big=np.array(Image.fromarray((g*255).astype('uint8')).resize((32,32),Image.BICUBIC),float)/255-.5
@@ -683,6 +690,6 @@ TEMAN={
  'natt':{'p_helm':(40,40,58),'p_horn':(208,70,70),'p_chest':(74,64,110),'p_ring':(150,220,255),'p_axe':(70,60,92),'p_axe2':(160,140,210)}}
 for namn,ov in TEMAN.items():
     gamla=dict(mats)
-    for k,c in ov.items(): mats[k]=maling(c,abs(hash(k))%97)
+    for k,c in ov.items(): mats[k]=maling(c,sum(k.encode())%97)
     write('paladin_%s.glb'%namn,[],[('Paladin',(0,0,0),0,1)])
     mats.clear();mats.update(gamla)

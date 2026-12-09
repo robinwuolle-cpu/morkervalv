@@ -16,8 +16,13 @@ const WCLS={'Svärd':['svard','1h'],'Yxa':['yxa','1h'],'Klubba':['klubba','1h'],
 const ARM={'Pansar':[190,196,214],'Brynja':[150,164,190],'Läderrustning':[146,100,62],'Klädnad':[108,74,168]};
 const HELM={'Huva':[96,66,140],'Spetshatt':[82,56,134]};
 const SHT=[null,[98,128,190],[150,162,178],[84,150,92],[214,172,72],[120,122,134],[222,214,196],[242,190,72]];
-const BASE={p_chest:[212,150,98],p_helm:[60,94,104],p_horn:[238,230,226],p_ring:[238,142,38],v_ed:[228,234,246],v_skold:[98,128,190]};
+const BASE={p_chest:[212,150,98],p_helm:[60,94,104],p_horn:[238,230,226],p_ring:[238,142,38],v_ed:[228,234,246],v_skold:[98,128,190],p_skin:[220,158,106],p_axel:[96,96,110],p_handske:[110,82,60],p_mantel:[120,40,40]};
 const div=(m,t)=>t.map((v,i)=>v/m[i]);
+/* gamma-medveten färgning (som GLBTINT i zon.js): texturen lagras i sRGB och shadern lyfter till linjärt —
+   mul måste vara (mål/bas)^2.2 för att slutresultatet ska bli målfärgen, annars blir mörka färger urvattnade */
+const gdiv=(m,t)=>t.map((v,i)=>Math.pow(v/m[i],2.2));
+/* mantelns färger per raritet, samma som CAPEC i 2D (js/5-grafik.js:87) */
+const CAPEC=['#5a3a2a','#2d4aa8','#b08a1e','#c0531a'].map(hex);
 /* tid per klass: arm = handens bågvinkel (vind-upp, slag), wa = vapnets lutning (vila, vind-upp, slag; 0 = rakt upp, 1.57 = framåt),
    dur = svingens längd i sekunder i 3D (2D-svingen är 0,27 s för alla klasser, P.swing=.25, js/3-strid.js:17).
    Riggens armvinkel: arm<0 = handen framåt (mer negativt = högre upp), arm>0 = handen bakåt.
@@ -34,9 +39,19 @@ function look(R,lk){R.mul=new Map();R.hidePart=new Set(['Grip','GripV','Hatt']);
  const w=lk?WCLS[lk.w]:WCLS['Svärd'];R.wk=w?w[0]:null;R.cls=w?w[1]:'none';
  if(lk&&lk.wr>0)R.wmul.set('v_ed',div(BASE.v_ed,RC[Math.min(4,lk.wr)]).map(v=>v*1.0));
  R.shield=lk&&lk.sh?Math.min(7,lk.sh|0):0;if(R.shield&&SHT[R.shield])R.smul.set('v_skold',div(BASE.v_skold,SHT[R.shield]));
- if(lk){const a=ARM[lk.a];if(a)R.mul.set('p_chest',div(BASE.p_chest,a));if(lk.ar>0)R.mul.set('p_ring',div(BASE.p_ring,RC[Math.min(4,lk.ar)]));
-  const h=HELM[lk.h];if(h){R.mul.set('p_helm',div(BASE.p_helm,h));R.hideMat.add('p_horn')}if(lk.h==='Spetshatt')R.hidePart.delete('Hatt');
-  if(lk.hr>0&&!h)R.mul.set('p_horn',div(BASE.p_horn,RC[Math.min(4,lk.hr)]))}
+ if(lk){const skin=/^#[0-9a-fA-F]{6}$/.test(lk.sc||'')?hex(lk.sc):[224,184,150];
+  R.mul.set('p_skin',gdiv(BASE.p_skin,skin));
+  const a=ARM[lk.a];
+  if(a){R.mul.set('p_chest',div(BASE.p_chest,a));if(lk.ar>0)R.mul.set('p_ring',div(BASE.p_ring,RC[Math.min(4,lk.ar)]))}
+  else{R.mul.set('p_chest',gdiv(BASE.p_chest,skin));R.hideMat.add('p_ring')}
+  const h=HELM[lk.h];
+  if(lk.h){if(h){R.mul.set('p_helm',div(BASE.p_helm,h));R.hideMat.add('p_horn')}if(lk.h==='Spetshatt')R.hidePart.delete('Hatt');
+   if(lk.hr>0&&!h)R.mul.set('p_horn',div(BASE.p_horn,RC[Math.min(4,lk.hr)]))}
+  else{R.mul.set('p_helm',gdiv(BASE.p_helm,skin));R.hideMat.add('p_horn')}
+  if(lk.b==null)R.hideMat.add('p_boot');
+  if(lk.x){if(lk.xr>0)R.mul.set('p_axel',gdiv(BASE.p_axel,RC[Math.min(4,lk.xr)]))}else R.hideMat.add('p_axel');
+  if(lk.hd){if(lk.hdr>0)R.mul.set('p_handske',gdiv(BASE.p_handske,RC[Math.min(4,lk.hdr)]))}else R.hideMat.add('p_handske');
+  if(lk.m!=null)R.mul.set('p_mantel',gdiv(BASE.p_mantel,CAPEC[Math.min(3,lk.m)]));else R.hideMat.add('p_mantel')}
  R.lkKey=JSON.stringify(lk||0)}
 function animate(R,state,G,refresh){const nodes=R.nodes,id=R.id,rest=R.rest,UPPER=R.UPPER,obj=R.obj,C=CL[R.cls]||CL['1h'];
  const set=(name,a,t0)=>{const i=id(name);if(i<0)return;const t=rest[i].t,v=t0||[0,0,0];nodes[i].t=[t[0]+v[0],t[1]+v[1],t[2]+v[2]];nodes[i].r=qx(a)};

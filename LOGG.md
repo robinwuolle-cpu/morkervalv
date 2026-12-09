@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Skapa karaktär anpassad efter 3D-modellen; basmodell bara kalsonger, items klär karaktären (GLB:erna pushas av Claude — Baxter kan inte pusha binärt; texten kommer som v159 efteråt) | startby/rig.js, startby/spel.js, startby/zon.js, startby/paladin*.glb | 2026-12-09 |
 | Claude | Raiden Avgrundsporten med Morgrim + veckolås | js/11-start.js, js/15-zon3d.js (OK-listan), firestore.rules | 2026-12-09 |
 
 ## Att göra (från Robin)
@@ -55,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v159 · 2026-12-09 · Muse
+**Kategorier:** 3D, Innehåll
+- 3D-hjälten är nu en sann basmodell: utan utrustning syns bara kalsonger, hudfärgad efter rasen (var tidigare alltid samma rustade paladin). Utrustning klär karaktären — ny geometri för axelskydd, handskar och mantel (manteln i 2D:s CAPEC-färger, axlar/handskar i raritetsfärger); vapen, sköld, bröst och hjälm visades redan.
+- **Att veta:** 2D är orört. Skapandevyn (live 3D-preview) blir separat patch B. Kalt huvud utan hår än så länge; kön/kropp syns inte (samma modell); manteln vajar inte; set-färg ignoreras i 3D; kolla visuellt att axelskydden inte nuddar hjälmen. GLB-filerna pushades av Claude (commit ad38a8d9) eftersom Baxter inte kan pusha binärt.
+**Filer:** `js/2-regler.js`, `startby/rig.js`, `startby/skapa.py`, `startby/paladin.glb`, `startby/paladin_gryning.glb`, `startby/paladin_skog.glb`, `startby/paladin_natt.glb`
 
 ### v158 · 2026-12-09 · Muse
 **Kategorier:** 3D, Strid
