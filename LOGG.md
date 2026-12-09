@@ -54,10 +54,24 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
-### v230 · 2026-12-09 · Claude
-**Kategorier:** UI, Spellbok
-- Robin (23:50): "Alla förmågor" i spellboken (`PANELS.spb`) grupperas i **Healing**, **Damage**, **Protection** och **Övrigt** efter förmågans beskrivning (läker → Healing; sköld/immun/mindre skada/mur/barriär → Protection; skada/slag → Damage). Korten flyttas med sina klick och drag, så knappvalet fungerar som förut. Paladin: 5 Healing, 5 Damage, 4 Protection, 1 Övrigt (Hån).
-**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+### v230 · 2026-12-09 · Muse
+**Kategorier:** Innehåll, Grafik 2D
+**Ändringar:**
+- **Färjan — en större öppen träbåt seglar runt världen längs de lila linjerna:** Molntopparna → Sandhavet → Brandgapet → Glödängarna → Rimdalen → Isborgen → tillbaka till Molntopparna (~7,3 min/varv, 8 s uppehåll vid varje brygga). **Skytteln** går Kronstad ↔ Glödängarna (~107 s/cykel).
+- **Kanal med vatten längs hela rutten** genom alla nio vildmarkszoner (5 rutor bred) + hamnbassäng i Kronstad (södra porten blir vattenport) + mynning i Glödängarnas norra kant. Kanalen i Eldfjället är vatten, inte lava. Läger/noder/kistor undviker kanalen; centrum/torg är fritt.
+- **Gå ombord / gå iland:** gå fram till båten vid en brygga (skylt "Brygga · Färjan") — interact-knappen blir "Gå ombord på Färjan". Ombord åker man med (kan röra sig på däck ±30 px med joystick/tangenter). "Gå iland" sätter en på närmaste land.
+- **Zonbyte ombord fungerar:** när båten passerar zonkanten följer passageraren med via travel() (wEdgeTick blockeras ombord så man aldrig bärs över utan båten).
+- Båtens läge är deterministiskt (ren funktion av väggklockan, samma för alla klienter — ingen server-state); passagerare synkas via befintlig presence.
+- Båten ritas uppifrån som öppen träbåt efter referensbilden (spetsig bog, plankdäck, bänkar, flagga, kölvatten), ~130×64 px.
+**Att veta:**
+- Båten var klar som v222 (mot v221), sedan v227 (mot v226) — men Claude pushade v223–v229 under tiden (stat-system, föremålskort, paragon/mana/PvP, legendariska krafter/setbonusar, setbonusar dolda, förmågeträd försvagade). Ombaserad mot live v229 som v230. Alla kod-hunks applicerades rent: v227:s set-döljning i js/3-strid.js ligger i andra regioner än båtens hunks i samma fil (verifierat: `if(it.set&&0)` och `if(0)pnlB.append(H3('Setbonus…` intakta i v230-trädet). v223–v229-markörer intakta (hero.vu, valvorber, statLines, paragon-noll, setbonusar borttagna/dolda, skNodes).
+- Verifierad av Baxter mot live v229: harness 204/204, probe i headless Chrome: ombordstigning, färd 15 s (följer båten, d=30 px), zonbyte ombord aska→frost, avstigning på land, Skytteln i Kronstad (bassäng + ombord), touch. Skärmbilder granskade.
+- Fyra fel hittades och fixades vid verifieringen: (1) Skyttelns aska-ben gick rakt förbi centrum (x=110, 141 kanalrutor inom 15 rutor från torget) — benen går nu öster om centrum (x=130) med start vid kanten (y=1). (2) boatTick läste joystick/tangenter fel (joy är null utan touch, keys är ett Set) så passageraren följde inte båten — nu samma mönster som update(). (3) Bryggskyltar visade "Brygga · undefined" (R.name → R.n). (4) Byggarens patch hade två felräknade hunk-headers + whitespace-fel i 10-v11.js hunk #4 (hand-mergad).
+- Kronstads södra port är nu vatten — gående vadar ut genom den (5 rutor).
+- Fiske/samla-kanaler bryts ombord (båten rör sig). Utloggning ombord spawnar vid sista landpositionen.
+- Bryggan är visuell; man går/vadar från stranden till båten. Klockdrift mellan klienter ger liten båtoffset. update()s portal-koll saknar P.boat-skydd (närmaste portal 14–21 rutor från kanalen).
+- Noterat vid ombaseringen: Claudes v223–v226 ändrade js/11-start.js fyra gånger utan att bumpen dess ?v= (står kvar på 214) — webbläsare får ny fil via max-age=600, men cache-nyckeln är inte tvingande.
+**Filer:** js/1-grund.js, js/2-regler.js, js/3-strid.js, js/4-system.js, js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json
 
 ### v229 · 2026-12-09 · Claude
 **Kategorier:** Balans, Förmågeträd

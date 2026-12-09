@@ -255,7 +255,7 @@ function wildFish(now){
  return Math.hypot(f.x-P.x,f.y-P.y)<maxD?f:null;
 }
 /* under fiskespelet (FG) blir attack-knappen "Håll in" — håll inne för att bromsa kroken i det gröna fältet; annars skulle A starta om kastet i stället för att hålla kvar */
-function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&&FG.f)return{k:'reel',l:'Håll in'};const now=performance.now();if(Z.mon&&Math.hypot(Z.mon.x-P.x,Z.mon.y-P.y)<130)return{k:'mon',l:'Salutera monumentet'};{const a10=act10();if(a10)return a10}
+function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&&FG.f)return{k:'reel',l:'Håll in'};const now=performance.now();if(Z.mon&&Math.hypot(Z.mon.x-P.x,Z.mon.y-P.y)<130)return{k:'mon',l:'Salutera monumentet'};if(P.boat)return{k:'boatOff',l:'Gå iland'};{const b=typeof boatNear==='function'?boatNear():null;if(b)return{k:'boat',l:'Gå ombord på '+BOAT_ROUTES[b.i].n}}{const a10=act10();if(a10)return a10}
  if(Z.doors)for(const d of Z.doors)if(Math.hypot(d.x-P.x,d.y-P.y)<52)return{k:'door',d,l:d.l};
  for(const s of Z.st)if(Math.hypot(s.x-P.x,s.y-P.y)<70)return{k:'st',s,l:s.k==='qg'?'Uppdrag hos '+s.n:STL[s.k]};
  for(const w of Z.wps)if(Math.hypot(w.x-P.x,w.y-P.y)<60)return{k:'wp',l:'Använd waypointen'};
@@ -271,7 +271,7 @@ function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&
  let bq=null,bd=95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||q.dummy||q.bot||q.lk.st)continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;bq=q}}
  if(bq)return{k:'peer',q:bq,l:bq.n+' · alternativ'};return null}
 function doAct(){const a=ACT;if(!a)return;if(a.k==='mon'){salute();return}if(a.k==='v10'){a.f();return}if(a.k==='st'){if(a.s.k==='qg')qgZone=a.s.zq;openPnl(a.s.k)}else if(a.k==='node')startGather(a.n);else if(a.k==='fish')startFish(a.f);else if(a.k==='reel'){/* håll in via knapp/A/mellanslag (reelHeld) — inget tryck här */}else if(a.k==='chest')openChest(a.c);else if(a.k==='wp')openPnl('wp');
- else if(a.k==='peer'){plrSel=a.q.id;openPnl('plr')}else if(a.k==='npc')npcSay(a.n,performance.now());else if(a.k==='plot'){ahSeller=a.p.seller;ahTab='kop';openPnl('ah')}else if(a.k==='fort')fortStart();else if(a.k==='door')useDoor(a.d)}
+ else if(a.k==='peer'){plrSel=a.q.id;openPnl('plr')}else if(a.k==='npc')npcSay(a.n,performance.now());else if(a.k==='plot'){ahSeller=a.p.seller;ahTab='kop';openPnl('ah')}else if(a.k==='fort')fortStart();else if(a.k==='door')useDoor(a.d);else if(a.k==='boat'){if(typeof boardBoat==='function')boardBoat()}else if(a.k==='boatOff'){if(typeof disembarkBoat==='function')disembarkBoat()}}
 actB.addEventListener('click',doAct);
 let qgZone='aska',plrSel=null,ahSeller='';
 
@@ -830,7 +830,7 @@ async function writeRoster(){const data={c:JSON.parse(JSON.stringify(roster.slic
   const idx={ids:roster.slice(0,8).map(h=>h.id),del:data.del,stash:data.stash,v:4};const ij=JSON.stringify(idx);if(ij!==rosterJ){await saveRef.set(idx);rosterJ=ij}}
  catch(e){if(e&&e.code==='invalid_argument')saveRef=null}saving=false;if(pendingW){pendingW=0;writeRoster()}}
 const okZ=z=>z==='stad'||WILD.includes(z)||/^hus:\d+$/.test(String(z));
-function locNow(){return Z&&!GM.on&&!GM.test&&okZ(Z.z)?{z:Z.z,x:Math.round(P.x),y:Math.round(P.y)}:hero.loc||null}
+function locNow(){return Z&&!GM.on&&!GM.test&&!P.boat&&okZ(Z.z)?{z:Z.z,x:Math.round(P.x),y:Math.round(P.y)}:hero.loc||null}
 setInterval(()=>{if(!hero||!Z)return;const l=locNow();if(l&&(!hero.loc||hero.loc.z!==l.z||Math.hypot(l.x-hero.loc.x,l.y-hero.loc.y)>96)){hero.loc=l;dirty=1}},5000);
 async function save(){if(!hero)return;hero.loc=locNow();const j=JSON.stringify(hero);if(j===lastJ&&!stashDirty)return;stashDirty=0;lastJ=j;hero.t=Date.now();persistRoster();await writeRoster()}
 setInterval(()=>{if(dirty||stashDirty){dirty=0;save()}},6000);

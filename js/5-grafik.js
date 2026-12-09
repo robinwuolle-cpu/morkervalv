@@ -17,7 +17,7 @@ function floorTile(sx,sy,tx,ty){const v=Z.V[ty*Z.N+tx];let p=Z.pal,z=Z.z;if(Z.TH
  else if(z==='raid'){if((tx+ty)%5===0){g.strokeStyle='#c45cff33';g.lineWidth=1.5;g.beginPath();g.arc(sx+24,sy+24,9,0,7);g.stroke()}}
  else{if(v===3){g.strokeStyle='#17110f';g.lineWidth=1.5;g.beginPath();g.moveTo(sx+8,sy+12);g.lineTo(sx+20,sy+22);g.lineTo(sx+18,sy+34);g.stroke()}
   if(v===2&&(tx+ty)%3===0){g.fillStyle='#4a423a';g.fillRect(sx+30,sy+28,7,2);g.beginPath();g.arc(sx+30,sy+29,2,0,7);g.arc(sx+37,sy+29,2,0,7);g.fill()}}}
-function waterTile(sx,sy,tx,ty,tm){g.fillStyle=Z.pal.wat||'#1f4a5a';g.fillRect(sx,sy,T,T);g.strokeStyle='#ffffff22';g.lineWidth=1.5;const o=Math.sin(tm*1.6+tx*.7+ty*1.3)*5;g.beginPath();g.moveTo(sx+6,sy+16+o);g.quadraticCurveTo(sx+18,sy+12+o,sx+30,sy+16+o);g.moveTo(sx+18,sy+34-o);g.quadraticCurveTo(sx+30,sy+30-o,sx+42,sy+34-o);g.stroke()}
+function waterTile(sx,sy,tx,ty,tm){g.fillStyle=(Z.canal&&Z.canal.has(ty*Z.N+tx))?'#1f4a5a':(Z.pal.wat||'#1f4a5a');g.fillRect(sx,sy,T,T);g.strokeStyle='#ffffff22';g.lineWidth=1.5;const o=Math.sin(tm*1.6+tx*.7+ty*1.3)*5;g.beginPath();g.moveTo(sx+6,sy+16+o);g.quadraticCurveTo(sx+18,sy+12+o,sx+30,sy+16+o);g.moveTo(sx+18,sy+34-o);g.quadraticCurveTo(sx+30,sy+30-o,sx+42,sy+34-o);g.stroke()}
 function wallTile(sx,sy,tx,ty,tm){const N=Z.N,M=Z.M,i=ty*N+tx,v=Z.V[i],p=Z.TH?(PAL[GTH[Z.TH[i]]]||Z.pal):Z.pal,house=M[i]===2,bv=ty+1<N?M[i+N]:1,below=bv===1||bv===2,av=ty>0?M[i-N]:1,above=av===1||av===2;
  if(p.sky){g.fillStyle=(tx+ty)%2?'#ece8ff':'#e6e1fb';g.fillRect(sx,sy,T,T);if(v===0){g.fillStyle='#ffffffcc';g.beginPath();g.arc(sx+16+Math.sin(tm*.3+tx)*6,sy+24,12,0,7);g.arc(sx+30+Math.sin(tm*.3+tx)*6,sy+22,10,0,7);g.fill()}if(!below){g.fillStyle='#8a7fb0';g.fillRect(sx,sy+T-6,T,6)}return}
  if(!below){g.fillStyle=house?(Z.z==='stad'?'#cfc6b4':'#4a3a2e'):p.face;g.fillRect(sx,sy+T-(house?30:18),T,house?30:18);g.fillStyle='#00000055';g.fillRect(sx,sy+T-4,T,4);
@@ -54,6 +54,24 @@ function drawStation(s,tm){const col=STC[s.k]||'#d9a441';g.save();g.translate(s.
  else{g.fillStyle='#5a3a22';g.beginPath();g.arc(0,-43,8,Math.PI,0);g.fill()}
  const q=s.k==='qg'&&Q.some(x=>x.z===s.zq&&!hero.qd.includes(x.id)&&(hero.qa[x.id]==null||hero.qa[x.id]>=x.c));const story=s.k==='story'&&STORY[hero.story]&&STORY[hero.story].ty!=='done'&&hero.sb>=STORY[hero.story].c;
  g.fillStyle=story?'#e7a6ff':'#ffd34d';g.font='800 18px Cinzel,serif';g.textAlign='center';g.fillText(s.k==='qg'||s.k==='story'?(q||story?'?':'!'):'!',0,-56+Math.sin(tm*3)*2);g.restore()}
+/* v222 · Färjan: öppen träbåt uppifrån (efter referensbilden) + brygga */
+function drawBoat(b,tm){g.save();g.translate(b.x,b.y);g.rotate(b.hd||0);
+ g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(-58,0,26,10,0,0,7);g.fill();g.beginPath();g.ellipse(-70,0,16,7,0,0,7);g.fill();
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,4,66,32,0,0,7);g.fill();
+ g.fillStyle='#5a3d24';g.beginPath();g.moveTo(-62,0);g.quadraticCurveTo(-30,-34,30,-30);g.lineTo(62,0);g.lineTo(30,30);g.quadraticCurveTo(-30,34,-62,0);g.fill();
+ g.fillStyle='#7a5a34';g.beginPath();g.moveTo(-58,0);g.quadraticCurveTo(-28,-28,28,-24);g.lineTo(56,0);g.lineTo(28,24);g.quadraticCurveTo(-28,28,-58,0);g.fill();
+ g.strokeStyle='#4a3018';g.lineWidth=2;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(-58+k*22,-22+Math.abs(k)*3);g.lineTo(-58+k*22,22-Math.abs(k)*3);g.stroke()}
+ g.fillStyle='#8a6a44';g.fillRect(-34,-22,10,44);g.fillRect(-6,-24,10,48);g.fillRect(22,-22,10,44);
+ g.strokeStyle='#3a2412';g.lineWidth=3;g.beginPath();g.moveTo(-62,0);g.quadraticCurveTo(-30,-34,30,-30);g.lineTo(62,0);g.lineTo(30,30);g.quadraticCurveTo(-30,34,-62,0);g.closePath();g.stroke();
+ g.fillStyle='#3a2a1a';g.fillRect(-56,-1,2,22);g.fillStyle='#d9a441';g.beginPath();g.moveTo(-54,-22);g.lineTo(-40,-18+Math.sin(tm*3)*2);g.lineTo(-54,-14);g.closePath();g.fill();
+ g.restore()}
+function drawDock(d,tm){g.save();g.translate(d.x,d.y);
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,4,34,12,0,0,7);g.fill();
+ g.fillStyle='#6b4a2a';g.fillRect(-30,-8,60,16);
+ g.strokeStyle='#4a3018';g.lineWidth=1.5;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(k*12,-8);g.lineTo(k*12,8);g.stroke()}
+ g.fillStyle='#3a2a1a';g.fillRect(-2,-34,4,28);
+ g.fillStyle='#d9a441';g.beginPath();g.moveTo(2,-34);g.lineTo(16,-30+Math.sin(tm*3+d.x)*2);g.lineTo(2,-26);g.closePath();g.fill();
+ g.restore()}
 function drawNode(n,tm){if(performance.now()<n.cd)return;g.save();g.translate(n.x,n.y);
  if(n.ore){const vc={jarn:'#b07a5a',silver:'#dfe8f2',mork:'#a45cff'}[n.m];g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,2,18,6,0,0,7);g.fill();g.fillStyle='#4a4038';g.beginPath();g.moveTo(-18,2);g.lineTo(-12,-16);g.lineTo(2,-22);g.lineTo(16,-12);g.lineTo(18,2);g.closePath();g.fill();
   g.fillStyle=vc;for(const [x,y] of [[-8,-10],[2,-14],[8,-6],[-2,-4]]){g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}}
@@ -458,6 +476,8 @@ function draw(now){const tm=now/1000;
  if(hero.pet)ents.push({y:P.py,d:()=>drawPet(hero.pet,P.px,P.py,tm,P.px<P.x?1:-1)});
  if(P.cp)ents.push({y:P.cp.y,d:()=>{const c=P.cp,l=Math.max(0,c.lunge||0)*90;drawCp(c.k,c.t,c.x+Math.cos(c.face||0)*l,c.y+Math.sin(c.face||0)*l*.6,tm,1,Math.cos(c.face||0)>=0?1:-1,c)}});
  for(const q of peers.values())if(q.z===Z.z)ents.push({y:q.y,d:()=>drawHero(q.x,q.y,q.c,q.r,q.lk,q.f,q.wk,q.swing,0,0,q.dead,tm,q)});
+ if(typeof BOATS!=='undefined')for(const b of BOATS)if(b.z===Z.z&&vis(b,140))ents.push({y:b.y-40,d:()=>drawBoat(b,tm)});
+ if(Z.docks)for(const d of Z.docks)if(vis(d,140))ents.push({y:d.y,d:()=>drawDock(d,tm)});
  if(!GM.on)ents.push({y:P.y,d:()=>drawHero(P.x,P.y-(P.lh||0),hero.cls,hero.race,LKF,P.face,P.walk,P.swing,P.spin,P.hurt,P.dead>0,tm,P)});
  if(Z.shrine)ents.push({y:Z.shrine.y,d:()=>drawShrine(Z.shrine,tm)});if(Z.fort&&vis(Z.fort,200))ents.push({y:Z.fort.y,d:()=>drawFort(tm)});
  for(const p of Z.portals)if(vis(p,80))ents.push({y:p.y,d:()=>drawPortal(p,tm)});

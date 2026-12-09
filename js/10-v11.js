@@ -1417,6 +1417,7 @@ function wEdgeBand(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
    if(left>0){left--;depth=Math.max(2,Math.min(8,depth+(rnd()<.5?-1:1)));w=depth}
    else if(water&&rnd()<.012){depth=3+((rnd()*5)|0);left=8+((rnd()*16)|0);w=depth}
    if(Math.abs(k-c)<=5||k<WBAND||k>=N-WBAND)w=0; // vägen + hörnen (där 3 zoner möts) är alltid land
+   if(typeof BOAT_EDGE!=='undefined'&&BOAT_EDGE[z+'|'+d]&&Math.abs(k-c)<=2)w=99; // v222 · kanalen fortsätter genom kantbandet (vatten hela bandet)
    for(let j=0;j<WBAND;j++){const [x,y]=side(d,k,j);set(x,y,j<w?3:0)}}}}
 function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;Zn.exits=[];let sd=hash(z+':kant');const rnd=()=>{sd=Math.imul(sd^sd>>>15,2246822507)^Math.imul(sd^sd>>>13,3266489909);return((sd>>>0)%1000)/1000};
  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v},disk=(x0,y0,r)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r){const X=x0+x,Y=y0+y;if(X>0&&Y>0&&X<N-1&&Y<N-1)M[Y*N+X]=0}};
@@ -1438,7 +1439,7 @@ function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
  Zn.portals=Zn.portals.filter(p=>!(WOUT.has(p.to)||(z!=='stad'&&p.to==='stad')));
  Zn.labels=Zn.labels||[];for(const e of Zn.exits){const g=wGate(Zn,e.d),off=7,lx=e.d==='w'?off:e.d==='e'?N-1-off:g.x,ly=e.d==='n'?off:e.d==='s'?N-1-off:g.y;Zn.labels.push({x:(lx+.5)*T,y:(ly+.5)*T-30,t:(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to]+(ZLV[e.to]?' · nv '+ZLV[e.to][0]+'–'+ZLV[e.to][1]:'')})}
  try{zeMini(Zn)}catch(e){}}
-{const _gzW=genZone;genZone=function(z){const Zn=_gzW(z);try{if(WGR[z])wCarveGates(Zn)}catch(e){repErr&&repErr('wCarveGates '+e.message,z)}return Zn}}
+{const _gzW=genZone;genZone=function(z){const Zn=_gzW(z);try{if(WGR[z])wCarveGates(Zn)}catch(e){repErr&&repErr('wCarveGates '+e.message,z)}try{boatCarve(Zn)}catch(e){repErr&&repErr('boatCarve '+e.message,z)}return Zn}}
 let wExitCd=0;
 function wEdgeTick(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T;
  for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>WGW+1)continue;
@@ -1449,6 +1450,39 @@ function wEdgeTick(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='und
   const s=openSpot(Zt,x*T,y*T)||{x:x*T,y:y*T};wExitCd=1.5;const mounted=P.mounted;travel(e.to,{x:s.x,y:s.y});if(mounted&&!P.mounted)P.mounted=true;
   msg('Du går in i '+ZN[e.to]+(ZLV[e.to]?' · nivå '+ZLV[e.to][0]+'–'+ZLV[e.to][1]:''));return}}
 {const _updW=update;update=function(dt,now){_updW(dt,now);try{wEdgeTick(dt)}catch(e){}}}
+/* v222 · Färjan: båtens läge är en ren funktion av väggklockan (boatAt i 1-grund.js),
+   samma för alla klienter — ingen server-state. BOAT_T kan sättas i test för att styra klockan. */
+const BOATS=[{i:0,z:null,x:0,y:0,hd:0,dwell:false},{i:1,z:null,x:0,y:0,hd:0,dwell:false}];
+function boatNow(){return(typeof BOAT_T!=='undefined'&&BOAT_T)?BOAT_T:Date.now()}
+function boatTick(dt){if(!hero||!Z)return;
+ for(const b of BOATS){const s=boatAt(boatNow(),b.i);b.z=s.z;b.x=s.x;b.y=s.y;b.hd=s.hd;b.dwell=s.dwell}
+ if(!P.boat)return;const b=BOATS[P.boat.i];if(!b)return;
+ if(b.z!==Z.z){travel(b.z,{x:b.x,y:b.y});return}
+ let mx=0,my=0;if(joy){mx=joy.dx/56;my=joy.dy/56}
+ if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
+ const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
+ P.boat.ox=Math.max(-30,Math.min(30,P.boat.ox+mx*60*dt));P.boat.oy=Math.max(-30,Math.min(30,P.boat.oy+my*60*dt));
+ P.x=b.x+P.boat.ox;P.y=b.y+P.boat.oy;if(ml>.2){P.face=Math.atan2(my,mx);P.walk+=dt*8}}
+function boatNear(){if(!hero||!Z||P.boat)return null;let best=null,bd=1e9;
+ for(const b of BOATS){if(b.z!==Z.z)continue;const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<bd){bd=d;best=b}}
+ return best&&bd<160?best:null}
+function boardBoat(){const b=boatNear();if(!b)return;if(P.mounted)toggleMount();
+ P.boat={i:b.i,ox:Math.max(-30,Math.min(30,P.x-b.x)),oy:Math.max(-30,Math.min(30,P.y-b.y))};
+ addChat('s','System','Du gick ombord på '+BOAT_ROUTES[b.i].n+'.')}
+function disembarkBoat(){if(!P.boat)return;const s=(typeof openSpot==='function')?openSpot(Z,P.x,P.y):null;
+ if(s){P.x=s.x;P.y=s.y}else{P.x+=40}
+ P.boat=null;addChat('s','System','Du gick iland.')}
+function boatCarve(Zn){if(!Zn||!Zn.M)return;const N=Zn.N,M=Zn.M;Zn.canal=Zn.canal||new Set();Zn.docks=Zn.docks||[];Zn.labels=Zn.labels||[];
+ /* Kronstads hamnbassäng: södra porten blir vattenport (båten passerar där) */
+ if(Zn.z==='stad'){for(let y=67;y<=71;y++)for(let x=20;x<=26;x++){M[y*N+x]=3;Zn.canal.add(y*N+x)}}
+ /* Glödängarnas mynning: kanalen ut genom norra kanten (bandet körs inte mot staden) */
+ if(Zn.z==='aska'){for(let y=0;y<=14;y++)for(let x=100;x<=112;x++){M[y*N+x]=3;Zn.canal.add(y*N+x)}}
+ /* bryggor + skyltar vid varje ben-start i zonen */
+ for(let bi=0;bi<BOAT_ROUTES.length;bi++){const R=BOAT_ROUTES[bi];
+  for(const l of R.legs){if(l.z!==Zn.z)continue;const p=l.pts[0];
+   Zn.docks.push({x:(p[0]+.5)*T,y:(p[1]+.5)*T,n:R.n,bi});
+   Zn.labels.push({x:(p[0]+.5)*T,y:(p[1]+.5)*T-40,t:'Brygga · '+R.n})}}}
+{const _updB=update;update=function(dt,now){_updB(dt,now);try{boatTick(dt)}catch(e){if(typeof repErr==='function')repErr('boatTick: '+(e&&e.message||e),'boat')}}}
 /* nya namn och ny världskarta */
 Object.assign(ZN,{aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:'Dimmyren',oken:'Sandhavet',sjunken:'Djupvikens ruiner',himmel:'Molntopparna',vulkan:'Eldfjället',borg:'Isborgen'});
 {const col=c=>150+c*250,row=r=>110+r*220;Object.assign(WM,{stad:[col(2),row(1)],aska:[col(2),row(2)],frost:[col(1),row(2)],helv:[col(3),row(2)],trask:[col(3),row(1)],oken:[col(3),row(0)],sjunken:[col(2),row(0)],himmel:[col(1),row(0)],vulkan:[col(1),row(1)],borg:[col(0),row(1)],
@@ -2845,7 +2879,7 @@ function chaseDrop(list,Zo,Zt,px,py,od){if(!list.length)return;
   if(!s)continue;n++;
   if(m.cid){const cs=Zo.cs[m.cid]=Zo.cs[m.cid]||{};cs.hp=m.hp;cs.hpT=Date.now();m.cid=''}
   m.x=s.x;m.y=s.y;m.hx=s.x;m.hy=s.y;m.aggro=1;m.wt=0;mobs.push(m)}}
-wEdgeTick=function(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T,EDGE=.95;
+wEdgeTick=function(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||P.boat||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T,EDGE=.95;
  for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>(e.w||WGW)+1)continue;
   const out=e.d==='n'?ty<EDGE:e.d==='s'?ty>N-EDGE:e.d==='w'?tx<EDGE:tx>N-EDGE;if(!out)continue;
   const Zt=getZone(e.to),od=WOPP[e.d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;const Nt=Zt.N;

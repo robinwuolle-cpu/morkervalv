@@ -46,6 +46,52 @@ const RARES={aska:['Gamle Benbrytaren','Askvargen Grå'],frost:['Isklo','Frostj�
 const DECOR={stad:'barr',aska:'dodtrad',frost:'gran',helv:'sten',trask:'pil',oken:'kaktus',sjunken:'korall',himmel:'kristall',vulkan:'sten',borg:'gran',bg:'barr'};
 const month=new Date().getMonth(),JUL=month===11,HALLOWEEN=month===9;
 const ZN_N=210,ZS=ZN_N/150,ZA=ZS*ZS,ZLD=68*ZS;
+/* v222 · Färjan: två båtar på fasta rutter längs kartans lila linjer.
+   Deterministiska — positionen är en ren funktion av väggklockan, samma för
+   alla klienter (ingen server-state). pts = rutt i rutor (T=48 px/ruta);
+   varje ben börjar med en hållplats (dw = uppehåll i sekunder). */
+const BOAT_EPOCH=Date.UTC(2026,11,9),BOAT_SPEED=220;
+const BOAT_ROUTES=[
+ {n:'Färjan',legs:[
+  {z:'himmel',pts:[[105,209],[209,105]],dw:8},
+  {z:'sjunken',pts:[[0,105],[105,130],[209,105]],dw:8},
+  {z:'oken',pts:[[0,105],[105,209]],dw:8},
+  {z:'trask',pts:[[105,0],[130,105],[105,209]],dw:8},
+  {z:'helv',pts:[[105,0],[0,105]],dw:8},
+  {z:'aska',pts:[[209,105],[105,130],[0,105]],dw:8},
+  {z:'frost',pts:[[209,105],[105,0]],dw:8},
+  {z:'vulkan',pts:[[105,209],[0,105]],dw:8},
+  {z:'borg',pts:[[209,105],[170,105]],dw:8},
+  {z:'borg',pts:[[170,105],[209,105]],dw:8},
+  {z:'vulkan',pts:[[0,105],[105,0]],dw:8}]},
+ {n:'Skytteln',legs:[
+  {z:'stad',pts:[[23,69],[23,71]],dw:8},
+  {z:'aska',pts:[[105,1],[130,14],[130,130],[105,130]],dw:8},
+  {z:'aska',pts:[[105,130],[130,130],[130,14],[105,1]],dw:8},
+  {z:'stad',pts:[[23,71],[23,69]],dw:8}]}];
+/* kanalen per zon (polyline i rutor) + kantband mot kanalen (z|riktning) */
+const BOAT_CANAL={},BOAT_EDGE={};
+for(const R of BOAT_ROUTES){R.cycle=0;for(const l of R.legs){(BOAT_CANAL[l.z]=BOAT_CANAL[l.z]||[]).push(l.pts);
+ l.len=0;for(let s=0;s<l.pts.length-1;s++)l.len+=Math.hypot(l.pts[s+1][0]-l.pts[s][0],l.pts[s+1][1]-l.pts[s][1])*T;
+ R.cycle+=l.dw+l.len/BOAT_SPEED;
+ const edge=p=>p[1]<=2?'n':p[1]>=208?'s':p[0]<=2?'w':p[0]>=208?'e':null;
+ const a=edge(l.pts[0]),b=edge(l.pts[l.pts.length-1]);
+ // mot Kronstad karvas kanalen av boatCarve (mynning/bassäng), inte av kantbandet — wEdgeBand hoppar över kanter mot staden
+ if(a&&!(l.z==='aska'&&a==='n'))BOAT_EDGE[l.z+'|'+a]=1;if(b&&!(l.z==='aska'&&b==='n'))BOAT_EDGE[l.z+'|'+b]=1}}
+/* rutor längs en polyline (disk r=2 → kanalen blir ~5 rutor bred) */
+function canalTiles(pts,N){const out=new Set();for(let s=0;s<pts.length-1;s++){const[a,b]=[pts[s],pts[s+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ for(let d=0;d<=L;d+=.5){const fx=a[0]+(b[0]-a[0])*d/L,fy=a[1]+(b[1]-a[1])*d/L,cx=Math.round(fx),cy=Math.round(fy);
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy<=4.5){const x=cx+dx,y=cy+dy;if(x>0&&y>0&&x<N-1&&y<N-1)out.add(y*N+x)}}}
+ return out}
+/* båtens läge vid tid t (ms, väggklocka): {z,x,y,hd,dwell} — ren funktion, testbar */
+function boatAt(t,bi){const R=BOAT_ROUTES[bi||0];let tt=((t-BOAT_EPOCH)/1000)%R.cycle;if(tt<0)tt+=R.cycle;
+ for(const l of R.legs){if(tt<l.dw)return{z:l.z,x:(l.pts[0][0]+.5)*T,y:(l.pts[0][1]+.5)*T,hd:Math.atan2(l.pts[1][1]-l.pts[0][1],l.pts[1][0]-l.pts[0][0]),dwell:true};
+  tt-=l.dw;const d=tt*BOAT_SPEED;if(d<l.len){let rem=d;
+   for(let s=0;s<l.pts.length-1;s++){const[a,b]=[l.pts[s],l.pts[s+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1])*T;
+    if(rem<=L){const f=rem/L;return{z:l.z,x:(a[0]+(b[0]-a[0])*f+.5)*T,y:(a[1]+(b[1]-a[1])*f+.5)*T,hd:Math.atan2(b[1]-a[1],b[0]-a[0]),dwell:false};rem-=L}}
+   return{z:l.z,x:(l.pts[l.pts.length-1][0]+.5)*T,y:(l.pts[l.pts.length-1][1]+.5)*T,hd:0,dwell:false}}
+  tt-=l.len/BOAT_SPEED}
+ const l=R.legs[0];return{z:l.z,x:(l.pts[0][0]+.5)*T,y:(l.pts[0][1]+.5)*T,hd:0,dwell:true}}
 function genZone(z){
  const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,bg:1111,raid:1212,raid2:1717,drake:2121,gmo:3131,torn:1818,larena:1919}[z]||1;
  const R=rng(seed);
@@ -114,6 +160,8 @@ function genZone(z){
   Z.portals.push({...P2(C+.5,C-1.5),to:'stad'});
   if(z==='aska'){carve(C-6,C+4,2);Z.portals.push({...P2(C-6+.5,C+4+.5),to:'dung1'})}
   if(z==='helv'){carve(C,C-30,5);Z.fort={x:(C+.5)*T,y:(C-30+.5)*T}}
+  /* v222 · kanalen: vatten längs färjans rutt (före facklor/noder/fiske/läger så de undviker vattnet) */
+  if(BOAT_CANAL[z]){Z.canal=new Set();for(const pts of BOAT_CANAL[z])for(const k of canalTiles(pts,N)){M[k]=3;Z.canal.add(k)}}
   for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.5;Z.torches.push({x:(C+.5+Math.cos(a)*5)*T,y:(C+.5+Math.sin(a)*5)*T,post:1})}
   if(!p.sky)for(let k=0;k<300*ZA;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1)===1&&Math.hypot(x-C,y-C)>8)Z.torches.push({x:x*T+T/2,y:y*T+4})}
   const tier=ZTIER[z];

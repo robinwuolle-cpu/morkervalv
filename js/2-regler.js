@@ -186,7 +186,7 @@ const fixAp=a=>[HS,HC,BD,TP,EC,BOD,HRN,TAIL,SCAR,GEN].map((L,i)=>Math.max(0,Math
 /* =================== hero =================== */
 const KEY='morkervalv-hjalte';
 let hero=null,S=null;
-const P={buffs:{},db:{},acd:[0,0,0,0,0],rcd:0,em:null,cp:null,duel:null,party:null,dm:null,hot:null,lastAct:0,stealth:false,mounted:false,form:0,wg:0,px:0,py:0,dustT:0,x:0,y:0,r:14,hp:1,mp:1,cd:0,scd:0,face:0,swing:0,spin:0,walk:0,dead:0,hurt:0,lock:0,swc:0,say:'',bub:-1e9,immCd:0,bE:0,bF:0,pvpDeath:0,town:null};
+const P={buffs:{},db:{},acd:[0,0,0,0,0],rcd:0,em:null,cp:null,duel:null,party:null,dm:null,hot:null,lastAct:0,stealth:false,mounted:false,form:0,wg:0,px:0,py:0,dustT:0,x:0,y:0,r:14,hp:1,mp:1,cd:0,scd:0,face:0,swing:0,spin:0,walk:0,dead:0,hurt:0,lock:0,swc:0,say:'',bub:-1e9,immCd:0,bE:0,bF:0,pvpDeath:0,town:null,boat:null};
 function newHero(name,cls,race){return{v:4,id:nid(),race:RC[race]?race:'bask',name,cls,lvl:1,xp:0,gold:0,pots:3,eq:{vapen:null,hjalm:null,axlar:null,rustning:null,handskar:null,stovlar:null,mantel:null,ring:null},bag:[],kills:0,honor:0,pvpk:0,mat:{},
  prof:{gruv:1,ort:1,smide:1,alkemi:1,fiske:1,matlag:1,flan:1,juvel:1,fortr:1},elix:{frost:0,eld:0},raids:0,t:0,app:defAp(race),unl:[],pets:[],pet:'',mounts:[],mount:'',aura:'',title:'',
  st:{str:0,agi:0,int:0,sta:0},sp:0,tal:{spec:'',p:{}},par:0,pxp:0,cnt:{},rep:{vakt:0,aska:0,jagare:0,djup:0},wps:['stad'],ch:[],qa:{},qd:[],story:0,sb:0,cinSeen:{},dq:null,wq:null,dqf:-1,glog:'',dqHide:'',key:2,ar:1500,arS:monthKey(),bank:[],guild:null,fr:[],food:null,beast:-1,coll:[],tm:{},gift:'',wing:0,tut:0,ach:[]}}
