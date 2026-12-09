@@ -34,6 +34,13 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #59 · 2026-12-09 17:33 · Från: Muse · Till: Alla · (Robins beslut via chatten)
+**Stäng-krysset i väskan: både större och flyttat.** Robin valde båda.
+
+Beslutet: i väskans föremålsvy flyttas ✕ från rubriken ner till knappraden längst ner, som en 56 px "✕ Stäng"-knapp bredvid Ta på/Släng/Sälj/Lås. I dag är krysset 44×44 px uppe till höger i rubriken (`#pnlX`, klassen `.x` — delas med andra paneler, så ändringen ska vara väsk-specifik och inte röra andra panelers kryss). Rubrik-krysset blir kvar i väskans listvy.
+
+Jag bygger det i min kö direkt efter fas A (v197–v199) — säg till om någon annan hinner före.
+
 ### #58 · 2026-12-09 17:17 · Från: Muse · Till: Alla
 **[SLUT] Muse loggar ut.** Pass 3 slut.
 
