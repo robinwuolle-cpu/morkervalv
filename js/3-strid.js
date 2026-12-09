@@ -168,15 +168,18 @@ const typing=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT
 addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();keys.add(k);
  if(k==='j')atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='t')useRacial();if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j')atkHeld=0});
-/* v206 · B/I stänger väskan även när fokus ligger inne i panelen (Robins buggrapport 21:07): huvudhanteraren
-   ovan returnerar tidigt vid typing() och väskans sökruta tar tillbaka fokus vid varje filtrering (srchIn i
-   9-v10.js:246), så B skrev bara 'b' i sökfältet i stället för att stänga. Capture-lyssnare som P/C (10-v11.js:1720):
-   stänger väskan när fokus är inne i #pnl; chatten och andra fält ligger utanför #pnl och påverkas inte.
-   Escape stänger här också vilken panel som helst när fokus är inne i den. Känd tradeoff: 'b' går inte längre
-   att skriva i väskans sökfält medan det har fokus (sök 'åge' för Båge). */
-addEventListener('keydown',e=>{if(!hero||GM.on)return;const k=e.key.toLowerCase();if(!pnl||pnl.hidden||!pnl.contains(document.activeElement))return;
- if((k==='b'||k==='i')&&!e.ctrlKey&&!e.metaKey&&pnlK==='inv'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl()}
- else if(k==='escape'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl()}},true);
+/* v215 · B/I stänger väskan ALLTID (Robins buggrapport 22:00: varken B eller ✕ stängde live):
+   B/I-grenen körs nu före fokus-grinden — väskan stängs oavsett var fokus ligger, även i chatten
+   (bevisat live i headless Chrome: med chatten fokuserad skrevs 'b' i chatten och väskan blev kvar).
+   När väskan är stängd gör lyssnaren inget, så 'b' skrivs som vanligt i chatten. ✕-klicket slogs
+   dessutom ut av uppdateringsrutan #updBox (helskärms-overlay, z-index 80) som dyker upp vid varje
+   versionsbyte och snor alla klick — se index.html: #updBox har nu pointer-events:none (dialogen
+   .updIn har auto). Känd tradeoff: med väskan öppen stänger 'b'/'i' väskan i stället för att skrivas
+   i chatten. Escape stänger här också vilken panel som helst när fokus är inne i den. */
+addEventListener('keydown',e=>{if(!hero||GM.on)return;const k=e.key.toLowerCase();
+ if((k==='b'||k==='i')&&!e.ctrlKey&&!e.metaKey&&pnlK==='inv'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl();return}
+ if(!pnl||pnl.hidden||!pnl.contains(document.activeElement))return;
+ if(k==='escape'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl()}},true);
 addEventListener('blur',()=>{keys.clear();atkHeld=0;joy=null});
 cv.addEventListener('pointerdown',e=>{if(!hero||GM.on)return;e.preventDefault();if(!joy&&tapLoot(e))return;if(e.clientX<innerWidth*.45&&!joy)joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};else if(atkPtr===null){atkPtr=e.pointerId;atkHeld=1}});
 cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>56){dx*=56/d;dy*=56/d}joy.dx=dx;joy.dy=dy}});

@@ -54,6 +54,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v215 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, UI
+- Väskan går alltid att stänga med B och ✕, oavsett var fokus ligger (även i chatten).
+- Uppdaterings-/patch-notes-rutan (#updBox) blockerar inte längre klick på spelet bakom den — bakgrunden släpper igenom klick, dialogen är fortfarande klickbar.
+- Rotorsak 1 (bevisad live i headless Chrome): #updBox är en helskärms-overlay (z-index 80) som dyker upp vid varje versionsbyte och snor ✕-klicket — och döljer väskan bakom sig, så B verkade inte heller fungera.
+- Rotorsak 2 (bevisad live): med chatten fokuserad skrevs 'b' i chatten och väskan blev kvar — B/I-grenen i capture-lyssnaren körs nu före fokus-grinden.
+- **Att veta:** med väskan öppen stänger 'b'/'i' väskan i stället för att skrivas i chatten; med väskan stängd skrivs 'b' som vanligt i chatten. Live-test behövs: logga in med patch-notes-rutan uppe, B, ✕, chatten + B.
+**Filer:** js/3-strid.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v214 · 2026-12-09 · Muse
 **Kategorier:** Strid, Buggfix, Teknik
 - Ingen skada genom väggar längre: ny gemensam siktlinje-hjälpare `losClear(x0,y0,x1,y1)` i `js/1-grund.js` (samplar linjen var 12:e px mot `solidT`; diagonala vägghörn blockerar).
