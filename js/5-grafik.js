@@ -416,6 +416,13 @@ function drawWeather(){const w=weather();if(!w)return;g.save();
  for(const p of WX){if(w.k==='sno'){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(p.x,p.y,2+p.v*2,2+p.v*2)}else if(w.k==='regn'){g.strokeStyle='rgba(170,200,230,.5)';g.lineWidth=1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-5,p.y-14);g.stroke()}
   else if(w.k==='aska'){g.fillStyle='rgba(255,140,60,'+(.3+p.v*.5)+')';g.fillRect(p.x,p.y,2,2)}else if(w.k==='sand'){g.fillStyle='rgba(230,190,120,.6)';g.fillRect(p.x,p.y,6,1.5)}else if(w.k==='bubblor'){g.strokeStyle='rgba(200,240,255,.5)';g.beginPath();g.arc(p.x,p.y,2+p.v*3,0,7);g.stroke()}else{g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-30,p.y);g.stroke()}}g.restore()}
 const nmCol=q=>P.party&&P.party.mem.some(x=>x.p===q.id)?'#8fd0ff':enemyPeer(q)?'#ff7a7a':q.lk.ti?TI[q.lk.ti].c:PCN[q.c];
+/* v216 · dungeon-pop-in: campTick spawnar ett lägers monster redan när spelaren är
+   inom 900 px, men i en dungeon syns bara ~340 px runt spelaren (mörkerhålet) —
+   lägren ligger ~350 px isär, så flera monster korsar in i ljuset i samma tick och
+   dyker upp som ett kluster mitt i mörkret. mobFade tonar in monstret 0→1 över
+   0,8 s från första gången det är inom 360 px (strax utanför ljuskanten), i stället
+   för att det poppar. Utanför dungeons: 1 (ingen ändring). tm är sekunder. */
+function mobFade(m,tm){if(!isDung(Z.z))return 1;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>360)return 1;if(m.fade0==null)m.fade0=tm;return Math.min(1,Math.max(0,(tm-m.fade0)/.8))}
 function draw(now){const tm=now/1000;
  if(GM.on){camX=Math.round(GM.cx-W/2);camY=Math.round(GM.cy-H/2)}else if(Z.inside){camX=Math.round(10*T-W/2+(P.x-10*T)*.25);camY=Math.round(6.5*T-H/2+(P.y-8*T)*.15)}else{const cp=cinCam();camX=Math.round(cp.x-W/2+(Math.random()-.5)*shake);camY=Math.round(cp.y-H*.55+(Math.random()-.5)*shake)}
  g.fillStyle=Z.pal.sky?'#e6e1fb':'#0b0809';g.fillRect(0,0,W,H);g.save();g.translate(-camX,-camY);
@@ -433,7 +440,7 @@ function draw(now){const tm=now/1000;
  if(Z.z==='raid'){for(const [,a] of aoeSeen){if(a.done)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.fillStyle=a.deb?'rgba(150,210,255,'+(.15+p*.25)+')':'rgba(255,60,30,'+(.15+p*.25)+')';g.beginPath();g.ellipse(a.x,a.y,78,39,0,0,7);g.fill();g.strokeStyle=a.deb?'#bfe8ff':'#ff5a1e';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78*p,39*p,0,0,7);g.stroke()}}
  const vis=(o,m)=>o.x>camX-m&&o.x<camX+W+m&&o.y>camY-m&&o.y<camY+H+m+40;
  const ents=[];
- for(const m of mobs)if(vis(m,m.wb?200:60))ents.push({y:m.y,d:()=>drawMob(m,tm)});
+ for(const m of mobs)if(vis(m,m.wb?200:60))ents.push({y:m.y,d:()=>{const a=mobFade(m,tm);if(a<=0)return;g.save();g.globalAlpha=a;drawMob(m,tm);g.restore()}});
  for(const n of Z.npcs)if(vis(n,80)&&!npcAsleep(n))ents.push({y:n.y,d:()=>drawHero(n.x,n.y,n.cls,n.race,n.lk,n.f,n.wk,0,0,0,false,tm,n)});
  if(Z.z==='raid'&&!BM.dead)ents.push({y:BM.y,d:()=>drawMob(BM,tm)});if(Z.z==='drake')drEnts(ents,tm);if(Z.z==='raid')raEnts(ents,tm);
  for(const q of peers.values())if(q.z===Z.z){if(q.lk.pe)ents.push({y:q.py,d:()=>drawPet(q.lk.pe,q.px,q.py,tm,q.px<q.x?1:-1)});if(q.lk.cp&&q.cpx!=null)ents.push({y:q.cpy,d:()=>drawCp(q.lk.cp[0],q.lk.cp[1],q.cpx,q.cpy,tm,1)})}
@@ -492,9 +499,9 @@ function draw(now){const tm=now/1000;
  if(Z.fort&&vis(Z.fort,200))tag(Z.fort.x,Z.fort.y-118,'Askfortet'+(fortD&&fortD.gn?' · '+fortD.gn:''),'#ffb08a',null,'800 15px Cinzel,serif');
  if(Z.bgp)Z.bgp.forEach(p=>{if(vis(p,200))tag(p.x,p.y-80,p.n,'#f3ead8',null,'800 14px Cinzel,serif')});
  for(const n of Z.npcs)if(vis(n,120)&&!underHud(n.x,n.y-104)){tag(n.x,n.y-104,n.n,n.k==='vakt'?'#c8d4e0':'#cfc3a8');if(now-n.bub<6000)bubble(n.x,n.y-118,n.say)}
- for(const m of mobs){if(!vis(m,200))continue;const top=m.wb?m.y-150:m.y-m.r*5-14;if(m.hp<m.mhp||m.el){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
+ for(const m of mobs){if(!vis(m,200))continue;const _fa=mobFade(m,tm);if(_fa<=0)continue;g.save();g.globalAlpha=_fa;const top=m.wb?m.y-150:m.y-m.r*5-14;if(m.hp<m.mhp||m.el){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
   if(m.rare)tag(m.x,top-6,m.rare+' '+m.lv,m.wb?'#ff5a3a':'#ff8a1e');else if(m.el)tag(m.x,top-6,'Mäster-'+MT[m.t].n.toLowerCase()+' '+m.lv,'#f2d04a');
-  {const ks=Object.keys(m.db).filter(k=>BFI[k]);if(ks.length){const sz=12,w=ks.length*(sz+2)-2,yy=top-((m.rare||m.el)?24:9);ks.forEach((k,i)=>{const d=m.db[k];if(!d._m||d.t>d._m)d._m=d.t;bfDraw(g,m.x-w/2+sz/2+i*(sz+2),yy,sz,{k,t:d.t,max:d._m})})}}}
+  {const ks=Object.keys(m.db).filter(k=>BFI[k]);if(ks.length){const sz=12,w=ks.length*(sz+2)-2,yy=top-((m.rare||m.el)?24:9);ks.forEach((k,i)=>{const d=m.db[k];if(!d._m||d.t>d._m)d._m=d.t;bfDraw(g,m.x-w/2+sz/2+i*(sz+2),yy,sz,{k,t:d.t,max:d._m})})}}g.restore();}
  /* v208 · loot-labels: samlas här (urval/dekollision/underHud/LBL/_ly/_lw som förut) men
     RITAS i overlay-passet efter namnplattor och stridstexter — se lootLbl-loopen nedan.
     Nedtrycknings-hacket är borttaget: y=l.y+8 alltid, så labeln hoppar inte när hjälten

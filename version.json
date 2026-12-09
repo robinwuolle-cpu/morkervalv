@@ -1,1 +1,1 @@
-{"v": 215, "note": "Väskan går alltid att stänga: B stänger oavsett var fokus ligger (även i chatten) och uppdateringsrutan blockerar inte längre klick på spelet bakom den."}
+{"v": 216, "note": "Dungeon-monster poppar inte längre in som kluster: i dungeons tonas monster in över 0,8 s när de kommer in i ljuset runt spelaren, i stället för att dyka upp samtidigt mitt i mörkret. Inga balansändringar."}

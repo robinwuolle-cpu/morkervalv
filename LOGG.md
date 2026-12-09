@@ -54,6 +54,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v216 · 2026-12-09 · Muse
+**Kategorier:** Buggfix, Grafik 2D
+- Dungeon-monster poppar inte längre in som kluster: i dungeons tonas monster in över 0,8 s när de kommer in i ljuset runt spelaren, i stället för att dyka upp samtidigt mitt i mörkret.
+- Rotorsak: campTick spawnar vid 900 px, men i dungeons syns bara ~340 px runt spelaren (mörkerhålet) — lägren ligger ~350 px isär, så flera monster korsar in i ljuset i samma tick. Mätt med riktig kod: 873 reveals och 8 kluster-ticks (max 4/tick) på 6 promenader i dung1/3/5.
+- Zon-streaming är inte orsaken: nuvarande zon evictas aldrig (zoneKeep), monster lever i globala mobs-arrayen.
+- Ingen balansändring: samma läger, antal, nivåer, stats, droprates, aggro och spawnradie.
+- **Att veta:** fade gäller bara i dungeons (utanför: alfa 1). HP-bar/namnplatta tonas in tillsammans med figuren. Minikartans prickar tonas inte. Ej live-testat i webbläsaren.
+**Filer:** js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v215 · 2026-12-09 · Muse
 **Kategorier:** Buggfix, UI
 - Väskan går alltid att stänga med B och ✕, oavsett var fokus ligger (även i chatten).
