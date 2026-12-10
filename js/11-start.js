@@ -1951,8 +1951,8 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(nerf)}catch(e){return l}}}
  if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(nerf)}catch(e){return l}}}
 }
-// Bara Paladin, Warrior, Rogue och Priest går att välja för nya hjältar (Robin 00:05). Befintliga hjältar av andra klasser finns kvar.
-{const KEEP=['paladin','krigare','rogue','prast'];for(const c of Object.keys(CL))if(!KEEP.includes(c))CL[c].hidden=1}
+// Paladin, Warrior, Rogue, Priest och Mage (Robin 22:44) går att välja för nya hjältar (Robin 00:05). Befintliga hjältar av andra klasser finns kvar.
+{const KEEP=['paladin','krigare','rogue','prast','magiker'];for(const c of Object.keys(CL))if(!KEEP.includes(c))CL[c].hidden=1}
 
 // ===== Håll och släpp (Robin 00:14) =====
 // Heligt ljus: sikta en cirkel på dig själv eller en vän, släpp för att läka ETT mål (lägst liv i cirkeln).
@@ -3139,3 +3139,7 @@ function essGain(key,base,mul,name){const wk=weekNo(),c=hero.cnt||(hero.cnt={});
   else{box.append(el('div',{className:'small'},'Nästa nivå: +'+((u+1)*VO_STEP*100).toFixed(2).replace('.',',')+' % · kostar '+c+' Raidessens (du har '+have+')'));
    box.append(Bt('⬆ Uppgradera',()=>{if((hero.mat.essens|0)<c){msg('Du behöver '+c+' Raidessens · fås från raidbossar');return}hero.mat.essens-=c;up[k]=u+1;recalc();try{snd('lvl')}catch(e){}fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#c08cff',t:.5,m:.5});pop(P.x,P.y-90,(voN[k]||k)+' nivå '+(u+1),'#c08cff');dirty=1;try{save&&save()}catch(e){}renderPnl()},'gold',have<c))}
   buttons=(buttons||[]).concat([box])}}catch(e){}return _f.call(this,it,buttons)}}
+
+/* ---------- v331 Basattack för casters utan sikte (Robin 22:44): håll/tryck som närstrid, skjuter på närmaste fiende ---------- */
+atkAimOk=function(){return false};
+{const _a=attack;attack=function(tg){try{if(tg&&cs().st!=='m')tg=undefined}catch(e){}return _a.call(this,tg)}}

@@ -44,6 +44,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v332 · Basattack utan sikte för casters + Mage valbar (Claude)
+- Basattacken för range-klasser (Priest, Mage m.fl.) har inget sikte längre: tryck/håll som närstrid, den skjuter projektiler mot närmaste fiende som förut. Gäller knapp, tangent J, handkontroll och mus.
+- Mage finns i karaktärslistan igen (Paladin, Warrior, Rogue, Priest, Mage).
+
 ### v331 · Detaljrikare miljöer i tre zoner (ChatGPT)
 - Grafik 2D: Kronstad får fasad gatsten och skiffertak, Glödängarna får jordskiftningar, grus och torra tuvor, och Dimmyren får mossmark, våtfläckar och strandkanter.
 - Markmaterial återanvänds från små canvastexturer. Syntaxkontroll och renderingsprov med simulerad canvas godkända.
