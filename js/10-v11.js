@@ -191,7 +191,7 @@ function slow11(){giftTick();const x=X11(),b=$('#bUlt');if(b){const k=Math.floor
  ultRingSync();{const pn=$('#potN');if(pn){const s=String(hero?hero.pots|0:0);if(pn.textContent!==s)pn.textContent=s}}
  if(Z.z==='stad')dummyTick();
  const wk=wxNow()||'';if(wk!==wxK){const old=wxK;wxK=wk;recalc();if(wk&&old!==undefined)msg('Väder · '+WXE[wk].s)}
- if(db&&!verOn)verWatch();t11l-=.5;if(t11l>0)return;t11l=10;tmogTick();friendDays();wevSync();gqFlush();{const dc=dcGet(),nd=hero.cnt.deaths||0;if(dc.b.deaths!==nd){dc.b.deaths=nd;dc.el=0}}}
+ if(db&&!verOn)verWatch();t11l-=.5;if(t11l>0)return;t11l=10;checkRelease(hero);tmogTick();friendDays();wevSync();gqFlush();{const dc=dcGet(),nd=hero.cnt.deaths||0;if(dc.b.deaths!==nd){dc.b.deaths=nd;dc.el=0}}}
 function v11Over(){try{const now=performance.now();g.save();g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000c';for(const m of mobs){if(m.dead||!vis10(m))continue;
  if(m.dummy){g.font='800 14px "Alegreya Sans",sans-serif';g.fillStyle='#ffd97a';const s='DPS '+dummyDps();g.strokeText(s,m.x,m.y-m.r*2-48);g.fillText(s,m.x,m.y-m.r*2-48);continue}
  if(m.af2||m.night){g.font='700 10px "Alegreya Sans",sans-serif';const s=(m.night?'☾ Natt':'')+(m.af2?(m.night?' · ':'')+EAF[m.af2].n:'');g.fillStyle=m.af2?EAF[m.af2].c:'#c9a0ff';g.strokeText(s,m.x,m.y+m.r+16);g.fillText(s,m.x,m.y+m.r+16)}}g.restore()}catch(e){if(v11Err++<3)repErr(e.message,'v11Over')}}
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=334;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=335;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -225,14 +225,21 @@ function showPatchNotes(h,v,note){
  box.append(el('div',{className:'updIn'},el('h2',{textContent:'Nyheter i v'+v}),el('p',{textContent:note}),el('div',{className:'row'},ok)));
  document.body.append(box);ok.focus({preventScroll:true});
 }
-{const previous=loginCheck;loginCheck=function(){
- const result=previous.apply(this,arguments),h=hero;
- fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(release=>{
+let releaseCheckedAt=0;
+function checkRelease(h,atLogin=false){
+ const now=Date.now();
+ if(!atLogin&&(document.hidden||now-releaseCheckedAt<60000))return;
+ releaseCheckedAt=now;
+ return fetch('version.json?t='+now,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(release=>{
   if(!release||hero!==h||!Number.isSafeInteger(release.v))return;
   const note=typeof release.note==='string'?release.note.trim().slice(0,600):'';
   if(release.v>BUILD)showUpd(release.v,note);
-  else if(release.v===BUILD&&note)showPatchNotes(h,release.v,note);
+  else if(atLogin&&release.v===BUILD&&note)showPatchNotes(h,release.v,note);
  }).catch(()=>{});
+}
+{const previous=loginCheck;loginCheck=function(){
+ const result=previous.apply(this,arguments);
+ checkRelease(hero,true);
  return result;
 }}
 /* omladdning med ny adress (?mv=<version>): location.reload() laddade ofta cachad index.html på iOS Safari, så gamla ?v=-filer kom tillbaka och rutan dök upp igen */

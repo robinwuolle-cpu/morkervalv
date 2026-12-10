@@ -46,6 +46,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v335 · Uppdateringskontroll under spel (ChatGPT)
+- UI: Synliga spelsessioner läser den publicerade versionsfilen ungefär en gång i minuten. Uppdateringsrutan använder sina befintliga pauser för strid och uppskjutning.
+
 ### v334 · Huvudmenyn på mobil (ChatGPT)
 - UI: Huvudmenyn får kompaktare genvägar, plats för längre etiketter och en fast rubrik med stängknapp vid scroll. Liggande läge får ikoner bredvid etiketterna.
 
