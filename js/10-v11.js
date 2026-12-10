@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=256;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=257;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1278,7 +1278,7 @@ function raGrp(){if(typeof Z==='undefined'||!Z||Z.z!=='raid'||typeof peers==='un
 const raSolo=()=>{const n=raGrp();return n<2?{a:4,d:2.5}:n<3?{a:2,d:1.6}:{a:1,d:1}};
 const raMul=n=>{const o=raSolo();return{hp:Math.pow(10,n-1),dmg:Math.pow(3,n-1)*o.d,arm:(1+.25*(n-1))*o.a}};
 {const _gzRA=genZone;genZone=function(z){const Zn=_gzRA(z);if(z==='raid'){Zn.rtorch=[];for(let i=0;i<4;i++){const a=RTK[i]/12*Math.PI*2,x=(20.5+Math.cos(a)*13)*T,y=(20.5+Math.sin(a)*13)*T;Zn.rtorch.push({x,y,i});Zn.torches=Zn.torches.filter(t=>Math.hypot(t.x-x,t.y-y)>4)}}return Zn}}
-const raPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0}];for(const q of peers.values())if(q.z==='raid')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead});return a};
+const raPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0,ro:myRole()}];for(const q of peers.values())if(q.z==='raid')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead,ro:(q.lk&&q.lk.ro)||(q.bot&&q.role)||'dmg'});return a};
 function raOut(){return{df:RA.df,ts:RA.ts.slice(),rit:Math.round(RA.rit*10)/10,bs:RA.bs.map(b=>({i:b.i,h:Math.round(b.hp),m:b.mhp,x:Math.round(b.x),y:Math.round(b.y),tg:b.tg,n:b.n,ao:b.ao.slice(0,8)})),kl:RA.kl.slice(-6),rs:Math.round(RA.rs)}}
 function raIn(s){if(!s||typeof s!=='object'||!Array.isArray(s.ts))return null;const n=v=>Number.isFinite(+v)?+v:0;
  return{df:Math.max(0,Math.min(2,n(s.df)|0)),ts:[0,1,2,3].map(i=>Math.max(0,Math.min(3,n(s.ts[i])|0))),rit:n(s.rit),rs:n(s.rs),
@@ -1297,6 +1297,7 @@ function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  // allt klart → återställ efter en stund
  if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
  for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}
+  {const tk=alive.find(q=>q.ro==='tank'&&Math.hypot(q.x-b.x,q.y-b.y)<900);if(tk){best=tk;bd=Math.hypot(tk.x-b.x,tk.y-b.y)}} /* Robin 04:33: raidbossen går på tanken (spelare eller bot) i stället för närmaste */
   if(b.tauT&&b.tauT>Date.now()){const tb=alive.find(q=>q.id===b.tau);if(tb){best=tb;bd=Math.hypot(tb.x-b.x,tb.y-b.y)}} /* hån: bossen går på tankbotten */
   b.tg=best?best.id:'';
   const enr=b.hp<b.mhp*.3,ph2=b.i===3&&b.hp<b.mhp*.6;

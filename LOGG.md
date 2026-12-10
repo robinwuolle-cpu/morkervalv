@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v257 · 2026-12-10 · Claude
+**Kategorier:** Raid, Threat
+- Robin (04:33): Gravvaktaren (raidboss 0) sprang direkt mot healern. Raidbossarna (`raLead`) använde ingen threat alls – de valde **närmaste spelare** (bara hån kunde ändra). Nu väljer de en **tank** (spelare med tankroll eller tank-bot) inom 900 px; annars närmaste som förut; hån gäller fortfarande. `raPlayers()` skickar nu med roll (`ro`) för dig, andra spelare och bottar. Test: i raiden listas du som heal och tank-boten som tank.
+**Filer:** `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v256 · 2026-12-10 · Claude
 **Kategorier:** Threat, Bottar
 - Robin (04:24): monstret vände sig mot healern direkt. Regeln från v245 ("ett monster som ingen slagit går på healern") gällde även med en tank i gruppen. Nu går ett nytt monster först på **tank-boten** (inom 700 px, 20 threat) eller på dig om du är tank; healern får det bara om gruppen saknar tank. Test (Träsket, healer + tank-bot + DPS-bot): monstrets mål blev tank-boten, healern 0 threat.
