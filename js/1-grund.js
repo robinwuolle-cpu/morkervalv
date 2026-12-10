@@ -315,3 +315,6 @@ function npcUpdate(dt,now){for(const n of Z.npcs){n.ns-=dt;const dp=Math.hypot(P
  if(n.wait>0){n.wait-=dt;continue}const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);
  if(d<4){n.wait=2+Math.random()*5;for(let i=0;i<8;i++){const a=Math.random()*6.283,r=Math.random()*n.rad,tx=n.hx+Math.cos(a)*r,ty=n.hy+Math.sin(a)*r;if(!blocked(tx,ty,14)&&(n.k==='vakt'||!inArena(tx,ty))){n.tx=tx;n.ty=ty;break}}continue}
  const ox=n.x,oy=n.y;move(n,dx/d*45*dt,dy/d*45*dt);n.f=Math.atan2(dy,dx);n.wk+=dt*8;if(Math.hypot(n.x-ox,n.y-oy)<.01){n.tx=n.x;n.ty=n.y}}}
+
+// Robin 04:43: monster tittar mot sitt mål (tgx/tgy, t.ex. tank-boten) i stället för alltid mot spelaren
+function faceX(m){return m&&m.tgx!=null&&m.aggro!==0?m.tgx:P.x}function faceY(m){return m&&m.tgy!=null&&m.aggro!==0?m.tgy:P.y}

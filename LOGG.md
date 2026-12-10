@@ -54,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v260 · 2026-12-10 · Claude
+**Kategorier:** 2D, Grafik, Raid
+- Robin (04:43, vi kör 2D): i 2D vände sig alla monster mot spelaren (`P.x<m.x` i `drawMob`, `drawDragon`, `urQuad`, `urBird`, pose-ritningen, `f=atan2(P…)` i MHU-figurerna). Ny `faceX(m)/faceY(m)` i `js/1-grund.js`: använder monstrets mål `m.tgx/tgy` (satt av threat-systemet v245, t.ex. tank-boten) när det finns, annars spelaren. Raidbossarna får `tgx/tgy` från sitt mål i `raTick`.
+- Test: Gravvaktaren mellan tank-boten (vänster) och mig (höger) tittar vänster mot tanken.
+**Filer:** `js/1-grund.js`, `js/5-grafik.js`, `js/10-v11.js`, `js/11-start.js`, `index.html`, `test.html`, `version.json`
+
 ### v259 · 2026-12-10 · Claude
 **Kategorier:** Raid, 3D, Bottar
 - Robin (04:41): Gravvaktaren snurrade efter healern. I 3D vände sig monster mot spelaren när de träffas/attackerar (`startby/zon.js` rad ~445). Raidbossar skickar nu `f` (vinkel mot sitt mål) och `fb:1` (`raFace` i `js/15-zon3d.js`), och zon.js använder den vinkeln för dem (som för Nidhögg). `zon.js?v` höjd.

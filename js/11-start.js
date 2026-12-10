@@ -1227,7 +1227,7 @@ function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Mat
   if(urCD(m,'ko',22,12)){say('Korparna!');for(let i=0;i<3;i++){const aa=Math.random()*6.28;urAdd(UK,m.x+Math.cos(aa)*140,m.y+Math.sin(aa)*90)}}
   if(f<.5&&!m.flew){m.flew=1;m.flyT=8;say('Svartvinge lyfter!','#c8b8ff');for(let k=0;k<6;k++)setTimeout(()=>{if(Z&&Z.z==='urskog'&&P.dead<=0)for(let i=0;i<3;i++)urTel({k:'circle',x:P.x+(Math.random()-.5)*240,y:P.y+(Math.random()-.5)*160,r:55,m:1.3,dmg:m.dmg*1.6})},k*1300)}}}
 // djuren ritas
-function urQuad(m,tm,o){const L=P.x<m.x?-1:1,mv=Math.hypot(m.x-(m._ux||m.x),m.y-(m._uy||m.y))>.2;m._ux=m.x;m._uy=m.y;const w=mv?Math.sin(tm*12+m.ph):0,fl=m.hit>0,lg=m.lunge>0?L*6:0;const F=c=>fl?'#ffffff':c;
+function urQuad(m,tm,o){const L=faceX(m)<m.x?-1:1,mv=Math.hypot(m.x-(m._ux||m.x),m.y-(m._uy||m.y))>.2;m._ux=m.x;m._uy=m.y;const w=mv?Math.sin(tm*12+m.ph):0,fl=m.hit>0,lg=m.lunge>0?L*6:0;const F=c=>fl?'#ffffff':c;
  g.save();g.translate(m.x+lg,m.y);const sc=(m.bsc||1)*(o.s||1);g.scale(L*sc,sc);
  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,2,o.bl*.7,5,0,0,7);g.fill();
  const ly=-o.lh,bx=o.bl/2;g.strokeStyle=F(o.leg||o.c);g.lineCap='round';g.lineWidth=o.lw||4;
@@ -1247,7 +1247,7 @@ function urQuad(m,tm,o){const L=P.x<m.x?-1:1,mv=Math.hypot(m.x-(m._ux||m.x),m.y-
  if(o.mane){g.fillStyle=F(o.mane);g.beginPath();g.ellipse(bx*.55,ly-o.bh*.75,bx*.32,o.bh*.38,-.4,0,7);g.fill()}
  if(o.glow){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,ly-o.bh*.4,4,0,ly-o.bh*.4,bx*1.6);gl.addColorStop(0,o.glow);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(-bx*1.6,ly-o.bh*.4-bx*1.6,bx*3.2,bx*3.2);g.restore()}
  g.restore()}
-function urBird(m,tm){const L=P.x<m.x?-1:1,fl=m.hit>0,F=c=>fl?'#ffffff':c,sc=(m.bsc||1),hov=m.flyT>0?60:22,y0=-hov-Math.sin(tm*3+m.ph)*4,wf=Math.sin(tm*(m.ub?7:12)+m.ph);
+function urBird(m,tm){const L=faceX(m)<m.x?-1:1,fl=m.hit>0,F=c=>fl?'#ffffff':c,sc=(m.bsc||1),hov=m.flyT>0?60:22,y0=-hov-Math.sin(tm*3+m.ph)*4,wf=Math.sin(tm*(m.ub?7:12)+m.ph);
  g.save();g.translate(m.x,m.y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,2,10*sc,3*sc,0,0,7);g.fill();g.translate(0,y0*sc);g.scale(L*sc,sc);
  g.fillStyle=F(m.vbird?m.vbird.bc:m.ub?'#1a1424':'#24242e');for(const sd of [-1,1]){g.save();g.scale(1,sd);g.beginPath();g.moveTo(-2,-2);g.quadraticCurveTo(-10,-14-wf*8,-24,-10-wf*12);g.lineTo(-18,-6-wf*6);g.lineTo(-20,-2-wf*4);g.quadraticCurveTo(-8,0,-2,2);g.fill();g.restore()}
  g.beginPath();g.ellipse(0,0,10,6,0,0,7);g.fill();g.beginPath();g.moveTo(-9,0);g.lineTo(-17,-4);g.lineTo(-17,4);g.closePath();g.fill();g.beginPath();g.arc(9,-3,4.5,0,7);g.fill();
@@ -2317,7 +2317,7 @@ function enemyMotion(m,now=performance.now()){
  drawMob=function(m,tm){
   const pose=EnemyMotion.pose(enemyMotion(m));
   if(!pose)return draw.apply(this,arguments);
-  const {power,lean,lift,spread,color}=pose, dir=P.x<m.x?-1:1;
+  const {power,lean,lift,spread,color}=pose, dir=faceX(m)<m.x?-1:1;
   g.save();
   try{
    g.translate(m.x,m.y);
@@ -2354,7 +2354,9 @@ function enemyMotion(m,now=performance.now()){
 // På pekskärm släpper ramen igenom tryck och är kompaktare. (Läkning väljer då den som behöver det mest automatiskt.)
 {const st=document.createElement('style');st.textContent=`@media (pointer:coarse){#partyF{pointer-events:none;width:132px;gap:2px}#partyF *{pointer-events:none}#partyF>div{padding-top:1px;padding-bottom:1px}}`;document.head.appendChild(st)}
 // ===== Raidbossen slår tank-boten synligt (Robin 04:41): samma närstrid som mot spelaren (var 1,6 s, båge + utfall) =====
-{const BMC={};const _rt=raTick;raTick=function(){const r=_rt.apply(this,arguments);try{if(!Z||Z.z!=='raid'||!RA.lead||typeof BOTS==='undefined')return r;const now=performance.now();
+{const BMC={};const _rt=raTick;raTick=function(){const r=_rt.apply(this,arguments);try{if(!Z||Z.z!=='raid'||typeof BOTS==='undefined')return r;const now=performance.now();
+ for(const b of RA.bs){const m=RAM[b.i];if(m){const tt=b.tg===myLab?P:(BOTS.find(x=>x.id===b.tg)||peers.get(b.tg));if(tt){m.tgx=tt.x;m.tgy=tt.y;m.aggro=1}}}
+ if(!RA.lead)return r;
  for(const b of RA.bs){const m=RAM[b.i],t=BOTS.find(x=>x.id===b.tg);if(!m||!t||t.dead)continue;if(Math.hypot(m.x-t.x,m.y-t.y)>110)continue;
   if((BMC[b.i]||0)>now)continue;BMC[b.i]=now+1600;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
   botHurt(t,70*(t.mhp/Math.max(1,S.mhp))*(t.role==='tank'?.6:1.4)*(b.hp<b.mhp*.3?1.4:1))}}catch(e){}return r}}

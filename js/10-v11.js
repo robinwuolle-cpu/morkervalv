@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=259;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=260;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3137,7 +3137,7 @@ let h2oc=null;
  if(H){g.save();g.translate(m.x,m.y);
   if(m.el){g.strokeStyle=m.rare?'#ff8a1e':'#f2d04a';g.lineWidth=2;g.beginPath();g.ellipse(0,2,m.r+7,m.r*.45+4,0,0,7);g.stroke()}
   if(m.db&&(m.db.freeze||m.db.stun)){g.strokeStyle=m.db.freeze?'#bfe8ff':'#ffd34d';g.lineWidth=2;g.beginPath();g.ellipse(0,-m.r*2.4,m.r*1.1,m.r*2.6,0,0,7);g.stroke()}
-  const s=m.r/13*.92*(m.t===3?1.12:1),f=Math.atan2(P.y-m.y,P.x-m.x),lk=Object.assign({},H[2]);
+  const s=m.r/13*.92*(m.t===3?1.12:1),f=Math.atan2(faceY(m)-m.y,faceX(m)-m.x),lk=Object.assign({},H[2]);
   if(m.raidb){lk.dy=['#e8e1cf','#bfe8ff','#8a5acf','#b3122a'][m.st||0];lk.a=lk.a||'Pansar';lk.x='Skallaxlar';lk.wr=3;lk.gl=1}else if(m.tint)lk.dy=m.tint;
   if(m.boss||m.raidb){lk.wt=m.t===3?2:0;lk.m=3}
   const wk=(m.x+m.y)*.075,sw=m.lunge>0?Math.min(.27,m.lunge):0;g.scale(s,s);drawHero2(0,0,H[1],H[0],lk,f,wk,sw,0,fl?1:0,false,tm,m);g.restore();return}
