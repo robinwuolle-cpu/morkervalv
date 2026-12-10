@@ -2843,7 +2843,9 @@ const CURST={vendor:'coin',ah:'coin',qm:'coin',homeshop:'coin',hbut:'coin',kock:
   for(const q of peers.values()){if(q.z!==Z.z||q.dead||!Number.isFinite(q.x))continue;if(Math.hypot(q.x-w.x,(q.y-28)-w.y)<26){if(enemyPeer(q))return CUR.pvp[far(q,300)?'g':'n'];if(healReady())return CUR.plus[far(q,450)?'g':'n'];break}}
   for(const n of Z.nodes||[])if(d(n,30))return CUR[n.ore?'pick':'herb'][(performance.now()<n.cd||far(n,140))?'g':'n'];
   for(const c of Z.chests||[])if(d(c,30)&&!(hero.ch||[]).includes(c.id))return CUR.grab[far(c,160)?'g':'n'];
-  for(const s of Z.st||[])if(d(s,40)){const k=CURST[s.k]||'talk';return CUR[k][far(s,200)?'g':'n']}
+  for(const s of Z.st||[])if(d(s,40)){let k=CURST[s.k]||'talk';
+   if(s.k==='qg'&&typeof Q!=='undefined'){let ready=0,avail=0;for(const q of Q){if(q.z!==s.zq)continue;const a=hero.qa[q.id];if(a!=null){if(a>=q.c)ready=1}else if(!hero.qd.includes(q.id))avail=1}k=ready?'turnin':avail?'quest':'talk'}
+   return CUR[k][far(s,200)?'g':'n']}
   for(const n of Z.npcs||[])if(d(n,30))return CUR.talk[far(n,180)?'g':'n'];
   for(const p of (Z.portals||[]).concat(Z.doors||[],Z.wps||[]))if(d(p,40))return CUR.portal[far(p,200)?'g':'n'];
   return CUR.arrow.n};
