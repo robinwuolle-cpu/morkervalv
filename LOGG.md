@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v282 – Claude
+- Själaslukarens Blodsugning: alla (spelare + bottar) bedövas 8 s och en stråle går från var och en till bossen i 8 s. Röd = har Giftblod (bossen läker inte, tar 8 %), grön = bossen läker 12 % av den personen. Giftblod syns för andra via lk.hkpb.
+
 ### v281 – Claude
 - Själaslukaren (Robin 11:02–11:06): liv ~280 800 (RB[2].hp 13). Närstrid genom rustning: tank 90–140, andra 150–220, raseri ×1,4 snabbare. 10-minutersraseriet borttaget.
 - Ringar → blodpölar: 250–350 vid nedslag, pölen ligger 10 s, −3 % liv/s och bossen läker lika mycket (nät 'hkph').

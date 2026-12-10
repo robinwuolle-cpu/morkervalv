@@ -2557,8 +2557,8 @@ function hkMad(id){const t=hkTgt(id);if(!t)return;const b=BOTS.find(x=>x.id===St
  for(let k=0;k<4;k++){const a=k*1.571+.5,d=190+k*40;HKS.push({x:t.x+Math.cos(a)*d,y:t.y+Math.sin(a)*d*.7,id:String(id),t:9,ph:k*1.7,f:0})}
  pop(t.x,t.y-160,'Vansinne! Ormyngel är på väg','#ff5a5a')}
 function hkCbBot(ids){for(const id of ids){const b=BOTS.find(x=>x.id===String(id));if(b&&!b.dead){b.cb=20;b.cbTk=1;hkBotDmg(b,b.mhp*.1,'Smittat blod');pop(b.x,b.y-100,'Smittat blod','#d06aff')}}}
-function hkSipBots(){for(const b of BOTS){if(b.dead)continue;if(b.pb>0){if(RA.lead)hkSiphonResult(true);else if(room)room.emit('hksr',{p:1}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
- else{if(RA.lead)hkSiphonResult(false);else if(room)room.emit('hksr',{p:0}).catch(()=>{});b.stz=performance.now()+8000;b.drain=8;b.drTk=1;pop(b.x,b.y-110,'Blodsugning!','#ff3a4a')}}}
+function hkSipBots(){hkBeamsStart();for(const b of BOTS){if(b.dead)continue;b.stz=performance.now()+8000;if(b.pb>0){if(RA.lead)hkSiphonResult(true);else if(room)room.emit('hksr',{p:1}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
+ else{if(RA.lead)hkSiphonResult(false);else if(room)room.emit('hksr',{p:0}).catch(()=>{});b.drain=8;b.drTk=1;pop(b.x,b.y-110,'Blodsugning!','#ff3a4a')}}}
 // blodpölar i stället för ringar
 {const _rh=raAoeHit;raAoeHit=function(a,id){if(a.bi===2&&!a.bz){const inR=(x,y,r)=>Math.hypot(x-a.x,(y-a.y)*1.7)<r;fx.push({k:'boom',x:a.x,y:a.y,r:70,t:.45,m:.45,c:'#b0102a'});
   if(P.dead<=0&&inR(P.x,P.y,80))gvHurt((250+Math.random()*100)*(a.dm||1));
@@ -2624,3 +2624,26 @@ const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
    for(let k=0;k<4;k++){const bp=(tm*.8+k*.25)%1;g.strokeStyle='rgba(255,90,110,'+(1-bp)*.7+')';g.lineWidth=1.3;g.beginPath();g.arc(p.x+Math.cos(k*2.3)*34,p.y+Math.sin(k*1.9)*18,2+bp*5,0,7);g.stroke()}g.restore()}}catch(e){}return r};
  const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!Z||Z.z!=='raid')return r;for(const o of HKS){g.save();g.translate(o.x,o.y);g.rotate(o.f);g.strokeStyle='#3d7a2e';g.lineCap='round';g.lineWidth=7;g.beginPath();for(let k=0;k<6;k++){const xx=-k*7,yy=Math.sin(o.ph-k*.9)*4;k?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke();g.strokeStyle='#7ed65a';g.lineWidth=3;g.stroke();g.fillStyle='#5aa04a';g.beginPath();g.ellipse(3,0,6,4.5,0,0,7);g.fill();g.fillStyle='#ffe14d';g.fillRect(5,-2.5,1.6,1.6);g.fillRect(5,1,1.6,1.6);g.restore()}}catch(e){}return r};
 }
+
+// ===== Blodsugning syns: alla bedövas 8 s och en stråle går från var och en till bossen (Robin 11:15) =====
+// röd stråle = har Giftblod (bossen läker inte, tar skada) · grön stråle = bossen läker av personen
+const HKBEAM=[];
+function hkBeamsStart(){const until=performance.now()+8000;HKBEAM.length=0;
+ if(P.dead<=0)HKBEAM.push({me:1,until,pois:HK.pb>0});
+ for(const b of BOTS)if(!b.dead)HKBEAM.push({b,until,pois:b.pb>0});
+ if(Z)for(const q of peers.values())if(!q.bot&&!q.dead&&q.z===Z.z)HKBEAM.push({q,until,pois:!!(q.lk&&q.lk.hkpb)})}
+{const _lf=lkFull;lkFull=function(){const o=_lf.apply(this,arguments);if(HK.pb>0)o.hkpb=1;return o};
+ const _fl=fixLook;fixLook=function(l){const o=_fl(l);if(l&&l.hkpb)o.hkpb=1;return o};
+ let lastPb=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const has=HK.pb>0?1:0;if(has!==lastPb){lastPb=has;LKF=lkFull()}}catch(e){}return r};
+ const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!HKBEAM.length||!Z||Z.z!=='raid')return r;const now=performance.now(),m=RAM[2];
+  for(let i=HKBEAM.length-1;i>=0;i--)if(now>HKBEAM[i].until||!m||m.dead)HKBEAM.splice(i,1);if(!m)return r;
+  const bx=m.x,by=m.y-70;
+  for(const e of HKBEAM){const t=e.me?P:e.b||e.q;if(!t||(e.b&&e.b.dead))continue;const x=t.x,y=t.y-40,left=(e.until-now)/8000,fade=Math.min(1,left*6,(1-left)*8);
+   const c=e.pois?[255,50,70]:[90,255,110];const col=a=>'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';
+   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=fade;g.lineCap='round';
+   const mx=(x+bx)/2,my=(y+by)/2-40+Math.sin(tm*3+x)*12;
+   g.strokeStyle=col(.25);g.lineWidth=14+4*Math.sin(tm*8);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(mx,my,bx,by);g.stroke();
+   g.strokeStyle=col(.85);g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(mx,my,bx,by);g.stroke();
+   g.fillStyle=col(.95);for(let k=0;k<6;k++){const u=(tm*.9+k/6)%1,px=(1-u)*(1-u)*x+2*(1-u)*u*mx+u*u*bx,py=(1-u)*(1-u)*y+2*(1-u)*u*my+u*u*by;g.beginPath();g.arc(px,py,3.5,0,7);g.fill()}
+   g.strokeStyle=col(.7);g.lineWidth=2;g.beginPath();g.ellipse(x,t.y+4,26+3*Math.sin(tm*6),10,0,0,7);g.stroke();
+   g.restore()}}catch(e){}return r}}

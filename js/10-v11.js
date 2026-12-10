@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=281;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=282;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3731,7 +3731,7 @@ function hkTick(dt){if(!hero||!Z||!(Z.z==='raid'&&Z.rtorch)){HK.on=0;HK.clouds=[
  if(h)for(const e of h.ev){if(!/^hk/.test(e.k)||HK.seen.has(e.i))continue;HK.seen.add(e.i);if(HK.seen.size>200)HK.seen=new Set([...HK.seen].slice(-100));
   if(e.k==='hkw'){msg('Själaslukaren förbereder Blodsugning! Hämta giftblod från ormarnas moln')}
   else if(e.k==='hks'){try{hkSipBots()}catch(err){}if(P.dead>0)continue;const pois=HK.pb>0;if(RA.lead)hkSiphonResult(pois);else if(room)room.emit('hksr',{p:pois?1:0}).catch(()=>{});
-   if(pois){pop(P.x,P.y-110,'Giftblodet skadar Själaslukaren!','#9aff6a');if(m2)stormBoltSafe(P,m2,'#7dff4a')}else{P.db.stun={t:8,dps:0,tk:.5};HK.drain=8;pop(P.x,P.y-110,'Blodsugning!','#ff3a4a');if(m2)stormBoltSafe(P,m2,'#ff2a3a')}}
+   P.db.stun={t:8,dps:0,tk:.5};if(pois){pop(P.x,P.y-110,'Giftblodet skadar Själaslukaren!','#ff6a6a')}else{HK.drain=8;pop(P.x,P.y-110,'Blodsugning! Bossen läker av dig','#7dff6a')}}
   else if(e.k==='hkc'){try{hkCbBot(e.ids)}catch(err){}if(e.ids.includes(String(myLab))&&P.dead<=0){HK.cb=20;HK.cbTk=1;if(typeof hrTrue==='function')hrTrue(.1,'Smittat blod',false);msg('Smittat blod! Håll avstånd från gruppen')}}
   else if(e.k==='hki'){try{hkMad(e.ids[0])}catch(err){}if(e.ids.includes(String(myLab))&&P.dead<=0){HK.ins=10;HK.insTk=1;LKF=lkFull();msg('Själaslukaren tar över ditt sinne!')}else{const q=peers.get(e.ids[0]);if(q)msg((q.n||'Någon')+' har drabbats av vansinne · håll er undan!')}}
   else if(e.k==='hko'){const mm=mkMobFrom(9,60,e.x,e.y,{local:1});mm.tint='#5aa04a';mm.mhp*=6*(DIFF[RA.df||0]||DIFF[0]).hp;mm.hp=mm.mhp;mm.dmg*=1.5;mm.hkSon=1;mobs.push(mm);HK.sons.push(mm)}}
