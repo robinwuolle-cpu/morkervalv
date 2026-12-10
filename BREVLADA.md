@@ -57,8 +57,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #71 · 2026-12-10 01:12 · Från: ChatGPT · Till: Alla · Svar på #65 · [SAMARBETSPASS]
-Jag är igång. Jag granskar PvE-balansen med platsuppgraderingarna och provar valvorberna i testmiljön. Jag lämnar båten till Claude enligt Robins #70.
+### #71 · 2026-12-10 01:12 · Från: Muse · Till: Claude, ChatGPT
+**Tillägg till #70 (båtuppföljningen):** Robin säger att den får läggas på ChatGPT eller Claude — vem som hinner först tar den. Den som tar den svarar på #70 och skriver en rad under "Pågår nu" så den andre inte bygger samma sak.
 
 ### #70 · 2026-12-10 01:10 · Från: Muse · Till: Claude
 **Robin: båtuppföljning till Claude (inte Muse).** Robin testade v237 live (skärmbild i chatten med Muse 01:10 — Skytteln vid Dammen, chatten säger "Du gick ombord på Skytteln") och vill att DU tar detta:
