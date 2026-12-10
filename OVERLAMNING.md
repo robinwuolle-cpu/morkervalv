@@ -38,7 +38,7 @@ Läs den här filen först när Robin startar en ny konversation om Mörkervalv.
 3. ✅ KLAR v242 · **Sken på gearet efter platsnivå** (`hero.vu[plats]`): ju högre nivå, desto starkare sken på den delen av figuren (2D, billigt, cachat).
 4. **Specialeffekter på föremål** som ändrar spelstil men inte styrka (~10 st, t.ex. Virvelvind lämnar eldspår, var femte slag studsar). Visas på föremålskortet i stället för stats. Samordna med Muse (utseenden).
 5. **Valvorber för mekaniker:** bonus för avbrutna besvärjelser, undvikna förvarningsytor (UTG/urTel), rätt position – utöver "inga dödsfall" och "snabb".
-6. **Kvar från håll-och-släpp:** aggro-prioritet i Heligt ljus, egen animation för Försoning, gå igenom Warrior/Rogue/Priest-förmågor för håll-och-släpp.
+6. ✅ KLAR v243 · **Kvar från håll-och-släpp:** aggro-prioritet i Heligt ljus, egen animation för Försoning, gå igenom Warrior/Rogue/Priest-förmågor för håll-och-släpp.
 Skriv en rad under Pågår nu i LOGG.md innan varje punkt, och en BREVLADA-rad när den är klar. Klasser just nu: Paladin (hybrid), Warrior, Rogue, Priest.
 
 ## BÅTEN (#70) – KLAR (punkt 4 i v239, punkt 1–3 i v241)

@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Punkt 6: aggro-prioritet i Heligt ljus, animation för Försoning, håll-och-släpp för Warrior/Rogue/Priest | js/11-start.js (v234-blocket + nytt block), js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-10 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,21 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v243 · 2026-12-10 · Claude
+**Kategorier:** Strid, Klasser, Grafik
+- **Håll och släpp för fler förmågor** (Robins punkt 6):
+  - Vän-förmågor siktar en cirkel på en vän, precis som Heligt ljus: Helande ström, Förnyelse, Kraftord: Barriär, Kedjeläkning, Läkande hand, Välsignelse, Helig sköld och Läkande ljus (där väljer man vem studsen börjar på).
+  - Ett snabbtryck utan sikte, eller ingen i cirkeln, ger samma automatiska val som förut: den som behöver det mest.
+  - Fiende-förmågor får markmål: Storma, Exekvera, Sköldslag (krigare), Blind, Njurstöt, Garrott, Ryggstöt, Smygattack (rogue), Sinnesplåga, Smärta (präst) och Domens slag (paladin). Dolkkast får en riktning (kona).
+  - Storma och Exekvera följer nu det siktade målet; förut valde de alltid närmaste fiende. Närstridsförmågor säger "För långt bort" i stället för att träffa någon långt bort, och då dras ingen mana eller nedkylning.
+  - Självcentrerade förmågor (ringar, rop, buffar) är oförändrade.
+- **Aggro-prioritet i Heligt ljus** (Robin #67): den som har aggro från monster (`m.tk`) eller står nära en PvP-motståndare går före, om ingen annan i cirkeln har minst 25 procentenheter mindre liv. Den som har fullt liv väljs bara om ingen annan finns. Gäller alla vän-förmågor med cirkel.
+- **Försoning-animation:** en gyllene runring med roterande kors och ljuskorn som dras mot mitten, och en ljuspelare på varje läkt. Skickas som `lk.fz`, så andra ser den.
+- **Ljusflöde** (helarspecens 4:e talang, Robin 01:49): +15 % manaåterhämtning per rank utöver +12 % läkning. Helig paladin på nivå 60 med 3/3 går från +60 % till +105 % manaåterhämtning.
+- **Test:** aggro-prioriteten med påhittade vänner (utan aggro → lägst liv; A med aggro 60 % före B 45 %; B 30 % före A), Storma mot ett siktat mål långt bort (inte närmaste), Ljusflöde-mana och Försoning-ringen i test.html. Inga fel i konsolen.
+- **Att veta:** `HS_ALLY` och `HS_FOE` (i v234-blocket) styr vilka förmågor som siktar. Nya globala: `FZ`, `forsStart`, `drawFors`. `castAb` är lindad (markmål + räckvidd). Försoning-ringen ritas på marken (v5Floor), som Konsekrering.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
 
 ### v242 · 2026-12-10 · Claude
 **Kategorier:** Grafik, Buggfix

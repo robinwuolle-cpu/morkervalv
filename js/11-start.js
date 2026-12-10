@@ -1877,23 +1877,36 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 // Försoning: sikta en större ring och släpp. PC: håll in tangenten för att sikta, släpp för att kasta.
 {
  const HL={t:'allyheal',f:.09,aimT:1,ground:1,r:60,range:260,allyAim:1};let NOAIM=0;
+ /* v243 · vän-förmågor: sikta en cirkel på en vän (som Heligt ljus). Fiende-förmågor: markmål (aimT) eller riktning (cone). */
+ const HS_ALLY={'Helande ström':1,'Förnyelse':1,'Kraftord: Barriär':1,'Kedjeläkning':1,'Läkande hand':1,'Välsignelse':1,'Helig sköld':1,'Läkande ljus':1};
+ const HS_FOE={'Storma':{aimT:1},'Exekvera':{aimT:1},'Sköldslag':{aimT:1},'Blind':{aimT:1},'Njurstöt':{aimT:1},'Garrott':{aimT:1},'Ryggstöt':{aimT:1},'Smygattack':{aimT:1},'Dolkkast':{cone:.15,range:500},'Sinnesplåga':{aimT:1},'Smärta':{aimT:1},'Domens slag':{aimT:1}};
  const TF=a=>{if(!a)return a;
   if(a.n==='Heligt ljus')return Object.assign({},a,HL,{d:'Håll in och sikta en cirkel på dig eller en vän, släpp för att läka den med minst liv i cirkeln (9 % av livet)'},NOAIM?{aimT:0}:{});
-  if(a.n==='Läkande ljus')return Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.2,.11,.04],f:.2,d:'Läker den som behöver det mest och studsar till 2 kamrater till i närheten: 20 %, 11 % och 4 % av livet'});
+  if(a.n==='Läkande ljus')return Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.2,.11,.04],f:.2,d:'Läker den som behöver det mest och studsar till 2 kamrater till i närheten: 20 %, 11 % och 4 % av livet. Håll in och sikta för att välja vem den börjar på'},{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
   if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:260,ringHeal:1,d:'Håll in och sikta en stor ring, släpp för att läka alla i den (18 % av livet)'});
+  // v243 · håll och släpp även för övriga förmågor (Robin punkt 6)
+  if(HS_ALLY[a.n]&&!a.self)return Object.assign({},a,{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
+  if(HS_FOE[a.n])return Object.assign({},a,HS_FOE[a.n]);
   return a};
  {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(TF)}catch(e){return l}}}
  if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(TF)}catch(e){return l}}}
  // välj vän i cirkeln (lägst andel liv); peers utan fiender i samma zon
- const pickIn=(t,r)=>{let best=null,bh=2;const me={id:'me',x:P.x,y:P.y,hp:P.hp/S.mhp};
-  for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;if(Math.hypot(q.x-t.x,q.y-t.y)>r)continue;const h=q===me?me.hp:num(q.hp,1);if(h<bh){bh=h;best=q}}return best};
+ /* v243 · aggro-prioritet (Robin #67): den som har aggro från monster eller står nära en PvP-motståndare går före,
+    om ingen annan i cirkeln har minst 25 procentenheter mindre liv. Den som har fullt liv väljs bara om ingen annan finns. */
+ const hasAggro=q=>{const id=q.id==='me'?'':q.id;for(const m of mobs){if(m.dead||!m.aggro)continue;if((m.tk||'')!==id)continue;if(Math.hypot(m.x-q.x,m.y-q.y)<700)return true}
+  if(typeof pvpTargets==='function')for(const e of pvpTargets()){if(e&&!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<300)return true}return false};
+ const pickIn=(t,r)=>{let best=null,bs=9;const me={id:'me',x:P.x,y:P.y,hp:P.hp/S.mhp};
+  for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;if(Math.hypot(q.x-t.x,q.y-t.y)>r)continue;const h=q===me?me.hp:num(q.hp,1);const sc=h>=.999?h+1:h-(hasAggro(q)?.25:0);if(sc<bs){bs=sc;best=q}}return best};
  {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];
-  if(ab&&ab.allyAim&&tg&&typeof tg.x==='number'){const q=pickIn(tg,ab.r);if(!q){msg('Ingen vän i cirkeln');return}const o=allyF;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0}}
+  if(ab&&ab.allyAim){const q=tg&&typeof tg.x==='number'?pickIn(tg,ab.r):null;
+   // v243 · ingen i cirkeln eller inget sikte (snabbtryck/handkontroll) → vanligt automatiskt val (den som behöver det mest)
+   if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
+   const o=allyF;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0}}
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
    P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;const f=ab.f*S.healm;let n=0;
    if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r){heal(f);n++}
    for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-tg.x,q.y-tg.y)>ab.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
-   fx.push({k:'ring',x:tg.x,y:tg.y,r:ab.r,c:'#fff3b0',t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
+   forsStart(tg.x,tg.y,ab.r,true);if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r)fx.push({k:'pillar',x:P.x,y:P.y,t:.8,m:.8});for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-tg.x,q.y-tg.y)<=ab.r)fx.push({k:'pillar',x:q.x,y:q.y,t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
  }catch(e){}return _ua.apply(this,arguments)}}
  // PC: håll tangent = sikta med musen, släpp = kasta
  const KS={q:0,1:0,2:1,3:2,4:3,5:4};let kbIv=0;
@@ -1932,3 +1945,31 @@ function vgTier(n){n=n|0;return n<=0?0:Math.min(5,Math.ceil(n/10))}
 /* v242 · ny platsnivå → uppdatera utseendet direkt (jämför bara 7 tecken, ingen allokering i onödan) */
 function vgKey(){const up=(hero&&hero.vu)||{};let s='';for(const k of VG_S)s+=hero&&hero.eq&&hero.eq[k]?vgTier(up[k]):0;return s}
 {const _rcV=recalc;recalc=function(){const r=_rcV.apply(this,arguments);try{if(hero&&typeof LK==='object'&&LK){const k=vgKey();if((LK.gv||'0000000')!==k){LK=look();try{LKF=lkFull()}catch(e){}}}}catch(e){}return r}}
+
+/* v243 · Försoning-animation (Robin punkt 6): en gyllene runring med roterande kors vecklas ut över siktpunkten,
+   ljuskorn dras in mot mitten och en ljuspelare faller på var och en som läks. Skickas med utseendet (lk.fz) så andra ser den. */
+const FZ=[];let fzMine=null;const FZ_SEEN=new Map();
+function forsStart(x,y,r,mine){const z={x,y,r,t:1.4,m:1.4};FZ.push(z);if(FZ.length>8)FZ.shift();if(mine){fzMine=z;if(hero&&hero.cls==='paladin'&&typeof paSet==='function'&&PAD.fs)paSet('fs');try{LKF=lkFull()}catch(e){}}}
+function drawFors(z,tm){const k=1-z.t/z.m,op=Math.min(1,k/.18),al=op*Math.min(1,z.t/.45),rr=z.r*(.55+.45*Math.min(1,k/.25));g.save();g.translate(z.x,z.y);g.scale(1,.62);
+ g.globalCompositeOperation='lighter';
+ const gr=g.createRadialGradient(0,0,0,0,0,rr);gr.addColorStop(0,'rgba(255,250,220,'+.6*al+')');gr.addColorStop(.7,'rgba(255,215,110,'+.35*al+')');gr.addColorStop(1,'rgba(255,190,60,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,rr,0,7);g.fill();
+ g.shadowColor='#ffd76a';g.shadowBlur=14;g.strokeStyle='rgba(255,236,160,'+al+')';g.lineWidth=5;g.beginPath();g.arc(0,0,rr,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(0,0,rr*.82,0,7);g.stroke();
+ g.save();g.rotate(tm*.8);for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.fillStyle='rgba(255,240,180,'+.85*al+')';g.fillRect(rr*.86,-2,7,4)}g.restore();
+ g.save();g.rotate(-tm*.5);g.strokeStyle='rgba(255,248,210,'+al+')';g.lineWidth=7;const c=rr*.55;g.beginPath();g.moveTo(-c,0);g.lineTo(c,0);g.moveTo(0,-c);g.lineTo(0,c);g.stroke();g.restore();
+ for(let i=0;i<14;i++){const a=i*.449+tm*.3,ph=(k*1.6+i*.137)%1,d=rr*(1-ph);g.fillStyle='rgba(255,250,215,'+al*(.4+.6*ph)+')';g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,2.2,0,7);g.fill()}
+ g.restore();
+ try{if(typeof GFX!=='undefined'&&GQ()){GFX.lights.push({x:z.x,y:z.y,r:z.r*1.15,c:'#ffe08a',a:.55*al});GFX.lights.push({x:z.x,y:z.y,r:z.r*.5,c:'#fff6d0',a:.5*al})}}catch(e){}}
+{const _flF=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flF.apply(this,arguments);try{
+ for(const q of peers.values()){if(q.z!==Z.z||!q.lk||!q.lk.fz){continue}const f=q.lk.fz,key=q.id+':'+f.join(',');if(!FZ_SEEN.has(key)){FZ_SEEN.set(key,1);if(FZ_SEEN.size>40)FZ_SEEN.delete(FZ_SEEN.keys().next().value);forsStart(f[0],f[1],f[2],false)}}
+ for(const z of FZ)if(z.t>0)drawFors(z,tm)}catch(e){}}}
+{const _uF=update;update=function(dt,now){_uF(dt,now);for(let i=FZ.length-1;i>=0;i--){FZ[i].t-=dt;if(FZ[i].t<=0){if(FZ[i]===fzMine){fzMine=null;try{LKF=lkFull()}catch(e){}}FZ.splice(i,1)}}}}
+{const _lpF=lkFull;lkFull=function(){const o=_lpF.apply(this,arguments);try{if(fzMine&&fzMine.t>0)o.fz=[Math.round(fzMine.x),Math.round(fzMine.y),Math.round(fzMine.r)]}catch(e){}return o}}
+{const _fpF=fixLook;fixLook=function(l){const o=_fpF(l);if(l&&Array.isArray(l.fz)&&l.fz.length===3&&l.fz.every(v=>Number.isFinite(+v)))o.fz=[+l.fz[0],+l.fz[1],Math.max(20,Math.min(400,+l.fz[2]))];return o}}
+/* v243 · melee-markmål får inte träffa någon långt bort, och Storma/Exekvera följer siktat mål (de valde förut alltid närmaste fiende) */
+{const _caT=castAb;castAb=function(ab,tg){if(ab&&tg&&typeof tg.x==='number'&&(ab.t==='target'||ab.t==='dot'||ab.t==='execute'||ab.t==='charge')&&ab.range){
+  const d=Math.hypot(tg.x-P.x,tg.y-P.y)-(tg.r||14);if(ab.t!=='charge'&&d>ab.range+40){msg('För långt bort');return false}
+  if(ab.t==='execute'||ab.t==='charge'){const n0=nearest;nearest=r=>tg.dead?null:tg;try{return _caT.apply(this,arguments)}finally{nearest=n0}}}
+ return _caT.apply(this,arguments)}}
+/* v243 · Ljusflöde (helarspecens 4:e talang) ger också manaåterhämtning (Robin 01:49): +15 % per rank, max +45 % */
+TAL4.heal.d='+12 % läkning och +15 % manaåterhämtning per rank';
+{const _stLF=st;st=function(){const o=_stLF.apply(this,arguments);try{if(o&&hero&&hero.tal){const sp=specOf();if(sp&&sp.r==='heal'){const r=talR(3);if(r)o.mpr=(o.mpr||0)+.15*r}}}catch(e){}return o}}
