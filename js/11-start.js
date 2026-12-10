@@ -2064,7 +2064,7 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
    if(b.role==='tank'){const G=grpCenter(b),dx=en.x-G.x,dy=en.y-G.y,l=Math.hypot(dx,dy)||1,rr=Math.max(8,(en.r||16)+(P.r||14)-4);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr;
     // hån: dra till sig monstret om någon annan har det
     if(en.aggro&&en.tq!==b.id&&!(en.tauntBT>now)&&Math.hypot(en.x-b.x,en.y-b.y)<300){let mx=en.lth||0;for(const k in en.bth||{})mx=Math.max(mx,en.bth[k]);for(const k in en.pth||{})mx=Math.max(mx,en.pth[k]);thrBot(en,b.id,0);en.bth[b.id]=Math.max(en.bth[b.id],mx*THR_SW+50);en.tauntB=b.id;en.tauntBT=now+3000;pop(b.x,b.y-80,'Hån!','#ff8a5a')}}
-   else{if(!isBig(en)||en.tgx==null||en.tq===b.id)continue;const dx=en.x-en.tgx,dy=en.y-en.tgy,l=Math.hypot(dx,dy)||1,rr=Math.min(200,(en.r||16)+150);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr}
+   else{if(!isBig(en)||en.tgx==null||en.tq===b.id)continue;const dx=en.x-en.tgx,dy=en.y-en.tgy,l=Math.hypot(dx,dy)||1,rr=b.ranged?Math.min(200,(en.r||16)+150):botMeleeRange(en)-8;tx=en.x+dx/l*rr;ty=en.y+dy/l*rr}
    b.x=snap[i][0];b.y=snap[i][1];if(!botMove(b,tx,ty,b.role==='tank'?230:200,dt))b.f=Math.atan2(en.y-b.y,en.x-b.x)}}}catch(e){}
  return r}}
 // 7) healer-bottar får threat i strid, och spelarens läkning på andra ger threat (room.emit heal/hot/sköld)

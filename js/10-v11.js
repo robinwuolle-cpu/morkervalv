@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=250;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=251;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1288,6 +1288,28 @@ const raState=()=>RA.lead&&RA.init?raOut():raRemote;
 function raSummon(ps){const list=[0,1,2,3].filter(i=>RA.ts[i]===1),n=list.length,M=raMul(n),df=DIFF[RA.df];
  for(const i of list){const rb=RB[i],t=Z.rtorch[i],mhp=Math.round(6000*(.6+.6*Math.max(1,ps.length))*rb.hp*df.hp*M.hp);RA.ts[i]=2;
   RA.bs.push({i,n,hp:mhp,mhp,x:t.x+(20.5*T-t.x)*.35,y:t.y+(20.5*T-t.y)*.35,tg:'',aocd:3,ao:[],aid:0})}}
+function raThreat(b,id,amount){
+ if(!b.thr)b.thr=Object.create(null);
+ b.thr[id]=(b.thr[id]||0)+amount;
+}
+function raTarget(b,alive,now){
+ if(b.tauT>now){
+  const forced=alive.find(p=>p.id===b.tau);
+  if(forced)return forced;
+ }
+ let highest=null, bestThreat=0, nearest=null, nearestDistance=900;
+ for(const p of alive){
+  const distance=Math.hypot(p.x-b.x,p.y-b.y);
+  if(distance>=900)continue;
+  if(distance<nearestDistance){nearest=p;nearestDistance=distance}
+  const threat=b.thr?.[p.id]||0;
+  if(threat>bestThreat){highest=p;bestThreat=threat}
+ }
+ const current=alive.find(p=>p.id===b.tg&&Math.hypot(p.x-b.x,p.y-b.y)<900);
+ const currentThreat=current?(b.thr?.[current.id]||0):0;
+ if(highest&&currentThreat>0&&bestThreat<currentThreat*1.3)return current;
+ return highest||nearest;
+}
 function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.rit>0){RA.rit-=dt;if(RA.rit<=0){RA.rit=0;raSummon(ps)}}
  // wipe: hela gruppen död
@@ -1295,8 +1317,9 @@ function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.bs.length){const inA=alive.filter(p=>Math.hypot(p.x-20.5*T,p.y-20.5*T)<15*T);RA.emp=inA.length?0:RA.emp+dt;if(RA.emp>10){for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}
  // allt klart → återställ efter en stund
  if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
- for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}
-  if(b.tauT&&b.tauT>Date.now()){const tb=alive.find(q=>q.id===b.tau);if(tb){best=tb;bd=Math.hypot(tb.x-b.x,tb.y-b.y)}} /* hån: bossen går på tankbotten */
+ const now=Date.now();
+ for(const b of RA.bs){const rb=RB[b.i], best=raTarget(b,alive,now);
+  const bd=best?Math.hypot(best.x-b.x,best.y-b.y):900;
   b.tg=best?best.id:'';
   const enr=b.hp<b.mhp*.3,ph2=b.i===3&&b.hp<b.mhp*.6;
   if(best&&bd>85){const sp=(enr?100:70)*dt,nx=b.x+(best.x-b.x)/bd*sp,ny=b.y+(best.y-b.y)/bd*sp;let push=1;for(const o of RA.bs)if(o!==b&&Math.hypot(o.x-nx,o.y-ny)<80)push=0;if(push&&!blocked(nx,ny,30)){b.x=nx;b.y=ny}}
@@ -1306,10 +1329,10 @@ function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  RA.bs=RA.bs.filter(b=>b.hp>0)}
 function raLight(i){if(!Z||Z.z!=='raid')return;const s=raState();if(s&&s.ts[i]!==0){msg(s.ts[i]===3?RB[i].n+' är redan besegrad · den kommer inte tillbaka förrän raiden återställs':RB[i].n+' är redan framkallad');return}
  if(RA.lead){RA.ts[i]=1;RA.rit=6}else if(room)room.emit('ral',{i}).catch(()=>{});msg('Facklan för '+RB[i].n+' tänds · ritualen börjar');snd('coin')}
-function raHit(d,m){if(!m||m.ri==null)return;m.hit=.12;const b=RA.lead?RA.bs.find(x=>x.i===m.ri):null;if(RA.lead){if(b)b.hp-=d/raMul(b.n).arm}else if(room){room.emit('rad',{i:m.ri,d:Math.round(d)}).catch(()=>{});m.hp-=d/raMul(m.n||1).arm}}
+function raHit(d,m){if(!m||m.ri==null)return;m.hit=.12;const b=RA.lead?RA.bs.find(x=>x.i===m.ri):null;const th=d*(myRole()==='tank'?3:1);if(RA.lead){if(b){b.hp-=d/raMul(b.n).arm;raThreat(b,myLab,th)}}else if(room){room.emit('rad',{i:m.ri,d:Math.round(d),th:Math.round(th)}).catch(()=>{});m.hp-=d/raMul(m.n||1).arm}}
 function raTick(){if(!raOn&&room&&room.on){raOn=1;try{
  room.on('ral',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0;if(i>=0&&i<4&&RA.ts[i]===0){RA.ts[i]=1;RA.rit=6}},()=>{});
- room.on('rad',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0,d=Math.max(0,Math.min(5e6,num(m.data&&m.data.d)));const b=RA.bs.find(x=>x.i===i);if(b){b.hp-=d/raMul(b.n).arm;const mm=RAM[i];if(mm)mm.hit=.12}},()=>{})}catch(e){}}}
+ room.on('rad',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0,d=Math.max(0,Math.min(5e6,num(m.data&&m.data.d)));const b=RA.bs.find(x=>x.i===i);if(b){b.hp-=d/raMul(b.n).arm;raThreat(b,m.peer,Math.max(d,Math.min(d*3,num(m.data&&m.data.th))));const mm=RAM[i];if(mm)mm.hit=.12}},()=>{})}catch(e){}}}
 function raReward(k){const i=k.i,n=k.n,df=k.df,rb=RB[i];cntAdd('rboss');const ilv=Math.max(26,hero.lvl)+DIFF[df].ilv+6*(n-1);
  msg(rb.n+' har fallit!'+(n>1?' ('+n+' bossar samtidigt · starkare loot)':''));bossFx(RAM[i]?RAM[i].x:P.x,RAM[i]?RAM[i].y:P.y,true);
  const orbs=((i===3?2:1)+df)*n*n;gainMat('orb',orbs);bpXp(40*n);pop(P.x,P.y-90,'+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb'),'#ff8a1e');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});
@@ -2068,9 +2091,23 @@ for(const c of Object.keys(CL)){PANELS['gmv_'+c]=T2=>{T2.textContent=CL[c].n+'-f
  pnlB.append(el('div',{className:'list'},...items.map(it=>{const row=LI(it.n,SLN[it.s]+' · nivå '+it.lv+' · '+RAR[it.r].n+(it.set?' · set':''),RAR[it.r].c);row.append(Bt('Ta',()=>{if(!bagAdd(it)){msg('Väskan är full');return}dirty=1;msg('La '+it.n+' i väskan');row.remove()}));return row})))}}
 /* ---------- botar ---------- */
 const BOTS=[];let botN=0;
-const BOTDEF={tank:{cls:'krigare',n:'Tank',lk:{h:'Hjälm',a:'Pansar',w:'Svärd',sh:1}},heal:{cls:'prast',n:'Healer',lk:{h:'Huva',a:'Klädnad',w:'Stav'}},dps:{cls:'magiker',n:'DPS',lk:{h:'Spetshatt',a:'Klädnad',w:'Stav'}}};
-function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');return}if(BOTS.length>=4){msg('Max 4 botar (en full grupp med dig)');return}const d=BOTDEF[role]||BOTDEF.dps,race='bask';
- const b={id:'bot:'+(++botN),bot:1,role,n:'Bot-'+d.n+(BOTS.filter(x=>x.role===role).length+1),c:d.cls,r:race,lk:Object.assign({ap:fixAp(defAp(race)),ro:role==='heal'?'heal':role},d.lk),x:P.x+(Math.random()-.5)*80,y:P.y+50,f:Math.PI/2,wk:0,hp:1,mhp:1,cd:0,dead:0,resp:0,swing:0,mp:0,mmp:0,gcd:0,acd:{},buff:0,hz:0,lastAb:0,tal:role==='tank'?botTankTal():null,talLvl:hero.lvl};
+const BOTDEF={
+ tank:{cls:'krigare',n:'Tank',lk:{h:'Hjälm',a:'Pansar',w:'Svärd',sh:1}},
+ heal:{cls:'prast',n:'Healer',lk:{h:'Huva',a:'Klädnad',w:'Stav'}}
+};
+const BOTDPS={
+ magiker:{cls:'magiker',n:'Mage',lk:{h:'Spetshatt',a:'Klädnad',w:'Stav'},ranged:true},
+ rogue:{cls:'rogue',n:'Rogue',lk:{h:'Huva',a:'Läderrustning',w:'Dolk'}},
+ krigare:{cls:'krigare',n:'Warrior',lk:{h:'Hjälm',a:'Pansar',w:'Svärd'}},
+ paladin:{cls:'paladin',n:'Paladin',lk:{h:'Hjälm',a:'Pansar',w:'Klubba'}}
+};
+function botDpsClass(selected){
+ if(Object.hasOwn(BOTDPS,selected))return BOTDPS[selected];
+ const classes=Object.values(BOTDPS);
+ return classes.find(d=>!BOTS.some(b=>b.role==='dps'&&b.c===d.cls))||classes[0];
+}
+function botAdd(role,selected){if(!isAdmin()){msg('Bara admins kan kalla på botar');return}if(BOTS.length>=4){msg('Max 4 botar (en full grupp med dig)');return}const d=role==='dps'?botDpsClass(selected):BOTDEF[role],race='bask';
+ const b={id:'bot:'+(++botN),bot:1,role,ranged:!!d.ranged,n:'Bot-'+d.n+(BOTS.filter(x=>x.role===role&&x.c===d.cls).length+1),c:d.cls,r:race,lk:Object.assign({ap:fixAp(defAp(race)),ro:role==='heal'?'heal':role},d.lk),x:P.x+(Math.random()-.5)*80,y:P.y+50,f:Math.PI/2,wk:0,hp:1,mhp:1,cd:0,dead:0,resp:0,swing:0,mp:0,mmp:0,gcd:0,acd:{},buff:0,hz:0,lastAb:0,tal:role==='tank'?botTankTal():null,talLvl:hero.lvl};
  BOTS.push(b);botStats();msg(b.n+' går med i din grupp');pfLast=''}
 function botStats(){for(const b of BOTS){let m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);if(b.role==='tank')m*=1+.04*botTalR(b,1); /* Uthållighet: +4 % liv per rank */ const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr;b.mmp=S.mmp;if(!b.mp)b.mp=b.mmp}}
 function botClear(){BOTS.length=0;for(const k of [...peers.keys()])if(String(k).startsWith('bot:'))peers.delete(k);msg('Botarna har lämnat gruppen');pfLast=''}
@@ -2082,10 +2119,11 @@ function botHurt(b,d){if(b.dead)return;
  b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
 function botHeal(b,f){if(b.dead)return;const v=b.mhp*f;b.hp=Math.min(b.mhp,b.hp+v);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
 function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else{b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
+function botMeleeRange(en){return Math.max(42,Math.min(64,(en.r||16)+32))}
 function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
  if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}return}
- if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;return}
+ if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x){x.hp-=d/raMul(x.n).arm;raThreat(x,b.id,d*(b.role==='tank'?4:b.role==='heal'?.6:1))}return}
  hitMob(m,d,{noMeter:1})}
 /* ---------- botar använder skills (rollbaserat val) ----------
    Kit per klass = grundförmåga (CL.sk, parametrarna ur skill())
@@ -2154,7 +2192,11 @@ function botTaunt(b,r){
   n++;
  }
  if(Z&&Z.z==='raid'&&RA.lead){
-  for(const rb of RA.bs)if(Math.hypot(rb.x-b.x,rb.y-b.y)<320){rb.tau=b.id;rb.tauT=nowD+4000;n++}
+  for(const rb of RA.bs)if(Math.hypot(rb.x-b.x,rb.y-b.y)<320){
+   let top=0;for(const threat of Object.values(rb.thr||{}))top=Math.max(top,threat);
+   raThreat(rb,b.id,Math.max(0,top*sw+50-(rb.thr?.[b.id]||0)));
+   rb.tau=b.id;rb.tauT=nowD+4000;n++;
+  }
  }
  pop(b.x,b.y-92,n?'Hån! ('+n+')':'Hån!','#ff8a5a');
  fx.push({k:'ring',x:b.x,y:b.y,r,c:'#ff8a5a',t:.5,m:.5});
@@ -2172,6 +2214,15 @@ function botAbKit(b){
  }else if(b.c==='magiker'){
   k.push({n:'Eldklot',cd:.9,kind:'hit',m:2.3,rng:420});
   for(const ab of AB.magiker||[])if(lv>=(ab.lvl||1)&&ab.t==='ring')k.push({n:ab.n,cd:ab.cd,kind:'aoe',r:ab.r,m:ab.m,deb:ab.deb,dd:ab.dd});
+ }else if(b.c==='rogue'){
+  k.push({n:'Ryggstöt',cd:2,kind:'hit',m:2.1,rng:72,melee:true});
+  if(lv>=8)k.push({n:'Njurstöt',cd:12,kind:'hit',m:1.6,rng:72,melee:true,deb:'stun',dd:2});
+  if(lv>=10)k.push({n:'Gift',cd:8,kind:'hit',m:1.5,rng:72,melee:true,deb:'poison',dd:4});
+  if(lv>=12)k.push({n:'Fläkta knivar',cd:10,kind:'aoe',r:105,m:1.4});
+ }else if(b.c==='paladin'){
+  k.push({n:'Heligt ljus',cd:3,kind:'aoe',r:115,m:1.4,selfHeal:.086});
+  if(lv>=8)k.push({n:'Konsekrering',cd:12,kind:'aoe',r:130,m:1.5});
+  if(lv>=10)k.push({n:'Rättvisans hammare',cd:10,kind:'hit',m:2,rng:300,deb:'stun',dd:2.5});
  }else if(b.c==='prast'){
   k.push({n:'Helig eld',cd:.9,kind:'hit',m:2.1,rng:440,healSelf:.12,healAlly:.14});
   for(const ab of AB.prast||[])if(lv>=(ab.lvl||1))k.push(ab.dur?{n:ab.n,cd:ab.cd,kind:'healzone',r:ab.r,f:ab.f,dur:ab.dur}:{n:ab.n,cd:ab.cd,kind:'healgrp',r:ab.r,f:ab.f});
@@ -2207,7 +2258,7 @@ function botPickAb(b,en){
   else if(ab.kind==='hit'){if(!en||Math.hypot(en.x-b.x,en.y-b.y)>ab.rng||!losClear(b.x,b.y,en.x,en.y))continue;s=ab.m*D*(b.role==='tank'?4:1)}
   else if(ab.kind==='buff'){if(!en)continue;
    if(ab.k==='dr'){if(b.hp/b.mhp<.75)s=basic*3;else continue} /* Sköldvägg: bara när tanken tar stryk */
-   else s=.3*(8/1.1)*.7*D*4} /* Stridsrop: +30 % skada i 8 s ≈ 7 grundattacker */
+   else s=.3*(8/1.1)*.7*D*(b.role==='tank'?4:1)} /* Stridsrop: +30 % skada i 8 s ≈ 7 grundattacker */
   else if(ab.kind==='taunt'){const ts=botTauntTargets(b,ab.r);
    if(ts.length)for(const m of ts){const tq=m.tq,healTq=tq==='me'?myRole()==='heal':!!(tq&&BOTS.find(x=>x.id===tq&&x.role==='heal'));s+=healTq?basic*3:basic*2.5} /* Hån slår Stridsrop (6.1×D) men inte Virvelvind på nära håll (7.2×D) — den flippar adden ändå, annars kommer Hån nästa GCD */
    else{ /* bossar finns inte i mobs — håna om bossen inte håller tanken */
@@ -2225,7 +2276,7 @@ function botCastAb(b,pick,en){
  b.acd=b.acd||{};b.acd[ab.n]=ab.cd;b.gcd=1;b.mp=Math.max(0,(b.mp||0)-cost);
  b.cd=Math.max(b.cd,1);b.swing=1;b.lastAb={n:ab.n,score:Math.round(pick.score),t:Date.now()};
  pop(b.x,b.y-80,ab.n,'#ffd34d');
- if(ab.kind==='aoe'){fx.push({k:'ring',x:b.x,y:b.y,r:ab.r,c:ab.deb==='freeze'?'#bfe8ff':ab.deb==='stun'?'#ffd34d':'#ffb1a1',t:.4,m:.4});botArea(b,ab.r,ab.m,ab.deb,ab.dd)}
+ if(ab.kind==='aoe'){fx.push({k:'ring',x:b.x,y:b.y,r:ab.r,c:ab.deb==='freeze'?'#bfe8ff':ab.deb==='stun'?'#ffd34d':'#ffb1a1',t:.4,m:.4});botArea(b,ab.r,ab.m,ab.deb,ab.dd);if(ab.selfHeal)botHeal(b,ab.selfHeal)}
  else if(ab.kind==='hit'){
   if(ab.n==='Helig eld'){
    if(en){fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#ffd84a',t:.4,m:.4});botHitTarget(b,en,D*ab.m);if(!en.dead)applyDeb(en,'burn',3,D*.3)}
@@ -2233,8 +2284,11 @@ function botCastAb(b,pick,en){
    const nl=botLowAlly(b,.9);if(nl&&nl.o!=='me')botHeal(nl.o,ab.healAlly);else if(nl)heal(ab.healAlly);
    fx.push({k:'ring',x:b.x,y:b.y,r:60,c:'#fff3b0',t:.4,m:.4});
   }else{
-   fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,D*ab.m);
-   fx.push({k:'boom',x:en.x,y:en.y,r:50,t:.4,m:.4});
+   if(ab.melee)fx.push({k:'arc',x:b.x,y:b.y,a:Math.atan2(en.y-b.y,en.x-b.x),r:65,t:.25,m:.25});
+   else fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:b.c==='paladin'?'#ffd84a':'#9fd0ff',t:.25,m:.25});
+   botHitTarget(b,en,D*ab.m);
+   if(ab.deb&&!en.dead)applyDeb(en,ab.deb,ab.dd,D*.25);
+   if(!ab.melee)fx.push({k:'boom',x:en.x,y:en.y,r:50,t:.4,m:.4});
   }}
  else if(ab.kind==='buff'){b.buff={k:ab.k||'dmg',v:ab.v,t:ab.dur};fx.push({k:'ring',x:b.x,y:b.y,r:70,c:ab.k==='dr'?'#9fd0ff':'#ffd97a',t:.5,m:.5})}
  else if(ab.kind==='taunt'){botTaunt(b,ab.r)}
@@ -2258,10 +2312,10 @@ function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();ret
    if(b.gcd<=0){const pk=botPickAb(b,en);if(pk)botCastAb(b,pk,en)}
    if(en&&b.cd<=0){b.cd=1.6;b.swing=1;fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#ffe9a0',t:.3,m:.3});botHitTarget(b,en,botDmg(b)*.5)}
    botMove(b,en?P.x-Math.cos(i)*90:fx0,en?P.y+70:fy0,170,dt);continue}
-  if(en){const rng=b.role==='tank'?70+(en.r||16):b.role==='dps'?240:90,d=Math.hypot(en.x-b.x,en.y-b.y);
+  if(en){const rng=b.role==='tank'?70+(en.r||16):b.ranged?240:botMeleeRange(en),d=Math.hypot(en.x-b.x,en.y-b.y);
    if(d>rng)botMove(b,en.x+(b.x-en.x)/(d||1)*(rng-10),en.y+(b.y-en.y)/(d||1)*(rng-10),b.role==='tank'?230:190,dt);else b.f=Math.atan2(en.y-b.y,en.x-b.x);
    if(b.gcd<=0){const pk=botPickAb(b,en);if(pk)botCastAb(b,pk,en)}
-   if(d<=rng+20&&b.cd<=0){b.cd=b.role==='dps'?.9:1.1;b.swing=1;if(b.role==='dps')fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,botDmg(b)*(b.role==='tank'?.7:1.1));
+   if(d<=rng+20&&b.cd<=0){b.cd=b.role==='dps'?.9:1.1;b.swing=1;if(b.ranged)fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,botDmg(b)*(b.role==='tank'?.7:1.1));
     if(b.role==='tank'&&!en.raidb&&!en.drb){en.aggro=1}}}
   else botMove(b,fx0,fy0,200,dt)}
  // bossar slår på botarna
@@ -2274,10 +2328,14 @@ function botWrapEmit(){if(!room||room._bot)return;room._bot=1;const em=room.emit
 {const _paBot=peerAt;peerAt=function(x,y){const q=_paBot(x,y);return q&&q.bot?null:q}}
 {const _pfBot=pfList;pfList=function(){const a=_pfBot();for(const b of BOTS)a.push({id:b.id,n:b.n,c:b.c,hp:b.dead?0:b.hp/b.mhp,dead:!!b.dead,ro:b.role==='heal'?'heal':b.role,far:false,bot:1});return a}}
 PANELS.gmbot=T2=>{T2.textContent='Botmästaren';if(!isAdmin()){pnlB.append(Pp('Bara för admins.'));return}
- pnlB.append(Pp('Kalla på botar som går med i din grupp, följer dig överallt, även in i raider, och slåss på riktigt. Tanken drar till sig bossen, healern läker dig och de andra botarna, och DPS-boten skjuter. Du kan också skriva /bot tank, /bot heal, /bot dps eller /bot bort.','small'));
- pnlB.append(el('div',{className:'row'},Bt('+ Tank',()=>{botAdd('tank');renderPnl()}),Bt('+ Healer',()=>{botAdd('heal');renderPnl()}),Bt('+ DPS',()=>{botAdd('dps');renderPnl()}),Bt('Full grupp',()=>{botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps');renderPnl()},'gold'),Bt('Ta bort alla',()=>{botClear();renderPnl()})));
+ pnlB.append(Pp('Kalla på botar som går med i din grupp, följer dig överallt, även in i raider, och slåss på riktigt. Tanken drar till sig bossen, healern läker dig och de andra botarna, och DPS-bottar kan vara Mage, Rogue, Warrior eller Paladin. Skriv /bot dps för nästa lediga DPS-klass eller exempelvis /bot dps rogue för att välja själv.','small'));
+ pnlB.append(el('div',{className:'row'},Bt('+ Tank',()=>{botAdd('tank');renderPnl()}),Bt('+ Healer',()=>{botAdd('heal');renderPnl()}),...Object.values(BOTDPS).map(d=>Bt('+ '+d.n+' DPS',()=>{botAdd('dps',d.cls);renderPnl()})),Bt('Full grupp',()=>{botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps');renderPnl()},'gold'),Bt('Ta bort alla',()=>{botClear();renderPnl()})));
  if(BOTS.length)pnlB.append(el('div',{className:'list'},...BOTS.map(b=>LI(b.n,CL[b.c].n+' · '+(b.dead?'död':Math.round(b.hp/b.mhp*100)+' % liv'),'#8fd0ff'))))};
-{const _scBot=sendChat;sendChat=function(t){let s=clean(t);if(/^\/(lvl|level)\b/i.test(s)){t=s.replace(/^\/(lvl|level)/i,'/nivå');s=t}let m=/^\/bot\b\s*(.*)$/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}const a=m[1].trim().toLowerCase();if(/^(bort|ta bort|clear|remove)$/.test(a))botClear();else if(a==='full'){botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps')}else{const [r,n]=a.split(/\s+/);const role=/^h/.test(r)?'heal':/^t/.test(r)?'tank':'dps';for(let i=0;i<Math.max(1,Math.min(4,+n||1));i++)botAdd(role)}return}
+{const _scBot=sendChat;sendChat=function(t){let s=clean(t);if(/^\/(lvl|level)\b/i.test(s)){t=s.replace(/^\/(lvl|level)/i,'/nivå');s=t}let m=/^\/bot\b\s*(.*)$/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}const a=m[1].trim().toLowerCase();if(/^(bort|ta bort|clear|remove)$/.test(a))botClear();else if(a==='full'){botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps')}else{const [r,option,count]=a.split(/\s+/);const role=/^h/.test(r)?'heal':/^t/.test(r)?'tank':'dps';
+  const selected=role==='dps'?({mage:'magiker',warrior:'krigare'})[option]||option:undefined;
+  const explicit=role==='dps'&&Object.hasOwn(BOTDPS,selected);
+  if(role==='dps'&&option&&!explicit&&!/^\d+$/.test(option)){msg('Välj DPS-klass: mage, rogue, warrior eller paladin');return}
+  for(let i=0;i<Math.max(1,Math.min(4,+(explicit?count:option)||1));i++)botAdd(role,selected)}return}
  m=/^\/(gmo|gmisland|gm island)\b/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara för admins');return}travel('gmo');return}return _scBot(t)}}
 ADMH.push(['/gmo','Res till GM Island'],['/bot tank|heal|dps|full|bort','Kalla på eller ta bort botar i din grupp']);
 {const _mnG=PANELS.meny;PANELS.meny=T2=>{_mnG(T2);if(!isAdmin())return;const g0=pnlB.querySelector('.mtg.big');if(g0){g0.append(el('button',{type:'button',className:'mt',on:()=>{closePnl();travel('gmo')}},el('i',{textContent:'🏝️'}),el('span',{textContent:'GM Island'})),el('button',{type:'button',className:'mt',on:()=>openPnl('gmbot')},el('i',{textContent:'🤖'}),el('span',{textContent:'Botar'})))}}}
