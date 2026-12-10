@@ -315,6 +315,8 @@ const pop=(x,y,s,c,sm)=>{
  let near=0,old=null;for(const t of txt)if(Math.abs(t.x-x)<70&&Math.abs(t.y-y)<70){near++;if(!old)old=t}
  if(near>=7&&old)old.t=Math.min(old.t,.2);
  if(txt.length>=48)txt[0].t=Math.min(txt[0].t,.2);
+ /* Robin 14:42: texter som hamnar ovanpå varandra staplas uppåt i stället för att täcka varandra */
+ for(let k=0;k<6;k++){let hit=false;for(const t of txt)if(t.t>.35&&Math.abs(t.x-x)<56&&Math.abs(t.y-y)<15){hit=true;break}if(!hit)break;y-=16}
  txt.push({x,y,y0:y,s,c,t:1,sm:sm||0,lane,vx,vy,cap})};
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d};
 const dayPhase=()=>(Date.now()/1000/1200)%1;

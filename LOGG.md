@@ -47,6 +47,11 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v314 – Claude
+- Ärkedemonens sal: dimman nertonad (GZTH.raid.fogA .5 → .16).
+- Flygande texter (heal, skada, etiketter) staplas uppåt 16 px när de skulle hamna ovanpå en annan ny text (pop i 2-regler.js).
+- Bottar (alla zoner) och spelaren (raider) flyttas tillbaka till senaste lediga plats om de hamnar i en vägg.
+
 ### v313 – Muse
 - Avgrundsportens orber följer veckolåset: Morgrims 60 valvorber (40 + 20 utan dödsfall) delades ut vid varje död även när låset sa att bytet var taget. Rotorsak: orb-wrappern läste det lokala låset före avLoot() anropades, men avLoot kollar Firestore asynkront — fanns låset bara där hann orberna ut innan låset upptäcktes. Nu kollas låset (lokalt + Firestore) INNAN orberna delas ut och avLoot anropas först efter låsbeskedet, så föremål och orber aldrig kan tas isär. Läsfel = fail-open som avLoot.
 - Verifiering: harness 12/12 PASS på fixen (buggen bevisad i ofixad bas: lås bara i Firestore gav 60 orber); browser-probe mot riktig kill-väg OK (första döden +60 orber + föremål, låst i Firestore 0 orber + meddelande). avLoot/föremåls-låset byte-identiskt; andra dungeons/raider orörda. (Byggd mot v305, ombaserad till v313 — v308–v312 var Claudes heal-räckvidder + raidtopplista.)

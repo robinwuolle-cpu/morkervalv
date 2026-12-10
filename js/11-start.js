@@ -2941,3 +2941,11 @@ PANELS.raidlb=T2=>{T2.textContent='Raidtopplista';const k=RLB.sel;if(!(k in RLB.
  const b=el('button',{id:'rlbBtn',type:'button',title:'Raidtopplista',hidden:true,on:()=>pnlK==='raidlb'?closePnl():openPnl('raidlb')});b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 3h10v3h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 15.6V18h3v3H8v-3h3v-2.4A5 5 0 0 1 8.4 13H8a4 4 0 0 1-4-4V6h3zM6 8v1a2 2 0 0 0 2 2V8zm12 0h-2v3a2 2 0 0 0 2-2z"/></svg>';document.body.append(b);
  const place=()=>{const mb=$('#bMenu');if(!mb||!hero){b.hidden=true;return}const r=mb.getBoundingClientRect();if(!r.width||getComputedStyle(mb).display==='none'||mb.offsetParent===null){b.hidden=true;return}b.hidden=false;b.style.width=r.width+'px';b.style.height=r.height+'px';b.style.left=Math.round(r.left)+'px';b.style.top=Math.round(r.bottom+6)+'px'};
  setInterval(place,500);addEventListener('resize',place)}
+// ===== Ärkedemonens sal: mindre dimma (Robin 14:42) =====
+try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.raid||{},{fogA:.16})}catch(e){}
+// ===== Ingen hamnar i eller bakom väggar (Robin 14:42) =====
+// bottar och spelaren minns sin senaste lediga plats; hamnar de i en vägg (bossens knuffar, rullningar, flykt …) flyttas de tillbaka dit
+{const okP=o=>{try{return!blocked(o.x,o.y,o.r||12)}catch(e){return true}};
+ const fix=o=>{if(!o||!Number.isFinite(o.x))return;if(okP(o)){o._okx=o.x;o._oky=o.y;return}if(o._okx!=null){o.x=o._okx;o.y=o._oky}else{const s=typeof openSpot==='function'&&Z?openSpot(Z,o.x,o.y):null;if(s){o.x=s.x;o.y=s.y}}};
+ const _bt=botTick;botTick=function(){const r=_bt.apply(this,arguments);try{for(const b of BOTS)if(!b.dead)fix(b)}catch(e){}return r};
+ const _u=update;update=function(){const r=_u.apply(this,arguments);try{if(hero&&P.dead<=0&&!P.leap&&!P.mounted&&Z&&RAIDZ.includes(Z.z))fix(P)}catch(e){}return r}}
