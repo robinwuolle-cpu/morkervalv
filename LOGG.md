@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v292 – Claude
+- Framifrån (vänd neråt) ritas skölden efter torson även när sköldarmen räknas som bortre arm, så den hamnar framför kroppen (shLate i drawHero2).
+
 ### v291 – Claude
 - Snällt healsikte stramare: centreras bara på en annan spelare/bott inom cirkeln + 30 px (förr + 90), aldrig på en själv. Siktad heal utan någon där landar på markerad plats och träffar ingen (mana och nedkylning går åt, 'Ingen där'). Snabbtryck utan sikte väljer som förut automatiskt.
 

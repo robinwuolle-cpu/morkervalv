@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=291;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=292;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2824,7 +2824,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   else if(leather||chain){const bm=[a.el[0]+(a.ha[0]-a.el[0])*.55,a.el[1]+(a.ha[1]-a.el[1])*.55];h2cap(bm,[bm[0]+(a.ha[0]-a.el[0])*.25,bm[1]+(a.ha[1]-a.el[1])*.25],5.3,W||'#5a3418',W)}
   if(plate)h2ball(a.el,2.7,W||shadeC(ac,.2),W);
   if(wpn&&ranged&&!att)weaponDraw(a);
-  if(!wpn&&!(pb&&!att&&cP>=0))shieldDraw(a);
+  if(!wpn&&!(pb&&!att&&cP>=0)&&!(shLate&&a===farArm))shieldDraw(a);
   {const hx2=a.ha[0],hy2=a.ha[1],ang=Math.atan2(a.ha[1]-a.el[1],a.ha[0]-a.el[0]);g.save();g.translate(hx2,hy2);g.rotate(ang);
   g.beginPath();g.ellipse(1.8,0,3.4,2.6,0,0,7);g.fillStyle=W||glove;g.fill();g.strokeStyle=OL;g.lineWidth=1.3;g.stroke();
   if(!W){g.strokeStyle=shadeC(glove,-.35);g.lineWidth=.8;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(3.6,i*1.4);g.lineTo(6.2,i*1.4);g.stroke()}
@@ -2927,9 +2927,12 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // ---- ordning (riggens hand-fix): bortre armen före ben/torso, nära armen sist, huvudet sist ----
  if(back)tail();if(cP>=0)cape();wingPass(false);if(!back)tail();
  const farArm=arms[0].D<=arms[1].D?arms[0]:arms[1],nearArm=farArm===arms[0]?arms[1]:arms[0];
+ // Robin 12:41: framifrån ska skölden ligga framför kroppen även när sköldarmen räknas som bortre armen
+ const shLate=!!lk.sh&&!dead&&!back&&cP>.25&&farArm.sd>0&&!(pb&&!att&&cP>=0);
  drawArm(farArm);
  const legSorted=legs.slice().sort((a,b)=>a.D-b.D);for(const l of legSorted)drawLeg(l);
  torso();
+ if(shLate){g.save();shieldDraw(farArm);g.restore()}
  drawArm(nearArm);
  if(cP<0)cape();wingPass(true);
  head();
