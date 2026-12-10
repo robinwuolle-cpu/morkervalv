@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=252;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=253;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2260,7 +2260,7 @@ function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();ret
    if(b.gcd<=0){const pk=botPickAb(b,en);if(pk)botCastAb(b,pk,en)}
    if(en&&b.cd<=0){b.cd=1.6;b.swing=1;fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#ffe9a0',t:.3,m:.3});botHitTarget(b,en,botDmg(b)*.5)}
    botMove(b,en?P.x-Math.cos(i)*90:fx0,en?P.y+70:fy0,170,dt);continue}
-  if(en){const rng=b.role==='tank'?70+(en.r||16):b.role==='dps'?240:90,d=Math.hypot(en.x-b.x,en.y-b.y);
+  if(en){const rng=b.role==='tank'?70+(en.r||16):b.role==='dps'?(b.c==='magiker'?240:40+(en.r||16)):90,d=Math.hypot(en.x-b.x,en.y-b.y);
    if(d>rng)botMove(b,en.x+(b.x-en.x)/(d||1)*(rng-10),en.y+(b.y-en.y)/(d||1)*(rng-10),b.role==='tank'?230:190,dt);else b.f=Math.atan2(en.y-b.y,en.x-b.x);
    if(b.gcd<=0){const pk=botPickAb(b,en);if(pk)botCastAb(b,pk,en)}
    if(d<=rng+20&&b.cd<=0){b.cd=b.role==='dps'?.9:1.1;b.swing=1;if(b.role==='dps')fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,botDmg(b)*(b.role==='tank'?.7:1.1));

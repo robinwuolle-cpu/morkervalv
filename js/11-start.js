@@ -2134,7 +2134,7 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
    if(b.role==='tank'){const G=grpCenter(b),dx=en.x-G.x,dy=en.y-G.y,l=Math.hypot(dx,dy)||1,rr=Math.max(8,(en.r||16)+(P.r||14)-4);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr;
     // hån: dra till sig monstret om någon annan har det
     if(en.aggro&&en.tq!==b.id&&!(en.tauntBT>now)&&Math.hypot(en.x-b.x,en.y-b.y)<300){let mx=en.lth||0;for(const k in en.bth||{})mx=Math.max(mx,en.bth[k]);for(const k in en.pth||{})mx=Math.max(mx,en.pth[k]);thrBot(en,b.id,0);en.bth[b.id]=Math.max(en.bth[b.id],mx*THR_SW+50);en.tauntB=b.id;en.tauntBT=now+3000;pop(b.x,b.y-80,'Hån!','#ff8a5a')}}
-   else{if(!isBig(en)||en.tgx==null||en.tq===b.id)continue;const dx=en.x-en.tgx,dy=en.y-en.tgy,l=Math.hypot(dx,dy)||1,rr=Math.min(200,(en.r||16)+150);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr}
+   else{if(!isBig(en)||en.tgx==null||en.tq===b.id)continue;const dx=en.x-en.tgx,dy=en.y-en.tgy,l=Math.hypot(dx,dy)||1,rr=b.c==='magiker'?Math.min(200,(en.r||16)+150):(en.r||16)+28;tx=en.x+dx/l*rr;ty=en.y+dy/l*rr}
    b.x=snap[i][0];b.y=snap[i][1];if(!botMove(b,tx,ty,b.role==='tank'?230:200,dt))b.f=Math.atan2(en.y-b.y,en.x-b.x)}}}catch(e){}
  return r}}
 // 7) healer-bottar får threat i strid, och spelarens läkning på andra ger threat (room.emit heal/hot/sköld)
@@ -2336,4 +2336,17 @@ function enemyMotion(m,now=performance.now()){
    return draw.apply(this,arguments);
   }finally{g.restore()}
  };
+}
+// ===== DPS-bottar (Robin 04:15): inte bara mages – de turas om att bli Rogue, Warrior (DPS) och Paladin (Vedergällning) =====
+{
+ const DPSC=[{cls:'rogue',lk:{h:'Huva',a:'Läder',w:'Dolkar'}},{cls:'krigare',lk:{h:'Hjälm',a:'Pansar',w:'Tvåhandssvärd'}},{cls:'paladin',lk:{h:'Hjälm',a:'Pansar',w:'Hammare'}}];
+ let dpsI=0;
+ {const _ba=botAdd;botAdd=function(role){if(role!=='dps')return _ba.apply(this,arguments);const n0=BOTS.length,old=BOTDEF.dps;const c=DPSC[dpsI++%DPSC.length];
+  BOTDEF.dps=Object.assign({},old,{cls:c.cls,lk:c.lk});try{return _ba.apply(this,arguments)}finally{BOTDEF.dps=old;const b=BOTS[n0];if(b&&b.role==='dps'){b.n='Bot-'+CL[c.cls].n+BOTS.filter(x=>x.role==='dps'&&x.c===c.cls).length;try{botStats()}catch(e){}}}}}
+ // närstrid för rogue/krigare/paladin-DPS, egna förmågor
+ {const _kit=botAbKit;botAbKit=function(b){if(b.role!=='dps'||b.c==='magiker')return _kit.apply(this,arguments);const lv=hero.lvl|0,k=[];
+  if(b.c==='rogue'){k.push({n:'Ryggstöt',cd:.8,kind:'hit',m:2.2,rng:60});if(lv>=10)k.push({n:'Klingstorm',cd:12,kind:'aoe',r:90,m:1.75});if(lv>=8)k.push({n:'Njurstöt',cd:15,kind:'hit',m:1.5,rng:60,deb:'stun',dd:2})}
+  else if(b.c==='krigare'){k.push({n:'Slag',cd:.9,kind:'hit',m:2.1,rng:60});if(lv>=10)k.push({n:'Dödsstöt',cd:9,kind:'hit',m:2.75,rng:60});if(lv>=6)k.push({n:'Åskknall',cd:6,kind:'aoe',r:90,m:1.1})}
+  else{k.push({n:'Slag',cd:.9,kind:'hit',m:2.1,rng:60});if(lv>=10)k.push({n:'Gudomlig storm',cd:10,kind:'aoe',r:100,m:2});if(lv>=15)k.push({n:'Domens slag',cd:8,kind:'hit',m:2.25,rng:60})}
+  return k}}
 }

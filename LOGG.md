@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v253 · 2026-12-10 · Claude
+**Kategorier:** Bottar
+- Robin (04:15): DPS-bottar var alltid Mage. Nu turas de om: **Rogue → Warrior → Paladin** (`botAdd` lindad, `BOTDEF.dps` byts tillfälligt). Egna närstridskit i `botAbKit` (Rogue: Ryggstöt/Klingstorm/Njurstöt, Warrior: Slag/Dödsstöt/Åskknall, Paladin: Slag/Gudomlig storm/Domens slag).
+- Närstridsavstånd: DPS-bottar som inte är Mage ställer sig 40 + monstrets radie från målet (`js/10-v11.js`), och går till ryggen på nära håll (`js/11-start.js` v245-positionen).
+- Test: två DPS-bottar (Rogue, Warrior) gick till 51 px och gjorde ~2 400 skada var på 4 s.
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v252 · 2026-12-10 · Claude
 **Kategorier:** Threat, Buggfix
 - Robin (04:12): tank-boten fick inte aggro, healern hade allt. Orsak: `thrHealOut` (v245) gav **varje** monster i strid halva läkningen som threat (delat med 3 först vid >6 monster). Bottar ligger i `peers`, så varje läkning på tank-boten gav +50 % av läkningen i threat på alla monster samtidigt, medan tanken bara byggde threat på det monster den slog.
