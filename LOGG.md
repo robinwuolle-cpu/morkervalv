@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Mobil utrustningspanel och karaktärsstatistik | `js/3-strid.js`, `js/11-start.js`, `index.html`, `test.html` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -44,6 +43,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v333 · Mobilanpassad utrustningspanel (ChatGPT)
+- UI: Karaktären och alla utrustningsplatser ryms i den fasta vänsterpanelen på korta skärmar. Utrustningsplatserna visas som ikoner i mobilvyn.
+- Skada, försvar, liv, mana och PvP-motstånd visas under karaktären.
 
 ### v332 · Basattack utan sikte för casters + Mage valbar (Claude)
 - Basattacken för range-klasser (Priest, Mage m.fl.) har inget sikte längre: tryck/håll som närstrid, den skjuter projektiler mot närmaste fiende som förut. Gäller knapp, tangent J, handkontroll och mus.

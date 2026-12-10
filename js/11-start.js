@@ -1748,10 +1748,6 @@ requestAnimationFrame(frame);
 }
 @media (orientation:landscape) and (max-height:600px){
  .panel.bagPnl #pnlB>.bag2{display:grid!important;grid-template-columns:minmax(230px,40%) minmax(0,1fr);gap:10px}
- .panel.bagPnl .bagL h3,.panel.bagPnl .bagL .rotB{display:none}
- .panel.bagPnl .cpaper{grid-template-columns:58px 1fr 58px;gap:4px;padding:4px}
- .panel.bagPnl .cpaper .cslot{min-height:0;height:52px}
- .panel.bagPnl .cmid canvas{max-height:200px;width:100%;object-fit:contain}
  .panel.bagPnl .bagR>h3{margin:0 0 2px}
  .panel.bagPnl .bagR .srch{padding:6px 10px;margin:0 0 4px}
  .panel.bagPnl .bagR .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
@@ -1759,12 +1755,23 @@ requestAnimationFrame(frame);
  .panel.bagPnl #pnlB>p.small{display:none}
  .panel.bagPnl #pnlB>.row{margin:4px 0 0}
  .panel.bagPnl #pnlB>.row .btn{min-height:40px}
- .panel.bagPnl .bagR .grid.bag{min-height:120px}
+ .panel.bagPnl .bagR .grid.bag{min-height:0}
 }
 @media (orientation:portrait) and (max-width:900px){
- .panel.bagPnl .bagL{max-height:42%;flex:0 1 auto}
- .panel.bagPnl .cpaper .cslot{height:56px}
- .panel.bagPnl .cmid canvas{max-height:240px;width:100%;object-fit:contain}
+ .panel.bagPnl .bagL{flex:0 0 min(42%,270px)}
+}
+@media (orientation:portrait) and (max-width:900px),(orientation:landscape) and (max-height:600px){
+ .panel.bagPnl .bagL{display:grid;grid-template-rows:minmax(0,1fr);overflow:clip}
+ .panel.bagPnl #pnlB:has(>.det>.cmp2)>.bag2 .bagL{display:grid}
+ .panel.bagPnl .bagL h3,.panel.bagPnl .bagL .rotB{display:none}
+ .panel.bagPnl .cpaper{grid-template-columns:clamp(34px,6vw,48px) minmax(0,1fr) clamp(34px,6vw,48px);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:4px;padding:4px;min-height:0}
+ .panel.bagPnl .ccol{grid-template-rows:repeat(5,minmax(0,1fr));gap:3px;min-height:0}
+ .panel.bagPnl .cpaper .cslot{min-height:0!important;padding:0;display:grid;place-items:center}
+ .panel.bagPnl .cslot>*{display:none}
+ .panel.bagPnl .cslot>.cslotIcon{display:block;font-size:clamp(13px,4.2dvh,23px);line-height:1}
+ .panel.bagPnl .cmid{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;gap:3px;min-height:0;min-width:0}
+ .panel.bagPnl .cmid canvas{height:100%;min-height:0;object-fit:contain}
+ .panel.bagPnl .charStats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }`;
  document.head.appendChild(st);
  const SELV=['sel','sellSel','binSel','spSel','secSel','inspSel'];
