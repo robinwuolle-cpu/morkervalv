@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v336 · Menykategorier på mobil (ChatGPT)
+- UI: Genvägar visas direkt. Övriga grupper väljs med fasta kategoriknappar på pekskärmar i mobilstorlek. På dator visas grupperna i samma flöde som tidigare.
 
 ### v335 · Uppdateringskontroll under spel (ChatGPT)
 - UI: Synliga spelsessioner läser den publicerade versionsfilen ungefär en gång i minuten. Uppdateringsrutan använder sina befintliga pauser för strid och uppskjutning.

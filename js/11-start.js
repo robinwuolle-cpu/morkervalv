@@ -3150,3 +3150,48 @@ function essGain(key,base,mul,name){const wk=weekNo(),c=hero.cnt||(hero.cnt={});
 /* ---------- v331 Basattack för casters utan sikte (Robin 22:44): håll/tryck som närstrid, skjuter på närmaste fiende ---------- */
 atkAimOk=function(){return false};
 {const _a=attack;attack=function(tg){try{if(tg&&cs().st!=='m')tg=undefined}catch(e){}return _a.call(this,tg)}}
+
+/* Huvudmenyn visar en kategori i taget på mobilen. */
+{
+ const style=document.createElement('style');
+ style.textContent=`
+ .menuCategories{display:none}
+ @media (pointer:coarse) and (max-width:1000px){
+  #pnlB:has(>.menuCategories){padding-top:0}
+  #pnlB>.menuCategories{
+   display:grid;grid-template-columns:repeat(auto-fit,minmax(93px,1fr));gap:4px;
+   position:sticky;top:0;z-index:2;padding:6px 0;background:var(--panel);
+  }
+  .menuCategories button{
+   min-height:44px;padding:3px 5px;border:1px solid var(--line);border-radius:8px;
+   background:#211711;color:var(--ink);font:700 13px/1.1 'Alegreya Sans',sans-serif;
+  }
+  .menuCategories button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#352517}
+  .menuCategories~.mg,.menuCategories~.mtg:not(.menuActive){display:none}
+  .menuCategories~.mtg.menuActive{margin-top:5px}
+ }
+ `;
+ document.head.append(style);
+ const renderMenu=PANELS.meny;
+ PANELS.meny=function(title){
+  renderMenu(title);
+  const groups=[...pnlB.querySelectorAll(':scope > .mg')].map(heading=>({
+   label:heading.textContent,grid:heading.nextElementSibling,
+  })).filter(group=>group.grid?.classList.contains('mtg'));
+  if(!groups.length)return;
+  const labels={'Mest använt':'Genvägar','Yrken och belöningar':'Yrken'};
+  const select=index=>{
+   groups.forEach(({grid},i)=>{
+    grid.classList.toggle('menuActive',i===index);
+    buttons[i].setAttribute('aria-pressed',String(i===index));
+   });
+   pnlB.scrollTop=0;
+  };
+  const buttons=groups.map(({label},index)=>el('button',{
+   type:'button',textContent:labels[label]||label,on:()=>select(index),
+  }));
+  const categories=el('nav',{className:'menuCategories',ariaLabel:'Menykategorier'},...buttons);
+  pnlB.prepend(categories);
+  select(0);
+ };
+}
