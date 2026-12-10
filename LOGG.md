@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v309 – Claude
+- Själaslukaren lägger inga eldringar under Blodsugningens 8 s; väntande nedslag tas bort när den börjar.
+
 ### v308 – Claude
 - Resten av heal-räckvidderna 450 → 630 (+40 %) för alla healerklasser: allyheal (3-strid och castAb), gruppheals/healParty (Bön om läkning, Botgöring, nova), lowestAlly, gruppramens 'långt bort'-markering. HoT på vän via spAlly redan ×1,4.
 

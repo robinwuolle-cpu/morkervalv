@@ -2563,7 +2563,7 @@ function hkMad(id){const t=hkTgt(id);if(!t)return;const b=BOTS.find(x=>x.id===St
  for(let k=0;k<4;k++){const a=k*1.571+.5,d=190+k*40;HKS.push({x:t.x+Math.cos(a)*d,y:t.y+Math.sin(a)*d*.7,id:String(id),t:9,ph:k*1.7,f:0})}
  pop(t.x,t.y-160,'Vansinne! Ormyngel är på väg','#ff5a5a')}
 function hkCbBot(ids){for(const id of ids){const b=BOTS.find(x=>x.id===String(id));if(b&&!b.dead){b.cb=20;b.cbTk=1;hkBotDmg(b,b.mhp*.1,'Smittat blod');pop(b.x,b.y-100,'Smittat blod','#d06aff')}}}
-function hkSipBots(){hkBeamsStart();for(const b of BOTS){if(b.dead)continue;b.stz=performance.now()+8000;if(b.pb>0){if(RA.lead)hkSiphonResult(true);else if(room)room.emit('hksr',{p:1}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
+function hkSipBots(){hkBeamsStart();try{for(const [k,a] of raAoe)if(a.bi===2&&!a.done)raAoe.delete(k)}catch(e){}for(const b of BOTS){if(b.dead)continue;b.stz=performance.now()+8000;if(b.pb>0){if(RA.lead)hkSiphonResult(true);else if(room)room.emit('hksr',{p:1}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
  else{if(RA.lead)hkSiphonResult(false);else if(room)room.emit('hksr',{p:0}).catch(()=>{});b.drain=8;b.drTk=1;pop(b.x,b.y-110,'Blodsugning!','#ff3a4a')}}}
 // blodpölar i stället för ringar
 {const _rh=raAoeHit;raAoeHit=function(a,id){if(a.bi===2&&!a.bz){const inR=(x,y,r)=>Math.hypot(x-a.x,(y-a.y)*1.7)<r;fx.push({k:'boom',x:a.x,y:a.y,r:70,t:.45,m:.45,c:'#ff7a1a'});
@@ -2854,3 +2854,6 @@ const CURST={vendor:'coin',ah:'coin',qm:'coin',homeshop:'coin',hbut:'coin',kock:
 // ===== Alla heals når 40 % längre (Robin 13:34) =====
 {const _sa=spAlly;spAlly=function(range,self){return _sa.call(this,(range||450)*1.4,self)}
  /* räckvidden för siktade heals är höjd direkt i HL, Försoning och HS_ALLY (364/364/630) */}
+
+// Själaslukaren lägger inga eldringar under Blodsugningen (Robin 13:42)
+{const _rl=raLead;raLead=function(dt,ps){const r=_rl.apply(this,arguments);try{const b=RA.bs.find(x=>x.i===2);if(b&&RA.hk&&RA.hk.sip>81.5){b.aocd=Math.max(b.aocd||0,1);b.ao=b.ao.filter(a=>String(a.i).includes('-bz'))}}catch(e){}return r}}
