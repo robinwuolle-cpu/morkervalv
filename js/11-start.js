@@ -2863,11 +2863,11 @@ const RLB_BOSS=[['raid_0','Gravvaktaren'],['raid_1','Frostdrottningen'],['raid_2
 const RLB={f:null,cast:0,bot:0,inBot:0,tk:0,sel:'raid_0',data:{},sub:null};
 function rlbStart(){if(RLB.f||!hero)return;const b=rlbNow();if(b)RLB.f={key:b.key,i:b.i,m:b.m,df:b.df,z:Z.z,t0:Date.now(),dmg:0,heal:0,bots:{}}}
 function rlbAddDmg(d){if(RLB.bot||!(d>0))return;rlbStart();if(RLB.f)RLB.f.dmg+=d}
-function rlbAddHeal(v){if(!RLB.f||!(v>0))return;if(RLB.cast)RLB.f.heal+=v;else if(RLB.inBot){const hb=BOTS.find(b=>b.role==='heal'&&!b.dead);if(hb){const e=RLB.f.bots[hb.id]=RLB.f.bots[hb.id]||{n:hb.n,c:hb.c,dmg:0,heal:0};e.heal+=v}}}
+function rlbAddHeal(v){if(!RLB.f||!(v>0))return;if(RLB.cast)RLB.f.heal+=v;else if(RLB.inBot){const hb=BOTS.find(b=>b.role==='heal'&&!b.dead);if(hb){const e=RLB.f.bots[hb.id]=RLB.f.bots[hb.id]||{n:hb.n,c:hb.c,l:hb.lvl||hero.lvl,dmg:0,heal:0};e.heal+=v}}}
 {const _rh=raHit;raHit=function(d,m){const r=_rh.apply(this,arguments);rlbAddDmg(+d||0);return r}}
 {const _dh=drHit;drHit=function(d){const r=_dh.apply(this,arguments);rlbAddDmg(+d||0);return r}}
 {const _hm=hitMob;hitMob=function(m,d,o){const h0=m&&m.hp;const r=_hm.apply(this,arguments);try{if(m&&Z&&Z.z==='raid2'&&m.boss&&!RLB.bot&&h0>m.hp)rlbAddDmg(h0-m.hp)}catch(e){}return r}}
-{const _bh=botHitTarget;botHitTarget=function(b,m,d){RLB.bot++;try{return _bh.apply(this,arguments)}finally{RLB.bot--;try{if(b&&m&&(m.ri!=null||m.raidb||m===DM||m.drb||(m.boss&&Z&&Z.z==='raid2'))&&d>0){rlbStart();if(RLB.f){const e=RLB.f.bots[b.id]=RLB.f.bots[b.id]||{n:b.n,c:b.c,dmg:0,heal:0};e.dmg+=d}}}catch(e){}}}}
+{const _bh=botHitTarget;botHitTarget=function(b,m,d){RLB.bot++;try{return _bh.apply(this,arguments)}finally{RLB.bot--;try{if(b&&m&&(m.ri!=null||m.raidb||m===DM||m.drb||(m.boss&&Z&&Z.z==='raid2'))&&d>0){rlbStart();if(RLB.f){const e=RLB.f.bots[b.id]=RLB.f.bots[b.id]||{n:b.n,c:b.c,l:b.lvl||hero.lvl,dmg:0,heal:0};e.dmg+=d}}}catch(e){}}}}
 // bottarnas läkning (Robin 13:51: räkna med bottar) – det som läks under bottarnas tur tillskrivs healerbotten
 {const _bt=botTick;botTick=function(){RLB.inBot++;try{return _bt.apply(this,arguments)}finally{RLB.inBot--}}}
 // läkning räknas bara medan spelaren själv kastar (inte när andra läker en)
@@ -2889,10 +2889,10 @@ function rlbEnd(){const F=RLB.f;if(!F)return null;if(P.dead>0&&!BOTS.some(b=>!b.
 async function rlbSubmit(F,secs){if(!db||!hero)return;try{const lead=F.z==='raid'?RA.lead:F.z==='drake'?DR.lead:(!P.party||P.party.lead===myLab);
   const r=db.collection('raidlb').doc(F.key),s=await r.get(),d=s.exists?s.data():{};const now=Date.now(),cut=(a,k,dir)=>a.sort((x,y)=>dir*(num(x[k])-num(y[k]))).slice(0,10);
   const o={fast:Array.isArray(d.fast)?d.fast.slice():[],dmg:Array.isArray(d.dmg)?d.dmg.slice():[],heal:Array.isArray(d.heal)?d.heal.slice():[]};
-  if(lead){const ns=[hero.name];if(P.party)for(const m of P.party.mem)if(m.p!==myLab&&m.n)ns.push(String(m.n).slice(0,20));o.fast.push({t:Math.round(secs*10)/10,ns:ns.slice(0,6),nb:BOTS.filter(b=>!b.dead||1).length,df:F.df,d:now});o.fast=cut(o.fast,'t',1)}
-  if(F.dmg>0){o.dmg.push({n:hero.name,c:hero.cls,v:Math.round(F.dmg),ps:Math.round(F.dmg/secs),t:Math.round(secs),df:F.df,d:now});o.dmg=cut(o.dmg,'ps',-1)}
-  if(F.heal>0){o.heal.push({n:hero.name,c:hero.cls,v:Math.round(F.heal),ps:Math.round(F.heal/secs),t:Math.round(secs),df:F.df,d:now});o.heal=cut(o.heal,'ps',-1)}
-  for(const e of Object.values(F.bots||{})){if(e.dmg>0)o.dmg.push({n:e.n,c:e.c,bot:1,v:Math.round(e.dmg),ps:Math.round(e.dmg/secs),t:Math.round(secs),df:F.df,d:now});if(e.heal>0)o.heal.push({n:e.n,c:e.c,bot:1,v:Math.round(e.heal),ps:Math.round(e.heal/secs),t:Math.round(secs),df:F.df,d:now})}
+  if(lead){const ns=[hero.name];if(P.party)for(const m of P.party.mem)if(m.p!==myLab&&m.n)ns.push(String(m.n).slice(0,20));o.fast.push({t:Math.round(secs*10)/10,ns:ns.slice(0,6),cs:[hero.cls].concat(P.party?P.party.mem.filter(m=>m.p!==myLab).map(m=>{const q=peers.get(m.p);return q&&q.c||''}):[],BOTS.map(b=>b.c)).slice(0,10),nb:BOTS.filter(b=>!b.dead||1).length,df:F.df,d:now});o.fast=cut(o.fast,'t',1)}
+  if(F.dmg>0){o.dmg.push({n:hero.name,c:hero.cls,l:hero.lvl,v:Math.round(F.dmg),ps:Math.round(F.dmg/secs),t:Math.round(secs),df:F.df,d:now});o.dmg=cut(o.dmg,'ps',-1)}
+  if(F.heal>0){o.heal.push({n:hero.name,c:hero.cls,l:hero.lvl,v:Math.round(F.heal),ps:Math.round(F.heal/secs),t:Math.round(secs),df:F.df,d:now});o.heal=cut(o.heal,'ps',-1)}
+  for(const e of Object.values(F.bots||{})){if(e.dmg>0)o.dmg.push({n:e.n,c:e.c,l:e.l,bot:1,v:Math.round(e.dmg),ps:Math.round(e.dmg/secs),t:Math.round(secs),df:F.df,d:now});if(e.heal>0)o.heal.push({n:e.n,c:e.c,l:e.l,bot:1,v:Math.round(e.heal),ps:Math.round(e.heal/secs),t:Math.round(secs),df:F.df,d:now})}
   o.dmg=cut(o.dmg,'ps',-1);o.heal=cut(o.heal,'ps',-1);
   await r.set(o);RLB.data[F.key]=o;
   const rank=a=>a.findIndex(e=>e.d===now&&!e.bot&&(!e.n||e.n===hero.name))+1;const rf=lead?rank(o.fast):0,rd=F.dmg>0?rank(o.dmg):0,rh=F.heal>0?rank(o.heal):0;
@@ -2901,6 +2901,12 @@ async function rlbSubmit(F,secs){if(!db||!hero)return;try{const lead=F.z==='raid
   if(!RLB.f)rlbStart();
   else{const e=rlbEnd();if(e){const F=RLB.f;RLB.f=null;if(e==='kill'){const secs=Math.max(1,(Date.now()-F.t0)/1000);if(F.dmg>0||F.heal>0||Object.keys(F.bots||{}).length)rlbSubmit(F,secs)}}}}catch(e){}return r}}
 // panel
+const RLBAV={};function rlbAvatar(c){if(RLBAV[c])return RLBAV[c];const cv2=document.createElement('canvas');cv2.width=cv2.height=56;const pc=cv2.getContext('2d'),old=g;g=pc;
+ try{const col=(CL[c]&&CL[c].col)||'#8a7a6a',gr=pc.createRadialGradient(28,22,3,28,28,32);gr.addColorStop(0,col+'aa');gr.addColorStop(1,'#120c0a');pc.fillStyle=gr;pc.fillRect(0,0,56,56);
+  const A=(typeof ABCL!=='undefined'&&ABCL[c])||{w:'Stav',h:'Huva',a:'Klädnad'};const lk={ap:fixAp(defAp('bask')),w:A.w,h:A.h,a:A.a,sh:A.sh};pc.setTransform(1.9,0,0,1.9,28,30+62*1.9);drawHero(0,0,c,'bask',lk,Math.PI/2,0,0,0,0,false,0)}catch(e){}finally{g=old}
+ return RLBAV[c]=cv2.toDataURL()}
+const rlbRow=(e,i,main,col,sub)=>el('div',{className:'li',style:'display:flex;align-items:center;gap:10px'},el('img',{src:rlbAvatar(e.c),width:40,height:40,style:'border-radius:8px;border:1.5px solid '+(i===0?col:'#5a4a3a')+';flex:none'}),
+ el('div',{style:'flex:1;min-width:0'},el('b',{textContent:main,style:'color:'+(i===0?col:'')}),el('small',{style:'display:block',textContent:sub})));
 const fmtSec=s=>{s=Math.round(num(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},DFN=['Normal','Heroisk','Mytisk'];
 function rlbLoad(k){if(!db)return;try{db.collection('raidlb').doc(k).get().then(s=>{RLB.data[k]=s.exists?s.data():{};if(pnlK==='raidlb')renderPnl()}).catch(()=>{})}catch(e){}}
 PANELS.raidlb=T2=>{T2.textContent='Raidtopplista';const k=RLB.sel;if(!(k in RLB.data)){RLB.data[k]=null;rlbLoad(k)}
@@ -2908,9 +2914,9 @@ PANELS.raidlb=T2=>{T2.textContent='Raidtopplista';const k=RLB.sel;if(!(k in RLB.
  const d=RLB.data[k];if(d===null){pnlB.append(Pp('Hämtar topplistan …','small'));return}
  const cn=c=>(typeof CL!=='undefined'&&CL[c]&&CL[c].n)||c||'';
  const sec=(title,a,row)=>{pnlB.append(H3(title));if(!a||!a.length){pnlB.append(Pp('Ingen har tagit en plats här än.','small'));return}pnlB.append(el('div',{className:'list'},...a.slice(0,10).map((e,i)=>row(e,i))))};
- sec('Snabbaste kill',d.fast,(e,i)=>LI((i+1)+'. '+fmtSec(e.t),(e.ns||[]).join(', ')+(e.nb?' + '+e.nb+' bottar':'')+' · '+(DFN[e.df|0]||''),i===0?'#ffd34d':''));
- sec('Mest skada (per sekund)',d.dmg,(e,i)=>LI((i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv')+'/s',cn(e.c)+' · totalt '+num(e.v).toLocaleString('sv')+' på '+fmtSec(e.t)+' · '+(DFN[e.df|0]||''),i===0?'#ff8a6a':''));
- sec('Mest läkning (per sekund)',d.heal,(e,i)=>LI((i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv')+'/s',cn(e.c)+' · totalt '+num(e.v).toLocaleString('sv')+' på '+fmtSec(e.t)+' · '+(DFN[e.df|0]||''),i===0?'#7dff9a':''));
+ sec('Snabbaste kill',d.fast,(e,i)=>{const r=LI((i+1)+'. '+fmtSec(e.t),(e.ns||[]).join(', ')+(e.nb?' + '+e.nb+' bottar':'')+' · '+(DFN[e.df|0]||''),i===0?'#ffd34d':'');if(Array.isArray(e.cs)&&e.cs.length){const w=el('div',{style:'display:flex;gap:3px;margin-top:4px'},...e.cs.filter(Boolean).map(c=>el('img',{src:rlbAvatar(c),width:24,height:24,title:cn(c),style:'border-radius:5px;border:1px solid #5a4a3a'})));r.append(w)}return r});
+ sec('Mest skada (per sekund)',d.dmg,(e,i)=>rlbRow(e,i,(i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv')+'/s','#ff8a6a',cn(e.c)+(e.l?' · nivå '+e.l:'')+(e.bot?' · bott':'')+' · totalt '+num(e.v).toLocaleString('sv')+' på '+fmtSec(e.t)+' · '+(DFN[e.df|0]||'')));
+ sec('Mest läkning (per sekund)',d.heal,(e,i)=>rlbRow(e,i,(i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv')+'/s','#7dff9a',cn(e.c)+(e.l?' · nivå '+e.l:'')+(e.bot?' · bott':'')+' · totalt '+num(e.v).toLocaleString('sv')+' på '+fmtSec(e.t)+' · '+(DFN[e.df|0]||'')));
  pnlB.append(Pp('Varje spelare skickar in sin egen skada och läkning när bossen dör. Gruppledaren skickar in tiden.','small','margin-top:8px'))};
 {const _h=PANELS.hof;PANELS.hof=T2=>{_h(T2);try{pnlB.prepend(el('div',{style:'margin-bottom:8px'},Bt('🏆 Raidtopplista',()=>openPnl('raidlb'),'gold')))}catch(e){}}}
 // knapp under menyknappen vid minikartan (Robin 13:46)

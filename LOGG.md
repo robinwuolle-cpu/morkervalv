@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v312 – Claude
+- Raidtopplistan: klassavatar (porträtt ritat med klassens standardutrustning, rlbAvatar) + klass + nivå på varje rad; snabbaste kill visar små avatarer för gruppens klasser (fält cs). Nya poster sparar nivå (l).
+
 ### v311 – Claude
 - Raidtopplistan räknar med bottar (Robin 13:51): bottarnas skada (botHitTarget på boss) och healerbottens läkning skickas in som egna rader (bot:1). Fix: stridsslut i raid upptäcktes inte (syntaxfel i rlbEnd), falska wipes vid fullt liv borttagna.
 
