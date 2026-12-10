@@ -1,5 +1,7 @@
 # Överlämning för Claude (ny konversation)
 
+**OBS 2026-12-10: 3D är borttaget (v261) – spelet är bara 2D.**
+
 Läs den här filen först när Robin startar en ny konversation om Mörkervalv. Svara alltid på svenska.
 
 ## Projektet

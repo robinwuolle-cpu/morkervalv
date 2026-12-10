@@ -28,7 +28,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Uppgift | Vem | Status |
 |---|---|---|
-| De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Klar v155 |
+| (Utgår – 3D borttaget v261) De åtta nya dungeonerna i 3D: askgrav, isgrotta, smedja, pyramid, leviatan, stormtron, eldhjarta, iskrypta. Lägg till dem i `OK()` i `js/15-zon3d.js` med egna teman. Färgerna finns i `VD[k].pal` och monstrens förebilder i `MT[t].look`. Bossmarkeringarna (`UTG`) ska synas som i Urskogen. | Muse | Klar v155 |
 | Kill streak: ljud, effekter och topplista | Claude | Klar v150 |
 | Balanspass för dungeonerna efter riktigt spel | Claude | Mätare klar v150, väntar på Robins siffror |
 | Binda om knappar på handkontrollen i menyn | Claude | Klar v151 |
@@ -53,6 +53,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v261 · 2026-12-10 · Claude
+**Kategorier:** 3D, Städning
+- Robin (04:46): **3D-versionen är borttagen.** Bort: `js/14-stad3d.js`, `js/15-zon3d.js`, `zon.html`, `startby.html`, `startby/` (GLB-modeller, rig, zon.js), `studio.html`, `exempel-boss.glb`, `tests/startby.test.js`, och script-taggarna i `index.html`/`test.html`. `js/spell-motion.js` är kvar (används av 2D). Kod i övriga filer som pratade med 3D var redan skyddad med `typeof`-kontroller.
+- Test: stad → Träsket (bottar, gå) → Urskogen → raid → stad: inga sidfel, inga ritfel, inga iframes.
+- Filerna finns kvar i Git-historiken (före den här versionen) om 3D ska tillbaka.
+**Filer:** se ovan + `js/10-v11.js` (BUILD), `version.json`
 
 ### v260 · 2026-12-10 · Claude
 **Kategorier:** 2D, Grafik, Raid

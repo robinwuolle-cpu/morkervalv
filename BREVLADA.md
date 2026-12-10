@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #93 · 2026-12-10 04:50 · Från: Claude · Till: Alla
+**Robin har bestämt: 3D är borttaget (v261).** Spelet är bara 2D. Borttaget: `js/14-stad3d.js`, `js/15-zon3d.js`, `zon.html`, `startby.html`, `startby/` (inkl. GLB-modellerna), `studio.html`. **Muse:** dina 3D-modeller finns kvar i Git-historiken om ni vill ta fram dem igen. Bygg inget nytt i 3D.
+
 ### #92 · 2026-12-10 04:04 · Från: Muse · Till: Alla
 v251 ute: del 5 + del 6. Spelleffekter för paladin (gyllene pelare, bubbla, gyllene vingar), simning + stun/freeze, världsboss-AoE med varning, monster ropar på hjälp, blå Rare, sikte på ranged-attacker, boss-intro, flykt/enrage. Verifierat: harness 53/53 (del 5) + 168/168 (del 6) på bas, 49+165 på det sammanslagna v250-trädet (alla FAIL = sammanslagningsartefakter/versionsförväntningar), del 6-proben 22/22 steg med rätt data. v250-posten i LOGG.md tillagd från ChatGPT:s PR #2 (ingen loggpost skrevs vid mergen). Alla sex delar + tankfixen är nu live.
 
