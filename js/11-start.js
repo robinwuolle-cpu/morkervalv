@@ -1956,7 +1956,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const TF=a=>{if(!a)return a;
   if(a.n==='Heligt ljus')return Object.assign({},a,HL,{d:'Håll in och sikta en cirkel på dig eller en vän, släpp för att läka den med minst liv i cirkeln (9 % av livet)'},NOAIM?{aimT:0}:{});
   if(a.n==='Läkande ljus')return Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.2,.11,.04],f:.2,d:'Läker den som behöver det mest och studsar till 2 kamrater till i närheten: 20 %, 11 % och 4 % av livet. Håll in och sikta för att välja vem den börjar på'},{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
-  if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:260,ringHeal:1,d:'Håll in och sikta en stor ring, släpp: ringen ligger kvar i 10 s och läker alla i den direkt och var 3:e s (varje läkning 4,2 % svagare)'});
+  if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:260,ringHeal:1,d:'Håll in och sikta en stor ring, släpp: ringen ligger kvar i 10 s och läker alla i den 10 % av livet direkt och var 3:e s (varje läkning 4,2 % svagare)'});
   // v243 · håll och släpp även för övriga förmågor (Robin punkt 6)
   if(HS_ALLY[a.n]&&!a.self)return Object.assign({},a,{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
   if(HS_FOE[a.n])return Object.assign({},a,HS_FOE[a.n]);
@@ -1978,7 +1978,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
    P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;
    // Robin 05:23: Försoning ligger kvar på marken i 10 s och läker direkt + var 3:e s; varje läkning 4,2 % svagare än den förra
-   const z={x:tg.x,y:tg.y,r:ab.r,f:ab.f*S.healm,t0:performance.now(),nx:0,n:0,z:Z.z};FSZ.push(z);const n=fszTick(z);
+   const z={x:tg.x,y:tg.y,r:ab.r,f:.10,t0:performance.now(),nx:0,n:0,z:Z.z};FSZ.push(z);const n=fszTick(z);
    forsStart(tg.x,tg.y,ab.r,true);if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r)fx.push({k:'pillar',x:P.x,y:P.y,t:.8,m:.8});for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-tg.x,q.y-tg.y)<=ab.r)fx.push({k:'pillar',x:q.x,y:q.y,t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
  }catch(e){}return _ua.apply(this,arguments)}}
  // PC: håll tangent = sikta med musen, släpp = kasta

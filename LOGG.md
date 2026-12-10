@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v269 · 2026-12-10 · Claude
+**Kategorier:** Balans, Paladin
+- Robin (05:28): Försoning sänkt – första läkningen **10 % av livet**, sedan 9,6 / 9,2 / 8,8 % (×0,958), totalt ≈ 37,6 % per kast (förut ≈ 92 %).
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v268 · 2026-12-10 · Claude
 **Kategorier:** Förmågor, Paladin
 - Robin (05:23): **Försoning** ligger kvar på marken i 10 s (`FSZ`, ritas som ljus ring med en båge som visar tiden kvar). Läker alla i ringen direkt och sedan var 3:e s (4 läkningar), varje läkning 4,2 % svagare än den förra (×0,958). Test: 24,5 → 23,5 → 22,5 → 21,5 % av livet vid 0, 3, 6, 9 s.
