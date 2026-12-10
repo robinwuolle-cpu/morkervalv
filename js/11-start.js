@@ -2776,12 +2776,12 @@ function hpoolMana(){if(!S||!hero)return;const v=S.mmp*.05;P.mp=Math.min(S.mmp,P
 function hpoolDrop(x,y,f){const id=String(myLab).slice(-5)+'-'+(++hpoolN);HPOOL.push({id,x,y,f,t0:performance.now(),mine:1,z:Z&&Z.z});pop(x,y-40,'Ljuspöl','#ffe38a');
  if(typeof room!=='undefined'&&room)room.emit('hpool',{i:id,x:Math.round(x),y:Math.round(y),f:Math.round(f*1000)/1000}).catch(()=>{})}
 function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,1);fx.push({k:'pillar',x:p.x,y:p.y,t:.6,m:.6});
- if(p.mine)hpoolMana();else if(typeof room!=='undefined'&&room)room.emit('hpoolt',{i:p.id}).catch(()=>{});
- if(p.mine&&typeof room!=='undefined'&&room)room.emit('hpoolt',{i:p.id,x:1}).catch(()=>{})}
+ // Robin 13:26: en ljuspöl räknas som en miss – ingen mana tillbaka när den tas
+ if(typeof room!=='undefined'&&room)room.emit('hpoolt',{i:p.id}).catch(()=>{})}
 {const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const now=performance.now();
   if(!hpoolOn&&typeof room!=='undefined'&&room&&room.on){hpoolOn=1;try{
    room.on('hpool',m=>{const d=m.data||{};if(m.sameTab||!Z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;if(HPOOL.length>20)return;HPOOL.push({id:String(d.i).slice(0,24),x:+d.x||0,y:+d.y||0,f:Math.max(0,Math.min(.8,+d.f||0)),t0:now,mine:0,z:Z.z,by:m.peer})},()=>{});
-   room.on('hpoolt',m=>{const d=m.data||{};const p=HPOOL.find(o=>o.id===String(d.i));if(!p)return;if(p.mine&&!d.x)hpoolMana();const i=HPOOL.indexOf(p);if(i>=0)HPOOL.splice(i,1)},()=>{})}catch(e){}}
+   room.on('hpoolt',m=>{const d=m.data||{};const p=HPOOL.find(o=>o.id===String(d.i));if(!p)return;const i=HPOOL.indexOf(p);if(i>=0)HPOOL.splice(i,1)},()=>{})}catch(e){}}
   for(let i=HPOOL.length-1;i>=0;i--){const p=HPOOL[i];if(now-p.t0>3000||!Z||p.z!==Z.z){HPOOL.splice(i,1);continue}
    const inP=(x,y)=>Math.hypot(x-p.x,(y-p.y)*1.5)<36;
    if(P.dead<=0&&inP(P.x,P.y)&&now-p.t0>120){heal(p.f);pop(P.x,P.y-90,'Ljuspöl','#ffe38a');hpoolTake(p,'me');continue}

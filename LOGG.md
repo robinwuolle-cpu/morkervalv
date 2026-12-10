@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v306 – Claude
+- Ljuspöl räknas som miss: ingen mana tillbaka när någon (även healern) tar den. 5 % mana bara vid direkt träff på en kamrat.
+
 ### v305 – Claude
 - Questgivarens pekare: gul bubbla med ? när ett uppdrag kan lämnas in, ! när det finns nya uppdrag, annars vanlig pratbubbla.
 
