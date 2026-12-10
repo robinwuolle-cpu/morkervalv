@@ -2365,8 +2365,8 @@ function enemyMotion(m,now=performance.now()){
  for(const b of RA.bs){const m=RAM[b.i];if(m){const tt=b.tg===myLab?P:(BOTS.find(x=>x.id===b.tg)||peers.get(b.tg));if(tt){m.tgx=tt.x;m.tgy=tt.y;m.aggro=1}}}
  if(!RA.lead)return r;
  for(const b of RA.bs){const m=RAM[b.i],t=BOTS.find(x=>x.id===b.tg);if(!m||!t||t.dead)continue;if(Math.hypot(m.x-t.x,m.y-t.y)>110)continue;
-  if((BMC[b.i]||0)>now)continue;const enr0=b.hp<b.mhp*.3;BMC[b.i]=now+(b.i<=1&&enr0?1600/1.4:1600);m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
-  botHurt(t,(b.i===0?(t.role==='tank'?70+Math.random()*50:120+Math.random()*69):b.i===1?(t.role==='tank'?80+Math.random()*50:130+Math.random()*70):70*(t.role==='tank'?.6:1.4)*(enr0?1.4:1))*(t.mhp/Math.max(1,S.mhp)))}}catch(e){}return r}}
+  if((BMC[b.i]||0)>now)continue;const enr0=b.hp<b.mhp*.3;BMC[b.i]=now+(b.i<=2&&enr0?1600/1.4:1600);m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
+  botHurt(t,(b.i===2?(t.role==='tank'?90+Math.random()*50:150+Math.random()*70):b.i===0?(t.role==='tank'?70+Math.random()*50:120+Math.random()*69):b.i===1?(t.role==='tank'?80+Math.random()*50:130+Math.random()*70):70*(t.role==='tank'?.6:1.4)*(enr0?1.4:1))*(t.mhp/Math.max(1,S.mhp)))}}catch(e){}return r}}
 // ===== Billigare läkning (Robin 04:48): healern gick OOM efter 3–4 läkningar (Läkande ljus kostade ~17 % av manan).
 // Läkningar kostar nu högst 7 % av maxmanan (Heligt ljus 4 %, Försoning 10 %). Gäller alla klassers läkande förmågor. =====
 {
@@ -2468,8 +2468,8 @@ const GW_R=170;
 }
 // ===== Gravvaktaren och Frostdrottningen går mot mitten vid 3–7 % liv och dör där (Robin 06:45, 06:55) =====
 {const _rl=raLead;raLead=function(dt,ps){const cx=20.5*T,cy=20.5*T,sav=[];
-  try{for(const b of RA.bs){if(b.i>1)continue;if(b.gvThr==null)b.gvThr=.03+Math.random()*.04;
-    if(!b.gvDie&&b.hp<=b.mhp*b.gvThr){b.gvDie=1;const m=RAM[b.i];pop(m?m.x:b.x,(m?m.y:b.y)-140,RB[b.i].n+' vacklar mot mitten…','#e8e1cf');try{snd('warn')}catch(e){}}
+  try{for(const b of RA.bs){if(b.i>2)continue;if(b.gvThr==null)b.gvThr=.03+Math.random()*.04;
+    if(!b.gvDie&&b.hp<=b.mhp*b.gvThr){b.gvDie=1;if(b.i===2&&typeof hrEv==='function')hrEv('hkm',{t:6});const m=RAM[b.i];pop(m?m.x:b.x,(m?m.y:b.y)-140,RB[b.i].n+' vacklar mot mitten…','#e8e1cf');try{snd('warn')}catch(e){}}
     if(b.gvDie){sav.push([b,b.x,b.y]);b.hp=Math.max(1,b.hp);b.aocd=99;b.ao=[];b.bzN=Infinity;b.bzW=0;if(b.i===0){const w=GWW[0];if(w){w.cast=0;w.h=[];w.next=Infinity}}}}}catch(e){}
   const r=_rl.apply(this,arguments);
   try{for(const [b,sx,sy] of sav){if(!RA.bs.includes(b))continue;b.x=sx;b.y=sy;b.tg='';const d=Math.hypot(cx-b.x,cy-b.y),sp=55*(dt||.016);
@@ -2546,4 +2546,81 @@ function raAoeHit(a,id){if(a.bi!==1&&!a.bz)return false;const now=performance.no
     g.fillStyle='rgba(20,40,80,'+(.15+.35*p)+')';g.beginPath();g.ellipse(a.x,a.y,58*p,34*p,0,0,7);g.fill();
     if(left<700){const fy=a.y-30-(left/700)*420,s=26;g.translate(a.x,fy);g.rotate(left/200);g.fillStyle='rgba(185,230,255,.92)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(-s,-s*.6);g.lineTo(0,-s);g.lineTo(s,-s*.5);g.lineTo(s*.8,s*.6);g.lineTo(-s*.4,s);g.lineTo(-s,s*.3);g.closePath();g.fill();g.stroke()}
     g.restore()}}catch(e){}return r}
+}
+// ===== Själaslukaren (Robin 11:02–11:06): blodpölar, vansinne med ormyngel, Sista måltiden, bottar kan mekaniken =====
+const HKS=[],HKPOOL=[],HKMSEEN=new Set();
+function hkBotDmg(b,d,lbl){if(!b||b.dead)return;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff7a7a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;b.mad=0;b.cb=0;delete b.lk.ins;msg(b.n+' dog'+(lbl?' ('+lbl+')':''))}}
+function hkHealBoss(a){if(!(a>0))return;if(RA.lead){const b=hkB();if(b&&!b.gvDie)b.hp=Math.min(b.mhp,b.hp+a)}else if(room)room.emit('hkph',{a:Math.round(a)}).catch(()=>{})}
+function hkTgt(id){id=String(id);if(id===String(myLab))return P;const b=BOTS.find(x=>x.id===id);if(b)return b;return peers.get(id)||null}
+function hkMad(id){const t=hkTgt(id);if(!t)return;const b=BOTS.find(x=>x.id===String(id));if(b&&!b.dead){b.mad=10;b.madTk=1;b.madB=0;b.lk.ins=1;b.rl=null;delete b.lk.rl}
+ if(String(id)===String(myLab))HK.bites=0;
+ for(let k=0;k<4;k++){const a=k*1.571+.5,d=190+k*40;HKS.push({x:t.x+Math.cos(a)*d,y:t.y+Math.sin(a)*d*.7,id:String(id),t:9,ph:k*1.7,f:0})}
+ pop(t.x,t.y-160,'Vansinne! Ormyngel är på väg','#ff5a5a')}
+function hkCbBot(ids){for(const id of ids){const b=BOTS.find(x=>x.id===String(id));if(b&&!b.dead){b.cb=20;b.cbTk=1;hkBotDmg(b,b.mhp*.1,'Smittat blod');pop(b.x,b.y-100,'Smittat blod','#d06aff')}}}
+function hkSipBots(){for(const b of BOTS){if(b.dead)continue;if(b.pb>0){if(RA.lead)hkSiphonResult(true);else if(room)room.emit('hksr',{p:1}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
+ else{if(RA.lead)hkSiphonResult(false);else if(room)room.emit('hksr',{p:0}).catch(()=>{});b.stz=performance.now()+8000;b.drain=8;b.drTk=1;pop(b.x,b.y-110,'Blodsugning!','#ff3a4a')}}}
+// blodpölar i stället för ringar
+{const _rh=raAoeHit;raAoeHit=function(a,id){if(a.bi===2&&!a.bz){const inR=(x,y,r)=>Math.hypot(x-a.x,(y-a.y)*1.7)<r;fx.push({k:'boom',x:a.x,y:a.y,r:70,t:.45,m:.45,c:'#b0102a'});
+  if(P.dead<=0&&inR(P.x,P.y,80))gvHurt((250+Math.random()*100)*(a.dm||1));
+  for(const t of BOTS)if(!t.dead&&inR(t.x,t.y,80)&&!(t.rlImm&&performance.now()<t.rlImm))botHurt(t,(250+Math.random()*100)*(a.dm||1)*(t.mhp/Math.max(1,S.mhp)));
+  HKPOOL.push({x:a.x,y:a.y,t:10});return true}return _rh(a,id)}}
+const hkInPool=(x,y)=>HKPOOL.some(p=>Math.hypot(x-p.x,(y-p.y)*1.7)<72);
+const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
+{let netOn=0,poolTk=1,mealTk=1;
+ const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const s=dt||.016,now=performance.now();
+  const on=hero&&Z&&Z.z==='raid';if(!on){HKS.length=0;HKPOOL.length=0;HK.meal=0;return r}
+  if(!netOn&&typeof room!=='undefined'&&room&&room.on){netOn=1;try{room.on('hkph',m=>{if(m.sameTab||!RA.lead)return;const b=hkB();const a=Math.min(20000,Math.max(0,+((m.data||{}).a)||0));if(b&&!b.gvDie)b.hp=Math.min(b.mhp,b.hp+a)},()=>{})}catch(e){}}
+  // Sista måltiden
+  const h=typeof hrState==='function'?hrState():null;if(h)for(const e of h.ev)if(e.k==='hkm'&&!HKMSEEN.has(e.i)){HKMSEEN.add(e.i);HK.meal=1;msg('Sista måltiden! Själaslukaren suger liv av alla utan Giftblod');try{snd('warn')}catch(er){}}
+  const m2=typeof RAM!=='undefined'?RAM[2]:null;if(HK.meal&&(!m2||m2.dead||m2.hp<=0))HK.meal=0;
+  if(HK.meal){mealTk-=s;if(mealTk<=0){mealTk=1;if(P.dead<=0&&!(HK.pb>0))hrTrue(.02,'Sista måltiden',false);for(const b of BOTS)if(!b.dead&&!(b.pb>0))hkBotDmg(b,b.mhp*.02,'Sista måltiden')}}
+  // blodpölar
+  for(const p of HKPOOL)p.t-=s;for(let i=HKPOOL.length-1;i>=0;i--)if(HKPOOL[i].t<=0)HKPOOL.splice(i,1);
+  poolTk-=s;if(poolTk<=0){poolTk=1;if(P.dead<=0&&hkInPool(P.x,P.y)){const h0=P.hp;hrTrue(.03,'Blodpöl',false);hkHealBoss(h0-P.hp)}
+   for(const b of BOTS)if(!b.dead&&hkInPool(b.x,b.y)){const d=b.mhp*.03;hkBotDmg(b,d,'Blodpöl');hkHealBoss(d*(S.mhp/Math.max(1,b.mhp)))}}
+  // ormyngel
+  for(let i=HKS.length-1;i>=0;i--){const o=HKS[i];o.t-=s;o.ph+=s*10;const t=hkTgt(o.id);if(!t||o.t<=0||t.dead>0||t.dead===1){HKS.splice(i,1);continue}
+   const d=Math.hypot(t.x-o.x,t.y-o.y);o.f=Math.atan2(t.y-o.y,t.x-o.x);
+   if(d>24){const st=Math.min(d,165*s);o.x+=Math.cos(o.f)*st;o.y+=Math.sin(o.f)*st}
+   else{const dmg=20+Math.random()*20;HK.clouds.push({x:o.x,y:o.y,t:15});fx.push({k:'puff',x:o.x,y:o.y,c:'#5aa04a',t:.5,m:.5});HKS.splice(i,1);
+    if(t===P){P.hp-=dmg;pop(P.x,P.y-80,'Bett -'+Math.round(dmg),'#9aff6a');HK.bites=(HK.bites||0)+1;if(P.hp<=0){P.hp=0;die(false)}else if(HK.bites>=4&&HK.ins>0){HK.ins=.001;HK.madStun=1}}
+    else{const b=BOTS.find(x=>x===t);if(b){hkBotDmg(b,dmg,'Ormbett');b.madB=(b.madB||0)+1;if(b.madB>=4&&b.mad>0){b.mad=0;delete b.lk.ins;b.stz=now+3000;pop(b.x,b.y-110,'Bedövad!','#ffd34d')}}}}}
+  if(HK.madStun&&!(HK.ins>0)){HK.madStun=0;P.db.stun={t:3,dps:0,tk:.5};pop(P.x,P.y-110,'Bedövad av ormynglen!','#ffd34d')}
+  // bottarnas gift/smitta/dränering
+  for(const b of BOTS){if(b.dead){b.cb=0;b.pb=0;b.drain=0;if(b.mad){b.mad=0;delete b.lk.ins}continue}
+   if(hkInCloud(b.x,b.y)&&!(b.pb>0)){b.pb=60;b.pbTk=3;pop(b.x,b.y-100,'Giftblod','#9aff6a')}
+   if(b.pb>0){b.pb-=s;b.pbTk=(b.pbTk||3)-s;if(b.pbTk<=0){b.pbTk=3;hkBotDmg(b,b.mhp*.02,'Giftblod')}}
+   if(b.drain>0){const bf=b.drain;b.drain-=s;if(Math.floor(bf)!==Math.floor(b.drain))hkBotDmg(b,b.mhp*.06,'Blodsugning')}
+   if(b.cb>0){b.cb-=s;b.cbTk-=s;if(b.cbTk<=0){b.cbTk=1;hkBotDmg(b,b.mhp*.02,'Smittat blod');for(const o of BOTS)if(o!==b&&!o.dead&&!(o.cb>0)&&Math.hypot(o.x-b.x,o.y-b.y)<90&&Math.random()<.25){o.cb=20;o.cbTk=1;pop(o.x,o.y-100,'Smittat blod','#d06aff')}
+     if(P.dead<=0&&!(HK.cb>0)&&Math.hypot(P.x-b.x,P.y-b.y)<90&&Math.random()<.25){HK.cb=20;HK.cbTk=1;msg('Smittat blod sprider sig till dig! Gå bort från de andra')}}}}
+ }catch(e){}return r}
+ // bottarna: vansinne, undvik pölar/smittade/vansinniga, hämta giftblod
+ const _bt=botTick;botTick=function(dt){const s=dt||.016,now=performance.now(),pre=new Map(BOTS.map(b=>[b,[b.x,b.y]]));
+  const hold=BOTS.filter(b=>!b.dead&&b.mad>0);for(const b of hold){b.cd=Math.max(b.cd||0,.3);b.gcd=Math.max(b.gcd||0,.3)}
+  const r=_bt.apply(this,arguments);
+  try{if(!Z||Z.z!=='raid'||!hkB()&&!HK.meal&&!HKPOOL.length&&!HK.clouds.length)return r;
+   const allies=b=>{const l=[];if(P.dead<=0)l.push({x:P.x,y:P.y,me:1});for(const o of BOTS)if(o!==b&&!o.dead)l.push({x:o.x,y:o.y,b:o});for(const q of peers.values())if(!q.bot&&!q.dead&&q.z===Z.z)l.push({x:q.x,y:q.y,q});return l};
+   const go=(b,tx,ty,sp)=>{const pp=pre.get(b);if(pp){b.x=pp[0];b.y=pp[1]}const d=Math.hypot(tx-b.x,ty-b.y);if(d<2)return;const st=Math.min(d,sp*s),nx=b.x+(tx-b.x)/d*st,ny=b.y+(ty-b.y)/d*st;if(typeof blocked!=='function'||!blocked(nx,ny,14)){b.x=nx;b.y=ny}b.f=Math.atan2(ty-b.y,tx-b.x);b.wk=(b.wk||0)+s*8};
+   const sipSoon=RA.lead&&RA.hk?RA.hk.sip:30;
+   const madOnes=[];if(HK.ins>0&&P.dead<=0)madOnes.push(P);for(const b of BOTS)if(b.mad>0&&!b.dead)madOnes.push(b);for(const q of peers.values())if(!q.bot&&q.lk&&q.lk.ins&&!q.dead&&q.z===Z.z)madOnes.push(q);
+   for(const b of BOTS){if(b.dead||b.ice||(b.stz||0)>now)continue;
+    if(b.mad>0){b.mad-=s;let t=null,bd=1e9;for(const a of allies(b)){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;t=a}}
+     if(t){if(bd>50)go(b,t.x,t.y,150);else{const pp=pre.get(b);if(pp){b.x=pp[0];b.y=pp[1]}b.f=Math.atan2(t.y-b.y,t.x-b.x)}b.madTk-=s;if(bd<70&&b.madTk<=0){b.madTk=1.2;b.swing=.27;
+      if(t.me)hrTrue(.05,b.n+' (vansinnig)',false);else if(t.b)hkBotDmg(t.b,t.b.mhp*.05,'Vansinne');else if(t.q&&room)room.emit('hkih',{to:t.q.id}).catch(()=>{})}}
+     if(b.mad<=0){b.mad=0;delete b.lk.ins}continue}
+    // stå inte i en blodpöl
+    const pool=HKPOOL.find(p=>Math.hypot(b.x-p.x,(b.y-p.y)*1.7)<80);if(pool){let dx=b.x-pool.x,dy=b.y-pool.y,d=Math.hypot(dx,dy)||1;go(b,b.x+dx/d*60,b.y+dy/d*60,200);continue}
+    // håll avstånd från vansinniga
+    let mad=null,md=1e9;for(const m of madOnes){const d=Math.hypot(m.x-b.x,m.y-b.y);if(d<md){md=d;mad=m}}
+    if(mad&&md<130&&b.role!=='tank'){const dx=b.x-mad.x,dy=b.y-mad.y,d=md||1;go(b,b.x+dx/d*60,b.y+dy/d*60,190);continue}
+    // smittad: gå bort från gruppen
+    if(b.cb>0&&b.role!=='tank'){let n=null,nd=1e9;for(const a of allies(b)){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<nd){nd=d;n=a}}if(n&&nd<140){const dx=b.x-n.x,dy=b.y-n.y,d=nd||1;go(b,b.x+dx/d*60,b.y+dy/d*60,180);continue}}
+    // hämta giftblod (tanken bara strax före Blodsugning eller under Sista måltiden)
+    const need=!(b.pb>15)&&HK.clouds.length&&(b.role!=='tank'||sipSoon<15||HK.meal);
+    if(need){let c=null,cd=1e9;for(const k of HK.clouds){const d=Math.hypot(k.x-b.x,k.y-b.y);if(d<cd){cd=d;c=k}}if(c&&cd>30){go(b,c.x,c.y,200);continue}}}
+  }catch(e){}return r};
+ // ritning: pölar på marken, ormyngel
+ const _vf=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_vf.apply(this,arguments);try{if(!Z||Z.z!=='raid')return r;for(const p of HKPOOL){const a=Math.min(1,p.t/1.5,(10-p.t)*4);g.save();g.globalAlpha=a*.85;const gr=g.createRadialGradient(p.x,p.y,4,p.x,p.y,72);gr.addColorStop(0,'rgba(150,10,30,.95)');gr.addColorStop(.7,'rgba(100,0,20,.75)');gr.addColorStop(1,'rgba(60,0,10,0)');g.fillStyle=gr;g.beginPath();g.ellipse(p.x,p.y,72,42,0,0,7);g.fill();
+   for(let k=0;k<4;k++){const bp=(tm*.8+k*.25)%1;g.strokeStyle='rgba(255,90,110,'+(1-bp)*.7+')';g.lineWidth=1.3;g.beginPath();g.arc(p.x+Math.cos(k*2.3)*34,p.y+Math.sin(k*1.9)*18,2+bp*5,0,7);g.stroke()}g.restore()}}catch(e){}return r};
+ const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!Z||Z.z!=='raid')return r;for(const o of HKS){g.save();g.translate(o.x,o.y);g.rotate(o.f);g.strokeStyle='#3d7a2e';g.lineCap='round';g.lineWidth=7;g.beginPath();for(let k=0;k<6;k++){const xx=-k*7,yy=Math.sin(o.ph-k*.9)*4;k?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke();g.strokeStyle='#7ed65a';g.lineWidth=3;g.stroke();g.fillStyle='#5aa04a';g.beginPath();g.ellipse(3,0,6,4.5,0,0,7);g.fill();g.fillStyle='#ffe14d';g.fillRect(5,-2.5,1.6,1.6);g.fillRect(5,1,1.6,1.6);g.restore()}}catch(e){}return r};
 }

@@ -47,6 +47,13 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v281 – Claude
+- Själaslukaren (Robin 11:02–11:06): liv ~280 800 (RB[2].hp 13). Närstrid genom rustning: tank 90–140, andra 150–220, raseri ×1,4 snabbare. 10-minutersraseriet borttaget.
+- Ringar → blodpölar: 250–350 vid nedslag, pölen ligger 10 s, −3 % liv/s och bossen läker lika mycket (nät 'hkph').
+- Vansinne var 25 s på slumpad icke-tank (även bottar): röd och dubbelt så stor, slår närmaste kamrat 5 %/1,2 s. 4 ormyngel kryper dit, biter 20–40 och dör → giftmoln. 4 bett = bedövad 3 s och vansinnet slut. Vanliga ormyngel var 20 s borttagna.
+- Smittat blod och Blodsugning gäller bottar. Bottar: hämtar Giftblod ur molnen, går ur pölar, håller avstånd från vansinniga, smittade går bort från gruppen.
+- Sista måltiden: vid 3–7 % går han mot mitten och suger 2 %/s av alla utan Giftblod (hrEv 'hkm').
+
 ### v280 – Claude
 - Frostdrottningen (Robin 06:55): liv ~240 000 (RB[1].hp 11,1). Närstrid genom rustning: tank 80–130, andra 130–200, raseri <30 % slår ×1,4 snabbare.
 - Frysringar → isblock 12 s: står still, −5 % maxliv/s, 4 slag från kamrater krossar (spelare via slag, nätverk 'iceh'; bottar dps/healer går dit först, tanken bara om ingen annan kan). Syns för andra via lk.ice.
