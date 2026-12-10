@@ -45,7 +45,7 @@ const drSmoke=s=>{let sm=0;if(s&&Array.isArray(s.ev))for(const e of s.ev){if(e.k
 const chanLab=c=>{if(!c)return'';if(c.k==='node'&&c.n)return(c.n.ore?'Bryt ':'Plocka ')+(typeof MATN!=='undefined'&&MATN[c.n.m]?MATN[c.n.m].toLowerCase():'');if(c.k==='fish')return'Fiska';if(c.k==='tp')return'Reser…';if(c.k==='fort')return'Erövrar fortet…';if(c.k==='mtp')return'Hemstenen…';return''};
 const post=m=>{if(fr&&fr.contentWindow)fr.contentWindow.postMessage(m,location.origin)};
 function show(on){if(on===vis)return;vis=on;
- if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=19';fr.setAttribute('tabindex','-1');
+ if(on){if(!fr){fr=document.createElement('iframe');fr.id='zon3d';fr.title='3D-zon';fr.src='zon.html?inb=1&v=20';fr.setAttribute('tabindex','-1');
   fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1;background:#120a0c;pointer-events:none';document.body.append(fr)}
   fr.style.display='block'}else if(fr){fr.style.display='none';mapZ=null;visSince=0;d3noteHide()}}
 addEventListener('message',e=>{if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.t==='ready'){ready=true;mapZ=null;visSince=0;d3noteHide()}else if(e.data.t==='nogl'){d3note('WebGL 2 saknas i den här webbläsaren — 3D kan inte visas här.')}});
@@ -63,10 +63,10 @@ setInterval(()=>{
  const bots=[];
  for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;const b=MT[m.t]||{};
   if(m.arb){if((m.lunge>0)&&!(m._lw>0))m._sw=(m._sw||0)+1;m._lw=m.lunge;bots.push({id:'b'+m._zi,n:m.n||'Motståndare',x:m.x,y:m.y,f:Math.atan2(P.y-m.y,P.x-m.x),sw:m._sw||0,lk:m.lk,hp:Math.max(0,m.hp/m.mhp),cast:(m.cast?1:0)});continue}
-  mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv,b:(m.ub||m.vb)?1:0,alt:m.flyT>0?1:0,motion:enemyMotion(m,now)})}
+  mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv,b:(m.ub||m.vb)?1:0,alt:m.flyT>0?1:0,f:mobLookAngle(m),motion:enemyMotion(m,now)})}
 /* raidbossar (RAM i js/10-v11.js) och Nidhögg (DM) ligger inte i mobs — skicka dem som monster så de syns i 3D */
 try{
- if(Z.z==='raid'&&typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];if(!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t||0,r:m.r||46,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:0,h:0,n:m.n||'Boss',l:m.lv||60,b:1,motion:enemyMotion(m,now)})}
+ if(Z.z==='raid'&&typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];if(!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t||0,r:m.r||46,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:0,h:0,n:m.n||'Boss',l:m.lv||60,b:1,f:mobLookAngle(m),motion:enemyMotion(m,now)})}
  /* Nidhögg skickas alltid i drake (ingen avståndsgräns): hemmet ligger 1584 px från spawn, utanför R=1500, så bossen poppade in sent i 3D. dr:1 = egen drakmodell i zon.js, alt = flyghöjd (drAlt, 0..1), f = riktning. */
  if(Z.z==='drake'&&typeof DM!=='undefined'&&DM&&!DM.dead){if(!DM._zi)DM._zi=++pn;mobsOut.push({i:DM._zi,x:Math.round(DM.x),y:Math.round(DM.y),t:3,r:DM.r||58,hp:Math.round(DM.hp),mhp:Math.round(DM.mhp||DM.hp),e:0,h:0,n:'Nidhögg',l:DM.lv||60,b:1,dr:1,f:DM.f,motion:enemyMotion(DM,now),alt:(typeof drAlt!=='undefined'?+drAlt.toFixed(2):0)})}
 }catch(e){}
