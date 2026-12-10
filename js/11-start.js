@@ -2353,3 +2353,8 @@ function enemyMotion(m,now=performance.now()){
 // ===== Gruppramen blockerade spaken (Robin 04:19): med många bottar täckte #partyF vänstra sidan där man drar för att gå.
 // På pekskärm släpper ramen igenom tryck och är kompaktare. (Läkning väljer då den som behöver det mest automatiskt.)
 {const st=document.createElement('style');st.textContent=`@media (pointer:coarse){#partyF{pointer-events:none;width:132px;gap:2px}#partyF *{pointer-events:none}#partyF>div{padding-top:1px;padding-bottom:1px}}`;document.head.appendChild(st)}
+// ===== Raidbossen slår tank-boten synligt (Robin 04:41): samma närstrid som mot spelaren (var 1,6 s, båge + utfall) =====
+{const BMC={};const _rt=raTick;raTick=function(){const r=_rt.apply(this,arguments);try{if(!Z||Z.z!=='raid'||!RA.lead||typeof BOTS==='undefined')return r;const now=performance.now();
+ for(const b of RA.bs){const m=RAM[b.i],t=BOTS.find(x=>x.id===b.tg);if(!m||!t||t.dead)continue;if(Math.hypot(m.x-t.x,m.y-t.y)>110)continue;
+  if((BMC[b.i]||0)>now)continue;BMC[b.i]=now+1600;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
+  botHurt(t,70*(t.mhp/Math.max(1,S.mhp))*(t.role==='tank'?.6:1.4)*(b.hp<b.mhp*.3?1.4:1))}}catch(e){}return r}}

@@ -442,7 +442,7 @@ function draw(now){
  const tm=now/1000,lab=[];
  for(const m of (ST&&ST.mobs)||[]){if(m.d)continue;const x=m.x/UNIT,z=m.y/UNIT;let e=MV.get(m.i);if(!e){e={x,z,f:0,mv:0};MV.set(m.i,e)}
   const dx=x-e.x,dz=z-e.z,dd=Math.hypot(dx,dz);if(e.hp!==undefined&&m.hp<e.hp){e.hit=.28;spark(x,1.1,z,7,[1,.85,.5])}e.hp=m.hp;e.hit=Math.max(0,(e.hit||0)-ddt);const rc=e.hit>0?Math.sin(e.hit/.28*Math.PI)*.22:0;const awx=x-HS.pos[0],awz=z-HS.pos[1],awl=Math.hypot(awx,awz)||1;e.mv+=((dd>.002?1:0)-e.mv)*.2;
-  let tf=dd>.004?Math.atan2(dx,dz):e.f;if(m.h>0||m.a){const hx=HS.pos[0]-x,hz=HS.pos[1]-z;tf=Math.atan2(hx,hz)}if(m.dr&&typeof m.f==='number')tf=Math.PI/2-m.f;
+  let tf=dd>.004?Math.atan2(dx,dz):e.f;if(m.h>0||m.a){const hx=HS.pos[0]-x,hz=HS.pos[1]-z;tf=Math.atan2(hx,hz)}if((m.dr||m.fb)&&typeof m.f==='number')tf=Math.PI/2-m.f;
   e.f+=Math.atan2(Math.sin(tf-e.f),Math.cos(tf-e.f))*.25;e.x=x;e.z=z;e.seen=now;
   const mk=MOBSHAPE[m.t]||m.t,/* form (look) — gast hovrar, korp/fågel hovrar, flygande bossar (flyT/alt) lyfter */
   obj=m.dr?DRAGON:MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9*(m.dr?DRS:1),bob=mk===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv,alt=m.dr?(m.alt||0)*3.2+(m.alt>0?Math.sin(tm*1.5+m.i)*.15:0):(mk===14?.65+Math.sin(tm*2+m.i)*.12:0)+(m.alt?1.3:0);/* korpen hovrar; Svartvinge och flygande bossar lyfter extra vid halva livet (flyT, js/11-start.js) */

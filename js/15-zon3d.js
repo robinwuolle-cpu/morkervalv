@@ -66,7 +66,7 @@ setInterval(()=>{
   mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t,r:m.r||b.r||13,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:m.el?1:0,h:m.hit>0?1:0,n:m.nm||m.n||b.n,l:m.lv,b:(m.ub||m.vb)?1:0,alt:m.flyT>0?1:0,motion:enemyMotion(m,now)})}
 /* raidbossar (RAM i js/10-v11.js) och Nidhögg (DM) ligger inte i mobs — skicka dem som monster så de syns i 3D */
 try{
- if(Z.z==='raid'&&typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];if(!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t||0,r:m.r||46,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:0,h:0,n:m.n||'Boss',l:m.lv||60,b:1,motion:enemyMotion(m,now)})}
+ if(Z.z==='raid'&&typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];if(!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>R)continue;if(!m._zi)m._zi=++pn;mobsOut.push({i:m._zi,x:Math.round(m.x),y:Math.round(m.y),t:m.t||0,r:m.r||46,hp:Math.round(m.hp),mhp:Math.round(m.mhp||m.hp),e:0,h:0,n:m.n||'Boss',l:m.lv||60,b:1,motion:enemyMotion(m,now),...raFace(m)})}
  /* Nidhögg skickas alltid i drake (ingen avståndsgräns): hemmet ligger 1584 px från spawn, utanför R=1500, så bossen poppade in sent i 3D. dr:1 = egen drakmodell i zon.js, alt = flyghöjd (drAlt, 0..1), f = riktning. */
  if(Z.z==='drake'&&typeof DM!=='undefined'&&DM&&!DM.dead){if(!DM._zi)DM._zi=++pn;mobsOut.push({i:DM._zi,x:Math.round(DM.x),y:Math.round(DM.y),t:3,r:DM.r||58,hp:Math.round(DM.hp),mhp:Math.round(DM.mhp||DM.hp),e:0,h:0,n:'Nidhögg',l:DM.lv||60,b:1,dr:1,f:DM.f,motion:enemyMotion(DM,now),alt:(typeof drAlt!=='undefined'?+drAlt.toFixed(2):0)})}
 }catch(e){}
@@ -108,3 +108,6 @@ try{
    if(gz.length)post({t:'gz',l:gz.slice(0,20)});}catch(e){}}
 },33);
 })();
+
+/* Robin 04:41: raidbossen ska stå vänd mot den den slåss med (tanken), inte snurra efter spelaren. f = vinkel i 2D, fb = använd den i 3D. */
+function raFace(m){try{const b=RA.bs.find(x=>x.i===m.ri);if(!b||!b.tg)return{};let t=null;if(b.tg===myLab)t=P;else t=(typeof BOTS!=='undefined'&&BOTS.find(x=>x.id===b.tg))||peers.get(b.tg);if(!t)return{};return{f:Math.atan2(t.y-m.y,t.x-m.x),fb:1}}catch(e){return{}}}

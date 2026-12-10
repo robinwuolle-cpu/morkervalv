@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v259 · 2026-12-10 · Claude
+**Kategorier:** Raid, 3D, Bottar
+- Robin (04:41): Gravvaktaren snurrade efter healern. I 3D vände sig monster mot spelaren när de träffas/attackerar (`startby/zon.js` rad ~445). Raidbossar skickar nu `f` (vinkel mot sitt mål) och `fb:1` (`raFace` i `js/15-zon3d.js`), och zon.js använder den vinkeln för dem (som för Nidhögg). `zon.js?v` höjd.
+- Raidbossen **slår tank-boten** synligt: närstrid var 1,6 s med båge och utfall, skada efter roll (tank ×0,6). Förut slog den bara spelaren.
+- Test: Gravvaktaren mot tank-bot: 4 slag på ~6 s, vinkeln = riktningen mot tank-boten (−2,31).
+**Filer:** `js/11-start.js`, `js/15-zon3d.js`, `startby/zon.js`, `zon.html`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v258 · 2026-12-10 · Claude
 **Kategorier:** Raid, Bottar, Buggfix
 - Robin (04:36): Gravvaktaren gick fortfarande på healern. Bottarna föll ibland ur raidens spelarlista (`raPlayers`/`raidPlayers` letar bara i `peers` med `z==='raid'`), och just den bildrutan valde bossen närmaste = du. Nu läggs bottarna alltid till direkt från `BOTS` i raiden. Den gamla raidkoden (`raidUpdate` i `js/2-regler.js`) väljer också tank nu.
