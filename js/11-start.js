@@ -1970,8 +1970,11 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   if(typeof pvpTargets==='function')for(const e of pvpTargets()){if(e&&!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<300)return true}return false};
  const pickIn=(t,r)=>{let best=null,bs=9;const me={id:'me',x:P.x,y:P.y,hp:P.hp/S.mhp};
   for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;if(Math.hypot(q.x-t.x,q.y-t.y)>r)continue;const h=q===me?me.hp:num(q.hp,1);const sc=h>=.999?h+1:h-(hasAggro(q)?.25:0);if(sc<bs){bs=sc;best=q}}return best};
+ // Robin 12:16: snällt sikte — träffar cirkeln ingen men en vän står nära, centreras healen på den närmaste
+ const pickNear=(t,r)=>{let best=null,bd=r;const me={id:'me',x:P.x,y:P.y};for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
  {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];
-  if(ab&&ab.allyAim){const q=tg&&typeof tg.x==='number'?pickIn(tg,ab.r):null;
+  if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'&&!pickNear(tg,ab.r)){const q=pickNear(tg,ab.r+90);if(q)tg={x:q.x,y:q.y}}
+  if(ab&&ab.allyAim){const q=tg&&typeof tg.x==='number'?(pickIn(tg,ab.r)||pickNear(tg,ab.r+90)):null;
    // v243 · ingen i cirkeln eller inget sikte (snabbtryck/handkontroll) → vanligt automatiskt val (den som behöver det mest)
    if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
    const o=allyF;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0}}
@@ -2564,6 +2567,8 @@ function hkSipBots(){hkBeamsStart();for(const b of BOTS){if(b.dead)continue;b.st
   if(P.dead<=0&&inR(P.x,P.y,80))gvHurt((250+Math.random()*100)*(a.dm||1));
   for(const t of BOTS)if(!t.dead&&inR(t.x,t.y,80)&&!(t.rlImm&&performance.now()<t.rlImm))botHurt(t,(250+Math.random()*100)*(a.dm||1)*(t.mhp/Math.max(1,S.mhp)));
   HKPOOL.push({x:a.x,y:a.y,t:10});return true}return _rh(a,id)}}
+// Robin 12:16: eld och giftmoln hamnar aldrig ovanpå varandra
+function hkAway(o,list,dist){for(let n=0;n<4;n++){let moved=0;for(const c of list){if(c===o)continue;const dx=o.x-c.x,dy=(o.y-c.y)*1.4,d=Math.hypot(dx,dy);if(d<dist){const a=d>1?Math.atan2(dy,dx):Math.random()*6.283;const nx=c.x+Math.cos(a)*dist,ny=c.y+Math.sin(a)*dist/1.4;if(typeof blocked==='function'&&blocked(nx,ny,20)){const a2=a+1.6;o.x=c.x+Math.cos(a2)*dist;o.y=c.y+Math.sin(a2)*dist/1.4}else{o.x=nx;o.y=ny}moved=1}}if(!moved)break}return o}
 const hkInPool=(x,y)=>HKPOOL.some(p=>Math.hypot(x-p.x,(y-p.y)*1.7)<72);
 const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
 {let netOn=0,poolTk=1,mealTk=1;
@@ -2574,6 +2579,8 @@ const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
   const h=typeof hrState==='function'?hrState():null;if(h)for(const e of h.ev)if(e.k==='hkm'&&!HKMSEEN.has(e.i)){HKMSEEN.add(e.i);HK.meal=1;msg('Sista måltiden! Själaslukaren suger liv av alla utan Giftblod');try{snd('warn')}catch(er){}}
   const m2=typeof RAM!=='undefined'?RAM[2]:null;if(HK.meal&&(!m2||m2.dead||m2.hp<=0))HK.meal=0;
   if(HK.meal){mealTk-=s;if(mealTk<=0){mealTk=1;if(P.dead<=0&&!(HK.pb>0))hrTrue(.02,'Sista måltiden',false);for(const b of BOTS)if(!b.dead&&!(b.pb>0))hkBotDmg(b,b.mhp*.02,'Sista måltiden')}}
+  // eld: flytta nya nedslag bort från giftmoln
+  if(HK.clouds.length)for(const a of raAoe.values())if(a.bi===2&&!a.bz&&!a.done&&!a.hkAdj){a.hkAdj=1;hkAway(a,HK.clouds,175)}
   // blodpölar
   for(const p of HKPOOL)p.t-=s;for(let i=HKPOOL.length-1;i>=0;i--)if(HKPOOL[i].t<=0)HKPOOL.splice(i,1);
   poolTk-=s;if(poolTk<=0){poolTk=1;if(P.dead<=0&&hkInPool(P.x,P.y))hrTrue(.03,'Brinner',false);
@@ -2584,7 +2591,7 @@ const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
   for(let i=HKS.length-1;i>=0;i--){const o=HKS[i];o.t-=s;o.ph+=s*10;const t=hkTgt(o.id);if(!t||o.t<=0||t.dead>0||t.dead===1){HKS.splice(i,1);continue}
    const d=Math.hypot(t.x-o.x,t.y-o.y);o.f=Math.atan2(t.y-o.y,t.x-o.x);
    if(d>24){const st=Math.min(d,165*s);o.x+=Math.cos(o.f)*st;o.y+=Math.sin(o.f)*st}
-   else{const dmg=20+Math.random()*20;HK.clouds.push({x:o.x,y:o.y,t:15});fx.push({k:'puff',x:o.x,y:o.y,c:'#5aa04a',t:.5,m:.5});HKS.splice(i,1);
+   else{const dmg=20+Math.random()*20;HK.clouds.push(hkAway({x:o.x,y:o.y,t:15},HKPOOL,175));fx.push({k:'puff',x:o.x,y:o.y,c:'#5aa04a',t:.5,m:.5});HKS.splice(i,1);
     if(t===P){P.hp-=dmg;pop(P.x,P.y-80,'Bett -'+Math.round(dmg),'#9aff6a');HK.bites=(HK.bites||0)+1;if(P.hp<=0){P.hp=0;die(false)}else if(HK.bites>=4&&HK.ins>0){HK.ins=.001;HK.madStun=1}}
     else{const b=BOTS.find(x=>x===t);if(b){hkBotDmg(b,dmg,'Ormbett');b.madB=(b.madB||0)+1;if(b.madB>=4&&b.mad>0){b.mad=0;delete b.lk.ins;b.stz=now+3000;pop(b.x,b.y-110,'Bedövad!','#ffd34d')}}}}}
   if(HK.madStun&&!(HK.ins>0)){HK.madStun=0;P.db.stun={t:3,dps:0,tk:.5};pop(P.x,P.y-110,'Bedövad av ormynglen!','#ffd34d')}

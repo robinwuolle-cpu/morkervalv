@@ -47,6 +47,10 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v285 – Claude
+- Snällt healsikte: markerade heals (allyAim) och Försoning som inte träffar någon i cirkeln centreras på närmaste vän inom cirkeln + 90 px.
+- Själaslukaren: eldnedslag flyttas minst 175 px från giftmoln, och nya giftmoln hamnar inte i elden (hkAway).
+
 ### v284 – Claude
 - Alla raider (raid, raid2, drake): död spelare och bottar återuppstår inte medan en bosstrid pågår (raidFight()). När striden är över: spelaren efter 5 s, bottar som vanligt. Dör hela gruppen räknas striden som förlorad och alla återuppstår. Ersätter 2-minutersväntan.
 
