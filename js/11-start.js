@@ -2677,46 +2677,87 @@ function raidFight(){try{if(!Z||!RAIDZ.includes(Z.z))return false;
 {const _d=die;die=function(){const r=_d.apply(this,arguments);try{if(Z&&RAIDZ.includes(Z.z)){P.dead=5;msg('Du har fallit · du återuppstår när gruppen är ur strid')}}catch(e){}return r}
  const _u=update;update=function(dt){try{if(P.dead>0&&Z&&RAIDZ.includes(Z.z)&&raidFight())P.dead=Math.max(P.dead,1.5)}catch(e){}return _u.apply(this,arguments)}}
 // ===== Gryningsväktarens huva (Robin 12:18): brun tyghuva med guldkant, mörkt ansikte, lysande ögon och en silvrig gryningssol =====
+const DWDEF={kind:'helm',wings:1,crest:'sun',nose:1,hood:['#8a7258','#5e4a36','#33281d'],helm:['#d4dae2','#8e98a6','#4a525e'],visor:'slit',eye:'#bfe4ff',lining:'#8a1420',red:'#a8142a',diamond:1,bands:1,sun:1,big:1};
 {const DAWN_A=TIER.paladin.a;const _ch=cbHat2;cbHat2=function(h,col,hrc,tm,lk,face,fz,sT,sP,psi,W){
   if(!(lk&&lk.set==='l'&&col===DAWN_A))return _ch.apply(this,arguments);
+  const V=window.DAWNV||DWDEF;
+  if(V.kind==='helm'){try{dawnHelm(V,tm,face,fz,W,psi);return}catch(e){}}
   try{const fx=face.x,vis=face.z>-.25,lean=fx*.25;g.save();
    // huvans skal
    g.beginPath();g.moveTo(-15,12);g.quadraticCurveTo(-17,-6,-10,-17);g.quadraticCurveTo(-3+lean,-27,lean*1.6,-31);g.quadraticCurveTo(3+lean,-27,10,-17);g.quadraticCurveTo(17,-6,15,12);g.quadraticCurveTo(0,16,-15,12);g.closePath();
-   if(W)g.fillStyle=W;else{const gr=g.createLinearGradient(-15,-30,15,12);gr.addColorStop(0,'#8a7258');gr.addColorStop(.55,'#5e4a36');gr.addColorStop(1,'#33281d');g.fillStyle=gr}
+   if(W)g.fillStyle=W;else{const gr=g.createLinearGradient(-15,-30,15,12);gr.addColorStop(0,V.hood[0]);gr.addColorStop(.55,V.hood[1]);gr.addColorStop(1,V.hood[2]);g.fillStyle=gr}
    g.fill();g.strokeStyle=OL;g.lineWidth=1.8;g.stroke();
    // veck i tyget
    if(!W){g.strokeStyle='rgba(30,22,14,.45)';g.lineWidth=1;g.beginPath();g.moveTo(-9,-14);g.quadraticCurveTo(-12,0,-11,10);g.moveTo(9,-14);g.quadraticCurveTo(12,0,11,10);g.stroke();
     g.strokeStyle='rgba(255,235,200,.25)';g.beginPath();g.moveTo(-6+lean,-24);g.quadraticCurveTo(-11,-12,-12,2);g.stroke()}
-   if(vis){const w=Math.max(.35,Math.abs(fz)),cx=fx*.85;
+   if(vis){const w=Math.max(.35,Math.abs(fz))*V.big,cx=fx*.85;
     // ansiktsöppningen: mörk, spetsig upptill, guldkant
     g.beginPath();g.moveTo(cx,-16);g.quadraticCurveTo(cx+10*w,-10,cx+8.5*w,2);g.quadraticCurveTo(cx+6*w,10,cx,12);g.quadraticCurveTo(cx-6*w,10,cx-8.5*w,2);g.quadraticCurveTo(cx-10*w,-10,cx,-16);g.closePath();
     const open=new Path2D();open.moveTo(cx,-16);open.quadraticCurveTo(cx+10*w,-10,cx+8.5*w,2);open.quadraticCurveTo(cx+6*w,10,cx,12);open.quadraticCurveTo(cx-6*w,10,cx-8.5*w,2);open.quadraticCurveTo(cx-10*w,-10,cx,-16);open.closePath();
     // röd foderkant innanför guldet
-    g.fillStyle=W||'#8a1420';g.fill(open);
+    g.fillStyle=W||V.lining;g.fill(open);
     if(!W){g.save();g.clip(open);g.translate(cx,0);g.scale(.84,.86);g.translate(-cx,0);
+     // djup: mörk insida som går bakåt
+     if(V.depth){g.fillStyle='#000';g.fill(open);const dz=V.depth>1?.66:.8;g.translate(cx,V.depth>1?2.5:1.5);g.scale(dz,dz);g.translate(-cx,0)}
      // hjälmen innanför: stålansikte med visir
-     const hg=g.createLinearGradient(cx-8*w,-14,cx+8*w,10);hg.addColorStop(0,'#d4dae2');hg.addColorStop(.5,'#8e98a6');hg.addColorStop(1,'#4a525e');g.fillStyle=hg;g.fill(open);g.strokeStyle='#2a2e36';g.lineWidth=1;g.stroke(open);
+     const hg=g.createLinearGradient(cx-8*w,-14,cx+8*w,10);hg.addColorStop(0,V.helm[0]);hg.addColorStop(.5,V.helm[1]);hg.addColorStop(1,V.helm[2]);g.fillStyle=hg;g.fill(open);g.strokeStyle='#2a2e36';g.lineWidth=1;g.stroke(open);
      g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(cx-5*w,-12);g.quadraticCurveTo(cx-7*w,-4,cx-6*w,3);g.stroke();
      g.fillStyle='#0b0a0d';g.beginPath();g.roundRect(cx-7*w,-6,14*w,4,1.6);g.fill();// visirspringa
-     g.strokeStyle='#3a404a';g.lineWidth=.8;g.beginPath();g.moveTo(cx,-2);g.lineTo(cx,9);g.stroke();
+     if(V.visor==='T'){g.fillRect(cx-1.3*w,-3,2.6*w,10)}else{g.strokeStyle='#3a404a';g.lineWidth=.8;g.beginPath();g.moveTo(cx,-2);g.lineTo(cx,9);g.stroke()}
      g.fillStyle='#2a2e36';for(const s of [-1,1])for(let k=0;k<3;k++)g.fillRect(cx+s*(2.2+k*1.5)*w-.4,6,.8,2);// andhål
-     g.restore()}
+     g.restore();
+     // huvans skugga faller över hjälmen uppifrån och från kanterna
+     if(V.depth>1){// tjock tygkant som sticker fram: insidan av kanten i skugga, ljus fals
+      g.save();g.clip(open);g.lineWidth=5.5;const rg=g.createLinearGradient(0,-16,0,12);rg.addColorStop(0,shadeC(V.hood[2],-.5));rg.addColorStop(1,V.hood[2]);g.strokeStyle=rg;g.stroke(open);
+      g.lineWidth=1;g.strokeStyle='rgba(255,240,210,.28)';g.translate(cx,0);g.scale(.8,.86);g.translate(-cx,0);g.stroke(open);g.restore()}
+     if(V.depth){g.save();g.clip(open);const sg=g.createLinearGradient(0,-16,0,8);sg.addColorStop(0,'rgba(0,0,0,.92)');sg.addColorStop(.45,'rgba(0,0,0,.35)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fill(open);
+      g.lineWidth=3.2;g.strokeStyle='rgba(0,0,0,.75)';g.stroke(open);g.restore()}}
     g.strokeStyle=W||'#e0b440';g.lineWidth=2.2;g.stroke(open);g.strokeStyle=W||'#fff0a8';g.lineWidth=.7;g.stroke(open);
     if(!W){// lysande ögon i visiret
-     const pl=.75+.25*Math.sin(tm*2.4);g.save();g.shadowColor='#bfe4ff';g.shadowBlur=8;g.fillStyle='rgba(235,248,255,'+pl+')';
-     for(const s of [-1,1]){g.beginPath();g.ellipse(cx+s*3.2*w,-3.6,1.6*w+.3,.9,s*.15,0,7);g.fill()}g.restore();
+     const pl=.75+.25*Math.sin(tm*2.4);g.save();g.shadowColor=V.eye;g.shadowBlur=8;g.globalAlpha*=pl;g.fillStyle=V.eye;
+     const dk=V.depth>1?.66:V.depth?.8:1,ey=V.depth>1?-.2:V.depth?-1.7:-3.6;g.shadowBlur=V.depth?14:8;const es=V.depth>1?1.35:1;for(const s of [-1,1]){g.beginPath();g.ellipse(cx+s*3.2*w*dk,ey,(1.6*w+.3)*dk*es,.9*dk*es,s*.15,0,7);g.fill();g.fill()}g.restore();
      // röd diamant i pannan
-     g.fillStyle='#c41a2a';g.strokeStyle='#e0b440';g.lineWidth=.8;g.beginPath();g.moveTo(cx,-23);g.lineTo(cx+2.2*w,-20);g.lineTo(cx,-17.2);g.lineTo(cx-2.2*w,-20);g.closePath();g.fill();g.stroke();
-     g.fillStyle='rgba(255,200,200,.7)';g.fillRect(cx-.6*w,-21.6,1,1);
+     if(V.diamond){g.fillStyle='#c41a2a';g.strokeStyle='#e0b440';g.lineWidth=.8;g.beginPath();g.moveTo(cx,-23);g.lineTo(cx+2.2*w,-20);g.lineTo(cx,-17.2);g.lineTo(cx-2.2*w,-20);g.closePath();g.fill();g.stroke();
+     g.fillStyle='rgba(255,200,200,.7)';g.fillRect(cx-.6*w,-21.6,1,1)}
      // silvrig gryningssol
-     const sy=3.2;g.save();g.translate(cx,sy);g.scale(.7,.7);g.strokeStyle='#e6ebf2';g.lineWidth=.9;for(let i=0;i<7;i++){const a=Math.PI+i/6*Math.PI;g.beginPath();g.moveTo(Math.cos(a)*2.6*w,Math.sin(a)*2.6);g.lineTo(Math.cos(a)*4.6*w,Math.sin(a)*4.4);g.stroke()}
-     g.beginPath();g.ellipse(0,0,2.4*w,2.2,0,Math.PI,0);g.closePath();const sg=g.createLinearGradient(0,-2,0,1);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#9aa4b4');g.fillStyle=sg;g.fill();g.strokeStyle='#5a6270';g.lineWidth=.6;g.stroke();g.fillStyle='#c8d0dc';g.fillRect(-4.2*w,0,8.4*w,.9);g.restore()}}
+     if(V.sun){const sy=3.2;g.save();g.translate(cx,sy);g.scale(.7,.7);g.strokeStyle='#e6ebf2';g.lineWidth=.9;for(let i=0;i<7;i++){const a=Math.PI+i/6*Math.PI;g.beginPath();g.moveTo(Math.cos(a)*2.6*w,Math.sin(a)*2.6);g.lineTo(Math.cos(a)*4.6*w,Math.sin(a)*4.4);g.stroke()}
+     g.beginPath();g.ellipse(0,0,2.4*w,2.2,0,Math.PI,0);g.closePath();const sg=g.createLinearGradient(0,-2,0,1);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#9aa4b4');g.fillStyle=sg;g.fill();g.strokeStyle='#5a6270';g.lineWidth=.6;g.stroke();g.fillStyle='#c8d0dc';g.fillRect(-4.2*w,0,8.4*w,.9);g.restore()}}}
    else if(!W){// bakifrån: guldsöm
     g.strokeStyle='#e0b440';g.lineWidth=1.4;g.beginPath();g.moveTo(lean*1.6,-30);g.quadraticCurveTo(0,-8,0,13);g.stroke()}
    // röda broderade band på sidorna och nertill
-   if(!W){g.strokeStyle='#a8142a';g.lineWidth=2;g.beginPath();g.moveTo(-14.2,9.5);g.quadraticCurveTo(0,13.5,14.2,9.5);g.stroke();
+   if(!W&&V.bands){g.strokeStyle=V.red;g.lineWidth=2;g.beginPath();g.moveTo(-14.2,9.5);g.quadraticCurveTo(0,13.5,14.2,9.5);g.stroke();
     g.lineWidth=1.3;for(const sd of [-1,1]){if(vis&&sd*fx>.4)continue;g.beginPath();g.moveTo(sd*12.5,-9);g.quadraticCurveTo(sd*15,0,sd*13.6,8);g.stroke();
      g.fillStyle='#e0b440';for(let k=0;k<3;k++){g.beginPath();g.arc(sd*(13.2+k*.5),-5+k*5,.8,0,7);g.fill()}}}
    // guldkant nertill
    g.strokeStyle=W||'#e0b440';g.lineWidth=2;g.beginPath();g.moveTo(-15,12);g.quadraticCurveTo(0,16,15,12);g.stroke();
    g.restore()}catch(e){return _ch.apply(this,arguments)}}}
+
+// Gryningsväktarens guldhjälm (förslag, Robin 12:30): öppet ansikte, kindskydd, vingar och solkam
+function dawnHelm(V,tm,face,fz,W,psi){const fx=face.x,vis=face.z>-.25,G=W||null;g.save();
+ const gold=(x0,y0,x1,y1)=>{if(G)return G;const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#fff6c8');gr.addColorStop(.35,'#f2cf5a');gr.addColorStop(.7,'#c8952a');gr.addColorStop(1,'#7a5414');return gr};
+ // vingar följer huvudets vridning: fästet sitter på huvudets sida, längden förkortas när vingen pekar mot/från oss
+ const wing=sd=>{const r=cbRot(sd*Math.PI/2,psi||0,1),ax=r.x*11.5,sx=Math.sign(r.x)||sd,fs=Math.max(.28,Math.abs(r.x)),ws=V.wings;g.save();g.translate(ax,-8);g.scale(sx*fs,1);
+   for(let k=2;k>=0;k--){const L=(13+k*3.5)*ws,a=-.55-k*.32;g.save();g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(L*.45,-4.2,L,-1);g.quadraticCurveTo(L*.55,2.6,0,2.4);g.closePath();g.fillStyle=gold(0,-4,L,3);g.fill();g.strokeStyle=OL;g.lineWidth=1.1/Math.max(.5,fs);g.stroke();
+    if(!G){g.strokeStyle='rgba(120,80,20,.6)';g.lineWidth=.6;g.beginPath();g.moveTo(2,.6);g.lineTo(L*.85,-.6);g.stroke()}g.restore()}g.restore();return r.z};
+ const wz=sd=>cbRot(sd*Math.PI/2,psi||0,1).z;
+ if(V.wings)for(const sd of [-1,1])if(wz(sd)<0)wing(sd);
+ // plym
+ if(V.plume&&!G){g.save();g.strokeStyle=V.plume;g.lineCap='round';for(let k=0;k<5;k++){g.lineWidth=2.4;g.beginPath();g.moveTo(0,-19);g.quadraticCurveTo(-6+k*.6,-24-k,-12-k*1.2,-12+k*2.4+Math.sin(tm*3+k)*.8);g.stroke()}g.restore()}
+ // kupol
+ g.beginPath();g.moveTo(-13.4,-1);g.quadraticCurveTo(-14,-17,0,-20.5);g.quadraticCurveTo(14,-17,13.4,-1);g.closePath();g.fillStyle=gold(-12,-20,12,0);g.fill();g.strokeStyle=OL;g.lineWidth=1.6;g.stroke();
+ if(!G){g.strokeStyle='rgba(255,255,230,.7)';g.lineWidth=1.2;g.beginPath();const hx=Math.max(-3,Math.min(3,fx*.25));g.moveTo(-8+hx,-15);g.quadraticCurveTo(-11+hx,-9,-11+hx,-3);g.stroke()}
+ // solkam
+ if(V.crest==='sun'){g.save();g.translate(0,-18.5);g.scale(Math.max(.35,Math.abs(face.z)),1);for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*.42,L=i===2?11:8;g.beginPath();g.moveTo(Math.cos(a-.24)*3,Math.sin(a-.24)*3);g.lineTo(Math.cos(a)*L,Math.sin(a)*L);g.lineTo(Math.cos(a+.24)*3,Math.sin(a+.24)*3);g.closePath();g.fillStyle=G||(i===2?'#fff2b0':'#f2cf5a');g.fill();g.strokeStyle=OL;g.lineWidth=.7;g.stroke()}g.restore()}
+ else if(V.crest==='ridge'){g.beginPath();g.moveTo(-1.6,-20);g.quadraticCurveTo(0,-27,1.6,-20);g.closePath();g.fillStyle=gold(0,-27,0,-19);g.fill();g.strokeStyle=OL;g.lineWidth=1;g.stroke()}
+ if(V.wings)for(const sd of [-1,1])if(wz(sd)>=0)wing(sd);
+ if(vis){const w=Math.max(.35,Math.abs(fz)),cx=fx*.85;
+  // pannband med ädelsten
+  g.beginPath();g.moveTo(cx-11*w,-7);g.quadraticCurveTo(cx,-9.5,cx+11*w,-7);g.lineTo(cx+11*w,-4);g.quadraticCurveTo(cx,-6.2,cx-11*w,-4);g.closePath();g.fillStyle=G||'#a8761e';g.fill();g.strokeStyle=OL;g.lineWidth=1;g.stroke();
+  if(!G){g.fillStyle=V.gem||'#c41a2a';g.beginPath();g.moveTo(cx,-9.5);g.lineTo(cx+2*w,-6.6);g.lineTo(cx,-3.8);g.lineTo(cx-2*w,-6.6);g.closePath();g.fill();g.strokeStyle='#fff0a8';g.lineWidth=.7;g.stroke()}
+  // näsbåge
+  if(V.nose){g.beginPath();g.moveTo(cx-1.3*w,-4.8);g.lineTo(cx+1.3*w,-4.8);g.lineTo(cx+.8*w,3);g.lineTo(cx,4.4);g.lineTo(cx-.8*w,3);g.closePath();g.fillStyle=gold(cx,-5,cx,4);g.fill();g.strokeStyle=OL;g.lineWidth=.9;g.stroke()}
+  // kindskydd
+  for(const sd of [-1,1]){const rr=cbRot(sd*1.25,psi||0,1);if(rr.z<-.05)continue;const ex=cx+sd*11.6*w;g.beginPath();g.moveTo(ex,-5);g.lineTo(cx+sd*(13.6)*Math.max(.6,w),-3);g.lineTo(cx+sd*13*Math.max(.6,w),7);g.quadraticCurveTo(cx+sd*10*w,11,cx+sd*6*w,9.5);g.quadraticCurveTo(cx+sd*8.2*w,4,ex,-5);g.closePath();g.fillStyle=gold(ex,-5,ex,10);g.fill();g.strokeStyle=OL;g.lineWidth=1.1;g.stroke()}}
+ else{// bakifrån: nackskydd
+  g.beginPath();g.moveTo(-13.4,-2);g.quadraticCurveTo(0,2,13.4,-2);g.lineTo(12,9);g.quadraticCurveTo(0,12,-12,9);g.closePath();g.fillStyle=gold(0,-2,0,11);g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke()}
+ g.restore()}

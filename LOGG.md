@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v289 – Claude
+- Gryningsväktarens hjälm är nu en guldhjälm (dawnHelm): öppet ansikte, pannband med röd sten, näsbåge, kindskydd, vingar och solkam. Vingarna sitter på huvudets sidor och följer vridningen (cbRot): bortre vingen bakom kupolen, förkortas när den pekar mot/från en. Huvan finns kvar som alternativ (DWDEF.kind).
+
 ### v288 – Claude
 - Gryningsväktarens huva: stålhjälm med visir syns innanför (ögonen lyser i visirspringan), rött foder runt öppningen, röd diamant i pannan och röda broderade band på sidorna och nertill.
 
