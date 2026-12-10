@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Grafikpass i Kronstad, Glödängarna och Dimmyren | `js/5-grafik.js` | 2026-12-10 |
 
 ## Att göra (från Robin)
 
