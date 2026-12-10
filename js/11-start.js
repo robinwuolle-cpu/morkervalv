@@ -2446,3 +2446,23 @@ const GW_R=170;
    const mv=Math.min(step,safe-d);const nx=b.x+dx/d*mv,ny=b.y+dy/d*mv;
    if(typeof blocked!=='function'||!blocked(nx,ny,b.r||14)){b.x=nx;b.y=ny}else{const px=b.x-dy/d*mv,py=b.y+dx/d*mv;if(typeof blocked!=='function'||!blocked(px,py,b.r||14)){b.x=px;b.y=py}}}
  }catch(e){}return r}}
+// ===== Bottar rullar och blockerar (Robin 05:48) =====
+{ const bRollStart=(b,a)=>{const now=performance.now();if(b.dead||b.rl||(b.rlCd||0)>now)return false;b.rl={a,t:0,m:.38};b.rlCd=now+2200;b.rlImm=now+900;b.lk.rl=0;b.f=a;try{sndAt('swing',b.x,b.y)}catch(e){}return true};
+  const melee=b=>b.role==='tank'||b.c==='krigare'||b.c==='paladin'||b.c==='rogue';
+  {const _bh=botHurt;botHurt=function(b,d){if(!b||b.dead)return _bh.apply(this,arguments);const now=performance.now();
+    if(b.rlImm&&now<b.rlImm){pop(b.x,b.y-70,'Undvek!','#bfe8ff');return}
+    if((b.blkCd||0)<now&&d>0&&Math.random()<(melee(b)?.35:.2)){b.blkCd=now+3000;b.blkT=now+1000;b.lk.pb=1;b._pbS=null;pop(b.x,b.y-74,'Blockerat!','#ffe38a');try{fx.push({k:'ring',x:b.x,y:b.y,r:60,c:'#ffe38a',t:.4,m:.4});sndAt('swing',b.x,b.y)}catch(e){}
+     return _bh.call(this,b,d*.3)}
+    return _bh.apply(this,arguments)}}
+  {const _bt=botTick;botTick=function(dt){const r=_bt.apply(this,arguments);try{const now=performance.now(),s=dt||.016;
+    for(const b of BOTS){if(b.blkT&&now>b.blkT){b.blkT=0;delete b.lk.pb}
+     if(b.dead){b.rl=null;delete b.lk.rl;continue}
+     // farlig mark: virvelvinden och raidringar → rulla ut
+     if(!b.rl){let dx=0,dy=0,hot=0;const w=GWW[0],m=RAM[0];
+      if(w&&w.cast&&m&&now<w.end){const d=Math.hypot(b.x-m.x,b.y-m.y);if(d<GW_R+20){hot=1;dx=b.x-m.x;dy=b.y-m.y}}
+      if(!hot&&Z&&Z.z==='raid'&&typeof raAoe!=='undefined')for(const a of raAoe.values()){if(a.done||a.at-now>1400)continue;if(Math.hypot(b.x-a.x,(b.y-a.y)*1.6)<84){hot=1;dx=b.x-a.x;dy=b.y-a.y;break}}
+      if(hot){if(Math.hypot(dx,dy)<1){dx=Math.random()-.5;dy=Math.random()-.5}bRollStart(b,Math.atan2(dy,dx))}}
+     if(b.rl){const q=b.rl;q.t+=s;const k=1-q.t/q.m,st=440*Math.max(.25,k)*s,nx=b.x+Math.cos(q.a)*st,ny=b.y+Math.sin(q.a)*st;
+      if(typeof blocked!=='function'||!blocked(nx,ny,14)){b.x=nx;b.y=ny}b.lk.rl=Math.min(1,q.t/q.m);if(q.t>=q.m){b.rl=null;delete b.lk.rl}}}
+   }catch(e){}return r}}
+}

@@ -47,6 +47,10 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v275 – Claude
+- Bottar rullar ut ur virvelvinden och raidringar (rullning 0,38 s, odödlig 0,9 s, cd 2,2 s, samma animation som spelaren).
+- Bottar blockerar: 35 % chans (närstrid) / 20 % (caster) att blockera en träff, tar 30 % skada, cd 3 s, visar block-posen.
+
 ### v274 – Claude
 - Bottar springer ut ur Gravvaktarens virvelvind (röda ringen) medan den laddas och snurrar, och går tillbaka efteråt.
 
