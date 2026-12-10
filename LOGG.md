@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v299 – Claude
+- Arenakämpen (datorstyrd motståndare) fick två livsmätare när den var skadad: den vanliga monstermätaren ritades också. Nu bara spelarmätaren under namnet (m.arb hoppas över i 5-grafik.js).
+
 ### v298 – Claude
 - Robin 12:52: dagens ändringar av svärd/sköld (v287, v290, v292–v296) borttagna – vapen och sköld ritas som före idag. Allt annat (bossar, hjälm, heals) kvar.
 
