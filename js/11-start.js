@@ -2111,7 +2111,7 @@ function thrPickAll(m){const now=performance.now(),cand=[];
 {const _aiT=mobAI;mobAI=function(m,dt){if(!m||m.dead||m.pet||m.ai||m.raidb||m.dummy)return _aiT.apply(this,arguments);
  // healern drar ett monster som ingen har slagit
  if(m.aggro&&!m._ag){m._ag=1;let tot=(m.lth||0);for(const k in m.bth||{})tot+=m.bth[k];for(const k in m.pth||{})tot+=m.pth[k];
-  if(!(tot>0)){if(myRole()==='heal'&&P.dead<=0)m.lth=5;else{const hb=BOTS.find(b=>b.role==='heal'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<600);if(hb)thrBot(m,hb.id,5)}}}
+  if(!(tot>0)){const tb=BOTS.find(b=>b.role==='tank'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<700);if(tb){thrBot(m,tb.id,20);m.tq=tb.id}else if(myRole()==='tank'&&P.dead<=0)m.lth=20;else if(myRole()==='heal'&&P.dead<=0)m.lth=5;else{const hb=BOTS.find(b=>b.role==='heal'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<600);if(hb)thrBot(m,hb.id,5)}}}
  if(!m.aggro)m._ag=0;
  const k=m.aggro?thrPickAll(m):'me';const b=k&&k!=='me'?BOTS.find(x=>x.id===k):null;
  if(b){const sx=P.x,sy=P.y,sg=P.god,ss=P.stealth,sd=P.dead,sp=P.party,a0=m.acd;P.x=b.x;P.y=b.y;P.god=true;P.stealth=false;P.dead=0;P.party=null;

@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v256 · 2026-12-10 · Claude
+**Kategorier:** Threat, Bottar
+- Robin (04:24): monstret vände sig mot healern direkt. Regeln från v245 ("ett monster som ingen slagit går på healern") gällde även med en tank i gruppen. Nu går ett nytt monster först på **tank-boten** (inom 700 px, 20 threat) eller på dig om du är tank; healern får det bara om gruppen saknar tank. Test (Träsket, healer + tank-bot + DPS-bot): monstrets mål blev tank-boten, healern 0 threat.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v255 · 2026-12-10 · Claude
 **Kategorier:** Buggfix, Bottar
 - Robin (04:21): bilden frös när DPS-bottar kallats (spelet gick men ritades inte). Mitt fel i v253: bottarnas utseende använde rustnings-/vapennamn som inte finns (`Läder`, `Tvåhandssvärd`, `Dolkar`, `Hammare`) → `torso()` fick färgen `undefined` och ritningen kraschade varje bildruta. Nu giltiga namn (`Läderrustning`/`Dolk`, `Brynja`/`Yxa`, `Pansar`/`Klubba` + sköld). Test: fyra bottar, inga ritfel, figurerna syns.
