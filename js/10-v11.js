@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=266;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=267;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1297,7 +1297,7 @@ function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  // allt klart → återställ efter en stund
  if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
  for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}
-  {const tk=alive.find(q=>q.ro==='tank'&&Math.hypot(q.x-b.x,q.y-b.y)<900);if(tk){best=tk;bd=Math.hypot(tk.x-b.x,tk.y-b.y)}} /* Robin 04:33: raidbossen går på tanken (spelare eller bot) i stället för närmaste */
+  {const tk=alive.find(q=>q.ro==='tank'&&Math.hypot(q.x-b.x,q.y-b.y)<900);if(tk){best=tk;bd=Math.hypot(tk.x-b.x,tk.y-b.y)}else if(typeof RTH!=='undefined'&&RTH[b.i]){let mx=0,mi=null;for(const p of alive){const v=RTH[b.i][p.id]||0;if(v>mx){mx=v;mi=p}}if(mi){best=mi;bd=Math.hypot(mi.x-b.x,mi.y-b.y)}}} /* Robin 04:33: raidbossen går på tanken (spelare eller bot) i stället för närmaste */
   if(b.tauT&&b.tauT>Date.now()){const tb=alive.find(q=>q.id===b.tau);if(tb){best=tb;bd=Math.hypot(tb.x-b.x,tb.y-b.y)}} /* hån: bossen går på tankbotten */
   b.tg=best?best.id:'';
   const enr=b.hp<b.mhp*.3,ph2=b.i===3&&b.hp<b.mhp*.6;
@@ -1330,11 +1330,11 @@ raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
   m.dead=0;m.n=b.n;m.mhp=b.m;if(RA.lead||m.hp>b.h||Math.abs(m.hp-b.h)>b.m*.02)m.hp=b.h;m.tg=b.tg;
   if(RA.lead){m.x=b.x;m.y=b.y}else{m.x+=(b.x-m.x)*Math.min(1,dt*8);m.y+=(b.y-m.y)*Math.min(1,dt*8)}m.hit-=dt;m.lunge-=dt;
   const rb=RB[b.i],M=raMul(b.n),dmul=DIFF[s.df].dmg*rb.dmg*M.dmg,enr=b.h<b.m*.3;
-  if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&losClear(m.x,m.y,P.x,P.y)&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1)*(typeof hkMul==='function'?hkMul(b):1))}}
-  for(const a of b.ao)if(!raAoe.has(a.i))raAoe.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul,c:RTC[b.i]});
+  if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&losClear(m.x,m.y,P.x,P.y)&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=b.i===0&&enr?1.6/1.4:1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});hurtP((b.i===0?(myRole()==='tank'?70+Math.random()*50:120+Math.random()*69):70*(enr?1.4:1))*dmul*(typeof hkMul==='function'?hkMul(b):1))}}
+  for(const a of b.ao)if(!raAoe.has(a.i))raAoe.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul,c:RTC[b.i],bi:b.i});
   if(rb.adds&&P.dead<=0){raAddT-=dt;if(raAddT<=0){raAddT=12;for(let j=0;j<2;j++){const a=Math.random()*6.28,mm=mkMobFrom(2,30,P.x+Math.cos(a)*220,P.y+Math.sin(a)*220,{local:1});mm.mhp*=DIFF[s.df].hp*b.n;mm.hp=mm.mhp;mobs.push(mm)}msg('Skuggor dyker upp!')}}}
  {let wiped=0;for(const k in RAM)if(!live.has(+k)){if(s.ts[+k]===0)wiped=1;RAM[k].dead=1;delete RAM[k]}if(wiped){msg('Gruppen föll · bossarna försvinner och facklorna slocknar');raAoe.clear()}}
- for(const [i,a] of raAoe){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)raAoe.delete(i)}
+ for(const [i,a] of raAoe){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){hurtP((a.bi===0?220+Math.random()*100:85)*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)raAoe.delete(i)}
  // belöningar
  for(const k of s.kl){const key=k.i+':'+k.k;if(raSeenK.has(key))continue;raSeenK.add(key);if(RA._ready)raReward(k)}RA._ready=1;
  // ritual: kort filmsekvens när bossarna kommer
@@ -3487,7 +3487,7 @@ function hrLead(dt,ps,df,act,bosses,C,R,tail){const D=HRD[df]||HRD[0];
  const alive=ps.filter(p=>!p.dead);
  const cd=(k,first)=>{if(HR.cd[k]==null)HR.cd[k]=first;HR.cd[k]-=dt;return HR.cd[k]<=0};
  if(HR.cast){const b=bosses.find(x=>x.b===HR.cast.b);if(!b)HR.cast=null;else{HR.cast.t-=dt;if(HR.cast.t<=0){hrEv('blast',{c:HR.cast.n,f:D.castF});HR.cast=null}}}
- else if(bosses.length&&cd('c',8)){HR.cd.c=D.cast;const b=bosses[Math.random()*bosses.length|0];HR.cast={n:b.cn,t:D.castT,m:D.castT,b:b.b}}
+ else if(bosses.length&&cd('c',8)){const b=bosses[Math.random()*bosses.length|0];HR.cd.c=(Z&&Z.z==='raid'&&b.b===0)?13+Math.random()*11:D.cast;HR.cast={n:b.cn,t:D.castT,m:D.castT,b:b.b}}
  if(D.soak){for(const c of HR.soak)c.t-=dt;
   for(const c of HR.soak)if(c.t<=0){const ins=alive.filter(p=>Math.hypot(p.x-c.x,p.y-c.y)<c.r);if(ins.length<c.n)hrEv('sfail',{f:.6,x:c.x,y:c.y,c:ins.length+'/'+c.n});else hrEv('sok',{x:c.x,y:c.y,ids:ins.map(p=>String(p.id)).slice(0,12)})}
   HR.soak=HR.soak.filter(c=>c.t>0);

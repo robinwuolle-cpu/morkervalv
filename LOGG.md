@@ -54,6 +54,20 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v267 · 2026-12-10 · Claude
+**Kategorier:** Raid, Boss
+- Robin (05:15): **Gravvaktaren** (raidboss 0) omgjord:
+  - Röda ringar: 220–320 skada (förut 85).
+  - Närstrid: mot tank 70–120, mot andra 120–189 (spelare och bottar).
+  - Själsstorm: var 13–24 s (slumpas, förut 24 s).
+  - Raseri <30 %: går ×1,4 snabbare och slår ×1,4 oftare (ingen extra skada).
+  - Mål: tank → den som gjort mest skada (`RTH`, spelare + bottar) → närmast; hån gäller 4–6 s.
+  - **Virvelvind** (ny): var 15–23 s. Röd ring (r 170) växer i 3 s, sedan snurrar han 2 s och träffar alla i ringen 2 gånger för 430–529.
+  - **Vid död**: faller sönder i 5 Gravskelett med 499 liv var.
+- Test: ring 246, virvelvind 492 + 503 (två träffar), tank-boten fick 70–76 per slag, skeletten dök upp.
+- Begränsning: virvelvinden och skeletten körs hos raidledaren (du när du spelar med bottar); andra spelare ser inte ringen än.
+**Filer:** `js/10-v11.js`, `js/11-start.js`, `index.html`, `test.html`, `version.json`
+
 ### v266 · 2026-12-10 · Claude
 **Kategorier:** Balans, Raid, Dungeon
 - Robin (05:04): **ingen gruppskalning framöver.** Raid: `raSolo()` ger alltid skada ×1, rustning ×1 (förut ×2,5/×4 ensam, ×1,6/×2 två). Dungeon: `vdScale` räknar alltid med full grupp (n = 5) för bossarnas liv och skada (förut efter antal i gruppen, minst 3). Följd: ensam eller liten grupp får det tyngre i dungeons än förut – bossarna är byggda för 5.

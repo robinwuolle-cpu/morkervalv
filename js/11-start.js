@@ -2358,8 +2358,8 @@ function enemyMotion(m,now=performance.now()){
  for(const b of RA.bs){const m=RAM[b.i];if(m){const tt=b.tg===myLab?P:(BOTS.find(x=>x.id===b.tg)||peers.get(b.tg));if(tt){m.tgx=tt.x;m.tgy=tt.y;m.aggro=1}}}
  if(!RA.lead)return r;
  for(const b of RA.bs){const m=RAM[b.i],t=BOTS.find(x=>x.id===b.tg);if(!m||!t||t.dead)continue;if(Math.hypot(m.x-t.x,m.y-t.y)>110)continue;
-  if((BMC[b.i]||0)>now)continue;BMC[b.i]=now+1600;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
-  botHurt(t,70*(t.mhp/Math.max(1,S.mhp))*(t.role==='tank'?.6:1.4)*(b.hp<b.mhp*.3?1.4:1))}}catch(e){}return r}}
+  if((BMC[b.i]||0)>now)continue;const enr0=b.hp<b.mhp*.3;BMC[b.i]=now+(b.i===0&&enr0?1600/1.4:1600);m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
+  botHurt(t,(b.i===0?(t.role==='tank'?70+Math.random()*50:120+Math.random()*69):70*(t.role==='tank'?.6:1.4)*(enr0?1.4:1))*(t.mhp/Math.max(1,S.mhp)))}}catch(e){}return r}}
 // ===== Billigare läkning (Robin 04:48): healern gick OOM efter 3–4 läkningar (Läkande ljus kostade ~17 % av manan).
 // Läkningar kostar nu högst 7 % av maxmanan (Heligt ljus 4 %, Försoning 10 %). Gäller alla klassers läkande förmågor. =====
 {
@@ -2367,3 +2367,33 @@ function enemyMotion(m,now=performance.now()){
  const CAP={'Heligt ljus':.04,'Försoning':.10,'Hymn':.10};
  const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{const mm=(S&&S.mmp)||400;return l.map(a=>{if(!a||!a.mp||!(a.t==='allyheal'||a.t==='hot'||a.t==='chainheal'||a.t==='grpheal'||a.ringHeal||HRX.test(a.n||'')))return a;const cap=Math.round(mm*(CAP[a.n]||.07));return a.mp>cap?Object.assign({},a,{mp:cap}):a})}catch(e){return l}};
 }
+
+// ===== Gravvaktaren (raidboss 0) enligt Robin 05:15 =====
+// Ringar 220–320, närstrid tank 70–120 / övriga 120–189, Själsstorm var 13–24 s, raseri <30 %: går och slår ×1,4,
+// mål: tank → mest skada → närmast. Virvelvind: växande röd ring (3 s), snurrar 2 s, träffar 2 gånger 430–529.
+// När han dör blir han 5 skelett med 499 liv var.
+const RTH={};
+{const _hm=hitMob;hitMob=function(m,d,o){try{if(m&&m.raidb&&m.ri!=null&&d>0){(RTH[m.ri]=RTH[m.ri]||{})[myLab]=(RTH[m.ri][myLab]||0)+d}}catch(e){}return _hm.apply(this,arguments)}}
+{const _bh=botHitTarget;botHitTarget=function(b,m,d){try{if(m&&m.raidb&&m.ri!=null&&d>0){(RTH[m.ri]=RTH[m.ri]||{})[b.id]=(RTH[m.ri][b.id]||0)+d}}catch(e){}return _bh.apply(this,arguments)}}
+const GWW={};let gvSkel=0,gvSeen=0;
+const GW_R=170;
+{const _rt=raTick;raTick=function(){const r=_rt.apply(this,arguments);try{if(!Z||Z.z!=='raid'){for(const k in RTH)delete RTH[k];return r}const now=performance.now(),b=RA.bs.find(x=>x.i===0),m=RAM[0];
+ if(b&&m){gvSeen=1;gvSkel=0;const w=GWW[0]=GWW[0]||{next:now+15000+Math.random()*8000};
+  if(RA.lead){
+   if(!w.cast&&now>=w.next){w.cast=now;w.spin=now+3000;w.end=now+5000;w.h=[now+3500,now+4500];w.x=m.x;w.y=m.y;pop(m.x,m.y-m.r*2-40,'Virvelvind!','#ff5a3a');try{snd('warn')}catch(e){}}
+   if(w.cast){w.x=m.x;w.y=m.y;
+    while(w.h.length&&now>=w.h[0]){w.h.shift();const dmg=430+Math.random()*99;fx.push({k:'ring',x:m.x,y:m.y,r:GW_R,c:'#ff3a2a',t:.4,m:.4});
+     if(P.dead<=0&&Math.hypot(P.x-m.x,P.y-m.y)<=GW_R)hurtP(dmg);
+     for(const t of BOTS)if(!t.dead&&Math.hypot(t.x-m.x,t.y-m.y)<=GW_R)botHurt(t,dmg*(t.mhp/Math.max(1,S.mhp)))}
+    if(now>=w.end){w.cast=0;w.next=now+15000+Math.random()*8000}}}
+ }else if(gvSeen&&!gvSkel&&RA.ts&&RA.ts[0]===3){gvSkel=1;gvSeen=0;delete GWW[0];const w=GWW._last||{x:P.x,y:P.y};
+  if(RA.lead){for(let i=0;i<5;i++){const a=i/5*6.283;const s=mkMobFrom(0,Math.max(1,hero.lvl),w.x+Math.cos(a)*70,w.y+Math.sin(a)*70,{});s.mhp=s.hp=499;s.n='Gravskelett';s.aggro=1;mobs.push(s)}
+   pop(w.x,w.y-80,'Gravvaktaren faller sönder i 5 skelett!','#e8e1cf')}}
+ if(m)GWW._last={x:m.x,y:m.y}}catch(e){}return r}}
+// ritning: växande röd ring under kastet, snurrande ring under virvelvinden
+{const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const w=GWW[0],m=RAM[0];if(w&&w.cast&&m){const now=performance.now();g.save();
+  if(now<w.spin){const k=(now-w.cast)/3000;g.strokeStyle='rgba(255,40,30,.9)';g.lineWidth=3;g.beginPath();g.ellipse(m.x,m.y,GW_R,GW_R*.62,0,0,7);g.stroke();
+   g.fillStyle='rgba(255,40,30,.22)';g.beginPath();g.ellipse(m.x,m.y,GW_R*k,GW_R*.62*k,0,0,7);g.fill()}
+  else{const a=tm*12;g.strokeStyle='rgba(255,90,40,.95)';g.lineWidth=5;for(let i=0;i<3;i++){g.beginPath();g.ellipse(m.x,m.y,GW_R*(.55+i*.2),GW_R*.62*(.55+i*.2),0,a+i*2,a+i*2+2.2);g.stroke()}
+   g.fillStyle='rgba(255,40,30,.28)';g.beginPath();g.ellipse(m.x,m.y,GW_R,GW_R*.62,0,0,7);g.fill()}
+  g.restore()}}catch(e){}return r}}
