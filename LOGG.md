@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v288 – Claude
+- Gryningsväktarens huva: stålhjälm med visir syns innanför (ögonen lyser i visirspringan), rött foder runt öppningen, röd diamant i pannan och röda broderade band på sidorna och nertill.
+
 ### v287 – Claude
 - Närstridsvapen pekar uppåt (som i vila, med lätt gungning) när man springer mot kameran (neråt/snett neråt). Åt sidan och uppåt som förut.
 

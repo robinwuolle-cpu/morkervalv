@@ -2690,15 +2690,33 @@ function raidFight(){try{if(!Z||!RAIDZ.includes(Z.z))return false;
    if(vis){const w=Math.max(.35,Math.abs(fz)),cx=fx*.85;
     // ansiktsöppningen: mörk, spetsig upptill, guldkant
     g.beginPath();g.moveTo(cx,-16);g.quadraticCurveTo(cx+10*w,-10,cx+8.5*w,2);g.quadraticCurveTo(cx+6*w,10,cx,12);g.quadraticCurveTo(cx-6*w,10,cx-8.5*w,2);g.quadraticCurveTo(cx-10*w,-10,cx,-16);g.closePath();
-    g.fillStyle=W||'#0d0a0c';g.fill();g.strokeStyle=W||'#e0b440';g.lineWidth=2.2;g.stroke();g.strokeStyle=W||'#fff0a8';g.lineWidth=.7;g.stroke();
-    if(!W){// lysande ögon
+    const open=new Path2D();open.moveTo(cx,-16);open.quadraticCurveTo(cx+10*w,-10,cx+8.5*w,2);open.quadraticCurveTo(cx+6*w,10,cx,12);open.quadraticCurveTo(cx-6*w,10,cx-8.5*w,2);open.quadraticCurveTo(cx-10*w,-10,cx,-16);open.closePath();
+    // röd foderkant innanför guldet
+    g.fillStyle=W||'#8a1420';g.fill(open);
+    if(!W){g.save();g.clip(open);g.translate(cx,0);g.scale(.84,.86);g.translate(-cx,0);
+     // hjälmen innanför: stålansikte med visir
+     const hg=g.createLinearGradient(cx-8*w,-14,cx+8*w,10);hg.addColorStop(0,'#d4dae2');hg.addColorStop(.5,'#8e98a6');hg.addColorStop(1,'#4a525e');g.fillStyle=hg;g.fill(open);g.strokeStyle='#2a2e36';g.lineWidth=1;g.stroke(open);
+     g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(cx-5*w,-12);g.quadraticCurveTo(cx-7*w,-4,cx-6*w,3);g.stroke();
+     g.fillStyle='#0b0a0d';g.beginPath();g.roundRect(cx-7*w,-6,14*w,4,1.6);g.fill();// visirspringa
+     g.strokeStyle='#3a404a';g.lineWidth=.8;g.beginPath();g.moveTo(cx,-2);g.lineTo(cx,9);g.stroke();
+     g.fillStyle='#2a2e36';for(const s of [-1,1])for(let k=0;k<3;k++)g.fillRect(cx+s*(2.2+k*1.5)*w-.4,6,.8,2);// andhål
+     g.restore()}
+    g.strokeStyle=W||'#e0b440';g.lineWidth=2.2;g.stroke(open);g.strokeStyle=W||'#fff0a8';g.lineWidth=.7;g.stroke(open);
+    if(!W){// lysande ögon i visiret
      const pl=.75+.25*Math.sin(tm*2.4);g.save();g.shadowColor='#bfe4ff';g.shadowBlur=8;g.fillStyle='rgba(235,248,255,'+pl+')';
-     for(const s of [-1,1]){g.beginPath();g.ellipse(cx+s*3.4*w,-4,1.9*w+.4,1.1,s*.15,0,7);g.fill()}g.restore();
+     for(const s of [-1,1]){g.beginPath();g.ellipse(cx+s*3.2*w,-3.6,1.6*w+.3,.9,s*.15,0,7);g.fill()}g.restore();
+     // röd diamant i pannan
+     g.fillStyle='#c41a2a';g.strokeStyle='#e0b440';g.lineWidth=.8;g.beginPath();g.moveTo(cx,-23);g.lineTo(cx+2.2*w,-20);g.lineTo(cx,-17.2);g.lineTo(cx-2.2*w,-20);g.closePath();g.fill();g.stroke();
+     g.fillStyle='rgba(255,200,200,.7)';g.fillRect(cx-.6*w,-21.6,1,1);
      // silvrig gryningssol
-     const sy=4.5;g.save();g.translate(cx,sy);g.strokeStyle='#e6ebf2';g.lineWidth=.9;for(let i=0;i<7;i++){const a=Math.PI+i/6*Math.PI;g.beginPath();g.moveTo(Math.cos(a)*2.6*w,Math.sin(a)*2.6);g.lineTo(Math.cos(a)*4.6*w,Math.sin(a)*4.4);g.stroke()}
+     const sy=3.2;g.save();g.translate(cx,sy);g.scale(.7,.7);g.strokeStyle='#e6ebf2';g.lineWidth=.9;for(let i=0;i<7;i++){const a=Math.PI+i/6*Math.PI;g.beginPath();g.moveTo(Math.cos(a)*2.6*w,Math.sin(a)*2.6);g.lineTo(Math.cos(a)*4.6*w,Math.sin(a)*4.4);g.stroke()}
      g.beginPath();g.ellipse(0,0,2.4*w,2.2,0,Math.PI,0);g.closePath();const sg=g.createLinearGradient(0,-2,0,1);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#9aa4b4');g.fillStyle=sg;g.fill();g.strokeStyle='#5a6270';g.lineWidth=.6;g.stroke();g.fillStyle='#c8d0dc';g.fillRect(-4.2*w,0,8.4*w,.9);g.restore()}}
    else if(!W){// bakifrån: guldsöm
     g.strokeStyle='#e0b440';g.lineWidth=1.4;g.beginPath();g.moveTo(lean*1.6,-30);g.quadraticCurveTo(0,-8,0,13);g.stroke()}
+   // röda broderade band på sidorna och nertill
+   if(!W){g.strokeStyle='#a8142a';g.lineWidth=2;g.beginPath();g.moveTo(-14.2,9.5);g.quadraticCurveTo(0,13.5,14.2,9.5);g.stroke();
+    g.lineWidth=1.3;for(const sd of [-1,1]){if(vis&&sd*fx>.4)continue;g.beginPath();g.moveTo(sd*12.5,-9);g.quadraticCurveTo(sd*15,0,sd*13.6,8);g.stroke();
+     g.fillStyle='#e0b440';for(let k=0;k<3;k++){g.beginPath();g.arc(sd*(13.2+k*.5),-5+k*5,.8,0,7);g.fill()}}}
    // guldkant nertill
    g.strokeStyle=W||'#e0b440';g.lineWidth=2;g.beginPath();g.moveTo(-15,12);g.quadraticCurveTo(0,16,15,12);g.stroke();
    g.restore()}catch(e){return _ch.apply(this,arguments)}}}
