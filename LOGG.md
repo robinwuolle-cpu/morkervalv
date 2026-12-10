@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v324 – Claude
+- Den gröna healringen från v323 borttagen. Den gamla blå räckviddsringen vid siktning ritas nu som en hel cirkel (förr halv höjd) så den visar verklig räckvidd åt alla håll – gäller alla siktade förmågor.
+
 ### v323 – Claude
 - Medan man siktar en heal ritas en streckad grön ring runt en själv med healens räckvidd.
 - När man släpper en siktad heal syns den gröna siktcirkeln hos andra spelare en kort stund ('hvis' k:tc).

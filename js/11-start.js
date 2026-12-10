@@ -3031,5 +3031,5 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
 
 // ===== Healsikte (Robin 15:39): räckviddsring runt en själv medan man siktar en heal, andras siktcirkel syns när de släpper =====
 {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{
-  if(AIM&&hero&&P.dead<=0){const ab=abList()[AIM.i];if(ab&&ab.range&&aimIsHeal(ab)){g.save();g.strokeStyle='rgba(125,255,154,.55)';g.lineWidth=2;g.setLineDash([10,8]);g.lineDashOffset=-tm*20;g.beginPath();g.arc(P.x,P.y,ab.range,0,7);g.stroke();g.setLineDash([]);g.fillStyle='rgba(125,255,154,.04)';g.fill();g.restore()}}
+  /* Robin 15:46: den gamla blå räckviddsringen används – den följer healens nya räckvidd (364/630) */
   const q=window.TCQ;if(q&&q.length){const now=performance.now();for(const o of q){const k=1-(now-o.t)/700;if(k<=0)continue;g.save();g.globalAlpha=k;g.strokeStyle='#7dff9a';g.lineWidth=2.5;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.stroke();g.fillStyle='rgba(125,255,154,.12)';g.fill();g.restore()}}}catch(e){}return r}}
