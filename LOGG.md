@@ -54,6 +54,13 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v247 · 2026-12-10 · Muse
+**Kategorier:** Strid, Grafik 2D, Buggfix
+- Gruppbottarna använder skills: tanken väljer förmågan som ger mest threat (Virvelvind, Chockvåg, Stridsrop), DPS:en mest damage (Eldklot, Frostnova), healern bästa healen (Bön om läkning, Ljusbrunn, Läkning, Helig eld).
+- Skeletthästen är kraftigare (+17 % kropp), mindre huvud, ryttaren sitter i sadeln och vingarna är mindre och sitter vid axlarna.
+- **Att veta:** bottarnas skada/threat stiger (Eldklot 2,3× mot grund 1,1×; Virvelvind 7,2×D threat mot 2,8×D) — direkt följd av Robins önskemål. Stridsrop-poängen är en uppskattning. Bön om läkning vinner nästan alltid så Ljusbrunn syns sällan. Otestat live på dungeon/raid-bossar. Claudes v245 Threat (målbyte 130 %) och v246 UTG-undvikande bevarade.
+**Filer:** `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v246 · 2026-12-10 · Claude
 **Kategorier:** Bottar, Strid
 - **Bottarna undviker förvarningar** (Robin 02:20). Gäller alla förvarningar i `UTG` (cirklar, ringar, linjer, konor) som dungeonbossarna använder via `urTel`.
