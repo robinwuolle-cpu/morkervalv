@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v301 – Claude
+- Alla närstridsvapen (svärd, dolk, yxa, klubba …) pekar uppåt när man springer upp/ner/snett, som i vila. Sköldändringarna är fortfarande borta.
+
 ### v300 – Claude
 - Gryningsväktarens guldhjälm ritades bara med 4+ delar av legendariska setet (lk.set='l'). Nu räcker det att paladinen bär hjälmen ur setet (lk.dh, utan transmog på hjälmen).
 
