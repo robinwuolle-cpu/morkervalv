@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v298 – Claude
+- Robin 12:52: dagens ändringar av svärd/sköld (v287, v290, v292–v296) borttagna – vapen och sköld ritas som före idag. Allt annat (bossar, hjälm, heals) kvar.
+
 ### v297 – Claude
 - Robin 12:51: sköld- och vapenändringarna v293–v296 återställda (tillbaka till v292: svärd uppåt vid löpning upp/ner, sköld framför kroppen framifrån, annars som förut).
 
