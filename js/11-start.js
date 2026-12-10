@@ -2095,3 +2095,135 @@ function urSafeSpot(x,y){let p={x,y};for(let k=0;k<3;k++){const o=urDangerAt(p.x
 {const _bmU=botMove;botMove=function(b,tx,ty,sp,dt){try{if(UTG.length&&urDangerAt(tx,ty)){const s=urSafeSpot(tx,ty);tx=s.x;ty=s.y}}catch(e){}return _bmU.call(this,b,tx,ty,sp,dt)}}
 // förvarningen smäller: bottar inne i den tar skada (som spelaren, skalat efter botens liv och roll)
 {const _utU=urTick;urTick=function(dt){try{if(BOTS.length)for(const o of UTG){if(o.done||o.t-dt>0||!o.dmg)continue;for(const b of BOTS){if(b.dead||!urInside(o,b.x,b.y))continue;if(!losClear(o.x,o.y,b.x,b.y))continue;botHurt(b,o.dmg*(b.mhp/Math.max(1,S.mhp))*(b.role==='tank'?.6:1))}}}catch(e){}return _utU.apply(this,arguments)}}
+
+/* Spell choreography follows successful player casts in both renderers. */
+let spellMotionId=0;
+function playSpellMotion(name) {
+ if(!SpellMotion.get(hero.cls,name))return;
+ P.spellMotion={token:[hero.cls,name,++spellMotionId],heroId:hero.id,at:performance.now()};
+ LKF=lkFull();
+}
+{
+ const base=lkFull;
+ lkFull=function(){
+  const look=base.apply(this,arguments), spell=P.spellMotion;
+  if(spell&&spell.heroId===hero.id&&spell.token[0]===hero.cls&&performance.now()-spell.at<1000)look.sm=spell.token;
+  return look;
+ };
+ const sanitize=fixLook;
+ fixLook=function(look){
+  const out=sanitize.apply(this,arguments), token=SpellMotion.read(look?.sm);
+  if(token)out.sm=token;
+  return out;
+ };
+ const use=useAb;
+ useAb=function(i,target){
+  const ability=hero&&abList()[i], before=P.swc;
+  const result=use.apply(this,arguments);
+  if(ability&&P.swc!==before)playSpellMotion(ability.n);
+  return result;
+ };
+ const ult=ultUse;
+ ultUse=function(){
+  const charged=hero&&X11().ult>=100;
+  const result=ult.apply(this,arguments);
+  if(charged&&X11().ult<100)playSpellMotion(ULTN[hero.cls]);
+  return result;
+ };
+}
+
+/* Enemy poses read existing attacks and telegraph durations. */
+function enemyCue(m,kind,seconds){
+ if(m&&!m.dead&&seconds>0)m.motionCue={kind,duration:seconds*1000,start:performance.now()};
+}
+function enemyMotion(m,now=performance.now()){
+ if(!m||m.dead||m.ai||m.dummy)return null;
+ if(m===DM&&Z.z==='drake'){
+  const cast=hrState()?.c;
+  if(cast)return ['channel',1-cast.t/cast.m];
+  for(const e of DEV.values()){
+   if(e.done||e.at<=now)continue;
+   if(e.k==='cone')return ['line',Math.max(0,1-(e.at-now)/1700)];
+   if(e.k==='penta'||e.k==='ring')return ['area',Math.max(0,1-(e.at-now)/2600)];
+  }
+ }
+ if(m.raidb&&m.ri!=null&&Z.z==='raid'){
+  const state=raState(), cast=state?.hr?.c;
+  if(cast?.b===m.ri)return ['channel',1-cast.t/cast.m];
+  const next=state?.bs?.find(b=>b.i===m.ri)?.ao?.find(a=>a.t>0);
+  if(next)return ['area',Math.max(0,1-next.t/1.6)];
+ }
+ if(m.vchan>0){
+  const cue=m.motionCue;
+  const p=cue?.kind==='channel'?(now-cue.start)/cue.duration:.35;
+  return ['channel',Math.min(.98,Math.max(0,p))];
+ }
+ const cue=m.motionCue;
+ if(cue&&now-cue.start<cue.duration)return [cue.kind,Math.max(0,(now-cue.start)/cue.duration)];
+ if(m.lunge>0)return [m.role==='ranged'?'shot':'strike',Math.max(0,1-m.lunge/.25)];
+ return null;
+}
+{
+ const telegraph=urTel;
+ urTel=function(o){
+  if(FA_MOB)enemyCue(FA_MOB,o.k==='line'||o.k==='cone'?'line':FA_MOB.ranged?'shot':o.k==='glade'?'heal':'area',o.m||1.4);
+  return telegraph.apply(this,arguments);
+ };
+ const mech=bossMech;
+ bossMech=function(m,dt){
+  const before=TEL.length, result=mech.apply(this,arguments);
+  if(TEL.length>before){
+   const attack=TEL[before];
+   enemyCue(m,attack.k==='line'?'line':'area',attack.m);
+  }
+  return result;
+ };
+ const mechanics=vdBoss;
+ vdBoss=function(m){
+  const before=m.vchan;
+  const result=mechanics.apply(this,arguments);
+  if(m.vchan>0&&!(before>0))enemyCue(m,'channel',m.vchan);
+  return result;
+ };
+ const healEnemy=healTick;
+ healTick=function(m){
+  const before=fx.length, result=healEnemy.apply(this,arguments);
+  if(fx.length>before)enemyCue(m,'heal',.55);
+  return result;
+ };
+ const dragon=drawNid;
+ drawNid=function(x,y,f,tm,state){
+  const pose=EnemyMotion.pose(enemyMotion(DM));
+  if(!pose)return dragon.apply(this,arguments);
+  const reach=pose.lean*pose.power*24;
+  const motion=Object.assign({},state,{alt:(state.alt||0)+pose.lift*pose.power*.32});
+  g.save();
+  try{
+   g.translate(Math.cos(f)*reach,Math.sin(f)*reach);
+   return dragon.call(this,x,y,f,tm,motion);
+  }finally{g.restore()}
+ };
+ const draw=drawMob;
+ drawMob=function(m,tm){
+  const pose=EnemyMotion.pose(enemyMotion(m));
+  if(!pose)return draw.apply(this,arguments);
+  const {power,lean,lift,spread,color}=pose, dir=P.x<m.x?-1:1;
+  g.save();
+  try{
+   g.translate(m.x,m.y);
+   g.strokeStyle=color;
+   g.lineWidth=1.5+power*2;
+   const alpha=g.globalAlpha;
+   g.globalAlpha*=power*.58;
+   g.beginPath();
+   g.ellipse(0,0,m.r*(.75+power*.65),m.r*(.21+power*.12),0,0,Math.PI*2);
+   g.stroke();
+   g.globalAlpha=alpha;
+   g.translate(0,-m.r*lift*power);
+   g.rotate(dir*lean*power*.55);
+   g.scale(1+spread*power,1-spread*power*.45);
+   g.translate(-m.x,-m.y);
+   return draw.apply(this,arguments);
+  }finally{g.restore()}
+ };
+}

@@ -35,6 +35,7 @@ const CL={'1h':{arm:[1.6,-1.2],wa:[.35,-.9,2.1],run:.35,dur:.30},'dagger':{arm:[
 function makeRig(obj){const nodes=obj.model.nodes,id=n=>nodes.findIndex(x=>x.name===n),pi=n=>obj.model.parts.findIndex(p=>p.name===n);
  const R={obj,nodes,id,rest:nodes.map(n=>({t:n.t.slice(),r:n.r.slice()})),rootNode:id('Paladin'),UPPER:['Bal','Huvud','Arm_V','Arm_H','Grip','GripV','Hatt'].filter(n=>id(n)>=0),gi:pi('Grip'),gv:pi('GripV'),weapons:[]};
  look(R,null);return R}
+const lookKey=lk=>JSON.stringify(lk||0,(key,value)=>key==='sm'?undefined:value);
 function look(R,lk){R.mul=new Map();R.hidePart=new Set(['Grip','GripV','Hatt']);R.hideMat=new Set();R.wmul=new Map();R.smul=new Map();
  const w=lk?WCLS[lk.w]:WCLS['Svärd'];R.wk=w?w[0]:null;R.cls=w?w[1]:'none';
  if(lk&&lk.wr>0)R.wmul.set('v_ed',div(BASE.v_ed,RC[Math.min(4,lk.wr)]).map(v=>v*1.0));
@@ -52,7 +53,7 @@ function look(R,lk){R.mul=new Map();R.hidePart=new Set(['Grip','GripV','Hatt']);
   if(lk.x){if(lk.xr>0)R.mul.set('p_axel',gdiv(BASE.p_axel,RC[Math.min(4,lk.xr)]))}else R.hideMat.add('p_axel');
   if(lk.hd){if(lk.hdr>0)R.mul.set('p_handske',gdiv(BASE.p_handske,RC[Math.min(4,lk.hdr)]))}else R.hideMat.add('p_handske');
   if(lk.m!=null)R.mul.set('p_mantel',gdiv(BASE.p_mantel,CAPEC[Math.min(3,lk.m)]));else R.hideMat.add('p_mantel')}
- R.lkKey=JSON.stringify(lk||0)}
+ R.lkKey=lookKey(lk)}
 function animate(R,state,G,refresh){const nodes=R.nodes,id=R.id,rest=R.rest,UPPER=R.UPPER,obj=R.obj,C=CL[R.cls]||CL['1h'];
  const set=(name,a,t0)=>{const i=id(name);if(i<0)return;const t=rest[i].t,v=t0||[0,0,0];nodes[i].t=[t[0]+v[0],t[1]+v[1],t[2]+v[2]];nodes[i].r=qx(a)};
  const t=state.time,w=state.walk,st=state.stride,s=Math.sin(st)*w,c=Math.cos(st)*w,idle=1-w,hurt=state.hurt||0;
@@ -98,6 +99,15 @@ function animate(R,state,G,refresh){const nodes=R.nodes,id=R.id,rest=R.rest,UPPE
  else if(R.cls==='bow'){aL=0;offL=[.2,.3,.5];aR=0;const pull=atk?(k<0?-k:1-k):0;offR=[-.5*pull,.28*pull+.06,.12+.1*pull];if(atk)offL=[.2,.3,.52-.05*k*(k>0?1:0)]}
  /* andra handen vid närstrid (som 2D armP: sköldarmen upp framåt vid hugg, vid dubbelstöt pumpar båda armarna) */
  if(atk&&!C.two&&R.cls!=='bow')aL=C.quick?aR:-1.0;
+ if(state.spell&&roll<0){
+  const {motion,weight,progress}=state.spell;
+  const swing=motion.pose==='sweep'?2*progress-1:1;
+  aR=mix(aR,-motion.arms[0],weight);
+  aL=mix(aL,-motion.arms[3],weight);
+  wa=mix(wa,motion.pose==='guard'?.38:motion.pose==='slam'?1.5:0,weight);
+  lean+=motion.lean*weight;
+  yaw+=motion.yaw*weight*swing;
+ }
  /* under volten dras armarna in mot bröstet; vid skid sveps de bakåt */
  if(roll>=0){aR=mix(aR,-1,rollE);aL=mix(aL,-1,rollE)}
  else if(skid>0){aR=mix(aR,.8,skid);aL=mix(aL,.8,skid)}
@@ -142,5 +152,5 @@ function paint(gl,U,R,getW,ID4,tint){const one=(obj,mul,hideP,hideM)=>{obj.model
  gl.uniformMatrix4fv(U.model,false,ID4);one(R.obj,R.mul,R.hidePart,R.hideMat);
  for(const w of R.weapons){const o=getW(w.key);if(!o)continue;gl.uniformMatrix4fv(U.model,false,w.m);one(o,w.mul);}
  gl.uniformMatrix4fv(U.model,false,ID4);gl.uniform3f(U.mul,1,1,1)}
-window.MVRIG={makeRig,look,animate,paint,SCALE,qx,qy,qm,qv,atkDur:cls=>(CL[cls]&&CL[cls].dur)||.30};
+window.MVRIG={makeRig,look,lookKey,animate,paint,SCALE,qx,qy,qm,qv,atkDur:cls=>(CL[cls]&&CL[cls].dur)||.30};
 })();
