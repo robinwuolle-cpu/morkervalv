@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v313 – Claude
+- Namn, guild, livsmätare och pratbubbla ovanför spelare, bottar och arenamotståndare ritas på en utjämnad position (npStill i 5-grafik.js): små ryck under 1,2 px ignoreras, resten glider, och allt avrundas till hela pixlar så texten inte vibrerar/blir suddig.
+
 ### v312 – Claude
 - Raidtopplistan: klassavatar (porträtt ritat med klassens standardutrustning, rlbAvatar) + klass + nivå på varje rad; snabbaste kill visar små avatarer för gruppens klasser (fält cs). Nya poster sparar nivå (l).
 

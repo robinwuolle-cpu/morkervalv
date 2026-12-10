@@ -540,8 +540,8 @@ function draw(now){const tm=now/1000;
  LBL.length=0;const lootLbl=[];{const LL=loot.filter(l=>l.k==='sak'&&l.it&&Math.hypot(l.x-P.x,l.y-P.y)<280);if(LL.length>14)LL.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(const l of loot)if(l.k==='sak')l._ly=null;for(const l of LL.slice(0,14)){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';const w=g.measureText(l.it.n).width+10;let y=l.y+8;
   for(let i=0,gd=0;i<LBL.length&&gd<300;i+=3,gd++){if(Math.abs(LBL[i]-l.x)<(LBL[i+1]+w)/2&&Math.abs(LBL[i+2]-y)<18){y=LBL[i+2]+18;i=-3}}
   if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);lootLbl.push({x:l.x,w,y,c:RAR[l.it.r].c,n:l.it.n})}}
- for(const q of peers.values()){if(q.z!==Z.z||q.lk.st||underHud(q.x,q.y-112))continue;const oy=q.lk.mo?(MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly?34:4):0;tag(q.x,q.y-127-oy,dispName(q.n,q.lk.ti)+' · '+q.l,nmCol(q));hpBar(q.x,q.y-107-oy,q.hp);if(q.gn)tag(q.x,q.y-112-oy,'<'+q.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q.bub<6000)bubble(q.x,q.y-(q.gn?140:126)-oy,q.say,q.sayImg)}
- {const oy=P.mounted?(flying()?34:4):0;tag(P.x,P.y-127-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(P.x,P.y-107-oy,P.hp/S.mhp);if(hero.guild)tag(P.x,P.y-112-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?140:126)-oy,P.say,P.sayImg)}
+ for(const q0 of peers.values()){if(q0.z!==Z.z||q0.lk.st||underHud(q0.x,q0.y-112))continue;const q=npStill(q0);const oy=q0.lk.mo?(MOUNTS[q0.lk.mo]&&MOUNTS[q0.lk.mo].fly?34:4):0;tag(q.x,q.y-127-oy,dispName(q0.n,q0.lk.ti)+' · '+q0.l,nmCol(q0));hpBar(q.x,q.y-107-oy,q0.hp);if(q0.gn)tag(q.x,q.y-112-oy,'<'+q0.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q0.bub<6000)bubble(q.x,q.y-(q0.gn?140:126)-oy,q0.say,q0.sayImg)}
+ {const oy=P.mounted?(flying()?34:4):0,Pn=npStill(P);tag(Pn.x,Pn.y-127-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(Pn.x,Pn.y-107-oy,P.hp/S.mhp);if(hero.guild)tag(Pn.x,Pn.y-112-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?140:126)-oy,P.say,P.sayImg)}
  const numberScale=SETG.combatText===0?.85:SETG.combatText===2?1.35:1;
  for(const t of txt){
   const number=/^[+-]?\d+(?:!| HP)?$/.test(t.s),crit=/^\d+!$/.test(t.s);
@@ -614,3 +614,6 @@ function snd(k){if(!AC||!SETG.sfx)return;try{const t=AC.currentTime;const tone=(
  if(k==='lvl')[523,659,784,1047].forEach((fq,i)=>tone(fq,i*.09,.6,'triangle',.12));else if(k==='boss'){tone(70,0,1.4,'sawtooth',.22);tone(55,.05,1.6,'square',.1);[392,494,587].forEach((fq,i)=>tone(fq,.5+i*.12,.8,'triangle',.1))}
  else if(k==='swing')tone(300,0,.08,'square',.025,120);else if(k==='cast')tone(400,0,.25,'sine',.06,900);else if(k==='hurt')tone(160,0,.12,'sawtooth',.05,80);else if(k==='ready'){tone(880,0,.12,'sine',.035);tone(1320,.06,.15,'sine',.03)}else if(k==='coin'){tone(1200,0,.08,'square',.03);tone(1600,.06,.1,'square',.03)}else tone(110,0,.6,'sawtooth',.14)}catch(e){}}
 
+
+/* namnskyltar står still (Robin 14:15): positionen jämnas ut och avrundas till hela pixlar, så små ryck syns inte */
+function npStill(o){const r=o._np||(o._np={x:o.x,y:o.y});const dx=o.x-r.x,dy=o.y-r.y;if(Math.abs(dx)>60||Math.abs(dy)>60){r.x=o.x;r.y=o.y}else{r.x+=Math.abs(dx)<1.2?0:dx*.3;r.y+=Math.abs(dy)<1.2?0:dy*.3}return{x:Math.round(r.x),y:Math.round(r.y)}}
