@@ -2800,7 +2800,7 @@ function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,
   if(!hpoolOn&&typeof room!=='undefined'&&room&&room.on){hpoolOn=1;try{
    room.on('hpool',m=>{const d=m.data||{};if(m.sameTab||!Z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;if(HPOOL.length>20)return;HPOOL.push({id:String(d.i).slice(0,24),x:+d.x||0,y:+d.y||0,f:Math.max(0,Math.min(.8,+d.f||0)),t0:performance.now(),mine:0,z:Z.z,by:m.peer})},()=>{});
    room.on('hpoolt',m=>{const d=m.data||{};const p=HPOOL.find(o=>o.id===String(d.i));if(!p)return;const i=HPOOL.indexOf(p);if(i>=0)HPOOL.splice(i,1)},()=>{})}catch(e){}}
-  for(let i=HPOOL.length-1;i>=0;i--){const p=HPOOL[i];if(now-p.t0>3000||!Z||p.z!==Z.z){HPOOL.splice(i,1);continue}
+  for(let i=HPOOL.length-1;i>=0;i--){const p=HPOOL[i];if(now-p.t0>6000||!Z||p.z!==Z.z){HPOOL.splice(i,1);continue}
    const inP=(x,y)=>Math.hypot(x-p.x,(y-p.y)*1.5)<36;
    if(P.dead<=0&&inP(P.x,P.y)&&now-p.t0>120){heal(p.f);pop(P.x,P.y-90,'Ljuspöl','#ffe38a');hpoolTake(p,'me');continue}
    let took=0;for(const b of BOTS){if(b.dead||!inP(b.x,b.y))continue;botHeal(b,p.f);hpoolTake(p,b);took=1;break}}
@@ -2811,10 +2811,10 @@ function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,
    if(!best)continue;used.add(best);const pp=pre.get(b);if(pp){b.x=pp[0];b.y=pp[1]}const d=Math.hypot(best.x-b.x,best.y-b.y)||1,st=Math.min(d,240*s),nx=b.x+(best.x-b.x)/d*st,ny=b.y+(best.y-b.y)/d*st;if(typeof blocked!=='function'||!blocked(nx,ny,14)){b.x=nx;b.y=ny}b.f=Math.atan2(best.y-b.y,best.x-b.x);b.wk=(b.wk||0)+s*8}
  }catch(e){}return r}}
 // ritning: gyllene ljuspöl med sken uppåt, plustecken och krympande tidsring
-{const _vf=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_vf.apply(this,arguments);try{if(!HPOOL.length)return r;const now=performance.now();for(const p of HPOOL){const k=1-(now-p.t0)/3000,a=Math.min(1,(now-p.t0)/150,k*6);g.save();g.globalAlpha=a;
+{const _vf=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_vf.apply(this,arguments);try{if(!HPOOL.length)return r;const now=performance.now();for(const p of HPOOL){const k=1-(now-p.t0)/6000,a=Math.min(1,(now-p.t0)/150,k*6);g.save();g.globalAlpha=a;
   const gr=g.createRadialGradient(p.x,p.y,2,p.x,p.y,38);gr.addColorStop(0,'rgba(255,245,190,.95)');gr.addColorStop(.6,'rgba(255,205,80,.55)');gr.addColorStop(1,'rgba(255,180,40,0)');g.fillStyle=gr;g.beginPath();g.ellipse(p.x,p.y,38,24,0,0,7);g.fill();
   g.strokeStyle='rgba(255,236,150,.9)';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y,34,21,0,-Math.PI/2,-Math.PI/2+Math.PI*2*k);g.stroke();g.restore()}}catch(e){}return r}}
-{const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!HPOOL.length)return r;const now=performance.now();for(const p of HPOOL){const k=1-(now-p.t0)/3000,a=Math.min(1,(now-p.t0)/150,k*6);g.save();g.globalAlpha=a;g.globalCompositeOperation='lighter';
+{const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!HPOOL.length)return r;const now=performance.now();for(const p of HPOOL){const k=1-(now-p.t0)/6000,a=Math.min(1,(now-p.t0)/150,k*6);g.save();g.globalAlpha=a;g.globalCompositeOperation='lighter';
   const lg=g.createLinearGradient(p.x,p.y,p.x,p.y-70);lg.addColorStop(0,'rgba(255,220,120,.55)');lg.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=lg;g.beginPath();g.moveTo(p.x-22,p.y);g.lineTo(p.x-12,p.y-70);g.lineTo(p.x+12,p.y-70);g.lineTo(p.x+22,p.y);g.closePath();g.fill();
   g.globalCompositeOperation='source-over';for(let j=0;j<3;j++){const ph=((now-p.t0)/1000*.9+j/3)%1,px=p.x+Math.sin(j*2.1+tm)*12,py=p.y-6-ph*46,s=5;g.globalAlpha=a*(1-ph);g.fillStyle='#fff2a8';g.strokeStyle='#a87a10';g.lineWidth=1;
    g.fillRect(px-s,py-1.4,s*2,2.8);g.fillRect(px-1.4,py-s,2.8,s*2);g.strokeRect(px-s,py-1.4,s*2,2.8);g.strokeRect(px-1.4,py-s,2.8,s*2);g.fillRect(px-s+.5,py-1,s*2-1,2);g.fillRect(px-1,py-s+.5,2,s*2-1)}
