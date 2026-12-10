@@ -3036,3 +3036,87 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
   const q=window.TCQ;if(q&&q.length){const now=performance.now();for(const o of q){const k=1-(now-o.t)/900;if(k<=0)continue;const al=Math.min(1,k*1.6);
    const c=peers.get(o.by);if(c&&c.z===Z.z){g.save();g.strokeStyle='rgba(120,255,150,.7)';g.globalAlpha=.7*al;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(c.x,c.y-10);g.quadraticCurveTo((c.x+o.x)/2,Math.min(c.y,o.y)-60,o.x,o.y);g.stroke();g.setLineDash([]);g.restore()}
    drawPlusRing(o.x,o.y,Math.max(40,o.r),tm,al,o.big?14:8)}}}catch(e){}return r}}
+
+/* ---------- v328 Nidhögg-rework: omtöckning, dödsstörtning, botar, animationer ---------- */
+const NA={sq:0,pfly:0,plun:0,pdz:0,pdy:0,deadT:0,deadTm:0,pdead:1,hadAdd:0,acs:0,on:0,smk:0};
+window.NA=NA;
+{const _o=drOut;drOut=function(){const o=_o();o.dz=DR.daze>0?1:0;o.dy=DR.dying?1:0;return o}}
+{const _i=drIn;drIn=function(s){const r=_i(s);if(r&&s){r.dz=s.dz?1:0;r.dy=s.dy?1:0}return r}}
+{const _s=drSched;drSched=function(ps,dt){if(DR.daze>0||DR.dying)return;return _s(ps,dt)}}
+function drBotSwap(b){if(!DR.lead||(b.drSt||0)<4)return;const o=BOTS.find(x=>x!==b&&x.role==='tank'&&!x.dead);if(!o||DR.tau===o.id&&DR.tauT>Date.now())return;DR.tau=o.id;DR.tauT=Date.now()+15000;o.drSt=0;pop(o.x,o.y-80,'Hån!','#ffcf3a');msg(o.n+' tar över Nidhögg (tankbyte)')}
+{const _l=drLead;drLead=function(dt,ps){
+ if(!DR.ph||DR.dd){DR.dying=0;DR.daze=0;DR.dwT=.03+Math.random()*.04;DR.acl={}}
+ if(DR.dying){const t=(Date.now()-DR.dying)/1000,C=Z.drC;DR.hp=Math.max(1,DR.hp);DR.mo='';
+  for(const e of DR.ev)e.t=Math.round((e.t-dt)*100)/100;DR.ev=DR.ev.filter(e=>e.t>-(e.d||0)-.4);
+  if(t<2.6){DR.fly=1;const tx=C.x+Math.sin(t*7)*60,ty=C.y+Math.cos(t*5)*30;DR.x+=(tx-DR.x)*Math.min(1,dt*1.8);DR.y+=(ty-DR.y)*Math.min(1,dt*1.8);DR.f=Math.atan2(C.y-DR.y,C.x-DR.x)+Math.sin(t*9)*.4;return}
+  if(!DR.crash){DR.crash=1;DR.fly=0;DR.x=C.x;DR.y=C.y;drEv('crash',{x:Math.round(C.x),y:Math.round(C.y),t:1.4,r:230});return}
+  if(t<4.2)return;
+  DR.dying=0;DR.crash=0;DR.hp=0;return _l(dt,ps)}
+ if(DR.daze>0){DR.daze-=dt;const x=DR.x,y=DR.y,f=DR.f;_l(dt,ps);if(!DR.dd){DR.x=x;DR.y=y;DR.f=f}return}
+ if(DR.ph===5&&!DR.fly&&!DR.dd&&DR.hp/DR.mhp<=(DR.dwT||.05)){DR.dying=Date.now();DR.crash=0;DR.ev=[];DR.hp=Math.max(1,DR.hp);return}
+ const wf=DR.fly;if(!wf)DR.acl=DR.acl||{};
+ _l(dt,ps);
+ if(!wf&&DR.fly)DR.acl={};
+ if(wf&&!DR.fly&&DR.ph&&!DR.dd){let ok=!mobs.some(m=>m.drAdd&&!m.dead)||P.dead>0;
+  for(const p of ps)if(p.id!==myLab&&!String(p.id).startsWith('bot:')&&!p.dead&&!(DR.acl||{})[p.id])ok=false;
+  if(ok){DR.daze=8;DR.cd={}}DR.acl={}}
+ if(DR.lead&&drStack>=4&&myRole()==='tank'&&DR.tg===myLab){const o=BOTS.find(x=>x.role==='tank'&&!x.dead);if(o&&!(DR.tau===o.id&&DR.tauT>Date.now())){DR.tau=o.id;DR.tauT=Date.now()+15000;o.drSt=0;pop(o.x,o.y-80,'Hån!','#ffcf3a');msg(o.n+' tar över Nidhögg – låt dina stackar rinna av')}}}}
+{const _h=drHit;drHit=function(d){const s=drState();if(s&&s.dz)d*=1.25;return _h(d)}}
+{const _f=drFire;drFire=function(e){if(e.k!=='crash')return _f(e);
+ const d=Math.hypot(P.x-e.x,P.y-e.y);addShake(14,e.x,e.y);
+ fx.push({k:'boom',x:e.x,y:e.y,r:e.r,t:.7,m:.7});fx.push({k:'shock',x:e.x,y:e.y,r:e.r*1.5,c:'#ff8a2e',t:.8,m:.8});fx.push({k:'shock',x:e.x,y:e.y,r:e.r*1.1,c:'#ffd27a',t:.6,m:.6});
+ for(let i=0;i<40;i++){const a=Math.random()*6.28,v=80+Math.random()*260;gP({x:e.x+Math.cos(a)*20,y:e.y+Math.sin(a)*12,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6-120,g:260,t:1+Math.random()*.8,c:Math.random()<.5?'#ffcf6a':'#ff5a1e',s:3+Math.random()*3,glow:1})}
+ if(P.dead<=0&&d<e.r){gvHurt(300+Math.random()*100);pop(P.x,P.y-80,'Nedslag!','#ff6a2a')}}}
+{const _fl=drFloor;drFloor=function(){_fl();if(!Z||Z.z!=='drake')return;const now=performance.now(),tm=now/1000;
+ for(const e of DEV.values()){if(e.k!=='crash'||now>=e.at)continue;const p=1-Math.max(0,(e.at-now)/1000)/1.4;g.save();
+  g.fillStyle='rgba(255,40,20,'+(.1+.22*p)+')';g.strokeStyle='rgba(255,'+(80+60*Math.sin(tm*14))+',40,.95)';g.lineWidth=4;g.beginPath();g.ellipse(e.x,e.y,e.r,e.r*.6,0,0,7);g.fill();g.stroke();
+  g.fillStyle='rgba(255,120,40,.3)';g.beginPath();g.ellipse(e.x,e.y,e.r*p,e.r*.6*p,0,0,7);g.fill();g.restore()}}}
+{const _u=drUpdate;drUpdate=function(dt,now){const s0=drState();if(s0&&s0.dz)drMeleeCd=Math.max(drMeleeCd,.4);
+ if(room&&room.on&&!NA.on){NA.on=1;try{room.on('drac',m=>{if(DR.lead&&m&&m.data&&m.data.id)(DR.acl=DR.acl||{})[String(m.data.id).slice(0,60)]=1},()=>{})}catch(e){}}
+ _u(dt,now);if(!Z||Z.z!=='drake')return;const s=drState();if(!s)return;const pn=performance.now();
+ NA.sq=Math.max(0,NA.sq-dt*2.2);
+ // döden: lik som tonar bort
+ if(DM.dead&&!NA.pdead&&s.dd){NA.deadT=pn;NA.deadTm=pn/1000;NA.dx=DM.x;NA.dy=DM.y;NA.df=DM.f}NA.pdead=DM.dead;
+ if(s.dd)return;
+ // lyft och landning
+ if(!NA.pfly&&s.fl&&!s.dy){NA.sq=.9;addShake(6,DM.x,DM.y);fx.push({k:'shock',x:DM.x,y:DM.y,r:190,c:'#b89a70',t:.6,m:.6});for(let i=0;i<22;i++){const a=Math.random()*6.28;gP({x:DM.x+Math.cos(a)*40,y:DM.y+Math.sin(a)*20,vx:Math.cos(a)*180,vy:Math.sin(a)*70-20,t:.8,c:'rgba(180,160,130,.8)',s:5})}msg('Nidhögg slår med vingarna och lyfter!')}
+ if(NA.pfly&&!s.fl&&!s.dy){NA.land=pn+900}
+ if(NA.land&&pn>=NA.land){NA.land=0;NA.sq=1.2;addShake(10,DM.x,DM.y);fx.push({k:'shock',x:DM.x,y:DM.y,r:240,c:'#b89a70',t:.7,m:.7});for(let i=0;i<30;i++){const a=Math.random()*6.28;gP({x:DM.x+Math.cos(a)*50,y:DM.y+Math.sin(a)*25,vx:Math.cos(a)*220,vy:Math.sin(a)*90-30,t:.9,c:'rgba(180,160,130,.85)',s:6})}pop(DM.x,DM.y-170,'VRÅÅÅL!','#ff8a2e')}
+ NA.pfly=s.fl;
+ // klor
+ if(DM.lunge>.2&&NA.plun<=0){const q=s.tg===myLab?P:peers.get(s.tg);if(q){const a=Math.atan2(q.y-DM.y,q.x-DM.x)+1.2;for(let k=-1;k<=1;k++)gP({k:'slash',x:q.x+Math.cos(a)*k*9,y:q.y-26+Math.sin(a)*k*6,r:a,s:30,t:.45,m:.45,c:'#ff8a2e',glow:1})}addShake(3,DM.x,DM.y)}NA.plun=DM.lunge;
+ // eldandning: rök ur näsborrarna
+ const br=(s.ev||[]).some(e=>e.k==='cone'&&e.t>0);NA.smk-=dt;
+ if(br&&NA.smk<=0){NA.smk=.08;const hx=DM.x+Math.cos(DM.f)*95,hy=DM.y-112+Math.sin(DM.f)*30-drAlt*150;gP({x:hx,y:hy,vx:(Math.random()-.5)*30,vy:-40-Math.random()*30,t:.9,c:'rgba(70,60,60,.55)',s:5+Math.random()*4})}
+ else if(!br&&NA.smk<=-4+Math.random()*2){NA.smk=0;const hx=DM.x+Math.cos(DM.f)*95,hy=DM.y-112+Math.sin(DM.f)*30-drAlt*150;for(let i=0;i<4;i++)gP({x:hx,y:hy,vx:(Math.random()-.5)*20,vy:-30,t:1.2,c:'rgba(90,80,80,.4)',s:4})}
+ // omtöckning
+ if(s.dz&&!NA.pdz){msg('Alla drakungar fällda! Nidhögg landar omtöcknad · +25 % skada i 8 s');pop(DM.x,DM.y-180,'Omtöcknad!','#ffe14a')}NA.pdz=s.dz;
+ if(s.dy&&!NA.pdy){msg('Nidhögg skriker och störtar mot mitten – spring ut ur ringen!');addShake(6)}NA.pdy=s.dy;
+ // drakungar: rapportera när mina är döda
+ if(s.fl){if(mobs.some(m=>m.drAdd&&!m.dead)){NA.hadAdd=1;NA.acs=0}else if(NA.hadAdd&&!NA.acs){NA.acs=1;if(DR.lead)(DR.acl=DR.acl||{})[myLab]=1;else if(room)try{room.emit('drac',{id:myLab}).catch(()=>{})}catch(e){}}}else{NA.hadAdd=0;NA.acs=0}
+ // botar: bryt loss förstenad spelare
+ if(P.db.stun&&P.db.stun.dr&&BOTS.some(b=>!b.dead&&Math.hypot(b.x-P.x,b.y-P.y)<75))drFree+=dt;
+ for(const b of BOTS){if(b.drSt){b.drStT=(b.drStT||0)-dt;if(b.drStT<=0)b.drSt=0}}}}
+{const _d=drawNid;drawNid=function(x,y,f,tm,o){o=o||{};const s=Z&&Z.z==='drake'?drState():null,alt=o.alt||0;
+ g.save();if(NA.sq>0){const q=Math.sin(Math.min(1,NA.sq)*Math.PI*.5)*Math.min(1,NA.sq);g.translate(x,y);g.scale(1+q*.1,1-q*.16);g.translate(-x,-y)}
+ if(o.corpse){g.globalAlpha*=o.corpse}
+ try{_d(x,y,f,tm,o)}finally{g.restore()}
+ if(o.corpse)return;
+ try{const hx=x+Math.cos(f)*75,hy=y-115+Math.sin(f)*34-alt*150,cx=x+Math.cos(f)*25,cy=y-58+Math.sin(f)*11-alt*150;
+  if(o.br){const k=.6+.4*Math.sin(tm*18);g.save();g.globalCompositeOperation='lighter';for(const [px,py,r] of [[cx,cy,46],[(cx+hx)/2,(cy+hy)/2,34],[hx,hy,28]]){const gr=g.createRadialGradient(px,py,2,px,py,r);gr.addColorStop(0,'rgba(255,190,70,'+(.45*k)+')');gr.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=gr;g.beginPath();g.arc(px,py,r,0,7);g.fill()}g.restore()}
+  if(s&&s.dz){g.save();for(let i=0;i<4;i++){const a=tm*3+i*1.57,sx=hx+Math.cos(a)*34,sy=hy-30+Math.sin(a)*10;g.fillStyle=i%2?'#ffe14a':'#fff3a0';g.beginPath();for(let j=0;j<10;j++){const r=j%2?3:8,aa=j*Math.PI/5+tm*4;g.lineTo(sx+Math.cos(aa)*r,sy+Math.sin(aa)*r)}g.closePath();g.fill()}g.restore()}
+ }catch(e){}}}
+{const _e=drEnts;drEnts=function(ents,tm){_e(ents,tm);if(Z.z!=='drake'||!DM.dead||!NA.deadT)return;const el=(performance.now()-NA.deadT)/1000;if(el>8)return;
+ const a=el<2.5?1:Math.max(0,1-(el-2.5)/5.5);
+ ents.push({y:NA.dy,d:()=>{g.save();g.translate(NA.dx,NA.dy);g.rotate(.12);g.scale(1,.86);g.translate(-NA.dx,-NA.dy);drawNid(NA.dx+3,NA.dy,NA.df,NA.deadTm,{alt:0,mv:0,hit:0,corpse:a});g.restore()}});
+ if(el>1.5&&Math.random()<.6)gP({x:NA.dx+(Math.random()-.5)*180,y:NA.dy-Math.random()*60,vx:(Math.random()-.5)*20,vy:-40-Math.random()*50,t:1.4,c:Math.random()<.6?'#ff7a2a':'rgba(80,70,70,.6)',s:2+Math.random()*3,glow:1})}}
+{const _b=botEnemy;botEnemy=function(){if(Z&&Z.z==='drake'){const s=drState();if(s&&s.fl){let best=null,bd=900;for(const m of mobs){if(!m.drAdd||m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}if(best)return best}}return _b()}}
+{const _hz=botHazardSnapshot;botHazardSnapshot=function(now){const a=_hz(now);if(Z.z!=='drake')return a;
+ for(const o of DEV.values()){const end=o.at+(o.d||0)*1000;
+  if(o.k==='crash'&&!o.done)a.push({k:'circle',round:1,x:o.x,y:o.y,r:o.r+25});
+  if(o.k==='cone'&&!o.done)for(const da of [-.33,0,.33])a.push({k:'line',x:o.x,y:o.y,a:o.a+da,len:o.r+20,w:60});
+  if((o.k==='flame'||o.k==='slime')&&now<end&&o.done)a.push({k:'circle',round:1,x:o.x,y:o.y,r:o.r+8});
+  if(o.k==='flame'&&!o.done)a.push({k:'circle',round:1,x:o.x,y:o.y,r:o.r+8});
+  if(o.k==='penta'&&now<end){const pts=drStar(o);for(let j=0;j<5;j++){const A=pts[j],B=pts[j+1];a.push({k:'line',x:A[0],y:A[1],a:Math.atan2(B[1]-A[1],B[0]-A[0]),len:Math.hypot(B[0]-A[0],B[1]-A[1]),w:34})}}}
+ return a}}
+{const _bt=botTick;botTick=function(dt){const r=_bt.apply(this,arguments);try{if(Z.z==='drake'&&P.db.stun&&P.db.stun.dr){let best=null,bd=1e9;for(const b of BOTS){if(b.dead||b.role==='tank')continue;const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<bd){bd=d;best=b}}if(best&&bd>50)botMove(best,P.x+35,P.y+10,260,dt)}}catch(e){}return r}}

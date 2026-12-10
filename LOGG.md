@@ -47,6 +47,15 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v328 · Nidhögg-rework (Claude)
+- HP ca 400k på Normal (DRP.hp 117647 × 3,4). Ingen skalning.
+- Fast skada genom rustning (gvHurt, ×2,5 vid raseri, × svårighetsgrad): klor tank 100–150 / övriga 180–250 (+20 %/stack), eldring 300–400, eldandning 500–600, istapp 280–360, pentagram 60–90/tick, slime 30–50/tick, eldspår 40–60/tick.
+- Luftfaser: dödas alla drakungar innan hon landar blir hon omtöcknad i 8 s (inga attacker, +25 % skada, stjärnor runt huvudet). Klienter rapporterar via 'drac'.
+- Död: vid 3–7 % HP skriker hon, flyger ostadigt mot mitten, störtar – varningsring (r 230), nedslag 300–400 skada, sedan dör hon. Liket ligger kvar och tonar bort i glöd och aska.
+- Botar: väjer för eldandning, eldspår, slime, pentagramlinjer och nedslaget; bryter loss förstenad spelare; slår drakungar i luften; tankbyte vid 4 stackar (två tankbotar, eller spelartank + tankbot).
+- Animationer: lyft (huk, damm-chockvåg, skak), landning (dammring, skak, squash, VRÅÅL), eldandning (glöd i bröst/hals, rök ur näsan), klor (3 orange klomärken + litet skak), idle-rök.
+- Snyggare drake: skuggning/ljus på kroppsdelar, gradient på vingar med ådror, fjäll, pulserande bröstglöd, större ögonglöd, tänder.
+
 ### v327 – Claude
 - Ljuspölen ligger kvar i 6 s (förr 3 s); tidsringen krymper över hela tiden.
 
