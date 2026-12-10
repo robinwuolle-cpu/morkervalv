@@ -476,7 +476,7 @@ function hjFx(x,y,r){HJ.push({x,y,r:r||14,t:0})}
    Målet räknas ut FÖRE kastet, med samma regel som respektive case använder (allyheal: samma
    sökning som basfallet, med allyF-respekt; absorb/hotally: spAlly(450,true)).
    Effekten läggs bara på om kastet gick igenom (r!==false) och bara för paladin. */
-function hlBurst5(x,y){try{fx.push({k:'pillar',x,y,t:.7,m:.7},{k:'ring',x,y,r:52,c:'#ffe9a0',t:.5,m:.5})}catch(e){}try{emit(x,y-24,10,{e:'holy',sp:90,life:.7,size:6,up:90,jit:30})}catch(e){}try{if(typeof GFX!=='undefined'&&GQ())GFX.lights.push({x,y:y-24,r:110,c:'#ffe08a',a:.4})}catch(e){}}
+function hlBurst5(x,y,rem){if(!rem)try{if(typeof room!=='undefined'&&room&&Z)room.emit('hvis',{k:'hb',z:Z.z,x:Math.round(x),y:Math.round(y)}).catch(()=>{})}catch(e){}try{fx.push({k:'pillar',x,y,t:.7,m:.7},{k:'ring',x,y,r:52,c:'#ffe9a0',t:.5,m:.5})}catch(e){}try{emit(x,y-24,10,{e:'holy',sp:90,life:.7,size:6,up:90,jit:30})}catch(e){}try{if(typeof GFX!=='undefined'&&GQ())GFX.lights.push({x,y:y-24,r:110,c:'#ffe08a',a:.4})}catch(e){}}
 {const _ca5=castAb;castAb=function(ab,tg,i,skipCd){let tgt=null;
  try{
   if(ab&&ab.t==='allyheal'){
@@ -3010,6 +3010,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
 {let on=0;const _u=update;update=function(){const r=_u.apply(this,arguments);try{if(on||typeof room==='undefined'||!room||!room.on)return r;on=1;
  room.on('hvis',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;
   if(d.k==='fsz'&&window.FSZQ){const FSZ=window.FSZQ,x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(300,num(d.r)));if(FSZ.length<12){FSZ.push({x,y,r:rr,f:0,t0:performance.now(),nx:1e15,n:0,z:Z.z,rem:1});try{forsStart(x,y,rr,false)}catch(e){}}}
+  else if(d.k==='hb'){try{hlBurst5(num(d.x),num(d.y),1)}catch(e){}}
   else if(d.k==='vb'&&window.VSBEAMS){const to=String(d.to||'');const id=to===String(myLab)?'me':to;if(id==='me'||peers.get(id))window.VSBEAMS.push({id,t0:performance.now(),dur:4000,sp:[]})}},()=>{})}catch(e){}return r}}
 // ===== Monstrens liv stämmer överens (Robin 15:31) =====
 // var 0,4 s skickas livet för skadade lägermonster nära en; mottagaren tar det lägsta, så alla ser samma liv
@@ -3018,3 +3019,11 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
  t-=dt||0;if(t>0)return r;t=.4;if(![...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))return r;
  const a=[];for(const m of mobs){if(!m.cid||m.dead||m.hp>=m.mhp||Math.hypot(m.x-P.x,m.y-P.y)>1000)continue;a.push([m.cid,Math.round(m.hp)]);if(a.length>=24)break}
  if(a.length)room.emit('mhp',{z:Z.z,a}).catch(()=>{})}catch(e){}return r}}
+
+// ===== Andras läkning-över-tid syns (Robin 15:32): grön cirkel med stigande plustecken runt den som läks =====
+{const _lf=lkFull;lkFull=function(){const o=_lf.apply(this,arguments);try{if(P.hot&&P.hot.t>0)o.ho=1}catch(e){}return o};
+ const _fl=fixLook;fixLook=function(l){const o=_fl(l);if(l&&l.ho)o.ho=1;return o};
+ let lastH=0;const _u=update;update=function(){const r=_u.apply(this,arguments);try{const h=P.hot&&P.hot.t>0?1:0;if(h!==lastH){lastH=h;LKF=lkFull()}}catch(e){}return r};
+ const _dh=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dh.apply(this,arguments);try{if(lk&&lk.ho&&!dead&&ref&&ref!==P){const a=.35+.15*Math.sin(tm*3);g.save();g.translate(x,y);g.scale(1,.5);
+   g.strokeStyle='rgba(125,255,154,'+a+')';g.lineWidth=2;g.beginPath();g.arc(0,0,26,0,7);g.stroke();g.strokeStyle='rgba(255,233,160,'+(a*.7)+')';g.lineWidth=1.2;g.beginPath();g.arc(0,0,20,0,7);g.stroke();g.restore();
+   if(Math.random()<.12&&typeof gP==='function')gP({x:x+(Math.random()-.5)*24,y:y-8-Math.random()*30,vy:-40,t:.8,c:Math.random()<.5?'#7dff9a':'#fff3b0',k:'plus',s:2,glow:1})}}catch(e){}return r}}

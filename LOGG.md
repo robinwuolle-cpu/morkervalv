@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v322 – Claude
+- Läkeffekter delas: träffeffekten när en heal landar (hlBurst5 → 'hvis' k:hb) och den gröna cirkeln med stigande plustecken under läkning över tid (lk.ho) syns hos andra spelare.
+
 ### v321 – Claude
 - Monsterliv synkas: var 0,4 s skickas liv för skadade lägermonster inom 1000 px ('mhp') när andra spelare är nära; mottagaren tar det lägsta värdet.
 
