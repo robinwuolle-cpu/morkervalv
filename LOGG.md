@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v315 – Claude
+- Raidtopplistan: World first per boss (sätts en gång av gruppledaren vid första kill någonsin: namn, klasser, datum, tid, svårighet) och Flest kills (varje spelare räknar upp sig själv, topp 10 visas, 50 sparas). Fält wf och kc i raidlb/<boss>.
+
 ### v314 – Claude
 - Ärkedemonens sal: dimman nertonad (GZTH.raid.fogA .5 → .16).
 - Flygande texter (heal, skada, etiketter) staplas uppåt 16 px när de skulle hamna ovanpå en annan ny text (pop i 2-regler.js).
