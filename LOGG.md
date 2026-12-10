@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v297 – Claude
+- Robin 12:51: sköld- och vapenändringarna v293–v296 återställda (tillbaka till v292: svärd uppåt vid löpning upp/ner, sköld framför kroppen framifrån, annars som förut).
+
 ### v296 – Claude
 - Sköldarmen läggs i ett lugnt läge vid axeln när man springer (hand + armbåge glider dit, guppar mjukt), och skölden ritas vid handen igen — de följer varandra. Handen döljs bakom skölden medan den hålls stilla.
 
