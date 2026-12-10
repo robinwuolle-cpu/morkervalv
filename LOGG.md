@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Mobil utrustningspanel och karaktärsstatistik | `js/3-strid.js`, `js/11-start.js`, `index.html`, `test.html` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
