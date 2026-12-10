@@ -1895,3 +1895,8 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  {const _st=st;st=function(){const o=_st.apply(this,arguments);try{if(o&&hero){let m=MPR_MAX*upTot()/(VO_MAX*VO_SLOTS.length);const sp=specOf();if(sp&&sp.r==='heal')m+=.6;o.mpr=m}}catch(e){}return o}}
  if(PANELS.vorb){const _pv=PANELS.vorb;PANELS.vorb=function(T){const r=_pv.apply(this,arguments);try{const m=Math.round(MPR_MAX*upTot()/(VO_MAX*VO_SLOTS.length)*1000)/10;pnlB.insertBefore(el('p',{className:'small'},'Varje nivå ger också manaåterhämtning: nu +'+String(m).replace('.',',')+' % (max +25 %). Healer-spec får dessutom +60 %.'),pnlB.children[2]||null)}catch(e){}return r}}
 }
+// ===== Båt (#70 punkt 4): ombord kan monster varken aggra eller träffa spelaren =====
+{
+ {const _h=hurtP;hurtP=function(d,pvp,src){if(P.boat&&!pvp)return;return _h.apply(this,arguments)}}
+ {const _m=mobAI;mobAI=function(m,dt){if(P.boat&&m&&!m.pet){m.aggro=0;const r=_m.apply(this,arguments);m.aggro=0;return r}return _m.apply(this,arguments)}}
+}

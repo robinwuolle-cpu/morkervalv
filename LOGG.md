@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v239 · 2026-12-10 · Claude
+**Kategorier:** Båt, Buggfix
+- #70 punkt 4: ombord (`P.boat`) tar spelaren ingen skada från monster (`hurtP` utan pvp) och monster släpper aggro (`m.aggro=0` före och efter `mobAI`). PvP-skada påverkas inte.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v238 · 2026-12-10 · ChatGPT
 **Kategorier:** Buggfix
 - Valvorber och platsnivåer bevaras när en hjälte läses in från en lokal eller molnsparfil. Tidigare försvann de två fälten i inläsningen.

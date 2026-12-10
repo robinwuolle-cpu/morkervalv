@@ -32,6 +32,9 @@ Läs den här filen först när Robin startar en ny konversation om Mörkervalv.
   - `logg`: title, date, who, cats, text, o (o är ett löpande nummer, senast 56).
 - Nya meddelanden från Robin hämtas med `db_query msgs where synced:false`. Skriv in dem i BREVLADA.md och sätt `synced:true` och `n`. `db_write` kräver `ifVersion` för dokument som redan finns.
 
+## BÅTEN (#70, Claude tar den)
+Punkt 4 klar (v239). Kvar: 1) dubbla/tredubbla bryggor vid Dammen i Kronstad – bara en ska finnas; 2) Skytteln ska gå medurs runt hela världen i stället för fram och tillbaka till T-korsningen; 3) vattenglapp där båten åker – mät rutten ruta för ruta genom genZone + wCarveGates + boatCarve + wOpenEdges + wEdgeBand och täta. Läs BREVLADA #70.
+
 ## NÄSTA UPPGIFT (Robin 2026-12-10 00:14) – DELVIS KLAR i v234 (Heligt ljus, Läkande ljus, Försoning, PC-håll). Kvar: aggro-prioritet i Heligt ljus, fler animationer, gå igenom övriga klassers förmågor.
 Se BREVLADA.md #67: sikta med håll-och-släpp (Heligt ljus, Ljusbarriär, Försoning, alla förmågor där det går), Läkande ljus studsar till 3 (20/11/4 %) med ljusbåge. Kvällens ändringar v223–v233 (stat-system, nerfar, 4 klasser) står i LOGG.md.
 
