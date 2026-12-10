@@ -48,7 +48,7 @@ Den nyaste posten ligger överst och följer den här mallen:
 
 ```
 ### v329 · Raidessens + platsuppgradering från föremålet (Claude)
-- Nytt material Raidessens. En gång per boss och vecka: Gravvaktaren, Frostdrottningen och Själaslukaren 10, Ärkedemonessan 20, Nidhögg 25. Svårighetsgrad ×1 / ×1,5 / ×2.
+- Nytt material Raidessens. En gång per boss och vecka: Gravvaktaren, Frostdrottningen och Själaslukaren 10, Ärkedemonen 20, Nidhögg 25. Svårighetsgrad ×1 / ×1,5 / ×2.
 - Platsuppgraderingen kostar nu Raidessens istället för valvorber: nivå 0–19 kostar 1, 20–39 kostar 2, 40–49 kostar 3 (90 per plats, ~810 totalt ≈ 3 månader på Normal). Lyckas alltid. Max +12,5 % som förut. Nivån sitter på platsen.
 - Trycker du på ett föremål du har på dig i B eller C visas platsnivå, nästa nivå, kostnad och en Uppgradera-knapp.
 

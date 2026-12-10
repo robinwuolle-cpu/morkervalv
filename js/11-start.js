@@ -1885,7 +1885,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   for(const k of VO_SLOTS){const u=up[k]|0,c=voCost(u),mx=u>=VO_MAX;
    kids.push(el('div',{className:'row'},el('span',{style:'flex:1'},(voN[k]||k)+' · nivå '+u+(mx?' (max)':'')),
     mx?el('span',{},'✔'):Bt('+1 ('+c+' essens)',()=>{if((hero.mat.essens|0)<c){msg('Du behöver '+c+' Raidessens.');return}hero.mat.essens-=c;up[k]=u+1;recalc();try{save&&save()}catch(e){};renderPnl()})))}
-  kids.push(el('p',{className:'small'},'Raidessens (en gång per boss och vecka): Gravvaktaren, Frostdrottningen, Själaslukaren 10 · Ärkedemonessan 20 · Nidhögg 25. Svårare nivå ger mer. Du kan också trycka på ett föremål du har på dig (B eller C) och uppgradera där.'));
+  kids.push(el('p',{className:'small'},'Raidessens (en gång per boss och vecka): Gravvaktaren, Frostdrottningen, Själaslukaren 10 · Ärkedemonen 20 · Nidhögg 25. Svårare nivå ger mer. Du kan också trycka på ett föremål du har på dig (B eller C) och uppgradera där.'));
   pnlB.append(...kids.slice(1))};
  // ▲ betyder nu bara att platsen är tom (föremål har inga stats att jämföra)
  if(typeof isUpg==='function'){isUpg=function(it){return !!(it&&VO_SLOTS.includes(it.s)&&hero&&hero.eq&&!hero.eq[it.s])}}
