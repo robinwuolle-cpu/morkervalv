@@ -2997,3 +2997,10 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
   MS.t-=dt||0;if(MS.t>0)return res;MS.t=.15;if(P.dead>0)return res;
   const a=[];for(const m of mobs){if(!m.cid||m.dead||!m.aggro||(m.rem&&performance.now()-m.rem.t<1500))continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>700)continue;a.push([m.cid,Math.round(m.x),Math.round(m.y),Math.round(m.hp),m.lunge>.05?1:0,Math.round(d)]);if(a.length>=16)break}
   if(a.length&&[...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))room.emit('mpos',{z:Z.z,a}).catch(()=>{})}catch(e){}return res}}
+// ===== Andra spelare syns i båten (Robin 15:26) =====
+// den som sitter i båten skickar vilken båt och var i den; andra placerar honom där i stället för att visa simning
+{const _lf=lkFull;lkFull=function(){const o=_lf.apply(this,arguments);try{if(P.boat){delete o.sw;o.bo=[P.boat.i|0,Math.round(P.boat.ox||0),Math.round(P.boat.oy||0)]}}catch(e){}return o};
+ const _fl=fixLook;fixLook=function(l){const o=_fl(l);try{if(l&&Array.isArray(l.bo)&&l.bo.length===3){const i=l.bo[0]|0;if(i>=0&&i<4){o.bo=[i,Math.max(-30,Math.min(30,+l.bo[1]||0)),Math.max(-30,Math.min(30,+l.bo[2]||0))];delete o.sw}}}catch(e){}return o};
+ let lastB='';const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{
+  const k=P.boat?P.boat.i+':'+Math.round(P.boat.ox/4)+':'+Math.round(P.boat.oy/4):'';if(k!==lastB){lastB=k;LKF=lkFull()}
+  if(typeof BOATS!=='undefined')for(const q of peers.values()){const bo=q.lk&&q.lk.bo;if(!bo||!Z||q.z!==Z.z)continue;const b=BOATS[bo[0]];if(!b||b.z!==Z.z)continue;q.x=b.x+bo[1];q.y=b.y+bo[2]}}catch(e){}return r}}

@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v319 – Claude
+- Båten delas: den som sitter i båten skickar lk.bo=[båt, x, y i båten] (ingen simning, lk.sw tas bort). Andra placerar spelaren på sin egen (tidsstyrda) båt varje bildruta, så man ser varandra sitta i samma båt.
+
 ### v318 – Claude
 - Delad världsbild för lägermonster (cid) i öppna världen: den vars spelare ett monster jagar skickar 'mpos' (~7/s: cid, x, y, liv, attack, avstånd) när andra spelare är inom 1800 px. Mottagare glider monstret dit, låter det vända sig mot den spelaren och visa attacker, och skapar det om det inte fanns lokalt (inom 1400 px). Jagas monstret av båda styr den som står närmast. Fjärrstyrningen släpper efter 1,5 s utan uppdatering.
 
