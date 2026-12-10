@@ -47,6 +47,10 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v326 – Claude
+- Fix: andras ljuspölar försvann direkt hos mottagaren (t0 tog en gammal tidsstämpel från när lyssnaren registrerades). Nu syns de i 3 s och kan tas.
+- Räckviddsringen vid siktning borttagen helt (Robin 15:53).
+
 ### v325 – Claude
 - Andra spelare ser healsiktet exakt som den som kastar: samma gröna ring med stigande plustecken (drawPlusRing) och den streckade bågen från kastaren, tonas ut under 0,9 s efter släppet. Pelare/ljus vid träff (hlBurst5) och armposen delades redan.
 

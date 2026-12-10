@@ -2798,7 +2798,7 @@ function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,
  if(typeof room!=='undefined'&&room)room.emit('hpoolt',{i:p.id}).catch(()=>{})}
 {const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const now=performance.now();
   if(!hpoolOn&&typeof room!=='undefined'&&room&&room.on){hpoolOn=1;try{
-   room.on('hpool',m=>{const d=m.data||{};if(m.sameTab||!Z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;if(HPOOL.length>20)return;HPOOL.push({id:String(d.i).slice(0,24),x:+d.x||0,y:+d.y||0,f:Math.max(0,Math.min(.8,+d.f||0)),t0:now,mine:0,z:Z.z,by:m.peer})},()=>{});
+   room.on('hpool',m=>{const d=m.data||{};if(m.sameTab||!Z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;if(HPOOL.length>20)return;HPOOL.push({id:String(d.i).slice(0,24),x:+d.x||0,y:+d.y||0,f:Math.max(0,Math.min(.8,+d.f||0)),t0:performance.now(),mine:0,z:Z.z,by:m.peer})},()=>{});
    room.on('hpoolt',m=>{const d=m.data||{};const p=HPOOL.find(o=>o.id===String(d.i));if(!p)return;const i=HPOOL.indexOf(p);if(i>=0)HPOOL.splice(i,1)},()=>{})}catch(e){}}
   for(let i=HPOOL.length-1;i>=0;i--){const p=HPOOL[i];if(now-p.t0>3000||!Z||p.z!==Z.z){HPOOL.splice(i,1);continue}
    const inP=(x,y)=>Math.hypot(x-p.x,(y-p.y)*1.5)<36;
