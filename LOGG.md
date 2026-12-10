@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v321 – Claude
+- Monsterliv synkas: var 0,4 s skickas liv för skadade lägermonster inom 1000 px ('mhp') när andra spelare är nära; mottagaren tar det lägsta värdet.
+
 ### v320 – Claude
 - Läkmarkeringar delas: Försonings 10-s-zon ('hvis' k:fsz, ritas hos andra utan att läka – läkningen går som förut via heal-meddelanden) och Välsignelses ljuspelare ('hvis' k:vb) syns för alla i zonen. Ljuspölar delades redan.
 

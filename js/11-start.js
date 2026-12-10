@@ -3011,3 +3011,10 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
  room.on('hvis',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;
   if(d.k==='fsz'&&window.FSZQ){const FSZ=window.FSZQ,x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(300,num(d.r)));if(FSZ.length<12){FSZ.push({x,y,r:rr,f:0,t0:performance.now(),nx:1e15,n:0,z:Z.z,rem:1});try{forsStart(x,y,rr,false)}catch(e){}}}
   else if(d.k==='vb'&&window.VSBEAMS){const to=String(d.to||'');const id=to===String(myLab)?'me':to;if(id==='me'||peers.get(id))window.VSBEAMS.push({id,t0:performance.now(),dur:4000,sp:[]})}},()=>{})}catch(e){}return r}}
+// ===== Monstrens liv stämmer överens (Robin 15:31) =====
+// var 0,4 s skickas livet för skadade lägermonster nära en; mottagaren tar det lägsta, så alla ser samma liv
+{let on=0,t=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(!hero||!Z||typeof room==='undefined'||!room)return r;
+ if(!on&&room.on){on=1;try{room.on('mhp',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z||!Array.isArray(d.a))return;for(const e of d.a.slice(0,24)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),h=num(e[1]);const mob=mobs.find(o=>o.cid===cid&&!o.dead);if(mob&&h>0&&h<mob.hp-.5)mob.hp=h}},()=>{})}catch(e){}}
+ t-=dt||0;if(t>0)return r;t=.4;if(![...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))return r;
+ const a=[];for(const m of mobs){if(!m.cid||m.dead||m.hp>=m.mhp||Math.hypot(m.x-P.x,m.y-P.y)>1000)continue;a.push([m.cid,Math.round(m.hp)]);if(a.length>=24)break}
+ if(a.length)room.emit('mhp',{z:Z.z,a}).catch(()=>{})}catch(e){}return r}}
