@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Punkt 6: aggro-prioritet i Heligt ljus, animation för Försoning, håll-och-släpp för Warrior/Rogue/Priest | js/11-start.js (v234-blocket + nytt block), js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-10 |
 
 ## Att göra (från Robin)
 
