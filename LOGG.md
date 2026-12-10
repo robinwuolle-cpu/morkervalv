@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v277 – Claude
+- Gravvaktaren: RB[0].hp 30 → 9,3. Fem spelare (Normal): ~200 900 liv i stället för 648 000 → ca 1,5–2 min med full grupp.
+
 ### v276 – Claude
 - Gravvaktaren: virvelvind, ringar och närstrid gör nu sina angivna siffror (gvHurt i 10-v11.js fyller upp till full skada efter rustning). Parera/rulla/undvika/absorb gäller fortfarande, sköldvägg (dr) minskar.
 
