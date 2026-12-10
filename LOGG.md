@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v318 – Claude
+- Delad världsbild för lägermonster (cid) i öppna världen: den vars spelare ett monster jagar skickar 'mpos' (~7/s: cid, x, y, liv, attack, avstånd) när andra spelare är inom 1800 px. Mottagare glider monstret dit, låter det vända sig mot den spelaren och visa attacker, och skapar det om det inte fanns lokalt (inom 1400 px). Jagas monstret av båda styr den som står närmast. Fjärrstyrningen släpper efter 1,5 s utan uppdatering.
+
 ### v317 – Claude
 - Rullningen (shift/rullknappen) är nu en undanglidning som i boxning: 0,28 s, ingen volt – kroppen lutar in och sjunker, efterbilder längs vägen och blått skimmer under odödligheten (alla figurer med lk.rl, även bottar).
 - Spelaren: 2 laddningar som laddas om på 4 s var (laddningsprickar under livsmätaren, blinkar rött om man trycker utan laddning), odödlig 0,25 s (förr 1 s), minsta mellanrum 0,3 s. 'Undvek!' + ljud när en träff missar under glidningen.

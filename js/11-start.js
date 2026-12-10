@@ -2977,3 +2977,23 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
   for(let i=0;i<GL_N;i++){const cx=x0+(i-(GL_N-1)/2)*11,full=i<(P.rch|0);g.beginPath();g.arc(cx,y0,3.6,0,7);g.fillStyle='rgba(0,0,0,.6)';g.fill();
    if(full){g.beginPath();g.arc(cx,y0,2.6,0,7);g.fillStyle='#9fd8ff';g.fill()}else if(i===(P.rch|0)){const k=1-Math.max(0,P.rchT)/GL_T;g.beginPath();g.moveTo(cx,y0);g.arc(cx,y0,2.6,-Math.PI/2,-Math.PI/2+k*Math.PI*2);g.closePath();g.fillStyle='rgba(159,216,255,.55)';g.fill()}
    g.strokeStyle=bad?'#ff4a4a':'#e8f4ff';g.lineWidth=1;g.beginPath();g.arc(cx,y0,3.6,0,7);g.stroke()}}catch(e){}return r}}
+// ===== Delad världsbild för monster i öppna världen (Robin 15:21) =====
+// den spelare som ett monster jagar styr det och skickar position/liv/attack ~7 ggr/s; andra spelare ser samma monster röra sig mot den spelaren
+{const MS={t:0,on:0,last:new Map()};
+ const campById=id=>{try{let c=(Z.camps||[]).find(c=>c.id===id);if(c)return c;const wb=worldBoss();if(wb&&wb.z===Z.z&&wb.camp.id===id)return wb.camp;for(const s of sbCamps())if(s.z===Z.z&&s.camp.id===id)return s.camp;for(const v of v11Camps())if(v.id===id)return v}catch(e){}return null};
+ const _ai=mobAI;mobAI=function(m,dt){const r=m.rem;if(m.cid&&r&&performance.now()-r.t<1500){
+   m.acd-=dt;m.hit-=dt;m.lunge-=dt;const k=Math.min(1,dt*10);m.x+=(r.x-m.x)*k;m.y+=(r.y-m.y)*k;m.aggro=1;
+   const q=peers.get(r.o);if(q){m.tgx=q.x;m.tgy=q.y}return}
+  if(r){m.rem=null;delete m.tgx;delete m.tgy}return _ai.apply(this,arguments)};
+ const _u=update;update=function(dt){const res=_u.apply(this,arguments);try{if(!hero||!Z||typeof room==='undefined'||!room)return res;
+  if(!MS.on&&room.on){MS.on=1;try{room.on('mpos',msg=>{const d=msg.data||{};if(msg.sameTab||!Z||d.z!==Z.z||!Array.isArray(d.a))return;const q=peers.get(msg.peer);if(!q)return;const now=performance.now();
+    for(const e of d.a.slice(0,16)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),x=num(e[1]),y=num(e[2]),h=num(e[3]),lg=e[4]?1:0,dd=num(e[5]);if(!cid)continue;
+     if((Z.cs[cid]&&Z.cs[cid].dead&&Date.now()<Z.cs[cid].dead))continue;
+     let m=mobs.find(o=>o.cid===cid&&!o.dead);
+     if(!m){if(Math.hypot(x-P.x,y-P.y)>1400||mobs.length>=40)continue;const c=campById(cid);if(!c)continue;try{m=mkMobFrom(c.t,c.lv||lvAt(c.x,c.y),x,y,{cid:c.id,rare:c.rare,boss:c.boss,wb:c.wb});m.hp=Math.min(m.mhp,h>0?h:m.mhp);mobs.push(m)}catch(er){continue}}
+     // båda jagas: den som står närmast monstret styr
+     const myD=Math.hypot(m.x-P.x,m.y-P.y);if(m.aggro&&!m.rem&&P.dead<=0&&myD<dd-25)continue;
+     const was=m.rem;m.rem={x,y,o:msg.peer,t:now};if(h>0&&h<m.hp)m.hp=h;if(lg&&!(was&&was.lg))m.lunge=Math.max(m.lunge||0,.25);m.rem.lg=lg}},()=>{})}catch(er){}}
+  MS.t-=dt||0;if(MS.t>0)return res;MS.t=.15;if(P.dead>0)return res;
+  const a=[];for(const m of mobs){if(!m.cid||m.dead||!m.aggro||(m.rem&&performance.now()-m.rem.t<1500))continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>700)continue;a.push([m.cid,Math.round(m.x),Math.round(m.y),Math.round(m.hp),m.lunge>.05?1:0,Math.round(d)]);if(a.length>=16)break}
+  if(a.length&&[...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))room.emit('mpos',{z:Z.z,a}).catch(()=>{})}catch(e){}return res}}
