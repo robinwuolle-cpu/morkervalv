@@ -167,7 +167,7 @@ function addRep(k,v){const before=repLv(hero.rep[k]||0);hero.rep[k]=Math.min(999
 function profUp(k,v){hero.prof[k]=Math.min(100,Math.round((hero.prof[k]+v)*10)/10)}
 let slow=0,flash=0,bolts=[],AC=null;
 function bossFx(x,y,big){slow=big?1.3:.6;flash=big?.9:.45;bolts=[];for(let i=0;i<(big?3:1);i++){const pts=[];const sx=x+(Math.random()-.5)*240,sy=y-520;for(let k=0;k<=10;k++){const t=k/10;pts.push([sx+(x-sx)*t+(Math.random()-.5)*36*(1-t),sy+(y-sy)*t])}bolts.push({pts,t:.55})}snd(big?'boss':'elite')}
-function hurtP(d,pvp,src){if(P.dead>0||buffV('immune')||CIN)return 0;if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}P.lastAct=performance.now();P.stealth=false;if(P.mounted&&!ELEM(hero.mount)){P.mounted=false;msg('Du ramlade av riddjuret')}if(P.em)P.em=null;
+function hurtP(d,pvp,src){if(P.dead>0||buffV('immune')||CIN)return 0;if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();P.stealth=false;if(P.mounted&&!ELEM(hero.mount)){P.mounted=false;msg('Du ramlade av riddjuret')}if(P.em)P.em=null;
  if(buffV('dodge')||Math.random()<S.dodge){pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}
  let dd=d*(1-S.def/(S.def+60))*(.85+Math.random()*.3);if(S.block&&Math.random()<S.block){dd*=.5;pop(P.x,P.y-64,'Blockerat','#d9d9d9')}
  if(pvp)dd*=1-S.res/(S.res+80);const dr=buffV('dr');if(dr)dd*=dr;const df=buffV('def');if(df)dd/=df;

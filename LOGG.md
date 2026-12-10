@@ -47,6 +47,10 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v317 – Claude
+- Rullningen (shift/rullknappen) är nu en undanglidning som i boxning: 0,28 s, ingen volt – kroppen lutar in och sjunker, efterbilder längs vägen och blått skimmer under odödligheten (alla figurer med lk.rl, även bottar).
+- Spelaren: 2 laddningar som laddas om på 4 s var (laddningsprickar under livsmätaren, blinkar rött om man trycker utan laddning), odödlig 0,25 s (förr 1 s), minsta mellanrum 0,3 s. 'Undvek!' + ljud när en träff missar under glidningen.
+
 ### v316 – Claude
 - Siktad heal som träffar en kamrat direkt ger 5 % mana tillbaka bara var 2–5:e träff (slumpas på nytt varje gång).
 

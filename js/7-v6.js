@@ -324,7 +324,7 @@ function pStil6(){hero.wsk=hero.wsk||[];if(!hero.wing)return;const cur=hero.wing
 function pMountUp(){const l=hero.mtl|0;pnlB.append(H3('Riddjur · nivå '+l+' av 10'),Pp('Välj eld- eller molnriddjur under Stil. Varje nivå ger +6 % fart och ett starkare sken. Priset stiger lite för varje nivå.','small'));if(l<10){const c={orb:MTLC[l]};pnlB.append(LI('Förstärk riddjuret till nivå '+(l+1),costTxt(c),'#7fd0ff',Bt('Förstärk',()=>{if(!canPay(c))return;pay(c);hero.mtl=l+1;msg('Riddjuret är nu nivå '+(l+1));snd('lvl');dirty=1;renderPnl()},'gold',!canPay(c))))}}
 /* ---------- per-frame ---------- */
 function v6Update(dt,now){
- P.rollCd=(P.rollCd||0)-dt;if(P.roll){const r=P.roll;r.t+=dt;const k=1-r.t/r.m;move(P,Math.cos(r.a)*440*Math.max(.25,k)*dt,Math.sin(r.a)*440*Math.max(.25,k)*dt);if(Math.random()<.5&&!SETG.lowfx)fx.push({k:'dust',x:P.x,y:P.y+2,t:.45,m:.45});if(r.t>=r.m)P.roll=null}
+ P.rollCd=(P.rollCd||0)-dt;if(P.roll){const r=P.roll;r.t+=dt;const k=1-r.t/r.m;move(P,Math.cos(r.a)*(r.sp||440)*Math.max(.25,k)*dt,Math.sin(r.a)*(r.sp||440)*Math.max(.25,k)*dt);if(Math.random()<.5&&!SETG.lowfx)fx.push({k:'dust',x:P.x,y:P.y+2,t:.45,m:.45});if(r.t>=r.m)P.roll=null}
  if(rollImm()){delete P.db.slow;delete P.db.freeze}
  {const ax=$('#autoX');if(ax.hidden!==!P.auto)ax.hidden=!P.auto}
  if(CIN){CIN.t-=dt;CIN.e=CIN.t>.7?Math.min(1,CIN.e+dt*1.6):Math.max(0,CIN.e-dt*1.6);if(CIN.t<=0)CIN=null}const cs=$('#cinSkip');if(cs&&cs.hidden!==!CIN)cs.hidden=!CIN;

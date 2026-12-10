@@ -2955,3 +2955,25 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
  const fix=o=>{if(!o||!Number.isFinite(o.x))return;if(okP(o)){o._okx=o.x;o._oky=o.y;return}if(o._okx!=null){o.x=o._okx;o.y=o._oky}else{const s=typeof openSpot==='function'&&Z?openSpot(Z,o.x,o.y):null;if(s){o.x=s.x;o.y=s.y}}};
  const _bt=botTick;botTick=function(){const r=_bt.apply(this,arguments);try{for(const b of BOTS)if(!b.dead)fix(b)}catch(e){}return r};
  const _u=update;update=function(){const r=_u.apply(this,arguments);try{if(hero&&P.dead<=0&&!P.leap&&!P.mounted&&Z&&RAIDZ.includes(Z.z))fix(P)}catch(e){}return r}}
+// ===== Undanglidning (Robin 15:08–15:11): snabb glidning som i boxning, 2 laddningar, kort odödlighet med blått skimmer =====
+{const GL_N=2,GL_T=4;P.rch=GL_N;P.rchT=0;
+ roll=function(){if(!hero||P.dead>0||P.roll||P.leap||(P.rollCd||0)>0||P.db.freeze||P.db.stun||CIN)return;
+  if((P.rch|0)<1){P.rchBad=performance.now();return}
+  let mx=0,my=0;if(joy){mx=joy.dx;my=joy.dy}if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
+  const a=Math.hypot(mx,my)>.1?Math.atan2(my,mx):P.face,now=performance.now();P.skid=null;P.roll={t:0,m:.28,a,sp:600};P.rollCd=.3;P.rch--;if(P.rchT<=0)P.rchT=GL_T;
+  P.face=a;P.rollImm=now+250;P.rollSpd=now+500;delete P.db.slow;delete P.db.freeze;P.lastAct=now;P.stealth=false;if(P.em&&P.em.k==='sitt')P.em=null;snd('swing');
+  emit(P.x,P.y-6,6,{e:'earth',sp:70,life:.35,size:6,smoke:1,add:false,flat:1})};
+ const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(hero&&(P.rch|0)<GL_N){P.rchT-=dt||0;if(P.rchT<=0){P.rch=(P.rch|0)+1;P.rchT=P.rch<GL_N?GL_T:0}}}catch(e){}return r};
+ // efterbilder och blått skimmer runt den som glider (alla figurer med lk.rl)
+ let inG=0;const _dh=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
+  if(inG||!lk||lk.rl==null||dead)return _dh.apply(this,arguments);
+  try{if(ref){const tr=ref._gtr||(ref._gtr=[]);if(!tr.length||Math.hypot(tr[tr.length-1].x-x,tr[tr.length-1].y-y)>9)tr.push({x,y});while(tr.length>4)tr.shift();ref._gtt=tm;
+    inG=1;const ga=g.globalAlpha;for(let i=0;i<tr.length-1;i++){g.globalAlpha=ga*(.12+i*.07);_dh.call(this,tr[i].x,tr[i].y,cls,race,lk,f,wk,0,0,0,0,tm,null)}g.globalAlpha=ga;inG=0}}catch(e){inG=0}
+  const r=_dh.apply(this,arguments);
+  try{const imm=ref===P?rollImm():lk.rl<.85;if(imm&&!(typeof SETG!=="undefined"&&SETG.lowfx)){g.save();g.globalCompositeOperation='lighter';const gg=g.createRadialGradient(x,y-40,4,x,y-40,46);gg.addColorStop(0,'rgba(170,215,255,.32)');gg.addColorStop(1,'rgba(120,180,255,0)');g.fillStyle=gg;g.beginPath();g.ellipse(x,y-40,32,52,0,0,7);g.fill();g.restore()}}catch(e){}
+  return r};
+ // två laddningsprickar under livsmätaren
+ const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!hero||P.dead>0||(P.rch|0)>=GL_N&&!(P.rchBad&&performance.now()-P.rchBad<500))return r;const bad=P.rchBad&&performance.now()-P.rchBad<500,x0=Math.round(P.x),y0=Math.round(P.y-97);
+  for(let i=0;i<GL_N;i++){const cx=x0+(i-(GL_N-1)/2)*11,full=i<(P.rch|0);g.beginPath();g.arc(cx,y0,3.6,0,7);g.fillStyle='rgba(0,0,0,.6)';g.fill();
+   if(full){g.beginPath();g.arc(cx,y0,2.6,0,7);g.fillStyle='#9fd8ff';g.fill()}else if(i===(P.rch|0)){const k=1-Math.max(0,P.rchT)/GL_T;g.beginPath();g.moveTo(cx,y0);g.arc(cx,y0,2.6,-Math.PI/2,-Math.PI/2+k*Math.PI*2);g.closePath();g.fillStyle='rgba(159,216,255,.55)';g.fill()}
+   g.strokeStyle=bad?'#ff4a4a':'#e8f4ff';g.lineWidth=1;g.beginPath();g.arc(cx,y0,3.6,0,7);g.stroke()}}catch(e){}return r}}

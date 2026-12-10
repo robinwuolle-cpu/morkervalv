@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=316;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=317;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2681,7 +2681,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  /* rullning = framåtvolt runt figurens mittpunkt (inte en glidning): hela kroppen roterar 360° framåt,
     hoppar upp lite och dras ihop mitt i volten. Efterbilderna är borttagna – de hör till glidning, inte volt.
     L = rörelseriktning på skärmen, så volten alltid går framåt. */
- if(RL!=null){const lift=RE*12;g.translate(0,-48-lift);g.rotate(L*RL*Math.PI*2);g.scale(.88,.88);g.translate(0,48)}
+ if(RL!=null){/* Robin 15:08: undanglidning som i boxning – lutar in och sjunker, ingen volt */g.translate(0,-2*RE);g.rotate(L*(.08+.27*Math.abs(Math.cos(f)))*RE);g.scale(1,1-.12*RE)}
  if(em==='buga')g.rotate(L*.35);if(CC==='stun')g.rotate(Math.sin(tm*3)*.06);if(CC==='freeze'){g.translate(0,1);g.scale(1,.97)}if(spin>0)g.scale(Math.cos(spin*28),1);
  // stridsställning: vapentyp, växlande hugg och utfall
  const wkind=staff?'staff':ranged?'bow':(wb==='Dolk'||wb==='Glaiv')?'quick':'melee';
