@@ -1997,7 +1997,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
     P.mp-=mc;P.acd[i]=ab.cd*S.cdm;try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
    // v243 · ingen i cirkeln eller inget sikte (snabbtryck/handkontroll) → vanligt automatiskt val (den som behöver det mest)
    if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
-   const o=allyF,c0=P.acd[i]||0;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0;if((P.acd[i]||0)>c0&&q.id!=='me')hpoolMana()}}
+   const o=allyF,c0=P.acd[i]||0;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0;if((P.acd[i]||0)>c0&&q.id!=='me'){/* Robin 14:50: mana tillbaka bara var 2–5:e direktträff */if(P._hmN==null)P._hmN=2+(Math.random()*4|0);if(--P._hmN<=0){P._hmN=2+(Math.random()*4|0);hpoolMana()}}}}
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
    P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;
    // Robin 05:23: Försoning ligger kvar på marken i 10 s och läker direkt + var 3:e s; varje läkning 4,2 % svagare än den förra

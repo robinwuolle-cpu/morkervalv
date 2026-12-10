@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v316 – Claude
+- Siktad heal som träffar en kamrat direkt ger 5 % mana tillbaka bara var 2–5:e träff (slumpas på nytt varje gång).
+
 ### v315 – Claude
 - Raidtopplistan: World first per boss (sätts en gång av gruppledaren vid första kill någonsin: namn, klasser, datum, tid, svårighet) och Flest kills (varje spelare räknar upp sig själv, topp 10 visas, 50 sparas). Fält wf och kc i raidlb/<boss>.
 
