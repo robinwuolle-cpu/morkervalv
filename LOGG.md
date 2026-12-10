@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v263 · 2026-12-10 · Claude
+**Kategorier:** Bottar
+- Robin (04:50): DPS-bottar kan också vara **Mage** igen. Turordning: Rogue → Warrior → Paladin → Mage. Mage-boten använder det gamla kitet (Eldklot, Frostnova …) och står på avstånd. Test: fyra DPS-bottar, en av varje, inga ritfel.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v262 · 2026-12-10 · Claude
 **Kategorier:** Balans, Mana
 - Robin (04:48): healer-paladinen gick OOM på 3–4 läkningar. Manakostnaden staplades (nivåskalning × min procentomräkning v225 × läkning ×1,25): Läkande ljus kostade 109 av 630 mana (17 %). Nu har läkande förmågor (alla klasser) ett tak: **högst 7 % av maxmanan**, Heligt ljus 4 %, Försoning och Hymn 10 %.
