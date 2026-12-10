@@ -47,6 +47,11 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v323 – Claude
+- Medan man siktar en heal ritas en streckad grön ring runt en själv med healens räckvidd.
+- När man släpper en siktad heal syns den gröna siktcirkeln hos andra spelare en kort stund ('hvis' k:tc).
+- Klickmarkeringen när man går med musen skickas inte längre till andra (fx-flagga nn; nätverkade fx hoppar över nn).
+
 ### v322 – Claude
 - Läkeffekter delas: träffeffekten när en heal landar (hlBurst5 → 'hvis' k:hb) och den gröna cirkeln med stigande plustecken under läkning över tid (lk.ho) syns hos andra spelare.
 

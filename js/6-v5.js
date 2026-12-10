@@ -128,7 +128,7 @@ function v5Update(dt,now){
   else if(f.k==='puff')emit(f.x,f.y-14,10,{col:'#3a3448',sp:50,life:.7,size:12,smoke:1,add:false,up:20});
   else if(f.k==='spark')emit(f.x,f.y,1,{col:f.c,sp:30,life:.25,size:7});
   else if(f.k==='pillar')emit(f.x,f.y,30,{e:'holy',sp:60,life:1.2,size:6,up:120,jit:40});
-  if(loc&&NETK[f.k]&&f.k!=='shock'&&f.k!=='decal'){const o={k:f.k,x:Math.round(f.x||f.x1||0),y:Math.round(f.y||f.y1||0),r:Math.round(f.r||0),c:f.c,t:+(f.m||.4).toFixed(2)};if(f.k==='beam'){o.x=Math.round(f.x1);o.y=Math.round(f.y1);o.x2=Math.round(f.x2);o.y2=Math.round(f.y2)}netFx(o)}}
+  if(loc&&NETK[f.k]&&!f.nn&&f.k!=='shock'&&f.k!=='decal'){const o={k:f.k,x:Math.round(f.x||f.x1||0),y:Math.round(f.y||f.y1||0),r:Math.round(f.r||0),c:f.c,t:+(f.m||.4).toFixed(2)};if(f.k==='beam'){o.x=Math.round(f.x1);o.y=Math.round(f.y1);o.x2=Math.round(f.x2);o.y2=Math.round(f.y2)}netFx(o)}}
  for(const s of shots){if(!s.sent&&!s.rm){s.sent=1;netFx({k:'sh',x:Math.round(s.x),y:Math.round(s.y),vx:Math.round(s.vx),vy:Math.round(s.vy),sk:s.k,c:s.c,gc:s.gc,l:+s.l.toFixed(2),a:+(s.a||0).toFixed(2)})}
   const e=shotEl(s);if(!e){if(Math.random()<.4)emit(s.x,s.y,1,{col:'#d8c3a0',sp:5,life:.2,size:3});continue}
   const big=s.k==='eld'||s.k==='big';emit(s.x,s.y,big?3:1,{e,a:Math.atan2(-s.vy,-s.vx),spread:.8,sp:big?70:40,life:big?.45:.3,size:big?9:6});if(big&&Math.random()<.3)emit(s.x,s.y,1,{col:'#2a201c',sp:20,life:.9,size:12,smoke:1,add:false,up:20})}

@@ -476,7 +476,7 @@ function hjFx(x,y,r){HJ.push({x,y,r:r||14,t:0})}
    Målet räknas ut FÖRE kastet, med samma regel som respektive case använder (allyheal: samma
    sökning som basfallet, med allyF-respekt; absorb/hotally: spAlly(450,true)).
    Effekten läggs bara på om kastet gick igenom (r!==false) och bara för paladin. */
-function hlBurst5(x,y,rem){if(!rem)try{if(typeof room!=='undefined'&&room&&Z)room.emit('hvis',{k:'hb',z:Z.z,x:Math.round(x),y:Math.round(y)}).catch(()=>{})}catch(e){}try{fx.push({k:'pillar',x,y,t:.7,m:.7},{k:'ring',x,y,r:52,c:'#ffe9a0',t:.5,m:.5})}catch(e){}try{emit(x,y-24,10,{e:'holy',sp:90,life:.7,size:6,up:90,jit:30})}catch(e){}try{if(typeof GFX!=='undefined'&&GQ())GFX.lights.push({x,y:y-24,r:110,c:'#ffe08a',a:.4})}catch(e){}}
+function hlBurst5(x,y,rem){if(!rem)try{if(typeof room!=='undefined'&&room&&Z)room.emit('hvis',{k:'hb',z:Z.z,x:Math.round(x),y:Math.round(y)}).catch(()=>{})}catch(e){}try{fx.push({k:'pillar',x,y,t:.7,m:.7,nn:1},{k:'ring',x,y,r:52,c:'#ffe9a0',t:.5,m:.5,nn:1})}catch(e){}try{emit(x,y-24,10,{e:'holy',sp:90,life:.7,size:6,up:90,jit:30})}catch(e){}try{if(typeof GFX!=='undefined'&&GQ())GFX.lights.push({x,y:y-24,r:110,c:'#ffe08a',a:.4})}catch(e){}}
 {const _ca5=castAb;castAb=function(ab,tg,i,skipCd){let tgt=null;
  try{
   if(ab&&ab.t==='allyheal'){
@@ -1991,7 +1991,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const pickNear=(t,r)=>{let best=null,bd=r;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
  {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'&&!pickNear(tg,ab.r)&&Math.hypot(P.x-tg.x,P.y-tg.y)>ab.r){const q=pickNear(tg,ab.r+30);if(q)tg={x:q.x,y:q.y}}
-  if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';const q=aimed?(pickIn(tg,ab.r)||pickNear(tg,ab.r+30)):null;
+  if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';if(aimed&&!(P.acd[i]>0)&&P.dead<=0)try{if(room)room.emit('hvis',{k:'tc',z:Z.z,x:Math.round(tg.x),y:Math.round(tg.y),r:Math.round(ab.r||60)}).catch(()=>{})}catch(e){}const q=aimed?(pickIn(tg,ab.r)||pickNear(tg,ab.r+30)):null;
    // Robin 12:38: siktat men ingen där → healen landar där du markerade och träffar ingen
    if(aimed&&!q){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;const mc=mpCost(ab);if(P.mp<mc){msg('Inte nog med mana');return}
     P.mp-=mc;P.acd[i]=ab.cd*S.cdm;try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
@@ -3011,6 +3011,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
  room.on('hvis',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;
   if(d.k==='fsz'&&window.FSZQ){const FSZ=window.FSZQ,x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(300,num(d.r)));if(FSZ.length<12){FSZ.push({x,y,r:rr,f:0,t0:performance.now(),nx:1e15,n:0,z:Z.z,rem:1});try{forsStart(x,y,rr,false)}catch(e){}}}
   else if(d.k==='hb'){try{hlBurst5(num(d.x),num(d.y),1)}catch(e){}}
+  else if(d.k==='tc'){const x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(200,num(d.r)));try{fx.push({k:'ring',x,y,r:rr,c:'#7dff9a',t:.6,m:.6,nn:1})}catch(e){}window.TCQ=(window.TCQ||[]).filter(o=>performance.now()-o.t<700);window.TCQ.push({x,y,r:rr,t:performance.now()})}
   else if(d.k==='vb'&&window.VSBEAMS){const to=String(d.to||'');const id=to===String(myLab)?'me':to;if(id==='me'||peers.get(id))window.VSBEAMS.push({id,t0:performance.now(),dur:4000,sp:[]})}},()=>{})}catch(e){}return r}}
 // ===== Monstrens liv stämmer överens (Robin 15:31) =====
 // var 0,4 s skickas livet för skadade lägermonster nära en; mottagaren tar det lägsta, så alla ser samma liv
@@ -3027,3 +3028,8 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
  const _dh=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dh.apply(this,arguments);try{if(lk&&lk.ho&&!dead&&ref&&ref!==P){const a=.35+.15*Math.sin(tm*3);g.save();g.translate(x,y);g.scale(1,.5);
    g.strokeStyle='rgba(125,255,154,'+a+')';g.lineWidth=2;g.beginPath();g.arc(0,0,26,0,7);g.stroke();g.strokeStyle='rgba(255,233,160,'+(a*.7)+')';g.lineWidth=1.2;g.beginPath();g.arc(0,0,20,0,7);g.stroke();g.restore();
    if(Math.random()<.12&&typeof gP==='function')gP({x:x+(Math.random()-.5)*24,y:y-8-Math.random()*30,vy:-40,t:.8,c:Math.random()<.5?'#7dff9a':'#fff3b0',k:'plus',s:2,glow:1})}}catch(e){}return r}}
+
+// ===== Healsikte (Robin 15:39): räckviddsring runt en själv medan man siktar en heal, andras siktcirkel syns när de släpper =====
+{const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{
+  if(AIM&&hero&&P.dead<=0){const ab=abList()[AIM.i];if(ab&&ab.range&&aimIsHeal(ab)){g.save();g.strokeStyle='rgba(125,255,154,.55)';g.lineWidth=2;g.setLineDash([10,8]);g.lineDashOffset=-tm*20;g.beginPath();g.arc(P.x,P.y,ab.range,0,7);g.stroke();g.setLineDash([]);g.fillStyle='rgba(125,255,154,.04)';g.fill();g.restore()}}
+  const q=window.TCQ;if(q&&q.length){const now=performance.now();for(const o of q){const k=1-(now-o.t)/700;if(k<=0)continue;g.save();g.globalAlpha=k;g.strokeStyle='#7dff9a';g.lineWidth=2.5;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.stroke();g.fillStyle='rgba(125,255,154,.12)';g.fill();g.restore()}}}catch(e){}return r}}
