@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v272 – Claude
+- Läkande ljus: 150 mana (fast kostnad). mpCost i 10-v11.js respekterar nu mpFix direkt (omslaget i 11-start.js kunde inte skriva över const).
+
 ### v271 – Claude
 - Välsignelse: inget sikte, väljer automatiskt den allierade med lägst HP (eller valt mål). Gyllene ljuspelare från himlen pulserar 4 s över målet.
 - Fix: mpCost-omslaget kastade fel (const) och stoppade resten av 11-start.js – nu i try.
