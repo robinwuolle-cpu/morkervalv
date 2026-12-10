@@ -47,6 +47,10 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v271 – Claude
+- Välsignelse: inget sikte, väljer automatiskt den allierade med lägst HP (eller valt mål). Gyllene ljuspelare från himlen pulserar 4 s över målet.
+- Fix: mpCost-omslaget kastade fel (const) och stoppade resten av 11-start.js – nu i try.
+
 ### vNNN · ÅÅÅÅ-MM-DD · Vem
 **Kategorier:** …
 - Vad som ändrades (en rad per sak, skrivet för någon som inte var med)

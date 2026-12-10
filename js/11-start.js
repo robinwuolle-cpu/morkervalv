@@ -2409,4 +2409,31 @@ const GW_R=170;
   d:'Läker den som behöver det mest och studsar till 2 kamrater i närheten: 15 %, 7 % och 3,5 % av livet'});delete o.aimT;delete o.aim;delete o.allyAim;delete o.ground;delete o.r;delete o.range;return o};
  {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(LL)}catch(e){return l}}}
  if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(LL)}catch(e){return l}}}
- if(typeof mpCost==='function'){const _mc=mpCost;mpCost=function(ab){return ab&&ab.mpFix?ab.mp:_mc.apply(this,arguments)}}}
+ try{if(typeof mpCost==='function'){const _mc=mpCost;mpCost=function(ab){return ab&&ab.mpFix?ab.mp:_mc.apply(this,arguments)}}}catch(e){}}
+// ===== Välsignelse (Robin 05:34): automatiskt mål (den som behöver det mest) + gult ljus från himlen som pulserar i 4 s =====
+{
+ const VS=a=>{if(!a||a.n!=='Välsignelse')return a;const o=Object.assign({},a);delete o.aimT;delete o.aim;delete o.allyAim;delete o.ground;delete o.r;delete o.range;return o};
+ {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(VS)}catch(e){return l}}}
+ if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(VS)}catch(e){return l}}}
+ const BEAMS=[];
+ const posOf=id=>id==='me'?(P.dead>0?null:P):((typeof BOTS!=='undefined'&&BOTS.find(b=>b.id===id))||peers.get(id)||null);
+ {const _ua=useAb;useAb=function(i,tg){const ab=abList()[i];if(!ab||ab.n!=='Välsignelse')return _ua.apply(this,arguments);
+  let id='me';try{if(allyF&&allyF!=='me'&&posOf(allyF))id=allyF;else{const q=spAlly(450,true);id=!q||q.self?'me':q.id}}catch(e){}
+  const a0=P.acd[i],o=allyF;allyF=id;let r;try{r=_ua.call(this,i)}finally{allyF=o}
+  if(P.acd[i]>a0+.05)BEAMS.push({id,t0:performance.now(),dur:4000,sp:[]});return r}}
+ {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const now=performance.now();
+  for(let i=BEAMS.length-1;i>=0;i--){const B=BEAMS[i],k=(now-B.t0)/B.dur;const t=posOf(B.id);if(k>=1||!t){BEAMS.splice(i,1);continue}
+   const x=t.x,y=t.y,top=y-420,pul=.65+.35*Math.sin(now/120),fade=Math.min(1,k*6,(1-k)*5),w=26+8*pul;g.save();g.globalCompositeOperation='lighter';
+   // pelare av ljus
+   let gr=g.createLinearGradient(x,top,x,y);gr.addColorStop(0,'rgba(255,240,170,0)');gr.addColorStop(.35,'rgba(255,225,120,'+(.35*fade*pul)+')');gr.addColorStop(1,'rgba(255,245,190,'+(.7*fade)+')');
+   g.fillStyle=gr;g.beginPath();g.moveTo(x-w*.55,top);g.lineTo(x+w*.55,top);g.lineTo(x+w,y-6);g.lineTo(x-w,y-6);g.closePath();g.fill();
+   // inre kärna
+   gr=g.createLinearGradient(x,top,x,y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,235,'+(.8*fade)+')');g.fillStyle=gr;g.fillRect(x-4-3*pul,top,8+6*pul,y-top-6);
+   // pulserande ring på marken
+   for(let j=0;j<2;j++){const ph=((now/700)+j*.5)%1;g.strokeStyle='rgba(255,215,90,'+((1-ph)*.8*fade)+')';g.lineWidth=3;g.beginPath();g.ellipse(x,y,18+ph*46,(18+ph*46)*.45,0,0,7);g.stroke()}
+   g.fillStyle='rgba(255,230,140,'+(.35*fade*pul)+')';g.beginPath();g.ellipse(x,y,30,13,0,0,7);g.fill();
+   // fallande gnistor
+   if(B.sp.length<18&&Math.random()<.5)B.sp.push({x:x+(Math.random()-.5)*w*1.4,y:top+Math.random()*80,v:160+Math.random()*140});
+   const dt=1/60;g.fillStyle='rgba(255,250,200,'+fade+')';for(let s=B.sp.length-1;s>=0;s--){const p=B.sp[s];p.y+=p.v*dt;if(p.y>y-4){B.sp.splice(s,1);continue}g.fillRect(p.x-1.5,p.y-1.5,3,3)}
+   g.restore()}}catch(e){}return r}}
+}
