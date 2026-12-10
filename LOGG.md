@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v255 · 2026-12-10 · Claude
+**Kategorier:** Buggfix, Bottar
+- Robin (04:21): bilden frös när DPS-bottar kallats (spelet gick men ritades inte). Mitt fel i v253: bottarnas utseende använde rustnings-/vapennamn som inte finns (`Läder`, `Tvåhandssvärd`, `Dolkar`, `Hammare`) → `torso()` fick färgen `undefined` och ritningen kraschade varje bildruta. Nu giltiga namn (`Läderrustning`/`Dolk`, `Brynja`/`Yxa`, `Pansar`/`Klubba` + sköld). Test: fyra bottar, inga ritfel, figurerna syns.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v254 · 2026-12-10 · Claude
 **Kategorier:** Mobil, Buggfix
 - Robin (04:19): kunde inte gå efter att ha kallat på bottar. Gruppramen `#partyF` (fast, z 30, top 215) växte med 5 rader över vänstra sidan där man drar spaken och fångade trycken. På pekskärm (`pointer:coarse`) är ramen nu `pointer-events:none` och kompaktare (132 px bred). Test: tryck mitt på ramen går igenom till spelytan (`#cv`). Att välja vän genom att trycka på ramen går inte på mobil; läkningar väljer den som behöver det mest.

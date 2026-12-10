@@ -2339,7 +2339,7 @@ function enemyMotion(m,now=performance.now()){
 }
 // ===== DPS-bottar (Robin 04:15): inte bara mages – de turas om att bli Rogue, Warrior (DPS) och Paladin (Vedergällning) =====
 {
- const DPSC=[{cls:'rogue',lk:{h:'Huva',a:'Läder',w:'Dolkar'}},{cls:'krigare',lk:{h:'Hjälm',a:'Pansar',w:'Tvåhandssvärd'}},{cls:'paladin',lk:{h:'Hjälm',a:'Pansar',w:'Hammare'}}];
+ const DPSC=[{cls:'rogue',lk:{h:'Huva',a:'Läderrustning',w:'Dolk'}},{cls:'krigare',lk:{h:'Hjälm',a:'Brynja',w:'Yxa'}},{cls:'paladin',lk:{h:'Hjälm',a:'Pansar',w:'Klubba',sh:1}}];
  let dpsI=0;
  {const _ba=botAdd;botAdd=function(role){if(role!=='dps')return _ba.apply(this,arguments);const n0=BOTS.length,old=BOTDEF.dps;const c=DPSC[dpsI++%DPSC.length];
   BOTDEF.dps=Object.assign({},old,{cls:c.cls,lk:c.lk});try{return _ba.apply(this,arguments)}finally{BOTDEF.dps=old;const b=BOTS[n0];if(b&&b.role==='dps'){b.n='Bot-'+CL[c.cls].n+BOTS.filter(x=>x.role==='dps'&&x.c===c.cls).length;try{botStats()}catch(e){}}}}}
