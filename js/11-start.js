@@ -2860,14 +2860,16 @@ const CURST={vendor:'coin',ah:'coin',qm:'coin',homeshop:'coin',hbut:'coin',kock:
 // ===== Raidtopplista (Robin 13:45): topp 10 snabbaste kill, mest skada och mest läkning per boss, synlig för hela servern =====
 // Firestore: raidlb/<boss> = {fast:[{t,ns,nb,df,d}], dmg:[{n,c,v,ps,t,df,d}], heal:[…]} – sorteras på tid resp. skada/läkning per sekund
 const RLB_BOSS=[['raid_0','Gravvaktaren'],['raid_1','Frostdrottningen'],['raid_2','Själaslukaren'],['raid_3','Ärkedemonen'],['drake','Nidhögg'],['raid2_b0','Frostväktaren'],['raid2_b1','Isvävaren'],['raid2_b2','Isdrottningen']];
-const RLB={f:null,cast:0,bot:0,tk:0,sel:'raid_0',data:{},sub:null};
-function rlbStart(){if(RLB.f||!hero||P.dead>0)return;const b=rlbNow();if(b)RLB.f={key:b.key,i:b.i,m:b.m,df:b.df,z:Z.z,t0:Date.now(),dmg:0,heal:0}}
+const RLB={f:null,cast:0,bot:0,inBot:0,tk:0,sel:'raid_0',data:{},sub:null};
+function rlbStart(){if(RLB.f||!hero)return;const b=rlbNow();if(b)RLB.f={key:b.key,i:b.i,m:b.m,df:b.df,z:Z.z,t0:Date.now(),dmg:0,heal:0,bots:{}}}
 function rlbAddDmg(d){if(RLB.bot||!(d>0))return;rlbStart();if(RLB.f)RLB.f.dmg+=d}
-function rlbAddHeal(v){if(RLB.f&&RLB.cast&&v>0)RLB.f.heal+=v}
+function rlbAddHeal(v){if(!RLB.f||!(v>0))return;if(RLB.cast)RLB.f.heal+=v;else if(RLB.inBot){const hb=BOTS.find(b=>b.role==='heal'&&!b.dead);if(hb){const e=RLB.f.bots[hb.id]=RLB.f.bots[hb.id]||{n:hb.n,c:hb.c,dmg:0,heal:0};e.heal+=v}}}
 {const _rh=raHit;raHit=function(d,m){const r=_rh.apply(this,arguments);rlbAddDmg(+d||0);return r}}
 {const _dh=drHit;drHit=function(d){const r=_dh.apply(this,arguments);rlbAddDmg(+d||0);return r}}
 {const _hm=hitMob;hitMob=function(m,d,o){const h0=m&&m.hp;const r=_hm.apply(this,arguments);try{if(m&&Z&&Z.z==='raid2'&&m.boss&&!RLB.bot&&h0>m.hp)rlbAddDmg(h0-m.hp)}catch(e){}return r}}
-{const _bh=botHitTarget;botHitTarget=function(){RLB.bot++;try{return _bh.apply(this,arguments)}finally{RLB.bot--}}}
+{const _bh=botHitTarget;botHitTarget=function(b,m,d){RLB.bot++;try{return _bh.apply(this,arguments)}finally{RLB.bot--;try{if(b&&m&&(m.ri!=null||m.raidb||m===DM||m.drb||(m.boss&&Z&&Z.z==='raid2'))&&d>0){rlbStart();if(RLB.f){const e=RLB.f.bots[b.id]=RLB.f.bots[b.id]||{n:b.n,c:b.c,dmg:0,heal:0};e.dmg+=d}}}catch(e){}}}}
+// bottarnas läkning (Robin 13:51: räkna med bottar) – det som läks under bottarnas tur tillskrivs healerbotten
+{const _bt=botTick;botTick=function(){RLB.inBot++;try{return _bt.apply(this,arguments)}finally{RLB.inBot--}}}
 // läkning räknas bara medan spelaren själv kastar (inte när andra läker en)
 {const _ua=useAb;useAb=function(){RLB.cast++;try{return _ua.apply(this,arguments)}finally{RLB.cast--}}}
 {const _he=heal;heal=function(f){const h0=P.hp;const r=_he.apply(this,arguments);try{rlbAddHeal(P.hp-h0)}catch(e){}return r}}
@@ -2878,11 +2880,11 @@ function rlbNow(){if(!Z)return null;
  if(Z.z==='drake'){const s=drState();return s&&s.h>0&&s.h<s.m?{key:'drake',df:s.df||0}:null}
  if(Z.z==='raid2'){for(const m of mobs)if(m.boss&&!m.dead&&m.hp>0&&m.hp<m.mhp&&String(m.cid||'').startsWith('raid2:'))return{key:'raid2_'+String(m.cid).split(':')[1],m,df:0}}
  return null}
-function rlbEnd(){const F=RLB.f;if(!F)return null;
+function rlbEnd(){const F=RLB.f;if(!F)return null;if(P.dead>0&&!BOTS.some(b=>!b.dead)&&![...peers.values()].some(q=>!q.bot&&!q.dead&&Z&&q.z===Z.z))return'wipe';const full=x=>{if(!x){F.fullT=0;return null}const n=Date.now();if(!F.fullT)F.fullT=n;return n-F.fullT>10000?'wipe':null};
  if(!Z||Z.z!==F.z)return'wipe';
- if(F.z==='raid'){const s=raState();if(!s)return null;if(s.bs&&s.bs.some(b=>b.i===F.i&&b.h>0))return s.bs.find(b=>b.i===F.i).h>=s.bs.find(b=>b.i===F.i).m?'wipe':null;return(s.kl||[]).some(k=>k.i===F.i&&num(k.k)>=F.t0-5000)?'kill':'wipe'}
- if(F.z==='drake'){const s=drState();if(!s)return null;if(s.h<=0||s.dd)return'kill';return s.h>=s.m?'wipe':null}
- if(F.z==='raid2'){const m=F.m;if(!m||m.dead||m.hp<=0)return'kill';return m.hp>=m.mhp?'wipe':null}
+ if(F.z==='raid'){const s=RA.lead?{bs:RA.bs.map(b=>({i:b.i,h:b.hp,m:b.mhp})),kl:RA.kl}:raRemote;if(!s)return null;if(s.bs&&s.bs.some(b=>b.i===F.i&&b.h>0))return null;return(s.kl||[]).some(k=>k.i===F.i&&num(k.k)>=F.t0-5000)?'kill':'wipe'}
+ if(F.z==='drake'){const s=drState();if(!s)return null;if(s.h<=0||s.dd)return'kill';return full(s.h>=s.m-1)}
+ if(F.z==='raid2'){const m=F.m;if(!m||m.dead||m.hp<=0)return'kill';return full(m.hp>=m.mhp-1)}
  return null}
 async function rlbSubmit(F,secs){if(!db||!hero)return;try{const lead=F.z==='raid'?RA.lead:F.z==='drake'?DR.lead:(!P.party||P.party.lead===myLab);
   const r=db.collection('raidlb').doc(F.key),s=await r.get(),d=s.exists?s.data():{};const now=Date.now(),cut=(a,k,dir)=>a.sort((x,y)=>dir*(num(x[k])-num(y[k]))).slice(0,10);
@@ -2890,12 +2892,14 @@ async function rlbSubmit(F,secs){if(!db||!hero)return;try{const lead=F.z==='raid
   if(lead){const ns=[hero.name];if(P.party)for(const m of P.party.mem)if(m.p!==myLab&&m.n)ns.push(String(m.n).slice(0,20));o.fast.push({t:Math.round(secs*10)/10,ns:ns.slice(0,6),nb:BOTS.filter(b=>!b.dead||1).length,df:F.df,d:now});o.fast=cut(o.fast,'t',1)}
   if(F.dmg>0){o.dmg.push({n:hero.name,c:hero.cls,v:Math.round(F.dmg),ps:Math.round(F.dmg/secs),t:Math.round(secs),df:F.df,d:now});o.dmg=cut(o.dmg,'ps',-1)}
   if(F.heal>0){o.heal.push({n:hero.name,c:hero.cls,v:Math.round(F.heal),ps:Math.round(F.heal/secs),t:Math.round(secs),df:F.df,d:now});o.heal=cut(o.heal,'ps',-1)}
+  for(const e of Object.values(F.bots||{})){if(e.dmg>0)o.dmg.push({n:e.n,c:e.c,bot:1,v:Math.round(e.dmg),ps:Math.round(e.dmg/secs),t:Math.round(secs),df:F.df,d:now});if(e.heal>0)o.heal.push({n:e.n,c:e.c,bot:1,v:Math.round(e.heal),ps:Math.round(e.heal/secs),t:Math.round(secs),df:F.df,d:now})}
+  o.dmg=cut(o.dmg,'ps',-1);o.heal=cut(o.heal,'ps',-1);
   await r.set(o);RLB.data[F.key]=o;
-  const rank=(a,v,k)=>a.findIndex(e=>e.d===now&&(k?e[k]===v:1))+1;const rf=lead?rank(o.fast):0,rd=F.dmg>0?rank(o.dmg):0,rh=F.heal>0?rank(o.heal):0;
+  const rank=a=>a.findIndex(e=>e.d===now&&!e.bot&&(!e.n||e.n===hero.name))+1;const rf=lead?rank(o.fast):0,rd=F.dmg>0?rank(o.dmg):0,rh=F.heal>0?rank(o.heal):0;
   const bits=[];if(rf)bits.push('snabbast #'+rf);if(rd)bits.push('skada #'+rd);if(rh)bits.push('läkning #'+rh);if(bits.length)msg('Raidtopplistan: '+bits.join(' · ')+'!')}catch(e){}}
 {const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{RLB.tk-=dt||0;if(RLB.tk>0||!hero)return r;RLB.tk=.4;if(typeof room!=='undefined'&&room)rlbHook();
   if(!RLB.f)rlbStart();
-  else{const e=rlbEnd();if(e){const F=RLB.f;RLB.f=null;if(e==='kill'){const secs=Math.max(1,(Date.now()-F.t0)/1000);if(F.dmg>0||F.heal>0)rlbSubmit(F,secs)}}}}catch(e){}return r}}
+  else{const e=rlbEnd();if(e){const F=RLB.f;RLB.f=null;if(e==='kill'){const secs=Math.max(1,(Date.now()-F.t0)/1000);if(F.dmg>0||F.heal>0||Object.keys(F.bots||{}).length)rlbSubmit(F,secs)}}}}catch(e){}return r}}
 // panel
 const fmtSec=s=>{s=Math.round(num(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},DFN=['Normal','Heroisk','Mytisk'];
 function rlbLoad(k){if(!db)return;try{db.collection('raidlb').doc(k).get().then(s=>{RLB.data[k]=s.exists?s.data():{};if(pnlK==='raidlb')renderPnl()}).catch(()=>{})}catch(e){}}

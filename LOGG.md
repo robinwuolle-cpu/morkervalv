@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v311 – Claude
+- Raidtopplistan räknar med bottar (Robin 13:51): bottarnas skada (botHitTarget på boss) och healerbottens läkning skickas in som egna rader (bot:1). Fix: stridsslut i raid upptäcktes inte (syntaxfel i rlbEnd), falska wipes vid fullt liv borttagna.
+
 ### v310 – Claude
 - Raidtopplista (hela servern): per boss (Gravvaktaren, Frostdrottningen, Själaslukaren, Ärkedemonen, Nidhögg, Frostväktaren, Isvävaren, Isdrottningen) topp 10 snabbaste kill (gruppledaren skickar tid + namn + antal bottar + svårighet), mest skada/s och mest läkning/s (varje spelare skickar sitt eget). Firestore-samling raidlb/<boss> (täcks av befintliga regeln för delade samlingar).
 - Spårning: raHit/drHit/hitMob(raid2-boss) för egen skada (ej bottar), läkning bara när man själv kastar (useAb, Försoning-tick, heal/botHeal/heal-emit). Strid startar vid första skada, slutar vid kill (kl-lista/drakens liv/mobb död) eller wipe (kastas).
