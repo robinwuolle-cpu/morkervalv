@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v264 · 2026-12-10 · Claude
+**Kategorier:** Raid, Bottar, Buggfix
+- `raGrp()` räknade bottar bara via `peers` (z==='raid'), där de ofta saknades → raiden trodde att du var ensam och gav bossen solo-skalning (skada ×2,5, rustning ×4). Nu räknas levande bottar direkt från `BOTS` (0,5 var). Med 3 bottar: grupp 2,5 → skada ×1,6, rustning ×2.
+**Filer:** `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v263 · 2026-12-10 · Claude
 **Kategorier:** Bottar
 - Robin (04:50): DPS-bottar kan också vara **Mage** igen. Turordning: Rogue → Warrior → Paladin → Mage. Mage-boten använder det gamla kitet (Eldklot, Frostnova …) och står på avstånd. Test: fyra DPS-bottar, en av varje, inga ritfel.

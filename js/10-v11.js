@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=263;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=264;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1274,7 +1274,7 @@ let raRemote=null,raOn=0,raMeleeCd={},raAddT=12;const raSeenK=new Set(),raAoe=ne
 /* raidboss-intro i 3D: 2D-canvasen ligger under 3D-iframen i zonerna, så en CIN-text syns aldrig där — introt skickas i stället som banner till 3D-vyn (js/15-zon3d.js läser raidBan) */
 let raidBan=null;
 function zone3dOn(){try{const f=document.getElementById('zon3d');return!!(f&&f.style.display!=='none')}catch(e){return false}}
-function raGrp(){if(typeof Z==='undefined'||!Z||Z.z!=='raid'||typeof peers==='undefined')return 9;let n=1;for(const q of peers.values())if(q.z==='raid'&&!q.dummy)n+=String(q.id).startsWith('bot:')?.5:1;return n}
+function raGrp(){if(typeof Z==='undefined'||!Z||Z.z!=='raid'||typeof peers==='undefined')return 9;let n=1;for(const q of peers.values())if(q.z==='raid'&&!q.dummy&&!String(q.id).startsWith('bot:'))n+=1;if(typeof BOTS!=='undefined')for(const b of BOTS)if(!b.dead)n+=.5;return n}
 const raSolo=()=>{const n=raGrp();return n<2?{a:4,d:2.5}:n<3?{a:2,d:1.6}:{a:1,d:1}};
 const raMul=n=>{const o=raSolo();return{hp:Math.pow(10,n-1),dmg:Math.pow(3,n-1)*o.d,arm:(1+.25*(n-1))*o.a}};
 {const _gzRA=genZone;genZone=function(z){const Zn=_gzRA(z);if(z==='raid'){Zn.rtorch=[];for(let i=0;i<4;i++){const a=RTK[i]/12*Math.PI*2,x=(20.5+Math.cos(a)*13)*T,y=(20.5+Math.sin(a)*13)*T;Zn.rtorch.push({x,y,i});Zn.torches=Zn.torches.filter(t=>Math.hypot(t.x-x,t.y-y)>4)}}return Zn}}
