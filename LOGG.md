@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v284 – Claude
+- Alla raider (raid, raid2, drake): död spelare och bottar återuppstår inte medan en bosstrid pågår (raidFight()). När striden är över: spelaren efter 5 s, bottar som vanligt. Dör hela gruppen räknas striden som förlorad och alla återuppstår. Ersätter 2-minutersväntan.
+
 ### v283 – Claude
 - Själaslukaren: blodpölar → eldområden (brinner 10 s, 250–350 vid nedslag, −3 %/s, bossen läker inte). Den vansinniga (spelare eller bott) undviker elden.
 

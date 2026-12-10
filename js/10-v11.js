@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=283;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=284;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2248,7 +2248,7 @@ function botCastAb(b,pick,en){
 function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();return}
  const en=botEnemy();
  for(const [i,b] of BOTS.entries()){b.swing=Math.max(0,b.swing-dt*3);
-  if(b.dead){b.resp-=dt;if(b.resp<=0&&P.dead<=0){b.dead=0;b.hp=b.mhp*.6;const s=openSpot(Z,P.x,P.y+40)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y;msg(b.n+' är tillbaka')}continue}
+  if(b.dead){b.resp-=dt;if(typeof raidFight==='function'&&raidFight())b.resp=Math.max(b.resp,1);if(b.resp<=0&&P.dead<=0){b.dead=0;b.hp=b.mhp*.6;const s=openSpot(Z,P.x,P.y+40)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y;msg(b.n+' är tillbaka')}continue}
   if(b.role==='tank'&&b.talLvl!==hero.lvl){b.tal=botTankTal();b.talLvl=hero.lvl} /* talangerna växer med hjältens nivå */
   b.cd-=dt;b.gcd=Math.max(0,(b.gcd||0)-dt);b.acd=b.acd||{};for(const k in b.acd)b.acd[k]-=dt;
   if(b.buff){b.buff.t-=dt;if(b.buff.t<=0)b.buff=0}
@@ -3458,7 +3458,7 @@ let binSel=null;
 function binBtn(it,worn){const ask=binSel===it.id;return Bt(ask?'Säker? Tryck igen':'🗑 Släng',()=>{if(it.lk){msg('Föremålet är låst · lås upp det först');return}if(!ask){binSel=it.id;renderPnl();return}binSel=null;if(worn)hero.eq[it.s]=null;else hero.bag=hero.bag.filter(x=>x.id!==it.id);sel=null;recalc();LK=look();try{LKF=lkFull()}catch(e){}dirty=1;msg(it.n+' slängdes');renderPnl()},ask?'red':'')}
 const RAIDZ=['raid','raid2','drake'];
 {const _dieR=die;die=function(pvp){_dieR(pvp);if(Z&&RAIDZ.includes(Z.z)){P.dead=120;msg('Du har fallit i raiden · du återuppstår om 2 minuter')}}}
-{const _wR=drawWeather;drawWeather=function(){_wR.apply(this,arguments);try{if(P.dead>0&&hero&&Z&&RAIDZ.includes(Z.z)){const t=Math.ceil(P.dead),t2='Du återuppstår om '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');g.save();g.setTransform(1,0,0,1,0,0);const fy=g.canvas.height*.53;g.font='800 '+Math.round(g.canvas.height*.055)+'px Cinzel,serif';g.textAlign='center';g.lineWidth=Math.max(4,g.canvas.height*.008);g.strokeStyle='#000';g.strokeText(t2,g.canvas.width/2,fy);g.fillStyle='#ffd9a0';g.fillText(t2,g.canvas.width/2,fy);g.restore()}}catch(e){}}}
+{const _wR=drawWeather;drawWeather=function(){_wR.apply(this,arguments);try{if(P.dead>0&&hero&&Z&&RAIDZ.includes(Z.z)){const t=Math.ceil(P.dead),t2=(typeof raidFight==='function'&&raidFight())?'Du återuppstår när striden är över':'Du återuppstår om '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');g.save();g.setTransform(1,0,0,1,0,0);const fy=g.canvas.height*.53;g.font='800 '+Math.round(g.canvas.height*.055)+'px Cinzel,serif';g.textAlign='center';g.lineWidth=Math.max(4,g.canvas.height*.008);g.strokeStyle='#000';g.strokeText(t2,g.canvas.width/2,fy);g.fillStyle='#ffd9a0';g.fillText(t2,g.canvas.width/2,fy);g.restore()}}catch(e){}}}
 {let bt=0;const _uBS=update;update=function(dt,now){_uBS.apply(this,arguments);bt-=dt||0;if(bt<=0){bt=2;try{if(typeof BOTS!=='undefined'&&BOTS.length)botStats()}catch(e){}}}}
 /* =================== svåra raider: svårighetsgrad, tank-byte, soak, avbryt, markörer, rop, wipe-analys, sikte =================== */
 const HRZ=['drake','raid'];

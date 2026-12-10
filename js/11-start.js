@@ -2657,3 +2657,15 @@ function hkBeamsStart(){const until=performance.now()+8000;HKBEAM.length=0;
    g.fillStyle=col(.95);for(let k=0;k<6;k++){const u=(tm*.9+k/6)%1,px=(1-u)*(1-u)*x+2*(1-u)*u*mx+u*u*bx,py=(1-u)*(1-u)*y+2*(1-u)*u*my+u*u*by;g.beginPath();g.arc(px,py,3.5,0,7);g.fill()}
    g.strokeStyle=col(.7);g.lineWidth=2;g.beginPath();g.ellipse(x,t.y+4,26+3*Math.sin(tm*6),10,0,0,7);g.stroke();
    g.restore()}}catch(e){}return r}}
+// ===== Raider: ingen återupplivning förrän gruppen är ur strid (Robin 11:39) =====
+function raidFight(){try{if(!Z||!RAIDZ.includes(Z.z))return false;
+  // lever någon i gruppen? annars är striden förlorad och alla får återuppstå
+  let alive=P.dead<=0;if(!alive)for(const b of BOTS)if(!b.dead){alive=true;break}
+  if(!alive)for(const q of peers.values())if(!q.bot&&!q.dead&&q.z===Z.z){alive=true;break}
+  if(!alive)return false;
+  if(Z.z==='raid'){if(RA.lead&&RA.init){for(const b of RA.bs)if(b.hp>0)return true}else if(raRemote&&raRemote.bs){for(const b of raRemote.bs)if(b.h>0)return true}}
+  if(Z.z==='drake'){if(DR.lead&&DR.init){if(DR.hp>0&&DR.hp<DR.mhp)return true}else if(drRemote&&drRemote.h>0&&drRemote.h<drRemote.m)return true}
+  for(const m of mobs)if(!m.dead&&m.hp>0&&(m.boss||m.wb||m.raidb)&&m.hp<m.mhp)return true;
+  return false}catch(e){return false}}
+{const _d=die;die=function(){const r=_d.apply(this,arguments);try{if(Z&&RAIDZ.includes(Z.z)){P.dead=5;msg('Du har fallit · du återuppstår när gruppen är ur strid')}}catch(e){}return r}
+ const _u=update;update=function(dt){try{if(P.dead>0&&Z&&RAIDZ.includes(Z.z)&&raidFight())P.dead=Math.max(P.dead,1.5)}catch(e){}return _u.apply(this,arguments)}}
