@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v294 – Claude
+- Sköldens gupp vid löpning neråt/uppåt mjukare: höjden jämnas ut (ref._shY), övergång mellan stå/springa glider (ref._shK) i stället för att hoppa, jämn sinusgupp.
+
 ### v293 – Claude
 - När man springer rakt ner/upp sitter skölden fast vid axeln och guppar lite i takt med stegen i stället för att följa armsvingen in bakom kroppen.
 

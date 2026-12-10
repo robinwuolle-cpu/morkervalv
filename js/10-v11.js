@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=293;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=294;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2774,7 +2774,10 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}if(ranged&&Math.sin(wa)*sT<0)g.scale(1,-1);GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{if(!lk.sh||dead)return;const fz2=Math.abs(cP)*.6+.4,pin=run&&!att&&Math.abs(cP)>.35,os=(pin?a.sh[0]:a.ha[0])>=0?1:-1;g.save();
   // Robin 12:42: springer man rakt ner/upp följer skölden inte armsvingen, den guppar bara lite upp och ner
-  if(pin)g.translate(a.sh[0]+os*(3+4.5*Math.abs(cP)),a.sh[1]+12+Math.sin(ph*Math.PI*2)*1.3);else g.translate(a.ha[0]+os*4.5*Math.abs(cP),a.ha[1]-3);g.scale(1.25*Math.max(.35,a.sh[2]>=0?1-.5*sP:.5),1.25);
+  {const ux=a.ha[0]+os*4.5*Math.abs(cP),uy=a.ha[1]-3,px=a.sh[0]+os*(3+4.5*Math.abs(cP)),py=a.sh[1]+12;let k=pin?1:0,sy=py;
+   if(ref){const dtt=Math.min(.1,Math.max(0,tm-(ref._shT||tm)));ref._shT=tm;ref._shK=(ref._shK==null?k:ref._shK)+(k-(ref._shK==null?k:ref._shK))*Math.min(1,dtt*8);k=ref._shK;
+    ref._shY=ref._shY==null?py:ref._shY+(py-ref._shY)*Math.min(1,dtt*6);sy=ref._shY}
+   const bob=Math.sin(tm*8.5)*1.6*k;g.translate(ux+(px-ux)*k,uy+(sy-uy)*k+bob)}g.scale(1.25*Math.max(.35,a.sh[2]>=0?1-.5*sP:.5),1.25);
   if(lk.sh===2){// tornsköld: hög kopparram med nitar, mörk järnplatta med inristat märke och taggar på ytterkanten
    g.translate(0,3);g.scale(1.4,1.4);
    const sp=W||'#7a6a8a',spd=W||'#4a3a5a';const sx=os;for(const [yy,ln] of [[-9,9],[-1,11],[7,8]]){g.beginPath();g.moveTo(sx*10,yy-2.4);g.quadraticCurveTo(sx*(10+ln*.7),yy-1.5,sx*(10+ln),yy+2.5);g.quadraticCurveTo(sx*(10+ln*.5),yy+.6,sx*10,yy+2.4);g.closePath();g.fillStyle=sp;g.fill();g.strokeStyle=W||'#2a1e30';g.lineWidth=.9;g.stroke();if(!W){g.strokeStyle=spd;g.lineWidth=.6;g.beginPath();g.moveTo(sx*10,yy+1.2);g.quadraticCurveTo(sx*(10+ln*.6),yy+.4,sx*(10+ln*.95),yy+2.2);g.stroke()}}
