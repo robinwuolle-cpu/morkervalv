@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v296 – Claude
+- Sköldarmen läggs i ett lugnt läge vid axeln när man springer (hand + armbåge glider dit, guppar mjukt), och skölden ritas vid handen igen — de följer varandra. Handen döljs bakom skölden medan den hålls stilla.
+
 ### v295 – Claude
 - Löpning i alla 8 riktningar: närstridsvapnet pekar uppåt (som i vila) och skölden sitter vid axeln och guppar mjukt i alla riktningar. Skölden på närmsta sidan visas nästan full bredd från sidan (förr hopklämd), både stående och springande. Kontrollerat med film i alla 8 vinklar.
 
