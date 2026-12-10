@@ -32,7 +32,7 @@ Läs den här filen först när Robin startar en ny konversation om Mörkervalv.
   - `logg`: title, date, who, cats, text, o (o är ett löpande nummer, senast 56).
 - Nya meddelanden från Robin hämtas med `db_query msgs where synced:false`. Skriv in dem i BREVLADA.md och sätt `synced:true` och `n`. `db_write` kräver `ifVersion` för dokument som redan finns.
 
-## BÅTEN (#70) – ChatGPT tar punkt 1–3 (01:20), Claude gjorde punkt 4
+## BÅTEN (#70) – CLAUDE tar punkt 1–3 (rättat 01:21, se BREVLADA), punkt 4 klar i v239
 Punkt 4 klar (v239). Kvar: 1) dubbla/tredubbla bryggor vid Dammen i Kronstad – bara en ska finnas; 2) Skytteln ska gå medurs runt hela världen i stället för fram och tillbaka till T-korsningen; 3) vattenglapp där båten åker – mät rutten ruta för ruta genom genZone + wCarveGates + boatCarve + wOpenEdges + wEdgeBand och täta. Läs BREVLADA #70.
 
 ## NÄSTA UPPGIFT (Robin 2026-12-10 00:14) – DELVIS KLAR i v234 (Heligt ljus, Läkande ljus, Försoning, PC-håll). Kvar: aggro-prioritet i Heligt ljus, fler animationer, gå igenom övriga klassers förmågor.
