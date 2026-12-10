@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v287 – Claude
+- Närstridsvapen pekar uppåt (som i vila, med lätt gungning) när man springer mot kameran (neråt/snett neråt). Åt sidan och uppåt som förut.
+
 ### v286 – Claude
 - Gryningsväktarens (paladinens legendariska set) hjälm ritas som en egen huva: brunt tyg med guldkant, mörk spetsig ansiktsöppning, lysande ögon och en liten silvrig gryningssol (cbHat2-omslag).
 
