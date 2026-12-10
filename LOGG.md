@@ -47,6 +47,11 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v310 – Claude
+- Raidtopplista (hela servern): per boss (Gravvaktaren, Frostdrottningen, Själaslukaren, Ärkedemonen, Nidhögg, Frostväktaren, Isvävaren, Isdrottningen) topp 10 snabbaste kill (gruppledaren skickar tid + namn + antal bottar + svårighet), mest skada/s och mest läkning/s (varje spelare skickar sitt eget). Firestore-samling raidlb/<boss> (täcks av befintliga regeln för delade samlingar).
+- Spårning: raHit/drHit/hitMob(raid2-boss) för egen skada (ej bottar), läkning bara när man själv kastar (useAb, Försoning-tick, heal/botHeal/heal-emit). Strid startar vid första skada, slutar vid kill (kl-lista/drakens liv/mobb död) eller wipe (kastas).
+- Pokalknapp under menyknappen vid minikartan + knapp i Hall of Fame.
+
 ### v309 – Claude
 - Själaslukaren lägger inga eldringar under Blodsugningens 8 s; väntande nedslag tas bort när den börjar.
 

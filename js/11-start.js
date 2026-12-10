@@ -1948,7 +1948,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   if(P.dead<=0&&Math.hypot(P.x-z.x,P.y-z.y)<=z.r){heal(f);n++}
   for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-z.x,q.y-z.y)>z.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
   if(z.n>1)fx.push({k:'ring',x:z.x,y:z.y,r:z.r,c:'#fff3b0',t:.6,m:.6});return n};
- {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(t>=z.nx&&t-z.t0<10000)fszTick(z)}}catch(e){}}}
+ {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(t>=z.nx&&t-z.t0<10000)(typeof RLB!=='undefined'&&RLB.cast++,(()=>{try{return fszTick(z)}finally{if(typeof RLB!=='undefined')RLB.cast--}})())}}catch(e){}}}
  {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const t=performance.now();for(const z of FSZ){const k=Math.max(0,1-(t-z.t0)/10000);g.save();g.globalAlpha=.18+.15*k;g.fillStyle='#fff3b0';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,0,7);g.fill();g.globalAlpha=.85;g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,-1.5708,-1.5708+6.283*k);g.stroke();g.restore()}}catch(e){}return r}}
  /* v243 · vän-förmågor: sikta en cirkel på en vän (som Heligt ljus). Fiende-förmågor: markmål (aimT) eller riktning (cone). */
  const HS_ALLY={'Helande ström':1,'Förnyelse':1,'Kraftord: Barriär':1,'Kedjeläkning':1,'Läkande hand':1,'Välsignelse':1,'Helig sköld':1,'Läkande ljus':1};
@@ -2857,3 +2857,60 @@ const CURST={vendor:'coin',ah:'coin',qm:'coin',homeshop:'coin',hbut:'coin',kock:
 
 // Själaslukaren lägger inga eldringar under Blodsugningen (Robin 13:42)
 {const _rl=raLead;raLead=function(dt,ps){const r=_rl.apply(this,arguments);try{const b=RA.bs.find(x=>x.i===2);if(b&&RA.hk&&RA.hk.sip>81.5){b.aocd=Math.max(b.aocd||0,1);b.ao=b.ao.filter(a=>String(a.i).includes('-bz'))}}catch(e){}return r}}
+// ===== Raidtopplista (Robin 13:45): topp 10 snabbaste kill, mest skada och mest läkning per boss, synlig för hela servern =====
+// Firestore: raidlb/<boss> = {fast:[{t,ns,nb,df,d}], dmg:[{n,c,v,ps,t,df,d}], heal:[…]} – sorteras på tid resp. skada/läkning per sekund
+const RLB_BOSS=[['raid_0','Gravvaktaren'],['raid_1','Frostdrottningen'],['raid_2','Själaslukaren'],['raid_3','Ärkedemonen'],['drake','Nidhögg'],['raid2_b0','Frostväktaren'],['raid2_b1','Isvävaren'],['raid2_b2','Isdrottningen']];
+const RLB={f:null,cast:0,bot:0,tk:0,sel:'raid_0',data:{},sub:null};
+function rlbStart(){if(RLB.f||!hero||P.dead>0)return;const b=rlbNow();if(b)RLB.f={key:b.key,i:b.i,m:b.m,df:b.df,z:Z.z,t0:Date.now(),dmg:0,heal:0}}
+function rlbAddDmg(d){if(RLB.bot||!(d>0))return;rlbStart();if(RLB.f)RLB.f.dmg+=d}
+function rlbAddHeal(v){if(RLB.f&&RLB.cast&&v>0)RLB.f.heal+=v}
+{const _rh=raHit;raHit=function(d,m){const r=_rh.apply(this,arguments);rlbAddDmg(+d||0);return r}}
+{const _dh=drHit;drHit=function(d){const r=_dh.apply(this,arguments);rlbAddDmg(+d||0);return r}}
+{const _hm=hitMob;hitMob=function(m,d,o){const h0=m&&m.hp;const r=_hm.apply(this,arguments);try{if(m&&Z&&Z.z==='raid2'&&m.boss&&!RLB.bot&&h0>m.hp)rlbAddDmg(h0-m.hp)}catch(e){}return r}}
+{const _bh=botHitTarget;botHitTarget=function(){RLB.bot++;try{return _bh.apply(this,arguments)}finally{RLB.bot--}}}
+// läkning räknas bara medan spelaren själv kastar (inte när andra läker en)
+{const _ua=useAb;useAb=function(){RLB.cast++;try{return _ua.apply(this,arguments)}finally{RLB.cast--}}}
+{const _he=heal;heal=function(f){const h0=P.hp;const r=_he.apply(this,arguments);try{rlbAddHeal(P.hp-h0)}catch(e){}return r}}
+{const _bh=botHeal;botHeal=function(b,f){const h0=b&&b.hp;const r=_bh.apply(this,arguments);try{if(b)rlbAddHeal(b.hp-h0)}catch(e){}return r}}
+function rlbHook(){if(!room||room._rlb)return;room._rlb=1;const em=room.emit.bind(room);room.emit=(t,d)=>{try{if(t==='heal'&&d&&d.to&&!String(d.to).startsWith('bot:'))rlbAddHeal((+d.f||0)*S.mhp)}catch(e){}return em(t,d)}}
+function rlbNow(){if(!Z)return null;
+ if(Z.z==='raid'){const s=raState();if(!s||!s.bs)return null;const b=s.bs.find(b=>b.h>0&&b.h<b.m);return b?{key:'raid_'+b.i,i:b.i,df:s.df||0}:null}
+ if(Z.z==='drake'){const s=drState();return s&&s.h>0&&s.h<s.m?{key:'drake',df:s.df||0}:null}
+ if(Z.z==='raid2'){for(const m of mobs)if(m.boss&&!m.dead&&m.hp>0&&m.hp<m.mhp&&String(m.cid||'').startsWith('raid2:'))return{key:'raid2_'+String(m.cid).split(':')[1],m,df:0}}
+ return null}
+function rlbEnd(){const F=RLB.f;if(!F)return null;
+ if(!Z||Z.z!==F.z)return'wipe';
+ if(F.z==='raid'){const s=raState();if(!s)return null;if(s.bs&&s.bs.some(b=>b.i===F.i&&b.h>0))return s.bs.find(b=>b.i===F.i).h>=s.bs.find(b=>b.i===F.i).m?'wipe':null;return(s.kl||[]).some(k=>k.i===F.i&&num(k.k)>=F.t0-5000)?'kill':'wipe'}
+ if(F.z==='drake'){const s=drState();if(!s)return null;if(s.h<=0||s.dd)return'kill';return s.h>=s.m?'wipe':null}
+ if(F.z==='raid2'){const m=F.m;if(!m||m.dead||m.hp<=0)return'kill';return m.hp>=m.mhp?'wipe':null}
+ return null}
+async function rlbSubmit(F,secs){if(!db||!hero)return;try{const lead=F.z==='raid'?RA.lead:F.z==='drake'?DR.lead:(!P.party||P.party.lead===myLab);
+  const r=db.collection('raidlb').doc(F.key),s=await r.get(),d=s.exists?s.data():{};const now=Date.now(),cut=(a,k,dir)=>a.sort((x,y)=>dir*(num(x[k])-num(y[k]))).slice(0,10);
+  const o={fast:Array.isArray(d.fast)?d.fast.slice():[],dmg:Array.isArray(d.dmg)?d.dmg.slice():[],heal:Array.isArray(d.heal)?d.heal.slice():[]};
+  if(lead){const ns=[hero.name];if(P.party)for(const m of P.party.mem)if(m.p!==myLab&&m.n)ns.push(String(m.n).slice(0,20));o.fast.push({t:Math.round(secs*10)/10,ns:ns.slice(0,6),nb:BOTS.filter(b=>!b.dead||1).length,df:F.df,d:now});o.fast=cut(o.fast,'t',1)}
+  if(F.dmg>0){o.dmg.push({n:hero.name,c:hero.cls,v:Math.round(F.dmg),ps:Math.round(F.dmg/secs),t:Math.round(secs),df:F.df,d:now});o.dmg=cut(o.dmg,'ps',-1)}
+  if(F.heal>0){o.heal.push({n:hero.name,c:hero.cls,v:Math.round(F.heal),ps:Math.round(F.heal/secs),t:Math.round(secs),df:F.df,d:now});o.heal=cut(o.heal,'ps',-1)}
+  await r.set(o);RLB.data[F.key]=o;
+  const rank=(a,v,k)=>a.findIndex(e=>e.d===now&&(k?e[k]===v:1))+1;const rf=lead?rank(o.fast):0,rd=F.dmg>0?rank(o.dmg):0,rh=F.heal>0?rank(o.heal):0;
+  const bits=[];if(rf)bits.push('snabbast #'+rf);if(rd)bits.push('skada #'+rd);if(rh)bits.push('läkning #'+rh);if(bits.length)msg('Raidtopplistan: '+bits.join(' · ')+'!')}catch(e){}}
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{RLB.tk-=dt||0;if(RLB.tk>0||!hero)return r;RLB.tk=.4;if(typeof room!=='undefined'&&room)rlbHook();
+  if(!RLB.f)rlbStart();
+  else{const e=rlbEnd();if(e){const F=RLB.f;RLB.f=null;if(e==='kill'){const secs=Math.max(1,(Date.now()-F.t0)/1000);if(F.dmg>0||F.heal>0)rlbSubmit(F,secs)}}}}catch(e){}return r}}
+// panel
+const fmtSec=s=>{s=Math.round(num(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},DFN=['Normal','Heroisk','Mytisk'];
+function rlbLoad(k){if(!db)return;try{db.collection('raidlb').doc(k).get().then(s=>{RLB.data[k]=s.exists?s.data():{};if(pnlK==='raidlb')renderPnl()}).catch(()=>{})}catch(e){}}
+PANELS.raidlb=T2=>{T2.textContent='Raidtopplista';const k=RLB.sel;if(!(k in RLB.data)){RLB.data[k]=null;rlbLoad(k)}
+ pnlB.append(el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'},...RLB_BOSS.map(([bk,bn])=>{const b=Bt(bn,()=>{RLB.sel=bk;renderPnl()},bk===k?'gold':'');b.classList.add('rlbtab');return b})));
+ const d=RLB.data[k];if(d===null){pnlB.append(Pp('Hämtar topplistan …','small'));return}
+ const cn=c=>(typeof CL!=='undefined'&&CL[c]&&CL[c].n)||c||'';
+ const sec=(title,a,row)=>{pnlB.append(H3(title));if(!a||!a.length){pnlB.append(Pp('Ingen har tagit en plats här än.','small'));return}pnlB.append(el('div',{className:'list'},...a.slice(0,10).map((e,i)=>row(e,i))))};
+ sec('Snabbaste kill',d.fast,(e,i)=>LI((i+1)+'. '+fmtSec(e.t),(e.ns||[]).join(', ')+(e.nb?' + '+e.nb+' bottar':'')+' · '+(DFN[e.df|0]||''),i===0?'#ffd34d':''));
+ sec('Mest skada (per sekund)',d.dmg,(e,i)=>LI((i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv')+'/s',cn(e.c)+' · totalt '+num(e.v).toLocaleString('sv')+' på '+fmtSec(e.t)+' · '+(DFN[e.df|0]||''),i===0?'#ff8a6a':''));
+ sec('Mest läkning (per sekund)',d.heal,(e,i)=>LI((i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv')+'/s',cn(e.c)+' · totalt '+num(e.v).toLocaleString('sv')+' på '+fmtSec(e.t)+' · '+(DFN[e.df|0]||''),i===0?'#7dff9a':''));
+ pnlB.append(Pp('Varje spelare skickar in sin egen skada och läkning när bossen dör. Gruppledaren skickar in tiden.','small','margin-top:8px'))};
+{const _h=PANELS.hof;PANELS.hof=T2=>{_h(T2);try{pnlB.prepend(el('div',{style:'margin-bottom:8px'},Bt('🏆 Raidtopplista',()=>openPnl('raidlb'),'gold')))}catch(e){}}}
+// knapp under menyknappen vid minikartan (Robin 13:46)
+{const st=document.createElement('style');st.textContent='#rlbBtn{position:fixed;z-index:31;border-radius:10px;border:1.5px solid #8a6a3a;background:linear-gradient(#5a1a16,#2a0c0a);box-shadow:0 0 0 1.5px #000,0 4px 12px #000a;padding:0;display:grid;place-items:center;cursor:pointer}#rlbBtn svg{width:58%;height:58%;fill:#ffd34d;stroke:#1a120c;stroke-width:1.2}#rlbBtn[hidden]{display:none!important}';document.head.append(st);
+ const b=el('button',{id:'rlbBtn',type:'button',title:'Raidtopplista',hidden:true,on:()=>pnlK==='raidlb'?closePnl():openPnl('raidlb')});b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 3h10v3h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 15.6V18h3v3H8v-3h3v-2.4A5 5 0 0 1 8.4 13H8a4 4 0 0 1-4-4V6h3zM6 8v1a2 2 0 0 0 2 2V8zm12 0h-2v3a2 2 0 0 0 2-2z"/></svg>';document.body.append(b);
+ const place=()=>{const mb=$('#bMenu');if(!mb||!hero){b.hidden=true;return}const r=mb.getBoundingClientRect();if(!r.width||getComputedStyle(mb).display==='none'||mb.offsetParent===null){b.hidden=true;return}b.hidden=false;b.style.width=r.width+'px';b.style.height=r.height+'px';b.style.left=Math.round(r.left)+'px';b.style.top=Math.round(r.bottom+6)+'px'};
+ setInterval(place,500);addEventListener('resize',place)}
