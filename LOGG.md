@@ -47,6 +47,11 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v303 – Claude
+- Missad siktad heal (alla klasser, allyAim) blir en gyllene ljuspöl i 3 s med sken uppåt och plustecken. Första kamrat (spelare/bott, ej healern, ej fiende) som går in får hela healen. Nät: 'hpool'/'hpoolt'. Bottar under 85 % liv går till närmaste pöl.
+- Träffar en siktad heal en kamrat (direkt eller via pölen) får healern tillbaka 5 % av maxmana.
+- Skölden ritas framför kroppen framifrån igen (shLate, som v292).
+
 ### v302 – Claude
 - Vapen som pekar uppåt (stå still / springa upp-ner) lutar nu utåt från huvudet åt den sida handen är (42 % mer luta framifrån), så bladet inte hamnar framför ansiktet/hjälmen.
 

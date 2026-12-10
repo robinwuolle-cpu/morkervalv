@@ -1977,10 +1977,10 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';const q=aimed?(pickIn(tg,ab.r)||pickNear(tg,ab.r+30)):null;
    // Robin 12:38: siktat men ingen där → healen landar där du markerade och träffar ingen
    if(aimed&&!q){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;const mc=mpCost(ab);if(P.mp<mc){msg('Inte nog med mana');return}
-    P.mp-=mc;P.acd[i]=ab.cd*S.cdm;fx.push({k:'pillar',x:tg.x,y:tg.y,t:.6,m:.6});fx.push({k:'ring',x:tg.x,y:tg.y,r:ab.r,c:'#fff3b0',t:.4,m:.4});pop(tg.x,tg.y-40,'Ingen där','#d8d0b0');try{snd('cast')}catch(e){}return}
+    P.mp-=mc;P.acd[i]=ab.cd*S.cdm;try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
    // v243 · ingen i cirkeln eller inget sikte (snabbtryck/handkontroll) → vanligt automatiskt val (den som behöver det mest)
    if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
-   const o=allyF;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0}}
+   const o=allyF,c0=P.acd[i]||0;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0;if((P.acd[i]||0)>c0&&q.id!=='me')hpoolMana()}}
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
    P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;
    // Robin 05:23: Försoning ligger kvar på marken i 10 s och läker direkt + var 3:e s; varje läkning 4,2 % svagare än den förra
@@ -2768,3 +2768,36 @@ function dawnHelm(V,tm,face,fz,W,psi){const fx=face.x,vis=face.z>-.25,G=W||null;
 // Gryningsväktarens hjälm syns så fort paladinen bär hjälmen ur det legendariska setet, även utan 4 delar (Robin 12:54)
 {const _lk=look;look=function(){const o=_lk.apply(this,arguments);try{const it=hero&&hero.eq&&hero.eq.hjalm;if(o&&hero.cls==='paladin'&&it&&it.set==='l'&&!(hero.tm&&hero.tm.hjalm))o.dh=1}catch(e){}return o}}
 {const _fl=fixLook;fixLook=function(l){const o=_fl(l);if(l&&l.dh)o.dh=1;return o}}
+
+// ===== Missad heal blir en gyllene ljuspöl i 3 s (Robin 13:07) =====
+// första kamrat (spelare eller bott, aldrig healern själv eller fiender) som går in i pölen får hela healen; healern får 5 % mana tillbaka vid träff
+const HPOOL=[];let hpoolN=0,hpoolOn=0;
+function hpoolMana(){if(!S||!hero)return;const v=S.mmp*.05;P.mp=Math.min(S.mmp,P.mp+v);pop(P.x,P.y-96,'+'+Math.round(v)+' mana','#7ab8ff')}
+function hpoolDrop(x,y,f){const id=String(myLab).slice(-5)+'-'+(++hpoolN);HPOOL.push({id,x,y,f,t0:performance.now(),mine:1,z:Z&&Z.z});pop(x,y-40,'Ljuspöl','#ffe38a');
+ if(typeof room!=='undefined'&&room)room.emit('hpool',{i:id,x:Math.round(x),y:Math.round(y),f:Math.round(f*1000)/1000}).catch(()=>{})}
+function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,1);fx.push({k:'pillar',x:p.x,y:p.y,t:.6,m:.6});
+ if(p.mine)hpoolMana();else if(typeof room!=='undefined'&&room)room.emit('hpoolt',{i:p.id}).catch(()=>{});
+ if(p.mine&&typeof room!=='undefined'&&room)room.emit('hpoolt',{i:p.id,x:1}).catch(()=>{})}
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const now=performance.now();
+  if(!hpoolOn&&typeof room!=='undefined'&&room&&room.on){hpoolOn=1;try{
+   room.on('hpool',m=>{const d=m.data||{};if(m.sameTab||!Z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;if(HPOOL.length>20)return;HPOOL.push({id:String(d.i).slice(0,24),x:+d.x||0,y:+d.y||0,f:Math.max(0,Math.min(.8,+d.f||0)),t0:now,mine:0,z:Z.z,by:m.peer})},()=>{});
+   room.on('hpoolt',m=>{const d=m.data||{};const p=HPOOL.find(o=>o.id===String(d.i));if(!p)return;if(p.mine&&!d.x)hpoolMana();const i=HPOOL.indexOf(p);if(i>=0)HPOOL.splice(i,1)},()=>{})}catch(e){}}
+  for(let i=HPOOL.length-1;i>=0;i--){const p=HPOOL[i];if(now-p.t0>3000||!Z||p.z!==Z.z){HPOOL.splice(i,1);continue}
+   const inP=(x,y)=>Math.hypot(x-p.x,(y-p.y)*1.5)<36;
+   if(!p.mine&&P.dead<=0&&inP(P.x,P.y)){heal(p.f);pop(P.x,P.y-90,'Ljuspöl','#ffe38a');hpoolTake(p,'me');continue}
+   let took=0;for(const b of BOTS){if(b.dead||!inP(b.x,b.y))continue;botHeal(b,p.f);hpoolTake(p,b);took=1;break}}
+ }catch(e){}return r}}
+// bottar som behöver liv går till en ljuspöl
+{const _bt=botTick;botTick=function(dt){const pre=HPOOL.length?new Map(BOTS.map(b=>[b,[b.x,b.y]])):null;const r=_bt.apply(this,arguments);try{if(!pre)return r;const s=dt||.016,now=performance.now();
+  const used=new Set();for(const b of BOTS){if(b.dead||b.ice||(b.stz||0)>now||b.mad>0||b.hp>b.mhp*.85)continue;let best=null,bd=380;for(const p of HPOOL){if(used.has(p))continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}
+   if(!best)continue;used.add(best);const pp=pre.get(b);if(pp){b.x=pp[0];b.y=pp[1]}const d=Math.hypot(best.x-b.x,best.y-b.y)||1,st=Math.min(d,240*s),nx=b.x+(best.x-b.x)/d*st,ny=b.y+(best.y-b.y)/d*st;if(typeof blocked!=='function'||!blocked(nx,ny,14)){b.x=nx;b.y=ny}b.f=Math.atan2(best.y-b.y,best.x-b.x);b.wk=(b.wk||0)+s*8}
+ }catch(e){}return r}}
+// ritning: gyllene ljuspöl med sken uppåt, plustecken och krympande tidsring
+{const _vf=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_vf.apply(this,arguments);try{if(!HPOOL.length)return r;const now=performance.now();for(const p of HPOOL){const k=1-(now-p.t0)/3000,a=Math.min(1,(now-p.t0)/150,k*6);g.save();g.globalAlpha=a;
+  const gr=g.createRadialGradient(p.x,p.y,2,p.x,p.y,38);gr.addColorStop(0,'rgba(255,245,190,.95)');gr.addColorStop(.6,'rgba(255,205,80,.55)');gr.addColorStop(1,'rgba(255,180,40,0)');g.fillStyle=gr;g.beginPath();g.ellipse(p.x,p.y,38,24,0,0,7);g.fill();
+  g.strokeStyle='rgba(255,236,150,.9)';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y,34,21,0,-Math.PI/2,-Math.PI/2+Math.PI*2*k);g.stroke();g.restore()}}catch(e){}return r}}
+{const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!HPOOL.length)return r;const now=performance.now();for(const p of HPOOL){const k=1-(now-p.t0)/3000,a=Math.min(1,(now-p.t0)/150,k*6);g.save();g.globalAlpha=a;g.globalCompositeOperation='lighter';
+  const lg=g.createLinearGradient(p.x,p.y,p.x,p.y-70);lg.addColorStop(0,'rgba(255,220,120,.55)');lg.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=lg;g.beginPath();g.moveTo(p.x-22,p.y);g.lineTo(p.x-12,p.y-70);g.lineTo(p.x+12,p.y-70);g.lineTo(p.x+22,p.y);g.closePath();g.fill();
+  g.globalCompositeOperation='source-over';for(let j=0;j<3;j++){const ph=((now-p.t0)/1000*.9+j/3)%1,px=p.x+Math.sin(j*2.1+tm)*12,py=p.y-6-ph*46,s=5;g.globalAlpha=a*(1-ph);g.fillStyle='#fff2a8';g.strokeStyle='#a87a10';g.lineWidth=1;
+   g.fillRect(px-s,py-1.4,s*2,2.8);g.fillRect(px-1.4,py-s,2.8,s*2);g.strokeRect(px-s,py-1.4,s*2,2.8);g.strokeRect(px-1.4,py-s,2.8,s*2);g.fillRect(px-s+.5,py-1,s*2-1,2);g.fillRect(px-1,py-s+.5,2,s*2-1)}
+  g.restore()}}catch(e){}return r}}
