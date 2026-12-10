@@ -1991,7 +1991,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const pickNear=(t,r)=>{let best=null,bd=r;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
  {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'&&!pickNear(tg,ab.r)&&Math.hypot(P.x-tg.x,P.y-tg.y)>ab.r){const q=pickNear(tg,ab.r+30);if(q)tg={x:q.x,y:q.y}}
-  if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';if(aimed&&!(P.acd[i]>0)&&P.dead<=0)try{if(room)room.emit('hvis',{k:'tc',z:Z.z,x:Math.round(tg.x),y:Math.round(tg.y),r:Math.round(ab.r||60)}).catch(()=>{})}catch(e){}const q=aimed?(pickIn(tg,ab.r)||pickNear(tg,ab.r+30)):null;
+  if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';if(aimed&&!(P.acd[i]>0)&&P.dead<=0)try{if(room)room.emit('hvis',{k:'tc',z:Z.z,x:Math.round(tg.x),y:Math.round(tg.y),r:Math.round(ab.r||60),big:ab.ringHeal||(ab.r||0)>100?1:0}).catch(()=>{})}catch(e){}const q=aimed?(pickIn(tg,ab.r)||pickNear(tg,ab.r+30)):null;
    // Robin 12:38: siktat men ingen där → healen landar där du markerade och träffar ingen
    if(aimed&&!q){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;const mc=mpCost(ab);if(P.mp<mc){msg('Inte nog med mana');return}
     P.mp-=mc;P.acd[i]=ab.cd*S.cdm;try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
@@ -3011,7 +3011,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
  room.on('hvis',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;
   if(d.k==='fsz'&&window.FSZQ){const FSZ=window.FSZQ,x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(300,num(d.r)));if(FSZ.length<12){FSZ.push({x,y,r:rr,f:0,t0:performance.now(),nx:1e15,n:0,z:Z.z,rem:1});try{forsStart(x,y,rr,false)}catch(e){}}}
   else if(d.k==='hb'){try{hlBurst5(num(d.x),num(d.y),1)}catch(e){}}
-  else if(d.k==='tc'){const x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(200,num(d.r)));try{fx.push({k:'ring',x,y,r:rr,c:'#7dff9a',t:.6,m:.6,nn:1})}catch(e){}window.TCQ=(window.TCQ||[]).filter(o=>performance.now()-o.t<700);window.TCQ.push({x,y,r:rr,t:performance.now()})}
+  else if(d.k==='tc'){const x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(200,num(d.r)));window.TCQ=(window.TCQ||[]).filter(o=>performance.now()-o.t<900);window.TCQ.push({x,y,r:rr,t:performance.now(),by:m.peer,big:!!d.big})}
   else if(d.k==='vb'&&window.VSBEAMS){const to=String(d.to||'');const id=to===String(myLab)?'me':to;if(id==='me'||peers.get(id))window.VSBEAMS.push({id,t0:performance.now(),dur:4000,sp:[]})}},()=>{})}catch(e){}return r}}
 // ===== Monstrens liv stämmer överens (Robin 15:31) =====
 // var 0,4 s skickas livet för skadade lägermonster nära en; mottagaren tar det lägsta, så alla ser samma liv
@@ -3032,4 +3032,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
 // ===== Healsikte (Robin 15:39): räckviddsring runt en själv medan man siktar en heal, andras siktcirkel syns när de släpper =====
 {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{
   /* Robin 15:46: den gamla blå räckviddsringen används – den följer healens nya räckvidd (364/630) */
-  const q=window.TCQ;if(q&&q.length){const now=performance.now();for(const o of q){const k=1-(now-o.t)/700;if(k<=0)continue;g.save();g.globalAlpha=k;g.strokeStyle='#7dff9a';g.lineWidth=2.5;g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.stroke();g.fillStyle='rgba(125,255,154,.12)';g.fill();g.restore()}}}catch(e){}return r}}
+  // andras siktcirkel ritas exakt som den man själv ser när man siktar (drawPlusRing + bågen från spelaren), tonas ut efter släppet
+  const q=window.TCQ;if(q&&q.length){const now=performance.now();for(const o of q){const k=1-(now-o.t)/900;if(k<=0)continue;const al=Math.min(1,k*1.6);
+   const c=peers.get(o.by);if(c&&c.z===Z.z){g.save();g.strokeStyle='rgba(120,255,150,.7)';g.globalAlpha=.7*al;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(c.x,c.y-10);g.quadraticCurveTo((c.x+o.x)/2,Math.min(c.y,o.y)-60,o.x,o.y);g.stroke();g.setLineDash([]);g.restore()}
+   drawPlusRing(o.x,o.y,Math.max(40,o.r),tm,al,o.big?14:8)}}}catch(e){}return r}}

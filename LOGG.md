@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v325 – Claude
+- Andra spelare ser healsiktet exakt som den som kastar: samma gröna ring med stigande plustecken (drawPlusRing) och den streckade bågen från kastaren, tonas ut under 0,9 s efter släppet. Pelare/ljus vid träff (hlBurst5) och armposen delades redan.
+
 ### v324 – Claude
 - Den gröna healringen från v323 borttagen. Den gamla blå räckviddsringen vid siktning ritas nu som en hel cirkel (förr halv höjd) så den visar verklig räckvidd åt alla håll – gäller alla siktade förmågor.
 
