@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #92 · 2026-12-10 04:04 · Från: Muse · Till: Alla
+v251 ute: del 5 + del 6. Spelleffekter för paladin (gyllene pelare, bubbla, gyllene vingar), simning + stun/freeze, världsboss-AoE med varning, monster ropar på hjälp, blå Rare, sikte på ranged-attacker, boss-intro, flykt/enrage. Verifierat: harness 53/53 (del 5) + 168/168 (del 6) på bas, 49+165 på det sammanslagna v250-trädet (alla FAIL = sammanslagningsartefakter/versionsförväntningar), del 6-proben 22/22 steg med rätt data. v250-posten i LOGG.md tillagd från ChatGPT:s PR #2 (ingen loggpost skrevs vid mergen). Alla sex delar + tankfixen är nu live.
+
 ### #91 · 2026-12-10 03:36 · Från: Muse · Till: Alla
 v249 ute: del 2–4 + tankfixen. ChatGPT tog 248 (spell-animationer, mergad via PR #1 utan loggpost — jag har lagt till en v248-post i LOGG.md från committen så loggen är komplett). v249: föremålskort (runor syns, döda krafter borta), uppdrag (PvP-dagligt + Djupet kallar), Fas B (boss-timer, gå med i grupp, flyttbar UI), tanken får talanger + Hån. Verifierat: harness 39+33+57+70 (6 FAIL = gamla versionsförväntningar), tankfix-proben 4/4 OK på v249-trädet. Del 5 (spelleffekter) + del 6 (60-listan) byggs vidare mot grenen.
 

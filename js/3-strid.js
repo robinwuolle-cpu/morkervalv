@@ -14,7 +14,16 @@ const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
 function area(r,mult,col,deb,dd){fx.push({k:'ring',x:P.x,y:P.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<r+m.r&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<r&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
 function cs(){const c=CL[hero.cls];if(hero.cls==='druid'&&P.form===1)return Object.assign({},c,{st:'m',rng:62,cd:.55});if(hero.cls==='druid'&&P.form===2)return Object.assign({},c,{st:'m',rng:54,cd:.3});return c}
 function actBreak(){P.lastAct=performance.now();P.stealth=false;if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
-function attack(){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();const MM=mountMul();P.cd=c.cd*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;if(P.stealth)pop(P.x,P.y-72,'Bakhåll!','#d6d6e6');actBreak();aim(c.rng+40);P.swing=.25;P.swc++;let D=dmgNow()*mult*MM.d;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
+function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();
+ /* siktad ranged-attack: aimT-markmål (som v177:s aimT-spells) — närmaste fiende vid
+    siktpunkten eller längs pilens bana dit (nearAimSeg); tom siktpunkt = inget skott,
+    ingen cooldown (msg 'Inget mål där'). Båge (pil) och stav (bolt) siktas likadant:
+    båda är enstaka precisionsprojektiler, och en kona skulle alltid skjuta även vid
+    felsikte — ett basanfall får aldrig slösas bort på tom mark. Närstrid (st 'm')
+    och anrop utan siktpunkt (quick-tap/håll/mus/3D) går gamla vägen via aim(). */
+ let aimed=false;
+ if(tg&&c.st!=='m'){const cl=clampAim({range:c.rng},tg.x,tg.y),t=nearAimSeg(cl.x,cl.y,130);if(!t){msg('Inget mål där');return}P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;aimed=true}
+ const MM=mountMul();P.cd=c.cd*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;if(P.stealth)pop(P.x,P.y-72,'Bakhåll!','#d6d6e6');actBreak();if(!aimed)aim(c.rng+40);P.swing=.25;P.swc++;let D=dmgNow()*mult*MM.d;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
  if(c.st==='m'){fx.push({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
   for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fx.push({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3))}
  else{shoot(P.face,c.st,D,c.bc,c.gc);if(fin){shoot(P.face-.14,c.st,D*.6,c.bc,c.gc);shoot(P.face+.14,c.st,D*.6,c.bc,c.gc)}}}
@@ -67,6 +76,25 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
 function nearPoint(t,r){let best=null,bd=r;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-t.x,m.y-t.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}for(const q of pvpTargets()){const d=Math.hypot(q.x-t.x,q.y-t.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;best=q}}return best}
 /* aimT: markmål — förmågan träffar närmaste fiende vid siktpunkten; ingen där = misslyckat kast (ingen mana/cooldown) */
 function castAimTarget(ab,t){const c=clampAim(ab,t.x,t.y),best=nearPoint(c,130);if(!best){msg('Inget mål där');return false}return castAb(ab,best)}
+/* siktad normalattack: närmaste fiende längs pilens bana P→siktpunkt (inom rad) —
+   den som ligger närmast banan vinner, inte den som ligger närmast spelaren. En fiende
+   rakt fram men närmare än siktpunkten räknas också (den ligger på sträckan), så
+   quick-tap rakt fram träffar fienden framför dig även när den står nära. */
+function nearAimSeg(tx,ty,rad){let best=null,bd=1e9;const dx=tx-P.x,dy=ty-P.y,L2=dx*dx+dy*dy||1;
+ const chk=(m,r)=>{if(m.dead)return;const t=Math.max(0,Math.min(1,((m.x-P.x)*dx+(m.y-P.y)*dy)/L2));const cx=P.x+dx*t,cy=P.y+dy*t;const d=Math.hypot(m.x-cx,m.y-cy)-r;if(d<rad&&d<bd){bd=d;best=m}};
+ for(const m of targets())chk(m,m.r||14);for(const q of pvpTargets())chk(q,14);return best}
+/* ---------- siktad normalattack: aim-läge på attack-knappen ---------- */
+/* får normalattacken siktas just nu? Samma princip som padAimOk för spells: pågående
+   cooldown / frys / bedövning / hopp = ingen aim — trycket går gamla vägen (atkHeld)
+   i stället för att öppna ett siktläge. Mana/silence gäller inte normala attacker
+   (de kostar ingen mana och tystas inte) — de blockerar bara spells. I 3D syns siktet
+   inte (ligger under iframen) — där skjuts rakt fram som förut (padAim3d). */
+function atkAimOk(){if(AIM)return false;if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return false;if(typeof GM!=='undefined'&&GM.on)return false;if(cs().st==='m')return false;if(P.cd>0)return false;if(typeof padAim3d==='function'&&padAim3d())return false;return true}
+function atkAimStart(e){if(!atkAimOk())return false;try{bAtk.setPointerCapture(e.pointerId)}catch(_){}const r=bAtk.getBoundingClientRect();AIM={atk:1,id:e.pointerId,ox:r.left+r.width/2,oy:r.top+r.height/2,v:null,dragging:1,t:null};bAtk.classList.add('aiming');return true}
+function atkAimStartKb(){if(!atkAimOk())return false;AIM={atk:1,kb:1,v:null,dragging:1,t:null};return true}
+function atkPadAimStart(){if(!atkAimOk())return false;AIM={atk:1,btn:0,pad:1,v:null,dragging:1,t:null};bAtk.classList.add('aiming');return true}
+function atkAimCancel(){if(!AIM||!AIM.atk)return;AIM=null;if(typeof bAtk!=='undefined'&&bAtk)bAtk.classList.remove('aiming')}
+function atkAimFire(a){const c=cs();if(c.st==='m')return;if(typeof chan!=='undefined'&&chan)return;if(typeof CIN!=='undefined'&&CIN)return;if(P.roll)return;const ab={range:c.rng},v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);attack(t)}
 /* cone: riktningskona — förmågan kastas i siktets riktning (P.face sätts från siktpunkten, inget auto-sikte) */
 function castCone(ab,t){const c=clampAim(ab,t.x,t.y);P.face=Math.atan2(c.y-P.y,c.x-P.x);P.lock=.35;return castAb(ab)}
 function useRacial(){if(!hero||P.dead>0)return;if(P.rcd>0){msg(RACIAL[hero.race].n+' är inte redo');return}const r=hero.race;P.rcd=RACIAL[r].cd;
@@ -77,11 +105,41 @@ function applyPDeb(k){if(P.dead>0||buffV('pimm')||buffV('immune')||rollImm()||CI
 function potion(){if(P.dead>0)return;if(hero.pots<=0){msg('Inga läkedrycker kvar');return}if(P.hp>=S.mhp){msg('Du har redan fullt liv');return}
  hero.pots--;P.hp=Math.min(S.mhp,P.hp+S.mhp*.45);fx.push({k:'ring',x:P.x,y:P.y,r:50,c:'#ff4d4d',t:.4,m:.4});dirty=1}
 function missCh(m){return Math.min(.2,Math.max(0,(m.lv-hero.lvl)*.02-((S&&S.hit)||0)))}
+/* v190: monster som får stryk ropar in närliggande monster (bara vildmarken).
+   CALLR=520: samma som aggro-jaktradien (js/4-system.js mobAI) — ett inkallat
+   monster startar jakten innanför sin egen leash och vänder aldrig direkt hem;
+   större än synradien 310, mindre än chase-radien 650 (v174). CALLMAX=3:
+   ett läger har 4–6 monster, tre extra fördubblar striden utan svärm.
+   CALLCD=12 s per monster, bara efter lyckat rop (≥1 inkallad). Kedja: ett
+   inkallat monster (m.called) ropar aldrig — kedjedjup exakt 1. Eliter får
+   kallas in men ropar aldrig själva. Boss/rare/världsboss/arenabot/docka/
+   raid/torn ropas aldrig in och ropar aldrig. Ingen ändrad skada/HP — bara
+   antalet monster i striden. */
+const CALLR=520,CALLMAX=3,CALLCD=12000;
+function callReinforce(m){
+ if(!m||m.dead||m.called||m.el||m.boss||m.rare||m.wb||m.dummy||m.arb||m.tw||m.drAdd||m.urAdd||m.vm||m.raidb||m.raid2)return;
+ if(!Z||WILD.indexOf(Z.z)<0||P.dead>0||safeAt(P.x,P.y))return;
+ const now=performance.now();
+ if(m.callT!=null&&now-m.callT<CALLCD)return;
+ let near=[];
+ for(const o of mobs){
+  if(o===m||o.dead||o.aggro||o.called||o.boss||o.rare||o.wb||o.dummy||o.arb||o.tw||o.drAdd||o.urAdd||o.vm||o.raidb||o.raid2)continue;
+  const d=Math.hypot(o.x-m.x,o.y-m.y);
+  if(d<=CALLR)near.push([d,o]);
+ }
+ if(!near.length)return;
+ near.sort((a,b)=>a[0]-b[0]);
+ let n=0;
+ for(const dd of near){if(n>=CALLMAX)break;const o=dd[1];o.aggro=1;o.called=1;n++}
+ m.callT=now;
+ pop(m.x,m.y-m.r*2-30,'Ropar på hjälp!','#ff8a5a');
+ fx.push({k:'ring',x:m.x,y:m.y,r:140,c:'#ff8a5a',t:.6,m:.6});
+}
 function hitMob(m,d,o){if(m.dead)return;o=o||{};if(!o.dot&&Math.random()<missCh(m)){pop(m.x,m.y-m.r*2+8,'Miss','#bbb');return}const crit=!o.nocrit&&(buffV('crit')||Math.random()<S.crit);if(!o.dot)d*=(.85+Math.random()*.3);if(crit)d*=2;if(crit&&!o.dot){hitStop=Math.max(hitStop,.035);critFx(m,d)}
  pop(m.x,m.y-m.r*2+8,Math.round(d)+(crit?'!':''),o.dot?'#d68aff':crit?'#ffd34d':'#ffffff',o.dot?0.7:0);for(let i=0;i<(crit?5:2);i++)fx.push({k:'spark',x:m.x+(Math.random()-.5)*16,y:m.y-14,vx:(Math.random()-.5)*160,vy:-Math.random()*140,t:.35,m:.35,c:crit?'#ffd34d':'#fff3c0'});
  const w=hero.eq.vapen;if(w&&w.en&&!o.dot){if(w.en==='eld'&&Math.random()<.15)applyDeb(m,'burn',3,S.dmg*.2);if(w.en==='frost'&&Math.random()<.15)applyDeb(m,'slow',2);if(w.en==='liv')P.hp=Math.min(S.mhp,P.hp+d*.04)}
  dlogH(m,d,crit,o);legHit(m,d,crit,o);if(m.raidb){hitBoss(d,m);return}
- if(m.sh>0){const ab=Math.min(m.sh,d*.7);m.sh-=ab;d-=ab;if(m.sh<=0)pop(m.x,m.y-60,'Skölden bröts!','#7fd0ff')}m.hp-=d;m.myDmg+=d;m.hit=.12;m.aggro=1;shareDmg(m,d);if(hero.cls==='warlock'&&!o.pet)P.hp=Math.min(S.mhp,P.hp+d*.05);if(!m.wb&&!m.boss&&!o.dot){const a=Math.atan2(m.y-P.y,m.x-P.x);move(m,Math.cos(a)*7,Math.sin(a)*7,1)}if(m.hp<=0)kill(m)}
+ if(m.sh>0){const ab=Math.min(m.sh,d*.7);m.sh-=ab;d-=ab;if(m.sh<=0)pop(m.x,m.y-60,'Skölden bröts!','#7fd0ff')}m.hp-=d;m.myDmg+=d;m.hit=.12;m.aggro=1;shareDmg(m,d);if(hero.cls==='warlock'&&!o.pet)P.hp=Math.min(S.mhp,P.hp+d*.05);if(!m.wb&&!m.boss&&!o.dot){const a=Math.atan2(m.y-P.y,m.x-P.x);move(m,Math.cos(a)*7,Math.sin(a)*7,1)}if(m.hp<=0)kill(m);else callReinforce(m)}
 function kill(m){if(m.dead)return;m.dead=1;gibs(m);splitMob(m);legKill(m);fx.push({k:'puff',x:m.x,y:m.y,c:MT[m.t].col,t:.5,m:.5});
  if(m.cid){(Z.cs[m.cid]=Z.cs[m.cid]||{}).dead=Date.now()+respawnMs(m.cid);flushDmg();if(room)room.emit('mob',{z:Z.z,c:m.cid,k:1,x:Math.round(m.xp)}).catch(()=>{})}reward(m,0)}
 function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=shared&&m.myDmg<m.mhp*.1;
@@ -166,8 +224,8 @@ const keys=new Set();let joy=null,atkHeld=0,atkPtr=null;
    namnfältet) påverkas inte. Samma fälla slog ut ALLA enkel-tangenter (P/C/L/U/m.fl.) — de delar typing(). */
 const typing=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&a.isConnected&&a.getClientRects().length)};
 addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();keys.add(k);
- if(k==='j')atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='t')useRacial();if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j')atkHeld=0});
+ if(k==='j'&&!e.repeat&&!atkAimStartKb())atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='t')useRacial();if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j'){if(AIM&&AIM.atk&&AIM.kb){const a=AIM;AIM=null;atkAimFire(a)}atkHeld=0}});
 /* v215 · B/I stänger väskan ALLTID (Robins buggrapport 22:00: varken B eller ✕ stängde live):
    B/I-grenen körs nu före fokus-grinden — väskan stängs oavsett var fokus ligger, även i chatten
    (bevisat live i headless Chrome: med chatten fokuserad skrevs 'b' i chatten och väskan blev kvar).
@@ -180,14 +238,15 @@ addEventListener('keydown',e=>{if(!hero||GM.on)return;const k=e.key.toLowerCase(
  if((k==='b'||k==='i')&&!e.ctrlKey&&!e.metaKey&&pnlK==='inv'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl();return}
  if(!pnl||pnl.hidden||!pnl.contains(document.activeElement))return;
  if(k==='escape'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();closePnl()}},true);
-addEventListener('blur',()=>{keys.clear();atkHeld=0;joy=null});
+addEventListener('blur',()=>{keys.clear();atkHeld=0;joy=null;atkAimCancel()});
 cv.addEventListener('pointerdown',e=>{if(!hero||GM.on)return;e.preventDefault();if(!joy&&tapLoot(e))return;if(e.clientX<innerWidth*.45&&!joy)joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,dx:0,dy:0};else if(atkPtr===null){atkPtr=e.pointerId;atkHeld=1}});
 cv.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>56){dx*=56/d;dy*=56/d}joy.dx=dx;joy.dy=dy}});
 const endPtr=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerId===atkPtr){atkPtr=null;atkHeld=0}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('contextmenu',e=>e.preventDefault());
 const bAtk=$('#bAtk');
-bAtk.addEventListener('pointerdown',e=>{e.preventDefault();if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;bAtk.classList.add('on');return}if(atkPress())return;atkHeld=1;bAtk.classList.add('on')});
-for(const ev of ['pointerup','pointercancel','pointerleave'])bAtk.addEventListener(ev,()=>{atkHeld=0;if(typeof reelHeld!=='undefined')reelHeld=false;bAtk.classList.remove('on')});
+bAtk.addEventListener('pointerdown',e=>{e.preventDefault();if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;bAtk.classList.add('on');return}if(atkPress())return;if(atkAimStart(e))return;atkHeld=1;bAtk.classList.add('on')});
+bAtk.addEventListener('pointermove',e=>{if(!AIM||!AIM.atk||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,d/90);AIM.v={x:dx/d*f,y:dy/d*f}});
+for(const ev of ['pointerup','pointercancel','pointerleave'])bAtk.addEventListener(ev,e=>{if(AIM&&AIM.atk&&AIM.id===e.pointerId){const a=AIM;AIM=null;bAtk.classList.remove('aiming');if(ev==='pointerup')atkAimFire(a);return}atkHeld=0;if(typeof reelHeld!=='undefined')reelHeld=false;bAtk.classList.remove('on')});
 /* attack-knappen blir interaktionsknapp när något går att interagera med (fiske, vein, avbryt ...) —
    samma tryck som på attack-knappen utför då interaktionen i stället för ett anfall, och den gamla
    pill-knappen (#act) visas inte längre. Avbryt (raid) har företräde framför övriga interaktioner. */
@@ -306,7 +365,7 @@ function itemCardBody(it){const d=el('div');
  for(const l of statLines(it))d.append(Pp(l,''));if(it.fx)d.append(Pp('Vapeneffekt: '+FXN[it.fx],'','color:'+FXC[it.fx][0]));
  if(it.en)d.append(Pp('Förtrollning: '+{eld:'Eld (brännskada)',frost:'Frost (saktar ner)',liv:'Livsstöld',skydd:'Skydd (+10 % försvar)'}[it.en],'','color:#c77dff'));
  if(it.so)d.append(Pp('Socklar: '+it.so.map(x=>x?GEMS[x].n:'tom').join(', '),'','color:#8fd0ff'));
- if(it.set)d.append(Pp('Set: '+setName(it.set,hero.cls)+' ('+(setCount()[it.set]||0)+'/'+(it.set==='l'?8:5)+' på dig) · 4 delar ger ett nytt utseende.','small','color:#9fe39a'));if(it.r>=3&&it.s!=='pet'&&it.s!=='ring')d.append(Pp('Lyser på din gubbe när du bär det.','small','color:#ff9a2e'));if(it.imm)d.append(Pp('Odödlig: överlever ett dödligt slag var femte minut.','','color:#e7a6ff'));
+ if(it.set)d.append(Pp('Set: '+setName(it.set,hero.cls)+' ('+(setCount()[it.set]||0)+'/'+(it.set==='l'?8:5)+' på dig) · 4 delar ger ett nytt utseende.','small','color:#9fe39a'));if(it.r>=4&&it.s!=='pet'&&it.s!=='ring')d.append(Pp('Lyser på din gubbe när du bär det.','small','color:#ff9a2e'));if(it.imm)d.append(Pp('Odödlig: överlever ett dödligt slag var femte minut.','','color:#e7a6ff'));
  if(it.s==='vapen'&&!CLW[hero.cls].includes(it.b))d.append(Pp(CL[hero.cls].n+' kan inte bära '+it.b.toLowerCase()+'.','small','color:#ff8a8a'));
  return d}
 function itemDetail(it,buttons){const d=el('div',{className:'det'});if(!it){d.append(Pp('Tryck på ett föremål för att se det.'));return d}
@@ -470,17 +529,17 @@ const COOK=[{n:'Grillad gädda',cost:{gadda:2},k:'liv',d:'+10 % liv i 15 min',re
 PANELS.kock=T2=>{T2.textContent='Kocken';pnlB.append(Pp('Matlagning: '+Math.floor(hero.prof.matlag)+'. Fisk får du genom att fiska vid vatten, till exempel dammen i Kronstad.'));
  pnlB.append(el('div',{className:'list'},...COOK.map(r=>{const ok=hero.prof.matlag>=r.req&&canPay(r.cost);return LI(r.n,r.d+' · '+costTxt(r.cost)+(hero.prof.matlag<r.req?' · kräver '+r.req:''),'',Bt('Laga',()=>{pay(r.cost);hero.elix[r.k]=(hero.elix[r.k]||0)+1;skillUp('matlag',r.req);cntAdd('craft');msg('Lagade '+r.n+' (ät den i väskan)');dirty=1;renderPnl()},'gold',!ok))})))};
 PANELS.juvel=T2=>{T2.textContent='Juveleraren';const pool=[...Object.values(hero.eq).filter(Boolean),...hero.bag].filter(i=>i.s!=='pet');
- pnlB.append(Pp('Juvelslipning: '+Math.floor(hero.prof.juvel)+'. Ädelstenar hittar du ibland när du bryter malm. Epic-föremål kan få en sockel, Legendary två.'));
+ pnlB.append(Pp('Juvelslipning: '+Math.floor(hero.prof.juvel)+'. Ädelstenar hittar du ibland när du bryter malm. Rare- och Epic-föremål kan få en sockel, Legendary två.'));
  pnlB.append(kv(Object.keys(GEMS).map(k=>[GEMS[k].n+' (+'+GEMS[k].v+' '+STN[GEMS[k].k]+')',hero.mat[k]||0])));
  pnlB.append(H3('Välj föremål'),el('div',{className:'grid bag'},...pool.map(it=>cell(it,''))));
- if(sel&&pool.includes(sel)){const it=sel,max=it.r>=3?2:it.r>=2?1:0,so=it.so||[];const bt=[];
+ if(sel&&pool.includes(sel)){const it=sel,max=it.r>=4?2:it.r>=2?1:0,so=it.so||[];const bt=[];
   if(so.length<max)bt.push(Bt('Gör sockel · 150 guld',()=>{if(hero.gold<150)return;hero.gold-=150;it.so=[...so,''];profUp('juvel',2);cntAdd('craft');recalc();dirty=1;renderPnl()},'gold',hero.gold<150));
   if(so.includes(''))for(const gk in GEMS)if(hero.mat[gk])bt.push(Bt('Sätt in '+GEMS[gk].n,()=>{const i=it.so.indexOf('');if(i<0)return;it.so[i]=gk;hero.mat[gk]--;profUp('juvel',2);recalc();dirty=1;renderPnl()}));
   if(!max)pnlB.append(Pp('Bara Epic- och Legendary-föremål kan få socklar.','small','color:#ff8a8a'));pnlB.append(itemDetail(it,bt))}
- pnlB.append(H3('Tillverka'),LI('Ädelstensring','1 valfri ädelsten och 4 silvermalm ('+(hero.mat.silver||0)+')','',Bt('Tillverka',()=>{const gk=Object.keys(GEMS).find(k=>hero.mat[k]);if(!gk||(hero.mat.silver||0)<4||hero.bag.length>=BAG)return;hero.mat[gk]--;hero.mat.silver-=4;const it=mkItem(Math.max(10,hero.lvl),.1+hero.prof.juvel/300,null,'ring');if(it.r<2)it.r=2;it.so=[gk];it.n=GEMS[gk].n+'ring';it.v=value(it);bagAdd(it);profUp('juvel',3);cntAdd('craft');msg('Tillverkade '+it.n);dirty=1;renderPnl()},'gold',!Object.keys(GEMS).some(k=>hero.mat[k])||(hero.mat.silver||0)<4)))};
+ pnlB.append(H3('Tillverka'),LI('Ädelstensring','1 valfri ädelsten och 4 silvermalm ('+(hero.mat.silver||0)+')','',Bt('Tillverka',()=>{const gk=Object.keys(GEMS).find(k=>hero.mat[k]);if(!gk||(hero.mat.silver||0)<4||hero.bag.length>=BAG)return;hero.mat[gk]--;hero.mat.silver-=4;const it=mkItem(Math.max(10,hero.lvl),.1+hero.prof.juvel/300,null,'ring');if(it.r<3)it.r=3;it.so=[gk];it.n=GEMS[gk].n+'ring';it.v=value(it);bagAdd(it);profUp('juvel',3);cntAdd('craft');msg('Tillverkade '+it.n);dirty=1;renderPnl()},'gold',!Object.keys(GEMS).some(k=>hero.mat[k])||(hero.mat.silver||0)<4)))};
 const ENCH=[{k:'eld',n:'Eld',slot:'vapen',cost:{stoft:6},d:'15 % chans att bränna fienden'},{k:'frost',n:'Frost',slot:'vapen',cost:{stoft:6},d:'15 % chans att sakta ner fienden'},{k:'liv',n:'Livsstöld',slot:'vapen',cost:{stoft:10,kristall:1},d:'Läker 4 % av skadan du gör'},{k:'skydd',n:'Skydd',slot:'rustning',cost:{stoft:8},d:'+10 % försvar på rustningen'}];
 PANELS.fortr=T2=>{T2.textContent='Förtrollerskan';pnlB.append(Pp('Förtrollning: '+Math.floor(hero.prof.fortr)+'. Plocka isär Uncommon-föremål till stoft och förtrolla din utrustning.'),kv([['Magiskt stoft',hero.mat.stoft||0],['Magisk kristall',hero.mat.kristall||0]]));
- pnlB.append(H3('Plocka isär (tryck på ett Uncommon-föremål i väskan)'),bagGrid(it=>{if(it.lk){msg('Föremålet är låst');sel=null;return}if(it.r<1||it.s==='pet'){msg('Bara Uncommon-föremål');sel=null;return}hero.bag=hero.bag.filter(x=>x.id!==it.id);const n=it.r+(Math.random()*2|0);gainMat('stoft',n);if(it.r>=3)gainMat('kristall',1);profUp('fortr',1);msg('+'+n+' stoft'+(it.r>=3?' och en kristall':''));sel=null;dirty=1},it=>it.r<1||it.s==='pet'));
+ pnlB.append(H3('Plocka isär (tryck på ett Uncommon-föremål i väskan)'),bagGrid(it=>{if(it.lk){msg('Föremålet är låst');sel=null;return}if(it.r<1||it.s==='pet'){msg('Bara Uncommon-föremål');sel=null;return}hero.bag=hero.bag.filter(x=>x.id!==it.id);const n=it.r+(Math.random()*2|0);gainMat('stoft',n);if(it.r>=4)gainMat('kristall',1);profUp('fortr',1);msg('+'+n+' stoft'+(it.r>=4?' och en kristall':''));sel=null;dirty=1},it=>it.r<1||it.s==='pet'));
  pnlB.append(H3('Förtrolla'),el('div',{className:'list'},...ENCH.map(e=>{const it=hero.eq[e.slot];return LI(e.n+' · '+SLN[e.slot],e.d+' · '+costTxt(e.cost)+(it?'':' · bär inget '+SLN[e.slot].toLowerCase()),'',Bt('Förtrolla',()=>{if(!it||!canPay(e.cost))return;pay(e.cost);it.en=e.k;profUp('fortr',3);cntAdd('craft');recalc();LK=look();msg(iname(it)+' är förtrollat: '+e.n);dirty=1;renderPnl()},'gold',!it||!canPay(e.cost)))})))};
 let tmPrev=null;const tmLook=()=>{if(!tmPrev)return lkFull();const sv=hero.tm[tmPrev.s];hero.tm[tmPrev.s]=tmPrev.o;let lk;try{lk=Object.assign({},lkFull(),look())}finally{if(sv==null)delete hero.tm[tmPrev.s];else hero.tm[tmPrev.s]=sv}return lk};
 PANELS.barber=T2=>{T2.textContent='Barberaren';pnlB.append(tabs(barbTab,[['ut','Utseende'],['tm','Transmog']],k=>barbTab=k));
@@ -516,7 +575,7 @@ const UPC=[100,95,90,80,70,60,50,40,30,20];
 let smSlotL='vapen';
 const LSETC=()=>LSET[hero.cls]||'Titanens',legLv=()=>Math.min(65,Math.max(30,hero.lvl+3)),LCOST=s=>({orb:s==='vapen'||s==='rustning'?3:2,mork:4}),WCOST=t=>({orb:100*2**(t-1)});
 function wingPrev(c2,t){const pc2=c2.getContext('2d'),old=g;g=pc2;try{pc2.setTransform(1,0,0,1,0,0);pc2.clearRect(0,0,c2.width,c2.height);const k2=1.3*Math.min(1,1.45/(.75+Math.min(10,t)*.14));pc2.setTransform(k2,0,0,k2,0,0);drawHero(120/k2,188/k2,hero.cls,hero.race,Object.assign({},LKF,{wt:t,mo:undefined,fo:undefined,st:undefined,em:undefined}),Math.PI/2,0,0,0,0,false,performance.now()/1000)}catch(e){}finally{g=old}}
-function legendify(it){const m=RAR[3].m/RAR[it.r].m;for(const k of ['dmg','def','hp','mp','res','crit','block','hit','dodge'])it[k]=Math.round((it[k]||0)*m);for(let i=it.r;i<3;i++)affRoll(it,pickAff(it.s),3);if(!it.set&&LEG[it.s])it.n=LEG[it.s][Math.random()*LEG[it.s].length|0];if(it.s==='vapen'&&!it.fx)it.fx=Object.keys(FXN)[Math.random()*4|0];it.r=3}
+function legendify(it){const m=RAR[4].m/RAR[it.r].m;for(const k of ['dmg','def','hp','mp','res','crit','block','hit','dodge'])it[k]=Math.round((it[k]||0)*m);for(let i=it.r;i<4;i++)affRoll(it,pickAff(it.s),3);if(!it.set&&LEG[it.s])it.n=LEG[it.s][Math.random()*LEG[it.s].length|0];if(it.s==='vapen'&&!it.fx)it.fx=Object.keys(FXN)[Math.random()*4|0];it.r=4}
 function pLeg(){const t=hero.wing|0,sc=setCount().l||0;
  pnlB.append(Pp('Legendariska orber: '+(hero.mat.orb||0)+'. Varje raidboss släpper alltid orber (Ärkedemonen fler, och mer på Heroisk och Mytisk). Med dem smider du '+LSETC()+' set och lysande vingar.'));
  if(0)pnlB.append(H3('Setbonus · '+sc+'/8 på dig'),el('div',{className:'list'},...[[2,SETS.l.b2],[4,SETS.l.bonus],[6,SETS.l.b6],[8,SETS.l.b8]].map(([n,d])=>LI(n+' delar',d,sc>=n?'#ff8a1e':'#7a6a5a'))));
@@ -524,9 +583,9 @@ function pLeg(){const t=hero.wing|0,sc=setCount().l||0;
  pnlB.append(H3('Smid legendariskt'),tabs(smSlotL,SLOTS.map(k=>[k,SLN[k]]),k=>smSlotL=k),LI(LSETC()+' '+b.toLowerCase()+' · nivå '+lv,costTxt(c)+', 300 guld · lyser på din gubbe','#ff8a1e',Bt('Smid',()=>{if(!(canPay(c)&&hero.gold>=300))return;if(hero.bag.length>=BAG){msg('Väskan är full');return}pay(c);hero.gold-=300;const it=mkSet('l',smSlotL,lv,hero.cls);bagAdd(it);skillUp('smide',60);cntAdd('craft');msg('Smidde: '+it.n+'!');snd('lvl');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});dirty=1;renderPnl()},'gold',!ok)));
  pnlB.append(H3('Uppgradera befintlig gear'),Pp('Gör ett föremål du redan har legendariskt, eller upphöj ett legendariskt föremål upp till ★★★. Legendariska föremål får nytt namn och sken — stjärnorna ger ingen extra styrka. Set, socklar, förtrollningar och +nivåer behålls.','small'));
  {const pool=[...Object.values(hero.eq).filter(Boolean),...hero.bag].filter(i=>i.s!=='pet'&&!i.imm);pnlB.append(el('div',{className:'grid bag'},...pool.map(it=>cell(it,''))));
-  if(sel&&pool.includes(sel)){const it=sel,leg=it.r>=3,lp=it.lp|0;
+  if(sel&&pool.includes(sel)){const it=sel,leg=it.r>=4,lp=it.lp|0;
    if(leg&&lp>=3)pnlB.append(itemDetail(it,[Pp('Max ★★★','')]));
-   else{const oc=leg?2:[4,3,2][it.r],gc=leg?300*(lp+1):200,ok=(hero.mat.orb||0)>=oc&&hero.gold>=gc;
+   else{const oc=leg?2:[4,3,2,2][it.r],gc=leg?300*(lp+1):200,ok=(hero.mat.orb||0)>=oc&&hero.gold>=gc;
     pnlB.append(itemDetail(it,[Pp((leg?'Upphöj till '+'★'.repeat(lp+1):'Gör legendariskt')+': '+oc+' orber ('+(hero.mat.orb||0)+') · '+gc+' guld',''),Bt(leg?'Upphöj':'Gör legendariskt',()=>{if((hero.mat.orb||0)<oc||hero.gold<gc)return;hero.mat.orb-=oc;hero.gold-=gc;if(leg)it.lp=lp+1;else legendify(it);it.v=value(it);collect(it);recalc();LK=look();skillUp('smide',60);cntAdd('craft');msg(iname(it)+'!');snd('lvl');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});dirty=1;renderPnl()},'gold',!ok)]))}}}
  pnlB.append(H3('Demonvingar · '+(t?'nivå '+t:'inga ännu')));const cw=el('canvas',{width:240,height:200,style:'width:180px;height:150px;display:block;margin:0 auto'});pnlB.append(cw);wingPrev(cw,Math.min(30,t+1));
  pnlB.append(Pp((t?'Nu: +'+2*t+' % på alla värden. Förhandsvisning av nivå '+(t+1)+'. ':'')+'Varje nivå ger +2 % på alla värden (skada, liv, mana, försvar och PvP-motstånd). Vingarna växer och glöder starkare för varje nivå. Priset dubblas varje gång.','small'));
@@ -545,7 +604,7 @@ PANELS.alch=T2=>{T2.textContent='Alkemisten';pnlB.append(Pp('Alkemi: '+Math.floo
  pnlB.append(Pp('Elixiren dricker du i väskan under Material.','small','margin-top:8px'))};
 PANELS.pvpv=T2=>{T2.textContent='Gladiatormästaren';const lv=Math.max(10,hero.lvl);pnlB.append(el('div',{className:'row',style:'font:800 18px Cinzel,serif;color:var(--gold);margin:2px 0 6px'},'Din ära: '+hero.honor),Pp('Ära får du genom att vinna slagfält (+60, förlust +20) och besegra spelare i PvP (+15).'),Pp('Arenarating: '+hero.ar+' (säsong '+hero.arS+') · '+FAN[FA(hero.race)]+'. I Brandgapet kan du bara anfalla den andra fraktionen. På Slagfältet slåss din grupp mot alla andra, oavsett fraktion. I arenan får alla slåss mot alla.'));
  pnlB.append(el('div',{className:'row'},Bt('Gå till Slagfältet',()=>travel('bg'),'gold')));
- pnlB.append(H3('PvP-utrustning'),el('div',{className:'list'},...SLOTS.map(k=>LI('Gladiatorns '+(k==='vapen'?CL[hero.cls].w:SL[k][0]).toLowerCase()+' · nivå '+lv,PVPCOST[k]+' ära',RAR[2].c,Bt('Köp',()=>{if(hero.honor<PVPCOST[k]){msg('Du behöver '+(PVPCOST[k]-hero.honor)+' ära till · du har '+hero.honor);return}if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.honor-=PVPCOST[k];bagAdd(mkPvp(k,lv,hero.cls));msg('Köpte PvP-utrustning');dirty=1;renderPnl()},hero.honor<PVPCOST[k]?'':'gold')))));
+ pnlB.append(H3('PvP-utrustning'),el('div',{className:'list'},...SLOTS.map(k=>LI('Gladiatorns '+(k==='vapen'?CL[hero.cls].w:SL[k][0]).toLowerCase()+' · nivå '+lv,PVPCOST[k]+' ära',RAR[3].c,Bt('Köp',()=>{if(hero.honor<PVPCOST[k]){msg('Du behöver '+(PVPCOST[k]-hero.honor)+' ära till · du har '+hero.honor);return}if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.honor-=PVPCOST[k];bagAdd(mkPvp(k,lv,hero.cls));msg('Köpte PvP-utrustning');dirty=1;renderPnl()},hero.honor<PVPCOST[k]?'':'gold')))));
  const own=hero.mounts.includes('varg');pnlB.append(H3('Riddjur'),LI('Demonvarg',own?'Du äger den':'300 ära','#ff7a5a',Bt(own?'Ägd':'Köp',()=>{if(hero.honor<300){msg('Du behöver '+(300-hero.honor)+' ära till · du har '+hero.honor);return}hero.honor-=300;hero.mounts.push('varg');hero.mount='varg';msg('Nytt riddjur: Demonvarg');dirty=1;renderPnl()},own||hero.honor<300?'':'gold',own)));
  pnlB.append(H3('Prislistan'));bountyList(pnlB)};
 

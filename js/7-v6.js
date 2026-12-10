@@ -138,7 +138,7 @@ let boBusy=0;
 async function boFill(o){if(boBusy||(hero.mat[o.m]||0)<o.q)return;boBusy=1;const ref=db.collection('ahbo').doc(o.id);try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return}const s=await ref.get();const d=s.exists?s.data():null;if(!d||d.f){msg('Ordern är redan fylld');return}await ref.update({f:1,s:uid});hero.mat[o.m]-=o.q;const g2=Math.floor(o.q*o.p*.95);hero.gold+=g2;msg('Ordern fylld · +'+g2+' guld');ahHistAdd('m:'+o.m,o.p);save()}catch(e){msg('Det gick inte')}finally{boBusy=0;boT=0;boLoad();renderPnl()}}
 async function boClose(o){if(boBusy)return;boBusy=1;const ref=db.collection('ahbo').doc(o.id);try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return}const s=await ref.get();const d=s.exists?s.data():null;if(!d||d.b!==uid)return;await ref.delete();if(d.f)gainMat(d.m,Math.max(1,num(d.q)|0));else hero.gold+=Math.max(1,num(d.q)|0)*Math.max(1,num(d.p)|0);msg(d.f?'Materialet ligger hos dig':'Ordern borttagen, guldet tillbaka');save()}catch(e){msg('Det gick inte')}finally{boBusy=0;boT=0;boLoad();renderPnl()}}
 /* ---------- upgrades in bag, selling trip ---------- */
-const iScore=it=>it?itemStat(it,'dmg')*3+itemStat(it,'def')*2+itemStat(it,'hp')+itemStat(it,'mp')+itemStat(it,'res')*(Z&&pvpOn()?2:1)+itemStat(it,'crit')*10+itemStat(it,'block')*10+itemStat(it,'hit')*8+itemStat(it,'dodge')*8+(it.r>=3?20:0):0;
+const iScore=it=>it?itemStat(it,'dmg')*3+itemStat(it,'def')*2+itemStat(it,'hp')+itemStat(it,'mp')+itemStat(it,'res')*(Z&&pvpOn()?2:1)+itemStat(it,'crit')*10+itemStat(it,'block')*10+itemStat(it,'hit')*8+itemStat(it,'dodge')*8+(it.r>=4?20:0):0;
 function isUpg(it){if(!it||it.s==='pet'||!hero||!SLOTS.includes(it.s))return false;const cur=hero.eq[it.s];if(cur&&cur.id===it.id)return false;if(it.s==='vapen'&&!CLW[hero.cls].includes(it.b))return false;return iScore(it)>iScore(cur)}
 let sellSel=null,sellAsk='';
 function startSellTrip(it){sellSel=it?it.id:null;closePnl();if(Z.z==='hus:3'){goToVendor();return}if(Z.z!=='stad'){fx.push({k:'puff',x:P.x,y:P.y,c:'#5ab0ff',t:.6,m:.6});travel('stad');msg('Teleporterad till Kronstad')}goToVendor()}
@@ -153,7 +153,7 @@ function autoStep(){const a=P.auto;if(!a)return null;if(!a.door&&Z.z==='hus:3'&&
 PANELS.sell=T2=>{T2.textContent='Sälj';const near=nearVendor();if(!near){pnlB.append(Pp('Du måste vara hos Handlaren för att sälja.'),el('div',{className:'row'},Bt('Gå till Handlaren',()=>startSellTrip(null),'gold')));return}
  const it=sellSel&&hero.bag.find(x=>x.id===sellSel);if(it){pnlB.append(itemDetail(it,[Bt(it.lk?'Låst':'Sälj det här · '+it.v+' guld',()=>{if(it.lk)return;hero.bag=hero.bag.filter(x=>x.id!==it.id);hero.gold+=it.v;sellSel=null;msg('+'+it.v+' guld');snd('coin');dirty=1;renderPnl()},'gold')]))}
  pnlB.append(H3('Sälj allt av en sort'),Pp('Utrustade, låsta och odödliga föremål och husdjur säljs aldrig.','small'));
- pnlB.append(el('div',{className:'list'},...[0,1,2,3].map(r=>{const L=hero.bag.filter(x=>x.r===r&&x.s!=='pet'&&!x.imm&&!x.lk),sum=L.reduce((a,b)=>a+b.v,0),k='r'+r;return LI('Alla '+RAR[r].n.toLowerCase()+' ('+L.length+')',sum+' guld',RAR[r].c,Bt(sellAsk===k?'Säker?':'Sälj alla',()=>{if(r>=2&&sellAsk!==k){sellAsk=k;renderPnl();return}sellAsk='';hero.bag=hero.bag.filter(x=>!L.includes(x));hero.gold+=sum;msg('+'+sum+' guld');snd('coin');dirty=1;renderPnl()},sellAsk===k?'red':'',!L.length))})));
+ pnlB.append(el('div',{className:'list'},...[0,1,2,3,4].map(r=>{const L=hero.bag.filter(x=>x.r===r&&x.s!=='pet'&&!x.imm&&!x.lk),sum=L.reduce((a,b)=>a+b.v,0),k='r'+r;return LI('Alla '+RAR[r].n.toLowerCase()+' ('+L.length+')',sum+' guld',RAR[r].c,Bt(sellAsk===k?'Säker?':'Sälj alla',()=>{if(r>=2&&sellAsk!==k){sellAsk=k;renderPnl();return}sellAsk='';hero.bag=hero.bag.filter(x=>!L.includes(x));hero.gold+=sum;msg('+'+sum+' guld');snd('coin');dirty=1;renderPnl()},sellAsk===k?'red':'',!L.length))})));
  pnlB.append(H3('Väska'),bagGrid(x=>{sellSel=x.id}))};
 /* ---------- maps ---------- */
 const WMAP={stad:[.5,.52],aska:[.28,.62],frost:[.72,.66],helv:[.26,.3],trask:[.1,.2],oken:[.18,.82],sjunken:[.5,.9],himmel:[.86,.86],vulkan:[.95,.64],borg:[.93,.42],raid:[.74,.3],bg:[.5,.15],dung1:[.32,.78]};
@@ -261,8 +261,9 @@ function padAimOk(i){if(typeof abList!=='function')return false;const ab=abList(
  if(P&&(P.dead>0||P.leap||(P.acd&&P.acd[i]>0)||(P.db&&(P.db.silence||P.db.freeze||P.db.stun))))return false;if(P&&typeof P.mp==='number'&&P.mp<ab.mp)return false;return true}
 function padAimStart(slot,btn){if(AIM&&!AIM.pad)return false;/* touch drar redan ett sikte: låt det vara, knappen kastar direkt nedan */
  AIM={i:slot,btn:btn,pad:1,v:null,dragging:1,t:null};const b=typeof $==='function'?$('#bA'+slot):null;if(b)b.classList.add('aiming');return true}
-function padAimCancel(){if(!AIM||!AIM.pad)return;const s=AIM.i;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+s):null;if(b)b.classList.remove('aiming')}
-function padAimFinish(){if(!AIM||!AIM.pad)return;const a=AIM;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+a.i):null;if(b)b.classList.remove('aiming');
+function padAimCancel(){if(!AIM||!AIM.pad)return;const s=AIM.i;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+s):null;if(b)b.classList.remove('aiming');const ba=typeof $==='function'?$('#bAtk'):null;if(ba)ba.classList.remove('aiming')}
+function padAimFinish(){if(!AIM||!AIM.pad)return;const a=AIM;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+a.i):null;if(b)b.classList.remove('aiming');const ba=typeof $==='function'?$('#bAtk'):null;if(ba)ba.classList.remove('aiming');
+ if(a.atk){if(typeof atkAimFire==='function')atkAimFire(a);return}
  const ab=typeof abList==='function'?abList()[a.i]:null;if(!ab)return;/* ingen siktvektor just nu (spaken centrerad): ta senaste siktriktningen (a.lv) — aldrig P.face, som kan ha svängt till gångriktning/närmaste fiende sedan siktet började */
  const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimHome(ab);useAb(a.i,t)}
 function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padSeen.idx!==padIdx))padSeen={id:gp.id||'Handkontroll',map:gp.mapping||'',idx:padIdx};
@@ -275,7 +276,7 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
  /* höger spak: spara siktvektorn till v5Update (AIM.v) — spaken sätter annars bara P.face (js/10-v11.js) */
  {const rx=AX[2]||0,ry=AX[3]||0,rm=Math.hypot(rx,ry);padAimVecV=rm>.35?{x:rx/rm*Math.min(1,rm),y:ry/rm*Math.min(1,rm)}:null}
- if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;padAtk=false}else if(typeof atkPress==='function'&&atkPress())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false;if(typeof reelHeld!=='undefined')reelHeld=false}}
+ if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;padAtk=false}else if(typeof atkPress==='function'&&atkPress())padAtk=false;else if(typeof atkPadAimStart==='function'&&atkPadAimStart())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false;if(typeof reelHeld!=='undefined')reelHeld=false;if(AIM&&AIM.pad&&AIM.atk)padAimFinish()}}
  /* B avbryter ett pågående siktläge i stället för att rulla */
  if(edge(1)){if(AIM&&AIM.pad)padAimCancel();else roll()}
  /* andra diskreta knappar mitt i ett siktläge avbryter det utan att kasta (menyn/riddjur/dryck/rasförmåga);

@@ -60,6 +60,9 @@ const UT={magiker:{n:'Magisk mur',lvl:5,mp:25,cd:16,t:'wall',len:5,dur:18,wk:'ar
  jagare:{n:'Bakåtvolt',lvl:8,mp:10,cd:10,t:'leap',range:260,m:0,el:'nature',aim:1},warlock:{n:'Demonportal',lvl:8,mp:15,cd:20,t:'gate',aim:0}};
 AB.magiker[1]={n:'Teleport',lvl:5,mp:14,cd:7,t:'tele',range:380,el:'arcane',aim:1};
 const isAim=ab=>!!(ab&&(ab.aim||ab.aimT||ab.cone));
+/* förmågan som siktas just nu — en vanlig förmåga via abList, eller normalattacken
+   som en pseudo-förmåga med vapnets räckvidd och aimT (cirkel-overlay) */
+function aimAb(){if(!AIM)return null;if(AIM.atk){const c=typeof cs==='function'?cs():null;if(!c)return null;return{range:c.rng,aimT:1,n:'Attack'}}return abList()[AIM.i]}
 /* v244 · siktet börjar på spelaren (Robin): läkning, markmål och markytor startar under dig och dras ut därifrån.
    Språng, teleport, mur och riktningskonor börjar fortfarande framför dig (annars hoppar man ingenstans). */
 function aimHome(ab){if(ab&&!ab.cone&&ab.t!=='leap'&&ab.t!=='tele'&&ab.t!=='wall'&&ab.t!=='charge'&&(ab.aimT||ab.ground||ab.allyAim||(ab.aim&&ab.r)))return{x:P.x,y:P.y};return aimDefault(ab)}
@@ -69,7 +72,12 @@ function landSpot(x0,y0,x1,y1){for(let k=0;k<=24;k++){const t=1-k/24,x=x0+(x1-x0
 function wallTiles(ab,tx,ty){const a=Math.atan2(ty-P.y,tx-P.x),px=-Math.sin(a),py=Math.cos(a),out=[],h=(ab.len-1)/2;
  for(let i=-h;i<=h;i++){const cx=Math.floor((tx+px*i*T)/T),cy=Math.floor((ty+py*i*T)/T);if(cx<1||cy<1||cx>=Z.N-1||cy>=Z.N-1)continue;const id=cy*Z.N+cx;if(Z.M[id]!==0||out.includes(id))continue;
   const wx=(cx+.5)*T,wy=(cy+.5)*T;if(safeAt(wx,wy)&&!Z.gm)continue;if(Z.portals.some(p=>Math.hypot(p.x-wx,p.y-wy)<T*1.6))continue;out.push(id)}return out}
-function castAim(ab,t){if(ab.ground){const c=clampAim(ab,t.x,t.y),E=ELC[ab.e]||ELC.frost;if(ab.dur){GZ.push({x:c.x,y:c.y,r:ab.r,t:ab.dur,tk:0,D:dmgNow()*S.abm*ab.m*.35,deb:ab.deb,e:ab.e||'frost'});fx.push({k:'ring',x:c.x,y:c.y,r:ab.r,c:E[1],t:.5,m:.5})}else{const D=dmgNow()*S.abm*ab.m;fx.push({k:'ring',x:c.x,y:c.y,r:ab.r,c:E[1],t:.5,m:.5},{k:'shock',x:c.x,y:c.y,r:ab.r,c:E[0],t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-c.x,m.y-c.y)<ab.r+m.r&&losClear(c.x,c.y,m.x,m.y)){hitMob(m,D);if(ab.deb&&!m.dead)applyDeb(m,ab.deb,ab.dd,D*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-c.x,q.y-c.y)<ab.r&&losClear(c.x,c.y,q.x,q.y))pvpHit(q,D)}actBreak();P.face=Math.atan2(c.y-P.y,c.x-P.x);return}
+function castAim(ab,t){if(ab.ground){const c=clampAim(ab,t.x,t.y),E=ELC[ab.e]||ELC.frost;
+  /* fälla: läggs bara om en fiende står i ringen vid siktpunkten — tom punkt =
+     ingen fälla, ingen mana/cooldown (som aimT). En fälla är en omedelbar ring, ingen
+     bestående zon: att lägga den på tom mark skulle bara slösa 12–14 s cooldown. */
+  if(ab.trap&&!nearPoint(c,ab.r)){msg('Inget mål där');return false}
+  if(ab.dur){GZ.push({x:c.x,y:c.y,r:ab.r,t:ab.dur,tk:0,D:dmgNow()*S.abm*ab.m*.35,deb:ab.deb,e:ab.e||'frost'});fx.push({k:'ring',x:c.x,y:c.y,r:ab.r,c:E[1],t:.5,m:.5})}else{const D=dmgNow()*S.abm*ab.m;fx.push({k:'ring',x:c.x,y:c.y,r:ab.r,c:E[1],t:.5,m:.5},{k:'shock',x:c.x,y:c.y,r:ab.r,c:E[0],t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-c.x,m.y-c.y)<ab.r+m.r&&losClear(c.x,c.y,m.x,m.y)){hitMob(m,D);if(ab.deb&&!m.dead)applyDeb(m,ab.deb,ab.dd,D*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-c.x,q.y-c.y)<ab.r&&losClear(c.x,c.y,q.x,q.y))pvpHit(q,D)}actBreak();P.face=Math.atan2(c.y-P.y,c.x-P.x);return}
  if(ab.t==='tele'){const s=landSpot(P.x,P.y,t.x,t.y);if(!s){msg('Du kan inte teleportera dit');return false}const e=ab.el||'arcane';tpFx(P.x,P.y,s.x,s.y,e,1);P.x=s.x;P.y=s.y;P.px=s.x;P.py=s.y;P.face=Math.atan2(t.y-P.y,t.x-P.x);setBuff('dodge',1,.4);for(const m of mobs)if(m.aggro&&Math.random()<.5)m.aggro=0;return}
  if(ab.t==='leap'){let tx=t.x,ty=t.y;if(hero.cls==='jagare'){const a=P.face+Math.PI;tx=P.x+Math.cos(a)*ab.range;ty=P.y+Math.sin(a)*ab.range}const s=landSpot(P.x,P.y,tx,ty);if(!s){msg('Ingen plats att landa på');return false}
   P.leap={t:0,m:.48,x0:P.x,y0:P.y,x1:s.x,y1:s.y,ab};if(P.mounted)P.mounted=false;netFx({k:'lp',x:P.x,y:P.y,x2:s.x,y2:s.y,e:ab.el||'earth'});return}
@@ -127,13 +135,14 @@ function v5Update(dt,now){
  for(const p of PT){p.l-=dt;const k=Math.max(0,1-p.dr*dt);p.vx*=k;p.vy=p.vy*k+p.gr*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}if(PT.length)PT=PT.filter(p=>p.l>0);
  if(!SETG.lowfx&&Math.random()<dt*AMB_R()){const a=AMB[Z.gm?'gm':Z.inside?'hus':Z.z]||AMB[isDung(Z.z)?'dung':'x'];if(a){const x=P.x+(Math.random()-.5)*W,y=P.y+(Math.random()-.5)*H;PT.push({x,y,vx:(Math.random()-.5)*a.v,vy:-a.u*(.5+Math.random()),l:a.l,m:a.l,s:a.s*(.6+Math.random()*.8),c:a.c[Math.random()*a.c.length|0],add:true,gr:0,dr:.2,sh:false,amb:1})}}
  if(NETQ.length&&now-netT>110){netT=now;if(room){const e=NETQ.splice(0,14);room.emit('fx',{e}).catch(()=>{})}else NETQ.length=0}
- if(AIM&&AIM.dragging){const ab=abList()[AIM.i];if(ab){
+ if(AIM&&AIM.dragging){const ab=aimAb();if(ab){
   if(AIM.pad){
    /* handkontroll: höger spak flyttar siktet (padPoll körs före v5Update varje frame, så spakvärdet är färskt).
       Avbryt om hjälten dör eller om knappen inte längre hålls (t.ex. byte av kontroll mitt i siktet). */
    if(P.dead>0||!hero||(typeof padAimHeld==='function'&&!padAimHeld())){if(typeof padAimCancel==='function')padAimCancel()}
    else if(typeof padAimVec==='function')AIM.v=padAimVec();
   }
+  else if(AIM.kb&&typeof mouseW!=='undefined'&&mouseW){const w=gmWorld(mouseW.cx,mouseW.cy),dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy);if(d>12){const f=Math.min(1,d/ab.range);AIM.v={x:dx/d*f,y:dy/d*f}}}
   /* kom ihåg senaste siktriktningen (AIM.lv): när spaken centreras / fingret glider tillbaka
      ska konan FRYSA i den siktade riktningen — inte svänga till P.face (gångriktning/närmaste fiende),
      som attackens auto-sikte annars kan ha skrivit över. Kastet tar sedan samma riktning (padAimFinish/touch-end). */
@@ -171,7 +180,7 @@ function v5World(tm){
  if(PT.length){for(const p of PT)if(p.smoke){const a=p.l/p.m;g.globalAlpha=a*.45;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s*(1.8-a*.8),0,7);g.fill()}g.globalAlpha=1;
   g.globalCompositeOperation='lighter';for(const p of PT){if(p.smoke)continue;const a=p.l/p.m,s=p.sh?p.s*(.4+a*.6):p.s*(p.amb?Math.sin(a*Math.PI):1);g.globalAlpha=p.amb?a*.6:Math.min(1,a*1.4);g.drawImage(spr(p.c),p.x-s*2,p.y-s*2,s*4,s*4)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
  for(const s of shots){if(s.k==='pil'||s.k==='glaiv')continue;const e=shotEl(s)||'phys',c=ELC[e],big=s.k==='eld'||s.k==='big';g.globalCompositeOperation='lighter';g.drawImage(spr(c[1]),s.x-(big?34:20),s.y-(big?34:20),big?68:40,big?68:40);g.drawImage(spr(c[0]),s.x-(big?12:7),s.y-(big?12:7),big?24:14,big?24:14);g.globalCompositeOperation='source-over'}
- if(AIM&&AIM.t&&!GM.on){const ab=abList()[AIM.i];if(ab){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='#5ab0ff55';g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.ellipse(P.x,P.y,ab.range,ab.range*.5,0,0,7);g.stroke();g.setLineDash([]);
+ if(AIM&&AIM.t&&!GM.on){const ab=aimAb();if(ab){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='#5ab0ff55';g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.ellipse(P.x,P.y,ab.range,ab.range*.5,0,0,7);g.stroke();g.setLineDash([]);
   if(ab.cone){const a=Math.atan2(AIM.t.y-P.y,AIM.t.x-P.x);g.save();g.translate(P.x,P.y);g.scale(1,.5);g.fillStyle='rgba(90,176,255,.20)';g.strokeStyle='#9fd8ff';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.arc(0,0,ab.range,a-ab.cone,a+ab.cone);g.closePath();g.fill();g.stroke();g.restore()}
   else if(ab.t==='wall'){for(const id of wallTiles(ab,AIM.t.x,AIM.t.y)){const x=(id%Z.N)*T,y=Math.floor(id/Z.N)*T;g.fillStyle='rgba(160,120,255,.35)';g.fillRect(x+2,y+2,T-4,T-4);g.strokeStyle='#c8a8ff';g.strokeRect(x+2,y+2,T-4,T-4)}}
   else if(typeof aimMark==='function'&&aimMark(ab,AIM.t,tm)){}
@@ -223,7 +232,8 @@ function runTouchAbility(){
  useAb(q.i,q.target);
 }
 function bindAb(i){const b=$('#bA'+i);if(!b)return;
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(!hero)return;touchAbility=null;const ab=abList()[i];if(!isAim(ab)||hero.lvl<ab.lvl){usePointerAbility(e,i);return}
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!hero)return;if(AIM&&AIM.atk&&typeof atkAimCancel==='function')atkAimCancel();/* annan knapp mitt i attack-siktet: avbryt utan att skjuta (som på handkontrollen) */
+  touchAbility=null;const ab=abList()[i];if(!isAim(ab)||hero.lvl<ab.lvl){usePointerAbility(e,i);return}
   try{b.setPointerCapture(e.pointerId)}catch(_){}const r=b.getBoundingClientRect();AIM={i,id:e.pointerId,ox:r.left+r.width/2,oy:r.top+r.height/2,v:null,dragging:1,t:null};b.classList.add('aiming')});
  b.addEventListener('pointermove',e=>{if(!AIM||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,d/90);AIM.v={x:dx/d*f,y:dy/d*f}});
  const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimHome(ab);usePointerAbility(e,a.i,t)};

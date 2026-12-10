@@ -252,8 +252,8 @@ const SFX={
   else if(z==='trask'||z==='sjunken'){aNoise(t,.14,{f:aR(600,900),q:3,v:.05*lv,a:.01})}
   else if(z==='stad'||z==='raid'||z==='drake'||isDung(z)){aNoise(t,.05,{ft:'lowpass',f:aR(1600,2000),v:.07*lv});aTone(t,aR(90,110),.05,{v:.04*lv})}
   else{aNoise(t,.09,{f:aR(1600,2200),q:.6,v:.035*lv,a:.01})}},
- sting(t,o){const r=o.r;if(r>=4){[0,7,12,16,19].forEach((s,i)=>aTone(t+i*.07,392*2**(s/12),1.6,{type:'triangle',v:.05,rv:.6}));aNoise(t,1.2,{f:7000,q:2,v:.04,a:.2,rv:.5})}
-  else if(r===3)[0,4,7,12].forEach((s,i)=>aTone(t+i*.06,523*2**(s/12),.9,{v:.04,rv:.5}));else[0,7].forEach((s,i)=>aTone(t+i*.07,659*2**(s/12),.5,{v:.035,rv:.3}))},
+ sting(t,o){const r=o.r;if(r>=5){[0,7,12,16,19].forEach((s,i)=>aTone(t+i*.07,392*2**(s/12),1.6,{type:'triangle',v:.05,rv:.6}));aNoise(t,1.2,{f:7000,q:2,v:.04,a:.2,rv:.5})}
+  else if(r===4)[0,4,7,12].forEach((s,i)=>aTone(t+i*.06,523*2**(s/12),.9,{v:.04,rv:.5}));else[0,7].forEach((s,i)=>aTone(t+i*.07,659*2**(s/12),.5,{v:.035,rv:.3}))},
  warn(t){[0,.22].forEach(d=>{aTone(t+d,740,.18,{type:'square',v:.03,lp:2000});aTone(t+d+.09,587,.18,{type:'square',v:.03,lp:2000})})}};
 const GAP={swing:60,hit:45,crit:60,dot:120,kill:50,hurt:140,cast:80,coin:70,pick:80,ready:90,step:120,open:80,close:80,boss:600,elite:500,lvl:300,sting:150,warn:900,thunder:250,portal:400,heal:200,fire:120,die:1000,boom:200};
 function sndAt(k,x,y,o){if(!AC||!SETG.sfx||!SFX[k])return;if(!auInit())return;if(!auGate(k,GAP[k]||50))return;try{if(AC.state==='suspended')AC.resume();const p=auPos(x,y);if(p.v<=0)return;SFX[k](AC.currentTime+.005,Object.assign({pan:p.pan,v:p.v},o||{}))}catch(e){}}
@@ -464,6 +464,39 @@ function hjFx(x,y,r){HJ.push({x,y,r:r||14,t:0})}
 {const _cj=castAb;castAb=function(ab){let tg=null;if(ab&&ab.n==='Rättvisans hammare')try{tg=nearest(ab.range)}catch(e){}const r=_cj.apply(this,arguments);try{if(tg&&r!==false){P.face=Math.atan2(tg.y-P.y,tg.x-P.x);P.hjX=[Math.round(tg.x),Math.round(tg.y),Math.round(tg.r||14)];paSet('hj');hjFx(tg.x,tg.y,tg.r||14);tg.hjU=performance.now()+3000;if(typeof sndAt==='function')sndAt('hammer',tg.x,tg.y)}}catch(e){}return r}}
 {const _lh=lkFull;lkFull=function(){const o=_lh.apply(this,arguments);if(o.pa==='hj'&&P.hjX)o.hj=P.hjX;return o}}
 {const _fh2=fixLook;fixLook=function(l){const o=_fh2(l);if(l&&l.pa==='hj')o.pa='hj';if(l&&Array.isArray(l.hj)&&l.hj.length===3&&l.hj.every(v=>Number.isFinite(+v)))o.hj=l.hj.map(Number);return o}}
+/* =================== del 5 · paladin: synliga effekter vid kast ===================
+   Heligt ljus / Läkande hand (allyheal): den siktade versionen (v243) visar bara en tunn grön
+   stråle — den gamla pelareffekten (paSet 'hl') når aldrig fram, eftersom grundförmågan numera
+   är allyheal och inte basic. Målet får här en gyllene pelare + ring + ljuspartiklar.
+   Helig sköld / Välsignelse: ring vid kamraten som får effekten (på sig själv finns redan ring).
+   Domens slag: RÖRS INTE här — det har redan en egen flygande hammare (djFly/drawDj/djImpact,
+   11-start.js:855) med fördröjd träff + dom-debuff; den wrappern (rad 861) ligger UTANFÖR denna
+   och returnerar utan att anropa kedjan, så ett hjFx-anrop här skulle aldrig nå fram.
+   Ljusbarriär (wall): guldring + ljuspartiklar i murens mitt när den reses.
+   Målet räknas ut FÖRE kastet, med samma regel som respektive case använder (allyheal: samma
+   sökning som basfallet, med allyF-respekt; absorb/hotally: spAlly(450,true)).
+   Effekten läggs bara på om kastet gick igenom (r!==false) och bara för paladin. */
+function hlBurst5(x,y){try{fx.push({k:'pillar',x,y,t:.7,m:.7},{k:'ring',x,y,r:52,c:'#ffe9a0',t:.5,m:.5})}catch(e){}try{emit(x,y-24,10,{e:'holy',sp:90,life:.7,size:6,up:90,jit:30})}catch(e){}try{if(typeof GFX!=='undefined'&&GQ())GFX.lights.push({x,y:y-24,r:110,c:'#ffe08a',a:.4})}catch(e){}}
+{const _ca5=castAb;castAb=function(ab,tg,i,skipCd){let tgt=null;
+ try{
+  if(ab&&ab.t==='allyheal'){
+   if(allyF)tgt=spAlly(450,true)||P;
+   else{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>450)continue;if(q.hp<bh){bh=q.hp;best=q}}tgt=(best&&room&&(P.hp/S.mhp>bh))?best:P}
+  }
+  else if(ab&&ab.n==='Helig sköld')tgt=ab.self?P:(spAlly(450,true)||P);
+  else if(ab&&ab.n==='Välsignelse')tgt=spAlly(450,true)||P;
+ }catch(e){}
+ const r=_ca5.apply(this,arguments);
+ try{
+  if(r===false||!ab||!hero||hero.cls!=='paladin')return r;
+  if(ab.t==='allyheal'&&tgt){const tx=tgt.self?P.x:tgt.x,ty=tgt.self?P.y:tgt.y;hlBurst5(tx,ty)}
+  else if(ab.n==='Helig sköld'&&tgt&&!tgt.self){fx.push({k:'ring',x:tgt.x,y:tgt.y,r:56,c:'#ffe9a0',t:.5,m:.5});try{emit(tgt.x,tgt.y-24,8,{e:'holy',sp:70,life:.6,size:5,up:70,jit:24})}catch(e){}}
+  else if(ab.n==='Välsignelse'&&tgt&&!tgt.self){fx.push({k:'ring',x:tgt.x,y:tgt.y,r:52,c:'#7dff9a',t:.5,m:.5});try{emit(tgt.x,tgt.y-24,8,{e:'holy',sp:60,life:.6,size:5,up:70,jit:24})}catch(e){}}
+ }catch(e){}
+ return r}}
+{const _cAim5=castAim;castAim=function(ab,t){const r=_cAim5.apply(this,arguments);
+ try{if(ab&&ab.n==='Ljusbarriär'&&r!==false&&t&&typeof t.x==='number'){const c=clampAim(ab,t.x,t.y);fx.push({k:'ring',x:c.x,y:c.y,r:70,c:'#ffe9a0',t:.5,m:.5});try{emit(c.x,c.y-24,12,{e:'holy',sp:90,life:.7,size:6,up:80,jit:30})}catch(e){}try{if(typeof GFX!=='undefined'&&GQ())GFX.lights.push({x:c.x,y:c.y,r:150,c:'#ffe08a',a:.4})}catch(e){}}}catch(e){}
+ return r}}
 // andra spelare ser också hammaren
 const HJseen=new Map();
 function hjPeers(){for(const q of peers.values()){if(q.z!==Z.z||!q.lk||!q.lk.hj)continue;const k=q.lk.hj.join(',');if(HJseen.get(q.id)===k)continue;HJseen.set(q.id,k);hjFx(q.lk.hj[0],q.lk.hj[1],q.lk.hj[2]);const m=mobs.find(m=>!m.dead&&Math.hypot(m.x-q.lk.hj[0],m.y-q.lk.hj[1])<40);if(m)m.hjU=performance.now()+3000}}
@@ -617,6 +650,40 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
 // lyckad parering syns som en ljusare blixt i bubblan
 {const _pm=parryMul;parryMul=function(){const r=_pm.apply(this,arguments);try{if(r===0)P.parOk=performance.now()}catch(e){}return r}}
 
+
+/* =================== del 5 · paladin: bestående effekter på hjälten ===================
+   Helig sköld: gyllene bubbla så länge absorptionen finns kvar (P.absorb>0, P.absT).
+   Välsignelse (Föryngring): mjukt gröngyllene sken vid fötterna så länge HoT:en tickar (P.hot).
+   Ljusflöde (helarspecens 4:e talang, talR(3)): svag gyllene aura runt hjälten.
+   Hämnande vrede: gyllene gloria så länge vingarna är uppe (buffV('wings')).
+   Bara för den egna hjälten (ref===P) — kamraternas klienter ritar sina egna.
+   Billigt: inga nya objekt per bildruta, bara några ellipser/bågar med pulserande alfa
+   (HoT-partikeln är en gP med 12 % sannolikhet per bildruta, samma mönster som gear glow). */
+{const _dh5=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dh5.apply(this,arguments);
+ try{if(!lk||dead||ref!==P||!hero||hero.cls!=='paladin')return r;
+  const now=performance.now();
+  g.save();g.translate(x,y);g.globalCompositeOperation='lighter';
+  // Helig sköld: bubbla (mindre än Gudomlig skölds sfär, utan gnistprickar)
+  if(P.absorb>0&&now<(P.absT||0)){const p=.8+.2*Math.sin(tm*4),R=30;g.save();g.translate(0,-30);g.scale(1,1.22);
+   const sg=g.createRadialGradient(-8,-10,R*.2,0,0,R);sg.addColorStop(0,'rgba(255,250,225,.06)');sg.addColorStop(.75,'rgba(255,215,110,.14)');sg.addColorStop(.95,'rgba(255,225,140,.45)');sg.addColorStop(1,'rgba(255,240,190,0)');
+   g.fillStyle=sg;g.globalAlpha=p;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.globalAlpha=1;
+   g.strokeStyle='rgba(255,244,200,.55)';g.lineWidth=1.6;g.beginPath();g.arc(0,0,R*.97,0,7);g.stroke();
+   g.strokeStyle='rgba(255,240,200,.3)';g.lineWidth=1;g.beginPath();g.ellipse(0,0,R*.97,R*.3,tm*.6,0,7);g.stroke();
+   g.restore()}
+  // Välsignelse: sken vid fötterna + stigande plustecken så länge HoT:en tickar
+  if(P.hot&&P.hot.t>0){const a=.35+.15*Math.sin(tm*3);g.save();g.scale(1,.5);
+   g.strokeStyle='rgba(125,255,154,'+a+')';g.lineWidth=2;g.beginPath();g.arc(0,0,26,0,7);g.stroke();
+   g.strokeStyle='rgba(255,233,160,'+(a*.7)+')';g.lineWidth=1.2;g.beginPath();g.arc(0,0,20,0,7);g.stroke();g.restore();
+   if(Math.random()<.12)gP({x:x+(Math.random()-.5)*24,y:y-8-Math.random()*30,vy:-40,t:.8,c:Math.random()<.5?'#7dff9a':'#fff3b0',k:'plus',s:2,glow:1})}
+  // Ljusflöde: svag gyllene aura (bara paladin + healspec + minst 1 rank)
+  try{const sp=specOf();if(sp&&sp.r==='heal'&&talR(3)>0){const a=.12+.06*Math.sin(tm*2);g.save();g.scale(1,.5);
+   g.strokeStyle='rgba(255,220,120,'+a+')';g.lineWidth=2;g.beginPath();g.arc(0,0,34,0,7);g.stroke();g.restore()}}catch(e){}
+  // Hämnande vrede: gyllene gloria runt hjälten så länge vingarna är uppe
+  if(buffV('wings')){const a=.5+.2*Math.sin(tm*6);g.save();g.translate(0,-30);
+   g.strokeStyle='rgba(255,216,74,'+a+')';g.lineWidth=2;g.beginPath();g.arc(0,0,30,0,7);g.stroke();
+   g.fillStyle='rgba(255,240,180,'+(a*.5)+')';g.beginPath();g.arc(0,0,30,0,7);g.fill();g.restore()}
+  g.restore()}catch(e){try{g.restore()}catch(e2){}}
+ return r}}
 
 /* förmågeträdet: grundnoder för förmågor som saknar egna */
 {const _skn=skNodes;skNodes=function(ab,i){const N=_skn.apply(this,arguments);if(N.length||!ab||ab.t==='nospec'||ab.t==='basic'&&i!==0)return N;const e=(ICON[ab.n]||['phys'])[0],K=(typeof ELN!=='undefined'&&ELN[e])||'Brutal';const add=(id,n,d,max,ap)=>N.push({id:ab.n+'|'+id,n,d,max,ap});
@@ -1597,7 +1664,7 @@ function avMech(m,e,id,d,a,say){const z=Z.z;
 // veckolås och exklusivt byte
 const AVLOOT=[['vapen','Avgrundsklon'],['hjalm','Morgrims krona'],['axlar','Väktarens axelskydd'],['mantel','Tomrummets mantel'],['ring','Kedjebrytarens ring']];
 function avLoot(){const wk=weekNo();hero.cnt=hero.cnt||{};if((hero.cnt.rlk|0)===wk){msg('Du har redan fått Morgrims byte den här veckan');return}
- const give=()=>{hero.cnt.rlk=wk;dirty=1;const [s,n]=AVLOOT[(Math.random()*AVLOOT.length)|0];let it=null;for(let i=0;i<300;i++){const t=mkItem(62,.97,hero.cls,s);if(!it||t.r>it.r)it=t;if(t.r>=3)break}it.n=n;it.ex='morgrim';try{it.v=value(it)}catch(e){}bagAdd(it);msg('Morgrims byte: '+n+'!');pop(P.x,P.y-90,n,'#ff8a1e');try{snd('lvl')}catch(e){}};
+ const give=()=>{hero.cnt.rlk=wk;dirty=1;const [s,n]=AVLOOT[(Math.random()*AVLOOT.length)|0];let it=null;for(let i=0;i<300;i++){const t=mkItem(62,.97,hero.cls,s);if(!it||t.r>it.r)it=t;if(t.r>=4)break}it.n=n;it.ex='morgrim';try{it.v=value(it)}catch(e){}bagAdd(it);msg('Morgrims byte: '+n+'!');pop(P.x,P.y-90,n,'#ff8a1e');try{snd('lvl')}catch(e){}};
  if(typeof db!=='undefined'&&db&&uid){const ref=db.doc('raidlock/'+uid+'_'+hero.id+'_'+weekKey());ref.get().then(s=>{if(s.exists){hero.cnt.rlk=wk;msg('Du har redan fått Morgrims byte den här veckan');return}ref.set({morgrim:true,t:Date.now()}).then(give).catch(give)}).catch(give)}else give()}
 {const _k=kill;kill=function(m){const was=m&&m.dead;const r=_k.apply(this,arguments);try{if(m&&!was&&m.vb&&Z&&Z.z==='avgrund'){setTimeout(avLoot,800);Z.avR=Z.avC?Z.avC.r:Z.avR}}catch(e){}return r}}
 // ======= Fas A (Claude): dödsrapport, nivåvarning i målramen, tydligare förvarningar med ljud =======

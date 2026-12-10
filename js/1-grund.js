@@ -263,6 +263,9 @@ const getZone=z=>{const hit=ZONES[z];if(hit){zoneTouch(z);return hit}
 const at=(x,y)=>x<0||y<0||x>=Z.N||y>=Z.N?1:Z.M[y*Z.N+x];
 const solid=(px,py)=>{const tx=Math.floor(px/T),ty=Math.floor(py/T),v=at(tx,ty);return v===1||v===2||(Z.fb&&Z.fb.has(ty*Z.N+tx))||(Z.wl&&Z.wl.size>0&&tx>=0&&ty>=0&&tx<Z.N&&ty<Z.N&&wallAt(ty*Z.N+tx))};
 const inWater=(px,py)=>at(Math.floor(px/T),Math.floor(py/T))===3;
+/* simma = hjälten står i vatten med vatten åt alla håll (ingen strand inom en ruta):
+   annars är det vada (grunt, vid strandkanten) och ingen simpose visas. */
+const swimDeep=(px,py)=>{const tx=Math.floor(px/T),ty=Math.floor(py/T);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(at(tx+dx,ty+dy)!==3)return false;return true};
 /* fastnar inte i hörn: kollision som cirkel mot rutor (närmaste punkten), inte som fyrkantens fyra hörn.
    Fyrkanten fastnade på utskjutande vägghörn även när det fanns plats att glida förbi — nu glider
    hjälten längs väggen i stället. solid() är orörd (skott och BFS använder den). */
@@ -301,7 +304,7 @@ const NPCS=[['Vakt Brann','vakt','bask',35,47.6,1.5],['Vakt Hilda','vakt','bask'
  ['Utroparen Ansgar','utropare','bask',36.5,33.6,1],['Barden Lirka','bard','bask',41,20.5,2]];
 function mkNpc([n,k,race,x,y,rad]){const pick=a=>a[Math.random()*a.length|0];let cls=pick(['krigare','druid','magiker','paladin','rogue']),lk;
  if(k==='vakt'){cls='krigare';lk={w:'Svärd',wr:1,h:'Hjälm',hr:0,a:'Pansar',ar:1,b:1,m:1}}
- else if(k==='utropare'){cls='paladin';lk={a:'Klädnad',h:'Spetshatt',hr:2,nw:1,m:2}}
+ else if(k==='utropare'){cls='paladin';lk={a:'Klädnad',h:'Spetshatt',hr:3,nw:1,m:3}}
  else if(k==='bard'){cls='druid';lk={a:'Klädnad',h:'Huva',hr:1,nw:1,m:1}}
  else{lk={nw:1};const a=pick(['Klädnad','Läderrustning','']);if(a){lk.a=a;lk.ar=0}if(Math.random()<.4){lk.h='Huva';lk.hr=0}}
  lk.ap=[Math.random()*5|0,Math.random()*6|0,Math.random()<.35?1:0,0,defAp(race)[4]];

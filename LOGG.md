@@ -54,6 +54,22 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v251 · 2026-12-10 · Muse
+**Kategorier:** Grafik 2D, Strid, Balans, Innehåll
+- Spelleffekter för paladin: Heligt ljus/Läkande hand får gyllene pelare + ring + partiklar, Läkande ljus ring vid studsmål, Helig sköld gyllene bubbla, Välsignelse gröngyllene sken, Hämnande vrede gyllene vingar + gloria, Ljusbarriär ring + ljus, Ljusflöde svag gyllene aura.
+- Simning + stun/freeze: hjälten simmar i djupt vatten (sänkt kropp, crawl), stun = cirklande guldstjärnor, freeze = snöflinga + frostdimma + stel pose.
+- Världsboss-AoE med varning ("Eldstorm!" + röd cirkel 1,4 s innan smällen). Vildmarksmonster ropar på hjälp (upp till 3 närliggande, aldrig boss/rare/världsboss/arenabot/dummy/raid).
+- Blå Rare mellan Uncommon och Epic (#38bdf8); dropprullar Legendary 1,2 % / Epic 6,8 % / Rare 10 %; gamla föremål oförändrade.
+- Sikte på ranged-attacker: båge/stav kräver markmål, fällor kräver fiende i ringen. Boss-intro ("har vaknat!"), monster flyr under 20 % HP och enrage +30 %. Skademätaren throttlad till 250 ms.
+- **Att veta:** del 6 hade 2 hunks i js/10-v11.js som handapplicerades mot v250 (ChatGPT:s bot-ändringar i samma fil) — verifierat med harness + probe. Öppna frågor till Robin: WBAO-slumpen (50 %) borttagen — tillbaka? Aim: fällor på tom mark? båge som kona? snabbtapp rakt fram vs närmaste fiende? mus-sikte? Items 44/43/48 + Skills 54 motsäger dagens system. Helig eld är prästens grund (klassbeskrivning lovar läkning spelarens version inte ger).
+**Filer:** `js/1-grund.js`, `js/2-regler.js`, `js/3-strid.js`, `js/4-system.js`, `js/5-grafik.js`, `js/6-v5.js`, `js/7-v6.js`, `js/9-v10.js`, `js/10-v11.js`, `js/11-start.js`, `index.html`, `test.html`, `version.json`
+
+### v250 · 2026-12-10 · ChatGPT
+**Kategorier:** Strid
+- Tankbotten kan ta hot i namngivna dungeons. Gruppbottarna prioriterar att gå ur fler skadliga markeringar före kast och attacker (nya `botHazards`/`botHazardSnapshot`, `m.tq` sätts till hånaren under Hån).
+- **Att veta:** mergad via PR #2 (grenen `chatgpt/gruppbottar-hot-och-ringar`); ingen loggpost skrevs vid mergen — posten tillagd i efterhand från committen så att loggen är komplett.
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v249 · 2026-12-10 · Muse
 **Kategorier:** Strid, Grafik 2D, UI, Buggfix
 - Föremålskort: runor syns nu ("Eldruna: ..."), döda "Legendarisk kraft"-rader och setbonusar borta, set ger utseende (4 delar) utan bonusar, döda jämförelsesiffror borta.

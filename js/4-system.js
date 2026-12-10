@@ -18,8 +18,14 @@ function mobAI(m,dt){const b=MT[m.t],db=m.db;m.acd-=dt;m.hit-=dt;m.lunge-=dt;
  if(db.stun||db.freeze)return;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,sp=m.sp*(db.slow?.5:1);
  if(db.fear){move(m,-dx/d*sp*dt,-dy/d*sp*dt,1);return}
  const aggroR=P.stealth?90:m.aggro?520:310;
- if(P.dead<=0&&d<aggroR&&!safeAt(P.x,P.y)){m.aggro=1;if(d>m.r+P.r+4)move(m,dx/d*sp*dt,dy/d*sp*dt,1);else if(m.acd<=0&&losClear(m.x,m.y,P.x,P.y)){m.acd=m.wb?1.4:1.1;m.lunge=.2;const died=hurtP(m.dmg);if(!died&&b.deb&&Math.random()<b.deb[1])applyPDeb(b.deb[0])}
-  if(m.wb&&losClear(m.x,m.y,P.x,P.y)&&Math.random()<dt*.25){fx.push({k:'boom',x:P.x,y:P.y,r:90,t:.45,m:.45});if(Math.random()<.5)hurtP(m.dmg*.6)}}
+ /* flykt: djur (beast) under 20 % HP springer från dig i stället för att slåss till döden */
+ if(b.beast&&!m.boss&&!m.wb&&!m.raidb&&!m.rare&&m.hp<m.mhp*.2&&P.dead<=0&&d<aggroR){move(m,-dx/d*sp*1.3*dt,-dy/d*sp*1.3*dt,1);return}
+ /* enrage: bossar/rare/världsbossar under 20 % HP slår 30 % hårdare (en gång) */
+ if((m.boss||m.wb||m.raidb||m.rare)&&!m.enr&&m.hp<m.mhp*.2){m.enr=1;m.dmg=Math.round(m.dmg*1.3);pop(m.x,m.y-m.r*2-30,'Rasar!','#ff3a3a');fx.push({k:'ring',x:m.x,y:m.y,r:m.r+16,c:'#ff3a3a',t:.5,m:.5})}
+ if(P.dead<=0&&d<aggroR&&!safeAt(P.x,P.y)){m.aggro=1;
+  /* boss-intro: första gången en boss/rare/världsboss aggrar visas namnet + ljud */
+  if((m.boss||m.wb||m.rare)&&!m.intro){m.intro=1;const nm=m.rare||(m.wb?'Världsboss':MT[m.t].n);pop(m.x,m.y-m.r*2-40,nm,'#ff5a3a');msg(nm+' har vaknat!');try{snd('boss')}catch(e){}}if(d>m.r+P.r+4)move(m,dx/d*sp*dt,dy/d*sp*dt,1);else if(m.acd<=0&&losClear(m.x,m.y,P.x,P.y)){m.acd=m.wb?1.4:1.1;m.lunge=.2;const died=hurtP(m.dmg);if(!died&&b.deb&&Math.random()<b.deb[1])applyPDeb(b.deb[0])}
+  if(m.wb&&losClear(m.x,m.y,P.x,P.y)&&Math.random()<dt*.25){pop(m.x,m.y-m.r*2-30,'Eldstorm!','#ff8a5a');urTel({k:'circle',x:P.x,y:P.y,r:90,m:1.4,dmg:m.dmg*.6})}}
  else{m.aggro=0;const hd=Math.hypot(m.hx-m.x,m.hy-m.y);if(hd>260){move(m,(m.hx-m.x)/hd*sp*.6*dt,(m.hy-m.y)/hd*sp*.6*dt,1);return}
   m.wt-=dt;if(m.wt<=0){m.wt=1.5+Math.random()*2;m.wa=Math.random()*6.28;m.idle=Math.random()<.4}if(!m.idle)move(m,Math.cos(m.wa)*sp*.35*dt,Math.sin(m.wa)*sp*.35*dt,1)}}
 function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){const tb=hero.useTamed&&hero.tamed&&hero.beast>=0;P.cp={k:tb?'beast':(hero.pk==='bjorn'?'bjorn':'varg'),t:tb?hero.beast:0,x:P.x-30,y:P.y+20,acd:0}}const c=P.cp;if(!c)return;if(c.lunge>0)c.lunge-=dt;c.acd-=dt;const imp=c.k==='imp';let best=null,bd=300;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-c.x,m.y-c.y);if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<520&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}
