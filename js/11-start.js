@@ -1942,7 +1942,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 // Läkande ljus: studsar till upp till 3 kamrater: 20 %, 11 %, 4 % av livet, med ljusbåge.
 // Försoning: sikta en större ring och släpp. PC: håll in tangenten för att sikta, släpp för att kasta.
 {
- const HL={t:'allyheal',f:.09,aimT:1,ground:1,r:60,range:260,allyAim:1};let NOAIM=0;
+ const HL={t:'allyheal',f:.09,aimT:1,ground:1,r:60,range:364,allyAim:1};let NOAIM=0;
  const FSZ=[];
  const fszTick=z=>{const f=z.f*Math.pow(.958,z.n);z.n++;z.nx=z.t0+z.n*3000;let n=0;
   if(P.dead<=0&&Math.hypot(P.x-z.x,P.y-z.y)<=z.r){heal(f);n++}
@@ -1955,8 +1955,8 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const HS_FOE={'Storma':{aimT:1},'Exekvera':{aimT:1},'Sköldslag':{aimT:1},'Blind':{aimT:1},'Njurstöt':{aimT:1},'Garrott':{aimT:1},'Ryggstöt':{aimT:1},'Smygattack':{aimT:1},'Dolkkast':{cone:.15,range:500},'Sinnesplåga':{aimT:1},'Smärta':{aimT:1},'Domens slag':{aimT:1}};
  const TF=a=>{if(!a)return a;
   if(a.n==='Heligt ljus')return Object.assign({},a,HL,{d:'Håll in och sikta en cirkel på dig eller en vän, släpp för att läka den med minst liv i cirkeln (9 % av livet)'},NOAIM?{aimT:0}:{});
-  if(a.n==='Läkande ljus')return Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.2,.11,.04],f:.2,d:'Läker den som behöver det mest och studsar till 2 kamrater till i närheten: 20 %, 11 % och 4 % av livet. Håll in och sikta för att välja vem den börjar på'},{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
-  if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:260,ringHeal:1,d:'Håll in och sikta en stor ring, släpp: ringen ligger kvar i 10 s och läker alla i den 10 % av livet direkt och var 3:e s (varje läkning 4,2 % svagare)'});
+  if(a.n==='Läkande ljus')return Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.2,.11,.04],f:.2,d:'Läker den som behöver det mest och studsar till 2 kamrater till i närheten: 20 %, 11 % och 4 % av livet. Håll in och sikta för att välja vem den börjar på'},{aimT:NOAIM?0:1,ground:1,r:70,range:630,allyAim:1});
+  if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:364,ringHeal:1,d:'Håll in och sikta en stor ring, släpp: ringen ligger kvar i 10 s och läker alla i den 10 % av livet direkt och var 3:e s (varje läkning 4,2 % svagare)'});
   // v243 · håll och släpp även för övriga förmågor (Robin punkt 6)
   if(HS_ALLY[a.n]&&!a.self)return Object.assign({},a,{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
   if(HS_FOE[a.n])return Object.assign({},a,HS_FOE[a.n]);
@@ -2851,3 +2851,6 @@ const CURST={vendor:'coin',ah:'coin',qm:'coin',homeshop:'coin',hbut:'coin',kock:
   return CUR.arrow.n};
  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!hero||!Z||(typeof GM!=='undefined'&&GM.on))return;if(AIM){setC('crosshair');return}
   const now=performance.now();if(now-lastT<60){if(lastC)cv.style.cursor=lastC;return}lastT=now;let c=CUR.arrow.n;try{c=pick(gmWorld(e.clientX,e.clientY))}catch(er){}setC(c);cv.style.cursor=c})}
+// ===== Alla heals når 40 % längre (Robin 13:34) =====
+{const _sa=spAlly;spAlly=function(range,self){return _sa.call(this,(range||450)*1.4,self)}
+ /* räckvidden för siktade heals är höjd direkt i HL, Försoning och HS_ALLY (364/364/630) */}

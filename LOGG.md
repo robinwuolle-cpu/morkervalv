@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v307 – Claude
+- Alla heals når 40 % längre: siktade heals (Heligt ljus 260→364, Försoning 260→364, övriga klassers HS_ALLY 450→630) och automatiska mål via spAlly (×1,4: Läkande ljus, Välsignelse, allyheal).
+
 ### v306 – Claude
 - Ljuspöl räknas som miss: ingen mana tillbaka när någon (även healern) tar den. 5 % mana bara vid direkt träff på en kamrat.
 
