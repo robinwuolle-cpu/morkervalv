@@ -2437,3 +2437,12 @@ const GW_R=170;
    const dt=1/60;g.fillStyle='rgba(255,250,200,'+fade+')';for(let s=B.sp.length-1;s>=0;s--){const p=B.sp[s];p.y+=p.v*dt;if(p.y>y-4){B.sp.splice(s,1);continue}g.fillRect(p.x-1.5,p.y-1.5,3,3)}
    g.restore()}}catch(e){}return r}}
 }
+// ===== Bottar springer ut ur Gravvaktarens virvelvind (Robin 05:45) =====
+{const _bw=botTick;botTick=function(dt){const snap=BOTS.map(b=>[b.x,b.y]);const r=_bw.apply(this,arguments);try{const w=GWW[0],m=RAM[0];if(!w||!w.cast||!m||!BOTS.length)return r;const now=performance.now();if(now>=w.end)return r;
+  const safe=GW_R+45,step=210*(dt||.016);
+  BOTS.forEach((b,i)=>{if(b.dead)return;const sp=snap[i];if(sp&&Math.hypot(sp[0]-m.x,sp[1]-m.y)<GW_R+45){b.x=sp[0];b.y=sp[1]}});
+  for(const b of BOTS){if(b.dead)continue;let dx=b.x-m.x,dy=b.y-m.y,d=Math.hypot(dx,dy);if(d>=safe)continue;
+   if(d<1){const a=Math.random()*6.283;dx=Math.cos(a);dy=Math.sin(a);d=1}
+   const mv=Math.min(step,safe-d);const nx=b.x+dx/d*mv,ny=b.y+dy/d*mv;
+   if(typeof blocked!=='function'||!blocked(nx,ny,b.r||14)){b.x=nx;b.y=ny}else{const px=b.x-dy/d*mv,py=b.y+dx/d*mv;if(typeof blocked!=='function'||!blocked(px,py,b.r||14)){b.x=px;b.y=py}}}
+ }catch(e){}return r}}
