@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v286 – Claude
+- Gryningsväktarens (paladinens legendariska set) hjälm ritas som en egen huva: brunt tyg med guldkant, mörk spetsig ansiktsöppning, lysande ögon och en liten silvrig gryningssol (cbHat2-omslag).
+
 ### v285 – Claude
 - Snällt healsikte: markerade heals (allyAim) och Försoning som inte träffar någon i cirkeln centreras på närmaste vän inom cirkeln + 90 px.
 - Själaslukaren: eldnedslag flyttas minst 175 px från giftmoln, och nya giftmoln hamnar inte i elden (hkAway).

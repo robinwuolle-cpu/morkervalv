@@ -2676,3 +2676,29 @@ function raidFight(){try{if(!Z||!RAIDZ.includes(Z.z))return false;
   return false}catch(e){return false}}
 {const _d=die;die=function(){const r=_d.apply(this,arguments);try{if(Z&&RAIDZ.includes(Z.z)){P.dead=5;msg('Du har fallit · du återuppstår när gruppen är ur strid')}}catch(e){}return r}
  const _u=update;update=function(dt){try{if(P.dead>0&&Z&&RAIDZ.includes(Z.z)&&raidFight())P.dead=Math.max(P.dead,1.5)}catch(e){}return _u.apply(this,arguments)}}
+// ===== Gryningsväktarens huva (Robin 12:18): brun tyghuva med guldkant, mörkt ansikte, lysande ögon och en silvrig gryningssol =====
+{const DAWN_A=TIER.paladin.a;const _ch=cbHat2;cbHat2=function(h,col,hrc,tm,lk,face,fz,sT,sP,psi,W){
+  if(!(lk&&lk.set==='l'&&col===DAWN_A))return _ch.apply(this,arguments);
+  try{const fx=face.x,vis=face.z>-.25,lean=fx*.25;g.save();
+   // huvans skal
+   g.beginPath();g.moveTo(-15,12);g.quadraticCurveTo(-17,-6,-10,-17);g.quadraticCurveTo(-3+lean,-27,lean*1.6,-31);g.quadraticCurveTo(3+lean,-27,10,-17);g.quadraticCurveTo(17,-6,15,12);g.quadraticCurveTo(0,16,-15,12);g.closePath();
+   if(W)g.fillStyle=W;else{const gr=g.createLinearGradient(-15,-30,15,12);gr.addColorStop(0,'#8a7258');gr.addColorStop(.55,'#5e4a36');gr.addColorStop(1,'#33281d');g.fillStyle=gr}
+   g.fill();g.strokeStyle=OL;g.lineWidth=1.8;g.stroke();
+   // veck i tyget
+   if(!W){g.strokeStyle='rgba(30,22,14,.45)';g.lineWidth=1;g.beginPath();g.moveTo(-9,-14);g.quadraticCurveTo(-12,0,-11,10);g.moveTo(9,-14);g.quadraticCurveTo(12,0,11,10);g.stroke();
+    g.strokeStyle='rgba(255,235,200,.25)';g.beginPath();g.moveTo(-6+lean,-24);g.quadraticCurveTo(-11,-12,-12,2);g.stroke()}
+   if(vis){const w=Math.max(.35,Math.abs(fz)),cx=fx*.85;
+    // ansiktsöppningen: mörk, spetsig upptill, guldkant
+    g.beginPath();g.moveTo(cx,-16);g.quadraticCurveTo(cx+10*w,-10,cx+8.5*w,2);g.quadraticCurveTo(cx+6*w,10,cx,12);g.quadraticCurveTo(cx-6*w,10,cx-8.5*w,2);g.quadraticCurveTo(cx-10*w,-10,cx,-16);g.closePath();
+    g.fillStyle=W||'#0d0a0c';g.fill();g.strokeStyle=W||'#e0b440';g.lineWidth=2.2;g.stroke();g.strokeStyle=W||'#fff0a8';g.lineWidth=.7;g.stroke();
+    if(!W){// lysande ögon
+     const pl=.75+.25*Math.sin(tm*2.4);g.save();g.shadowColor='#bfe4ff';g.shadowBlur=8;g.fillStyle='rgba(235,248,255,'+pl+')';
+     for(const s of [-1,1]){g.beginPath();g.ellipse(cx+s*3.4*w,-4,1.9*w+.4,1.1,s*.15,0,7);g.fill()}g.restore();
+     // silvrig gryningssol
+     const sy=4.5;g.save();g.translate(cx,sy);g.strokeStyle='#e6ebf2';g.lineWidth=.9;for(let i=0;i<7;i++){const a=Math.PI+i/6*Math.PI;g.beginPath();g.moveTo(Math.cos(a)*2.6*w,Math.sin(a)*2.6);g.lineTo(Math.cos(a)*4.6*w,Math.sin(a)*4.4);g.stroke()}
+     g.beginPath();g.ellipse(0,0,2.4*w,2.2,0,Math.PI,0);g.closePath();const sg=g.createLinearGradient(0,-2,0,1);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#9aa4b4');g.fillStyle=sg;g.fill();g.strokeStyle='#5a6270';g.lineWidth=.6;g.stroke();g.fillStyle='#c8d0dc';g.fillRect(-4.2*w,0,8.4*w,.9);g.restore()}}
+   else if(!W){// bakifrån: guldsöm
+    g.strokeStyle='#e0b440';g.lineWidth=1.4;g.beginPath();g.moveTo(lean*1.6,-30);g.quadraticCurveTo(0,-8,0,13);g.stroke()}
+   // guldkant nertill
+   g.strokeStyle=W||'#e0b440';g.lineWidth=2;g.beginPath();g.moveTo(-15,12);g.quadraticCurveTo(0,16,15,12);g.stroke();
+   g.restore()}catch(e){return _ch.apply(this,arguments)}}}
