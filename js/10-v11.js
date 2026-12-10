@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=249;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=250;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2213,7 +2213,8 @@ function botPickAb(b,en){
    else{ /* bossar finns inte i mobs — håna om bossen inte håller tanken */
     if(Z&&Z.z==='drake'&&typeof drTargetable==='function'&&drTargetable()&&DR.lead&&Math.hypot(DM.x-b.x,DM.y-b.y)<320&&DR.tau!==b.id)s=basic*3;
     else if(Z&&Z.z==='raid'&&RA.lead)for(const rb of RA.bs)if(Math.hypot(rb.x-b.x,rb.y-b.y)<320&&rb.tg!==b.id)s+=basic*3}
-   if(!s)continue} /* Hån: mest bråttom när healern jagas */
+   if(!s)continue;
+   return {ab,score:s}} // Ta tillbaka en fiende innan nästa skadeförmåga.
   else continue;
   if(s>bs&&s>basic){best=ab;bs=s}}
  return best?{ab:best,score:bs}:null}
@@ -2250,6 +2251,7 @@ function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();ret
   if(b.buff){b.buff.t-=dt;if(b.buff.t<=0)b.buff=0}
   b.mmp=S.mmp;b.mp=Math.min(b.mmp,(b.mp||0)+dt*(2+hero.lvl*.25)); // manaregen (samma som arenaboten)
   if(b.hz){b.hz.t-=dt;b.hz.tk-=dt;if(b.hz.tk<=0){b.hz.tk=1;botGrpHeal(b,b.hz.x,b.hz.y,b.hz.r,b.hz.f)}if(b.hz.t<=0)b.hz=0}
+  if(b.dodge>0)continue; // flytta klart innan nästa kast eller autoattack
   const fx0=P.x+Math.cos(i*1.7+2)*60,fy0=P.y+40+Math.sin(i*1.7+2)*30;
   if(Math.hypot(P.x-b.x,P.y-b.y)>900){b.x=fx0;b.y=fy0}
   if(b.role==='heal'){
