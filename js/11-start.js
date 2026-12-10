@@ -2682,7 +2682,7 @@ function raidFight(){try{if(!Z||!RAIDZ.includes(Z.z))return false;
 // ===== Gryningsväktarens huva (Robin 12:18): brun tyghuva med guldkant, mörkt ansikte, lysande ögon och en silvrig gryningssol =====
 const DWDEF={kind:'helm',wings:1,crest:'sun',nose:1,hood:['#8a7258','#5e4a36','#33281d'],helm:['#d4dae2','#8e98a6','#4a525e'],visor:'slit',eye:'#bfe4ff',lining:'#8a1420',red:'#a8142a',diamond:1,bands:1,sun:1,big:1};
 {const DAWN_A=TIER.paladin.a;const _ch=cbHat2;cbHat2=function(h,col,hrc,tm,lk,face,fz,sT,sP,psi,W){
-  if(!(lk&&lk.set==='l'&&col===DAWN_A))return _ch.apply(this,arguments);
+  if(!(lk&&(lk.dh||lk.set==='l'&&col===DAWN_A)))return _ch.apply(this,arguments);
   const V=window.DAWNV||DWDEF;
   if(V.kind==='helm'){try{dawnHelm(V,tm,face,fz,W,psi);return}catch(e){}}
   try{const fx=face.x,vis=face.z>-.25,lean=fx*.25;g.save();
@@ -2764,3 +2764,7 @@ function dawnHelm(V,tm,face,fz,W,psi){const fx=face.x,vis=face.z>-.25,G=W||null;
  else{// bakifrån: nackskydd
   g.beginPath();g.moveTo(-13.4,-2);g.quadraticCurveTo(0,2,13.4,-2);g.lineTo(12,9);g.quadraticCurveTo(0,12,-12,9);g.closePath();g.fillStyle=gold(0,-2,0,11);g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke()}
  g.restore()}
+
+// Gryningsväktarens hjälm syns så fort paladinen bär hjälmen ur det legendariska setet, även utan 4 delar (Robin 12:54)
+{const _lk=look;look=function(){const o=_lk.apply(this,arguments);try{const it=hero&&hero.eq&&hero.eq.hjalm;if(o&&hero.cls==='paladin'&&it&&it.set==='l'&&!(hero.tm&&hero.tm.hjalm))o.dh=1}catch(e){}return o}}
+{const _fl=fixLook;fixLook=function(l){const o=_fl(l);if(l&&l.dh)o.dh=1;return o}}

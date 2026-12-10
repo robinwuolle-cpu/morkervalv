@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v300 – Claude
+- Gryningsväktarens guldhjälm ritades bara med 4+ delar av legendariska setet (lk.set='l'). Nu räcker det att paladinen bär hjälmen ur setet (lk.dh, utan transmog på hjälmen).
+
 ### v299 – Claude
 - Arenakämpen (datorstyrd motståndare) fick två livsmätare när den var skadad: den vanliga monstermätaren ritades också. Nu bara spelarmätaren under namnet (m.arb hoppas över i 5-grafik.js).
 
