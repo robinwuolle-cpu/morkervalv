@@ -2952,8 +2952,12 @@ PANELS.raidlb=T2=>{T2.textContent='Raidtopplista';const k=RLB.sel;if(!(k in RLB.
 try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.raid||{},{fogA:.16})}catch(e){}
 // ===== Ingen hamnar i eller bakom väggar (Robin 14:42) =====
 // bottar och spelaren minns sin senaste lediga plats; hamnar de i en vägg (bossens knuffar, rullningar, flykt …) flyttas de tillbaka dit
-{const okP=o=>{try{return!blocked(o.x,o.y,o.r||12)}catch(e){return true}};
- const fix=o=>{if(!o||!Number.isFinite(o.x))return;if(okP(o)){o._okx=o.x;o._oky=o.y;return}if(o._okx!=null){o.x=o._okx;o.y=o._oky}else{const s=typeof openSpot==='function'&&Z?openSpot(Z,o.x,o.y):null;if(s){o.x=s.x;o.y=s.y}}};
+{const reach=()=>{const zn=Z;if(!zn||!zn.M||!zn.N)return null;if(zn._rch&&zn._rchV===zn.M)return zn._rch;const N=zn.N,tx=Math.floor(P.x/T),ty=Math.floor(P.y/T);if(tx<1||ty<1||tx>=N-1||ty>=N-1||solidT(tx,ty))return null;
+  const R=new Uint8Array(N*N),q=[ty*N+tx];R[q[0]]=1;while(q.length){const i=q.pop(),x=i%N,y=(i/N)|0;for(const j of [i-1,i+1,i-N,i+N]){const jx=j%N,jy=(j/N)|0;if(jx<1||jy<1||jx>=N-1||jy>=N-1||R[j]||solidT(jx,jy))continue;R[j]=1;q.push(j)}}
+  zn._rch=R;zn._rchV=zn.M;return R};
+ const inReach=o=>{if(!Z||!RAIDZ.includes(Z.z))return true;const R=reach();if(!R)return true;const N=Z.N,tx=Math.floor(o.x/T),ty=Math.floor(o.y/T);if(tx<0||ty<0||tx>=N||ty>=N)return false;return R[ty*N+tx]===1};
+ const okP=o=>{try{return!blocked(o.x,o.y,o.r||12)&&inReach(o)}catch(e){return true}};
+ const fix=o=>{if(!o||!Number.isFinite(o.x))return;if(okP(o)){o._okx=o.x;o._oky=o.y;return}if(o._okx!=null&&okP({x:o._okx,y:o._oky,r:o.r})){o.x=o._okx;o.y=o._oky}else{const s=typeof openSpot==='function'&&Z?openSpot(Z,o===P?o.x:P.x,o===P?o.y:P.y+30):null;if(s){o.x=s.x;o.y=s.y;o._okx=s.x;o._oky=s.y}}};
  const _bt=botTick;botTick=function(){const r=_bt.apply(this,arguments);try{for(const b of BOTS)if(!b.dead)fix(b)}catch(e){}return r};
  const _u=update;update=function(){const r=_u.apply(this,arguments);try{if(hero&&P.dead<=0&&!P.leap&&!P.mounted&&Z&&RAIDZ.includes(Z.z))fix(P)}catch(e){}return r}}
 // ===== Undanglidning (Robin 15:08–15:11): snabb glidning som i boxning, 2 laddningar, kort odödlighet med blått skimmer =====

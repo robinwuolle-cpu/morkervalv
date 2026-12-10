@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=329;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=330;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2090,7 +2090,7 @@ function botHurt(b,d){if(b.dead)return;
  if(b.buff&&b.buff.k==='dr'&&b.buff.t>0)d*=b.buff.v; /* Sköldvägg: tar mindre skada */
  b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
 function botHeal(b,f){if(b.dead)return;const v=b.mhp*f;b.hp=Math.min(b.mhp,b.hp+v);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
-function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else{b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
+function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
 function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
  if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}return}
@@ -2262,7 +2262,7 @@ function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();ret
   if(b.hz){b.hz.t-=dt;b.hz.tk-=dt;if(b.hz.tk<=0){b.hz.tk=1;botGrpHeal(b,b.hz.x,b.hz.y,b.hz.r,b.hz.f)}if(b.hz.t<=0)b.hz=0}
   if(b.dodge>0)continue; // flytta klart innan nästa kast eller autoattack
   const fx0=P.x+Math.cos(i*1.7+2)*60,fy0=P.y+40+Math.sin(i*1.7+2)*30;
-  if(Math.hypot(P.x-b.x,P.y-b.y)>900){b.x=fx0;b.y=fy0}
+  if(Math.hypot(P.x-b.x,P.y-b.y)>900){const sp0=blocked(fx0,fy0,12)?(openSpot(Z,P.x,P.y+30)||{x:P.x,y:P.y}):{x:fx0,y:fy0};b.x=sp0.x;b.y=sp0.y}
   if(b.role==='heal'){
    if(b.gcd<=0){const pk=botPickAb(b,en);if(pk)botCastAb(b,pk,en)}
    if(en&&b.cd<=0){b.cd=1.6;b.swing=1;fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#ffe9a0',t:.3,m:.3});botHitTarget(b,en,botDmg(b)*.5)}

@@ -47,6 +47,11 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v330 · Botar genom väggar i raiderna (Claude)
+- botMove: när både steget och sidostegen var blockerade flyttades boten ändå – rakt in i/genom väggen. Nu flyttas den bara så om den redan sitter fast i en vägg (för att komma loss).
+- Botar som hamnar långt efter teleporteras till en ledig plats nära spelaren, aldrig in i en vägg.
+- Väggskyddet i raiderna kollar också att platsen går att nå från rummet (flood fill), och vid fel flyttas boten till en ledig plats nära spelaren.
+
 ### v329 · Raidessens + platsuppgradering från föremålet (Claude)
 - Nytt material Raidessens. En gång per boss och vecka: Gravvaktaren, Frostdrottningen och Själaslukaren 10, Ärkedemonen 20, Nidhögg 25. Svårighetsgrad ×1 / ×1,5 / ×2.
 - Platsuppgraderingen kostar nu Raidessens istället för valvorber: nivå 0–19 kostar 1, 20–39 kostar 2, 40–49 kostar 3 (90 per plats, ~810 totalt ≈ 3 månader på Normal). Lyckas alltid. Max +12,5 % som förut. Nivån sitter på platsen.
