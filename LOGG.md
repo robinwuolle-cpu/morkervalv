@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v290 – Claude
+- Närstridsvapen pekar uppåt även när man springer uppåt/snett uppåt (inte bara neråt). Bara åt sidan svingar det som förut.
+
 ### v289 – Claude
 - Gryningsväktarens hjälm är nu en guldhjälm (dawnHelm): öppet ansikte, pannband med röd sten, näsbåge, kindskydd, vingar och solkam. Vingarna sitter på huvudets sidor och följer vridningen (cbRot): bortre vingen bakom kupolen, förkortas när den pekar mot/från en. Huvan finns kvar som alternativ (DWDEF.kind).
 
