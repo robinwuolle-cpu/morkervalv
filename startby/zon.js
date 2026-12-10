@@ -318,7 +318,7 @@ function stepAll(dt){if(!ST)return;const h=ST.hero;
   HS.facing+=Math.atan2(Math.sin(Math.PI/2-h.f-HS.facing),Math.cos(Math.PI/2-h.f-HS.facing))*Math.min(1,dt*16);
   HS.walk+=((d/Math.max(dt,.001)>1.2?1:0)-HS.walk)*Math.min(1,dt*10);HS.stride+=d*3.4;HS.time+=dt;
   if(HS.sw!==null&&h.sw!==HS.sw&&HS.attack<0)HS.attack=0;HS.sw=h.sw;if(HS.attack>=0){HS.attack+=dt/atkDur(R0.cls);if(HS.attack>=1){HS.attack=-1;HS.alt=HS.alt?0:1}}}
- if(h){const key=JSON.stringify(h.lk||0);if(key!==R0.lkKey)MVRIG.look(R0,h.lk||null);if(HS.hp!==undefined&&h.hp<HS.hp-.5){HS.hurt=1;$('#hurt').style.opacity=.55}HS.hp=h.hp}
+ if(h){const key=MVRIG.lookKey(h.lk);if(key!==R0.lkKey)MVRIG.look(R0,h.lk||null);if(HS.hp!==undefined&&h.hp<HS.hp-.5){HS.hurt=1;$('#hurt').style.opacity=.55}HS.hp=h.hp}
  HS.lh=(HS.lh||0)+(((h&&(h.lh||0))/UNIT||0)-(HS.lh||0))*Math.min(1,dt*20);if(h&&h.cast)HS.castT=.45;HS.castT=Math.max(0,(HS.castT||0)-dt);HS.cast=HS.castT>0?1-HS.castT/.45:-1;
  /* rullning/skid från 2D (lk.rl/lk.sk i lkFull, js/2-regler.js:256, skickas via t:'st' i js/15-zon3d.js):
     bara pose i 3D – 2D styr fart, kollision och immunitet. lk.sk är bara 1/odefinierat, så den mjukas in/ut. */
@@ -326,14 +326,16 @@ function stepAll(dt){if(!ST)return;const h=ST.hero;
  HS.skid+=(((h&&h.lk&&h.lk.sk)?1:0)-(HS.skid||0))*Math.min(1,dt*14);
  HS.gather=(h&&h.lk&&h.lk.gx)||null;HS.chan=(h&&h.ch)||null; /* samlingspose (riggen, lk.gx) + laddningsbar (hero.ch) */
  if(HS.roll>=0&&Math.random()<.5)spark(HS.pos[0],.12,HS.pos[1],1,[.72,.66,.55]); /* damm under volten, som i 2D (js/7-v6.js v6Update) */
+ HS.spell=h&&!h.dead&&!h.lk?.mo?SpellMotion.sample(HS,h.lk?.sm,HS.time):null;
  HS.hurt=Math.max(0,(HS.hurt||0)-dt*3);$('#hurt').style.opacity=Math.max(0,$('#hurt').style.opacity-dt*2.5);animate(R0,HS);
  const ids=new Set();for(const q of ST.peers||[]){ids.add(q.id);const p=PEERS.get(q.id);if(!p){if(PEERS.size+pend.size<8)addPeer({id:q.id,x:q.x,y:q.y,sw:q.sw});continue}
-  p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;p.lk=q.lk;{const key=JSON.stringify(q.lk||0);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.hp!==undefined){if(p.hpr!==undefined&&q.hp<p.hpr-.001){p.hit=.28;spark(p.tx,1.1,p.tz,7,[1,.85,.5])}p.hpr=q.hp}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}
+  p.tx=q.x/UNIT;p.tz=q.y/UNIT;p.n=q.n;p.f=q.f;p.lk=q.lk;{const key=MVRIG.lookKey(q.lk);if(key!==p.rig.lkKey)MVRIG.look(p.rig,q.lk||null)}if(q.hp!==undefined){if(p.hpr!==undefined&&q.hp<p.hpr-.001){p.hit=.28;spark(p.tx,1.1,p.tz,7,[1,.85,.5])}p.hpr=q.hp}if(q.sw!==p.sw){p.sw=q.sw;if(p.state.attack<0)p.state.attack=0}
   /* botar (Arenakämpen, m.lk.rl i js/11-start.js abRoll/arBotAI) och medspelare rullar/glider likadant */
   p.state.roll=(q.lk&&typeof q.lk.rl==='number')?Math.min(1,q.lk.rl):-1;
   p.state.skid+=(((q.lk&&q.lk.sk)?1:0)-(p.state.skid||0))*Math.min(1,dt*14);p.castT=q.cast?.45:Math.max(0,(p.castT||0)-dt);p.state.cast=p.castT>0?1-p.castT/.45:-1;p.state.gather=(q.lk&&q.lk.gx)||null;}
  for(const [id,p] of PEERS){if(!ids.has(id)){PEERS.delete(id);const l=LB.get('p'+id);if(l){l.d.remove();LB.delete('p'+id)}continue}
   const st=p.state,dx=(p.tx-st.pos[0])*Math.min(1,dt*24),dz=(p.tz-st.pos[1])*Math.min(1,dt*24),d=Math.hypot(dx,dz);st.pos=[st.pos[0]+dx,st.pos[1]+dz];st.time+=dt;
+  st.spell=!p.lk?.mo?SpellMotion.sample(st,p.lk?.sm,st.time):null;
   if(d>1e-3){const w=Math.atan2(dx,dz);st.facing+=Math.atan2(Math.sin(w-st.facing),Math.cos(w-st.facing))*Math.min(1,dt*12)}
   st.walk+=((d/Math.max(dt,.001)>1.2?1:0)-st.walk)*Math.min(1,dt*10);st.stride+=d*3.4;if(st.attack>=0){st.attack+=dt/atkDur(p.rig.cls);if(st.attack>=1){st.attack=-1;st.alt=st.alt?0:1}}animate(p.rig,st)}
  for(const q of pops){q.t+=dt;q.y+=dt*1.1}for(let i=pops.length-1;i>=0;i--)if(pops[i].t>1.2){const l=LB.get('o'+i);pops.splice(i,1)}}
@@ -352,6 +354,26 @@ function drawSpells(now,dt){
  const tipCol=()=>{for(let i=SH.length-1;i>=0;i--){const s=SH[i];if(s.k!=='pil'&&s.k!=='glaiv')return s.col}return[.62,.72,1]};
  const tipGlow=(rig,atk,col)=>{if(rig.cls!=='staff'||atk<0||atk>=.6||!rig.tip)return;const g=atk<.35?.5+.5*(atk/.35):Math.max(.3,1-(atk-.35)/.25);ball(rig.tip[0],rig.tip[1],rig.tip[2],.5,col||tipCol(),.8*g)};
  const pillar=(x,z,R,h,c,a)=>{gl.uniform1i(U.kind,6);col(c,a);gl.uniformMatrix4fv(U.model,false,mTRS([x,h/2,z],R,h,R));gl.bindVertexArray(FXG.box.vao);gl.drawArrays(gl.TRIANGLES,0,36)};
+ const spellFx=state=>{
+  if(!state.spell)return;
+  const {motion,progress:p,weight:w}=state.spell, [x,z]=state.pos, c=motion.rgb;
+  if(motion.shape==='halo')ball(x,1.05,z,1.1+p*.5,c,w*.39);
+  if(motion.shape==='crown')pillar(x,z,.22+w*.36,2.5+p*3,c,w*.52);
+  if(motion.shape!=='ray'&&motion.shape!=='streak')disc(x,z,.5+p*1.7,c,w*.5);
+  for(let i=0;i<6;i++){
+   const line=motion.shape==='ray'||motion.shape==='streak';
+   const a=state.facing+(line?(motion.shape==='streak'?Math.PI:0):i/6*Math.PI*2+p*2);
+   const r=line?.55+i*.23+p*.65:.6+p*(motion.shape==='arc'?1.6:1);
+   const y=line?1.12+(i%3)*.11:motion.shape==='cross'?.45+p*1.9:1+p*.55;
+   const bx=x+Math.sin(a)*r,bz=z+Math.cos(a)*r;
+   ball(bx,y,bz,.12+w*.12,c,w*.82);
+   if(motion.shape==='cross'){
+    ball(bx,y+.2,bz,.09,c,w*.75);
+    ball(bx+.15,y,bz,.09,c,w*.75);
+    ball(bx-.15,y,bz,.09,c,w*.75);
+   }
+  }
+ };
  const one=(lk,pos,facing)=>{
   if(!lk)return;
   if(lk.ds)ball(pos[0],1.1,pos[1],1.15,GOLD,.26+.08*Math.sin(now*.006));
@@ -372,9 +394,9 @@ function drawSpells(now,dt){
    else DJSEEN.delete(key)}
  };
  const h=ST&&ST.hero;
- if(h){one(h.lk||{},HS.pos,HS.facing);tipGlow(R0,HS.attack);if(h.abs)ball(HS.pos[0],1.05,HS.pos[1],1.0,[1,.93,.62],.2);
+ if(h){one(h.lk||{},HS.pos,HS.facing);spellFx(HS);tipGlow(R0,HS.attack);if(h.abs)ball(HS.pos[0],1.05,HS.pos[1],1.0,[1,.93,.62],.2);
   if(h.cp){const c=h.cp.k==='imp'?[.75,.22,.16]:h.cp.k==='beast'?[.55,.42,.25]:[.6,.6,.65];ball(h.cp.x/UNIT,.5,h.cp.y/UNIT,.35,c,.9)}}
- for(const p of PEERS.values()){one(p.lk||{},p.state.pos,p.state.facing);tipGlow(p.rig,p.state.attack,[.62,.72,1])}
+ for(const p of PEERS.values()){one(p.lk||{},p.state.pos,p.state.facing);spellFx(p.state);tipGlow(p.rig,p.state.attack,[.62,.72,1])}
  for(let i=GZ3D.length-1;i>=0;i--){const z=GZ3D[i];z.age+=dt;if(z.age>z.dur){GZ3D.splice(i,1);continue}
   /* Kon (eldandning, Krossande slag, boss-kon) som sektor + pentagram (stjärnlinjer) + linje
      (rusning/hornstöt) som platt remsa — cirkelskiva vore fel form. Konens halvvinkel (sp)
@@ -425,7 +447,12 @@ function draw(now){
   const mk=MOBSHAPE[m.t]||m.t,/* form (look) — gast hovrar, korp/fågel hovrar, flygande bossar (flyT/alt) lyfter */
   obj=m.dr?DRAGON:MOBI(m.t),k=(m.r/13)*(m.e?1.3:1)*.9*(m.dr?DRS:1),bob=mk===2?.25+Math.sin(tm*2.2+m.i)*.12:Math.abs(Math.sin(tm*9+m.i))*.1*e.mv,alt=m.dr?(m.alt||0)*3.2+(m.alt>0?Math.sin(tm*1.5+m.i)*.15:0):(mk===14?.65+Math.sin(tm*2+m.i)*.12:0)+(m.alt?1.3:0);/* korpen hovrar; Svartvinge och flygande bossar lyfter extra vid halva livet (flyT, js/11-start.js) */
   if(m.dr)DRAG3D={x,z,a:e.f,y:bob+alt,k};
-  gl.uniformMatrix4fv(U.model,false,mobMat(x+awx/awl*rc,bob+alt,z+awz/awl*rc,e.f,k*(1+rc*.25)));
+  const pose=EnemyMotion.pose(m.motion), power=pose?.power||0;
+  const reach=power*(pose?.lean||0)*k, rise=power*(pose?.lift||0)*k;
+  const facing=e.f, px=x+awx/awl*rc+Math.sin(facing)*reach, pz=z+awz/awl*rc+Math.cos(facing)*reach;
+  gl.uniformMatrix4fv(U.model,false,mobMat(px,bob+alt+rise,pz,facing,k*(1+rc*.25+power*(pose?.spread||0))));
+  if(pose&&power>.35&&!(e.motionPower>.35))spark(x,.75*k,z,5,pose.rgb);
+  e.motionPower=power;
   gl.uniform3f(U.tint,e.hit>0?.65:(m.h>0?.35:0),e.hit>0?.5:0,e.hit>0?.4:(m.e?.12:0));
  if(obj.vao){gl.uniform1i(U.kind,0);gl.bindTexture(gl.TEXTURE_2D,white);const bm=m.b?BOSSMUL[m.t]:0;gl.uniform3f(U.mul,bm?bm[0]:1,bm?bm[1]:1,bm?bm[2]:1);gl.uniform3f(U.emissive,0,0,0);gl.bindVertexArray(obj.vao);gl.drawArrays(gl.TRIANGLES,0,obj.n)}
  else{const tc=GLBTINT[m.t];gl.uniform3f(U.mul,tc?tc[0]:1,tc?tc[1]:1,tc?tc[2]:1);paint(obj)}
