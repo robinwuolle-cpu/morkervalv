@@ -33,9 +33,9 @@ Läs den här filen först när Robin startar en ny konversation om Mörkervalv.
 - Nya meddelanden från Robin hämtas med `db_query msgs where synced:false`. Skriv in dem i BREVLADA.md och sätt `synced:true` och `n`. `db_write` kräver `ifVersion` för dokument som redan finns.
 
 ## ATT GÖRA (Robin 01:20: "kör allihopa"), i denna ordning
-1. **BÅTEN #70 punkt 1–3** (se ovan och BREVLADA #70).
+1. ✅ KLAR v241 · **BÅTEN #70 punkt 1–3** (se ovan och BREVLADA #70).
 2. **Balanskoll efter kvällens nerfar** (v223–v236: inga stats på föremål, paragon utan styrka, träd max 5 %/nod, förmågor komprimerade, manakostnad i %). Kör `design/pve_modell.py` / strid-skripten mot dagens siffror; om dungeon/boss tar för lång tid eller är för farlig → sänk monstrens liv/skada i PVE-tabellen. Logga före/efter.
-3. **Sken på gearet efter platsnivå** (`hero.vu[plats]`): ju högre nivå, desto starkare sken på den delen av figuren (2D, billigt, cachat).
+3. ✅ KLAR v242 · **Sken på gearet efter platsnivå** (`hero.vu[plats]`): ju högre nivå, desto starkare sken på den delen av figuren (2D, billigt, cachat).
 4. **Specialeffekter på föremål** som ändrar spelstil men inte styrka (~10 st, t.ex. Virvelvind lämnar eldspår, var femte slag studsar). Visas på föremålskortet i stället för stats. Samordna med Muse (utseenden).
 5. **Valvorber för mekaniker:** bonus för avbrutna besvärjelser, undvikna förvarningsytor (UTG/urTel), rätt position – utöver "inga dödsfall" och "snabb".
 6. **Kvar från håll-och-släpp:** aggro-prioritet i Heligt ljus, egen animation för Försoning, gå igenom Warrior/Rogue/Priest-förmågor för håll-och-släpp.
