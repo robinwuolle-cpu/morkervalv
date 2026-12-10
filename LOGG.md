@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Båten (#70 p.1–3): bryggor vid Dammen, Skytteln medurs, vattenglapp | js/1-grund.js, js/10-v11.js (båtdelen ~rad 1380–1500) | 2026-12-10 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,15 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v241 · 2026-12-10 · Claude
+**Kategorier:** Värld, Buggfix
+- **Skytteln går medurs runt hela världen** (#70 p.2): Dammen → Glödängarna → Rimdalen → Eldfjället → Molntopparna → Djupviken → Sandhavet → Dimmyren → Brandgapet → Glödängarna → Dammen. Den stannar 8 s vid Dammen och vid varje zons centrum (Isborgen hoppas över; Färjan går dit). Ett varv tar ca 8 min 20 s.
+- **En brygga vid Dammen** (#70 p.1): den gamla hamnbassängen vid x 20–26 och kanalen längs södra kanten är borta. Nu finns en enda kanal: Dammen rakt söderut, sedan västerut till södra öppningen vid x=36. Den motsvarar Glödängarnas x=105, så båten korsar kanten utan hopp. Tidigare lämnade båten staden vid x=23 men dök upp vid 105, och i grannremsan syntes det som land. boatCarve är nu idempotent, så det blir alltid bara en bryggskylt per stopp, och delade stopp heter "Brygga · Färjan + Skytteln".
+- **Vattenglapp** (#70 p.3): båtarna går i var sin fil (Färjan 1,2 rutor upp/vänster om kanalens mitt, Skytteln 1,2 ner/höger) och kan inte längre ligga ovanpå varandra; minsta avstånd är 115 px. Vid varje kurva och varje stopp ute i världen finns en rund bassäng (r≈3,4). Facklor i kanalen tas bort, och waypoints, läger, noder och kistor flyttas till torrt. Kartändringar från molnet (zeApply) kan inte längre måla land över kanalen.
+- **Test:** båda rutterna har mätts med båtens skrov (±0,7 ruta) var 0,25 s under ett helt varv genom hela pipelinen (getZone + postGen): 0 torra rutor. Alla tio kantkorsningar på Skytteln stämmer med kantmappningen. Jag åkte från Dammen till Glödängarnas centrum i test.html utan fel i konsolen.
+- **Att veta:** `boatAt` är lindad i 1-grund.js (filförskjutningen), `boatClearCanal(Zn)` är ny, och `zeApply` är lindad. Kanalen genom zonernas centrum gör fortfarande att man spawnar i grunt vatten där (#69).
+**Filer:** js/1-grund.js, js/10-v11.js (båtdelen + BUILD), index.html, test.html, version.json
 
 ### v240 · 2026-12-10 · ChatGPT
 **Kategorier:** Buggfix, Innehåll

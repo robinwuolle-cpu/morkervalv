@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=240;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=241;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1473,20 +1473,32 @@ function boardBoat(){const b=boatNear();if(!b)return;if(P.mounted)toggleMount();
 function disembarkBoat(){if(!P.boat)return;const s=(typeof openSpot==='function')?openSpot(Z,P.x,P.y):null;
  if(s){P.x=s.x;P.y=s.y}else{P.x+=40}
  P.boat=null;addChat('s','System','Du gick iland.')}
-function boatCarve(Zn){if(!Zn||!Zn.M)return;const N=Zn.N,M=Zn.M;Zn.canal=Zn.canal||new Set();Zn.docks=Zn.docks||[];Zn.labels=Zn.labels||[];
- /* Kronstads hamnbassäng: södra porten blir vattenport (båten passerar där) */
- if(Zn.z==='stad'){for(let y=67;y<=71;y++)for(let x=20;x<=26;x++){M[y*N+x]=3;Zn.canal.add(y*N+x)}}
- /* v237 · kanalen Dammen → södra porten (Skyttelns Kronstad-ben) */
- if(Zn.z==='stad'){for(let y=62;y<=71;y++)for(let x=49;x<=53;x++){M[y*N+x]=3;Zn.canal.add(y*N+x)}for(let y=68;y<=71;y++)for(let x=21;x<=53;x++){M[y*N+x]=3;Zn.canal.add(y*N+x)}}
- /* Glödängarnas mynning: kanalen ut genom norra kanten (bandet körs inte mot staden) */
- if(Zn.z==='aska'){for(let y=0;y<=14;y++)for(let x=100;x<=112;x++){M[y*N+x]=3;Zn.canal.add(y*N+x)}}
- /* bryggor + skyltar bara vid ben med uppehåll (dw>0) — det är stoppen */
+function boatCarve(Zn){if(!Zn||!Zn.M)return;const N=Zn.N,M=Zn.M;Zn.canal=Zn.canal||new Set();Zn.labels=Zn.labels||[];
+ const wet=(x0,x1,y0,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){M[y*N+x]=3;Zn.canal.add(y*N+x)}};
+ /* v241 · Kronstad: EN kanal — Dammen rakt söderut, sedan västerut till södra öppningen vid x=36
+    (den gamla hamnbassängen vid x=20–26 och kanalen längs kanten är borta: det var dubbelhamnarna, #70) */
+ if(Zn.z==='stad'){wet(49,53,62,71);wet(34,53,67,71)}
+ /* Glödängarnas mynning mot staden: samma bredd och läge som Kronstads kanal (x 34–38 ↔ 103–107) */
+ if(Zn.z==='aska')wet(103,107,0,14);
+ /* v241 · rund bassäng vid varje kurva/stopp ute i världen (r≈3,4) — båtarna går i var sin fil och
+    innerhörnet i kurvan hamnade annars på land */
+ if(Zn.z!=='stad')for(const R of BOAT_ROUTES)for(const l of R.legs){if(l.z!==Zn.z)continue;for(const p of l.pts){if(p[0]<3||p[1]<3||p[0]>N-4||p[1]>N-4)continue;
+  for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)if(dx*dx+dy*dy<=12){const x=p[0]+dx,y=p[1]+dy;if(x>0&&y>0&&x<N-1&&y<N-1){M[y*N+x]=3;Zn.canal.add(y*N+x)}}}}
+ /* bryggor + skyltar bara vid ben med uppehåll (dw>0) — det är stoppen. Idempotent: körs den igen
+    (eller har något redan lagt in en bryggskylt) blir det ändå bara en brygga per stopp. */
+ Zn.docks=[];Zn.labels=Zn.labels.filter(l=>!(l.t&&l.t.indexOf('Brygga · ')===0));
  for(let bi=0;bi<BOAT_ROUTES.length;bi++){const R=BOAT_ROUTES[bi];
   for(const l of R.legs){if(l.z!==Zn.z||!l.dw)continue;const p=l.pts[0],dx=(p[0]+.5)*T,dy=(p[1]+.5)*T;
-   let ex=null;for(const d of Zn.docks)if(Math.hypot(d.x-dx,d.y-dy)<24){ex=d;break}
-   if(ex){for(const lb of Zn.labels)if(lb.t.indexOf('Brygga')===0&&Math.hypot(lb.x-dx,lb.y-(dy-40))<24&&lb.t.indexOf(R.n)<0)lb.t+=' + '+R.n;continue}
-   Zn.docks.push({x:dx,y:dy,n:R.n,bi});
-   Zn.labels.push({x:dx,y:dy-40,t:'Brygga · '+R.n})}}}
+   const ex=Zn.docks.find(d=>Math.hypot(d.x-dx,d.y-dy)<24*4);
+   if(ex){if(ex.lb.t.indexOf(R.n)<0)ex.lb.t+=' + '+R.n;continue}
+   const lb={x:dx,y:dy-40,t:'Brygga · '+R.n};Zn.docks.push({x:dx,y:dy,n:R.n,bi,lb});Zn.labels.push(lb)}}
+ boatClearCanal(Zn)}
+/* v241 · inget får stå i kanalen: facklor i vattnet tas bort, waypoints/läger/fiskeplatser flyttas till torrt */
+function boatClearCanal(Zn){const C=Zn.canal;if(!C||!C.size)return;const N=Zn.N,on=o=>o&&C.has(Math.floor(o.y/T)*N+Math.floor(o.x/T));
+ if(Array.isArray(Zn.torches))Zn.torches=Zn.torches.filter(t=>t.ze||!on(t));
+ for(const t of ['wps','camps','nodes','chests','decor'])if(Array.isArray(Zn[t]))for(const o of Zn[t])if(on(o)){const s=typeof openSpot==='function'?openSpot(Zn,o.x,o.y):null;if(s&&!on(s)){o.x=s.x;o.y=s.y}}}
+/* v241 · kartändringar från molnet (zeApply) får inte måla land över kanalen — då åkte båten på torra rutor */
+{const _zeB=zeApply;zeApply=function(Zn,d){_zeB(Zn,d);try{if(Zn&&Zn.canal&&Zn.canal.size){let ch=0;for(const i of Zn.canal)if(Zn.M[i]!==3){Zn.M[i]=3;ch=1}if(ch)zeMini(Zn)}}catch(e){}}}
 {const _updB=update;update=function(dt,now){_updB(dt,now);try{boatTick(dt)}catch(e){if(typeof repErr==='function')repErr('boatTick: '+(e&&e.message||e),'boat')}}}
 /* nya namn och ny världskarta */
 Object.assign(ZN,{aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:'Dimmyren',oken:'Sandhavet',sjunken:'Djupvikens ruiner',himmel:'Molntopparna',vulkan:'Eldfjället',borg:'Isborgen'});

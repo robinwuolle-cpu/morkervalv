@@ -41,8 +41,8 @@ Läs den här filen först när Robin startar en ny konversation om Mörkervalv.
 6. **Kvar från håll-och-släpp:** aggro-prioritet i Heligt ljus, egen animation för Försoning, gå igenom Warrior/Rogue/Priest-förmågor för håll-och-släpp.
 Skriv en rad under Pågår nu i LOGG.md innan varje punkt, och en BREVLADA-rad när den är klar. Klasser just nu: Paladin (hybrid), Warrior, Rogue, Priest.
 
-## BÅTEN (#70) – CLAUDE tar punkt 1–3 (rättat 01:21, se BREVLADA), punkt 4 klar i v239
-Punkt 4 klar (v239). Kvar: 1) dubbla/tredubbla bryggor vid Dammen i Kronstad – bara en ska finnas; 2) Skytteln ska gå medurs runt hela världen i stället för fram och tillbaka till T-korsningen; 3) vattenglapp där båten åker – mät rutten ruta för ruta genom genZone + wCarveGates + boatCarve + wOpenEdges + wEdgeBand och täta. Läs BREVLADA #70.
+## BÅTEN (#70) – KLAR (punkt 4 i v239, punkt 1–3 i v241)
+Se LOGG v241. Skytteln går medurs runt världen, en brygga vid Dammen, filer per båt, bassänger i kurvorna, och zeApply kan inte torka ut kanalen.
 
 ## NÄSTA UPPGIFT (Robin 2026-12-10 00:14) – DELVIS KLAR i v234 (Heligt ljus, Läkande ljus, Försoning, PC-håll). Kvar: aggro-prioritet i Heligt ljus, fler animationer, gå igenom övriga klassers förmågor.
 Se BREVLADA.md #67: sikta med håll-och-släpp (Heligt ljus, Ljusbarriär, Försoning, alla förmågor där det går), Läkande ljus studsar till 3 (20/11/4 %) med ljusbåge. Kvällens ändringar v223–v233 (stat-system, nerfar, 4 klasser) står i LOGG.md.
