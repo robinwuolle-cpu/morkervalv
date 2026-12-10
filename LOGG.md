@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v293 – Claude
+- När man springer rakt ner/upp sitter skölden fast vid axeln och guppar lite i takt med stegen i stället för att följa armsvingen in bakom kroppen.
+
 ### v292 – Claude
 - Framifrån (vänd neråt) ritas skölden efter torson även när sköldarmen räknas som bortre arm, så den hamnar framför kroppen (shLate i drawHero2).
 
