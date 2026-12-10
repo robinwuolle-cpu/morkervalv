@@ -130,6 +130,12 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #qtrack div::before{content:"◆ ";color:#d9a441;font-size:9px}
 #banner{font-weight:800;font-size:11px;line-height:1.3;color:#ffcf6a}
 #banner[hidden]{display:none}
+#evTimer{font-size:11px;font-weight:700;color:#ffd97a;line-height:1.35;cursor:pointer;border-top:1px solid #5a402688;padding-top:3px}
+#evTimer[hidden]{display:none}
+#evTimer b{color:#fff}
+#evTimer .evOn{color:#7dff9a}
+body.layedit .tr,body.layedit .chw,body.layedit .evt{outline:2px dashed #ffd34d;outline-offset:3px;cursor:move}
+body.pc.layedit .chw{pointer-events:auto}
 .tr{position:absolute;right:max(2px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:row-reverse;gap:8px;align-items:flex-start}
 .mmw{display:grid;justify-items:center;gap:2px}
 #mini{width:118px;height:118px;border-radius:10px;border:2px solid #d9a441;box-shadow:0 0 0 2px #000,0 0 0 4px #8a6a3a88,0 6px 18px #000c;background:#000;transform:rotate(0deg)}
@@ -459,7 +465,7 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
   </div>
   <div id="party"></div>
  </div>
- <div class="evt"><div class="evh"><span id="zone"></span><span id="goldT"></span></div><div id="banner" hidden></div><div id="qtrack"></div></div>
+ <div class="evt"><div class="evh"><span id="zone"></span><span id="goldT"></span></div><div id="banner" hidden></div><div id="qtrack"></div><div id="evTimer" hidden></div></div>
  <div class="tr"><div class="mmw"><canvas id="mini" width="208" height="208"></canvas><span id="online">Ensam här</span></div>
   <div class="trb">
   <button id="bBag" class="mb" aria-label="Väska"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
@@ -482,7 +488,7 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 
 <button id="photoX" class="btn gold" hidden>Avsluta fotoläge</button>
 <button id="photoShare" class="btn">Dela bild</button>
-<button id="layX" class="btn gold" hidden>Klar · spara knapparna</button>
+<button id="layX" class="btn gold" hidden>Klar · spara</button>
 <button id="autoX" class="btn red" hidden>Avbryt autogång</button>
 <button id="cinSkip" class="btn gold" hidden>Hoppa över</button>
 
@@ -519,18 +525,18 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="firebase-config.js?v=197"></script>
 <script src="firebase-bridge.js?v=197"></script>
 <script src="js/1-grund.js?v=241"></script>
-<script src="js/2-regler.js?v=236"></script>
-<script src="js/3-strid.js?v=236"></script>
+<script src="js/2-regler.js?v=249"></script>
+<script src="js/3-strid.js?v=249"></script>
 <script src="js/4-system.js?v=240"></script>
 <script src="js/5-grafik.js?v=236"></script>
 <script src="js/6-v5.js?v=244"></script>
 <script src="js/7-v6.js?v=244"></script>
 <script src="js/8-v7-v9.js?v=209"></script>
-<script src="js/9-v10.js?v=214"></script>
+<script src="js/9-v10.js?v=249"></script>
 <script src="js/spell-motion.js?v=1"></script>
-<script src="js/10-v11.js?v=248"></script>
-<script src="js/11-start.js?v=248"></script>
-<script src="js/12-hudfit.js?v=203"></script>
+<script src="js/10-v11.js?v=249"></script>
+<script src="js/11-start.js?v=249"></script>
+<script src="js/12-hudfit.js?v=249"></script>
 <script src="js/14-stad3d.js?v=15"></script>
 <script src="js/15-zon3d.js?v=19"></script>
 </body>

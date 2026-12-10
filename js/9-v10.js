@@ -105,6 +105,27 @@ function sbCamps(){const out=[];for(const b of SB){const w=sbWin(b);if(!w.on)con
 const sbSaid={};
 function sbNotice(){for(const b of SB){const w=sbWin(b);if(w.on&&!sbSaid[b.id+w.st]){sbSaid[b.id+w.st]=1;const k='sb:'+b.id+':'+w.st,st=ZONES[b.z]&&ZONES[b.z].cs[k];if(st&&st.dead)continue;msg(b.n+' har vaknat i '+ZN[b.z]+'!');addChat('s','System',b.n+' har vaknat i '+ZN[b.z]+' · öppna Världsbossar i menyn för att resa dit')}}}
 const fmtT=ms=>{ms=Math.max(0,ms);const m=Math.ceil(ms/6e4);return m>=1440?Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h':m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'};
+/* ---------- Fas B (a): boss/event-timer i HUD (#evTimer i .evt) ---------- */
+/* Visar närmaste tidsbundna händelse: Jättedraken (varje timme), Meteor (2-timmarscykel),
+   Glödtitanen (dagligen), Världsormen (söndagar), Morgrim (veckoåterställning när bytet är hämtat).
+   Inget nytt schema — bara läsning av befintliga fönster (worldBoss/wevWin/sbWin/weekNo).
+   Draken beräknas utan getZone (som worldBoss() anropar) så ticken varje sekund inte genererar zoner. */
+function fmtCd(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1000);if(s>=86400)return Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return h>0?h+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0'):String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')}
+function evTimerNext(){const now=Date.now(),out=[];
+ const h=Math.floor(now/36e5),min=(now/6e4)%60,hStart=now-now%36e5;
+ if(min<=25)out.push({t:hStart+25*6e4,ic:'🐉',n:'Jättedraken',z:WILD[hash('wb'+h)%WILD.length],on:1});
+ else out.push({t:hStart+36e5,ic:'🐉',n:'Jättedraken',z:WILD[hash('wb'+(h+1))%WILD.length],on:0});
+ const w=wevWin();if(w)out.push({t:w.end,ic:'☄️',n:'Meteor',z:w.z,on:1});
+ else{const b=Math.floor(now/72e5),st=b*72e5+36e5,nh=now<st?b:b+1;out.push({t:now<st?st:(b+1)*72e5+36e5,ic:'☄️',n:'Meteor',z:WILD[hash('wev'+nh)%WILD.length],on:0})}
+ for(const b of SB){const sw=sbWin(b);out.push(sw.on?{t:sw.end,ic:'🔥',n:b.n,z:b.z,on:1}:{t:sw.next,ic:'🔥',n:b.n,z:b.z,on:0})}
+ try{const wk=weekNo();if(hero&&hero.cnt&&hero.cnt.rlk===wk)out.push({t:((wk+1)*7-3)*864e5,ic:'👑',n:'Morgrim',z:'borg',on:0,raid:1})}catch(e){}
+ out.sort((a,b)=>a.t-b.t);return out[0]||null}
+let evTimerLast='';
+function evTimerTick(){if(!hero||!Z)return;const b=$('#evTimer');if(!b)return;const e=evTimerNext();if(!e){b.hidden=true;evTimerLast='';return}
+ const s=e.ic+' <b>'+e.n+'</b> · '+(ZN[e.z]||e.z)+' · '+(e.on?'<span class="evOn">AKTIV · '+fmtCd(e.t-Date.now())+' kvar</span>':'om '+fmtCd(e.t-Date.now()));
+ if(s!==evTimerLast){evTimerLast=s;b.hidden=false;b.innerHTML=s}}
+setInterval(evTimerTick,1000);
+{const et=$('#evTimer');if(et)et.addEventListener('click',()=>openPnl('wboss'))}
 PANELS.wboss=T2=>{T2.textContent='Världsbossar';const wb=worldBoss(),now=Date.now();const L=[];
  L.push(LI('Jättedraken','Varje timme, de första 25 minuterna · '+(wb?'Nu i '+ZN[wb.z]:'Vilar · nästa om '+fmtT(36e5-now%36e5)),wb?'#ff8a1e':'',Bt('Res dit',()=>{if(wb)worldTp(wb.z);else msg('Draken vilar just nu')},'gold',!wb)));
  for(const b of SB){const w=sbWin(b);L.push(LI(b.n,b.when+' · '+ZN[b.z]+' · '+(w.on?'VAKEN · '+fmtT(w.end-now)+' kvar':'om '+fmtT(w.next-now))+' · +'+b.o+' orbar och ett legendariskt föremål',w.on?'#ff5a3a':'',Bt('Res dit',()=>worldTp(b.z),'gold',!w.on)))}
@@ -229,8 +250,24 @@ let layEdit=false;
 function applyLay(){const s=num(LAY.s,1)||1;for(const id of PADIDS){const b=$('#'+id);if(!b)continue;const p=LAY[id];b.style.right=Array.isArray(p)?p[0]+'px':'';b.style.bottom=Array.isArray(p)?p[1]+'px':'';b.style.scale=s===1?'':String(s)}}
 function saveLay(){try{localStorage.setItem('mv_lay',JSON.stringify(LAY))}catch(e){}}
 function repairLay(){try{const seen={};let dup=false;for(const id of PADIDS){const p=LAY[id];if(!Array.isArray(p))continue;const k=p[0]+','+p[1];if(seen[k]){dup=true;break}seen[k]=1}if(dup){for(const id of PADIDS)delete LAY[id];saveLay()}}catch(e){}}
-function layStart(){layEdit=true;closePnl();document.body.classList.add('layedit');$('#layX').hidden=false;msg('Dra knapparna dit du vill ha dem')}
-function layStop(){layEdit=false;document.body.classList.remove('layedit');$('#layX').hidden=true;saveLay();msg('Knapparna sparade')}
+function layStart(){layEdit=true;closePnl();document.body.classList.add('layedit');$('#layX').hidden=false;msg('Dra knappar, minikarta, chatt och händelsebox dit du vill ha dem')}
+function layStop(){layEdit=false;document.body.classList.remove('layedit');$('#layX').hidden=true;saveLay();saveLayP();msg('Knappar och paneler sparade')}
+/* ---------- Fas B (c): flyttbara paneler (minikarta, chatt, händelsebox) ---------- */
+/* Samma mönster som knapparna (LAY i mv_lay): positioner sparas i localStorage, här
+   som [vänster, överkant] i px relativt #hud (som är fixed inset:0 = vyporten).
+   Actionbarens knappar flyttas redan var för sig (PADIDS); här flyttas panelerna som enheter. */
+const LAYP_IDS=['tr','chw','evt'];
+let LAYP={};try{LAYP=JSON.parse(localStorage.getItem('mv_layp')||'{}')||{}}catch(e){LAYP={}}
+function layPEl(id){return id==='tr'?document.querySelector('.tr'):id==='chw'?document.querySelector('.chw'):document.querySelector('.evt')}
+function layPKey(el){return el.classList.contains('tr')?'tr':el.classList.contains('chw')?'chw':'evt'}
+function saveLayP(){try{localStorage.setItem('mv_layp',JSON.stringify(LAYP))}catch(e){}}
+/* left/top sätts med !important: body.pc .chw har left:8px!important i spelets CSS,
+   och en vanlig inline-stil förlorar mot den — utan detta går chatten bara att dra vertikalt på PC */
+function layPSet(b,l,t){b.style.setProperty('left',l+'px','important');b.style.setProperty('top',t+'px','important');b.style.right='auto';b.style.bottom='auto';b.style.transform='none'}
+function applyLayP(){for(const id of LAYP_IDS){const b=layPEl(id);if(!b)continue;const p=LAYP[id];
+ if(!Array.isArray(p)){b.style.left='';b.style.top='';b.style.right='';b.style.bottom='';b.style.transform='';continue}
+ const l=Math.max(0,Math.min(innerWidth-b.offsetWidth,p[0])),t=Math.max(0,Math.min(innerHeight-b.offsetHeight,p[1]));
+ layPSet(b,l,t)}}
 /* ---------- 34 snabbanvändning ---------- */
 const qkList=()=>FOODK.filter(k=>(hero.elix[k]||0)>0);
 function qkCur(){const x=X10(),L=qkList();if(!L.length)return'';if(!L.includes(x.qk))x.qk=L[0];return x.qk}
@@ -238,9 +275,6 @@ function qkUse(){if(!hero||P.dead>0||layEdit)return;const k=qkCur();if(!k){msg('
 function qkNext(){const L=qkList();if(!L.length){msg('Ingen mat i väskan');return}const x=X10();x.qk=L[(L.indexOf(x.qk)+1)%L.length];msg('Snabbval: '+FOODN[x.qk]);qkDraw(true)}
 let qkK='';function qkDraw(force){const b=$('#bQk');if(!b||!hero)return;const k=qkCur(),s=k+(k?hero.elix[k]:0);if(s===qkK&&!force)return;qkK=s;b.querySelector('span').textContent=k?FOODN[k].split(' ').pop().slice(0,6):'Mat';b.querySelector('em').textContent=k?hero.elix[k]:0;b.style.opacity=k?'':'.55'}
 /* ---------- 35 jämförelse, 36 sök ---------- */
-function cmpBox(it){if(!it||!hero||it.s==='pet'||!SLN[it.s])return null;const w=hero.eq[it.s];if(!w||w.id===it.id)return null;const rows=['dmg','def','hp','mp','res','crit','block','hit','dodge'].map(k=>[k,itemStat(it,k),itemStat(w,k)]).filter(r=>r[1]||r[2]);if(!rows.length)return null;
- const t=el('div',{className:'cmp'},el('div',{className:'cmr cmh'},el('b',{textContent:'Jämför'}),el('span',{textContent:'Detta',style:'color:'+RAR[it.r].c}),el('span',{textContent:'På dig',style:'color:'+RAR[w.r].c}),el('span',{textContent:'±'})));
- for(const [k,a,b] of rows){const df=a-b,pc=PCT.includes(k);t.append(el('div',{className:'cmr'},el('span',{textContent:STN[k]}),el('span',{textContent:pc?a+' %':String(a)}),el('span',{textContent:pc?b+' %':String(b)}),el('b',{textContent:(df>0?'+':'')+df+(pc?' %':''),style:'color:'+(df>0?'#3fdc5a':df<0?'#ff6b6b':'#bbb')})))}return t}
 const itemTxt=it=>((it.n||'')+' '+(it.b||'')+' '+(SLN[it.s]||'')+' '+(RAR[it.r]?RAR[it.r].n:'')+(it.set?' set':'')).toLowerCase();
 let bagQ='',ahQ='';
 function srchIn(get,set,ph){const i=el('input',{type:'search',placeholder:ph,value:get(),className:'srch',enterKeyHint:'search'});let tm=0;i.addEventListener('input',()=>{set(i.value);clearTimeout(tm);tm=setTimeout(()=>{const pos=i.selectionStart;renderPnl();const n=pnlB.querySelector('.srch');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},400)});return i}
@@ -277,7 +311,7 @@ PANELS.errs=T2=>{T2.textContent='Felrapporter';if(!canGM){closePnl();return}pnlB
 const _meny10=PANELS.meny;PANELS.meny=T2=>{_meny10(T2);const B=(t,f)=>{const b=el('button',{type:'button',className:'btn',textContent:t,style:'min-height:56px'});b.onclick=f;return b};
  pnlB.append(H3('Mer'),el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},B('Karaktär (C)',()=>{charTab='char';openPnl('char')}),typeof isAdmin==='function'&&isAdmin()?B('Redigera zon',()=>zeToggle(true)):null,B('Nyheter'+(X10().nv<NEWSV?' •':''),()=>openPnl('news')),B('Världsbossar',()=>openPnl('wboss')),B('Gruppsökare'+(LFG?' ✓':''),()=>openPnl('lfg')),B('Kontroller',()=>openPnl('ctrl')),B('Husdjur',()=>openPnl('pets')),B('Samlingsalbum',()=>openPnl('album')),B('Paragonträd'+(hero.par>ptUsed()?' •':''),()=>openPnl('ptree')),B('Riftsäsong',()=>openPnl('rseason')),B('Guildkrig',()=>openPnl('gwar')),B('Stridslogg',()=>openPnl('dlog')),B('Värva vänner',()=>openPnl('varva'))))};
 const _inv10=PANELS.inv;PANELS.inv=T2=>{_inv10(T2);if(invTab==='inst')instV10();else if(invTab==='stil')stilV10()};
-function instV10(){const s=num(LAY.s,1)||1;pnlB.append(H3('Skärm och knappar'),el('div',{className:'row',style:'margin-top:0'},Bt('Ljust läge: '+(SETG.bright?'på':'av'),()=>{SETG.bright=SETG.bright?0:1;saveSet();document.body.classList.toggle('bright',!!SETG.bright);renderPnl()}),Bt('Knappstorlek: '+Math.round(s*100)+' %',()=>{const L=[1,1.15,1.3,.85,.92];LAY.s=L[(L.indexOf(s)+1)%L.length]||1;saveLay();applyLay();renderPnl()}),Bt('Flytta knappar',()=>layStart()),Bt('Återställ knappar',()=>{LAY={};saveLay();applyLay();renderPnl()})),Pp('Ljust läge gör spelet ljusare i solsken. Flytta knappar: dra dem dit du vill och tryck på Klar.','small'));
+function instV10(){const s=num(LAY.s,1)||1;pnlB.append(H3('Skärm och knappar'),el('div',{className:'row',style:'margin-top:0'},Bt('Ljust läge: '+(SETG.bright?'på':'av'),()=>{SETG.bright=SETG.bright?0:1;saveSet();document.body.classList.toggle('bright',!!SETG.bright);renderPnl()}),Bt('Knappstorlek: '+Math.round(s*100)+' %',()=>{const L=[1,1.15,1.3,.85,.92];LAY.s=L[(L.indexOf(s)+1)%L.length]||1;saveLay();applyLay();renderPnl()}),Bt('Flytta UI',()=>layStart()),Bt('Återställ layout',()=>{LAY={};LAYP={};saveLay();saveLayP();applyLay();applyLayP();renderPnl()})),Pp('Ljust läge gör spelet ljusare i solsken. Flytta UI: dra knappar, minikarta, chatt och händelsebox dit du vill och tryck på Klar.','small'));
  pnlB.append(H3('Röst'),el('div',{className:'row',style:'margin-top:0'},Bt('Läs upp grupp- och viskmeddelanden: '+(SETG.tts?'på':'av'),()=>{SETG.tts=SETG.tts?0:1;saveSet();renderPnl()})),Pp('Tryck på mikrofonen i chatten för att prata in ett meddelande till gruppen. Det fungerar bara om webbläsaren tillåter mikrofonen.','small'));
  const L=bakList();pnlB.append(H3('Säkerhetskopior'),Pp('Hjälten sparas automatiskt en gång per dag på den här enheten (de tre senaste dagarna).','small'),L.length?el('div',{className:'list'},...L.slice().reverse().map(b=>{const bt=Bt('Återställ',()=>{if(!bt.dataset.s){bt.dataset.s='1';bt.textContent='Säkert? Tryck igen';bt.classList.add('red');return}bakRestore(b)});return LI(b.d,'nivå '+b.l+' · '+(b.g|0)+' guld','',bt)})):Pp('Ingen kopia än.'));
  if(canGM){pnlB.append(H3('GM-testläge'),el('div',{className:'row',style:'margin-top:0;flex-wrap:wrap'},Bt('+1 nivå',()=>gmT(()=>{if(hero.lvl<60){hero.lvl++;hero.xp=0}else hero.par++})),Bt('+10 nivåer',()=>gmT(()=>{for(let i=0;i<10;i++){if(hero.lvl<60)hero.lvl++;else hero.par++}hero.xp=0})),Bt('+100 000 guld',()=>gmT(()=>hero.gold+=1e5)),Bt('+100 orbar',()=>gmT(()=>gainMat('orb',100))),Bt('Legendariskt föremål',()=>gmT(()=>{if(!bagAdd(mkItem(hero.lvl,.99,hero.cls)))msg('Väskan är full')})),Bt('Mat x5 av allt',()=>gmT(()=>{for(const k of FOODK)hero.elix[k]=(hero.elix[k]||0)+5})),Bt('Gudaläge: '+(P.god?'på':'av'),()=>{P.god=!P.god;renderPnl()}),Bt('Högtid: '+(holiday()||'ingen'),()=>{const L2=['',...Object.keys(HOL)],c=holiday();let n=L2[(L2.indexOf(c)+1)%L2.length];try{if(n)localStorage.setItem('mv_hol',n);else localStorage.removeItem('mv_hol')}catch(e){}msg('Högtid: '+(n||'ingen')+' · gäller nya zoner efter omladdning');renderPnl()}),Bt('Felrapporter ('+ERRS.length+')',()=>openPnl('errs'))))}}
@@ -304,10 +338,16 @@ function v10Over(tm){if(!hero)return;try{drawEsh();drawMobIcons()}catch(e){if(v1
  const pad=$('#pad');if(pad){pad.addEventListener('pointerdown',e=>{if(!layEdit)return;const b=e.target.closest&&e.target.closest('.rb');if(!b||!PADIDS.includes(b.id))return;e.preventDefault();e.stopPropagation();const cs=getComputedStyle(b),R0=parseFloat(cs.right)||0,B0=parseFloat(cs.bottom)||0,sx=e.clientX,sy=e.clientY;
   const mv=ev=>{if(!layEdit)return;const nr=Math.max(0,Math.min(innerWidth-40,R0-(ev.clientX-sx))),nb=Math.max(0,Math.min(innerHeight-40,B0-(ev.clientY-sy)));b.style.right=nr+'px';b.style.bottom=nb+'px';LAY[b.id]=[Math.round(nr),Math.round(nb)]};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true)};addEventListener('pointermove',mv);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)},true);
   for(const ev of ['click','pointerup'])pad.addEventListener(ev,e=>{if(layEdit&&e.target.closest&&e.target.closest('.rb')){e.stopPropagation();e.preventDefault()}},true)}
+ /* Fas B (c): dra panelerna (.tr=minikarta+meny, .chw=chatt, .evt=händelsebox) i redigeringsläge */
+ document.addEventListener('pointerdown',e=>{if(!layEdit)return;const t=e.target.closest&&e.target.closest('.tr,.chw,.evt');if(!t||e.target.closest('button,input,select,textarea'))return;e.preventDefault();e.stopPropagation();const r=t.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+  const mv=ev=>{if(!layEdit)return;const l=Math.max(0,Math.min(innerWidth-r.width,ev.clientX-dx)),tp=Math.max(0,Math.min(innerHeight-r.height,ev.clientY-dy));layPSet(t,l,tp);LAYP[layPKey(t)]=[Math.round(l),Math.round(tp)]};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);saveLayP()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)},true);
+ for(const ev of ['click','pointerup'])document.addEventListener(ev,e=>{if(layEdit&&e.target.closest&&e.target.closest('.tr,.chw,.evt')&&!e.target.closest('button,input,select,textarea')){e.stopPropagation();e.preventDefault()}},true);
  const lx=$('#layX');if(lx)lx.addEventListener('click',layStop);const ps=$('#photoShare');if(ps)ps.addEventListener('click',shareShot);
  const ci=$('#chatIn');if(ci&&ci.after&&!$('#micB')){const mb=el('button',{type:'button',className:'btn',id:'micB',textContent:'🎤',ariaLabel:'Prata in ett meddelande'});mb.addEventListener('click',voiceSay);ci.after(mb)}
  addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();if(FG&&(k===' '||k==='f')){e.preventDefault();e.stopImmediatePropagation();reelHeld=true;return}if(k==='r')parry();if(k==='z')qkUse()},true);
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k===' '||k==='f')reelHeld=false},true);
  addEventListener('blur',()=>{reelHeld=false},true);
- repairLay();applyLay();document.body.classList.toggle('bright',!!SETG.bright)}
+ repairLay();applyLay();applyLayP();document.body.classList.toggle('bright',!!SETG.bright)}
 

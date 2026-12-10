@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=248;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=249;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -859,7 +859,7 @@ function peerAt(wx,wy){let best=null,bd=1e9;for(const q of peers.values()){if(q.
 function pmClose(){const m=$('#pmenu');if(m)m.remove()}
 function peerMenu(q,sx,sy){pmClose();if(!q)return;const iv=q.iv||{};
  const B2=(t,f,c)=>{const b=el('button',{type:'button',className:'btn'+(c?' '+c:''),textContent:t});b.onclick=e=>{e.stopPropagation();pmClose();f()};return b};
- const items=[B2('Inspektera',()=>{inspSel=q.id;inspTab='char';openPnl('pinsp')},'gold'),B2('Bjud in i grupp',()=>partyInvite(q)),B2('Utmana till duell',()=>{if(!room)return;room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n+' till duell')}),
+ const items=[B2('Inspektera',()=>{inspSel=q.id;inspTab='char';openPnl('pinsp')},'gold'),B2('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[B2('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[B2('Res dit',()=>peerTravel(q),'gold')]:[]),B2('Utmana till duell',()=>{if(!room)return;room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n+' till duell')}),
   B2('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';openChat()}),B2('Handla',()=>tradeReq(q))];
  if(q.by&&!hero.fr.some(f=>f.u===q.by))items.push(B2('Lägg till vän',()=>{hero.fr.push({u:q.by,n:q.n});msg(q.n+' är nu din vän');dirty=1}));
  items.push(B2('Mer…',()=>{plrSel=q.id;_openPnlS('plr')}));
@@ -872,7 +872,7 @@ cv.addEventListener('pointerdown',e=>{if(!hero||GM.on||!Z)return;if(e.pointerTyp
 /* F/mellanslag vid en spelare öppnar menyn i stället för hela panelen */
 const _openPnlS=openPnl;
 openPnl=function(k){if(k==='plr'&&plrSel){const q=peers.get(plrSel);if(q){const sx=(q.x-camX)*ZOOM,sy=(q.y-60-camY)*ZOOM;peerMenu(q,sx,sy);return}}
- if(k==='dreq'||k==='treq'||k==='pinv'){miniOpen(k);return}if(miniK)miniClose();return _openPnlS(k)};
+ if(k==='dreq'||k==='treq'||k==='pinv'||k==='jreq'){miniOpen(k);return}if(miniK)miniClose();return _openPnlS(k)};
 /* liten ruta mitt på skärmen för duell, handel och gruppinbjudan */
 let miniK=null;
 function miniOpen(k){miniK=k;let box=$('#askBox');if(!box){box=el('div',{id:'askBox'},el('div',{className:'mnh'}),el('div',{className:'mnb'}));document.body.append(box)}box.hidden=false;
@@ -892,7 +892,7 @@ PANELS.pinsp=T2=>{const q=peers.get(inspSel);if(!q){T2.textContent='Inspektera';
  const row=(a,b,c)=>el('div',{className:'crow2'},el('span',{textContent:a}),el('b',{textContent:String(b),style:c?'color:'+c:''})),box=(t,...r)=>el('div',{className:'cbox'},el('div',{className:'cbh',textContent:t}),...r);
  const stats=el('div',{className:'cstats'},box('Gearscore',el('div',{className:'cil',textContent:String(iv.gs||0)})),box('Om spelaren',row('Ras',RC[q.r]?RC[q.r].n:''),row('Klass',CL[q.c]?CL[q.c].n:''),row('Inriktning',iv.sp||'Ingen'),row('Roll',ROLN[peerRole(q)]),row('Fraktion',FAN[q.fa]||''),row('Guild',iv.gu||'Ingen'),row('Arenarating',iv.ar||1500),row('Prestationspoäng',iv.ac||0)));
  pnlB.append(el('div',{className:'cwin'},el('div',{className:'cpaper'},el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),el('div',{className:'cmid'},cvs,el('div',{className:'rotB'},Bt('⟲',()=>{inspF+=Math.PI/4;inspDraw()}),Bt('Framifrån',()=>{inspF=Math.PI/2;inspDraw()}),Bt('⟳',()=>{inspF-=Math.PI/4;inspDraw()}))),el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen'].map(slot))),stats));
- pnlB.append(el('div',{className:'row'},Bt('Bjud in i grupp',()=>partyInvite(q)),Bt('Duell',()=>{if(room)room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()}),Bt('Handla',()=>{closePnl();tradeReq(q)})));
+ pnlB.append(el('div',{className:'row'},Bt('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[Bt('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[Bt('Res dit',()=>peerTravel(q),'gold')]:[]),Bt('Duell',()=>{if(room)room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()}),Bt('Handla',()=>{closePnl();tradeReq(q)})));
  requestAnimationFrame(inspDraw)};
 /* =================== admins och /kommandon =================== */
 let admReady=0,ADMU=new Set(),admSel=null,admOn=0,admT=0,admRef=null;
@@ -1295,7 +1295,9 @@ function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.bs.length){const inA=alive.filter(p=>Math.hypot(p.x-20.5*T,p.y-20.5*T)<15*T);RA.emp=inA.length?0:RA.emp+dt;if(RA.emp>10){for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}
  // allt klart → återställ efter en stund
  if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
- for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}b.tg=best?best.id:'';
+ for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}
+  if(b.tauT&&b.tauT>Date.now()){const tb=alive.find(q=>q.id===b.tau);if(tb){best=tb;bd=Math.hypot(tb.x-b.x,tb.y-b.y)}} /* hån: bossen går på tankbotten */
+  b.tg=best?best.id:'';
   const enr=b.hp<b.mhp*.3,ph2=b.i===3&&b.hp<b.mhp*.6;
   if(best&&bd>85){const sp=(enr?100:70)*dt,nx=b.x+(best.x-b.x)/bd*sp,ny=b.y+(best.y-b.y)/bd*sp;let push=1;for(const o of RA.bs)if(o!==b&&Math.hypot(o.x-nx,o.y-ny)<80)push=0;if(push&&!blocked(nx,ny,30)){b.x=nx;b.y=ny}}
   b.aocd-=dt;if(b.aocd<=0){b.aocd=enr?3.5:ph2?4.5:rb.aoe;for(const p of alive.slice(0,6))b.ao.push({i:b.i+'-'+(++b.aid)+'-'+String(myLab).slice(-3),x:Math.round(p.x),y:Math.round(p.y),t:1.6})}
@@ -2068,17 +2070,21 @@ for(const c of Object.keys(CL)){PANELS['gmv_'+c]=T2=>{T2.textContent=CL[c].n+'-f
 const BOTS=[];let botN=0;
 const BOTDEF={tank:{cls:'krigare',n:'Tank',lk:{h:'Hjälm',a:'Pansar',w:'Svärd',sh:1}},heal:{cls:'prast',n:'Healer',lk:{h:'Huva',a:'Klädnad',w:'Stav'}},dps:{cls:'magiker',n:'DPS',lk:{h:'Spetshatt',a:'Klädnad',w:'Stav'}}};
 function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');return}if(BOTS.length>=4){msg('Max 4 botar (en full grupp med dig)');return}const d=BOTDEF[role]||BOTDEF.dps,race='bask';
- const b={id:'bot:'+(++botN),bot:1,role,n:'Bot-'+d.n+(BOTS.filter(x=>x.role===role).length+1),c:d.cls,r:race,lk:Object.assign({ap:fixAp(defAp(race)),ro:role==='heal'?'heal':role},d.lk),x:P.x+(Math.random()-.5)*80,y:P.y+50,f:Math.PI/2,wk:0,hp:1,mhp:1,cd:0,dead:0,resp:0,swing:0,mp:0,mmp:0,gcd:0,acd:{},buff:0,hz:0,lastAb:0};
+ const b={id:'bot:'+(++botN),bot:1,role,n:'Bot-'+d.n+(BOTS.filter(x=>x.role===role).length+1),c:d.cls,r:race,lk:Object.assign({ap:fixAp(defAp(race)),ro:role==='heal'?'heal':role},d.lk),x:P.x+(Math.random()-.5)*80,y:P.y+50,f:Math.PI/2,wk:0,hp:1,mhp:1,cd:0,dead:0,resp:0,swing:0,mp:0,mmp:0,gcd:0,acd:{},buff:0,hz:0,lastAb:0,tal:role==='tank'?botTankTal():null,talLvl:hero.lvl};
  BOTS.push(b);botStats();msg(b.n+' går med i din grupp');pfLast=''}
-function botStats(){for(const b of BOTS){const m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr;b.mmp=S.mmp;if(!b.mp)b.mp=b.mmp}}
+function botStats(){for(const b of BOTS){let m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);if(b.role==='tank')m*=1+.04*botTalR(b,1); /* Uthållighet: +4 % liv per rank */ const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr;b.mmp=S.mmp;if(!b.mp)b.mp=b.mmp}}
 function botClear(){BOTS.length=0;for(const k of [...peers.keys()])if(String(k).startsWith('bot:'))peers.delete(k);msg('Botarna har lämnat gruppen');pfLast=''}
 function botsArrive(){for(const [i,b] of BOTS.entries()){const s=openSpot(Z,P.x+((i%2)?50:-50),P.y+40+i*10)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y}}
 function botPeer(b){return{id:b.id,bot:1,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:''}}
-function botHurt(b,d){if(b.dead)return;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
+function botHurt(b,d){if(b.dead)return;
+ if(b.role==='tank'){const r3=botTalR(b,3);if(r3>0&&Math.random()<.02*r3){pop(b.x,b.y-70,'Undvek!','#bfe8ff');return}if(r3>0)d*=1-.06*r3} /* Bastion: +2 % undvika och +6 % försvar per rank */
+ if(b.buff&&b.buff.k==='dr'&&b.buff.t>0)d*=b.buff.v; /* Sköldvägg: tar mindre skada */
+ b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
 function botHeal(b,f){if(b.dead)return;const v=b.mhp*f;b.hp=Math.min(b.mhp,b.hp+v);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
 function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else{b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
 function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
-function botHitTarget(b,m,d){if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}return}
+function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
+ if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}return}
  if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;return}
  hitMob(m,d,{noMeter:1})}
 /* ---------- botar använder skills (rollbaserat val) ----------
@@ -2091,7 +2097,7 @@ function botHitTarget(b,m,d){if(m===DM||m.drb){if(!drTargetable())return;DM.hit=
    Valet kastar bara — det flyttar aldrig boten, så positionering
    (v245) och UTG-undvikande (v246) bryts inte. Skadan går alltid via
    botHitTarget (threat hamnar rätt), aldrig hitMob direkt. */
-function botDmg(b){return dmgNow()*(b.buff&&b.buff.t>0?b.buff.v:1)}
+function botDmg(b){let m=1;if(b.buff&&b.buff.t>0&&b.buff.k==='dmg')m=b.buff.v;if(b.role==='tank')m*=1+.03*botTalR(b,0);return dmgNow()*m} /* Skärpa: +3 % skada per rank */
 function botAllies(){const a=[];if(P.dead<=0)a.push({o:'me',hp:P.hp,mhp:S.mhp,x:P.x,y:P.y});for(const o of BOTS)if(!o.dead)a.push({o,hp:o.hp,mhp:o.mhp,x:o.x,y:o.y});return a}
 function botLowAlly(b,th){let nl=null,nf=th==null?.92:th;for(const a of botAllies())if(a.hp/a.mhp<nf){nf=a.hp/a.mhp;nl=a}return nl}
 function botMobsNear(x,y,r){const a=[];for(const m of targets()){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-x,m.y-y)<r+(m.r||14)&&losClear(x,y,m.x,m.y))a.push(m)}return a}
@@ -2103,13 +2109,66 @@ function botGrpHeal(b,x,y,r,f){let tot=0;
 function botArea(b,r,mult,deb,dd){let n=0;const D=botDmg(b);
  for(const m of botMobsNear(b.x,b.y,r)){botHitTarget(b,m,D*mult);if(deb&&!m.dead)applyDeb(m,deb,dd,D*.25);n++}
  return n}
+/* ---------- tankbotten: talanger + Hån ----------
+   Talanger: tankbotten har spec Skydd (tank) med samma poäng som spelaren
+   (talPts(): 1 var femte nivå från 5 + paragon/10), fördelade Bastion →
+   Uthållighet → Skärpa → Precision (max 3/rad). Samma form som arBotBuild
+   (2-regler.js): {spec, role, p:{'skydd:0':r0,...}, used, avail}.
+   Effekter (samma siffror som spelarens talanger i st()):
+   rad 0 Skärpa +3 % skada/rank (botDmg), rad 1 Uthållighet +4 % liv/rank
+   (botStats), rad 2 Precision +2 % krit/rank (botHitTarget), rad 3 Bastion
+   +6 % försvar och +2 % undvika/rank (botHurt). */
+function botTankTal(){
+ let avail=0;try{avail=typeof talPts==='function'?talPts():0}catch(e){}
+ const p={};let left=avail;
+ for(const i of [3,1,0,2]){const v=Math.min(3,left);if(v>0)p['skydd:'+i]=v;left-=v}
+ return{spec:'skydd',role:'tank',p,used:avail-left,avail}}
+function botTalR(b,i){return b&&b.tal&&b.tal.p?(b.tal.p[b.tal.spec+':'+i]||0):0}
+/* Monster som jagar någon annan än tankbotten och som Hån kan dra till sig. */
+function botTauntTargets(b,r){
+ const out=[];
+ for(const m of mobs){
+  if(m.dead||m.dummy||!m.aggro)continue;
+  if(Math.hypot(m.x-b.x,m.y-b.y)>r+(m.r||14))continue;
+  const tq=m.tq;
+  if(tq){if(tq!==b.id)out.push(m);continue}
+  let mx=Math.max(m.lth||0,0);
+  for(const k in m.bth||{})if(k!==b.id)mx=Math.max(mx,m.bth[k]);
+  for(const k in m.pth||{})mx=Math.max(mx,m.pth[k]);
+  if(mx>(m.bth&&m.bth[b.id]||0))out.push(m);
+ }
+ return out}
+/* Tankbottens Hån: drar alla monster inom räckvidd till sig (som spelarens
+   taunt()), och funkar även på Nidhögg (DR.tau) och raidbossar (RA.bs tau).
+   Threat sätts till 130 % av högsta + 50, som auto-hånet i v245. */
+function botTaunt(b,r){
+ const now=performance.now(),nowD=Date.now(),sw=typeof THR_SW!=='undefined'?THR_SW:1.3;
+ let n=0;
+ for(const m of mobs){
+  if(m.dead||Math.hypot(m.x-b.x,m.y-b.y)>r+(m.r||14))continue;
+  let mx=m.lth||0;for(const k in m.bth||{})mx=Math.max(mx,m.bth[k]);for(const k in m.pth||{})mx=Math.max(mx,m.pth[k]);
+  thrBot(m,b.id,0);m.bth[b.id]=Math.max(m.bth[b.id],mx*sw+50);m.tauntB=b.id;m.tauntBT=now+4000;m.aggro=1;n++;
+ }
+ if(Z&&Z.z==='drake'&&typeof drTargetable==='function'&&drTargetable()&&Math.hypot(DM.x-b.x,DM.y-b.y)<320){
+  if(DR.lead){DR.tau=b.id;DR.tauT=nowD+6000;let mx=0;for(const k in DR.thr)mx=Math.max(mx,DR.thr[k]);DR.thr[b.id]=mx*1.2+100}
+  n++;
+ }
+ if(Z&&Z.z==='raid'&&RA.lead){
+  for(const rb of RA.bs)if(Math.hypot(rb.x-b.x,rb.y-b.y)<320){rb.tau=b.id;rb.tauT=nowD+4000;n++}
+ }
+ pop(b.x,b.y-92,n?'Hån! ('+n+')':'Hån!','#ff8a5a');
+ fx.push({k:'ring',x:b.x,y:b.y,r,c:'#ff8a5a',t:.5,m:.5});
+}
 /* Kit: grundförmåga + AB[cls] (nivågrind från ab.lvl).
    Blink (magiker, t:'blink') är förflyttning utan skada — tas inte med. */
 function botAbKit(b){
  const k=[],lv=hero.lvl;
  if(b.c==='krigare'){
   k.push({n:'Virvelvind',cd:.9,kind:'aoe',r:125,m:1.8});
-  for(const ab of AB.krigare||[])if(lv>=(ab.lvl||1))k.push(ab.t==='buff'?{n:ab.n,cd:ab.cd,kind:'buff',v:ab.v,dur:ab.dur}:{n:ab.n,cd:ab.cd,kind:'aoe',r:ab.r,m:ab.m,deb:ab.deb,dd:ab.dd});
+  for(const ab of AB.krigare||[])if(lv>=(ab.lvl||1))k.push(ab.t==='buff'?{n:ab.n,cd:ab.cd,kind:'buff',k:ab.k,v:ab.v,dur:ab.dur}:{n:ab.n,cd:ab.cd,kind:'aoe',r:ab.r,m:ab.m,deb:ab.deb,dd:ab.dd});
+  if(b.role==='tank'){
+   if(lv>=4)k.push({n:'Hån',cd:8,kind:'taunt',r:230}); /* SPN.krigare lvl 4, mp 5, cd 8 s */
+   if(lv>=10&&botTalR(b,3)>=1)k.push({n:'Sköldvägg',cd:40,kind:'buff',k:'dr',v:.5,dur:6}); /* SAB.skydd: specförmåga, kräver Bastion */}
  }else if(b.c==='magiker'){
   k.push({n:'Eldklot',cd:.9,kind:'hit',m:2.3,rng:420});
   for(const ab of AB.magiker||[])if(lv>=(ab.lvl||1)&&ab.t==='ring')k.push({n:ab.n,cd:ab.cd,kind:'aoe',r:ab.r,m:ab.m,deb:ab.deb,dd:ab.dd});
@@ -2146,7 +2205,15 @@ function botPickAb(b,en){
   let s=0;
   if(ab.kind==='aoe'){const ms=botMobsNear(b.x,b.y,ab.r);if(!ms.length)continue;s=ms.length*ab.m*D*(b.role==='tank'?4:1)}
   else if(ab.kind==='hit'){if(!en||Math.hypot(en.x-b.x,en.y-b.y)>ab.rng||!losClear(b.x,b.y,en.x,en.y))continue;s=ab.m*D*(b.role==='tank'?4:1)}
-  else if(ab.kind==='buff'){if(!en)continue;s=.3*(8/1.1)*.7*D*4} // Stridsrop: +30 % skada i 8 s ≈ 7 grundattacker
+  else if(ab.kind==='buff'){if(!en)continue;
+   if(ab.k==='dr'){if(b.hp/b.mhp<.75)s=basic*3;else continue} /* Sköldvägg: bara när tanken tar stryk */
+   else s=.3*(8/1.1)*.7*D*4} /* Stridsrop: +30 % skada i 8 s ≈ 7 grundattacker */
+  else if(ab.kind==='taunt'){const ts=botTauntTargets(b,ab.r);
+   if(ts.length)for(const m of ts){const tq=m.tq,healTq=tq==='me'?myRole()==='heal':!!(tq&&BOTS.find(x=>x.id===tq&&x.role==='heal'));s+=healTq?basic*3:basic*2.5} /* Hån slår Stridsrop (6.1×D) men inte Virvelvind på nära håll (7.2×D) — den flippar adden ändå, annars kommer Hån nästa GCD */
+   else{ /* bossar finns inte i mobs — håna om bossen inte håller tanken */
+    if(Z&&Z.z==='drake'&&typeof drTargetable==='function'&&drTargetable()&&DR.lead&&Math.hypot(DM.x-b.x,DM.y-b.y)<320&&DR.tau!==b.id)s=basic*3;
+    else if(Z&&Z.z==='raid'&&RA.lead)for(const rb of RA.bs)if(Math.hypot(rb.x-b.x,rb.y-b.y)<320&&rb.tg!==b.id)s+=basic*3}
+   if(!s)continue} /* Hån: mest bråttom när healern jagas */
   else continue;
   if(s>bs&&s>basic){best=ab;bs=s}}
  return best?{ab:best,score:bs}:null}
@@ -2168,7 +2235,8 @@ function botCastAb(b,pick,en){
    fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,D*ab.m);
    fx.push({k:'boom',x:en.x,y:en.y,r:50,t:.4,m:.4});
   }}
- else if(ab.kind==='buff'){b.buff={k:'dmg',v:ab.v,t:ab.dur};fx.push({k:'ring',x:b.x,y:b.y,r:70,c:'#ffd97a',t:.5,m:.5})}
+ else if(ab.kind==='buff'){b.buff={k:ab.k||'dmg',v:ab.v,t:ab.dur};fx.push({k:'ring',x:b.x,y:b.y,r:70,c:ab.k==='dr'?'#9fd0ff':'#ffd97a',t:.5,m:.5})}
+ else if(ab.kind==='taunt'){botTaunt(b,ab.r)}
  else if(ab.kind==='heal1'){const nl=botLowAlly(b,.92);if(nl&&nl.o==='me'){heal(ab.f);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:P.x,y2:P.y-20,c:'#fff3b0',t:.4,m:.4})}else if(nl){botHeal(nl.o,ab.f);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:nl.o.x,y2:nl.o.y-20,c:'#fff3b0',t:.4,m:.4})}}
  else if(ab.kind==='healgrp'){const G=grpCenter(b);botGrpHeal(b,G.x,G.y,ab.r,ab.f);if(typeof HZV!=='undefined')HZV.push({x:G.x,y:G.y,r:ab.r,t:.9,m:.9,dur:0,c:'holy'});fx.push({k:'ring',x:G.x,y:G.y,r:ab.r,c:'#ffe9a0',t:.5,m:.5})}
  else if(ab.kind==='healzone'){const G=grpCenter(b);b.hz={x:G.x,y:G.y,r:ab.r,t:ab.dur,tk:0,f:ab.f};if(typeof HZV!=='undefined')HZV.push({x:G.x,y:G.y,r:ab.r,t:ab.dur,m:ab.dur,dur:1,c:'holy'});if(room)room.emit('spx',{to:'*',k:'hz',z:Z.z,x:Math.round(G.x),y:Math.round(G.y),r:ab.r,d:ab.dur,c:'holy'}).catch(()=>{});fx.push({k:'ring',x:G.x,y:G.y,r:ab.r,c:'#ffe9a0',t:.5,m:.5})}
@@ -2177,6 +2245,7 @@ function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();ret
  const en=botEnemy();
  for(const [i,b] of BOTS.entries()){b.swing=Math.max(0,b.swing-dt*3);
   if(b.dead){b.resp-=dt;if(b.resp<=0&&P.dead<=0){b.dead=0;b.hp=b.mhp*.6;const s=openSpot(Z,P.x,P.y+40)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y;msg(b.n+' är tillbaka')}continue}
+  if(b.role==='tank'&&b.talLvl!==hero.lvl){b.tal=botTankTal();b.talLvl=hero.lvl} /* talangerna växer med hjältens nivå */
   b.cd-=dt;b.gcd=Math.max(0,(b.gcd||0)-dt);b.acd=b.acd||{};for(const k in b.acd)b.acd[k]-=dt;
   if(b.buff){b.buff.t-=dt;if(b.buff.t<=0)b.buff=0}
   b.mmp=S.mmp;b.mp=Math.min(b.mmp,(b.mp||0)+dt*(2+hero.lvl*.25)); // manaregen (samma som arenaboten)

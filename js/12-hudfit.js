@@ -31,8 +31,12 @@ function fitHud(){
  const minL=10;
  let L=-1,Wd=-1;
  if(innerWidth/2+w0/2>padL-8){const right=padL-8;Wd=Math.max(150,Math.min(w0,right-minL));L=Math.max(minL,right-Wd)}
- if(PC){if(chw.style.left||chw.style.width||chw.style.transform){chw.style.left='';chw.style.width='';chw.style.transform='';HUDFIT.cl=-1;HUDFIT.cw=-1}}
- else if(L!==HUDFIT.cl||Wd!==HUDFIT.cw){HUDFIT.cl=L;HUDFIT.cw=Wd;
+ /* Fas B (c): spelaren har flyttat chatten (LAYP.chw i localStorage) eller drar just nu
+    (layEdit) — då äger spelarens placering, inte fitHud:s automatik. Utan detta rensar
+    fitHud:s 1-sekundstick inline-left på PC (chw.style.left='') så fort draget släpps. */
+ const chwMoved=(typeof LAYP!=='undefined'&&Array.isArray(LAYP.chw))||(typeof layEdit!=='undefined'&&layEdit);
+ if(PC){if(!chwMoved&&(chw.style.left||chw.style.width||chw.style.transform)){chw.style.left='';chw.style.width='';chw.style.transform='';HUDFIT.cl=-1;HUDFIT.cw=-1}}
+ else if(!chwMoved&&(L!==HUDFIT.cl||Wd!==HUDFIT.cw)){HUDFIT.cl=L;HUDFIT.cw=Wd;
   if(L<0){chw.style.left='';chw.style.width='';chw.style.transform=''}else{chw.style.left=L+'px';chw.style.width=Wd+'px';chw.style.transform='none'}}
  /* tutorialrutan: centrera i luckan mellan livbarerna och menyknapparna */
  const tut=$('#tut');if(tut&&!tut.hidden){const br=$('.bars'),tb=$('.trb');if(br&&tb){const l=br.getBoundingClientRect().right+8,r=tb.getBoundingClientRect().left-8,gap=r-l;

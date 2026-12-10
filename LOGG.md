@@ -54,6 +54,21 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v249 · 2026-12-10 · Muse
+**Kategorier:** Strid, Grafik 2D, UI, Buggfix
+- Föremålskort: runor syns nu ("Eldruna: ..."), döda "Legendarisk kraft"-rader och setbonusar borta, set ger utseende (4 delar) utan bonusar, döda jämförelsesiffror borta.
+- Uppdrag: dagligt PvP-uppdrag räknar bara dagens vinster (snapshottar hero.pvpk); "Djupet kallar" klaras bara av Gravkungen på dung3 (dung5 säger "Askdrottningen är besegrad!").
+- Fas B: boss/event-timer i HUD (#evTimer, närmaste händelse, klick öppnar Världsbossar), "Gå med i grupp" + "Res dit" i peer-menyn, minikarta/chatt/händelsebox flyttbara ("Flytta UI" i Inställningar).
+- Tanken får talanger (Skydd-spec, samma poäng som spelaren) + Hån (tvingar monster inom 230 px att slå på tanken i 4 s) + Sköldvägg under 75 % liv.
+- **Att veta:** v248 togs av ChatGPT (spell-animationer) — denna version är 249. ChatGPT:s spell-motion (spell-motion.js, playSpellMotion) bevarad. Tankfix-proben är tidskänslig (1500 ms väntan mot 2 s tick) — harness 70/70 + probdata (Hån flippar adds på 0,5 s) bevisar fixen. Öppna frågor till Robin: smedjans Uppgradera-flik ger ingen styrka; juvelerarens ädelstenar lovar stats de inte ger; ★ är ren hedersmarkering; "Res dit"-spärren säger "Inte i strid".
+**Filer:** `js/2-regler.js`, `js/3-strid.js`, `js/9-v10.js`, `js/10-v11.js`, `js/11-start.js`, `js/12-hudfit.js`, `index.html`, `test.html`, `version.json`
+
+### v248 · 2026-12-10 · ChatGPT
+**Kategorier:** Grafik 2D, Strid
+- Spelare och fiender har nya rörelser och grafiska effekter för spells och specialattacker (ny `js/spell-motion.js`, `playSpellMotion` + `lkFull`/`fixLook`-wrappare).
+- **Att veta:** mergad via PR #1 (grenen `chatgpt/spell-och-monsteranimationer`); ingen loggpost skrevs vid mergen — posten tillagd i efterhand från committen så att loggen är komplett.
+**Filer:** `js/spell-motion.js`, `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`
+
 ### v247 · 2026-12-10 · Muse
 **Kategorier:** Strid, Grafik 2D, Buggfix
 - Gruppbottarna använder skills: tanken väljer förmågan som ger mest threat (Virvelvind, Chockvåg, Stridsrop), DPS:en mest damage (Eldklot, Frostnova), healern bästa healen (Bön om läkning, Ljusbrunn, Läkning, Helig eld).

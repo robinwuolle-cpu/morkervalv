@@ -1771,7 +1771,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
    e[k]=it}
   vcK=key;vcE=e;return e};
  {const _st=st;st=function(){if(!hero||!hero.eq)return _st.apply(this,arguments);const real=hero.eq;hero.eq=virtEq();try{return _st.apply(this,arguments)}finally{hero.eq=real}}}
- {const _sl=statLines;statLines=function(it){if(it&&!it.vg){const o=[];if(it.fx&&FXN[it.fx])o.push(FXN[it.fx]+'-effekt');if(it.pvp)o.push('PvP-motstånd');if(VO_SLOTS.includes(it.s))o.push('Platsnivå '+((hero.vu||{})[it.s]|0));return o}return _sl.apply(this,arguments)}}
+ {const _sl=statLines;statLines=function(it){if(it&&!it.vg){const o=[];if(it.fx&&FXN[it.fx])o.push(FXN[it.fx]+'-effekt');if(it.ru&&RUNES[it.ru])o.push(RUNES[it.ru].n+': '+RUNES[it.ru].d);if(it.pvp)o.push('PvP-motstånd');if(VO_SLOTS.includes(it.s))o.push('Platsnivå '+((hero.vu||{})[it.s]|0));return o}return _sl.apply(this,arguments)}}
  // ---- valvorber ----
  const voGain=(n,why)=>{hero.vo=(hero.vo|0)+n;try{pop(P.x,P.y-110,'+'+n+' valvorber'+(why?' ('+why+')':''),'#9fd0ff')}catch(e){}try{save&&save()}catch(e){}};
  let lastDeath=0;{const _di=die;die=function(){const was=P.dead>0,r=_di.apply(this,arguments);if(!was&&P.dead>0)lastDeath=Date.now();return r}}
@@ -1832,8 +1832,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  if(typeof mkSet==='function'){const _ms=mkSet;mkSet=function(){return strip(_ms.apply(this,arguments))}}
  {const _bg=begin;begin=function(h){try{if(h){for(const it of (h.bag||[]))strip(it);for(const k in (h.eq||{}))strip(h.eq[k]);for(const it of (h.bank||[]))strip(it)}}catch(e){}return _bg.apply(this,arguments)}}
 }
-// Setbonusar borttagna (Robin 23:40): inga set räknas som aktiva
-{activeSet=function(){return null};setCount=function(){return {}}}
+// Setbonusar borttagna (Robin 23:40): set räknas för utseende (4 delar ger nytt utseende via look()) men ger inga bonusar — bonusblocket i st() (js/2-regler.js) är borttaget.
 // ===== Förmågeträd försvagade (Robin 23:45): varje nod ger högst 5 % totalt vid full nivå.
 // Procentnoder skalas så att max-nivån = 5 %; övriga noder (radie, sekunder, effekter) ger högst en poängs effekt totalt. =====
 {
