@@ -2350,3 +2350,6 @@ function enemyMotion(m,now=performance.now()){
   else{k.push({n:'Slag',cd:.9,kind:'hit',m:2.1,rng:60});if(lv>=10)k.push({n:'Gudomlig storm',cd:10,kind:'aoe',r:100,m:2});if(lv>=15)k.push({n:'Domens slag',cd:8,kind:'hit',m:2.25,rng:60})}
   return k}}
 }
+// ===== Gruppramen blockerade spaken (Robin 04:19): med många bottar täckte #partyF vänstra sidan där man drar för att gå.
+// På pekskärm släpper ramen igenom tryck och är kompaktare. (Läkning väljer då den som behöver det mest automatiskt.)
+{const st=document.createElement('style');st.textContent=`@media (pointer:coarse){#partyF{pointer-events:none;width:132px;gap:2px}#partyF *{pointer-events:none}#partyF>div{padding-top:1px;padding-bottom:1px}}`;document.head.appendChild(st)}
