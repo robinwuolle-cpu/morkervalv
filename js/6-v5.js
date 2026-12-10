@@ -60,6 +60,9 @@ const UT={magiker:{n:'Magisk mur',lvl:5,mp:25,cd:16,t:'wall',len:5,dur:18,wk:'ar
  jagare:{n:'Bakåtvolt',lvl:8,mp:10,cd:10,t:'leap',range:260,m:0,el:'nature',aim:1},warlock:{n:'Demonportal',lvl:8,mp:15,cd:20,t:'gate',aim:0}};
 AB.magiker[1]={n:'Teleport',lvl:5,mp:14,cd:7,t:'tele',range:380,el:'arcane',aim:1};
 const isAim=ab=>!!(ab&&(ab.aim||ab.aimT||ab.cone));
+/* v244 · siktet börjar på spelaren (Robin): läkning, markmål och markytor startar under dig och dras ut därifrån.
+   Språng, teleport, mur och riktningskonor börjar fortfarande framför dig (annars hoppar man ingenstans). */
+function aimHome(ab){if(ab&&!ab.cone&&ab.t!=='leap'&&ab.t!=='tele'&&ab.t!=='wall'&&ab.t!=='charge'&&(ab.aimT||ab.ground||ab.allyAim||(ab.aim&&ab.r)))return{x:P.x,y:P.y};return aimDefault(ab)}
 function aimDefault(ab){const r=ab.t==='wall'?Math.min(ab.range,110):ab.range;return{x:P.x+Math.cos(P.face)*r,y:P.y+Math.sin(P.face)*r}}
 function clampAim(ab,tx,ty){const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,ab.range);return{x:P.x+dx/d*r,y:P.y+dy/d*r}}
 function landSpot(x0,y0,x1,y1){for(let k=0;k<=24;k++){const t=1-k/24,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(!blocked(x,y,P.r)&&!(Z.gm&&x<T)&&!inWater(x,y))return{x,y}}return null}
@@ -135,7 +138,7 @@ function v5Update(dt,now){
      ska konan FRYSA i den siktade riktningen — inte svänga till P.face (gångriktning/närmaste fiende),
      som attackens auto-sikte annars kan ha skrivit över. Kastet tar sedan samma riktning (padAimFinish/touch-end). */
   if(AIM.v)AIM.lv=AIM.v;
-  if(AIM&&AIM.dragging){const v=AIM.v||AIM.lv,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:aimDefault(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}
+  if(AIM&&AIM.dragging){const v=AIM.v||AIM.lv,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:aimHome(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}
 const AMB={hus:{c:['#ffd88a','#fff0c8'],v:6,u:5,l:4,s:1.8},aska:{c:['#ff8a3a','#ffb06a'],v:20,u:22,l:3,s:3},helv:{c:['#ff5a1e','#ffa040'],v:30,u:40,l:2.5,s:3.5},trask:{c:['#c8ff7a','#9be07a'],v:30,u:6,l:4,s:3},sjunken:{c:['#9fe8ff','#5ab0ff'],v:10,u:30,l:3,s:3},himmel:{c:['#ffffff','#ffe8a8'],v:15,u:8,l:3,s:2.5},vulkan:{c:['#ff6a1e','#ffb347'],v:40,u:30,l:2,s:2.5},borg:{c:['#ffffff','#cfe3f2'],v:30,u:-8,l:4,s:2},oken:{c:['#e8c890'],v:60,u:2,l:2,s:2},raid:{c:['#c45cff','#ff5aa8'],v:20,u:25,l:3,s:3},dung:{c:['#ff9a4a'],v:10,u:15,l:3,s:2.5},stad:{c:['#ffc86a'],v:10,u:14,l:3,s:2},frost:{c:['#e8f6ff'],v:12,u:-6,l:4,s:2},gm:{c:['#ffd88a'],v:12,u:14,l:3,s:2.5}};
 const AMB_R=()=>isNight()?9:5;
 let LIGHTS=[];function flashL(x,y,c,r){LIGHTS.push({x,y,c,r,t:.35,m:.35})}
@@ -171,6 +174,7 @@ function v5World(tm){
  if(AIM&&AIM.t&&!GM.on){const ab=abList()[AIM.i];if(ab){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='#5ab0ff55';g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.ellipse(P.x,P.y,ab.range,ab.range*.5,0,0,7);g.stroke();g.setLineDash([]);
   if(ab.cone){const a=Math.atan2(AIM.t.y-P.y,AIM.t.x-P.x);g.save();g.translate(P.x,P.y);g.scale(1,.5);g.fillStyle='rgba(90,176,255,.20)';g.strokeStyle='#9fd8ff';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.arc(0,0,ab.range,a-ab.cone,a+ab.cone);g.closePath();g.fill();g.stroke();g.restore()}
   else if(ab.t==='wall'){for(const id of wallTiles(ab,AIM.t.x,AIM.t.y)){const x=(id%Z.N)*T,y=Math.floor(id/Z.N)*T;g.fillStyle='rgba(160,120,255,.35)';g.fillRect(x+2,y+2,T-4,T-4);g.strokeStyle='#c8a8ff';g.strokeRect(x+2,y+2,T-4,T-4)}}
+  else if(typeof aimMark==='function'&&aimMark(ab,AIM.t,tm)){}
   else{g.strokeStyle='#9fd8ff';g.lineWidth=3;g.beginPath();g.ellipse(AIM.t.x,AIM.t.y,ab.ground?ab.r:26,ab.ground?ab.r*.5:13,0,0,7);g.stroke();g.beginPath();g.moveTo(P.x,P.y-10);g.quadraticCurveTo((P.x+AIM.t.x)/2,Math.min(P.y,AIM.t.y)-60,AIM.t.x,AIM.t.y);g.setLineDash([6,6]);g.stroke();g.setLineDash([])}g.restore()}}
  if(P.gate&&P.gate.z===Z.z&&performance.now()<P.gate.until){g.save();g.globalCompositeOperation='lighter';g.drawImage(spr('#5aff3a'),P.gate.x-40,P.gate.y-60,80,80);g.restore()}
  if(P.lh>0){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(P.x,P.y+2,16-P.lh*.08,6,0,0,7);g.fill()}}
@@ -222,7 +226,7 @@ function bindAb(i){const b=$('#bA'+i);if(!b)return;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!hero)return;touchAbility=null;const ab=abList()[i];if(!isAim(ab)||hero.lvl<ab.lvl){usePointerAbility(e,i);return}
   try{b.setPointerCapture(e.pointerId)}catch(_){}const r=b.getBoundingClientRect();AIM={i,id:e.pointerId,ox:r.left+r.width/2,oy:r.top+r.height/2,v:null,dragging:1,t:null};b.classList.add('aiming')});
  b.addEventListener('pointermove',e=>{if(!AIM||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,d/90);AIM.v={x:dx/d*f,y:dy/d*f}});
- const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);usePointerAbility(e,a.i,t)};
+ const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimHome(ab);usePointerAbility(e,a.i,t)};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
 /* ---------- GM map editor ---------- */
 const GTH=['stad','aska','frost','helv','trask','oken','sjunken','himmel','dung','bg','raid'];

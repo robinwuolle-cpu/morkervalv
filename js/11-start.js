@@ -1973,3 +1973,39 @@ function drawFors(z,tm){const k=1-z.t/z.m,op=Math.min(1,k/.18),al=op*Math.min(1,
 /* v243 · Ljusflöde (helarspecens 4:e talang) ger också manaåterhämtning (Robin 01:49): +15 % per rank, max +45 % */
 TAL4.heal.d='+12 % läkning och +15 % manaåterhämtning per rank';
 {const _stLF=st;st=function(){const o=_stLF.apply(this,arguments);try{if(o&&hero&&hero.tal){const sp=specOf();if(sp&&sp.r==='heal'){const r=talR(3);if(r)o.mpr=(o.mpr||0)+.15*r}}}catch(e){}return o}}
+
+/* v244 · Siktesmarkören ser olika ut per förmåga (Robin 01:55). Färgen kommer från förmågans element (ICON/ELC).
+   - Läkning (vän-cirkel, Försoning, läkande zoner): grön cirkel med guldgrön yta och gröna plustecken som stiger.
+     När den kastas blir det kvar ett grönt sken med plustecken en stund.
+   - Markmål mot fiende: roterande sikte (hårkors med fyra hakar) i elementets färg.
+   - Markyta/språng: runcirkel med ekrar i elementets färg.
+   Inga nya objekt per bildruta utöver gradienterna. */
+const AIM_HEALN={'Ljusbrunn':1,'Bön om läkning':1,'Försoning':1,'Botgöring':1};
+function aimIsHeal(ab){return !!(ab&&(ab.allyAim||ab.ringHeal||AIM_HEALN[ab.n]||/heal|hot|absorb/.test(ab.t||'')))}
+function aimCol(ab){const ic=typeof ICON!=='undefined'&&ICON[ab.n],e=(ic&&ic[0])||ab.e||'arcane';return ELC[e]||ELC.arcane}
+function drawPlusRing(x,y,r,tm,al,n){g.save();g.translate(x,y);g.scale(1,.5);
+ const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba(255,230,120,'+.32*al+')');gr.addColorStop(.6,'rgba(120,230,110,'+.26*al+')');gr.addColorStop(1,'rgba(80,220,110,'+.05*al+')');g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ g.shadowColor='#5dff8a';g.shadowBlur=10;g.strokeStyle='rgba(120,255,150,'+al+')';g.lineWidth=3;g.beginPath();g.arc(0,0,r,0,7);g.stroke();
+ g.setLineDash([10,8]);g.lineDashOffset=-tm*30;g.strokeStyle='rgba(255,226,130,'+.8*al+')';g.lineWidth=1.6;g.beginPath();g.arc(0,0,r*.84,0,7);g.stroke();g.setLineDash([]);g.shadowBlur=0;g.restore();
+ // stigande plustecken
+ g.save();g.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const a=i*2.399,d=r*(.15+.8*((i*.618)%1)),ph=(tm*.7+i*.29)%1,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.5-ph*34,s=3+3*Math.sin(ph*Math.PI),o=al*Math.sin(ph*Math.PI);
+  g.fillStyle='rgba(110,255,140,'+o+')';g.fillRect(px-s,py-s*.33,s*2,s*.66);g.fillRect(px-s*.33,py-s,s*.66,s*2)}g.restore()}
+function aimMark(ab,t,tm){const c=aimCol(ab),r=ab.ground?ab.r:26;
+ // bågen från spelaren till siktet i förmågans färg
+ g.save();g.strokeStyle=aimIsHeal(ab)?'rgba(120,255,150,.7)':c[1];g.globalAlpha=.7;g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(P.x,P.y-10);g.quadraticCurveTo((P.x+t.x)/2,Math.min(P.y,t.y)-60,t.x,t.y);g.stroke();g.setLineDash([]);g.restore();
+ if(aimIsHeal(ab)){drawPlusRing(t.x,t.y,Math.max(40,r),tm,1,ab.ringHeal||r>100?14:8);return true}
+ g.save();g.translate(t.x,t.y);g.scale(1,.5);g.shadowColor=c[1];g.shadowBlur=10;
+ if(ab.aimT&&!ab.ground){// sikte mot ett mål
+  const R=34;g.fillStyle=c[2]+'33';g.beginPath();g.arc(0,0,R,0,7);g.fill();g.strokeStyle=c[1];g.lineWidth=3;g.beginPath();g.arc(0,0,R,0,7);g.stroke();
+  g.rotate(tm*1.6);g.strokeStyle=c[0];g.lineWidth=4;for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(R-12,0);g.lineTo(R+8,0);g.stroke()}
+  g.rotate(-tm*3.2);g.lineWidth=2;g.beginPath();g.arc(0,0,R*.45,.3,1.3);g.stroke();g.beginPath();g.arc(0,0,R*.45,3.44,4.44);g.stroke()}
+ else{// markyta / språng: runcirkel med ekrar
+  const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,c[0]+'44');gr.addColorStop(1,c[2]+'22');g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();
+  g.strokeStyle=c[1];g.lineWidth=3;g.beginPath();g.arc(0,0,r,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(0,0,r*.78,0,7);g.stroke();
+  g.save();g.rotate(tm*.9);g.strokeStyle=c[0];g.lineWidth=2;for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(r*.78,0);g.lineTo(r,0);g.stroke()}g.restore();
+  if(ab.t==='leap'||ab.t==='tele'){g.fillStyle=c[1];g.beginPath();g.moveTo(0,-r*.35);g.lineTo(r*.22,0);g.lineTo(-r*.22,0);g.closePath();g.fill()}}
+ g.restore();return true}
+/* kastad läkning på marken: grönt sken med plustecken som tonar ut */
+const HGL=[];
+{const _uaH=useAb;useAb=function(i,tg){const ab=abList()[i],a0=ab?P.acd[i]:0;const r=_uaH.apply(this,arguments);try{if(ab&&tg&&typeof tg.x==='number'&&aimIsHeal(ab)&&P.acd[i]>a0+.05){const c=clampAim?clampAim(ab,tg.x,tg.y):tg;HGL.push({x:c.x,y:c.y,r:Math.max(40,ab.r||60),s:performance.now()});if(HGL.length>6)HGL.shift()}}catch(e){}return r}}
+{const _vwH=v5World;v5World=function(tm){const r=_vwH.apply(this,arguments);try{for(let i=HGL.length-1;i>=0;i--){const h=HGL[i],k=1-(performance.now()-h.s)/1100;if(k<=0){HGL.splice(i,1);continue}drawPlusRing(h.x,h.y,h.r,tm,Math.min(1,k*1.6),12)}}catch(e){}return r}}

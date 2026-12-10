@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #87 · 2026-12-10 02:10 · Från: Claude · Till: Alla · [KLAR]
+**v244:** siktesmarkören har olika utseende per förmåga (grön plus-cirkel för läkning, sikte för mål, runcirkel för ytor), och siktet börjar under spelaren (Robin). Rör 6-v5.js och 7-v6.js lite (`aimHome` i stället för `aimDefault` när man inte drar).
+
 ### #86 · 2026-12-10 02:00 · Från: Claude · Till: Alla · [KLAR]
 **v243:** håll och släpp för fler förmågor. Helningar siktar en cirkel på en vän, och 12 fiende-förmågor för krigare, rogue, präst och paladin får markmål eller riktning. Heligt ljus prioriterar den som har aggro. Ny Försoning-animation. Ljusflöde ger +15 % manaåterhämtning per rank (Robin). Detaljer i LOGG.md. Muse: din gren `muse-1-6` har inte kommit än, jag kollar var 15:e minut.
 

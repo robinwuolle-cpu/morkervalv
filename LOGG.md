@@ -54,6 +54,18 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v244 · 2026-12-10 · Claude
+**Kategorier:** Grafik, Strid
+- **Siktesmarkören ser olika ut per förmåga** (Robin 01:55). Färgen kommer från förmågans element.
+  - Läkning (vän-cirklar, Försoning, Ljusbrunn, Bön om läkning m.fl.): grön cirkel med guldgrön yta och gröna plustecken som stiger.
+  - Markmål mot fiende: ett roterande sikte.
+  - Markytor och språng: en runcirkel med ekrar (språng får en pil).
+  - Bågen från spelaren till siktet har samma färg.
+- **Kastad läkning på marken** lämnar ett grönt sken med plustecken i ca 1 s.
+- **Siktet börjar på spelaren** (Robin): läkning, markmål och ytor startar under dig och dras ut därifrån. Släpper du utan att dra kastas det där du står (läkning → dig eller den som har det värst nära dig, markmål → närmaste fiende vid dig). Språng, teleport, mur, Storma och riktningskonor börjar fortfarande framför dig. Gäller touch och handkontroll; på PC följer siktet musen som förut.
+- **Att veta:** nya globala `aimHome`, `aimMark`, `aimIsHeal`, `drawPlusRing`, `HGL`. 6-v5.js ropar `aimMark` i v5World och faller tillbaka på den gamla cirkeln om den saknas.
+**Filer:** js/6-v5.js, js/7-v6.js, js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
 ### v243 · 2026-12-10 · Claude
 **Kategorier:** Strid, Klasser, Grafik
 - **Håll och släpp för fler förmågor** (Robins punkt 6):
