@@ -2360,3 +2360,10 @@ function enemyMotion(m,now=performance.now()){
  for(const b of RA.bs){const m=RAM[b.i],t=BOTS.find(x=>x.id===b.tg);if(!m||!t||t.dead)continue;if(Math.hypot(m.x-t.x,m.y-t.y)>110)continue;
   if((BMC[b.i]||0)>now)continue;BMC[b.i]=now+1600;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
   botHurt(t,70*(t.mhp/Math.max(1,S.mhp))*(t.role==='tank'?.6:1.4)*(b.hp<b.mhp*.3?1.4:1))}}catch(e){}return r}}
+// ===== Billigare läkning (Robin 04:48): healern gick OOM efter 3–4 läkningar (Läkande ljus kostade ~17 % av manan).
+// Läkningar kostar nu högst 7 % av maxmanan (Heligt ljus 4 %, Försoning 10 %). Gäller alla klassers läkande förmågor. =====
+{
+ const HRX=/läk|heligt ljus|helande|förnyelse|vård|bön|livets|försoning|välsignelse|hymn|föryngring|vildväxt|botgöring|helig nova|kedjeläkning/i;
+ const CAP={'Heligt ljus':.04,'Försoning':.10,'Hymn':.10};
+ const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{const mm=(S&&S.mmp)||400;return l.map(a=>{if(!a||!a.mp||!(a.t==='allyheal'||a.t==='hot'||a.t==='chainheal'||a.t==='grpheal'||a.ringHeal||HRX.test(a.n||'')))return a;const cap=Math.round(mm*(CAP[a.n]||.07));return a.mp>cap?Object.assign({},a,{mp:cap}):a})}catch(e){return l}};
+}

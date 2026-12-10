@@ -54,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v262 · 2026-12-10 · Claude
+**Kategorier:** Balans, Mana
+- Robin (04:48): healer-paladinen gick OOM på 3–4 läkningar. Manakostnaden staplades (nivåskalning × min procentomräkning v225 × läkning ×1,25): Läkande ljus kostade 109 av 630 mana (17 %). Nu har läkande förmågor (alla klasser) ett tak: **högst 7 % av maxmanan**, Heligt ljus 4 %, Försoning och Hymn 10 %.
+- Paladin Helig 60 (630 mana): Läkande ljus 109 → 44, Heligt ljus 32 → 25.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v261 · 2026-12-10 · Claude
 **Kategorier:** 3D, Städning
 - Robin (04:46): **3D-versionen är borttagen.** Bort: `js/14-stad3d.js`, `js/15-zon3d.js`, `zon.html`, `startby.html`, `startby/` (GLB-modeller, rig, zon.js), `studio.html`, `exempel-boss.glb`, `tests/startby.test.js`, och script-taggarna i `index.html`/`test.html`. `js/spell-motion.js` är kvar (används av 2D). Kod i övriga filer som pratade med 3D var redan skyddad med `typeof`-kontroller.
