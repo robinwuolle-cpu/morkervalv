@@ -1960,12 +1960,12 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 // Försoning: sikta en större ring och släpp. PC: håll in tangenten för att sikta, släpp för att kasta.
 {
  const HL={t:'allyheal',f:.09,aimT:1,ground:1,r:60,range:364,allyAim:1};let NOAIM=0;
- const FSZ=[];
+ const FSZ=[];window.FSZQ=FSZ;
  const fszTick=z=>{const f=z.f*Math.pow(.958,z.n);z.n++;z.nx=z.t0+z.n*3000;let n=0;
   if(P.dead<=0&&Math.hypot(P.x-z.x,P.y-z.y)<=z.r){heal(f);n++}
   for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-z.x,q.y-z.y)>z.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
   if(z.n>1)fx.push({k:'ring',x:z.x,y:z.y,r:z.r,c:'#fff3b0',t:.6,m:.6});return n};
- {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(t>=z.nx&&t-z.t0<10000)(typeof RLB!=='undefined'&&RLB.cast++,(()=>{try{return fszTick(z)}finally{if(typeof RLB!=='undefined')RLB.cast--}})())}}catch(e){}}}
+ {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(!z.rem&&t>=z.nx&&t-z.t0<10000)(typeof RLB!=='undefined'&&RLB.cast++,(()=>{try{return fszTick(z)}finally{if(typeof RLB!=='undefined')RLB.cast--}})())}}catch(e){}}}
  {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const t=performance.now();for(const z of FSZ){const k=Math.max(0,1-(t-z.t0)/10000);g.save();g.globalAlpha=.18+.15*k;g.fillStyle='#fff3b0';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,0,7);g.fill();g.globalAlpha=.85;g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,-1.5708,-1.5708+6.283*k);g.stroke();g.restore()}}catch(e){}return r}}
  /* v243 · vän-förmågor: sikta en cirkel på en vän (som Heligt ljus). Fiende-förmågor: markmål (aimT) eller riktning (cone). */
  const HS_ALLY={'Helande ström':1,'Förnyelse':1,'Kraftord: Barriär':1,'Kedjeläkning':1,'Läkande hand':1,'Välsignelse':1,'Helig sköld':1,'Läkande ljus':1};
@@ -2001,7 +2001,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
    P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;
    // Robin 05:23: Försoning ligger kvar på marken i 10 s och läker direkt + var 3:e s; varje läkning 4,2 % svagare än den förra
-   const z={x:tg.x,y:tg.y,r:ab.r,f:.10,t0:performance.now(),nx:0,n:0,z:Z.z};FSZ.push(z);const n=fszTick(z);
+   const z={x:tg.x,y:tg.y,r:ab.r,f:.10,t0:performance.now(),nx:0,n:0,z:Z.z};FSZ.push(z);try{if(room)room.emit('hvis',{k:'fsz',z:Z.z,x:Math.round(tg.x),y:Math.round(tg.y),r:Math.round(ab.r)}).catch(()=>{})}catch(e){}const n=fszTick(z);
    forsStart(tg.x,tg.y,ab.r,true);if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r)fx.push({k:'pillar',x:P.x,y:P.y,t:.8,m:.8});for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-tg.x,q.y-tg.y)<=ab.r)fx.push({k:'pillar',x:q.x,y:q.y,t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
  }catch(e){}return _ua.apply(this,arguments)}}
  // PC: håll tangent = sikta med musen, släpp = kasta
@@ -2443,7 +2443,8 @@ const GW_R=170;
  {const _ua=useAb;useAb=function(i,tg){const ab=abList()[i];if(!ab||ab.n!=='Välsignelse')return _ua.apply(this,arguments);
   let id='me';try{if(allyF&&allyF!=='me'&&posOf(allyF))id=allyF;else{const q=spAlly(450,true);id=!q||q.self?'me':q.id}}catch(e){}
   const a0=P.acd[i],o=allyF;allyF=id;let r;try{r=_ua.call(this,i)}finally{allyF=o}
-  if(P.acd[i]>a0+.05)BEAMS.push({id,t0:performance.now(),dur:4000,sp:[]});return r}}
+  if(P.acd[i]>a0+.05){BEAMS.push({id,t0:performance.now(),dur:4000,sp:[]});try{if(room)room.emit('hvis',{k:'vb',z:Z.z,to:id==='me'?String(myLab):String(id)}).catch(()=>{})}catch(e){}}return r}}
+ window.VSBEAMS=BEAMS;
  {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const now=performance.now();
   for(let i=BEAMS.length-1;i>=0;i--){const B=BEAMS[i],k=(now-B.t0)/B.dur;const t=posOf(B.id);if(k>=1||!t){BEAMS.splice(i,1);continue}
    const x=t.x,y=t.y,top=y-420,pul=.65+.35*Math.sin(now/120),fade=Math.min(1,k*6,(1-k)*5),w=26+8*pul;g.save();g.globalCompositeOperation='lighter';
@@ -3004,3 +3005,9 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
  let lastB='';const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{
   const k=P.boat?P.boat.i+':'+Math.round(P.boat.ox/4)+':'+Math.round(P.boat.oy/4):'';if(k!==lastB){lastB=k;LKF=lkFull()}
   if(typeof BOATS!=='undefined')for(const q of peers.values()){const bo=q.lk&&q.lk.bo;if(!bo||!Z||q.z!==Z.z)continue;const b=BOATS[bo[0]];if(!b||b.z!==Z.z)continue;q.x=b.x+bo[1];q.y=b.y+bo[2]}}catch(e){}return r}}
+
+// ===== Andras läkmarkeringar syns (Robin 15:29): Försonings zon och Välsignelses ljuspelare skickas till andra i zonen =====
+{let on=0;const _u=update;update=function(){const r=_u.apply(this,arguments);try{if(on||typeof room==='undefined'||!room||!room.on)return r;on=1;
+ room.on('hvis',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;
+  if(d.k==='fsz'&&window.FSZQ){const FSZ=window.FSZQ,x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(300,num(d.r)));if(FSZ.length<12){FSZ.push({x,y,r:rr,f:0,t0:performance.now(),nx:1e15,n:0,z:Z.z,rem:1});try{forsStart(x,y,rr,false)}catch(e){}}}
+  else if(d.k==='vb'&&window.VSBEAMS){const to=String(d.to||'');const id=to===String(myLab)?'me':to;if(id==='me'||peers.get(id))window.VSBEAMS.push({id,t0:performance.now(),dur:4000,sp:[]})}},()=>{})}catch(e){}return r}}

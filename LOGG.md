@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v320 – Claude
+- Läkmarkeringar delas: Försonings 10-s-zon ('hvis' k:fsz, ritas hos andra utan att läka – läkningen går som förut via heal-meddelanden) och Välsignelses ljuspelare ('hvis' k:vb) syns för alla i zonen. Ljuspölar delades redan.
+
 ### v319 – Claude
 - Båten delas: den som sitter i båten skickar lk.bo=[båt, x, y i båten] (ingen simning, lk.sw tas bort). Andra placerar spelaren på sin egen (tidsstyrda) båt varje bildruta, så man ser varandra sitta i samma båt.
 
