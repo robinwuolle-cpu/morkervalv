@@ -833,7 +833,7 @@ function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race='bask';const m=
 // botten står still bakom grinden tills den öppnas
 {const _u3=update;update=function(){const m=AR.m;let held=[];if(m&&m.bot&&m.state==='wait')for(const b of mobs)if(b.arb){held.push([b,b.x,b.y]);b.aggro=0}_u3.apply(this,arguments);for(const [b,x,y] of held){b.x=x;b.y=y}}}
 {const _dm=drawMob;drawMob=function(m,tm){if(!m.arb)return _dm.apply(this,arguments);const mv=Math.hypot(m.x-(m._px||m.x),m.y-(m._py||m.y))>.3;m._px=m.x;m._py=m.y;const f=Math.atan2(P.y-m.y,P.x-m.x);
- drawHero(m.x,m.y,m.cls,m.race,m.lk,f,mv?1:0,m.lunge>0?m.lunge:0,0,m.hit>0?1:0,m.dead?1:0,tm,m);{const N=npStill(m);g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,N.x,N.y-112);g.fillStyle='#ff8a6a';g.fillText(m.n,N.x,N.y-112);g.restore();hpBar(N.x,N.y-107,m.hp/m.mhp)}}}
+ drawHero(m.x,m.y,m.cls,m.race,m.lk,f,mv?1:0,m.lunge>0?m.lunge:0,0,m.hit>0?1:0,m.dead?1:0,tm,m);g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,m.x,m.y-112);g.fillStyle='#ff8a6a';g.fillText(m.n,m.x,m.y-112);g.restore();hpBar(m.x,m.y-107,m.hp/m.mhp)}}
 // meny och panel
 PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
  pnlB.append(Pp('Ställ dig i kön. När någon annan också köar får ni frågan om ni vill slåss. Svarar båda ja inom 10 sekunder hamnar ni i Kolosseum, i varsitt rum. Efter 30 sekunder öppnas grindarna och ni slåss till döden.',''),
@@ -1002,7 +1002,7 @@ function abShotTick(dt){for(const s of BSH){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;if
 {const _dm2=drawMob;drawMob=function(m,tm){if(!m.ai)return _dm2.apply(this,arguments);const mv=Math.hypot(m.x-(m._px||m.x),m.y-(m._py||m.y))>.3;m._px=m.x;m._py=m.y;
  drawHero(m.x,m.y,m.cls,m.race,m.lk,m.face,mv?1:0,m.swing,m.spin,m.hit>0?1:0,m.dead?1:0,tm,m);
  if(m.cast){const k=1-m.cast.t/.7;g.save();g.fillStyle='#000a';g.fillRect(m.x-30,m.y+10,60,6);g.fillStyle='#ffcf6a';g.fillRect(m.x-29,m.y+11,58*Math.max(0,Math.min(1,k)),4);g.font='700 10px "Alegreya Sans",sans-serif';g.textAlign='center';g.fillStyle='#ffe0a0';g.fillText(m.cast.n,m.x,m.y+28);g.restore()}
- {const N=npStill(m);g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,N.x,N.y-112);g.fillStyle='#ff8a6a';g.fillText(m.n,N.x,N.y-112);g.restore();hpBar(N.x,N.y-107,m.hp/m.mhp)}}}
+ g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,m.x,m.y-112);g.fillStyle='#ff8a6a';g.fillText(m.n,m.x,m.y-112);g.restore();hpBar(m.x,m.y-107,m.hp/m.mhp)}}
 // den gamla enkla styrningen behövs inte längre
 
 
@@ -1859,7 +1859,24 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   if(final&&m.rewarded)voDungeon();
   return result;
  }}
- {const _al=avLoot;avLoot=function(){const wk=weekNo(),had=hero.cnt&&(hero.cnt.rlk|0)===wk;const r=_al.apply(this,arguments);try{if(!had){let n=40;if(clean(15))n+=20;voGain(n,clean(15)?'inga dödsfall':'')}}catch(e){}return r}}
+ // v305-fix (orb-buggen): orberna följer SAMMA veckolås som föremålet.
+ // Felet förut: `had` lästes av FÖRE _al() anropades, men veckolåset i Firestore
+ // kollas asynkront inne i _al() – fanns låset redan (t.ex. taget i en tidigare
+ // session/enhet) hann orberna delas ut innan _al() upptäckte låset.
+ // Nu kollas låset (lokalt + Firestore) INNAN orberna delas ut, och _al()
+ // anropas först efter att låsbeskedet kommit – då kan föremål och orber
+ // aldrig tas isär: ett taget lås ger varken föremål eller orber.
+ {const _al=avLoot;avLoot=function(){
+  const wk=weekNo();
+  const giveOrbs=()=>{try{let n=40;const nd=clean(15);if(nd)n+=20;voGain(n,nd?'inga dödsfall':'')}catch(e){}};
+  if(hero.cnt&&(hero.cnt.rlk|0)===wk){_al();return} // låst lokalt: _al visar meddelandet
+  if(typeof db!=='undefined'&&db&&uid){
+   db.doc('raidlock/'+uid+'_'+hero.id+'_'+weekKey()).get().then(s=>{
+    if(s.exists){hero.cnt.rlk=wk;_al();return} // låst i Firestore: _al visar meddelandet
+    giveOrbs();_al();
+   }).catch(()=>{giveOrbs();_al()}); // läsfel: samma fail-open som _al (ger föremål)
+  }else{giveOrbs();_al();}
+ }}
  // ---- panel: Platsuppgradering ----
  PANELS.vorb=function(T){try{T.textContent='Platsuppgradering'}catch(e){}const up=hero.vu||(hero.vu={});let tot=0;VO_SLOTS.forEach(k=>tot+=up[k]|0);
   const kids=[el('h2',{},'Platsuppgradering'),
