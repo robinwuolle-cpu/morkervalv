@@ -54,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v258 · 2026-12-10 · Claude
+**Kategorier:** Raid, Bottar, Buggfix
+- Robin (04:36): Gravvaktaren gick fortfarande på healern. Bottarna föll ibland ur raidens spelarlista (`raPlayers`/`raidPlayers` letar bara i `peers` med `z==='raid'`), och just den bildrutan valde bossen närmaste = du. Nu läggs bottarna alltid till direkt från `BOTS` i raiden. Den gamla raidkoden (`raidUpdate` i `js/2-regler.js`) väljer också tank nu.
+- Test: Gravvaktaren framkallad med healer + tank-bot + DPS-bot, mål mätt var 0,1 s i 8,5 s: tank-boten 85 av 85 gånger.
+**Filer:** `js/10-v11.js`, `js/2-regler.js`, `index.html`, `test.html`, `version.json`
+
 ### v257 · 2026-12-10 · Claude
 **Kategorier:** Raid, Threat
 - Robin (04:33): Gravvaktaren (raidboss 0) sprang direkt mot healern. Raidbossarna (`raLead`) använde ingen threat alls – de valde **närmaste spelare** (bara hån kunde ändra). Nu väljer de en **tank** (spelare med tankroll eller tank-bot) inom 900 px; annars närmaste som förut; hån gäller fortfarande. `raPlayers()` skickar nu med roll (`ro`) för dig, andra spelare och bottar. Test: i raiden listas du som heal och tank-boten som tank.
