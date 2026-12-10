@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v302 – Claude
+- Vapen som pekar uppåt (stå still / springa upp-ner) lutar nu utåt från huvudet åt den sida handen är (42 % mer luta framifrån), så bladet inte hamnar framför ansiktet/hjälmen.
+
 ### v301 – Claude
 - Alla närstridsvapen (svärd, dolk, yxa, klubba …) pekar uppåt när man springer upp/ner/snett, som i vila. Sköldändringarna är fortfarande borta.
 
