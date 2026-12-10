@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=307;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=308;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -279,9 +279,9 @@ const _v11StR=v11St;v11St=function(o){_v11StR(o);if(!hero)return;const r=myRole(
 const _lkFullR=lkFull;lkFull=function(){const o=_lkFullR();if(hero){o.ro=myRole();if(hasShield())o.sh=({Tornsköld:2,Drakfjällssköld:3,Riddarsköld:4,Spiksköld:5,Skallsköld:6,Solsköld:7}[hero.eq.skold&&hero.eq.skold.b]||1)}return o};
 const _fixLookR=fixLook;fixLook=function(l){const o=_fixLookR(l);if(l&&typeof l==='object'){if(ROLN[l.ro])o.ro=l.ro;if(l.sh)o.sh=+l.sh>=1&&+l.sh<=7?+l.sh|0:1}return o};
 /* läkning till gruppen */
-function healParty(f,beam){let n=0;if(room&&P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>450)continue;
+function healParty(f,beam){let n=0;if(room&&P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>630)continue;
  room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});if(beam)fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#fff3b0',t:.45,m:.45});pop(q.x,q.y-70,'Läkt','#7dff9a');n++}if(n)cntAdd('heals');return n}
-function lowestAlly(){let best=null,bh=.9;if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>450)continue;if(q.hp<bh){bh=q.hp;best=q}}return best}
+function lowestAlly(){let best=null,bh=.9;if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}return best}
 const _castAbR=castAb;castAb=function(ab){
  if(ab.t==='grpheal'){heal(ab.f*S.healm);healParty(ab.f*S.healm,1);if(ab.dr)setBuff('dr',.7,4);fx.push({k:'ring',x:P.x,y:P.y,r:120,c:'#fff3b0',t:.6,m:.6});pop(P.x,P.y-74,ab.n,'#fff3b0');thrHeal(S.mhp*ab.f*S.healm);return}
  const r=_castAbR(ab);if(ab.taunt&&r!==false)taunt();return r};
@@ -1841,7 +1841,7 @@ let tgtLast='';function tgtUI(force){let f=$('#tgtF');if(!tgtOK(TGT)){TGT=null;i
 /* ---------- 3: gruppram och läkfokus ---------- */
 let allyF=null,pfLast='';
 function pfList(){const a=[{id:'me',n:hero.name,c:hero.cls,hp:P.hp/S.mhp,dead:P.dead>0,ro:myRole(),far:false}];
- if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);a.push(q?{id:q.id,n:q.n,c:q.c,hp:num(q.hp,1),dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg',far:q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>450}:{id:x.p,n:x.n,c:'krigare',hp:0,dead:false,off:1,far:true})}
+ if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);a.push(q?{id:q.id,n:q.n,c:q.c,hp:num(q.hp,1),dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg',far:q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>630}:{id:x.p,n:x.n,c:'krigare',hp:0,dead:false,off:1,far:true})}
  const d=peers.get('__lakdocka');if(d&&Z.z==='stad'&&Math.hypot(d.x-P.x,d.y-P.y)<320)a.push({id:d.id,n:d.n,c:'krigare',hp:d.hp,dead:false,ro:'tank',far:false,dummy:1});return a}
 function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L.some(x=>x.dummy||x.bot))){if(f)f.hidden=true;return}
  if(!f){f=el('div',{id:'partyF'});document.body.append(f)}f.hidden=false;

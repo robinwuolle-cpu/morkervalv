@@ -481,7 +481,7 @@ function hlBurst5(x,y){try{fx.push({k:'pillar',x,y,t:.7,m:.7},{k:'ring',x,y,r:52
  try{
   if(ab&&ab.t==='allyheal'){
    if(allyF)tgt=spAlly(450,true)||P;
-   else{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>450)continue;if(q.hp<bh){bh=q.hp;best=q}}tgt=(best&&room&&(P.hp/S.mhp>bh))?best:P}
+   else{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}tgt=(best&&room&&(P.hp/S.mhp>bh))?best:P}
   }
   else if(ab&&ab.n==='Helig sköld')tgt=ab.self?P:(spAlly(450,true)||P);
   else if(ab&&ab.n==='Välsignelse')tgt=spAlly(450,true)||P;

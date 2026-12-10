@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v308 – Claude
+- Resten av heal-räckvidderna 450 → 630 (+40 %) för alla healerklasser: allyheal (3-strid och castAb), gruppheals/healParty (Bön om läkning, Botgöring, nova), lowestAlly, gruppramens 'långt bort'-markering. HoT på vän via spAlly redan ×1,4.
+
 ### v307 – Claude
 - Alla heals når 40 % längre: siktade heals (Heligt ljus 260→364, Försoning 260→364, övriga klassers HS_ALLY 450→630) och automatiska mål via spAlly (×1,4: Läkande ljus, Välsignelse, allyheal).
 
