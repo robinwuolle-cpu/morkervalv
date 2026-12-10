@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v266 · 2026-12-10 · Claude
+**Kategorier:** Balans, Raid, Dungeon
+- Robin (05:04): **ingen gruppskalning framöver.** Raid: `raSolo()` ger alltid skada ×1, rustning ×1 (förut ×2,5/×4 ensam, ×1,6/×2 två). Dungeon: `vdScale` räknar alltid med full grupp (n = 5) för bossarnas liv och skada (förut efter antal i gruppen, minst 3). Följd: ensam eller liten grupp får det tyngre i dungeons än förut – bossarna är byggda för 5.
+**Filer:** `js/10-v11.js`, `js/11-start.js`, `index.html`, `test.html`, `version.json`
+
 ### v265 · 2026-12-10 · Claude
 **Kategorier:** Raid, Bottar
 - Robin (05:01): bottar räknas som **hela spelare** i raidens gruppstorlek (`raGrp`, förut 0,5). Med 2+ bottar gäller full grupp (skada ×1, rustning ×1).

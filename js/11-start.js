@@ -1611,7 +1611,7 @@ function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Mat
 // ======= dungeonbossar: liv efter nivå och gruppstorlek, skada efter gruppstorlek; trash segare =======
 function vdGroupN(){let n=1;if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(q&&q.z===Z.z)n++}return Math.max(1,Math.min(5,n))}
 function vdBossHP(L,n){return 15000*Math.max(1,L)*(.4+.12*Math.max(3,n))}
-function vdScale(m){if(m.vdS)return;m.vdS=1;const n=vdGroupN(),L=m.lv|0;
+function vdScale(m){if(m.vdS)return;m.vdS=1;const n=5,L=m.lv|0; /* Robin 05:04: ingen gruppskalning – dungeonbossar är alltid byggda för full grupp (5) */
  if(m.vb||m.ub){const D=VD[Z.z];if(D&&D.hpFix){m.mhp=D.hpFix;m.hp=m.mhp}else{const k=(m.vbc&&m.vbc.hpk)||1;m.mhp=vdBossHP(L,n)*k;m.hp=m.mhp;m.dmg*=(.85+.03*Math.max(3,n))}}
  else if(!m.urAdd){m.mhp*=PVE.DTRASH;m.hp=m.mhp}}
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(Z&&vdz(Z.z))for(const m of mobs)if(m.urInit&&!m.vdS&&!m.dead)vdScale(m)}catch(e){}}}
