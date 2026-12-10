@@ -1288,6 +1288,28 @@ const raState=()=>RA.lead&&RA.init?raOut():raRemote;
 function raSummon(ps){const list=[0,1,2,3].filter(i=>RA.ts[i]===1),n=list.length,M=raMul(n),df=DIFF[RA.df];
  for(const i of list){const rb=RB[i],t=Z.rtorch[i],mhp=Math.round(6000*(.6+.6*Math.max(1,ps.length))*rb.hp*df.hp*M.hp);RA.ts[i]=2;
   RA.bs.push({i,n,hp:mhp,mhp,x:t.x+(20.5*T-t.x)*.35,y:t.y+(20.5*T-t.y)*.35,tg:'',aocd:3,ao:[],aid:0})}}
+function raThreat(b,id,amount){
+ if(!b.thr)b.thr=Object.create(null);
+ b.thr[id]=(b.thr[id]||0)+amount;
+}
+function raTarget(b,alive,now){
+ if(b.tauT>now){
+  const forced=alive.find(p=>p.id===b.tau);
+  if(forced)return forced;
+ }
+ let highest=null, bestThreat=0, nearest=null, nearestDistance=900;
+ for(const p of alive){
+  const distance=Math.hypot(p.x-b.x,p.y-b.y);
+  if(distance>=900)continue;
+  if(distance<nearestDistance){nearest=p;nearestDistance=distance}
+  const threat=b.thr?.[p.id]||0;
+  if(threat>bestThreat){highest=p;bestThreat=threat}
+ }
+ const current=alive.find(p=>p.id===b.tg&&Math.hypot(p.x-b.x,p.y-b.y)<900);
+ const currentThreat=current?(b.thr?.[current.id]||0):0;
+ if(highest&&currentThreat>0&&bestThreat<currentThreat*1.3)return current;
+ return highest||nearest;
+}
 function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.rit>0){RA.rit-=dt;if(RA.rit<=0){RA.rit=0;raSummon(ps)}}
  // wipe: hela gruppen död
@@ -1295,8 +1317,9 @@ function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.bs.length){const inA=alive.filter(p=>Math.hypot(p.x-20.5*T,p.y-20.5*T)<15*T);RA.emp=inA.length?0:RA.emp+dt;if(RA.emp>10){for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}
  // allt klart → återställ efter en stund
  if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
- for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}
-  if(b.tauT&&b.tauT>Date.now()){const tb=alive.find(q=>q.id===b.tau);if(tb){best=tb;bd=Math.hypot(tb.x-b.x,tb.y-b.y)}} /* hån: bossen går på tankbotten */
+ const now=Date.now();
+ for(const b of RA.bs){const rb=RB[b.i], best=raTarget(b,alive,now);
+  const bd=best?Math.hypot(best.x-b.x,best.y-b.y):900;
   b.tg=best?best.id:'';
   const enr=b.hp<b.mhp*.3,ph2=b.i===3&&b.hp<b.mhp*.6;
   if(best&&bd>85){const sp=(enr?100:70)*dt,nx=b.x+(best.x-b.x)/bd*sp,ny=b.y+(best.y-b.y)/bd*sp;let push=1;for(const o of RA.bs)if(o!==b&&Math.hypot(o.x-nx,o.y-ny)<80)push=0;if(push&&!blocked(nx,ny,30)){b.x=nx;b.y=ny}}
@@ -1306,10 +1329,10 @@ function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  RA.bs=RA.bs.filter(b=>b.hp>0)}
 function raLight(i){if(!Z||Z.z!=='raid')return;const s=raState();if(s&&s.ts[i]!==0){msg(s.ts[i]===3?RB[i].n+' är redan besegrad · den kommer inte tillbaka förrän raiden återställs':RB[i].n+' är redan framkallad');return}
  if(RA.lead){RA.ts[i]=1;RA.rit=6}else if(room)room.emit('ral',{i}).catch(()=>{});msg('Facklan för '+RB[i].n+' tänds · ritualen börjar');snd('coin')}
-function raHit(d,m){if(!m||m.ri==null)return;m.hit=.12;const b=RA.lead?RA.bs.find(x=>x.i===m.ri):null;if(RA.lead){if(b)b.hp-=d/raMul(b.n).arm}else if(room){room.emit('rad',{i:m.ri,d:Math.round(d)}).catch(()=>{});m.hp-=d/raMul(m.n||1).arm}}
+function raHit(d,m){if(!m||m.ri==null)return;m.hit=.12;const b=RA.lead?RA.bs.find(x=>x.i===m.ri):null;const th=d*(myRole()==='tank'?3:1);if(RA.lead){if(b){b.hp-=d/raMul(b.n).arm;raThreat(b,myLab,th)}}else if(room){room.emit('rad',{i:m.ri,d:Math.round(d),th:Math.round(th)}).catch(()=>{});m.hp-=d/raMul(m.n||1).arm}}
 function raTick(){if(!raOn&&room&&room.on){raOn=1;try{
  room.on('ral',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0;if(i>=0&&i<4&&RA.ts[i]===0){RA.ts[i]=1;RA.rit=6}},()=>{});
- room.on('rad',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0,d=Math.max(0,Math.min(5e6,num(m.data&&m.data.d)));const b=RA.bs.find(x=>x.i===i);if(b){b.hp-=d/raMul(b.n).arm;const mm=RAM[i];if(mm)mm.hit=.12}},()=>{})}catch(e){}}}
+ room.on('rad',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0,d=Math.max(0,Math.min(5e6,num(m.data&&m.data.d)));const b=RA.bs.find(x=>x.i===i);if(b){b.hp-=d/raMul(b.n).arm;raThreat(b,m.peer,Math.max(d,Math.min(d*3,num(m.data&&m.data.th))));const mm=RAM[i];if(mm)mm.hit=.12}},()=>{})}catch(e){}}}
 function raReward(k){const i=k.i,n=k.n,df=k.df,rb=RB[i];cntAdd('rboss');const ilv=Math.max(26,hero.lvl)+DIFF[df].ilv+6*(n-1);
  msg(rb.n+' har fallit!'+(n>1?' ('+n+' bossar samtidigt · starkare loot)':''));bossFx(RAM[i]?RAM[i].x:P.x,RAM[i]?RAM[i].y:P.y,true);
  const orbs=((i===3?2:1)+df)*n*n;gainMat('orb',orbs);bpXp(40*n);pop(P.x,P.y-90,'+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb'),'#ff8a1e');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});
@@ -2100,7 +2123,7 @@ function botMeleeRange(en){return Math.max(42,Math.min(64,(en.r||16)+32))}
 function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
  if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}return}
- if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;return}
+ if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x){x.hp-=d/raMul(x.n).arm;raThreat(x,b.id,d*(b.role==='tank'?4:b.role==='heal'?.6:1))}return}
  hitMob(m,d,{noMeter:1})}
 /* ---------- botar använder skills (rollbaserat val) ----------
    Kit per klass = grundförmåga (CL.sk, parametrarna ur skill())
@@ -2169,7 +2192,11 @@ function botTaunt(b,r){
   n++;
  }
  if(Z&&Z.z==='raid'&&RA.lead){
-  for(const rb of RA.bs)if(Math.hypot(rb.x-b.x,rb.y-b.y)<320){rb.tau=b.id;rb.tauT=nowD+4000;n++}
+  for(const rb of RA.bs)if(Math.hypot(rb.x-b.x,rb.y-b.y)<320){
+   let top=0;for(const threat of Object.values(rb.thr||{}))top=Math.max(top,threat);
+   raThreat(rb,b.id,Math.max(0,top*sw+50-(rb.thr?.[b.id]||0)));
+   rb.tau=b.id;rb.tauT=nowD+4000;n++;
+  }
  }
  pop(b.x,b.y-92,n?'Hån! ('+n+')':'Hån!','#ff8a5a');
  fx.push({k:'ring',x:b.x,y:b.y,r,c:'#ff8a5a',t:.5,m:.5});
