@@ -1971,10 +1971,13 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const pickIn=(t,r)=>{let best=null,bs=9;const me={id:'me',x:P.x,y:P.y,hp:P.hp/S.mhp};
   for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;if(Math.hypot(q.x-t.x,q.y-t.y)>r)continue;const h=q===me?me.hp:num(q.hp,1);const sc=h>=.999?h+1:h-(hasAggro(q)?.25:0);if(sc<bs){bs=sc;best=q}}return best};
  // Robin 12:16: snällt sikte — träffar cirkeln ingen men en vän står nära, centreras healen på den närmaste
- const pickNear=(t,r)=>{let best=null,bd=r;const me={id:'me',x:P.x,y:P.y};for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
+ const pickNear=(t,r)=>{let best=null,bd=r;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
  {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];
-  if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'&&!pickNear(tg,ab.r)){const q=pickNear(tg,ab.r+90);if(q)tg={x:q.x,y:q.y}}
-  if(ab&&ab.allyAim){const q=tg&&typeof tg.x==='number'?(pickIn(tg,ab.r)||pickNear(tg,ab.r+90)):null;
+  if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'&&!pickNear(tg,ab.r)&&Math.hypot(P.x-tg.x,P.y-tg.y)>ab.r){const q=pickNear(tg,ab.r+30);if(q)tg={x:q.x,y:q.y}}
+  if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';const q=aimed?(pickIn(tg,ab.r)||pickNear(tg,ab.r+30)):null;
+   // Robin 12:38: siktat men ingen där → healen landar där du markerade och träffar ingen
+   if(aimed&&!q){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;const mc=mpCost(ab);if(P.mp<mc){msg('Inte nog med mana');return}
+    P.mp-=mc;P.acd[i]=ab.cd*S.cdm;fx.push({k:'pillar',x:tg.x,y:tg.y,t:.6,m:.6});fx.push({k:'ring',x:tg.x,y:tg.y,r:ab.r,c:'#fff3b0',t:.4,m:.4});pop(tg.x,tg.y-40,'Ingen där','#d8d0b0');try{snd('cast')}catch(e){}return}
    // v243 · ingen i cirkeln eller inget sikte (snabbtryck/handkontroll) → vanligt automatiskt val (den som behöver det mest)
    if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
    const o=allyF;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0}}
