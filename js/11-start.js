@@ -2404,8 +2404,8 @@ const GW_R=170;
   else{const a=tm*12;g.strokeStyle='rgba(255,90,40,.95)';g.lineWidth=5;for(let i=0;i<3;i++){g.beginPath();g.ellipse(m.x,m.y,GW_R*(.55+i*.2),GW_R*.62*(.55+i*.2),0,a+i*2,a+i*2+2.2);g.stroke()}
    g.fillStyle='rgba(255,40,30,.28)';g.beginPath();g.ellipse(m.x,m.y,GW_R,GW_R*.62,0,0,7);g.fill()}
   g.restore()}}catch(e){}return r}}
-// ===== Läkande ljus (Robin 05:32): inget sikte, 15 % → 7 % → 3,5 %, nedkylning 3 s, 150 mana =====
-{const LL=a=>{if(!a||a.n!=='Läkande ljus')return a;const o=Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.15,.07,.035],f:.15,cd:3,mp:150,mpFix:1,
+// ===== Läkande ljus (Robin 05:32): inget sikte, 15 % → 7 % → 3,5 %, nedkylning 2 s, 150 mana =====
+{const LL=a=>{if(!a||a.n!=='Läkande ljus')return a;const o=Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.15,.07,.035],f:.15,cd:2,mp:150,mpFix:1,
   d:'Läker den som behöver det mest och studsar till 2 kamrater i närheten: 15 %, 7 % och 3,5 % av livet'});delete o.aimT;delete o.aim;delete o.allyAim;delete o.ground;delete o.r;delete o.range;return o};
  {const _al=abList;abList=function(){const l=_al.apply(this,arguments);try{return l.map(LL)}catch(e){return l}}}
  if(typeof spBook==='function'){const _sb=spBook;spBook=function(){const l=_sb.apply(this,arguments);try{return l.map(LL)}catch(e){return l}}}

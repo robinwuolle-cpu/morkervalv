@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v273 – Claude
+- Läkande ljus: nedkylning 2 s (förr 3 s).
+
 ### v272 – Claude
 - Läkande ljus: 150 mana (fast kostnad). mpCost i 10-v11.js respekterar nu mpFix direkt (omslaget i 11-start.js kunde inte skriva över const).
 
