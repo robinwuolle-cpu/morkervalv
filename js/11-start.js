@@ -2034,11 +2034,11 @@ function thrPickAll(m){const now=performance.now(),cand=[];
  if(P.party)for(const x of P.party.mem){const q=peers.get(x.p);if(!q||q.bot||q.z!==Z.z||q.dead||Math.hypot(q.x-m.x,q.y-m.y)>700)continue;cand.push([x.p,(m.pth&&m.pth[x.p])||0])}
  if(!cand.length)return null;
  if(m.tauntL>now&&P.dead<=0)return 'me';
- if(m.tauntB&&m.tauntBT>now&&cand.some(c=>c[0]===m.tauntB))return m.tauntB;
+ if(m.tauntB&&m.tauntBT>now&&cand.some(c=>c[0]===m.tauntB))return (m.tq=m.tauntB);
  let best=cand[0];for(const c of cand)if(c[1]>best[1])best=c;
  const cur=cand.find(c=>c[0]===m.tq);if(cur&&best[0]!==cur[0]&&best[1]<cur[1]*THR_SW+1)best=cur;
  m.tq=best[0];return best[0]}
-{const _aiT=mobAI;mobAI=function(m,dt){if(!m||m.dead||m.pet||m.ai||m.raidb||m.dummy||m.vm)return _aiT.apply(this,arguments);
+{const _aiT=mobAI;mobAI=function(m,dt){if(!m||m.dead||m.pet||m.ai||m.raidb||m.dummy)return _aiT.apply(this,arguments);
  // healern drar ett monster som ingen har slagit
  if(m.aggro&&!m._ag){m._ag=1;let tot=(m.lth||0);for(const k in m.bth||{})tot+=m.bth[k];for(const k in m.pth||{})tot+=m.pth[k];
   if(!(tot>0)){if(myRole()==='heal'&&P.dead<=0)m.lth=5;else{const hb=BOTS.find(b=>b.role==='heal'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<600);if(hb)thrBot(m,hb.id,5)}}}
@@ -2060,7 +2060,7 @@ function grpHasTank(){if(BOTS.some(b=>b.role==='tank'&&!b.dead))return true;if(P
 function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(const b of BOTS)if(b!==skip&&!b.dead&&b.role!=='tank'){x+=b.x;y+=b.y;n++}return n?{x:x/n,y:y/n}:{x:P.x,y:P.y}}
 {const _btP=botTick;botTick=function(dt){if(!BOTS.length||!hero)return _btP.apply(this,arguments);const snap=BOTS.map(b=>[b.x,b.y]);const r=_btP.apply(this,arguments);
  try{const en=botEnemy();if(en&&!en.dead){const now=performance.now();
-  for(let i=0;i<BOTS.length;i++){const b=BOTS[i];if(b.dead||(b.role!=='tank'&&b.role!=='dps'))continue;let tx,ty;
+  for(let i=0;i<BOTS.length;i++){const b=BOTS[i];if(b.dead||b.dodge>0||(b.role!=='tank'&&b.role!=='dps'))continue;let tx,ty;
    if(b.role==='tank'){const G=grpCenter(b),dx=en.x-G.x,dy=en.y-G.y,l=Math.hypot(dx,dy)||1,rr=Math.max(8,(en.r||16)+(P.r||14)-4);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr;
     // hån: dra till sig monstret om någon annan har det
     if(en.aggro&&en.tq!==b.id&&!(en.tauntBT>now)&&Math.hypot(en.x-b.x,en.y-b.y)<300){let mx=en.lth||0;for(const k in en.bth||{})mx=Math.max(mx,en.bth[k]);for(const k in en.pth||{})mx=Math.max(mx,en.pth[k]);thrBot(en,b.id,0);en.bth[b.id]=Math.max(en.bth[b.id],mx*THR_SW+50);en.tauntB=b.id;en.tauntBT=now+3000;pop(b.x,b.y-80,'Hån!','#ff8a5a')}}
@@ -2079,19 +2079,60 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
 const UR_SAFE=36;
 function urDanger(o){return o&&o.t>0&&!o.done&&o.k!=='glade'}
 function urEscape(o,x,y){const m=UR_SAFE;
- if(o.k==='circle'||o.k==='ring'){let dx=x-o.x,dy=(y-o.y)/.62;const d=Math.hypot(dx,dy)||1;if(d<1){dx=1;dy=0}const R=o.r+m;return{x:o.x+dx/d*R,y:o.y+dy/d*R*.62}}
+ if(o.k==='circle'||o.k==='ring'){const aspect=o.round?1:.62;let dx=x-o.x,dy=(y-o.y)/aspect;let d=Math.hypot(dx,dy);if(d<1){dx=1;dy=0;d=1}const R=o.r+m;return{x:o.x+dx/d*R,y:o.y+dy/d*R*aspect}}
  if(o.k==='line'){const ux=Math.cos(o.a),uy=Math.sin(o.a),rx=x-o.x,ry=y-o.y,pe=-rx*uy+ry*ux,s=pe>=0?1:-1,need=(o.w+m)*s-pe;return{x:x+(-uy)*need,y:y+ux*need}}
  if(o.k==='cone'){const d=Math.hypot(x-o.x,y-o.y),a=Math.atan2(y-o.y,x-o.x);let da=Math.atan2(Math.sin(a-o.a),Math.cos(a-o.a));
   const ea=o.a+(da>=0?1:-1)*(o.sp+.35),side={x:o.x+Math.cos(ea)*Math.max(d,60),y:o.y+Math.sin(ea)*Math.max(d,60)},out={x:o.x+Math.cos(a)*(o.r+m),y:o.y+Math.sin(a)*(o.r+m)};
   return Math.hypot(side.x-x,side.y-y)<Math.hypot(out.x-x,out.y-y)?side:out}
  return{x,y}}
-function urDangerAt(x,y){for(const o of UTG)if(urDanger(o)&&urInside(o,x,y))return o;return null}
-// säker punkt: flytta ut ur alla förvarningar (upp till 3 steg om de överlappar)
-function urSafeSpot(x,y){let p={x,y};for(let k=0;k<3;k++){const o=urDangerAt(p.x,p.y);if(!o)return p;p=urEscape(o,p.x,p.y)}return p}
-{const _btU=botTick;botTick=function(dt){const r=_btU.apply(this,arguments);try{if(!BOTS.length||!UTG.length)return r;
-  for(const b of BOTS){if(b.dead)continue;if(!urDangerAt(b.x,b.y))continue;const s=urSafeSpot(b.x,b.y);if(!blocked(s.x,s.y,10)||!openSpot)botMove(b,s.x,s.y,300,dt);else{const q=openSpot(Z,s.x,s.y);if(q)botMove(b,q.x,q.y,300,dt)}b.dodge=.4}}catch(e){}return r}}
-// stridsplatsen (v245) får inte ligga i en förvarning: botMove styrs om till säker punkt
-{const _bmU=botMove;botMove=function(b,tx,ty,sp,dt){try{if(UTG.length&&urDangerAt(tx,ty)){const s=urSafeSpot(tx,ty);tx=s.x;ty=s.y}}catch(e){}return _bmU.call(this,b,tx,ty,sp,dt)}}
+// Samla de olika stridssystemens markeringar en gång före bottarnas rörelse.
+let botHazards=[];
+function botHazardSnapshot(now){
+ const hazards=UTG.filter(o=>urDanger(o)&&o.dmg);
+ for(const o of TEL){
+  if(!urDanger(o)||!o.dmg)continue;
+  if(o.k==='line')hazards.push({...o,round:1});
+  else hazards.push({...o,k:'circle',round:1});
+ }
+ if(Z.z==='raid')for(const o of raAoe.values()){
+  if(!o.done&&o.at>now)hazards.push({k:'circle',round:1,x:o.x,y:o.y,r:78});
+ }
+ if(Z.z==='drake')for(const o of DEV.values()){
+  if(!o.done&&o.at>now&&(o.k==='ring'||o.k==='ice'||o.k==='slime')){
+   hazards.push({k:'circle',round:1,x:o.x,y:o.y,r:o.r});
+  }
+ }
+ return hazards;
+}
+function botInsideHazard(o,x,y){
+ if(o.round&&o.k==='circle')return Math.hypot(o.x-x,o.y-y)<o.r;
+ return urInside(o,x,y);
+}
+function urDangerAt(x,y){return botHazards.find(o=>botInsideHazard(o,x,y))||null}
+function urSafeSpot(x,y){
+ let p={x,y};
+ for(let k=0;k<6;k++){const o=urDangerAt(p.x,p.y);if(!o)return p;p=urEscape(o,p.x,p.y)}
+ return p;
+}
+{const run=botTick;botTick=function(dt){
+ if(!BOTS.length||!hero)return run.apply(this,arguments);
+ botHazards=botHazardSnapshot(performance.now());
+ try{
+  for(const b of BOTS){
+   b.dodge=0;
+   if(b.dead||!urDangerAt(b.x,b.y))continue;
+   const safe=urSafeSpot(b.x,b.y);
+   b.dodge=1;
+   const target=blocked(safe.x,safe.y,10)?openSpot(Z,safe.x,safe.y):safe;
+   if(target)botMove(b,target.x,target.y,350,dt);
+  }
+  return run.apply(this,arguments);
+ }finally{botHazards=[]}
+}}
+{const moveBot=botMove;botMove=function(b,tx,ty,sp,dt){
+ if(urDangerAt(tx,ty)){const safe=urSafeSpot(tx,ty);tx=safe.x;ty=safe.y}
+ return moveBot.call(this,b,tx,ty,sp,dt);
+}}
 // förvarningen smäller: bottar inne i den tar skada (som spelaren, skalat efter botens liv och roll)
 {const _utU=urTick;urTick=function(dt){try{if(BOTS.length)for(const o of UTG){if(o.done||o.t-dt>0||!o.dmg)continue;for(const b of BOTS){if(b.dead||!urInside(o,b.x,b.y))continue;if(!losClear(o.x,o.y,b.x,b.y))continue;botHurt(b,o.dmg*(b.mhp/Math.max(1,S.mhp))*(b.role==='tank'?.6:1))}}}catch(e){}return _utU.apply(this,arguments)}}
 
