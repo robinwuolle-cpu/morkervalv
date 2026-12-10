@@ -47,6 +47,11 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v329 · Raidessens + platsuppgradering från föremålet (Claude)
+- Nytt material Raidessens. En gång per boss och vecka: Gravvaktaren, Frostdrottningen och Själaslukaren 10, Ärkedemonessan 20, Nidhögg 25. Svårighetsgrad ×1 / ×1,5 / ×2.
+- Platsuppgraderingen kostar nu Raidessens istället för valvorber: nivå 0–19 kostar 1, 20–39 kostar 2, 40–49 kostar 3 (90 per plats, ~810 totalt ≈ 3 månader på Normal). Lyckas alltid. Max +12,5 % som förut. Nivån sitter på platsen.
+- Trycker du på ett föremål du har på dig i B eller C visas platsnivå, nästa nivå, kostnad och en Uppgradera-knapp.
+
 ### v328 · Nidhögg-rework (Claude)
 - HP ca 400k på Normal (DRP.hp 117647 × 3,4). Ingen skalning.
 - Fast skada genom rustning (gvHurt, ×2,5 vid raseri, × svårighetsgrad): klor tank 100–150 / övriga 180–250 (+20 %/stack), eldring 300–400, eldandning 500–600, istapp 280–360, pentagram 60–90/tick, slime 30–50/tick, eldspår 40–60/tick.

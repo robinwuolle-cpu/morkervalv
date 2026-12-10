@@ -1824,7 +1824,7 @@ requestAnimationFrame(frame);
 // ===== v223 · Nytt stat-system (Robin 23:26, #64): föremål ger inga stats – styrkan kommer från level
 // och från uppgraderingar per plats som betalas med valvorber från dungeons och raids. Litet tak (+12,5 %). =====
 const VO_MAX=50,VO_STEP=.0025,VO_SLOTS=[...SLOTS,'skold'];
-const voCost=u=>10+2*u; // orber för att gå från nivå u till u+1 (totalt ~2950 per plats)
+const voCost=u=>1+Math.floor(u/20); // v329: Raidessens för nivå u→u+1 (90 per plats, ~810 totalt ≈ 3 mån på Normal)
 const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handskar:'Handskar',stovlar:'Stövlar',mantel:'Mantel',ring:'Ring',skold:'Sköld'};
 {
  let vcK='',vcE=null;
@@ -1880,16 +1880,16 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  // ---- panel: Platsuppgradering ----
  PANELS.vorb=function(T){try{T.textContent='Platsuppgradering'}catch(e){}const up=hero.vu||(hero.vu={});let tot=0;VO_SLOTS.forEach(k=>tot+=up[k]|0);
   const kids=[el('h2',{},'Platsuppgradering'),
-   el('p',{className:'small'},'Föremål ger inga stats. Uppgradera platserna med valvorber från dungeons och raids. Varje nivå ger +0,25 % på platsens grundvärden, högst nivå '+VO_MAX+' (+12,5 %). Nivån sitter på platsen – du kan byta föremål fritt.'),
-   el('p',{},'Valvorber: '+(hero.vo|0)+' · Total nivå: '+tot+' / '+VO_MAX*VO_SLOTS.length)];
+   el('p',{className:'small'},'Föremål ger inga stats. Uppgradera platserna med Raidessens från raidbossar. Varje nivå ger +0,25 % på platsens grundvärden, högst nivå '+VO_MAX+' (+12,5 %). Nivån sitter på platsen – du kan byta föremål fritt.'),
+   el('p',{},'Raidessens: '+(hero.mat.essens|0)+' · Total nivå: '+tot+' / '+VO_MAX*VO_SLOTS.length)];
   for(const k of VO_SLOTS){const u=up[k]|0,c=voCost(u),mx=u>=VO_MAX;
    kids.push(el('div',{className:'row'},el('span',{style:'flex:1'},(voN[k]||k)+' · nivå '+u+(mx?' (max)':'')),
-    mx?el('span',{},'✔'):Bt('+1 ('+c+' orber)',()=>{if((hero.vo|0)<c){msg('Du behöver '+c+' valvorber.');return}hero.vo-=c;up[k]=u+1;recalc();try{save&&save()}catch(e){};renderPnl()})))}
-  kids.push(el('p',{className:'small'},'Valvorber: dungeon 10 (+5 utan dödsfall, +3 snabb). Raid 40 (+20 utan dödsfall), en gång per vecka.'));
+    mx?el('span',{},'✔'):Bt('+1 ('+c+' essens)',()=>{if((hero.mat.essens|0)<c){msg('Du behöver '+c+' Raidessens.');return}hero.mat.essens-=c;up[k]=u+1;recalc();try{save&&save()}catch(e){};renderPnl()})))}
+  kids.push(el('p',{className:'small'},'Raidessens (en gång per boss och vecka): Gravvaktaren, Frostdrottningen, Själaslukaren 10 · Ärkedemonessan 20 · Nidhögg 25. Svårare nivå ger mer. Du kan också trycka på ett föremål du har på dig (B eller C) och uppgradera där.'));
   pnlB.append(...kids.slice(1))};
  // ▲ betyder nu bara att platsen är tom (föremål har inga stats att jämföra)
  if(typeof isUpg==='function'){isUpg=function(it){return !!(it&&VO_SLOTS.includes(it.s)&&hero&&hero.eq&&!hero.eq[it.s])}}
- if(PANELS.smith){const _sm=PANELS.smith;PANELS.smith=function(){const r=_sm.apply(this,arguments),b=Bt('⬆ Platsuppgradering ('+(hero.vo|0)+' valvorber)',()=>{closePnl();openPnl('vorb')});
+ if(PANELS.smith){const _sm=PANELS.smith;PANELS.smith=function(){const r=_sm.apply(this,arguments),b=Bt('⬆ Platsuppgradering ('+(hero.mat.essens|0)+' Raidessens)',()=>{closePnl();openPnl('vorb')});
   if(Array.isArray(r)){r.unshift(b);return r}try{(r&&r.prepend?r:pnlB).prepend(b)}catch(e){}return r}}
 }
 
@@ -3120,3 +3120,18 @@ function drBotSwap(b){if(!DR.lead||(b.drSt||0)<4)return;const o=BOTS.find(x=>x!=
   if(o.k==='penta'&&now<end){const pts=drStar(o);for(let j=0;j<5;j++){const A=pts[j],B=pts[j+1];a.push({k:'line',x:A[0],y:A[1],a:Math.atan2(B[1]-A[1],B[0]-A[0]),len:Math.hypot(B[0]-A[0],B[1]-A[1]),w:34})}}}
  return a}}
 {const _bt=botTick;botTick=function(dt){const r=_bt.apply(this,arguments);try{if(Z.z==='drake'&&P.db.stun&&P.db.stun.dr){let best=null,bd=1e9;for(const b of BOTS){if(b.dead||b.role==='tank')continue;const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<bd){bd=d;best=b}}if(best&&bd>50)botMove(best,P.x+35,P.y+10,260,dt)}}catch(e){}return r}}
+
+/* ---------- v329 Raidessens + uppgradera platsen direkt från föremålet (B/C) ---------- */
+MATN.essens='Raidessens';
+function essGain(key,base,mul,name){const wk=weekNo(),c=hero.cnt||(hero.cnt={});if(!c.ess||c.ess.wk!==wk)c.ess={wk,got:{}};
+ if(c.ess.got[key]){setTimeout(()=>msg('Raidessens från '+name+' är redan hämtad denna vecka'),1800);return}
+ c.ess.got[key]=1;const n=Math.round(base*mul);gainMat('essens',n);setTimeout(()=>{pop(P.x,P.y-120,'+'+n+' Raidessens','#c08cff');msg('+'+n+' Raidessens · uppgradera dina platser (tryck på ett föremål du har på dig)')},1800);dirty=1}
+{const _r=raReward;raReward=function(k){const r=_r.apply(this,arguments);try{const i=k.i|0,rb=RB[i];essGain('r'+i,i===3?20:10,1+.5*(k.df|0),rb?rb.n:'bossen')}catch(e){}return r}}
+{const _r=drReward;drReward=function(){const r=_r.apply(this,arguments);try{if(Z.z==='drake')essGain('nid',25,1+.5*(hrDf()|0),'Nidhögg')}catch(e){}return r}}
+{const _f=itemDetail;itemDetail=function(it,buttons){try{if(hero&&it&&VO_SLOTS.includes(it.s)&&hero.eq&&hero.eq[it.s]===it){const up=hero.vu||(hero.vu={}),k=it.s,u=up[k]|0,mx=u>=VO_MAX,c=voCost(u),have=hero.mat.essens|0;
+  const box=el('div',{className:'vupBox',style:'margin-top:8px;padding:8px;border:1px solid #7a4cc0;border-radius:8px;background:rgba(120,70,200,.12)'});
+  box.append(el('div',{style:'font-weight:800;color:#c08cff'},'Platsnivå '+u+' / '+VO_MAX+' · +'+(u*VO_STEP*100).toFixed(2).replace('.',',')+' %'));
+  if(mx)box.append(el('div',{className:'small'},'Max nivå ✔'));
+  else{box.append(el('div',{className:'small'},'Nästa nivå: +'+((u+1)*VO_STEP*100).toFixed(2).replace('.',',')+' % · kostar '+c+' Raidessens (du har '+have+')'));
+   box.append(Bt('⬆ Uppgradera',()=>{if((hero.mat.essens|0)<c){msg('Du behöver '+c+' Raidessens · fås från raidbossar');return}hero.mat.essens-=c;up[k]=u+1;recalc();try{snd('lvl')}catch(e){}fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#c08cff',t:.5,m:.5});pop(P.x,P.y-90,(voN[k]||k)+' nivå '+(u+1),'#c08cff');dirty=1;try{save&&save()}catch(e){}renderPnl()},'gold',have<c))}
+  buttons=(buttons||[]).concat([box])}}catch(e){}return _f.call(this,it,buttons)}}
