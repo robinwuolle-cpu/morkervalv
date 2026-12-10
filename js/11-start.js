@@ -2466,3 +2466,13 @@ const GW_R=170;
       if(typeof blocked!=='function'||!blocked(nx,ny,14)){b.x=nx;b.y=ny}b.lk.rl=Math.min(1,q.t/q.m);if(q.t>=q.m){b.rl=null;delete b.lk.rl}}}
    }catch(e){}return r}}
 }
+// ===== Gravvaktaren går mot mitten vid 3–7 % liv och dör där (Robin 06:45) =====
+{const _rl=raLead;raLead=function(dt,ps){const cx=20.5*T,cy=20.5*T;let g0=null,sx=0,sy=0;
+  try{const b=RA.bs.find(x=>x.i===0);if(b){if(b.gvThr==null)b.gvThr=.03+Math.random()*.04;
+    if(!b.gvDie&&b.hp<=b.mhp*b.gvThr){b.gvDie=1;const m=RAM[0];pop(m?m.x:b.x,(m?m.y:b.y)-140,'Gravvaktaren vacklar mot mitten…','#e8e1cf');try{snd('warn')}catch(e){}}
+    if(b.gvDie){g0=b;sx=b.x;sy=b.y;b.hp=Math.max(1,b.hp);b.aocd=99;b.ao=[];const w=GWW[0];if(w){w.cast=0;w.h=[];w.next=Infinity}}}}catch(e){}
+  const r=_rl.apply(this,arguments);
+  try{if(g0&&RA.bs.includes(g0)){const b=g0;b.x=sx;b.y=sy;b.tg='';const d=Math.hypot(cx-b.x,cy-b.y),sp=55*(dt||.016);
+    if(d<=sp+2){b.x=cx;b.y=cy;b.hp=0;RA.ts[0]=3;RA.kl.push({i:0,n:b.n,k:Date.now(),df:RA.df});if(RA.kl.length>8)RA.kl.shift();RA.bs=RA.bs.filter(x=>x!==b);GWW._last={x:cx,y:cy}}
+    else{b.x+=(cx-b.x)/d*sp;b.y+=(cy-b.y)/d*sp}
+    const m=RAM[0];if(m){m.tgx=cx;m.tgy=cy}}}catch(e){}return r}}

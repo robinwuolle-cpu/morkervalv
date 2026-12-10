@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v279 – Claude
+- Gravvaktaren: vid slumpad 3–7 % liv slutar han slåss (ingen närstrid/ringar/virvelvind), vacklar mot raidens mitt och dör där. Skeletten kommer fram i mitten.
+
 ### v278 – Claude
 - Ingen skalning av bossliv efter antal spelare: raidbossar (raSummon, gamla initBoss) och draken (drReset) har fast liv som för en full grupp.
 
