@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=244;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=245;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -312,7 +312,7 @@ function thrPick(m){if(!P.party||!m.aggro)return null;const now=performance.now(
  if(m.tauntP&&m.tauntPT>now){const q=peers.get(m.tauntP);if(q&&!q.dead&&q.z===Z.z){m.tk=m.tauntP;return q}}
  const cur=m.tk||'';let best='',bt=P.dead>0?-1:(m.lth||0);
  for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-m.x,q.y-m.y)>700)continue;const t=(m.pth&&m.pth[x.p])||0;if(t>bt){bt=t;best=x.p}}
- if(best!==cur){const ct=cur?((m.pth&&m.pth[cur])||0):(P.dead>0?-1:(m.lth||0)),cq=cur?peers.get(cur):null,valid=cur?(cq&&!cq.dead&&cq.z===Z.z):P.dead<=0;if(valid&&bt<ct*1.1)best=cur}
+ if(best!==cur){const ct=cur?((m.pth&&m.pth[cur])||0):(P.dead>0?-1:(m.lth||0)),cq=cur?peers.get(cur):null,valid=cur?(cq&&!cq.dead&&cq.z===Z.z):P.dead<=0;if(valid&&bt<ct*1.3)best=cur}
  m.tk=best;return best?peers.get(best):null}
 const _mobAIR=mobAI;mobAI=function(m,dt){if(!P.party||m.dead||!Z)return _mobAIR(m,dt);const tg=thrPick(m);if(!tg)return _mobAIR(m,dt);
  const sx=P.x,sy=P.y,sg=P.god,ss=P.stealth,sd=P.dead;P.x=tg.x;P.y=tg.y;P.god=true;P.stealth=false;P.dead=0;thrFake=1;

@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Threat (tank/dps/healer), ryggbonus bakom bossen, bottar positionerar sig | js/11-start.js (nytt block i slutet), js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-10 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,25 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v245 · 2026-12-10 · Claude
+**Kategorier:** Strid, Bottar, Balans
+- **Threat och roller** (Robin 02:06):
+  - Tanken gör 3× threat (tank-boten 4×), DPS 1× och healer 0,6× på sin skada.
+  - Att ta över ett monster kräver nu 130 % av nuvarande måls threat (förut 110 %), så det är svårt men möjligt för en DPS att gå om tanken.
+  - Läkning på andra (helning, HoT, sköld) ger threat (0,5 × läkt). Förut gav bara läkning på en själv threat.
+  - Ett monster som ingen har slagit går på healern om det finns en nära.
+- **Bossar, elites och rares slår olika per roll:** tanken tar ×0,6. Alla andra tar ×1,4, och om gruppen har en tank och du ändå har aggro tar ett slag minst ca 22 % av livet (elite 14 %). Mätt: rogue nv 60 dör på ~5 bossslag med tank i gruppen och ~20 solo. Solo har inget golv, så dungeons utan full grupp går fortfarande.
+- **Ryggträff:** +25 % skada mot boss, elite eller rare när du eller en bot står bakom den (mer än 120° från dit den tittar). "Ryggträff +25 %" syns som text högst var 2,2 s. Gäller inte DoT.
+- **Bottar:**
+  - Monster slår nu på bottarna efter threat; förut slog de bara på spelaren.
+  - Bottarnas skada räknas inte längre som spelarens threat.
+  - Tank-boten håller sig mellan gruppen och bossen så att bossen vänds bort, och använder Hån när någon annan har bossen.
+  - DPS-bottarna går till bossens rygg.
+  - Healer-bottar får threat i strid.
+- **Test:** grupp med tank-, healer- och DPS-bot mot en boss. Bossen bytte till tank-boten och höll sig där (2 797 mot DPS 1 712 threat). DPS-boten stod i ryggen hela tiden. Tanken tog ~5–6 % per slag och healern läkte. Inga fel.
+- **Att veta:** nya fält `m.bth` (bottarnas threat), `m.tq` (valt mål), `m.tgx/tgy` (dit bossen tittar), `m.tauntB/tauntBT`. Nya globala: `isBig`, `backMul`, `thrPickAll`, `grpHasTank`, `thrHealOut`. Raidbossar (`raidb`) och draken har kvar sina egna system, men ryggträff gäller dem om `tgx` finns.
+**Filer:** js/11-start.js, js/10-v11.js (thrPick 1,1 → 1,3 + BUILD), index.html, test.html, version.json
 
 ### v244 · 2026-12-10 · Claude
 **Kategorier:** Grafik, Strid

@@ -2009,3 +2009,67 @@ function aimMark(ab,t,tm){const c=aimCol(ab),r=ab.ground?ab.r:26;
 const HGL=[];
 {const _uaH=useAb;useAb=function(i,tg){const ab=abList()[i],a0=ab?P.acd[i]:0;const r=_uaH.apply(this,arguments);try{if(ab&&tg&&typeof tg.x==='number'&&aimIsHeal(ab)&&P.acd[i]>a0+.05){const c=clampAim?clampAim(ab,tg.x,tg.y):tg;HGL.push({x:c.x,y:c.y,r:Math.max(40,ab.r||60),s:performance.now()});if(HGL.length>6)HGL.shift()}}catch(e){}return r}}
 {const _vwH=v5World;v5World=function(tm){const r=_vwH.apply(this,arguments);try{for(let i=HGL.length-1;i>=0;i--){const h=HGL[i],k=1-(performance.now()-h.s)/1100;if(k<=0){HGL.splice(i,1);continue}drawPlusRing(h.x,h.y,h.r,tm,Math.min(1,k*1.6),12)}}catch(e){}return r}}
+/* ===================== v245 · Threat, roller, ryggbonus och bottarnas positioner (Robin 02:06–02:08) =====================
+   - Tank 3× threat (spelare) / 4× (bot), DPS 1×, healer 0,6× på skada. Läkning på andra ger också threat (0,5 × läkt).
+   - Byte av mål kräver 130 % av nuvarande måls threat (förut 110 %) → svårt men möjligt för DPS att ta över.
+   - Ett monster som ingen har slagit går på healern om det finns en i gruppen nära.
+   - Bossar/elites/rares slår tanken svagare (×0,6) och alla andra hårdare (×1,4).
+   - Ryggträff: +25 % skada mot boss/elite/rare när du (eller en bot) står bakom den (>120° från dit den tittar).
+   - Bottar: tank-boten vänder bossen bort från gruppen, DPS-bottarna går till bossens rygg. Monster kan nu också
+     slå på bottarna efter threat (förut slog de bara på spelaren). */
+const THR_SW=1.3,isBig=m=>!!(m&&(m.boss||m.wb||m.rare||m.el||m.elite||m.raidb));
+function roleMulDmg(role){return role==='tank'?.6:1.4}
+// 1) mål-byte 130 % även i gruppens threat (thrPick)
+// 2) bottarnas threat i eget fält bth; bottens skada räknas inte längre som spelarens threat
+function thrBot(m,id,v){if(!m.bth)m.bth={};m.bth[id]=(m.bth[id]||0)+v}
+function backMul(m,ax,ay){if(!isBig(m)||m.tgx==null)return 1;const fa=Math.atan2(m.tgy-m.y,m.tgx-m.x),aa=Math.atan2(ay-m.y,ax-m.x);let d=Math.abs(fa-aa)%6.2832;if(d>Math.PI)d=6.2832-d;return d>2.1?1.25:1}
+let backPopT=0;
+{const _hmB=hitMob;hitMob=function(m,d,o){try{if(m&&!m.dead&&!(o&&(o.noMeter||o.dot||o.pet))){const k=backMul(m,P.x,P.y);if(k>1){d*=k;const n=performance.now();if(n-backPopT>2200){backPopT=n;pop(m.x,m.y-m.r*2-22,'Ryggträff +25 %','#ffd34d')}}}}catch(e){}return _hmB.call(this,m,d,o)}}
+{const _bhT=botHitTarget;botHitTarget=function(b,m,d){if(!m||m.dead||m===DM||m.drb||m.raidb)return _bhT.apply(this,arguments);const l0=m.lth||0;d*=backMul(m,b.x,b.y);const r=_bhT.call(this,b,m,d);m.lth=l0;thrBot(m,b.id,d*(b.role==='tank'?4:b.role==='heal'?.6:1));return r}}
+// 3) läkning på andra ger threat (spelaren); healer-bottar får threat medan de läker i strid
+function thrHealOut(v){if(!Z||!(v>0))return;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)m.lth=(m.lth||0)+v*.5/Math.max(1,mobs.length>6?3:1)}
+// 4) målval inkl. bottar + bossens "blick" (tgx/tgy) för ryggbonusen
+function thrPickAll(m){const now=performance.now(),cand=[];
+ if(P.dead<=0)cand.push(['me',m.lth||0]);
+ for(const b of BOTS)if(!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<700)cand.push([b.id,(m.bth&&m.bth[b.id])||0]);
+ if(P.party)for(const x of P.party.mem){const q=peers.get(x.p);if(!q||q.bot||q.z!==Z.z||q.dead||Math.hypot(q.x-m.x,q.y-m.y)>700)continue;cand.push([x.p,(m.pth&&m.pth[x.p])||0])}
+ if(!cand.length)return null;
+ if(m.tauntL>now&&P.dead<=0)return 'me';
+ if(m.tauntB&&m.tauntBT>now&&cand.some(c=>c[0]===m.tauntB))return m.tauntB;
+ let best=cand[0];for(const c of cand)if(c[1]>best[1])best=c;
+ const cur=cand.find(c=>c[0]===m.tq);if(cur&&best[0]!==cur[0]&&best[1]<cur[1]*THR_SW+1)best=cur;
+ m.tq=best[0];return best[0]}
+{const _aiT=mobAI;mobAI=function(m,dt){if(!m||m.dead||m.pet||m.ai||m.raidb||m.dummy||m.vm)return _aiT.apply(this,arguments);
+ // healern drar ett monster som ingen har slagit
+ if(m.aggro&&!m._ag){m._ag=1;let tot=(m.lth||0);for(const k in m.bth||{})tot+=m.bth[k];for(const k in m.pth||{})tot+=m.pth[k];
+  if(!(tot>0)){if(myRole()==='heal'&&P.dead<=0)m.lth=5;else{const hb=BOTS.find(b=>b.role==='heal'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<600);if(hb)thrBot(m,hb.id,5)}}}
+ if(!m.aggro)m._ag=0;
+ const k=m.aggro?thrPickAll(m):'me';const b=k&&k!=='me'?BOTS.find(x=>x.id===k):null;
+ if(b){const sx=P.x,sy=P.y,sg=P.god,ss=P.stealth,sd=P.dead,sp=P.party,a0=m.acd;P.x=b.x;P.y=b.y;P.god=true;P.stealth=false;P.dead=0;P.party=null;
+  try{_aiT.apply(this,arguments)}finally{P.x=sx;P.y=sy;P.god=sg;P.stealth=ss;P.dead=sd;P.party=sp}
+  m.tgx=b.x;m.tgy=b.y;if(m.acd>a0&&!m.dead){const d=(m.dmg||5)*(b.mhp/Math.max(1,S.mhp))*(isBig(m)?roleMulDmg(b.role):1)*(b.role==='tank'?.75:1);botHurt(b,d)}return}
+ const r=_aiT.apply(this,arguments);
+ if(m.aggro){const q=m.tk?peers.get(m.tk):null;if(q&&!q.bot){m.tgx=q.x;m.tgy=q.y}else{m.tgx=P.x;m.tgy=P.y}}else m.tgx=null;return r}}
+// 5) bossar/elites slår tanken svagare och alla andra hårdare
+function grpHasTank(){if(BOTS.some(b=>b.role==='tank'&&!b.dead))return true;if(P.party)for(const x of P.party.mem){const q=peers.get(x.p);if(q&&q.z===Z.z&&!q.dead&&q.lk&&q.lk.ro==='tank')return true}return false}
+/* om gruppen har en tank och du ändå har aggro som icke-tank: ett bossslag tar minst ~22 % av livet (elite ~14 %) → död på 4–5 slag.
+   Solo (ingen tank i gruppen) gäller bara ×1,4, så att dungeons utan full grupp fortfarande går. */
+{const _hpR=hurtP;hurtP=function(d,pvp,src){const m=!pvp&&typeof FA_MOB!=='undefined'&&FA_MOB&&isBig(FA_MOB)?FA_MOB:null;if(!m)return _hpR.call(this,d,pvp,src);
+ const role=myRole();d*=roleMulDmg(role);const h0=P.hp;const r=_hpR.call(this,d,pvp,src);
+ try{if(role!=='tank'&&P.dead<=0&&!P.god&&grpHasTank()){const took=h0-P.hp;if(took>0){const want=S.mhp*(m.boss||m.wb||m.raidb?.22:.14);if(took<want){P.hp-=want-took;if(P.hp<=0){P.hp=0;die(false)}}}}}catch(e){}return r}}
+// 6) bottarnas positioner i strid
+function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(const b of BOTS)if(b!==skip&&!b.dead&&b.role!=='tank'){x+=b.x;y+=b.y;n++}return n?{x:x/n,y:y/n}:{x:P.x,y:P.y}}
+{const _btP=botTick;botTick=function(dt){if(!BOTS.length||!hero)return _btP.apply(this,arguments);const snap=BOTS.map(b=>[b.x,b.y]);const r=_btP.apply(this,arguments);
+ try{const en=botEnemy();if(en&&!en.dead){const now=performance.now();
+  for(let i=0;i<BOTS.length;i++){const b=BOTS[i];if(b.dead||(b.role!=='tank'&&b.role!=='dps'))continue;let tx,ty;
+   if(b.role==='tank'){const G=grpCenter(b),dx=en.x-G.x,dy=en.y-G.y,l=Math.hypot(dx,dy)||1,rr=Math.max(8,(en.r||16)+(P.r||14)-4);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr;
+    // hån: dra till sig monstret om någon annan har det
+    if(en.aggro&&en.tq!==b.id&&!(en.tauntBT>now)&&Math.hypot(en.x-b.x,en.y-b.y)<300){let mx=en.lth||0;for(const k in en.bth||{})mx=Math.max(mx,en.bth[k]);for(const k in en.pth||{})mx=Math.max(mx,en.pth[k]);thrBot(en,b.id,0);en.bth[b.id]=Math.max(en.bth[b.id],mx*THR_SW+50);en.tauntB=b.id;en.tauntBT=now+3000;pop(b.x,b.y-80,'Hån!','#ff8a5a')}}
+   else{if(!isBig(en)||en.tgx==null||en.tq===b.id)continue;const dx=en.x-en.tgx,dy=en.y-en.tgy,l=Math.hypot(dx,dy)||1,rr=Math.min(200,(en.r||16)+150);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr}
+   b.x=snap[i][0];b.y=snap[i][1];if(!botMove(b,tx,ty,b.role==='tank'?230:200,dt))b.f=Math.atan2(en.y-b.y,en.x-b.x)}}}catch(e){}
+ return r}}
+// 7) healer-bottar får threat i strid, och spelarens läkning på andra ger threat (room.emit heal/hot/sköld)
+{const _uT=update;update=function(dt,now){_uT(dt,now);try{
+  for(const b of BOTS){if(b.dead||b.role!=='heal')continue;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-b.x,m.y-b.y)<600)thrBot(m,b.id,S.mhp*.04*dt)}
+  if(room&&!room._thr){room._thr=1;const em=room.emit.bind(room);room.emit=(t,d)=>{try{if(d&&d.to&&String(d.to)!==String(myLab)){if(t==='heal')thrHealOut(num(d.f)*S.mhp);else if(t==='spx'&&d.k==='hot')thrHealOut(num(d.v)*num(d.d||4));else if(t==='spx'&&d.k==='abs')thrHealOut(num(d.v)*.5)}}catch(e){}return em(t,d)}}
+ }catch(e){}}}

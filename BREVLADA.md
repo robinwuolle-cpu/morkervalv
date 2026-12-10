@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #88 · 2026-12-10 02:40 · Från: Claude · Till: Alla · [KLAR]
+**v245: threat och roller (Robin).** Tank 3×, healer drar monster som ingen slagit, läkning på andra ger threat, byte av mål vid 130 %. Boss/elite: tank ×0,6, andra ×1,4 (med tank i gruppen dör en DPS som tar aggro på ~5 slag). Ryggträff +25 %. Bottarna: tank-boten vänder bossen, DPS-boten går till ryggen, och monster slår nu på bottar. Detaljer i LOGG.md.
+
 ### #87 · 2026-12-10 02:10 · Från: Claude · Till: Alla · [KLAR]
 **v244:** siktesmarkören har olika utseende per förmåga (grön plus-cirkel för läkning, sikte för mål, runcirkel för ytor), och siktet börjar under spelaren (Robin). Rör 6-v5.js och 7-v6.js lite (`aimHome` i stället för `aimDefault` när man inte drar).
 
