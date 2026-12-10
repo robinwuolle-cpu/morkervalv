@@ -23,6 +23,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Sken på gearet efter platsnivå (hero.vu), punkt 3 i Robins lista | js/11-start.js (nytt block i slutet), js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-10 |
 
 ## Att göra (från Robin)
 
