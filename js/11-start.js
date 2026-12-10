@@ -2560,7 +2560,7 @@ function hkCbBot(ids){for(const id of ids){const b=BOTS.find(x=>x.id===String(id
 function hkSipBots(){hkBeamsStart();for(const b of BOTS){if(b.dead)continue;b.stz=performance.now()+8000;if(b.pb>0){if(RA.lead)hkSiphonResult(true);else if(room)room.emit('hksr',{p:1}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
  else{if(RA.lead)hkSiphonResult(false);else if(room)room.emit('hksr',{p:0}).catch(()=>{});b.drain=8;b.drTk=1;pop(b.x,b.y-110,'Blodsugning!','#ff3a4a')}}}
 // blodpölar i stället för ringar
-{const _rh=raAoeHit;raAoeHit=function(a,id){if(a.bi===2&&!a.bz){const inR=(x,y,r)=>Math.hypot(x-a.x,(y-a.y)*1.7)<r;fx.push({k:'boom',x:a.x,y:a.y,r:70,t:.45,m:.45,c:'#b0102a'});
+{const _rh=raAoeHit;raAoeHit=function(a,id){if(a.bi===2&&!a.bz){const inR=(x,y,r)=>Math.hypot(x-a.x,(y-a.y)*1.7)<r;fx.push({k:'boom',x:a.x,y:a.y,r:70,t:.45,m:.45,c:'#ff7a1a'});
   if(P.dead<=0&&inR(P.x,P.y,80))gvHurt((250+Math.random()*100)*(a.dm||1));
   for(const t of BOTS)if(!t.dead&&inR(t.x,t.y,80)&&!(t.rlImm&&performance.now()<t.rlImm))botHurt(t,(250+Math.random()*100)*(a.dm||1)*(t.mhp/Math.max(1,S.mhp)));
   HKPOOL.push({x:a.x,y:a.y,t:10});return true}return _rh(a,id)}}
@@ -2576,8 +2576,10 @@ const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
   if(HK.meal){mealTk-=s;if(mealTk<=0){mealTk=1;if(P.dead<=0&&!(HK.pb>0))hrTrue(.02,'Sista måltiden',false);for(const b of BOTS)if(!b.dead&&!(b.pb>0))hkBotDmg(b,b.mhp*.02,'Sista måltiden')}}
   // blodpölar
   for(const p of HKPOOL)p.t-=s;for(let i=HKPOOL.length-1;i>=0;i--)if(HKPOOL[i].t<=0)HKPOOL.splice(i,1);
-  poolTk-=s;if(poolTk<=0){poolTk=1;if(P.dead<=0&&hkInPool(P.x,P.y)){const h0=P.hp;hrTrue(.03,'Blodpöl',false);hkHealBoss(h0-P.hp)}
-   for(const b of BOTS)if(!b.dead&&hkInPool(b.x,b.y)){const d=b.mhp*.03;hkBotDmg(b,d,'Blodpöl');hkHealBoss(d*(S.mhp/Math.max(1,b.mhp)))}}
+  poolTk-=s;if(poolTk<=0){poolTk=1;if(P.dead<=0&&hkInPool(P.x,P.y))hrTrue(.03,'Brinner',false);
+   for(const b of BOTS)if(!b.dead&&hkInPool(b.x,b.y))hkBotDmg(b,b.mhp*.03,'Eld')}
+  // den vansinniga (du) undviker elden
+  if(HK.ins>0&&P.dead<=0){const p=HKPOOL.find(q=>Math.hypot(P.x-q.x,(P.y-q.y)*1.7)<86);if(p){const dx=P.x-p.x,dy=P.y-p.y,d=Math.hypot(dx,dy)||1,nx=P.x+dx/d*220*s,ny=P.y+dy/d*220*s;if(!blocked(nx,ny,12)){P.x=nx;P.y=ny}}}
   // ormyngel
   for(let i=HKS.length-1;i>=0;i--){const o=HKS[i];o.t-=s;o.ph+=s*10;const t=hkTgt(o.id);if(!t||o.t<=0||t.dead>0||t.dead===1){HKS.splice(i,1);continue}
    const d=Math.hypot(t.x-o.x,t.y-o.y);o.f=Math.atan2(t.y-o.y,t.x-o.x);
@@ -2605,7 +2607,9 @@ const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
    const madOnes=[];if(HK.ins>0&&P.dead<=0)madOnes.push(P);for(const b of BOTS)if(b.mad>0&&!b.dead)madOnes.push(b);for(const q of peers.values())if(!q.bot&&q.lk&&q.lk.ins&&!q.dead&&q.z===Z.z)madOnes.push(q);
    for(const b of BOTS){if(b.dead||b.ice||(b.stz||0)>now)continue;
     if(b.mad>0){b.mad-=s;let t=null,bd=1e9;for(const a of allies(b)){const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<bd){bd=d;t=a}}
-     if(t){if(bd>50)go(b,t.x,t.y,150);else{const pp=pre.get(b);if(pp){b.x=pp[0];b.y=pp[1]}b.f=Math.atan2(t.y-b.y,t.x-b.x)}b.madTk-=s;if(bd<70&&b.madTk<=0){b.madTk=1.2;b.swing=.27;
+     const fp=HKPOOL.find(q=>Math.hypot(b.x-q.x,(b.y-q.y)*1.7)<86);if(fp){const dx=b.x-fp.x,dy=b.y-fp.y,d=Math.hypot(dx,dy)||1;go(b,b.x+dx/d*60,b.y+dy/d*60,200)}
+     else if(t){let tx=t.x,ty=t.y;const ahead=HKPOOL.find(q=>{const mx=b.x+(t.x-b.x)*.3,my=b.y+(t.y-b.y)*.3;return Math.hypot(mx-q.x,(my-q.y)*1.7)<90});if(ahead){const a=Math.atan2(t.y-b.y,t.x-b.x)+1.2;tx=b.x+Math.cos(a)*80;ty=b.y+Math.sin(a)*80}
+      if(bd>50)go(b,tx,ty,150);else{const pp=pre.get(b);if(pp){b.x=pp[0];b.y=pp[1]}b.f=Math.atan2(t.y-b.y,t.x-b.x)}b.madTk-=s;if(bd<70&&b.madTk<=0){b.madTk=1.2;b.swing=.27;
       if(t.me)hrTrue(.05,b.n+' (vansinnig)',false);else if(t.b)hkBotDmg(t.b,t.b.mhp*.05,'Vansinne');else if(t.q&&room)room.emit('hkih',{to:t.q.id}).catch(()=>{})}}
      if(b.mad<=0){b.mad=0;delete b.lk.ins}continue}
     // stå inte i en blodpöl
@@ -2620,8 +2624,14 @@ const hkInCloud=(x,y)=>HK.clouds.some(c=>Math.hypot(x-c.x,(y-c.y)/.62)<70);
     if(need){let c=null,cd=1e9;for(const k of HK.clouds){const d=Math.hypot(k.x-b.x,k.y-b.y);if(d<cd){cd=d;c=k}}if(c&&cd>30){go(b,c.x,c.y,200);continue}}}
   }catch(e){}return r};
  // ritning: pölar på marken, ormyngel
- const _vf=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_vf.apply(this,arguments);try{if(!Z||Z.z!=='raid')return r;for(const p of HKPOOL){const a=Math.min(1,p.t/1.5,(10-p.t)*4);g.save();g.globalAlpha=a*.85;const gr=g.createRadialGradient(p.x,p.y,4,p.x,p.y,72);gr.addColorStop(0,'rgba(150,10,30,.95)');gr.addColorStop(.7,'rgba(100,0,20,.75)');gr.addColorStop(1,'rgba(60,0,10,0)');g.fillStyle=gr;g.beginPath();g.ellipse(p.x,p.y,72,42,0,0,7);g.fill();
-   for(let k=0;k<4;k++){const bp=(tm*.8+k*.25)%1;g.strokeStyle='rgba(255,90,110,'+(1-bp)*.7+')';g.lineWidth=1.3;g.beginPath();g.arc(p.x+Math.cos(k*2.3)*34,p.y+Math.sin(k*1.9)*18,2+bp*5,0,7);g.stroke()}g.restore()}}catch(e){}return r};
+ const _vf=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_vf.apply(this,arguments);try{if(!Z||Z.z!=='raid')return r;for(const p of HKPOOL){const a=Math.min(1,p.t/1.5,(10-p.t)*4);g.save();g.globalAlpha=a;
+   const gr=g.createRadialGradient(p.x,p.y,4,p.x,p.y,74);gr.addColorStop(0,'rgba(60,20,5,.9)');gr.addColorStop(.75,'rgba(40,12,4,.7)');gr.addColorStop(1,'rgba(20,6,2,0)');g.fillStyle=gr;g.beginPath();g.ellipse(p.x,p.y,74,43,0,0,7);g.fill();
+   g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(p.x,p.y,4,p.x,p.y,70);gl.addColorStop(0,'rgba(255,140,30,'+(.35+.15*Math.sin(tm*7+p.x))+')');gl.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=gl;g.beginPath();g.ellipse(p.x,p.y,70,40,0,0,7);g.fill();
+   for(let k=0;k<9;k++){const ang=k*.698+p.x*.01,rr=(k%3)*20+8,fx0=p.x+Math.cos(ang)*rr*1.4,fy0=p.y+Math.sin(ang)*rr*.8,ph=(tm*2.2+k*.37)%1,h=22+14*Math.sin(tm*9+k)+(k%2)*10;
+    const fg=g.createLinearGradient(fx0,fy0,fx0,fy0-h);fg.addColorStop(0,'rgba(255,90,10,.85)');fg.addColorStop(.5,'rgba(255,180,40,.6)');fg.addColorStop(1,'rgba(255,240,150,0)');g.fillStyle=fg;
+    g.beginPath();g.moveTo(fx0-7,fy0);g.quadraticCurveTo(fx0-6,fy0-h*.5,fx0+Math.sin(tm*6+k)*4,fy0-h);g.quadraticCurveTo(fx0+6,fy0-h*.5,fx0+7,fy0);g.closePath();g.fill();
+    g.fillStyle='rgba(255,200,90,'+(1-ph)*.8+')';g.fillRect(fx0+Math.sin(k+tm)*6,fy0-h-ph*30,2,2)}
+   g.restore()}}catch(e){}return r};
  const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!Z||Z.z!=='raid')return r;for(const o of HKS){g.save();g.translate(o.x,o.y);g.rotate(o.f);g.strokeStyle='#3d7a2e';g.lineCap='round';g.lineWidth=7;g.beginPath();for(let k=0;k<6;k++){const xx=-k*7,yy=Math.sin(o.ph-k*.9)*4;k?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke();g.strokeStyle='#7ed65a';g.lineWidth=3;g.stroke();g.fillStyle='#5aa04a';g.beginPath();g.ellipse(3,0,6,4.5,0,0,7);g.fill();g.fillStyle='#ffe14d';g.fillRect(5,-2.5,1.6,1.6);g.fillRect(5,1,1.6,1.6);g.restore()}}catch(e){}return r};
 }
 

@@ -47,6 +47,9 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v283 – Claude
+- Själaslukaren: blodpölar → eldområden (brinner 10 s, 250–350 vid nedslag, −3 %/s, bossen läker inte). Den vansinniga (spelare eller bott) undviker elden.
+
 ### v282 – Claude
 - Själaslukarens Blodsugning: alla (spelare + bottar) bedövas 8 s och en stråle går från var och en till bossen i 8 s. Röd = har Giftblod (bossen läker inte, tar 8 %), grön = bossen läker 12 % av den personen. Giftblod syns för andra via lk.hkpb.
 
