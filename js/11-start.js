@@ -1943,13 +1943,20 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 // Försoning: sikta en större ring och släpp. PC: håll in tangenten för att sikta, släpp för att kasta.
 {
  const HL={t:'allyheal',f:.09,aimT:1,ground:1,r:60,range:260,allyAim:1};let NOAIM=0;
+ const FSZ=[];
+ const fszTick=z=>{const f=z.f*Math.pow(.958,z.n);z.n++;z.nx=z.t0+z.n*3000;let n=0;
+  if(P.dead<=0&&Math.hypot(P.x-z.x,P.y-z.y)<=z.r){heal(f);n++}
+  for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-z.x,q.y-z.y)>z.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
+  if(z.n>1)fx.push({k:'ring',x:z.x,y:z.y,r:z.r,c:'#fff3b0',t:.6,m:.6});return n};
+ {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(t>=z.nx&&t-z.t0<10000)fszTick(z)}}catch(e){}}}
+ {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const t=performance.now();for(const z of FSZ){const k=Math.max(0,1-(t-z.t0)/10000);g.save();g.globalAlpha=.18+.15*k;g.fillStyle='#fff3b0';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,0,7);g.fill();g.globalAlpha=.85;g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,-1.5708,-1.5708+6.283*k);g.stroke();g.restore()}}catch(e){}return r}}
  /* v243 · vän-förmågor: sikta en cirkel på en vän (som Heligt ljus). Fiende-förmågor: markmål (aimT) eller riktning (cone). */
  const HS_ALLY={'Helande ström':1,'Förnyelse':1,'Kraftord: Barriär':1,'Kedjeläkning':1,'Läkande hand':1,'Välsignelse':1,'Helig sköld':1,'Läkande ljus':1};
  const HS_FOE={'Storma':{aimT:1},'Exekvera':{aimT:1},'Sköldslag':{aimT:1},'Blind':{aimT:1},'Njurstöt':{aimT:1},'Garrott':{aimT:1},'Ryggstöt':{aimT:1},'Smygattack':{aimT:1},'Dolkkast':{cone:.15,range:500},'Sinnesplåga':{aimT:1},'Smärta':{aimT:1},'Domens slag':{aimT:1}};
  const TF=a=>{if(!a)return a;
   if(a.n==='Heligt ljus')return Object.assign({},a,HL,{d:'Håll in och sikta en cirkel på dig eller en vän, släpp för att läka den med minst liv i cirkeln (9 % av livet)'},NOAIM?{aimT:0}:{});
   if(a.n==='Läkande ljus')return Object.assign({},a,{t:'chainheal',jumps:3,fseq:[.2,.11,.04],f:.2,d:'Läker den som behöver det mest och studsar till 2 kamrater till i närheten: 20 %, 11 % och 4 % av livet. Håll in och sikta för att välja vem den börjar på'},{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
-  if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:260,ringHeal:1,d:'Håll in och sikta en stor ring, släpp för att läka alla i den (18 % av livet)'});
+  if(a.n==='Försoning')return Object.assign({},a,{aim:1,ground:1,r:180,range:260,ringHeal:1,d:'Håll in och sikta en stor ring, släpp: ringen ligger kvar i 10 s och läker alla i den direkt och var 3:e s (varje läkning 4,2 % svagare)'});
   // v243 · håll och släpp även för övriga förmågor (Robin punkt 6)
   if(HS_ALLY[a.n]&&!a.self)return Object.assign({},a,{aimT:NOAIM?0:1,ground:1,r:70,range:450,allyAim:1});
   if(HS_FOE[a.n])return Object.assign({},a,HS_FOE[a.n]);
@@ -1969,9 +1976,9 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
    if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
    const o=allyF;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0}}
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
-   P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;const f=ab.f*S.healm;let n=0;
-   if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r){heal(f);n++}
-   for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-tg.x,q.y-tg.y)>ab.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
+   P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;
+   // Robin 05:23: Försoning ligger kvar på marken i 10 s och läker direkt + var 3:e s; varje läkning 4,2 % svagare än den förra
+   const z={x:tg.x,y:tg.y,r:ab.r,f:ab.f*S.healm,t0:performance.now(),nx:0,n:0,z:Z.z};FSZ.push(z);const n=fszTick(z);
    forsStart(tg.x,tg.y,ab.r,true);if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r)fx.push({k:'pillar',x:P.x,y:P.y,t:.8,m:.8});for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-tg.x,q.y-tg.y)<=ab.r)fx.push({k:'pillar',x:q.x,y:q.y,t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
  }catch(e){}return _ua.apply(this,arguments)}}
  // PC: håll tangent = sikta med musen, släpp = kasta
