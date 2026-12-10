@@ -54,6 +54,11 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v270 · 2026-12-10 · Claude
+**Kategorier:** Paladin, Förmågor
+- Robin (05:32): **Läkande ljus** utan sikte (tryck = kastas direkt på den som behöver mest), studsar 15 % → 7 % → 3,5 % av livet, nedkylning 3 s, 230 mana (fast, `mpFix`, undantag från läkningstaket). Ligger ytterst i `abList`/`spBook`. Test: ingen sikte (`isAim` false), 230 mana dras, nedkylningen 3 s syns på knappen (siffra + mörkning).
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v269 · 2026-12-10 · Claude
 **Kategorier:** Balans, Paladin
 - Robin (05:28): Försoning sänkt – första läkningen **10 % av livet**, sedan 9,6 / 9,2 / 8,8 % (×0,958), totalt ≈ 37,6 % per kast (förut ≈ 92 %).
