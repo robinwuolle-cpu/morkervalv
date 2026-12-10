@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Sken på gearet efter platsnivå (hero.vu), punkt 3 i Robins lista | js/11-start.js (nytt block i slutet), js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-10 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,14 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v242 · 2026-12-10 · Claude
+**Kategorier:** Grafik, Buggfix
+- **Sken på gearet efter platsnivå** (Robins punkt 3): varje synlig plats (vapen, hjälm, axlar, rustning, handskar, stövlar, mantel) lyser efter sin platsnivå i `hero.vu`. Nivå 1–10 ger steg 1, 11–20 steg 2 och så vidare till 41–50, steg 5. Färgerna går vit → grön → blå → lila → guld, och skenet blir starkare och pulserar mer för varje steg. Vapnet får dessutom ljus och gnistor från steg 2. Skenet ersätter det gamla skenet efter raritet (föremål har inga stats längre). Det stängs av med "låga effekter".
+- **Monster börjar inte angripa dig ombord** (ChatGPT #83): ombord är du onåbar redan i monstrens målval. Monstret aggrar inte, gör ingen utfallsrörelse och går hem. Debuffar och timers tickar som vanligt.
+- **Test:** en figur ritad på egen canvas för steg 0–5 (bild i chatten med Robin). `fixLook` släpper igenom `gv`, så andra spelare ser skenet. Ombord: aggro 0, ingen utfallsrörelse, inget tappat liv. Iland anfaller samma monster som vanligt.
+- **Att veta:** nytt fält `lk.gv` (7 siffror 0–5) i utseendet, sätts av `look()`. `lk.gl` betyder nu "platsen lyser". Nya globala: `VG_C`, `VG_S`, `vgTier`, `vgKey`. `recalc` uppdaterar LK/LKF när en platsnivå byter steg. `?v=` för 11-start.js stod kvar på 214 sedan länge och är nu 242, så mobiler inte kör en gammal cachad fil.
+**Filer:** js/11-start.js (block i slutet + ombordvakten), js/10-v11.js (GW i drawHero2/drawHero2Old, stövlar, mantel, vapenljus, BUILD), index.html, test.html, version.json
 
 ### v241 · 2026-12-10 · Claude
 **Kategorier:** Värld, Buggfix

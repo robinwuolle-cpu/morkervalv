@@ -202,7 +202,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=241;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=242;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2258,7 +2258,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const glove=mon?(lk.hd==='Klor'?shadeC(rc.skin,-.1):rc.skin):lk.hd?(so?stc:lk.hdr>=1?RAR[lk.hdr].c:'#6a3a22'):so?stc:plate?shadeC(ac,-.1):skin;
  const trim=so?stc:lk.ar>=1?RAR[lk.ar].c:'#c9a26a',tab=c.col;
  const xt=lk.x||(plate?'Axelskydd':so?(lk.set==='r'||lk.set==='l'?'Kristallaxlar':lk.set==='g'?'Skallaxlar':'Pälskrage'):null),xcol=stc||(lk.x?(lk.xr>=1?RAR[lk.xr].c:'#8d949c'):(lk.ar>=1?RAR[lk.ar].c:'#9aa0a6'));
- const gl=lk.gl|0,GW=b=>{if(gl&b&&!SETG.lowfx){g.shadowColor=TR?TR.g:'#ff9a2e';g.shadowBlur=6+Math.sin(tm*4+b)*3}};
+ const gl=lk.gl|0,gv=lk.gv,GW=b=>{if(!(gl&b)||SETG.lowfx)return;if(gv){const t=+gv[31-Math.clz32(b)]||0;if(!t)return;g.shadowColor=VG_C[t];g.shadowBlur=1+t*1.8+Math.sin(tm*(2.5+t*.5)+b)*(.4+t*.35);return}g.shadowColor=TR?TR.g:'#ff9a2e';g.shadowBlur=6+Math.sin(tm*4+b)*3};
  // 3D → skärm: lat (+ = vänster sida/sköldsidan), fwd framåt, h höjd
  const PR=(lat,fwd,h)=>{const X=lat*cP+fwd*sT,D=fwd*cP-lat*sT;return[X,-h+D*.28,D]};
  // ---- ben ----
@@ -2365,7 +2365,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // ---- mantel ----
  const cape=()=>{if(lk.m==null)return;let cc=TR?shadeC(TR.a,TR.k==='robe'||cls==='paladin'?-.05:-.15):so?(lk.set==='r'||lk.set==='l'?stc:so.a):CAPEC[Math.min(3,lk.m)];if(lk.im)cc='hsl('+((tm*60)%360)+',75%,62%)';
   const gs=typeof GFX!=='undefined'?GFX.gust:0,wv=(run?Math.sin(tm*12)*3:Math.sin(tm*2)*1)+gs*Math.sin(tm*9)*3,cw=.55+.45*Math.abs(cP),tr=-sT*(run?18:8)+gs*6,top=-51,bot=-8+(run?-6:0);
-  g.save();g.translate(-sT*6,0);g.beginPath();g.moveTo(-12*cw,top);g.lineTo(12*cw,top);g.quadraticCurveTo(15*cw+tr*.4,(top+bot)/2,16*cw+tr+wv*.4,bot+wv);g.quadraticCurveTo(tr,bot+4,-16*cw+tr-wv*.4,bot-wv);g.quadraticCurveTo(-15*cw+tr*.4,(top+bot)/2,-12*cw,top);g.closePath();
+  g.save();GW(64);g.translate(-sT*6,0);g.beginPath();g.moveTo(-12*cw,top);g.lineTo(12*cw,top);g.quadraticCurveTo(15*cw+tr*.4,(top+bot)/2,16*cw+tr+wv*.4,bot+wv);g.quadraticCurveTo(tr,bot+4,-16*cw+tr-wv*.4,bot-wv);g.quadraticCurveTo(-15*cw+tr*.4,(top+bot)/2,-12*cw,top);g.closePath();
   const gr=W?W:(()=>{const q=g.createLinearGradient(-16,0,16,0);q.addColorStop(0,shadeC(cc,.15));q.addColorStop(.5,cc);q.addColorStop(1,shadeC(cc,-.35));return q})();cbF(gr,2);
   if(!W){g.strokeStyle=shadeC(cc,-.35);g.lineWidth=1.2;for(const k of [-.45,0,.45]){g.beginPath();g.moveTo(k*20*cw,top+4);g.quadraticCurveTo(k*22*cw+tr*.3,(top+bot)/2,k*24*cw+tr*.8,bot)}g.stroke();g.strokeStyle=lk.m>=2?RAR[Math.min(4,lk.m)].c:'#c9a26a';g.lineWidth=1.8;g.beginPath();g.moveTo(16*cw+tr+wv*.4,bot+wv);g.quadraticCurveTo(tr,bot+4,-16*cw+tr-wv*.4,bot-wv);g.stroke()}g.restore()};
  // ---- vingar och svans (samma som tidigare, flyttade upp till de nya axlarna) ----
@@ -2514,7 +2514,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const glove=mon?(lk.hd==='Klor'?shadeC(rc.skin,-.1):rc.skin):lk.hd?(so?stc:lk.hdr>=1?RAR[lk.hdr].c:'#6a3a22'):so?stc:plate?shadeC(ac,-.1):skin;
  const trim=so?stc:lk.ar>=1?RAR[lk.ar].c:'#c9a26a',tab=c.col;
  const xt=lk.x||(plate?'Axelskydd':so?(lk.set==='r'||lk.set==='l'?'Kristallaxlar':lk.set==='g'?'Skallaxlar':'Pälskrage'):null),xcol=stc||(lk.x?(lk.xr>=1?RAR[lk.xr].c:'#8d949c'):(lk.ar>=1?RAR[lk.ar].c:'#9aa0a6'));
- const gl=lk.gl|0,GW=b=>{if(gl&b&&!SETG.lowfx){g.shadowColor=TR?TR.g:'#ff9a2e';g.shadowBlur=6+Math.sin(tm*4+b)*3}};
+ const gl=lk.gl|0,gv=lk.gv,GW=b=>{if(!(gl&b)||SETG.lowfx)return;if(gv){const t=+gv[31-Math.clz32(b)]||0;if(!t)return;g.shadowColor=VG_C[t];g.shadowBlur=1+t*1.8+Math.sin(tm*(2.5+t*.5)+b)*(.4+t*.35);return}g.shadowColor=TR?TR.g:'#ff9a2e';g.shadowBlur=6+Math.sin(tm*4+b)*3};
  // 3D → skärm: lat (+ = vänster sida/sköldsidan), fwd framåt, h höjd
  const PR=(lat,fwd,h)=>{const X=lat*cP+fwd*sT,D=fwd*cP-lat*sT;return[X,-h+D*.28,D]};
  // ---- ben ----
@@ -2531,7 +2531,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const drawLeg=l=>{const bare=lk.b==null,bt=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];
   rigLimb(l.hip,l.kn,6.2*LW,5*LW,W||pants,W);h2ball(l.kn,2.6,W||shadeC(pants,.1),W);
   if(bare)rigLimb(l.kn,l.an,5*LW,4*LW,W||skin,W);
-  else{rigLimb(l.kn,bt,5*LW,5.4*LW,W||bootc,W);rigLimb(bt,l.an,5.4*LW,4.6*LW,W||bootc,W);g.fillStyle=W||shadeC(bootc,.3);g.fillRect(bt[0]-3.3,bt[1]-1,6.6,2)}
+  else{GW(32);rigLimb(l.kn,bt,5*LW,5.4*LW,W||bootc,W);rigLimb(bt,l.an,5.4*LW,4.6*LW,W||bootc,W);g.fillStyle=W||shadeC(bootc,.3);g.fillRect(bt[0]-3.3,bt[1]-1,6.6,2);g.shadowBlur=0}
   // fot med tår + fotvalv (barfota = hud, annars stövel)
   const fx=l.to[0]-l.an[0],fy=l.to[1]-l.an[1],fc2=bare?skin:bootc;
   g.save();g.translate(l.an[0],l.an[1]);g.rotate(Math.atan2(fy,fx));
@@ -2637,7 +2637,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // ---- mantel ----
  const cape=()=>{if(lk.m==null)return;let cc=TR?shadeC(TR.a,TR.k==='robe'||cls==='paladin'?-.05:-.15):so?(lk.set==='r'||lk.set==='l'?stc:so.a):CAPEC[Math.min(3,lk.m)];if(lk.im)cc='hsl('+((tm*60)%360)+',75%,62%)';
   const gs=typeof GFX!=='undefined'?GFX.gust:0,wv=(run?Math.sin(tm*12)*3:Math.sin(tm*2)*1)+gs*Math.sin(tm*9)*3,cw=.55+.45*Math.abs(cP),tr=-sT*(run?18:8)+gs*6,top=-51,bot=-8+(run?-6:0);
-  g.save();g.translate(-sT*6,0);g.beginPath();g.moveTo(-12*cw,top);g.lineTo(12*cw,top);g.quadraticCurveTo(15*cw+tr*.4,(top+bot)/2,16*cw+tr+wv*.4,bot+wv);g.quadraticCurveTo(tr,bot+4,-16*cw+tr-wv*.4,bot-wv);g.quadraticCurveTo(-15*cw+tr*.4,(top+bot)/2,-12*cw,top);g.closePath();
+  g.save();GW(64);g.translate(-sT*6,0);g.beginPath();g.moveTo(-12*cw,top);g.lineTo(12*cw,top);g.quadraticCurveTo(15*cw+tr*.4,(top+bot)/2,16*cw+tr+wv*.4,bot+wv);g.quadraticCurveTo(tr,bot+4,-16*cw+tr-wv*.4,bot-wv);g.quadraticCurveTo(-15*cw+tr*.4,(top+bot)/2,-12*cw,top);g.closePath();
   const gr=W?W:(()=>{const q=g.createLinearGradient(-16,0,16,0);q.addColorStop(0,shadeC(cc,.15));q.addColorStop(.5,cc);q.addColorStop(1,shadeC(cc,-.35));return q})();cbF(gr,2);
   if(!W){g.strokeStyle=shadeC(cc,-.35);g.lineWidth=1.2;for(const k of [-.45,0,.45]){g.beginPath();g.moveTo(k*20*cw,top+4);g.quadraticCurveTo(k*22*cw+tr*.3,(top+bot)/2,k*24*cw+tr*.8,bot)}g.stroke();g.strokeStyle=lk.m>=2?RAR[Math.min(4,lk.m)].c:'#c9a26a';g.lineWidth=1.8;g.beginPath();g.moveTo(16*cw+tr+wv*.4,bot+wv);g.quadraticCurveTo(tr,bot+4,-16*cw+tr-wv*.4,bot-wv);g.stroke()}g.restore()};
  // ---- vingar och svans (samma som tidigare, flyttade upp till de nya axlarna) ----
@@ -3208,7 +3208,7 @@ function gRunes(x,y,set,tm){const so=SETC[set];if(!so)return;const c=so.t||so.a;
  const jit=ref===P&&GFX.hurtT>0?(Math.random()-.5)*4*GFX.hurtT/.25:0;g.translate(x+jit,y+by);g.rotate(lean);g.scale(sx,sy);g.translate(-x,-y);
  try{_dh.apply(this,arguments)}finally{g.restore();GFX_EX=''}
  if(!lk||!q)return;const side=Math.cos(f)>=0?1:-1,R=Math.random;
- if((lk.gl|0)&1){const c=lk.wf&&FXC&&FXC[lk.wf]?FXC[lk.wf][0]:'#ff9a2e';if(R()<.25*q)gP({x:x+side*12+(R()-.5)*10,y:y-30-R()*20,vy:-30,t:.7,c,s:2.2,glow:1});GFX.lights.push({x:x+side*10,y:y-30,r:60,c,a:.35})}
+ if((lk.gl|0)&1){const vt=lk.gv?+lk.gv[0]||0:2.5,c=lk.wf&&FXC&&FXC[lk.wf]?FXC[lk.wf][0]:lk.gv?VG_C[vt]||'#ff9a2e':'#ff9a2e';if(vt>1&&R()<.05*vt*q)gP({x:x+side*12+(R()-.5)*10,y:y-30-R()*20,vy:-30,t:.7,c,s:1.6+vt*.3,glow:1});if(vt)GFX.lights.push({x:x+side*10,y:y-30,r:28+vt*6,c,a:.05+vt*.04})}
  const best=Math.max(lk.ar|0,lk.hr|0,lk.xr|0,lk.hdr|0);if(best>=2&&R()<.02*q*best)gP({x:x+(R()-.5)*20,y:y-12-R()*34,t:.45,m:.45,c:RAR[best].c,k:'star',s:2.2})}}
 {const _dm=drawMob;drawMob=function(m,tm){const q=GQ();if(!q)return _dm(m,tm);const boss=m.boss||m.wb||m.raidb;
  if(boss&&m.mhp>0&&m.hp/m.mhp<.3&&!m.dead){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3+.15*Math.sin(tm*6);const r=(m.r||40)*4;g.drawImage(spr('#ff2a0a'),m.x-r,m.y-r*.9,r*2,r*1.5);g.restore();if(Math.random()<.25)gP({x:m.x+(Math.random()-.5)*m.r*2,y:m.y-Math.random()*m.r*2,vy:-40,t:1,c:'rgba(40,30,30,.6)',s:6,k:'sq'})}

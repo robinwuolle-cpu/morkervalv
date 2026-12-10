@@ -1913,5 +1913,22 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 // ===== Båt (#70 punkt 4): ombord kan monster varken aggra eller träffa spelaren =====
 {
  {const _h=hurtP;hurtP=function(d,pvp,src){if(P.boat&&!pvp)return;return _h.apply(this,arguments)}}
- {const _m=mobAI;mobAI=function(m,dt){if(P.boat&&m&&!m.pet){m.aggro=0;const r=_m.apply(this,arguments);m.aggro=0;return r}return _m.apply(this,arguments)}}
+ /* v242 · ombord är spelaren onåbar för monstren redan i målvalet (ChatGPT #83): bas-AI:n kollar P.dead<=0 innan aggro/angrepp,
+    så P.dead sätts tillfälligt till ett litet positivt tal under anropet. Debuffar och timers tickar som vanligt, monstret går hem. */
+ {const _m=mobAI;mobAI=function(m,dt){if(P.boat&&m&&!m.pet&&P.dead<=0){const pd=P.dead;P.dead=1e-6;try{return _m.apply(this,arguments)}finally{P.dead=pd;m.aggro=0}}return _m.apply(this,arguments)}}
 }
+
+/* v242 · Sken på gearet efter platsnivå (Robin): varje synlig plats lyser starkare ju högre platsnivå
+   (hero.vu) den har. Nivå 1–10 → steg 1 … 41–50 → steg 5, med färgen vit → grön → blå → lila → guld.
+   Skickas med utseendet som lk.gv (7 siffror: vapen, hjälm, axlar, rustning, handskar, stövlar, mantel)
+   så andra ser det. Ersätter det gamla skenet efter raritet (föremål har inga stats längre).
+   Ritas i drawHero2/drawHero2Old (GW) utan nya objekt per bildruta; av med "låga effekter". */
+const VG_C=['','#e6eef5','#6fe07a','#5aa8ff','#b46bff','#ffb43a'],VG_S=['vapen','hjalm','axlar','rustning','handskar','stovlar','mantel'];
+function vgTier(n){n=n|0;return n<=0?0:Math.min(5,Math.ceil(n/10))}
+{const _lkV=look;look=function(){const o=_lkV.apply(this,arguments);try{if(o&&hero){const up=hero.vu||{};let gl=0,gv='';
+ for(let i=0;i<VG_S.length;i++){const t=hero.eq&&hero.eq[VG_S[i]]?vgTier(up[VG_S[i]]):0;gv+=t;if(t)gl|=1<<i}
+ if(gl){o.gl=gl;o.gv=gv}else{delete o.gl;delete o.gv}}}catch(e){}return o}}
+{const _flV=fixLook;fixLook=function(l){const o=_flV(l);if(o&&l&&typeof l.gv==='string'&&/^[0-5]{7}$/.test(l.gv))o.gv=l.gv;return o}}
+/* v242 · ny platsnivå → uppdatera utseendet direkt (jämför bara 7 tecken, ingen allokering i onödan) */
+function vgKey(){const up=(hero&&hero.vu)||{};let s='';for(const k of VG_S)s+=hero&&hero.eq&&hero.eq[k]?vgTier(up[k]):0;return s}
+{const _rcV=recalc;recalc=function(){const r=_rcV.apply(this,arguments);try{if(hero&&typeof LK==='object'&&LK){const k=vgKey();if((LK.gv||'0000000')!==k){LK=look();try{LKF=lkFull()}catch(e){}}}}catch(e){}return r}}
