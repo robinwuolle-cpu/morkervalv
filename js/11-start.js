@@ -1776,7 +1776,22 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const voGain=(n,why)=>{hero.vo=(hero.vo|0)+n;try{pop(P.x,P.y-110,'+'+n+' valvorber'+(why?' ('+why+')':''),'#9fd0ff')}catch(e){}try{save&&save()}catch(e){}};
  let lastDeath=0;{const _di=die;die=function(){const was=P.dead>0,r=_di.apply(this,arguments);if(!was&&P.dead>0)lastDeath=Date.now();return r}}
  const clean=min=>Date.now()-lastDeath>min*60000;
- {const _dd=dungDone;dungDone=function(){const r=_dd.apply(this,arguments);try{let n=10,w=[];if(clean(10)){n+=5;w.push('inga dödsfall')}const dm=P.dm;if(dm&&dm.t0&&dm.lim&&Date.now()-dm.t0<=dm.lim){n+=3;w.push('snabb')}voGain(n,w.join(', '))}catch(e){}return r}}
+ const voDungeon=()=>{
+  let n=10,w=[];
+  if(clean(10)){n+=5;w.push('inga dödsfall')}
+  const dm=P.dm;
+  if(dm&&dm.t0&&dm.lim&&Date.now()-dm.t0<=dm.lim){n+=3;w.push('snabb')}
+  voGain(n,w.join(', '));
+ };
+ {const _dd=dungDone;dungDone=function(){const r=_dd.apply(this,arguments);try{voDungeon()}catch(e){}return r}}
+ {const _reward=reward;reward=function(m){
+  const z=Z&&Z.z,D=z&&VD[z];
+  const final=hero&&D&&!D.raid&&!isDung(z)&&m&&!m.rewarded&&
+   m.cid===(D.old?'urs':z)+':boss'+(D.bossN||5);
+  const result=_reward.apply(this,arguments);
+  if(final&&m.rewarded)voDungeon();
+  return result;
+ }}
  {const _al=avLoot;avLoot=function(){const wk=weekNo(),had=hero.cnt&&(hero.cnt.rlk|0)===wk;const r=_al.apply(this,arguments);try{if(!had){let n=40;if(clean(15))n+=20;voGain(n,clean(15)?'inga dödsfall':'')}}catch(e){}return r}}
  // ---- panel: Platsuppgradering ----
  PANELS.vorb=function(T){try{T.textContent='Platsuppgradering'}catch(e){}const up=hero.vu||(hero.vu={});let tot=0;VO_SLOTS.forEach(k=>tot+=up[k]|0);

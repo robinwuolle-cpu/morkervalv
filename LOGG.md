@@ -24,7 +24,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Claude | Båten (#70 p.1–3): bryggor vid Dammen, Skytteln medurs, vattenglapp | js/1-grund.js, js/10-v11.js (båtdelen ~rad 1380–1500) | 2026-12-10 |
-| ChatGPT | Valvorber efter sista bossen i namngivna Normal-dungeons | js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-10 |
 
 ## Att göra (från Robin)
 
@@ -55,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v240 · 2026-12-10 · ChatGPT
+**Kategorier:** Buggfix, Innehåll
+- Sista bossen i Urskogen och övriga namngivna Normal-dungeons ger valvorber i den ordinarie bossbelöningen. Tidigare gav endast de äldre zonerna med dung-prefix valvorber genom dungeonbelöningen.
+- **Att veta:** beloppet räknas med den befintliga dungeonformeln. Raidens separata veckobelöning ligger kvar. Testat i Isgrottan och Urskogen samt kontrollerat att raidbossen inte får en extra dungeonbelöning.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
 
 ### v239 · 2026-12-10 · Claude
 **Kategorier:** Båt, Buggfix
