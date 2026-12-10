@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=277;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=278;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1066,7 +1066,7 @@ const DM={x:0,y:0,r:58,raidb:1,drb:1,boss:1,hp:1,mhp:1,lv:62,db:{},t:3,hit:0,dea
 let drRemote=null,drLastK=null,drLastPh=-1,drOn=0,drMeleeCd=0,drStack=0,drStackT=0,drFree=0,drAlt=0;const DEV=new Map();
 const drPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0,ro:myRole()}];for(const q of peers.values())if(q.z==='drake')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg'});return a};
 const drTargetable=()=>!DM.dead&&!DM.fly&&DM.mhp>1&&DM.ph>0;
-function drReset(n){Object.assign(DR,{mhp:Math.round(DRP.hp*(.4+.6*Math.max(1,n))),x:Z.drHome.x,y:Z.drHome.y,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,pt:0,ev:[],thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0,init:1});DR.hp=DR.mhp}
+function drReset(n){Object.assign(DR,{mhp:Math.round(DRP.hp*3.4),x:Z.drHome.x,y:Z.drHome.y,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,pt:0,ev:[],thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0,init:1});DR.hp=DR.mhp}
 function drOut(){return{h:Math.round(DR.hp),m:DR.mhp,x:Math.round(DR.x),y:Math.round(DR.y),f:Math.round(DR.f*100)/100,tg:DR.tg,ph:DR.ph,fl:DR.fly,dd:DR.dd,k:DR.k,pt:DR.pt,en:DR.en,mo:DR.mo,ev:DR.ev.slice(-30)}}
 function drIn(s){if(!s||typeof s!=='object')return null;const n=v=>Number.isFinite(+v)?+v:0;
  return{h:n(s.h),m:n(s.m),x:n(s.x),y:n(s.y),f:n(s.f),tg:String(s.tg||'').slice(0,60),ph:Math.max(0,Math.min(5,n(s.ph)|0)),fl:s.fl?1:0,dd:s.dd?1:0,k:n(s.k),pt:n(s.pt),en:s.en?1:0,mo:String(s.mo||'').slice(0,60),
@@ -1287,7 +1287,7 @@ function raIn(s){if(!s||typeof s!=='object'||!Array.isArray(s.ts))return null;co
   kl:(Array.isArray(s.kl)?s.kl:[]).slice(0,8).filter(k=>k&&typeof k==='object').map(k=>({i:Math.max(0,Math.min(3,n(k.i)|0)),n:Math.max(1,Math.min(4,n(k.n)|0)),k:n(k.k),df:Math.max(0,Math.min(2,n(k.df)|0))}))}}
 const raState=()=>RA.lead&&RA.init?raOut():raRemote;
 function raSummon(ps){const list=[0,1,2,3].filter(i=>RA.ts[i]===1),n=list.length,M=raMul(n),df=DIFF[RA.df];
- for(const i of list){const rb=RB[i],t=Z.rtorch[i],mhp=Math.round(6000*(.6+.6*Math.max(1,ps.length))*rb.hp*df.hp*M.hp);RA.ts[i]=2;
+ for(const i of list){const rb=RB[i],t=Z.rtorch[i],mhp=Math.round(6000*3.6*rb.hp /* fast liv, ingen skalning efter antal spelare */*df.hp*M.hp);RA.ts[i]=2;
   RA.bs.push({i,n,hp:mhp,mhp,x:t.x+(20.5*T-t.x)*.35,y:t.y+(20.5*T-t.y)*.35,tg:'',aocd:3,ao:[],aid:0})}}
 function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.rit>0){RA.rit-=dt;if(RA.rit<=0){RA.rit=0;raSummon(ps)}}

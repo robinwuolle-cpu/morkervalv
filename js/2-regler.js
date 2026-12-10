@@ -355,7 +355,7 @@ const DIFF=[{n:'Normal',hp:1,dmg:1,ilv:0},{n:'Heroisk',hp:2,dmg:1.5,ilv:10},{n:'
 const BM={x:0,y:0,r:46,boss:1,raidb:1,hp:1,mhp:1,t:3,ph:0,hit:0,lunge:0,el:0,lv:30,dead:1,db:{},st:0};
 const B={hp:0,mhp:0,x:0,y:0,tg:'',ao:[],k:0,dead:0,rt:0,aocd:4,aoid:0,init:0,st:0,df:0,pt:0};
 let leaderNow=false,lastK=null,meleeCd=0,remoteB=null,addT=8;const aoeSeen=new Map();
-function initBoss(n){const rb=RB[B.st],df=DIFF[B.df];B.mhp=Math.round(6000*(.6+.6*Math.max(1,n))*rb.hp*df.hp);B.hp=B.mhp;B.x=Z.boss.x;B.y=Z.boss.y;B.dead=0;B.ao=[];B.aocd=4;B.init=1;if(B.st===0)B.pt=0}
+function initBoss(n){const rb=RB[B.st],df=DIFF[B.df];B.mhp=Math.round(6000*3.6*rb.hp*df.hp);B.hp=B.mhp;B.x=Z.boss.x;B.y=Z.boss.y;B.dead=0;B.ao=[];B.aocd=4;B.init=1;if(B.st===0)B.pt=0}
 function bossState(){return leaderNow?{h:B.hp,m:B.mhp,x:B.x,y:B.y,tg:B.tg,ao:B.ao,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt}:remoteB}
 function raidPlayers(){const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0,ro:typeof myRole==='function'?myRole():''}];for(const q of peers.values())if(q.z==='raid')a.push({id:q.id,x:q.x,y:q.y,dead:q.dead,ro:(q.lk&&q.lk.ro)||(q.bot&&q.role)||'dmg'});if(typeof BOTS!=='undefined'&&Z&&Z.z==='raid')for(const b of BOTS)if(!a.some(x=>x.id===b.id))a.push({id:b.id,x:b.x,y:b.y,dead:!!b.dead,ro:b.role==='heal'?'heal':b.role});return a}
 function raidUpdate(dt,now){
