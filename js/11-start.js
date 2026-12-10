@@ -2390,7 +2390,7 @@ const GW_R=170;
    if(!w.cast&&now>=w.next){w.cast=now;w.spin=now+3000;w.end=now+5000;w.h=[now+3500,now+4500];w.x=m.x;w.y=m.y;pop(m.x,m.y-m.r*2-40,'Virvelvind!','#ff5a3a');try{snd('warn')}catch(e){}}
    if(w.cast){w.x=m.x;w.y=m.y;
     while(w.h.length&&now>=w.h[0]){w.h.shift();const dmg=430+Math.random()*99;fx.push({k:'ring',x:m.x,y:m.y,r:GW_R,c:'#ff3a2a',t:.4,m:.4});
-     if(P.dead<=0&&Math.hypot(P.x-m.x,P.y-m.y)<=GW_R)hurtP(dmg);
+     if(P.dead<=0&&Math.hypot(P.x-m.x,P.y-m.y)<=GW_R)gvHurt(dmg);
      for(const t of BOTS)if(!t.dead&&Math.hypot(t.x-m.x,t.y-m.y)<=GW_R)botHurt(t,dmg*(t.mhp/Math.max(1,S.mhp)))}
     if(now>=w.end){w.cast=0;w.next=now+15000+Math.random()*8000}}}
  }else if(gvSeen&&!gvSkel&&RA.ts&&RA.ts[0]===3){gvSkel=1;gvSeen=0;delete GWW[0];const w=GWW._last||{x:P.x,y:P.y};
