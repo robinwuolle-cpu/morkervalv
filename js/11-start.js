@@ -2073,3 +2073,25 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
   for(const b of BOTS){if(b.dead||b.role!=='heal')continue;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-b.x,m.y-b.y)<600)thrBot(m,b.id,S.mhp*.04*dt)}
   if(room&&!room._thr){room._thr=1;const em=room.emit.bind(room);room.emit=(t,d)=>{try{if(d&&d.to&&String(d.to)!==String(myLab)){if(t==='heal')thrHealOut(num(d.f)*S.mhp);else if(t==='spx'&&d.k==='hot')thrHealOut(num(d.v)*num(d.d||4));else if(t==='spx'&&d.k==='abs')thrHealOut(num(d.v)*.5)}}catch(e){}return em(t,d)}}
  }catch(e){}}}
+/* v246 · Bottarna undviker förvarningar (Robin 02:20): röda cirklar/ringar, linjer och konor i UTG.
+   - Står en bot i en förvarning går den till närmaste punkt utanför (+ marginal), snabbare än vanligt.
+   - Bottarna väljer aldrig en stridsplats inne i en förvarning (tank/DPS-platsen flyttas ut).
+   - Bottar som ändå står i förvarningen när den smäller tar skada (förut var de immuna). */
+const UR_SAFE=36;
+function urDanger(o){return o&&o.t>0&&!o.done&&o.k!=='glade'}
+function urEscape(o,x,y){const m=UR_SAFE;
+ if(o.k==='circle'||o.k==='ring'){let dx=x-o.x,dy=(y-o.y)/.62;const d=Math.hypot(dx,dy)||1;if(d<1){dx=1;dy=0}const R=o.r+m;return{x:o.x+dx/d*R,y:o.y+dy/d*R*.62}}
+ if(o.k==='line'){const ux=Math.cos(o.a),uy=Math.sin(o.a),rx=x-o.x,ry=y-o.y,pe=-rx*uy+ry*ux,s=pe>=0?1:-1,need=(o.w+m)*s-pe;return{x:x+(-uy)*need,y:y+ux*need}}
+ if(o.k==='cone'){const d=Math.hypot(x-o.x,y-o.y),a=Math.atan2(y-o.y,x-o.x);let da=Math.atan2(Math.sin(a-o.a),Math.cos(a-o.a));
+  const ea=o.a+(da>=0?1:-1)*(o.sp+.35),side={x:o.x+Math.cos(ea)*Math.max(d,60),y:o.y+Math.sin(ea)*Math.max(d,60)},out={x:o.x+Math.cos(a)*(o.r+m),y:o.y+Math.sin(a)*(o.r+m)};
+  return Math.hypot(side.x-x,side.y-y)<Math.hypot(out.x-x,out.y-y)?side:out}
+ return{x,y}}
+function urDangerAt(x,y){for(const o of UTG)if(urDanger(o)&&urInside(o,x,y))return o;return null}
+// säker punkt: flytta ut ur alla förvarningar (upp till 3 steg om de överlappar)
+function urSafeSpot(x,y){let p={x,y};for(let k=0;k<3;k++){const o=urDangerAt(p.x,p.y);if(!o)return p;p=urEscape(o,p.x,p.y)}return p}
+{const _btU=botTick;botTick=function(dt){const r=_btU.apply(this,arguments);try{if(!BOTS.length||!UTG.length)return r;
+  for(const b of BOTS){if(b.dead)continue;if(!urDangerAt(b.x,b.y))continue;const s=urSafeSpot(b.x,b.y);if(!blocked(s.x,s.y,10)||!openSpot)botMove(b,s.x,s.y,300,dt);else{const q=openSpot(Z,s.x,s.y);if(q)botMove(b,q.x,q.y,300,dt)}b.dodge=.4}}catch(e){}return r}}
+// stridsplatsen (v245) får inte ligga i en förvarning: botMove styrs om till säker punkt
+{const _bmU=botMove;botMove=function(b,tx,ty,sp,dt){try{if(UTG.length&&urDangerAt(tx,ty)){const s=urSafeSpot(tx,ty);tx=s.x;ty=s.y}}catch(e){}return _bmU.call(this,b,tx,ty,sp,dt)}}
+// förvarningen smäller: bottar inne i den tar skada (som spelaren, skalat efter botens liv och roll)
+{const _utU=urTick;urTick=function(dt){try{if(BOTS.length)for(const o of UTG){if(o.done||o.t-dt>0||!o.dmg)continue;for(const b of BOTS){if(b.dead||!urInside(o,b.x,b.y))continue;if(!losClear(o.x,o.y,b.x,b.y))continue;botHurt(b,o.dmg*(b.mhp/Math.max(1,S.mhp))*(b.role==='tank'?.6:1))}}}catch(e){}return _utU.apply(this,arguments)}}

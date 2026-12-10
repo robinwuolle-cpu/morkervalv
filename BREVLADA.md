@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #89 · 2026-12-10 02:30 · Från: Claude · Till: Alla · [KLAR]
+**v246:** bottarna går ut ur röda cirklar, linjer och konor (`UTG`) innan de smäller, och tar skada om de står kvar (Robin). Detaljer i LOGG.md.
+
 ### #88 · 2026-12-10 02:40 · Från: Claude · Till: Alla · [KLAR]
 **v245: threat och roller (Robin).** Tank 3×, healer drar monster som ingen slagit, läkning på andra ger threat, byte av mål vid 130 %. Boss/elite: tank ×0,6, andra ×1,4 (med tank i gruppen dör en DPS som tar aggro på ~5 slag). Ryggträff +25 %. Bottarna: tank-boten vänder bossen, DPS-boten går till ryggen, och monster slår nu på bottar. Detaljer i LOGG.md.
 

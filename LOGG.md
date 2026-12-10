@@ -54,6 +54,17 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v246 · 2026-12-10 · Claude
+**Kategorier:** Bottar, Strid
+- **Bottarna undviker förvarningar** (Robin 02:20). Gäller alla förvarningar i `UTG` (cirklar, ringar, linjer, konor) som dungeonbossarna använder via `urTel`.
+  - En bot som står i en förvarning går till närmaste säkra punkt (36 px marginal) i snabbare fart.
+  - Bottarna väljer aldrig en stridsplats inne i en förvarning: `botMove` styrs om till en säker punkt.
+  - Bottar som står kvar när förvarningen smäller tar skada (skalat efter botens liv, tanken ×0,6). Förut var de immuna.
+  - Draken och raiden har egna system och påverkas inte.
+- **Test:** en röd cirkel på tank-boten och en kon över DPS-boten. Båda var ute inom 0,4 s och tog ingen skada av smällen. En fryst bot i en cirkel tog 17 %.
+- **Att veta:** nya globala `urEscape`, `urDangerAt`, `urSafeSpot`, `urDanger`. `botTick`, `botMove` och `urTick` är lindade. Skogens källa (`glade`) räknas inte som fara.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
 ### v245 · 2026-12-10 · Claude
 **Kategorier:** Strid, Bottar, Balans
 - **Threat och roller** (Robin 02:06):
