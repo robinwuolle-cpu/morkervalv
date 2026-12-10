@@ -47,6 +47,12 @@ Se LOGG v241. Skytteln går medurs runt världen, en brygga vid Dammen, filer pe
 ## NÄSTA UPPGIFT (Robin 2026-12-10 00:14) – DELVIS KLAR i v234 (Heligt ljus, Läkande ljus, Försoning, PC-håll). Kvar: aggro-prioritet i Heligt ljus, fler animationer, gå igenom övriga klassers förmågor.
 Se BREVLADA.md #67: sikta med håll-och-släpp (Heligt ljus, Ljusbarriär, Försoning, alla förmågor där det går), Läkande ljus studsar till 3 (20/11/4 %) med ljusbåge. Kvällens ändringar v223–v233 (stat-system, nerfar, 4 klasser) står i LOGG.md.
 
+## Läget 2026-12-10 03:00 (Claude)
+- **Klart i natt (Claude):** v241 båten, v242 sken efter platsnivå, v243 håll och släpp + aggro-prioritet + Försoning + Ljusflöde-mana, v244 siktesmarkör per förmåga (siktet börjar på spelaren), v245 threat/roller/ryggträff/bottpositioner, v246 bottar undviker förvarningar (UTG). Detaljer i LOGG.md.
+- **Muse:** v247 (bottarnas förmågor + skeletthäst) ligger på main. Del 2–4 kommer på grenen `muse-1-6`. Den fanns inte kl 02:55. Robin vill att Claude slår ihop den till main när den kommer (BREVLADA #77/#81).
+- **Kvar på Robins lista:** punkt 4 (specialeffekter på föremål, med Muse) och punkt 5 (valvorber för mekaniker). Punkt 2 (balans) har ChatGPT.
+- **Robins öppna önskemål:** inga utöver listan. Draken och raiden har egna attacksystem som bottarna inte undviker än (fråga Robin om det ska göras).
+
 ## Läget 2026-12-09
 - **Senaste versioner:**
   - v193: föremålsvyn på mobil.
