@@ -197,6 +197,13 @@ const fixList=(a,n)=>(Array.isArray(a)?a:[]).map(fixItem).filter(Boolean).slice(
 function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=newHero(clean(h.name||'Hjälte').slice(0,16)||'Hjälte',h.cls,h.race);n.id=clean(h.id).slice(0,40)||'gammal';
  for(const k of SLOTS){const it=fixItem(h.eq&&h.eq[k]);if(it&&it.s===k)n.eq[k]=it}
  n.lvl=Math.max(1,Math.min(60,num(h.lvl,1)|0));n.xp=Math.max(0,num(h.xp));n.gold=Math.max(0,num(h.gold)|0);n.pots=Math.max(0,num(h.pots)|0);
+ // Valvorber och platsnivåer finns i sparfilen sedan v223.
+ n.vo=Math.max(0,Math.min(2147483647,Math.floor(num(h.vo))));
+ n.vu={};
+ for(const k of [...SLOTS,'skold']){
+  const level=Math.max(0,Math.min(50,Math.floor(num(h.vu&&h.vu[k]))));
+  if(level>0)n.vu[k]=level;
+ }
  n.bag=fixList(h.bag,BAG);n.bank=fixList(h.bank,48);n.kills=num(h.kills)|0;n.honor=Math.max(0,num(h.honor)|0);n.pvpk=num(h.pvpk)|0;n.raids=num(h.raids)|0;n.t=num(h.t);
  for(const k in MATN)n.mat[k]=Math.max(0,num(h.mat&&h.mat[k])|0);for(const k in n.prof)n.prof[k]=Math.max(1,Math.min(100,num(h.prof&&h.prof[k],1)));for(const k of [...Object.keys(n.elix),...FOODK])n.elix[k]=Math.max(0,num(h.elix&&h.elix[k])|0);
  if(Array.isArray(h.app))n.app=fixAp(h.app);n.unl=(Array.isArray(h.unl)?h.unl:[]).map(String).filter(x=>x.length<24).slice(0,120);n.pets=(Array.isArray(h.pets)?h.pets:[]).filter(k=>PETS[k]);n.pet=n.pets.includes(h.pet)?h.pet:'';

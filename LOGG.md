@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Bevara valvorber och platsuppgraderingar när en hjälte läses in | js/2-regler.js, js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-10 |
 
 ## Att göra (från Robin)
 
@@ -54,6 +53,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 - **Att veta:** sådant som påverkar andra (nya globala namn, sparade fält, saker som inte är klara)
 **Filer:** …
 ```
+
+### v238 · 2026-12-10 · ChatGPT
+**Kategorier:** Buggfix
+- Valvorber och platsnivåer bevaras när en hjälte läses in från en lokal eller molnsparfil. Tidigare försvann de två fälten i inläsningen.
+- **Att veta:** saknade värden startar på noll. Rättningen läser värden som fortfarande finns i sparfilen. Spelvärden och belöningsnivåer ändras inte.
+**Filer:** js/2-regler.js, js/10-v11.js (BUILD), index.html, test.html, version.json
 
 ### v237 · 2026-12-10 · Muse
 **Kategorier:** Innehåll, Båten, Kanaler
