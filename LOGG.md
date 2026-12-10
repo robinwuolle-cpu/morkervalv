@@ -47,6 +47,10 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v304 – Claude
+- Egna muspekare på dator (CUR i 11-start.js, ritade på canvas): guldpil, svärd (monster), rött svärd (fiendespelare), hacka (malmåder), ört (blommor), hand med guldmynt (handlare/AH/kvartermästare m.fl.), pratbubbla med ! (questgivare/anslagstavla), pratbubbla (NPC), hand (kista), virvel (portal/dörr/waypoint), nyckel (bank), bok (lärare/förtrollerska/smed), grönt plus (kamrat när en heal är redo). Grå version när det är utom räckhåll. Hårkors när man siktar.
+- Ljuspölen kan nu tas av healern själv också.
+
 ### v303 – Claude
 - Missad siktad heal (alla klasser, allyAim) blir en gyllene ljuspöl i 3 s med sken uppåt och plustecken. Första kamrat (spelare/bott, ej healern, ej fiende) som går in får hela healen. Nät: 'hpool'/'hpoolt'. Bottar under 85 % liv går till närmaste pöl.
 - Träffar en siktad heal en kamrat (direkt eller via pölen) får healern tillbaka 5 % av maxmana.

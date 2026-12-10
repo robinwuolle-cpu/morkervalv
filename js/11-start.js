@@ -2770,7 +2770,7 @@ function dawnHelm(V,tm,face,fz,W,psi){const fx=face.x,vis=face.z>-.25,G=W||null;
 {const _fl=fixLook;fixLook=function(l){const o=_fl(l);if(l&&l.dh)o.dh=1;return o}}
 
 // ===== Missad heal blir en gyllene ljuspöl i 3 s (Robin 13:07) =====
-// första kamrat (spelare eller bott, aldrig healern själv eller fiender) som går in i pölen får hela healen; healern får 5 % mana tillbaka vid träff
+// första som går in (spelare, bott eller healern själv – Robin 13:13; aldrig fiender) som går in i pölen får hela healen; healern får 5 % mana tillbaka vid träff
 const HPOOL=[];let hpoolN=0,hpoolOn=0;
 function hpoolMana(){if(!S||!hero)return;const v=S.mmp*.05;P.mp=Math.min(S.mmp,P.mp+v);pop(P.x,P.y-96,'+'+Math.round(v)+' mana','#7ab8ff')}
 function hpoolDrop(x,y,f){const id=String(myLab).slice(-5)+'-'+(++hpoolN);HPOOL.push({id,x,y,f,t0:performance.now(),mine:1,z:Z&&Z.z});pop(x,y-40,'Ljuspöl','#ffe38a');
@@ -2784,7 +2784,7 @@ function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,
    room.on('hpoolt',m=>{const d=m.data||{};const p=HPOOL.find(o=>o.id===String(d.i));if(!p)return;if(p.mine&&!d.x)hpoolMana();const i=HPOOL.indexOf(p);if(i>=0)HPOOL.splice(i,1)},()=>{})}catch(e){}}
   for(let i=HPOOL.length-1;i>=0;i--){const p=HPOOL[i];if(now-p.t0>3000||!Z||p.z!==Z.z){HPOOL.splice(i,1);continue}
    const inP=(x,y)=>Math.hypot(x-p.x,(y-p.y)*1.5)<36;
-   if(!p.mine&&P.dead<=0&&inP(P.x,P.y)){heal(p.f);pop(P.x,P.y-90,'Ljuspöl','#ffe38a');hpoolTake(p,'me');continue}
+   if(P.dead<=0&&inP(P.x,P.y)&&now-p.t0>120){heal(p.f);pop(P.x,P.y-90,'Ljuspöl','#ffe38a');hpoolTake(p,'me');continue}
    let took=0;for(const b of BOTS){if(b.dead||!inP(b.x,b.y))continue;botHeal(b,p.f);hpoolTake(p,b);took=1;break}}
  }catch(e){}return r}}
 // bottar som behöver liv går till en ljuspöl
@@ -2801,3 +2801,51 @@ function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,
   g.globalCompositeOperation='source-over';for(let j=0;j<3;j++){const ph=((now-p.t0)/1000*.9+j/3)%1,px=p.x+Math.sin(j*2.1+tm)*12,py=p.y-6-ph*46,s=5;g.globalAlpha=a*(1-ph);g.fillStyle='#fff2a8';g.strokeStyle='#a87a10';g.lineWidth=1;
    g.fillRect(px-s,py-1.4,s*2,2.8);g.fillRect(px-1.4,py-s,2.8,s*2);g.strokeRect(px-s,py-1.4,s*2,2.8);g.strokeRect(px-1.4,py-s,2.8,s*2);g.fillRect(px-s+.5,py-1,s*2-1,2);g.fillRect(px-1,py-s+.5,2,s*2-1)}
   g.restore()}}catch(e){}return r}}
+// ===== Egna muspekare på dator (Robin 13:11–13:13) =====
+// hacka över malmåder, ört över blommor, svärd över monster, hand med guldmynt hos handlare, pratbubbla med ! hos questgivare,
+// pratbubbla hos NPC, hand över kistor, virvel vid portaler, nyckel vid banken, bok hos lärare, grönt plus över kamrat med heal redo,
+// rött svärd över fiendespelare, grå pekare när det är utom räckhåll, och en egen guldpil som vanlig pekare
+const CUR=(()=>{const S=32,mk=(draw,hx,hy)=>{const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.lineJoin='round';x.lineCap='round';draw(x);
+  const d=document.createElement('canvas');d.width=d.height=S;const y=d.getContext('2d');y.filter='grayscale(1)';y.globalAlpha=.5;y.drawImage(c,0,0);
+  return{n:'url('+c.toDataURL()+') '+hx+' '+hy+',auto',g:'url('+d.toDataURL()+') '+hx+' '+hy+',auto'}};
+ const OLc='#1a120c',st=(x,w)=>{x.strokeStyle=OLc;x.lineWidth=w||2;x.stroke()};
+ const P2=(x,pts)=>{x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1]);x.closePath()};
+ const sword=(x,blade,edge)=>{x.save();x.translate(4,4);x.rotate(Math.PI/4);P2(x,[[0,-2.6],[19,-2.6],[23,0],[19,2.6],[0,2.6]]);x.fillStyle=blade;x.fill();st(x,2);if(edge){x.strokeStyle=edge;x.lineWidth=1;x.beginPath();x.moveTo(2,0);x.lineTo(19,0);x.stroke()}
+  x.fillStyle='#d9a441';x.fillRect(19,-6,3,12);x.strokeStyle=OLc;x.lineWidth=1.5;x.strokeRect(19,-6,3,12);x.fillStyle='#6a3a1c';x.fillRect(22,-1.8,6,3.6);x.strokeRect(22,-1.8,6,3.6);x.fillStyle='#d9a441';x.beginPath();x.arc(29.5,0,2.2,0,7);x.fill();st(x,1.4);x.restore()};
+ const bubble=(x,fill,txt,tc)=>{x.beginPath();x.moveTo(6,4);x.lineTo(28,4);x.quadraticCurveTo(31,4,31,7);x.lineTo(31,19);x.quadraticCurveTo(31,22,28,22);x.lineTo(14,22);x.lineTo(8,29);x.lineTo(9,22);x.lineTo(6,22);x.quadraticCurveTo(3,22,3,19);x.lineTo(3,7);x.quadraticCurveTo(3,4,6,4);x.closePath();x.fillStyle=fill;x.fill();st(x,2);
+  x.fillStyle=tc;x.font='900 15px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,17,13.5)};
+ const hand=(x,c)=>{x.fillStyle=c||'#f0c8a0';x.beginPath();x.moveTo(9,30);x.lineTo(7,19);x.quadraticCurveTo(5,15,8,15);x.lineTo(10,19);x.lineTo(10,7);x.quadraticCurveTo(10,4,12.5,4);x.quadraticCurveTo(15,4,15,7);x.lineTo(15,14);x.lineTo(15,5);x.quadraticCurveTo(15,2,17.5,2);x.quadraticCurveTo(20,2,20,5);x.lineTo(20,14);x.lineTo(20,7);x.quadraticCurveTo(20,4.5,22.3,4.5);x.quadraticCurveTo(24.6,4.5,24.6,7);x.lineTo(24.6,16);x.lineTo(24.6,11);x.quadraticCurveTo(24.6,9,26.6,9);x.quadraticCurveTo(28.6,9,28.6,11);x.lineTo(28.6,22);x.quadraticCurveTo(28,30,20,30);x.closePath();x.fill();st(x,1.8)};
+ return{
+  arrow:mk(x=>{P2(x,[[2,2],[2,24],[8,18.5],[12.5,28],[16.5,26],[12,17],[20,17]]);const gr=x.createLinearGradient(2,2,18,26);gr.addColorStop(0,'#fff2b0');gr.addColorStop(1,'#c8902a');x.fillStyle=gr;x.fill();st(x,2.2)},2,2),
+  sword:mk(x=>sword(x,'#d8e2ee','#ffffff'),3,3),
+  pvp:mk(x=>{x.save();x.shadowColor='#ff2a2a';x.shadowBlur=4;sword(x,'#ff8a8a','#ffd0d0');x.restore()},3,3),
+  pick:mk(x=>{x.save();x.translate(16,16);x.rotate(-Math.PI/4);x.fillStyle='#7a4a24';x.fillRect(-2,-2,4,17);x.strokeStyle=OLc;x.lineWidth=1.6;x.strokeRect(-2,-2,4,17);
+   x.beginPath();x.moveTo(-13,-3);x.quadraticCurveTo(0,-11,13,-3);x.lineTo(12,-1);x.quadraticCurveTo(0,-6,-12,-1);x.closePath();x.fillStyle='#b8c2ce';x.fill();st(x,1.8);x.restore()},6,6),
+  herb:mk(x=>{x.strokeStyle='#2f6a24';x.lineWidth=2.4;x.beginPath();x.moveTo(8,29);x.quadraticCurveTo(12,18,22,6);x.stroke();
+   for(const [lx,ly,a] of [[12,20,-.9],[16,14,.9],[19,9,-.7]]){x.save();x.translate(lx,ly);x.rotate(a);x.beginPath();x.ellipse(5,0,6,2.8,0,0,7);x.fillStyle='#6ad04a';x.fill();st(x,1.4);x.restore()}
+   x.fillStyle='#ff7ab0';x.beginPath();x.arc(23,5,3.4,0,7);x.fill();st(x,1.3);x.fillStyle='#ffe14d';x.beginPath();x.arc(23,5,1.2,0,7);x.fill()},8,28),
+  coin:mk(x=>{hand(x);for(const [cx,cy] of [[8,9],[12,6],[10,3]]){x.beginPath();x.ellipse(cx,cy,5,2.6,0,0,7);x.fillStyle='#ffd34d';x.fill();st(x,1.3)}},10,4),
+  grab:mk(x=>hand(x),14,4),
+  quest:mk(x=>bubble(x,'#ffe14d','!','#5a3a00'),4,4),
+  turnin:mk(x=>bubble(x,'#ffe14d','?','#5a3a00'),4,4),
+  talk:mk(x=>bubble(x,'#f3ead8','···','#3a2a1a'),4,4),
+  portal:mk(x=>{for(let i=0;i<3;i++){x.beginPath();x.arc(16,16,13-i*4,i,i+4.6);x.strokeStyle=['#7a4aff','#a87aff','#e0c8ff'][i];x.lineWidth=3.2;x.stroke()}x.beginPath();x.arc(16,16,13,0,7);x.strokeStyle='rgba(26,18,12,.6)';x.lineWidth=1;x.stroke()},16,16),
+  key:mk(x=>{x.beginPath();x.arc(9,9,6,0,7);x.fillStyle='#ffd34d';x.fill();st(x,2);x.beginPath();x.arc(9,9,2.2,0,7);x.fillStyle='#5a3a00';x.fill();
+   P2(x,[[13,13],[28,28],[25,31],[23,29],[25,27],[22.5,24.5],[20.5,26.5],[18.5,24.5],[20.5,22.5],[10.5,16]]);x.fillStyle='#ffd34d';x.fill();st(x,1.8)},4,4),
+  book:mk(x=>{P2(x,[[3,9],[16,12],[29,9],[29,27],[16,30],[3,27]]);x.fillStyle='#f3ead8';x.fill();st(x,2);x.beginPath();x.moveTo(16,12);x.lineTo(16,30);st(x,1.5);x.strokeStyle='#8a7a60';x.lineWidth=1;for(let i=0;i<3;i++){x.beginPath();x.moveTo(6,15+i*4);x.lineTo(13,16+i*4);x.moveTo(19,16+i*4);x.lineTo(26,15+i*4);x.stroke()}},4,4),
+  plus:mk(x=>{P2(x,[[12,3],[20,3],[20,12],[29,12],[29,20],[20,20],[20,29],[12,29],[12,20],[3,20],[3,12],[12,12]]);x.fillStyle='#5aff7a';x.fill();st(x,2.2)},16,16)}})();
+const CURST={vendor:'coin',ah:'coin',qm:'coin',homeshop:'coin',hbut:'coin',kock:'coin',juvel:'coin',bank:'key',qg:'quest',board:'quest',story:'talk',tomte:'talk',
+ fortr:'book',runor:'book',smith:'book',alch:'book',pvpv:'talk',barber:'talk',dmaster:'talk',raidd:'talk',gmbot:'talk',wp:'portal',gmp:'portal',ghp:'portal',homep:'portal'};
+{let lastT=0,lastC='';const setC=c=>{if(c!==lastC){lastC=c;cv.style.cursor=c}};
+ const healReady=()=>{try{const L=abList();for(let i=0;i<L.length;i++){const a=L[i];if(a&&(a.allyAim||a.t==='allyheal')&&!(P.acd[i]>0)&&hero.lvl>=(a.lvl||1))return true}}catch(e){}return false};
+ const pick=w=>{const d=(o,r)=>Math.hypot(o.x-w.x,o.y-w.y)<r,far=(o,r)=>Math.hypot(o.x-P.x,o.y-P.y)>r;
+  for(const m of mobs){if(m.dead||m.hp<=0||m.friendly||m.pet)continue;if(Math.hypot(m.x-w.x,(m.y-(m.r||14)*1.2)-w.y)<(m.r||14)*1.6+10){let rg=260;try{rg=Math.max(70,(cs().rng||60)+60)}catch(e){}return CUR.sword[far(m,rg)?'g':'n']}}
+  for(const q of peers.values()){if(q.z!==Z.z||q.dead||!Number.isFinite(q.x))continue;if(Math.hypot(q.x-w.x,(q.y-28)-w.y)<26){if(enemyPeer(q))return CUR.pvp[far(q,300)?'g':'n'];if(healReady())return CUR.plus[far(q,450)?'g':'n'];break}}
+  for(const n of Z.nodes||[])if(d(n,30))return CUR[n.ore?'pick':'herb'][(performance.now()<n.cd||far(n,140))?'g':'n'];
+  for(const c of Z.chests||[])if(d(c,30)&&!(hero.ch||[]).includes(c.id))return CUR.grab[far(c,160)?'g':'n'];
+  for(const s of Z.st||[])if(d(s,40)){const k=CURST[s.k]||'talk';return CUR[k][far(s,200)?'g':'n']}
+  for(const n of Z.npcs||[])if(d(n,30))return CUR.talk[far(n,180)?'g':'n'];
+  for(const p of (Z.portals||[]).concat(Z.doors||[],Z.wps||[]))if(d(p,40))return CUR.portal[far(p,200)?'g':'n'];
+  return CUR.arrow.n};
+ cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!hero||!Z||(typeof GM!=='undefined'&&GM.on))return;if(AIM){setC('crosshair');return}
+  const now=performance.now();if(now-lastT<60){if(lastC)cv.style.cursor=lastC;return}lastT=now;let c=CUR.arrow.n;try{c=pick(gmWorld(e.clientX,e.clientY))}catch(er){}setC(c);cv.style.cursor=c})}
