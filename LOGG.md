@@ -23,7 +23,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Grafikpass i Kronstad, Glödängarna och Dimmyren | `js/5-grafik.js` | 2026-12-10 |
 
 ## Att göra (från Robin)
 
@@ -44,6 +43,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v331 · Detaljrikare miljöer i tre zoner (ChatGPT)
+- Grafik 2D: Kronstad får fasad gatsten och skiffertak, Glödängarna får jordskiftningar, grus och torra tuvor, och Dimmyren får mossmark, våtfläckar och strandkanter.
+- Markmaterial återanvänds från små canvastexturer. Syntaxkontroll och renderingsprov med simulerad canvas godkända.
 
 Den nyaste posten ligger överst och följer den här mallen:
 
