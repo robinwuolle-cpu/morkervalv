@@ -384,15 +384,24 @@ function equipToggle(it){const worn=hero.eq[it.s]&&hero.eq[it.s].id===it.id;if(w
 const SETG=(()=>{try{return Object.assign({mus:1,sfx:1,d3:0},JSON.parse(localStorage.getItem('mv-set')||'{}'))}catch(e){return{mus:1,sfx:1,d3:0}}})();
 const saveSet=()=>{try{localStorage.setItem('mv-set',JSON.stringify(SETG))}catch(e){}};
 PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl+(hero.par?' · P'+hero.par:'');
- pnlB.append(el('div',{className:'stats'},...[['Skada',Math.round(S.dmg)],['Försvar',S.def],['Liv',S.mhp],['Mana',S.mmp],['PvP-mot.',S.res]].map(([a,b])=>el('div',null,el('b',{textContent:b}),a))));
+ const values=[['Skada',Math.round(S.dmg)],['Försvar',S.def],['Liv',S.mhp],['Mana',S.mmp],['PvP-mot.',S.res]];
+ if(invTab!=='eq')pnlB.append(el('div',{className:'stats'},...values.map(([label,value])=>el('div',null,el('b',{textContent:value}),label))));
  pnlB.append(tabs(invTab,[['eq','Utrustning'],['tal','Talanger'+(hero.sp||talPts()>talUsed()?' •':'')],['trad','Förmågeträd'+(skPts()>skUsed()?' •':'')],['mat','Material'],['quest','Uppdrag'],['stil','Stil'],['inst','Inställningar']],k=>invTab=k));
  if(invTab==='eq'){
-  const slot=k=>{const it=hero.eq[k];const b=cell(it,SLN[k]||'Sköld');b.classList.add('cslot');return b};
+  const slot=k=>{
+   const it=hero.eq[k],label=SLN[k]||'Sköld',b=cell(it,label);
+   b.classList.add('cslot');
+   b.setAttribute('aria-label',label+': '+(it?iname(it):'tom'));
+   b.append(el('span',{className:'cslotIcon',ariaHidden:'true',textContent:(it&&itSym(it))||ITSYM[k]||(k==='vapen'?'⚔️':'🛡️')}));
+   return b;
+  };
   const bcv=el('canvas',{id:'bagCv',width:420,height:480});bcv.style.cssText='width:100%;max-width:340px;aspect-ratio:7/8;display:block;margin:0 auto;touch-action:none;cursor:grab';
   bcv.addEventListener('pointerdown',e=>{e.preventDefault();bagDrag={x:e.clientX,f:bagF};try{bcv.setPointerCapture(e.pointerId)}catch(_){}});
   bcv.addEventListener('pointermove',e=>{if(!bagDrag)return;bagF=bagDrag.f-(e.clientX-bagDrag.x)*.025;bagDraw()});
   const bup=()=>{bagDrag=null};bcv.addEventListener('pointerup',bup);bcv.addEventListener('pointercancel',bup);
-  const mid=el('div',{className:'cmid'},bcv,el('div',{className:'rotB'},Bt('⟲',()=>{bagF+=Math.PI/4;bagDraw()}),Bt('Framifrån',()=>{bagF=Math.PI/2;bagDraw()}),Bt('⟳',()=>{bagF-=Math.PI/4;bagDraw()})));
+  const stats=el('dl',{className:'charStats',ariaLabel:'Karaktärens värden'},...values.map(([label,value])=>
+   el('div',null,el('dt',{textContent:label}),el('dd',{textContent:value}))));
+  const mid=el('div',{className:'cmid'},bcv,stats,el('div',{className:'rotB'},Bt('⟲',()=>{bagF+=Math.PI/4;bagDraw()}),Bt('Framifrån',()=>{bagF=Math.PI/2;bagDraw()}),Bt('⟳',()=>{bagF-=Math.PI/4;bagDraw()})));
   const L=el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),R=el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen',...(hero.cls==='krigare'||hero.cls==='paladin'||hero.eq.skold?['skold']:[])].map(slot));
   const bagL=el('div',{className:'bagL'},H3('Karaktär'),el('div',{className:'cpaper'},L,mid,R));
   const bagR=el('div',{className:'bagR'},H3('Väska '+hero.bag.length+'/'+BAG),bagSearch(),bagGrid(),el('div',{className:'row',style:'margin-top:6px'},Bt('Sortera: Rarity',()=>bagSort('r')),Bt('Plats',()=>bagSort('s')),Bt('Uppgraderingar först',()=>bagSort('u'))));
