@@ -2365,8 +2365,8 @@ function enemyMotion(m,now=performance.now()){
  for(const b of RA.bs){const m=RAM[b.i];if(m){const tt=b.tg===myLab?P:(BOTS.find(x=>x.id===b.tg)||peers.get(b.tg));if(tt){m.tgx=tt.x;m.tgy=tt.y;m.aggro=1}}}
  if(!RA.lead)return r;
  for(const b of RA.bs){const m=RAM[b.i],t=BOTS.find(x=>x.id===b.tg);if(!m||!t||t.dead)continue;if(Math.hypot(m.x-t.x,m.y-t.y)>110)continue;
-  if((BMC[b.i]||0)>now)continue;const enr0=b.hp<b.mhp*.3;BMC[b.i]=now+(b.i===0&&enr0?1600/1.4:1600);m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
-  botHurt(t,(b.i===0?(t.role==='tank'?70+Math.random()*50:120+Math.random()*69):70*(t.role==='tank'?.6:1.4)*(enr0?1.4:1))*(t.mhp/Math.max(1,S.mhp)))}}catch(e){}return r}}
+  if((BMC[b.i]||0)>now)continue;const enr0=b.hp<b.mhp*.3;BMC[b.i]=now+(b.i<=1&&enr0?1600/1.4:1600);m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(t.y-m.y,t.x-m.x),r:110,t:.25,m:.25,boss:1});
+  botHurt(t,(b.i===0?(t.role==='tank'?70+Math.random()*50:120+Math.random()*69):b.i===1?(t.role==='tank'?80+Math.random()*50:130+Math.random()*70):70*(t.role==='tank'?.6:1.4)*(enr0?1.4:1))*(t.mhp/Math.max(1,S.mhp)))}}catch(e){}return r}}
 // ===== Billigare läkning (Robin 04:48): healern gick OOM efter 3–4 läkningar (Läkande ljus kostade ~17 % av manan).
 // Läkningar kostar nu högst 7 % av maxmanan (Heligt ljus 4 %, Försoning 10 %). Gäller alla klassers läkande förmågor. =====
 {
@@ -2466,13 +2466,84 @@ const GW_R=170;
       if(typeof blocked!=='function'||!blocked(nx,ny,14)){b.x=nx;b.y=ny}b.lk.rl=Math.min(1,q.t/q.m);if(q.t>=q.m){b.rl=null;delete b.lk.rl}}}
    }catch(e){}return r}}
 }
-// ===== Gravvaktaren går mot mitten vid 3–7 % liv och dör där (Robin 06:45) =====
-{const _rl=raLead;raLead=function(dt,ps){const cx=20.5*T,cy=20.5*T;let g0=null,sx=0,sy=0;
-  try{const b=RA.bs.find(x=>x.i===0);if(b){if(b.gvThr==null)b.gvThr=.03+Math.random()*.04;
-    if(!b.gvDie&&b.hp<=b.mhp*b.gvThr){b.gvDie=1;const m=RAM[0];pop(m?m.x:b.x,(m?m.y:b.y)-140,'Gravvaktaren vacklar mot mitten…','#e8e1cf');try{snd('warn')}catch(e){}}
-    if(b.gvDie){g0=b;sx=b.x;sy=b.y;b.hp=Math.max(1,b.hp);b.aocd=99;b.ao=[];const w=GWW[0];if(w){w.cast=0;w.h=[];w.next=Infinity}}}}catch(e){}
+// ===== Gravvaktaren och Frostdrottningen går mot mitten vid 3–7 % liv och dör där (Robin 06:45, 06:55) =====
+{const _rl=raLead;raLead=function(dt,ps){const cx=20.5*T,cy=20.5*T,sav=[];
+  try{for(const b of RA.bs){if(b.i>1)continue;if(b.gvThr==null)b.gvThr=.03+Math.random()*.04;
+    if(!b.gvDie&&b.hp<=b.mhp*b.gvThr){b.gvDie=1;const m=RAM[b.i];pop(m?m.x:b.x,(m?m.y:b.y)-140,RB[b.i].n+' vacklar mot mitten…','#e8e1cf');try{snd('warn')}catch(e){}}
+    if(b.gvDie){sav.push([b,b.x,b.y]);b.hp=Math.max(1,b.hp);b.aocd=99;b.ao=[];b.bzN=Infinity;b.bzW=0;if(b.i===0){const w=GWW[0];if(w){w.cast=0;w.h=[];w.next=Infinity}}}}}catch(e){}
   const r=_rl.apply(this,arguments);
-  try{if(g0&&RA.bs.includes(g0)){const b=g0;b.x=sx;b.y=sy;b.tg='';const d=Math.hypot(cx-b.x,cy-b.y),sp=55*(dt||.016);
-    if(d<=sp+2){b.x=cx;b.y=cy;b.hp=0;RA.ts[0]=3;RA.kl.push({i:0,n:b.n,k:Date.now(),df:RA.df});if(RA.kl.length>8)RA.kl.shift();RA.bs=RA.bs.filter(x=>x!==b);GWW._last={x:cx,y:cy}}
+  try{for(const [b,sx,sy] of sav){if(!RA.bs.includes(b))continue;b.x=sx;b.y=sy;b.tg='';const d=Math.hypot(cx-b.x,cy-b.y),sp=55*(dt||.016);
+    if(d<=sp+2){b.x=cx;b.y=cy;b.hp=0;RA.ts[b.i]=3;RA.kl.push({i:b.i,n:b.n,k:Date.now()+b.i,df:RA.df});if(RA.kl.length>8)RA.kl.shift();RA.bs=RA.bs.filter(x=>x!==b);if(b.i===0)GWW._last={x:cx,y:cy}}
     else{b.x+=(cx-b.x)/d*sp;b.y+=(cy-b.y)/d*sp}
-    const m=RAM[0];if(m){m.tgx=cx;m.tgy=cy}}}catch(e){}return r}}
+    const m=RAM[b.i];if(m){m.tgx=cx;m.tgy=cy}}}catch(e){}return r}}
+
+// ===== Frostdrottningen (Robin 06:55): frysringar → isblock 12 s (−5 % liv/s, 4 slag krossar), Blizzard med fallande isblock =====
+const ICE_MS=12000,ICE_HITS=4;
+function iceLk(){try{LKF=lkFull()}catch(e){}}
+function iceP(){const now=performance.now();P.ice={until:now+ICE_MS,h:0,nt:now+1000};P.db.freeze={t:ICE_MS/1000+.5,dps:0,tk:.5};P.roll=null;
+ pop(P.x,P.y-110,'Fast i ett isblock! Kamraterna måste slå sönder det','#bfe8ff');try{snd('warn')}catch(e){}iceLk()}
+function iceEndP(broke){if(!P.ice)return;P.ice=null;delete P.db.freeze;if(broke){pop(P.x,P.y-100,'Isen brast!','#dff6ff');fx.push({k:'boom',x:P.x,y:P.y-30,r:70,t:.45,m:.45,c:'frost'});try{snd('ready')}catch(e){}}iceLk()}
+function iceHitP(){if(!P.ice)return;P.ice.h++;fx.push({k:'ring',x:P.x,y:P.y-30,r:46,c:'#dff6ff',t:.3,m:.3});if(P.ice.h>=ICE_HITS)iceEndP(true);else pop(P.x,P.y-100,'Is '+P.ice.h+'/'+ICE_HITS,'#bfe8ff')}
+function iceB(b){const now=performance.now();b.ice={until:now+ICE_MS,h:0,nt:now+1000};b.rl=null;delete b.lk.rl;b.lk.ice=1;b.lk.ich=0;pop(b.x,b.y-100,b.n+' är fast i is!','#bfe8ff')}
+function iceEndB(b,broke){if(!b.ice)return;b.ice=null;delete b.lk.ice;delete b.lk.ich;if(broke){pop(b.x,b.y-100,'Isen brast!','#dff6ff');fx.push({k:'boom',x:b.x,y:b.y-30,r:70,t:.45,m:.45,c:'frost'})}}
+function iceHitB(b){if(!b.ice)return;b.ice.h++;b.lk.ich=b.ice.h;fx.push({k:'ring',x:b.x,y:b.y-30,r:46,c:'#dff6ff',t:.3,m:.3});if(b.ice.h>=ICE_HITS)iceEndB(b,true)}
+function raAoeHit(a,id){if(a.bi!==1&&!a.bz)return false;const now=performance.now();
+ const inR=(x,y,r)=>Math.hypot(x-a.x,(y-a.y)*1.7)<r;
+ if(a.bz){fx.push({k:'boom',x:a.x,y:a.y,r:60,t:.45,m:.45,c:'frost'});
+  if(P.dead<=0&&!P.ice&&inR(P.x,P.y,58)&&!rollImm()){gvHurt((400+Math.random()*100)*(a.dm||1));if(P.dead<=0){P.db.freeze={t:3,dps:0,tk:.5};pop(P.x,P.y-110,'Fastfrusen 3 s','#bfe8ff')}}
+  for(const t of BOTS){if(t.dead||!inR(t.x,t.y,58)||(t.rlImm&&now<t.rlImm))continue;botHurt(t,(400+Math.random()*100)*(a.dm||1)*(t.mhp/Math.max(1,S.mhp)));if(!t.dead&&!t.ice)t.stz=now+3000}}
+ else{if(P.dead<=0&&!P.ice&&inR(P.x,P.y,80)&&!rollImm()&&!buffV('immune'))iceP();
+  for(const t of BOTS)if(!t.dead&&!t.ice&&inR(t.x,t.y,80)&&!(t.rlImm&&now<t.rlImm))iceB(t)}
+ return true}
+{let iceOn=0;
+ const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const now=performance.now();
+  if(!iceOn&&typeof room!=='undefined'&&room&&room.on){iceOn=1;try{room.on('iceh',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab)return;iceHitP()},()=>{})}catch(e){}}
+  if(P.ice){if(P.dead>0||!Z||Z.z!=='raid'){P.ice=null;iceLk()}else{P.db.freeze={t:Math.max(.3,(P.ice.until-now)/1000),dps:0,tk:.5};
+   if(now>=P.ice.nt){P.ice.nt+=1000;const d=S.mhp*.05;P.hp-=d;pop(P.x,P.y-70,'-'+Math.round(d),'#9fdcff');if(P.hp<=0){P.hp=0;P.ice=null;die(false);iceLk()}}
+   if(P.ice&&now>=P.ice.until)iceEndP(false)}}}catch(e){}return r}
+ // spelarens slag krossar is på bottar och andra spelare
+ const _a=attack;attack=function(){const c0=P.cd||0;const r=_a.apply(this,arguments);try{if((P.cd||0)>c0&&Z&&Z.z==='raid'){let best=null,bd=110;
+   for(const b of BOTS){if(!b.ice||b.dead)continue;const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<bd){bd=d;best={b}}}
+   for(const q of peers.values()){if(q.bot||!q.lk||!q.lk.ice||q.z!==Z.z)continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;best={q}}}
+   if(best&&best.b)iceHitB(best.b);else if(best&&best.q){try{room.emit('iceh',{to:best.q.id}).catch(()=>{})}catch(e){}fx.push({k:'ring',x:best.q.x,y:best.q.y-30,r:46,c:'#dff6ff',t:.3,m:.3})}}}catch(e){}return r}
+ // bottar: frusna står still, andra (dps/healer först) går och slår sönder isen
+ const _bt=botTick;botTick=function(dt){const now=performance.now(),hold=[],pre=new Map(BOTS.map(b=>[b,[b.x,b.y]]));
+  for(const b of BOTS){if(b.ice&&b.dead)iceEndB(b,false);if(!b.dead&&(b.ice||(b.stz||0)>now)){hold.push([b,b.x,b.y]);b.cd=Math.max(b.cd||0,.3);b.gcd=Math.max(b.gcd||0,.3);b.rl=null;delete b.lk.rl}}
+  const r=_bt.apply(this,arguments);
+  try{for(const [b,x,y] of hold){b.x=x;b.y=y;b.swing=0;b.wk=0}
+   const s=dt||.016;
+   for(const b of BOTS){if(!b.ice||b.dead)continue;if(now>=b.ice.nt){b.ice.nt+=1000;const d=b.mhp*.05;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#9fdcff');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog');iceEndB(b,false)}}if(b.ice&&now>=b.ice.until)iceEndB(b,false)}
+   const tg=[];if(P.ice&&P.dead<=0)tg.push({x:P.x,y:P.y,hit:iceHitP,me:1});
+   for(const b of BOTS)if(b.ice&&!b.dead)tg.push({x:b.x,y:b.y,hit:()=>iceHitB(b),bot:b});
+   if(Z&&Z.z==='raid')for(const q of peers.values())if(!q.bot&&q.lk&&q.lk.ice&&q.z===Z.z&&!q.dead)tg.push({x:q.x,y:q.y,hit:()=>{try{room.emit('iceh',{to:q.id}).catch(()=>{})}catch(e){}}});
+   if(tg.length){const free=BOTS.filter(b=>!b.dead&&!b.ice&&!((b.stz||0)>now)&&!b.rl);let help=free.filter(b=>b.role!=='tank');if(!help.length)help=free;
+    for(const b of help){const pp=pre.get(b);if(pp){b.x=pp[0];b.y=pp[1]}let t=null,bd=1e9;for(const c of tg){if(c.bot===b)continue;const d=Math.hypot(c.x-b.x,c.y-b.y);if(d<bd){bd=d;t=c}}if(!t)continue;
+     if(bd>50){const st=Math.min(bd-45,230*s),nx=b.x+(t.x-b.x)/bd*st,ny=b.y+(t.y-b.y)/bd*st;if(typeof blocked!=='function'||!blocked(nx,ny,14)){b.x=nx;b.y=ny}b.f=Math.atan2(t.y-b.y,t.x-b.x);b.wk=(b.wk||0)+s*8}
+     else{b.f=Math.atan2(t.y-b.y,t.x-b.x);if((b.iceCd||0)<=now){b.iceCd=now+800;b.swing=.25;t.hit();try{sndAt('swing',b.x,b.y)}catch(e){}}}}}
+  }catch(e){}return r}
+ // Blizzard: ledaren låter isblock regna ner (var 18–25 s, 4 vågor × 4 block)
+ const _rl=raLead;raLead=function(dt,ps){const r=_rl.apply(this,arguments);try{const now=performance.now();const b=RA.bs.find(x=>x.i===1);if(!b||b.gvDie)return r;
+   if(b.bzN==null)b.bzN=now+12000+Math.random()*6000;
+   if(now>=b.bzN){b.bzN=now+18000+Math.random()*7000;b.bzW=4;b.bzT=0;const m=RAM[1];pop(m?m.x:b.x,(m?m.y:b.y)-150,'Blizzard!','#bfe8ff');try{snd('warn')}catch(e){}}
+   if(b.bzW>0&&now>=(b.bzT||0)){b.bzW--;b.bzT=now+900;const al=ps.filter(p=>!p.dead);
+    for(let k=0;k<4;k++){let x,y;if(k<2&&al.length){const p=al[Math.random()*al.length|0];x=p.x+(Math.random()-.5)*60;y=p.y+(Math.random()-.5)*40}else{const a=Math.random()*6.283,d=60+Math.random()*300;x=b.x+Math.cos(a)*d;y=b.y+Math.sin(a)*d*.7}
+     b.ao.push({i:b.i+'-bz'+(++b.aid)+'-'+String(myLab).slice(-3),x:Math.round(x),y:Math.round(y),t:1.4})}}}catch(e){}return r}
+ // nätverk: isblocket syns för andra
+ const _lf=lkFull;lkFull=function(){const o=_lf.apply(this,arguments);if(P.ice){o.ice=1;o.ich=P.ice.h}return o};
+ const _fl=fixLook;fixLook=function(l){const o=_fl(l);if(l&&l.ice){o.ice=1;o.ich=Math.max(0,Math.min(4,l.ich|0))}return o};
+ // ritning: isblock runt frusna och fallande isblock
+ const iceDraw=(x,y,h,tm)=>{g.save();const w=34,top=y-104,bot=y+14;g.fillStyle='rgba(150,215,255,.42)';g.strokeStyle='rgba(225,247,255,.95)';g.lineWidth=2;
+   g.beginPath();g.moveTo(x-w,bot);g.lineTo(x-w-4,top+16);g.lineTo(x-w+10,top);g.lineTo(x+w-6,top+4);g.lineTo(x+w+4,top+22);g.lineTo(x+w,bot);g.closePath();g.fill();g.stroke();
+   g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(x-w+6,top+14);g.lineTo(x-w+14,top+8);g.lineTo(x-w+12,bot-20);g.lineTo(x-w+5,bot-14);g.closePath();g.fill();
+   g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;for(let i=0;i<h;i++){const sx=x+(i%2?10:-12),sy=top+20+i*18;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+(i%2?-14:12),sy+12);g.lineTo(sx+(i%2?-4:4),sy+26);g.stroke()}
+   g.globalAlpha=.5+.3*Math.sin(tm*5);g.strokeStyle='#bfe8ff';g.lineWidth=3;g.beginPath();g.ellipse(x,bot,w+10,12,0,0,7);g.stroke();g.globalAlpha=1;
+   g.font='800 12px Cinzel,serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';const t=(ICE_HITS-h)+' slag';g.strokeText(t,x,top-8);g.fillStyle='#dff6ff';g.fillText(t,x,top-8);g.restore()};
+ const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{if(!Z||Z.z!=='raid')return r;const now=performance.now();
+   if(P.ice)iceDraw(P.x,P.y,P.ice.h,tm);
+   for(const q of peers.values()){if(q.z!==Z.z||!q.lk||!q.lk.ice||q.dead)continue;const b=q.bot?BOTS.find(x=>x.id===q.id):null;iceDraw(b?b.x:q.x,b?b.y:q.y,b&&b.ice?b.ice.h:(q.lk.ich|0),tm)}
+   for(const a of raAoe.values()){if(!a.bz||a.done)continue;const left=a.at-now,p=Math.max(0,Math.min(1,1-left/1400));g.save();
+    g.fillStyle='rgba(120,190,255,'+(.12+.3*p)+')';g.strokeStyle='rgba(200,235,255,.9)';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,58,34,0,0,7);g.fill();g.stroke();
+    g.fillStyle='rgba(20,40,80,'+(.15+.35*p)+')';g.beginPath();g.ellipse(a.x,a.y,58*p,34*p,0,0,7);g.fill();
+    if(left<700){const fy=a.y-30-(left/700)*420,s=26;g.translate(a.x,fy);g.rotate(left/200);g.fillStyle='rgba(185,230,255,.92)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(-s,-s*.6);g.lineTo(0,-s);g.lineTo(s,-s*.5);g.lineTo(s*.8,s*.6);g.lineTo(-s*.4,s);g.lineTo(-s,s*.3);g.closePath();g.fill();g.stroke()}
+    g.restore()}}catch(e){}return r}
+}

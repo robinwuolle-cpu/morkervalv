@@ -47,6 +47,13 @@ Varje loggpost får en eller flera kategorier:
 Den nyaste posten ligger överst och följer den här mallen:
 
 ```
+### v280 – Claude
+- Frostdrottningen (Robin 06:55): liv ~240 000 (RB[1].hp 11,1). Närstrid genom rustning: tank 80–130, andra 130–200, raseri <30 % slår ×1,4 snabbare.
+- Frysringar → isblock 12 s: står still, −5 % maxliv/s, 4 slag från kamrater krossar (spelare via slag, nätverk 'iceh'; bottar dps/healer går dit först, tanken bara om ingen annan kan). Syns för andra via lk.ice.
+- Blizzard var 18–25 s: 4 vågor × 4 fallande isblock (skugga 1,4 s), 400–500 skada genom rustning + fastfrusen 3 s. Skickas som b.ao med '-bz' i id. Bottar träffas också och rullar undan.
+- Hook raAoeHit(a,id) i raidens AoE-lösning (10-v11.js).
+- Gravvaktaren + Frostdrottningen: vid 3–7 % liv går de mot mitten och dör där.
+
 ### v279 – Claude
 - Gravvaktaren: vid slumpad 3–7 % liv slutar han slåss (ingen närstrid/ringar/virvelvind), vacklar mot raidens mitt och dör där. Skeletten kommer fram i mitten.
 

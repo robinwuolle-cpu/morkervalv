@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=279;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=280;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1330,11 +1330,11 @@ raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
   m.dead=0;m.n=b.n;m.mhp=b.m;if(RA.lead||m.hp>b.h||Math.abs(m.hp-b.h)>b.m*.02)m.hp=b.h;m.tg=b.tg;
   if(RA.lead){m.x=b.x;m.y=b.y}else{m.x+=(b.x-m.x)*Math.min(1,dt*8);m.y+=(b.y-m.y)*Math.min(1,dt*8)}m.hit-=dt;m.lunge-=dt;
   const rb=RB[b.i],M=raMul(b.n),dmul=DIFF[s.df].dmg*rb.dmg*M.dmg,enr=b.h<b.m*.3;
-  if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&losClear(m.x,m.y,P.x,P.y)&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=b.i===0&&enr?1.6/1.4:1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});(b.i===0?gvHurt:hurtP)((b.i===0?(myRole()==='tank'?70+Math.random()*50:120+Math.random()*69):70*(enr?1.4:1))*dmul*(typeof hkMul==='function'?hkMul(b):1))}}
-  for(const a of b.ao)if(!raAoe.has(a.i))raAoe.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul,c:RTC[b.i],bi:b.i});
+  if(P.dead<=0){raMeleeCd[b.i]=(raMeleeCd[b.i]||0)-dt;if(b.tg===myLab&&Math.hypot(m.x-P.x,m.y-P.y)<105&&losClear(m.x,m.y,P.x,P.y)&&raMeleeCd[b.i]<=0){raMeleeCd[b.i]=b.i<=1&&enr?1.6/1.4:1.6;m.lunge=.25;fx.push({k:'arc',x:m.x,y:m.y,a:Math.atan2(P.y-m.y,P.x-m.x),r:110,t:.25,m:.25,boss:1});(b.i<=1?gvHurt:hurtP)((b.i===0?(myRole()==='tank'?70+Math.random()*50:120+Math.random()*69):b.i===1?(myRole()==='tank'?80+Math.random()*50:130+Math.random()*70):70*(enr?1.4:1))*dmul*(typeof hkMul==='function'?hkMul(b):1))}}
+  for(const a of b.ao)if(!raAoe.has(a.i))raAoe.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul,c:RTC[b.i],bi:b.i,bz:String(a.i).includes('-bz')?1:0});
   if(rb.adds&&P.dead<=0){raAddT-=dt;if(raAddT<=0){raAddT=12;for(let j=0;j<2;j++){const a=Math.random()*6.28,mm=mkMobFrom(2,30,P.x+Math.cos(a)*220,P.y+Math.sin(a)*220,{local:1});mm.mhp*=DIFF[s.df].hp*b.n;mm.hp=mm.mhp;mobs.push(mm)}msg('Skuggor dyker upp!')}}}
  {let wiped=0;for(const k in RAM)if(!live.has(+k)){if(s.ts[+k]===0)wiped=1;RAM[k].dead=1;delete RAM[k]}if(wiped){msg('Gruppen föll · bossarna försvinner och facklorna slocknar');raAoe.clear()}}
- for(const [i,a] of raAoe){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){(a.bi===0?gvHurt((220+Math.random()*100)*a.dm):hurtP(85*a.dm));if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)raAoe.delete(i)}
+ for(const [i,a] of raAoe){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(typeof raAoeHit==='function'&&raAoeHit(a,i)){}else if(P.dead<=0&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){(a.bi===0?gvHurt((220+Math.random()*100)*a.dm):hurtP(85*a.dm));if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)raAoe.delete(i)}
  // belöningar
  for(const k of s.kl){const key=k.i+':'+k.k;if(raSeenK.has(key))continue;raSeenK.add(key);if(RA._ready)raReward(k)}RA._ready=1;
  // ritual: kort filmsekvens när bossarna kommer
@@ -1358,7 +1358,7 @@ function drawRTorch(t,tm,st,rit){const c=RTC[t.i];g.save();g.translate(t.x,t.y);
  g.restore()}
 {const _flRA=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flRA(x0,x1,y0,y1,tm);try{if(Z&&Z.z==='raid'&&Z.rtorch){const s=raState();if(s&&s.rit>0){const cx=20.5*T,cy=20.5*T;g.save();g.globalCompositeOperation='lighter';for(const t of Z.rtorch)if(s.ts[t.i]===1){g.strokeStyle=RTC[t.i];g.lineWidth=3+Math.sin(tm*10)*1.5;g.globalAlpha=.7;g.beginPath();g.moveTo(t.x,t.y);g.lineTo(cx,cy);g.stroke()}
   g.globalAlpha=.6;g.strokeStyle='#c45cff';g.lineWidth=3;g.beginPath();g.ellipse(cx,cy,90+Math.sin(tm*4)*8,44,0,0,7);g.stroke();g.restore()}
-  for(const [,a] of raAoe){if(a.done)continue;const p=Math.max(0,Math.min(1,1-(a.at-performance.now())/1600));g.fillStyle='rgba(255,40,40,'+(.1+.25*p)+')';g.strokeStyle=a.c||'#ff4040';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78,46,0,0,7);g.fill();g.stroke()}}}catch(e){}}}
+  for(const [,a] of raAoe){if(a.done||a.bz)continue;const p=Math.max(0,Math.min(1,1-(a.at-performance.now())/1600));g.fillStyle='rgba(255,40,40,'+(.1+.25*p)+')';g.strokeStyle=a.c||'#ff4040';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78,46,0,0,7);g.fill();g.stroke()}}}catch(e){}}}
 function raEnts(ents,tm){if(Z.z!=='raid'||!Z.rtorch)return;const s=raState();for(const t of Z.rtorch)ents.push({y:t.y,d:()=>drawRTorch(t,tm,s?s.ts[t.i]:0)});for(const m of Object.values(RAM))if(!m.dead)ents.push({y:m.y,d:()=>drawMob(m,tm)})}
 function raOverlay(){if(!Z||Z.z!=='raid'||!Z.rtorch)return;const s=raState();g.save();g.translate(-camX,-camY);
  for(const t of Z.rtorch){const st=s?s.ts[t.i]:0;tag(t.x,t.y-112,(t.i+1)+'. '+RB[t.i].n,st===3?'#8a8a8a':RTC[t.i],null,'800 13px Cinzel,serif');if(st===0&&Math.hypot(t.x-P.x,t.y-P.y)<220)tag(t.x,t.y-96,'Tänd facklan för att kalla fram','#cfc3a8')}
@@ -3234,7 +3234,7 @@ function gfxFloor(x0,x1,y0,y1,tm){const q=GQ();if(!q||!Z||!Z.M)return;const N=Z.
   try{drawHero(P.x,P.y,hero.cls,hero.race,LKF,P.face,P.walk,P.swing,0,0,false,tm,null)}catch(e){}g.restore()}}
  // telegrafer fylls upp
  try{const now=performance.now();if(Z.z==='drake'&&typeof DEV!=='undefined')for(const e of DEV.values()){if(now>=e.at)continue;const tot=(e.k==='ring'?1.8:e.k==='ice'?2:0);if(!tot)continue;const p=Math.max(0,Math.min(1,1-(e.at-now)/1000/tot));g.fillStyle=e.k==='ice'?'rgba(160,220,255,.22)':'rgba(255,60,30,.25)';g.beginPath();g.ellipse(e.x,e.y,e.r*p,e.r*.6*p,0,0,7);g.fill()}
-  if(Z.z==='raid'&&typeof raAoe!=='undefined')for(const a of raAoe.values()){if(a.done||now>=a.at)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.strokeStyle=a.c||'#ff3a2a';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78,47,0,0,7);g.stroke();g.fillStyle=(a.c||'#ff3a2a')+'44';g.beginPath();g.ellipse(a.x,a.y,78*p,47*p,0,0,7);g.fill()}}catch(e){}}
+  if(Z.z==='raid'&&typeof raAoe!=='undefined')for(const a of raAoe.values()){if(a.done||a.bz||now>=a.at)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.strokeStyle=a.c||'#ff3a2a';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78,47,0,0,7);g.stroke();g.fillStyle=(a.c||'#ff3a2a')+'44';g.beginPath();g.ellipse(a.x,a.y,78*p,47*p,0,0,7);g.fill()}}catch(e){}}
 
 /* ---------- världen ovanpå: partiklar, kritter, projektilspår, lootstrålar ---------- */
 function gfxWorld(tm){const q=GQ();if(!q)return;
@@ -3705,7 +3705,7 @@ PANELS.hrdf=T2=>{T2.textContent='Nidhögg · svårighetsgrad';const cur=hrDf(),b
 {const _a=act10;act10=function(){const r=_a();if(r)return r;if(hero&&Z&&Z.z==='drake'&&Z.safe&&Math.hypot(P.x/T-Z.safe.x,P.y/T-Z.safe.y)<Z.safe.r+1.5)return{k:'v10',l:'Svårighetsgrad · '+HRD[hrDf()].n,f:()=>openPnl('hrdf')};return r}}
 
 /* =================== Själaslukaren: 90-sekunderscykel, blodsugning, smittat blod, vansinne, ormyngel och giftblod =================== */
-RB[2].adds=0;RB[0].hp=9.3; /* Gravvaktaren: ~1,5–2 min för 5 (Robin 06:04) */ RB[1].hp=36;RB[2].hp=42;RB[3].hp=56;
+RB[2].adds=0;RB[0].hp=9.3; /* Gravvaktaren: ~1,5–2 min för 5 (Robin 06:04) */ RB[1].hp=11.1; /* Frostdrottningen ~240 000 (Robin 06:55) */RB[2].hp=42;RB[3].hp=56;
 const HK={t0:0,seen:new Set(),drain:0,pb:0,pbTk:3,cb:0,cbTk:1,ins:0,insTk:0,clouds:[],sons:[],warned:0,on:0};
 const hkB=()=>typeof RA!=='undefined'?RA.bs.find(b=>b.i===2):null;
 // ledaren: tider räknas per strid
