@@ -409,6 +409,34 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 /* låga skärmar (mobil i liggande läge med webbläsarlist): mindre minikarta och menyknappar så att förmågorna får plats */
 @media (max-height:400px){#mini{width:92px;height:92px}.trb{grid-template-columns:repeat(3,36px);gap:5px}.mb{width:36px;height:36px}#online{font-size:10px}#tut{font-size:12px;padding:4px 8px}.evt{top:calc(max(8px,env(safe-area-inset-top)) + 76px)}}
 #updBox{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#000a;pointer-events:none}#updBox .updIn{pointer-events:auto;width:min(420px,88vw);background:#1a100c;border:2px solid #c9a26a;border-radius:14px;padding:16px 18px;color:#f3ead8;text-align:center;box-shadow:0 10px 40px #000}#updBox h2{font:800 20px Cinzel,serif;color:#ffd97a;margin:0 0 8px}#updBox p{margin:6px 0;line-height:1.4}#updBox .row{justify-content:center;gap:10px;margin-top:12px}
+/* Huvudmenyn på telefon: fast rubrik och en egen rullyta för genvägarna. */
+@media (max-width:600px),(orientation:landscape) and (max-height:520px){
+ .panel:has(>#pnlB>.mtg){
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:max(4px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at top,#2b1d15 0%,var(--panel) 65%);
+ }
+ .panel:has(>#pnlB>.mtg)>header{position:static;flex:none;margin:0;padding:0 0 4px;background:none;border-color:#b78a514d}
+ .panel:has(>#pnlB>.mtg)>header h2{margin:0;font-size:20px}
+ .panel:has(>#pnlB>.mtg)>#pnlB{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px 0}
+ #pnlB>.mg{font-size:11px;margin:12px 0 5px}
+ #pnlB>.mg:first-child{margin-top:0}
+ #pnlB>.mtg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #pnlB>.mtg>.mt{
+  min-width:0;min-height:60px;justify-content:center;padding:5px 4px;
+  background:linear-gradient(#251a15,#17100e);border-color:#503b2c;
+  font-size:13px;line-height:1.15;
+ }
+ #pnlB>.mtg.big>.mt{background:linear-gradient(#36261a,#211610);border-color:#765837}
+ #pnlB>.mtg>.mt i{font-size:20px}
+ #pnlB>.mtg>.mt span{overflow-wrap:anywhere}
+ #pnlB>.mtg>.mt:active,#pnlB>.mtg>.mt:focus-visible{border-color:var(--gold)}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #pnlB>.mtg{grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr))}
+ #pnlB>.mtg>.mt{flex-direction:row;gap:6px;min-height:48px;padding:4px 6px}
+ #pnlB>.mtg>.mt i{flex:none}
+}
 </style>
 </head>
 <body>
@@ -540,7 +568,7 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=209"></script>
 <script src="js/9-v10.js?v=312"></script>
 <script src="js/spell-motion.js?v=1"></script>
-<script src="js/10-v11.js?v=333"></script>
+<script src="js/10-v11.js?v=334"></script>
 <script src="js/11-start.js?v=333"></script>
 <script src="js/12-hudfit.js?v=249"></script>
 

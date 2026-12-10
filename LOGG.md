@@ -46,6 +46,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v334 · Huvudmenyn på mobil (ChatGPT)
+- UI: Huvudmenyn får kompaktare genvägar, plats för längre etiketter och en fast rubrik med stängknapp vid scroll. Liggande läge får ikoner bredvid etiketterna.
+
 ### v333 · Mobilanpassad utrustningspanel (ChatGPT)
 - UI: Karaktären och alla utrustningsplatser ryms i den fasta vänsterpanelen på korta skärmar. Utrustningsplatserna visas som ikoner i mobilvyn.
 - Skada, försvar, liv, mana och PvP-motstånd visas under karaktären.
