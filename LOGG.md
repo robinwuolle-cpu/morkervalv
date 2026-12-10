@@ -54,6 +54,12 @@ Den nyaste posten ligger överst och följer den här mallen:
 **Filer:** …
 ```
 
+### v252 · 2026-12-10 · Claude
+**Kategorier:** Threat, Buggfix
+- Robin (04:12): tank-boten fick inte aggro, healern hade allt. Orsak: `thrHealOut` (v245) gav **varje** monster i strid halva läkningen som threat (delat med 3 först vid >6 monster). Bottar ligger i `peers`, så varje läkning på tank-boten gav +50 % av läkningen i threat på alla monster samtidigt, medan tanken bara byggde threat på det monster den slog.
+- Nu: läkningens threat (×0,5) **delas på antalet monster i strid** inom 600, och halveras för healer-rollen. Test: 1000 läkt, 1 monster → 250 threat.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`
+
 ### v251 · 2026-12-10 · Muse
 **Kategorier:** Grafik 2D, Strid, Balans, Innehåll
 - Spelleffekter för paladin: Heligt ljus/Läkande hand får gyllene pelare + ring + partiklar, Läkande ljus ring vid studsmål, Helig sköld gyllene bubbla, Välsignelse gröngyllene sken, Hämnande vrede gyllene vingar + gloria, Ljusbarriär ring + ljus, Ljusflöde svag gyllene aura.

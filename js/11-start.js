@@ -2093,7 +2093,10 @@ let backPopT=0;
 {const _hmB=hitMob;hitMob=function(m,d,o){try{if(m&&!m.dead&&!(o&&(o.noMeter||o.dot||o.pet))){const k=backMul(m,P.x,P.y);if(k>1){d*=k;const n=performance.now();if(n-backPopT>2200){backPopT=n;pop(m.x,m.y-m.r*2-22,'Ryggträff +25 %','#ffd34d')}}}}catch(e){}return _hmB.call(this,m,d,o)}}
 {const _bhT=botHitTarget;botHitTarget=function(b,m,d){if(!m||m.dead||m===DM||m.drb||m.raidb)return _bhT.apply(this,arguments);const l0=m.lth||0;d*=backMul(m,b.x,b.y);const r=_bhT.call(this,b,m,d);m.lth=l0;thrBot(m,b.id,d*(b.role==='tank'?4:b.role==='heal'?.6:1));return r}}
 // 3) läkning på andra ger threat (spelaren); healer-bottar får threat medan de läker i strid
-function thrHealOut(v){if(!Z||!(v>0))return;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)m.lth=(m.lth||0)+v*.5/Math.max(1,mobs.length>6?3:1)}
+// v-fix (Robin 04:12): läkningens threat delas på alla monster i strid (som i WoW) och är halverad för healer-rollen;
+// förut fick VARJE monster halva läkningen som threat, så healern drog allt från tank-boten.
+function thrHealOut(v){if(!Z||!(v>0))return;const L=[];for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)L.push(m);if(!L.length)return;
+ const per=v*.5*(myRole()==='heal'?.5:1)/L.length;for(const m of L)m.lth=(m.lth||0)+per}
 // 4) målval inkl. bottar + bossens "blick" (tgx/tgy) för ryggbonusen
 function thrPickAll(m){const now=performance.now(),cand=[];
  if(P.dead<=0)cand.push(['me',m.lth||0]);
