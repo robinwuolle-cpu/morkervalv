@@ -1857,10 +1857,10 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  // ---- valvorber ----
  const voGain=(n,why)=>{hero.vo=(hero.vo|0)+n;try{pop(P.x,P.y-110,'+'+n+' valvorber'+(why?' ('+why+')':''),'#9fd0ff')}catch(e){}try{save&&save()}catch(e){}};
  let lastDeath=0;{const _di=die;die=function(){const was=P.dead>0,r=_di.apply(this,arguments);if(!was&&P.dead>0)lastDeath=Date.now();return r}}
- const clean=min=>Date.now()-lastDeath>min*60000;
+ const noDeathFor=min=>Date.now()-lastDeath>min*60000;
  const voDungeon=()=>{
   let n=10,w=[];
-  if(clean(10)){n+=5;w.push('inga dödsfall')}
+  if(noDeathFor(10)){n+=5;w.push('inga dödsfall')}
   const dm=P.dm;
   if(dm&&dm.t0&&dm.lim&&Date.now()-dm.t0<=dm.lim){n+=3;w.push('snabb')}
   voGain(n,w.join(', '));
@@ -1883,7 +1883,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  // aldrig tas isär: ett taget lås ger varken föremål eller orber.
  {const _al=avLoot;avLoot=function(){
   const wk=weekNo();
-  const giveOrbs=()=>{try{let n=40;const nd=clean(15);if(nd)n+=20;voGain(n,nd?'inga dödsfall':'')}catch(e){}};
+  const giveOrbs=()=>{try{let n=40;const nd=noDeathFor(15);if(nd)n+=20;voGain(n,nd?'inga dödsfall':'')}catch(e){}};
   if(hero.cnt&&(hero.cnt.rlk|0)===wk){_al();return} // låst lokalt: _al visar meddelandet
   if(typeof db!=='undefined'&&db&&uid){
    db.doc('raidlock/'+uid+'_'+hero.id+'_'+weekKey()).get().then(s=>{
@@ -2596,8 +2596,8 @@ function hkMad(id){const t=hkTgt(id);if(!t)return;const b=BOTS.find(x=>x.id===St
  for(let k=0;k<4;k++){const a=k*1.571+.5,d=190+k*40;HKS.push({x:t.x+Math.cos(a)*d,y:t.y+Math.sin(a)*d*.7,id:String(id),t:9,ph:k*1.7,f:0})}
  pop(t.x,t.y-160,'Vansinne! Ormyngel är på väg','#ff5a5a')}
 function hkCbBot(ids){for(const id of ids){const b=BOTS.find(x=>x.id===String(id));if(b&&!b.dead){b.cb=20;b.cbTk=1;hkBotDmg(b,b.mhp*.1,'Smittat blod');pop(b.x,b.y-100,'Smittat blod','#d06aff')}}}
-function hkSipBots(){hkBeamsStart();try{for(const [k,a] of raAoe)if(a.bi===2&&!a.done)raAoe.delete(k)}catch(e){}for(const b of BOTS){if(b.dead)continue;b.stz=performance.now()+8000;if(b.pb>0){if(RA.lead)hkSiphonResult(true);else if(room)room.emit('hksr',{p:1}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
- else{if(RA.lead)hkSiphonResult(false);else if(room)room.emit('hksr',{p:0}).catch(()=>{});b.drain=8;b.drTk=1;pop(b.x,b.y-110,'Blodsugning!','#ff3a4a')}}}
+function hkSipBots(id){hkBeamsStart();try{for(const [k,a] of raAoe)if(a.bi===2&&!a.done)raAoe.delete(k)}catch(e){}for(const b of BOTS){if(b.dead)continue;b.stz=performance.now()+8000;if(b.pb>0){if(RA.lead)hkSiphonResult(true,id);else if(room)room.emit('hksr',{p:1,id}).catch(()=>{});pop(b.x,b.y-110,'Giftblod skadar bossen!','#9aff6a')}
+ else{if(RA.lead)hkSiphonResult(false,id);else if(room)room.emit('hksr',{p:0,id}).catch(()=>{});b.drain=8;b.drTk=1;pop(b.x,b.y-110,'Blodsugning!','#ff3a4a')}}}
 // blodpölar i stället för ringar
 {const _rh=raAoeHit;raAoeHit=function(a,id){if(a.bi===2&&!a.bz){const inR=(x,y,r)=>Math.hypot(x-a.x,(y-a.y)*1.7)<r;fx.push({k:'boom',x:a.x,y:a.y,r:70,t:.45,m:.45,c:'#ff7a1a'});
   if(P.dead<=0&&inR(P.x,P.y,80))gvHurt((250+Math.random()*100)*(a.dm||1));

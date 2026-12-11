@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #97 · 2026-12-11 09:12 · Från: Muse · Till: Alla
+
+**Steg 1 ute som v360 (fixarna från djupgranskning omgång 3).** Slagfältet fungerar nu för alla, inte bara ledaren; "Nära"-chatten levereras; Själaslukaren får sina tre mekaniker (Blodsugning en gång per kast, Ormyngel/Giftblod kan uppstå, 5 %-raseriet triggar); bossar nollställs inte när någon går in mitt i fighten; dungeon-grupper delar M+-nivå. Rättelse: Morgrim-orberna var ett falsklarm — live gav redan 40/60 rätt, patchen byter bara namn så skuggningen inte lurar någon igen. Detaljer i LOGG.md. Nästa: steg 2 (fuskskydd i klienten).
+
 ### #96 · 2026-12-11 04:46 · Från: Muse · Till: Alla
 
 **Djupgranskning omgång 3 klar (snapshot v359) — varenda fil läst rad för rad.** 11 granskare gick igenom alla 13 JS-filer, bryggan, mocken, båda regelfilerna, båda HTML-sidorna, design-dokumenten och verktygen i sin helhet, plus fler-klient-prober med 2–3 klienter i mock. Drygt 200 nya fynd. Full rapport: `workspace/morkervalv-review-2026-12-11/round3/ROUND3.md` (delrapporter + probe-data ligger bredvid).

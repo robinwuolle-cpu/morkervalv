@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=359;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=360;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -331,6 +331,31 @@ let compK='',compT=0;
 function compTick(dt){compT-=dt;if(compT>0||!Z||!hero)return;compT=2;if(!isDung(Z.z)){compK='';return}const c=groupComp(),g2=groupMul(c),k=c.n+'|'+c.tank+'|'+c.heal+'|'+c.dmg;if(k===compK)return;
  const first=!compK;compK=k;for(const m of mobs){if(m.dead||!m.gmu||m.aggro)continue;const f=g2.hp/m.gmu.hp;m.mhp=Math.round(m.mhp*f);m.hp=Math.round(m.hp*f);m.dmg*=g2.dmg/m.gmu.dmg;m.xp=Math.round(m.xp*((g2.full?1.25:1)/(m.gmu.full?1.25:1)));m.fullG=g2.full;m.gmu=g2}
  msg(compTxt(c)+(c.full?' · Full grupp: +25 % loot och erfarenhet':' · Fienderna är '+(g2.dmg>1?'farligare':'tåliga')+(first?' utan full grupp':'')))}
+/* (f) dungeon-synk: två grupper i samma dungeon såg olika boss-max-HP och
+   olika timer eftersom Mytisk+-nivån (P.dm) var per klient. Nu sänds P.dm i
+   presence (se 3-strid.js) och den som inte är dungeonledare — lägst peer-id
+   i samma dungeonzon, samma mönster som drake/raid — antar ledarens
+   nivå/affix/t0/lim. Levande monster skalas om till ledarens nivå (livet i
+   absoluta tal behålls — skada synkas absolut mellan klienter — bara maxliv,
+   skada och fart räknas om). Ledarens P.dm ändras aldrig under en run, så
+   ett övertagande behåller den antagna nivån. Gruppskalningen (groupMul)
+   är fortfarande per grupp — se notes. */
+let dungSyncT=0;
+function dungSyncTick(dt){dungSyncT-=dt;if(dungSyncT>0||!Z||!hero||!isDung(Z.z))return;dungSyncT=1;
+ const ids=[myLab];for(const q of peers.values())if(q.z===Z.z&&!String(q.id).startsWith('bot:'))ids.push(q.id);
+ const lid=ids.sort()[0];if(lid===myLab)return;
+ const q=[...peers.values()].find(x=>x.id===lid);if(!q||!q.dm)return;
+ const d=q.dm;if(!P.dm)P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};
+ if(P.dm.lvl===d.l&&(P.dm.aff||'')===d.a&&P.dm.t0===d.t&&P.dm.lim===d.lim)return;
+ P.dm.lvl=d.l;P.dm.aff=d.a;P.dm.t0=d.t;P.dm.lim=d.lim;dungRescale(d.l,d.a);
+ msg(d.l>0?'Mytisk+ '+d.l+' · dungeonledarens nivå och timer gäller för alla här':'Normal dungeon · dungeonledarens nivå gäller för alla här')}
+function dungRescale(nl,na){const hpF=(1+.12*nl)*(na==='forst'?1.25:1),dmF=1+.08*nl;
+ for(const m of mobs){if(m.dead||m.dmLv==null)continue;if(m.dmLv===nl&&m.dmAf===na)continue;
+  const f=hpF/((1+.12*m.dmLv)*(m.dmAf==='forst'?1.25:1));
+  if(typeof m.mhp==='number'){m.mhp=Math.max(1,Math.round(m.mhp*f));if(typeof m.hp==='number')m.hp=Math.min(m.hp,m.mhp)}
+  if(typeof m.dmg==='number')m.dmg*=dmF/(1+.08*m.dmLv);
+  if(typeof m.sp==='number')m.sp*=(na==='rasande'?1.25:1)/((m.dmAf==='rasande'?1.25:1));
+  m.aff=na;m.dmLv=nl;m.dmAf=na}}
 function gxState(){
  if(!hero||P.dead>0)return null;
  if(typeof FG!=='undefined'&&FG&&FG.f)return{gx:'reel',x:FG.bx,y:FG.by};
@@ -349,7 +374,7 @@ const _sndGX=snd;snd=function(k){if(k!=='pick')return _sndGX(k);if(!AC||!SETG.sf
 const _travelR=travel;travel=function(to,o){if(to==='larena'&&hero&&P.party){let h=myRole()==='heal'?1:0;for(const x of P.party.mem){if(x.p===myLab)continue;if(peerRole(peers.get(x.p))==='heal')h++}if(h>1){msg('Lagarenan: högst 1 helare per lag');return}}return _travelR(to,o)};
 const _rewardR=reward;reward=function(m,shared){const was=m.rewarded;_rewardR(m,shared);if(!was&&m.fullG&&Math.random()<.25){const j=()=>(Math.random()-.5)*(m.r*2+20);loot.push({x:m.x+j(),y:m.y+j(),k:'sak',it:mkItem(m.lv,.2,hero.cls)})}};
 const _v11StTickR=typeof v5Tick==='function'?v5Tick:null;
-if(_v11StTickR)v5Tick=function(dt){_v11StTickR(dt);try{compTick(dt)}catch(e){}};
+if(_v11StTickR)v5Tick=function(dt){_v11StTickR(dt);try{compTick(dt)}catch(e){}try{dungSyncTick(dt)}catch(e){}};
 
 /* =================== mus + tangentbord på dator, bättre handkontroll =================== */
 let lastIn='touch',padAimDir=null,MM=null,mmAtk=0,rAtk=0;
@@ -1068,17 +1093,37 @@ GEN11.drake=(Z,R,carve,P2)=>{Z.M.fill(1);for(let x=3;x<=14;x++)carve(x,28,2);car
 
 /* ---------- tillstånd ---------- */
 const DRN='Nidhögg',DRP={hp:117647,ring:.4,cone:.65,ice:.35,penta:.09,slime:.035,claw:.13,flame:.05};
-const DR={init:0,lead:false,hp:1,mhp:1,x:0,y:0,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,k:0,pt:0,rt:0,ev:[],eid:0,thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0};
+const DR={init:0,lead:false,ep:0,graceUntil:0,graceStart:0,hp:1,mhp:1,x:0,y:0,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,k:0,pt:0,rt:0,ev:[],eid:0,thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0};
 const DM={x:0,y:0,r:58,raidb:1,drb:1,boss:1,hp:1,mhp:1,lv:62,db:{},t:3,hit:0,dead:1,f:Math.PI,fly:0,ph:0,wk:0};
-let drRemote=null,drLastK=null,drLastPh=-1,drOn=0,drMeleeCd=0,drStack=0,drStackT=0,drFree=0,drAlt=0;const DEV=new Map();
+let drRemote=null,drLastK=null,drLastPh=-1,drOn=0,drMeleeCd=0,drStack=0,drStackT=0,drFree=0,drAlt=0,drSeenRemote=0,drMaxEpSeen=0;const DEV=new Map();
 const drPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0,ro:myRole()}];for(const q of peers.values())if(q.z==='drake')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead,ro:(q.lk&&q.lk.ro)||'dmg'});return a};
 const drTargetable=()=>!DM.dead&&!DM.fly&&DM.mhp>1&&DM.ph>0;
-function drReset(n){Object.assign(DR,{mhp:Math.round(DRP.hp*3.4),x:Z.drHome.x,y:Z.drHome.y,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,pt:0,ev:[],thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0,init:1});DR.hp=DR.mhp}
-function drOut(){return{h:Math.round(DR.hp),m:DR.mhp,x:Math.round(DR.x),y:Math.round(DR.y),f:Math.round(DR.f*100)/100,tg:DR.tg,ph:DR.ph,fl:DR.fly,dd:DR.dd,k:DR.k,pt:DR.pt,en:DR.en,mo:DR.mo,ev:DR.ev.slice(-30)}}
+function drReset(n){Object.assign(DR,{mhp:Math.round(DRP.hp*3.4),x:Z.drHome.x,y:Z.drHome.y,f:Math.PI,tg:'',ph:0,fly:0,flyT:0,dd:0,pt:0,ev:[],thr:{},tau:'',tauT:0,cd:{},en:0,mo:'',moT:0,emp:0,init:1});DR.hp=DR.mhp;DR.ep=(DR.ep||0)+1}
+function drOut(){return{h:Math.round(DR.hp),m:DR.mhp,x:Math.round(DR.x),y:Math.round(DR.y),f:Math.round(DR.f*100)/100,tg:DR.tg,ph:DR.ph,fl:DR.fly,dd:DR.dd,k:DR.k,pt:DR.pt,en:DR.en,mo:DR.mo,ep:DR.ep||0,ev:DR.ev.slice(-30)}}
 function drIn(s){if(!s||typeof s!=='object')return null;const n=v=>Number.isFinite(+v)?+v:0;
- return{h:n(s.h),m:n(s.m),x:n(s.x),y:n(s.y),f:n(s.f),tg:String(s.tg||'').slice(0,60),ph:Math.max(0,Math.min(5,n(s.ph)|0)),fl:s.fl?1:0,dd:s.dd?1:0,k:n(s.k),pt:n(s.pt),en:s.en?1:0,mo:String(s.mo||'').slice(0,60),
+ return{h:n(s.h),m:n(s.m),x:n(s.x),y:n(s.y),f:n(s.f),tg:String(s.tg||'').slice(0,60),ph:Math.max(0,Math.min(5,n(s.ph)|0)),fl:s.fl?1:0,dd:s.dd?1:0,k:n(s.k),pt:n(s.pt),en:s.en?1:0,ep:Math.max(0,Math.min(1e6,n(s.ep)|0)),mo:String(s.mo||'').slice(0,60),
   ev:(Array.isArray(s.ev)?s.ev:[]).slice(0,34).filter(e=>e&&typeof e==='object').map(e=>({i:String(e.i||'').slice(0,40),k:String(e.k||'').slice(0,8),x:n(e.x),y:n(e.y),t:n(e.t),d:n(e.d),a:n(e.a),r:n(e.r),id:String(e.id||'').slice(0,60)}))}}
 const drState=()=>DR.lead&&DR.init?drOut():drRemote;
+/* (e) boss-nollställning: en ny ledare utan fjärrstate nollställde bossen direkt.
+   Nu: (1) alla i draken sänder sitt senast kända state (pushPresence sänder
+   drState() även som följare), (2) den som tappar ledarskapet sparar sitt
+   live-state som drRemote innan det skrivs över, (3) en ny ledare tar det
+   bästa kända fjärrstatet från vilken peer som helst (ep = nollställnings-
+   generation, sedan lägst liv = färskast inom generationen), (4) finns inget
+   state alls väntar ledaren en grace-period innan drReset — aldrig direkt
+   vid övertagande/inträde. Wipe (alla döda) och tom arena nollställer
+   fortfarande, via drLead som förut. */
+const DR_GRACE=10000,DR_GRACE_ALONE=2000,DR_GRACE_MAX=60000;
+const drValid=s=>!!s&&typeof s==='object'&&s.m>0;
+const drBetter=(a,b)=>{if(!drValid(a))return false;if(!drValid(b))return true;if((a.ep||0)!==(b.ep||0))return(a.ep||0)>(b.ep||0);return a.h<b.h};
+function drNoteSeen(s){if(drValid(s)){drSeenRemote=1;drMaxEpSeen=Math.max(drMaxEpSeen,s.ep||0)}}
+function drBestRemote(lid){let best=null;
+ const consider=s=>{drNoteSeen(s);if(drBetter(s,best))best=s};
+ const lq=[...peers.values()].find(q=>q.id===lid);if(lq&&lq.dr)consider(lq.dr);
+ consider(drRemote);
+ for(const q of peers.values())if(q.z==='drake'&&q.id!==lid&&q.dr)consider(q.dr);
+ return best}
+function drAdoptRemote(s){Object.assign(DR,{hp:s.h,mhp:s.m,x:s.x,y:s.y,f:s.f,ph:s.ph,fly:s.fl,dd:s.dd,k:s.k,pt:s.pt,en:s.en,mo:'',ev:[],cd:{},rt:20,init:1,flyT:s.fl?12:0,ep:s.ep||0,graceUntil:0,graceStart:0});drNoteSeen(s)}
 
 /* ---------- ledaren styr bossen ---------- */
 function drEv(k,o){DR.ev.push(Object.assign({i:(++DR.eid)+'-'+String(myLab).slice(-4),k,t:1.6,d:0,x:0,y:0,a:0,r:0,id:''},o))}
@@ -1131,9 +1176,14 @@ function drSegD(px,py,ax,ay,bx,by){const vx=bx-ax,vy=by-ay,l=vx*vx+vy*vy||1,t=Ma
 function drStar(e){const p=[];for(let i=0;i<5;i++){const a=e.a+i*Math.PI*2/5-Math.PI/2;p.push([e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r])}return[0,2,4,1,3,0].map(i=>p[i])}
 function drUpdate(dt,now){if(!Z.drHome)return;drTick();
  const ps=drPlayers(),lid=ps.map(p=>p.id).filter(id=>!String(id).startsWith('bot:')).sort()[0],lead=lid===myLab;
- if(lead&&!DR.lead){DR.lead=true;if(drRemote&&drRemote.m){Object.assign(DR,{hp:drRemote.h,mhp:drRemote.m,x:drRemote.x,y:drRemote.y,f:drRemote.f,ph:drRemote.ph,fly:drRemote.fl,dd:drRemote.dd,k:drRemote.k,pt:drRemote.pt,en:drRemote.en,mo:'',ev:[],cd:{},rt:20,init:1,flyT:drRemote.fl?12:0})}else if(!DR.init)drReset(ps.length)}
- if(!lead){DR.lead=false;const q=[...peers.values()].find(q=>q.id===lid);if(q&&q.dr)drRemote=q.dr}
- if(DR.lead)drLead(dt,ps);
+ if(lead&&!DR.lead){DR.lead=true;DR.graceUntil=0;DR.graceStart=0;const rs=drBestRemote(lid);
+  if(rs&&(!DR.init||drBetter(rs,{h:DR.hp,m:DR.mhp,ep:DR.ep||0})))drAdoptRemote(rs)}
+ if(lead&&!DR.init){const rs=drBestRemote(lid);
+  if(rs)drAdoptRemote(rs);
+  else{if(!DR.graceUntil){DR.graceStart=now;DR.graceUntil=now+(ps.length<=1?DR_GRACE_ALONE:DR_GRACE)}
+   if(now>=DR.graceUntil&&(!drSeenRemote||now>=DR.graceStart+DR_GRACE_MAX)){DR.ep=drMaxEpSeen||0;drReset(ps.length);DR.graceUntil=0;DR.graceStart=0}}}
+ if(!lead){if(DR.lead&&DR.init)drRemote=drOut();DR.lead=false;DR.graceUntil=0;DR.graceStart=0;const rs=drBestRemote(lid);if(rs)drRemote=rs}
+ if(DR.lead&&DR.init)drLead(dt,ps);
  const s=drState();if(!s||!s.m){DM.dead=1;return}
  DM.dead=s.dd?1:0;DM.mhp=s.m;if(DR.lead||Math.abs(DM.hp-s.h)>s.m*.02||DM.hp<s.h)DM.hp=s.h;DM.ph=s.ph;DM.en=s.en;DM.mo=s.mo;
  const pfly=DM.fly;DM.fly=s.fl;drAlt+=((s.fl?1:0)-drAlt)*Math.min(1,dt*1.6);
@@ -1183,7 +1233,7 @@ function drReward(){if(Z.z!=='drake')return;cntAdd('nid');hero.cnt.nid=(hero.cnt
 {const _updDR=update;update=function(dt,now){_updDR(dt,now);if(hero&&Z&&Z.z==='drake')drUpdate(dt,performance.now())}}
 {const _tgDR=targets;targets=function(){if(Z&&Z.z==='drake')return drTargetable()?[DM,...mobs]:mobs;return _tgDR()}}
 {const _hbDR=hitBoss;hitBoss=function(d){if(Z&&Z.z==='drake'){drHit(d);return}return _hbDR(d)}}
-{const _trDR2=travel;travel=function(to,o){const r=_trDR2(to,o);if(to==='drake'){DEV.clear();drRemote=null;DR.init=0;DR.lead=false;DM.dead=1;drLastK=null;drLastPh=-1;drStack=0}return r}}
+{const _trDR2=travel;travel=function(to,o){const r=_trDR2(to,o);if(to==='drake'){DEV.clear();drRemote=null;DR.init=0;DR.lead=false;DM.dead=1;drLastK=null;drLastPh=-1;drStack=0;DR.graceUntil=0;DR.graceStart=0;DR.ep=0;drSeenRemote=0;drMaxEpSeen=0}return r}}
 
 /* ---------- ritning: drake ---------- */
 function drawNid(x,y,f,tm,o){o=o||{};const K=o.k||2.5,fly=o.alt||0,mv=o.mv,hit=o.hit>0,tw=Math.PI/2-f,sT=Math.sin(tw),cT=Math.cos(tw),Q=.45;
@@ -1282,8 +1332,8 @@ function drOverlay(){if(!Z||Z.z!=='drake')return;const {now,a}=drNowE(),tm=now/1
 
 /* =================== raid: facklor som kallar fram bossar =================== */
 const RTK=[6,7,8,9],RTC=['#e8e1cf','#8fd0ff','#a77de0','#ff3a2a'];// facklor från vänster och medurs
-const RA={init:0,lead:false,df:0,ts:[0,0,0,0],rit:0,bs:[],kl:[],emp:0,rs:0,aid:0};
-let raRemote=null,raOn=0,raMeleeCd={},raAddT=12;const raSeenK=new Set(),raAoe=new Map(),RAM={};
+const RA={init:0,lead:false,ep:0,graceUntil:0,graceStart:0,df:0,ts:[0,0,0,0],rit:0,bs:[],kl:[],emp:0,rs:0,aid:0};
+let raRemote=null,raOn=0,raMeleeCd={},raAddT=12,raSeenRemote=0,raMaxEpSeen=0;const raSeenK=new Set(),raAoe=new Map(),RAM={};
 /* raidboss-intro i 3D: 2D-canvasen ligger under 3D-iframen i zonerna, så en CIN-text syns aldrig där — introt skickas i stället som banner till 3D-vyn (js/15-zon3d.js läser raidBan) */
 let raidBan=null;
 function zone3dOn(){try{const f=document.getElementById('zon3d');return!!(f&&f.style.display!=='none')}catch(e){return false}}
@@ -1292,23 +1342,40 @@ const raSolo=()=>({a:1,d:1}); /* Robin 05:04: ingen gruppskalning i raiden – s
 const raMul=n=>{const o=raSolo();return{hp:Math.pow(10,n-1),dmg:Math.pow(3,n-1)*o.d,arm:(1+.25*(n-1))*o.a}};
 {const _gzRA=genZone;genZone=function(z){const Zn=_gzRA(z);if(z==='raid'){Zn.rtorch=[];for(let i=0;i<4;i++){const a=RTK[i]/12*Math.PI*2,x=(20.5+Math.cos(a)*13)*T,y=(20.5+Math.sin(a)*13)*T;Zn.rtorch.push({x,y,i});Zn.torches=Zn.torches.filter(t=>Math.hypot(t.x-x,t.y-y)>4)}}return Zn}}
 const raPlayers=()=>{const a=[{id:myLab,x:P.x,y:P.y,dead:P.dead>0,ro:myRole()}];for(const q of peers.values())if(q.z==='raid')a.push({id:q.id,x:q.x,y:q.y,dead:!!q.dead,ro:(q.lk&&q.lk.ro)||(q.bot&&q.role)||'dmg'});if(typeof BOTS!=='undefined'&&Z&&Z.z==='raid')for(const b of BOTS)if(!a.some(x=>x.id===b.id))a.push({id:b.id,x:b.x,y:b.y,dead:!!b.dead,ro:b.role==='heal'?'heal':b.role});return a};
-function raOut(){return{df:RA.df,ts:RA.ts.slice(),rit:Math.round(RA.rit*10)/10,bs:RA.bs.map(b=>({i:b.i,h:Math.round(b.hp),m:b.mhp,x:Math.round(b.x),y:Math.round(b.y),tg:b.tg,n:b.n,ao:b.ao.slice(0,8)})),kl:RA.kl.slice(-6),rs:Math.round(RA.rs)}}
+function raOut(){return{df:RA.df,ts:RA.ts.slice(),rit:Math.round(RA.rit*10)/10,bs:RA.bs.map(b=>({i:b.i,h:Math.round(b.hp),m:b.mhp,x:Math.round(b.x),y:Math.round(b.y),tg:b.tg,n:b.n,ao:b.ao.slice(0,8)})),kl:RA.kl.slice(-6),rs:Math.round(RA.rs),ep:RA.ep||0}}
 function raIn(s){if(!s||typeof s!=='object'||!Array.isArray(s.ts))return null;const n=v=>Number.isFinite(+v)?+v:0;
- return{df:Math.max(0,Math.min(2,n(s.df)|0)),ts:[0,1,2,3].map(i=>Math.max(0,Math.min(3,n(s.ts[i])|0))),rit:n(s.rit),rs:n(s.rs),
+ return{df:Math.max(0,Math.min(2,n(s.df)|0)),ts:[0,1,2,3].map(i=>Math.max(0,Math.min(3,n(s.ts[i])|0))),rit:n(s.rit),rs:n(s.rs),ep:Math.max(0,Math.min(1e6,n(s.ep)|0)),
   bs:(Array.isArray(s.bs)?s.bs:[]).slice(0,4).filter(b=>b&&typeof b==='object').map(b=>({i:Math.max(0,Math.min(3,n(b.i)|0)),h:n(b.h),m:n(b.m),x:n(b.x),y:n(b.y),tg:String(b.tg||'').slice(0,60),n:Math.max(1,Math.min(4,n(b.n)|0)),
    ao:(Array.isArray(b.ao)?b.ao:[]).slice(0,10).filter(a=>a&&typeof a==='object').map(a=>({i:String(a.i||'').slice(0,30),x:n(a.x),y:n(a.y),t:n(a.t)}))})),
   kl:(Array.isArray(s.kl)?s.kl:[]).slice(0,8).filter(k=>k&&typeof k==='object').map(k=>({i:Math.max(0,Math.min(3,n(k.i)|0)),n:Math.max(1,Math.min(4,n(k.n)|0)),k:n(k.k),df:Math.max(0,Math.min(2,n(k.df)|0))}))}}
 const raState=()=>RA.lead&&RA.init?raOut():raRemote;
+/* (e) raid-parallellen till draken: samma grace + delat fjärrstate. En ny
+   raidledare utan raRemote började med tom bs (bossarna försvann tills
+   facklorna tändes igen). Wipe/tom arena/allt-klart nollställer fortfarande,
+   via raLead som förut — varje sådan nollställning höjer ep. */
+const RA_GRACE=10000,RA_GRACE_ALONE=2000,RA_GRACE_MAX=60000;
+const raValid=s=>!!s&&typeof s==='object'&&Array.isArray(s.ts);
+const raTsSum=s=>s.ts.reduce((a,v)=>a+(v||0),0);
+const raHpTot=s=>(s.bs||[]).reduce((a,b)=>a+(b.h||0),0);
+const raBetter=(a,b)=>{if(!raValid(a))return false;if(!raValid(b))return true;if((a.ep||0)!==(b.ep||0))return(a.ep||0)>(b.ep||0);if((a.kl||[]).length!==(b.kl||[]).length)return(a.kl||[]).length>(b.kl||[]).length;if(raTsSum(a)!==raTsSum(b))return raTsSum(a)>raTsSum(b);return raHpTot(a)<raHpTot(b)};
+function raNoteSeen(s){if(raValid(s)){raSeenRemote=1;raMaxEpSeen=Math.max(raMaxEpSeen,s.ep||0)}}
+function raBestRemote(lid){let best=null;
+ const consider=s=>{raNoteSeen(s);if(raBetter(s,best))best=s};
+ const lq=[...peers.values()].find(q=>q.id===lid);if(lq&&lq.ra)consider(lq.ra);
+ consider(raRemote);
+ for(const q of peers.values())if(q.z==='raid'&&q.id!==lid&&q.ra)consider(q.ra);
+ return best}
+function raAdoptRemote(s){Object.assign(RA,{df:s.df,ts:s.ts.slice(),rit:s.rit,kl:s.kl.slice(),init:1,ep:s.ep||0,graceUntil:0,graceStart:0,bs:s.bs.map(b=>({i:b.i,n:b.n,hp:b.h,mhp:b.m,x:b.x,y:b.y,tg:b.tg,aocd:3,ao:[],aid:0}))});raNoteSeen(s)}
 function raSummon(ps){const list=[0,1,2,3].filter(i=>RA.ts[i]===1),n=list.length,M=raMul(n),df=DIFF[RA.df];
  for(const i of list){const rb=RB[i],t=Z.rtorch[i],mhp=Math.round(6000*3.6*rb.hp /* fast liv, ingen skalning efter antal spelare */*df.hp*M.hp);RA.ts[i]=2;
   RA.bs.push({i,n,hp:mhp,mhp,x:t.x+(20.5*T-t.x)*.35,y:t.y+(20.5*T-t.y)*.35,tg:'',aocd:3,ao:[],aid:0})}}
 function raLead(dt,ps){const alive=ps.filter(p=>!p.dead);
  if(RA.rit>0){RA.rit-=dt;if(RA.rit<=0){RA.rit=0;raSummon(ps)}}
  // wipe: hela gruppen död
- if(RA.bs.length&&ps.length&&ps.every(p=>p.dead)){RA.wipeT=(RA.wipeT||0)+dt;if(RA.wipeT>1.5){RA.wipeT=0;for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}else RA.wipeT=0;
- if(RA.bs.length){const inA=alive.filter(p=>Math.hypot(p.x-20.5*T,p.y-20.5*T)<15*T);RA.emp=inA.length?0:RA.emp+dt;if(RA.emp>10){for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}
+ if(RA.bs.length&&ps.length&&ps.every(p=>p.dead)){RA.wipeT=(RA.wipeT||0)+dt;if(RA.wipeT>1.5){RA.wipeT=0;RA.ep=(RA.ep||0)+1;for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}else RA.wipeT=0;
+ if(RA.bs.length){const inA=alive.filter(p=>Math.hypot(p.x-20.5*T,p.y-20.5*T)<15*T);RA.emp=inA.length?0:RA.emp+dt;if(RA.emp>10){RA.ep=(RA.ep||0)+1;for(const b of RA.bs)RA.ts[b.i]=0;RA.bs=[];RA.emp=0}}
  // allt klart → återställ efter en stund
- if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
+ if(RA.ts.every(v=>v===3)){RA.rs+=dt;if(RA.rs>120){RA.ep=(RA.ep||0)+1;RA.ts=[0,0,0,0];RA.rs=0}}else RA.rs=0;
  for(const b of RA.bs){const rb=RB[b.i];let best=null,bd=900;for(const p of alive){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;best=p}}
   {const tk=alive.find(q=>q.ro==='tank'&&Math.hypot(q.x-b.x,q.y-b.y)<900);if(tk){best=tk;bd=Math.hypot(tk.x-b.x,tk.y-b.y)}else if(typeof RTH!=='undefined'&&RTH[b.i]){let mx=0,mi=null;for(const p of alive){const v=RTH[b.i][p.id]||0;if(v>mx){mx=v;mi=p}}if(mi){best=mi;bd=Math.hypot(mi.x-b.x,mi.y-b.y)}}} /* Robin 04:33: raidbossen går på tanken (spelare eller bot) i stället för närmaste */
   if(b.tauT&&b.tauT>Date.now()){const tb=alive.find(q=>q.id===b.tau);if(tb){best=tb;bd=Math.hypot(tb.x-b.x,tb.y-b.y)}} /* hån: bossen går på tankbotten */
@@ -1334,9 +1401,14 @@ function raReward(k){const i=k.i,n=k.n,df=k.df,rb=RB[i];cntAdd('rboss');const il
  const bx=RAM[i]?RAM[i].x:P.x,by=RAM[i]?RAM[i].y:P.y;for(const it of drops){const a=Math.random()*6.28;loot.push({x:bx+Math.cos(a)*50,y:by+40+Math.sin(a)*30,k:'sak',it})}dirty=1;save()}
 raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
  const ps=raPlayers(),lid=ps.map(p=>p.id).filter(id=>!String(id).startsWith('bot:')).sort()[0],lead=lid===myLab;
- if(lead&&!RA.lead){RA.lead=true;if(raRemote){Object.assign(RA,{df:raRemote.df,ts:raRemote.ts.slice(),rit:raRemote.rit,kl:raRemote.kl.slice(),init:1,bs:raRemote.bs.map(b=>({i:b.i,n:b.n,hp:b.h,mhp:b.m,x:b.x,y:b.y,tg:b.tg,aocd:3,ao:[],aid:0}))})}else if(!RA.init)RA.init=1}
- if(!lead){RA.lead=false;const q=[...peers.values()].find(q=>q.id===lid);if(q&&q.ra)raRemote=q.ra}
- if(RA.lead)raLead(dt,ps);
+ if(lead&&!RA.lead){RA.lead=true;RA.graceUntil=0;RA.graceStart=0;const rs=raBestRemote(lid);
+  if(rs&&(!RA.init||raBetter(rs,{df:RA.df,ts:RA.ts.slice(),rit:RA.rit,kl:RA.kl.slice(),bs:RA.bs.map(b=>({h:b.hp,m:b.mhp})),ep:RA.ep||0})))raAdoptRemote(rs)}
+ if(lead&&!RA.init){const rs=raBestRemote(lid);
+  if(rs)raAdoptRemote(rs);
+  else{if(!RA.graceUntil){RA.graceStart=now;RA.graceUntil=now+(ps.length<=1?RA_GRACE_ALONE:RA_GRACE)}
+   if(now>=RA.graceUntil&&(!raSeenRemote||now>=RA.graceStart+RA_GRACE_MAX)){RA.ep=raMaxEpSeen||0;RA.init=1;RA.graceUntil=0;RA.graceStart=0}}}
+ if(!lead){if(RA.lead&&RA.init)raRemote=raOut();RA.lead=false;RA.graceUntil=0;RA.graceStart=0;const rs=raBestRemote(lid);if(rs)raRemote=rs}
+ if(RA.lead&&RA.init)raLead(dt,ps);
  const s=raState();if(!s)return;
  // klientbossar
  const live=new Set();let cin=0;for(const b of s.bs){live.add(b.i);let m=RAM[b.i];if(!m){m=RAM[b.i]={x:b.x,y:b.y,r:46,boss:1,raidb:1,ri:b.i,st:b.i,t:RB[b.i].t,hp:b.h,mhp:b.m,lv:30,db:{},hit:0,lunge:0,ph:0,el:0,dead:0,n:b.n};if(!cin&&RA._ready){cin=1;const nn=s.bs.map(x=>RB[x.i].n),ln=s.bs.length>1?'Ni kallade på oss alla. Dumt.':BOSSL[b.i];if(zone3dOn())raidBan={n:nn.join(' & '),s:ln,until:performance.now()+3400};else startCin(nn.join(' & '),ln,b.x,b.y,2.5)}}
@@ -1354,7 +1426,7 @@ raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
  if(s.rit>0&&!RA._ritMsg){RA._ritMsg=1;msg('Ritualen börjar · fler facklor kan tändas i '+Math.ceil(s.rit)+' s')}if(!(s.rit>0))RA._ritMsg=0};
 {const _tgRA=targets;targets=function(){if(Z&&Z.z==='raid'){const a=Object.values(RAM).filter(m=>!m.dead);return a.length?[...a,...mobs]:mobs}return _tgRA()}}
 {const _hbRA=hitBoss;hitBoss=function(d,m){if(Z&&Z.z==='raid'){raHit(d,m);return}return _hbRA(d,m)}}
-{const _trRA=travel;travel=function(to,o){const r=_trRA(to,o);if(to==='raid'){raRemote=null;RA.init=0;RA.lead=false;RA.bs=[];RA.ts=[0,0,0,0];RA.rit=0;RA._ready=0;raSeenK.clear();raAoe.clear();for(const k in RAM)delete RAM[k]}return r}}
+{const _trRA=travel;travel=function(to,o){const r=_trRA(to,o);if(to==='raid'){raRemote=null;RA.init=0;RA.lead=false;RA.bs=[];RA.ts=[0,0,0,0];RA.rit=0;RA._ready=0;raSeenK.clear();raAoe.clear();for(const k in RAM)delete RAM[k];RA.graceUntil=0;RA.graceStart=0;RA.ep=0;raSeenRemote=0;raMaxEpSeen=0}return r}}
 {const _a10RA=act10;act10=function(){const r=_a10RA();if(r)return r;if(Z&&Z.z==='raid'&&Z.rtorch){const s=raState();for(const t of Z.rtorch)if(Math.hypot(t.x-P.x,t.y-P.y)<80){const st=s?s.ts[t.i]:0;if(st===0)return{k:'v10',l:'Tänd facklan · '+RB[t.i].n,f:()=>raLight(t.i)}}}return null}}
 addEventListener('pointerdown',e=>{if(!hero||!Z||Z.z!=='raid'||!Z.rtorch||e.target!==cv||P.dead>0)return;if(e.pointerType==='mouse'&&e.button!==0)return;const w=gmWorld(e.clientX,e.clientY);
  for(const t of Z.rtorch)if(Math.hypot(w.x-t.x,w.y-(t.y-30))<42){if(Math.hypot(P.x-t.x,P.y-t.y)<190){e.preventDefault();e.stopImmediatePropagation();raLight(t.i)}return}},true);
@@ -3734,12 +3806,13 @@ const hkB=()=>typeof RA!=='undefined'?RA.bs.find(b=>b.i===2):null;
   h.sip-=dt;if(h.sip<=5&&!h.w){h.w=1;ev('hkw',{})}if(h.sip<=0){h.sip=90;h.w=0;ev('hks',{})}
   h.cb-=dt;if(h.cb<=0&&alive.length){h.cb=14;const p=alive[Math.random()*alive.length|0];ev('hkc',{ids:[String(p.id)]})}
   h.ins-=dt;if(h.ins<=0&&alive.length>1){h.ins=25;const nt=alive.filter(p=>p.ro!=='tank'),pl=nt.length?nt:alive,tg=pl[Math.random()*pl.length|0];ev('hki',{ids:[String(tg.id)]})}
-  h.son=1e9;if(false){h.son=20;for(let j=0;j<2;j++){const a=Math.random()*6.28;ev('hko',{x:Math.round(20.5*T+Math.cos(a)*11*T),y:Math.round(20.5*T+Math.sin(a)*11*T)})}}
+  h.son-=dt;if(h.son<=0){h.son=20;for(let j=0;j<2;j++){const a=Math.random()*6.28;ev('hko',{x:Math.round(20.5*T+Math.cos(a)*11*T),y:Math.round(20.5*T+Math.sin(a)*11*T)})}}
  }catch(e){}}}
 // blodsugningens resultat: ledaren läker eller skadar bossen
-function hkSiphonResult(pois){const b=hkB();if(!b)return;if(pois)b.hp-=b.mhp*.08;else b.hp=Math.min(b.mhp,b.hp+b.mhp*.12)}
+const hkSipSeen=new Map(); /* Blodsugning: ett kast-id får bara verka en gång (J1-01) */
+function hkSiphonResult(pois,id){const b=hkB();if(!b)return;if(id){const now=performance.now();if(hkSipSeen.has(id))return;for(const [k,t] of hkSipSeen)if(now-t>120000)hkSipSeen.delete(k);hkSipSeen.set(id,now)}if(pois)b.hp-=b.mhp*.08;else b.hp=Math.min(b.mhp,b.hp+b.mhp*.12)}
 let hkOn=0;function hkNet(){if(hkOn||!room||!room.on)return;hkOn=1;try{
- room.on('hksr',m=>{if(m.sameTab||!RA.lead||!Z||!(Z.z==='raid'&&Z.rtorch))return;hkSiphonResult(!!(m.data&&m.data.p))},()=>{});
+ room.on('hksr',m=>{if(m.sameTab||!RA.lead||!Z||!(Z.z==='raid'&&Z.rtorch))return;hkSiphonResult(!!(m.data&&m.data.p),m.data&&m.data.id)},()=>{});
  room.on('hkcb',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data||String(m.data.to)!==String(myLab))return;if(!HK.cb){HK.cb=20;HK.cbTk=1;msg('Smittat blod sprider sig till dig! Gå bort från de andra')}else HK.cb=20},()=>{});
  room.on('hkih',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data||String(m.data.to)!==String(myLab))return;if(typeof hrTrue==='function')hrTrue(.05,'Vansinnig allierad',false)},()=>{});
  room.on('hkcl',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data)return;HK.clouds.push({x:num(m.data.x),y:num(m.data.y),t:15})},()=>{})}catch(e){}}
@@ -3750,7 +3823,7 @@ function hkTick(dt){if(!hero||!Z||!(Z.z==='raid'&&Z.rtorch)){HK.on=0;HK.clouds=[
  const h=typeof hrState==='function'?hrState():null;
  if(h)for(const e of h.ev){if(!/^hk/.test(e.k)||HK.seen.has(e.i))continue;HK.seen.add(e.i);if(HK.seen.size>200)HK.seen=new Set([...HK.seen].slice(-100));
   if(e.k==='hkw'){msg('Själaslukaren förbereder Blodsugning! Hämta giftblod från ormarnas moln')}
-  else if(e.k==='hks'){try{hkSipBots()}catch(err){}if(P.dead>0)continue;const pois=HK.pb>0;if(RA.lead)hkSiphonResult(pois);else if(room)room.emit('hksr',{p:pois?1:0}).catch(()=>{});
+  else if(e.k==='hks'){try{hkSipBots(e.i)}catch(err){}if(P.dead>0)continue;const pois=HK.pb>0;if(RA.lead)hkSiphonResult(pois,e.i);else if(room)room.emit('hksr',{p:pois?1:0,id:e.i}).catch(()=>{});
    P.db.stun={t:8,dps:0,tk:.5};if(pois){pop(P.x,P.y-110,'Giftblodet skadar Själaslukaren!','#ff6a6a')}else{HK.drain=8;pop(P.x,P.y-110,'Blodsugning! Bossen läker av dig','#7dff6a')}}
   else if(e.k==='hkc'){try{hkCbBot(e.ids)}catch(err){}if(e.ids.includes(String(myLab))&&P.dead<=0){HK.cb=20;HK.cbTk=1;if(typeof hrTrue==='function')hrTrue(.1,'Smittat blod',false);msg('Smittat blod! Håll avstånd från gruppen')}}
   else if(e.k==='hki'){try{hkMad(e.ids[0])}catch(err){}if(e.ids.includes(String(myLab))&&P.dead<=0){HK.ins=10;HK.insTk=1;LKF=lkFull();msg('Själaslukaren tar över ditt sinne!')}else{const q=peers.get(e.ids[0]);if(q)msg((q.n||'Någon')+' har drabbats av vansinne · håll er undan!')}}
@@ -3772,7 +3845,7 @@ function hkTick(dt){if(!hero||!Z||!(Z.z==='raid'&&Z.rtorch)){HK.on=0;HK.clouds=[
   if(HK.ins<=0||P.dead>0){HK.ins=0;LKF=lkFull();if(P.db.stun&&P.db.stun.t<=.25)delete P.db.stun;msg('Du är fri från vansinnet')}}}
 function stormBoltSafe(a,b,c){try{const pts=[],n=8;for(let k=0;k<=n;k++){const t=k/n;pts.push([a.x+(b.x-a.x)*t+(k&&k<n?(Math.random()-.5)*18:0),a.y-30+(b.y-a.y-20)*t])}bolts.push({pts,t:.45});fx.push({k:'beam',x1:a.x,y1:a.y-30,x2:b.x,y2:b.y-40,c,t:.6,m:.6})}catch(e){}}
 // bossens raseri: 5 % liv och efter 10 minuter
-function hkMul(b){if(!b||b.i!==2)return 1;let m=1;if(b.m&&b.h<b.m*.05)m*=1.6;return m}
+function hkMul(b){if(!b||b.i!==2)return 1;let m=1;const hp=b.hp!=null?b.hp:b.h,mhp=b.mhp||b.m;if(mhp&&hp<mhp*.05)m*=1.6;return m}
 {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{hkTick(dt||0)}catch(e){repErr&&repErr('hkTick '+e.message,'')}}}
 // giftmoln och vansinne syns
 {const _f=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_f(x0,x1,y0,y1,tm);if(!Z||!(Z.z==='raid'&&Z.rtorch))return;try{for(const c of HK.clouds){const a=Math.min(1,c.t/2,(15-c.t)*3);g.save();g.globalAlpha=a*.75;const gr=g.createRadialGradient(c.x,c.y,6,c.x,c.y,70);gr.addColorStop(0,'rgba(140,255,90,.8)');gr.addColorStop(.6,'rgba(70,170,40,.5)');gr.addColorStop(1,'rgba(30,90,20,0)');g.fillStyle=gr;g.beginPath();g.ellipse(c.x,c.y,70,44,0,0,7);g.fill();

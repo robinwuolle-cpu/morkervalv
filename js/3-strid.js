@@ -618,7 +618,7 @@ PANELS.pvpv=T2=>{T2.textContent='Gladiatormästaren';const lv=Math.max(10,hero.l
  pnlB.append(H3('Prislistan'));bountyList(pnlB)};
 
 /* =================== chat, emotes =================== */
-const CHN={a:'Allmän',h:'Handel',p:'Grupp',g:'Guild',w:'Viska',s:'System'},CHC={a:'#f3ead8',h:'#ffcf6a',p:'#8fd0ff',g:'#7dff9a',w:'#ff9ce8',s:'#f2d04a'};
+const CHN={a:'Allmän',h:'Handel',p:'Grupp',g:'Guild',w:'Viska',s:'System',n:'Nära'},CHC={a:'#f3ead8',h:'#ffcf6a',p:'#8fd0ff',g:'#7dff9a',w:'#ff9ce8',s:'#f2d04a',n:'#ffb27a'};
 const chatLog=[];let chatCh='a',whisperTo='',whisperName='';
 function addChat(ch,n,t){chatLog.push({ch,n,t,at:performance.now()});if(chatLog.length>80)chatLog.shift();renderChatLog()}
 /* v220 · bild-URL:er i chatten — http(s)-URL som slutar på bildändelse (även med query-string).
@@ -730,7 +730,7 @@ function bgUpdate(dt){const ps=[{t:bgTeam(),x:P.x,y:P.y,dead:P.dead>0}];for(cons
    for(const X of bgL.p)if(X.o&&X.v>=100)bgL.s[X.o]=(bgL.s[X.o]||0)+dt*2;
    for(const k in bgL.s)if(bgL.s[k]>=300){bgL.w=k;bgL.wt=15;break}}
   bgS=bgOut(bgL)}
- else{bgL=null;const q=[...peers.values()].find(q=>q.id===lid);if(q&&bgOk(q.bgs))bgS=q.bgs}
+ else{bgL=null;const q=[...peers.values()].find(q=>q.id===lid);if(q&&bgOk(q.bgs))bgS=q.bgs;else bgS=null}
  if(bgS&&bgS.w&&bgS.k!==bgLast){if(bgLast!==null||true){bgLast=bgS.k;if(bgS.w===bgTeam()){hero.honor+=60;cntAdd('bgw');msg('Seger på Slagfältet! +60 ära');snd('lvl')}else{hero.honor+=20;msg('Förlust. +20 ära')}dirty=1}}}
 /* =================== leaderboards, achievements =================== */
 let topK='',topData={},topLoadT={};
@@ -901,7 +901,8 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.mt=Array.isArray(s.mt)?s.mt.slice(0,4).map(v=>Math.max(0,num(v))):null;q.ra=raIn(s.ra);q.dr=drIn(s.dr);q.drs=s.drs?1:0;q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;
-  q.bgs=s.bgs&&typeof s.bgs==='object'&&Array.isArray(s.bgs.p)?{p:s.bgs.p.slice(0,3).map(v=>Math.max(-100,Math.min(100,num(v)))),s:(Array.isArray(s.bgs.s)?s.bgs.s:[0,0]).slice(0,2).map(v=>Math.max(0,Math.min(400,num(v)))),w:s.bgs.w==='a'||s.bgs.w==='h'?s.bgs.w:'',k:num(s.bgs.k)}:null;
+  q.bgs=s.bgs&&typeof s.bgs==='object'&&Array.isArray(s.bgs.p)?{p:s.bgs.p.slice(0,3).map(x=>({o:x&&typeof x.o==='string'?x.o.slice(0,60):'',v:Math.max(0,Math.min(100,num(x&&x.v)))})).concat([{o:'',v:0},{o:'',v:0},{o:'',v:0}]).slice(0,3),s:(s.bgs.s&&typeof s.bgs.s==='object'&&!Array.isArray(s.bgs.s)?Object.fromEntries(Object.entries(s.bgs.s).slice(0,8).map(([k,v])=>[String(k).slice(0,60),Math.max(0,Math.min(400,num(v)))])):{}),w:typeof s.bgs.w==='string'?s.bgs.w.slice(0,60):'',k:num(s.bgs.k)}:null;
+  q.dm=s.dm&&typeof s.dm==='object'?{l:Math.max(0,Math.min(30,num(s.dm.l)|0)),a:clean(s.dm.a).slice(0,20),t:Math.max(0,num(s.dm.t)),lim:Math.max(0,num(s.dm.lim))}:null;
   if(s.sw!==q.lsw){q.lsw=s.sw;q.swing=.25}
   peerSay(q,s,now)}
  for(const k of [...peers.keys()])if(!seen.has(k)){
@@ -921,7 +922,7 @@ function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now
  const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  const arrival=P.vaultArrival;
  if(arrival?.z===Z.z&&performance.now()/1000-arrival.at<VAULT_ARRIVAL_TIME)o.va=arrival.id;
- if(MTR.last&&performance.now()-MTR.last<60000)o.mt=[Math.round(MTR.d),Math.round(MTR.h),Math.round(MTR.th),Math.round((MTR.last-MTR.t0)/100)];if(Z.z==='raid'&&RA.lead&&RA.init)o.ra=raOut();if(Z.z==='drake'){if(DR.lead&&DR.init)o.dr=drOut();if(P.db.stun&&P.db.stun.dr)o.drs=1}if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
+ if(MTR.last&&performance.now()-MTR.last<60000)o.mt=[Math.round(MTR.d),Math.round(MTR.h),Math.round(MTR.th),Math.round((MTR.last-MTR.t0)/100)];if(Z.z==='raid'){const _rs=raState();if(_rs)o.ra=_rs}if(Z.z==='drake'){const _ds=drState();if(_ds)o.dr=_ds;if(P.db.stun&&P.db.stun.dr)o.drs=1}if(isDung(Z.z)&&P.dm)o.dm={l:P.dm.lvl|0,a:String(P.dm.aff||'').slice(0,20),t:Math.round(P.dm.t0)||0,lim:Math.round(P.dm.lim)||0};if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
  if(Z.z==='bg'){o.bt=bgTeam();if(bgL)o.bgs=bgS}
  const k=JSON.stringify(o);if(k===presK)return;presK=k;o.ts=Math.round(now);room.presence(o).catch(()=>{})}
 const RKEY='morkervalv-hjaltar';let roster=[],rosterDel=[],pendingW=0,heroW={},rosterJ='';

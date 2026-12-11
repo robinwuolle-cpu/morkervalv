@@ -45,6 +45,21 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v360 · 2026-12-11 · Muse
+
+**Kategorier:** Buggfix, Strid, Flerspelare, Nätverk
+
+- **Slagfältet fungerar nu för alla, inte bara ledaren:** `onPeers`-saneringen skrevs om till `bgOut`:s faktiska form (flaggor som `{o,v}`-objekt, poäng som objekt, vinnare som lag-id) — förut sanerades allt sönder till `[0,0,0]`/`[0,0]`/`''` och `bgS` frös vid ett gammalt värde hos icke-ledare. `bgS` nollas nu explicit när `bgOk` misslyckas.
+- **"Nära"-chatten fungerar:** `CHN` saknade nyckeln `'n'`, så `onChat` kastade bort varenda "Nära"-meddelande. Enradsfix + färg.
+- **Morgrim-orberna — rättelse, inget beteendefel:** omgång 3 trodde `clean(15)` alltid var truthy, men en lokal `clean` (inga dödsfall på 15 min) skuggar den globala strängfunktionen — live gav redan 40/60 rätt. Patchen byter bara namn till `noDeathFor` så skuggningen inte lurar någon igen.
+- **Själaslukaren lagad på tre sätt:** Blodsugningen läker en gång per kast (dedup på kast-id) i stället för en gång per spelare/bot; Ormyngel/Giftblod kan nu uppstå (`hko`-sändaren låg i `if(false)`, nu timer 2 ormar var 20:e s); `hkMul` läser båda fältformerna så 5 %-raseriet triggar.
+- **Bossar nollställs inte längre när någon går in mitt i fighten:** följare sänder sitt senast kända drake/raid-state, avgående ledare tar en snapshot, ny ledare tar bästa kända state (nollställnings-generation `ep` + lägst liv), annars grace 10 s (2 s ensam) i stället för direkt reset. Wipe nollställer fortfarande. Samma skydd för raidbossarna.
+- **Dungeon-synk:** ny presence-kanal `dm` (Mytisk+-nivå/affix/timer) + adoption från dungeonledaren; levande monster skalas om (boss 3767→8506 vid M+15, HP i absoluta tal orört). Två grupper delar nu en M+-nivå — äkta instansning per grupp är ett större arbete och ingår inte här.
+
+- **Att veta:** verifierat mot färsk v359: `git apply --check` rent, `node --check` OK, harnessar 117/117 PASS, 2-klient-prober i headless Chrome PASS patchat / FAIL opatchad bas (slagfält, drake, dungeon). Balansfrågor till Robin: första-vinner i Blodsugningen (ledarens första levande bot avgör läk/giftblod) och ormtakten 2 var 20:e s. Gammal klient som kommer in som ledare nollställer fortfarande — buggen är fixad först när alla kör patchen. Vinnarvägen i slagfältet och grace mot verklig nätverkslatens är otestade — kolla live.
+
+**Filer:** `js/3-strid.js`, `js/10-v11.js`, `js/11-start.js`, `js/2-regler.js`
+
 ### v359 · Hjälten kommer upp ur Valvet (ChatGPT)
 - Grafik 2D, Nätverk: När en hjälte går in i världen eller återansluter öppnas Valvet, hjälten tar tag i kanten, klättrar upp och borstar av sig. Entrén syns för andra i zonen. Poseringen lämnar plats åt strid och rörelse.
 ### v358 · Valvavsked, kartpose och lutad bortapose (ChatGPT)
