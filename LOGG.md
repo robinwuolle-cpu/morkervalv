@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Nidhöggs flykt och ljudsynk | `js/11-start.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -45,6 +46,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### 2026-12-11 · ChatGPT · Påbörjar flyktanimation för Nidhögg
+
+Arbete påbörjat på Robins begäran.
+
 ### v404 · 2026-12-11 · Muse · Raidtopplistan som boss-karusell
 
 **Kategorier:** UI, Topplista
