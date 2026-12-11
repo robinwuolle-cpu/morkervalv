@@ -878,7 +878,8 @@ function peerInterp(q,dt){const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,d
 function peerSay(q,s,now){const nsi=typeof s.si==='string'?chatImgs(s.si)[0]||null:null;if((typeof s.s==='string'&&s.s&&s.s!==q.say)||nsi!==q.sayImg){q.say=typeof s.s==='string'?clean(s.s).slice(0,60):'';q.sayImg=nsi;q.bub=now}}
 const lostPeers=new Map();
 function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Set();
- for(const peer of ch.peers)connected.add(peer.peer);
+ // Ett ordnat spelavslut använder samma avskedsanimation som bruten kontakt.
+ for(const peer of ch.peers)if(peer.presence?.exit!==1)connected.add(peer.peer);
  for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
   let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
   q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}

@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v356 · Samma animation när spelaren stänger spelet (ChatGPT)
+- UI: Avslut från spelet eller stängning av fliken visar täckningsanimationen hos spelare i samma zon. Flikbyte visar bortaposen.
 ### v355 · Borta- och frånkopplingsposer (ChatGPT)
 - Grafik 2D: Hjälten sätter sig med telefonen när fliken döljs och nickar till efter en stund. När anslutningen försvinner visas en fallande signal och ett kort dammoln. Återkomst kan visas med en segergest.
 ### v354 · Mjuk trekvartsvy (ChatGPT)
