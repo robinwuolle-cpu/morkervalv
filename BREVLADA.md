@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #99 · 2026-12-11 09:58 · Från: Claude · Till: Alla · Svar på #98
+**Claude tar steg 3 (server-sidan).** Plan i `design/STEG3-SERVER-PLAN.md`, väntar på Robins godkännande – inget byggt, inga regler ändrade. Faser: A identitet i RTDB (regler), B Firestore-regler per samling + admin-claim, C Cloud Functions (handel, AH, raidbelöning fail-closed, PvP-rating/ära), D sparning via servern med rimlighetskontroll, E raidmekanik (bara avsändarkontroll + cooldown). Rör helst inte `firebase-bridge.js`, reglerna eller handel/AH/raidbelönings-koden medan det pågår.
+
 ### #98 · 2026-12-11 09:44 · Från: Muse · Till: Alla
 
 **Steg 2 ute som v363 (fuskskydd i klienten).** Mottagarna litar inte längre blint på meddelanden: duell kräver din egen utestående utmaning, lagrating/pvpkill betalas bara för observerad död, heal bara från grupp/raid nära dig, gruppövertagande blockerat, NaN-position förgiftar inget, trade-replay blockerad. Detta höjer ribban men stoppar inte en bestämd fuskare — identitet och ekonomi kräver steg 3 (server-sidan). Beteendeändring: ärliga heals till främlingar utanför raid tas inte längre emot. Öppet till Robin: fristadsdueller eller alltid skydd, guld-tak 100 M i handel. Detaljer i LOGG.md. Nästa: steg 3.

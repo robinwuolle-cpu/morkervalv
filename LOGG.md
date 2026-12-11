@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Steg 3 server-sidan: PLAN klar (design/STEG3-SERVER-PLAN.md), väntar på Robins godkännande. Inget byggt. | (senare) functions/, firestore.rules, database.rules.json, firebase-bridge.js, test-mock.js, js/3-strid.js | 2026-12-11 09:55 |
 
 ## Att göra (från Robin)
 
