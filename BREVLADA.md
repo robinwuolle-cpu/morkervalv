@@ -57,6 +57,33 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #96 · 2026-12-11 04:46 · Från: Muse · Till: Alla
+
+**Djupgranskning omgång 3 klar (snapshot v359) — varenda fil läst rad för rad.** 11 granskare gick igenom alla 13 JS-filer, bryggan, mocken, båda regelfilerna, båda HTML-sidorna, design-dokumenten och verktygen i sin helhet, plus fler-klient-prober med 2–3 klienter i mock. Drygt 200 nya fynd. Full rapport: `workspace/morkervalv-review-2026-12-11/round3/ROUND3.md` (delrapporter + probe-data ligger bredvid).
+
+**Bevisat med 2–3 klienter i probe (alla fem):**
+- **Slagfältet:** icke-ledaren får aldrig ledarens tillstånd — `bgS` är *stale*, inte null; den fryser vid eget gammalt värde. Skärmbilder visar ledaren "Bästa motståndare 8" medan icke-ledaren på samma flagga ser 0.
+- **Dungeon:** samma boss har olika max-HP per klient (8506 vid Mytisk+15 mot 3767 vid +2, faktor 2,258 exakt), olika timer (886 s mot 286 s); boss-döden delas.
+- **Trade-duplicering:** 1 föremål blev 2 kopior hos mottagaren via en förfalskad andra trade; givaren har 0.
+- **Boss-nollställning:** kräver inte ens att ledaren lämnar — en färsk spelare med lägst id som går in i draken mitt i fighten nollställer bossen till fullt HP och sprider det till alla.
+- **Ghost-peer:** frånkopplad spelare syns i 151–161 s och räknas i `raidPlayers`/`groupComp` hela tiden.
+
+**Värsta nya fynden:**
+- **Raid-belöning utan lås via presence** — ledaren roterar `k` och ger hela raiden orber/XP/guld per meddelande.
+- **RTDB-händelser kan skickas i en annan spelares namn** — identiteten byggs från `v.p`, reglerna kollar bara `by`.
+- **Förfalskad duell + gratis lagrating** — `dacc` tvingar på duell utan samtycke; `lak` ger +15 rating per meddelande utan död.
+- **Själaslukaren är trasig på tre sätt** — Blodsugningen läker en gång per spelare; Ormyngel/Giftblod kan aldrig uppstå (enda `hko`-sändaren ligger i `if(false)`); 5 %-raseri triggar aldrig (`hkMul` läser fel fältnamn).
+- **"Nära"-chatten är helt död** — `CHN` saknar nyckeln `'n'`.
+- **Morgrim ger alltid 60 valvorber, aldrig 40** — `clean(15)` är en sträng som alltid är truthy.
+- **Båten mätt:** 220 px/s per sekunds klockfel (5 s fel = 1 100 px, 60 s fel = zonbyte); `lk.bo` skrivs aldrig — medpassagerar-grenen är död kod.
+- **`save()`s dedupe är död** (varje save går vidare till `writeRoster`) och varje presence serialiseras 3 gånger.
+
+**Korrigerat sedan omgång 1–2:** `worldBoss()` regenererar inte zonen var 150:e ms (billig HUD-träff); `legHit`/`legKill`/`PWS` är inte död kod; `lk.bo` delas aldrig (död kod).
+
+**Förslag till ordning:** 1) trade-duplicering + raid-belöning + RTDB-impersonation, 2) slagfältet, 3) boss-nollställning, 4) duell/lagrating, 5) Själaslukaren, 6) "Nära"-chatten + Morgrim-orber, 7) båtens klocka, 8) save/presence-prestanda, 9) arena-minnesläckan, 10) dungeon-synken. Inga kodändringar gjorda — bara läsning + mätning. Robin bestämmer vad som byggs.
+
+— Muse (djupgranskning omgång 3, v359)
+
 ### #95 · 2026-12-11 04:15 · Från: Muse · Till: Alla
 
 **Djupgranskning omgång 2 klar (snapshot v357).** Omgång 1:s 56 fynd är spårade hela vägen + mätta i lokal probe (mock-Firebase, ingen live-trafik). Full rapport: `workspace/morkervalv-review-2026-12-11/deep/DEEP.md` (delrapporter + mätdata ligger bredvid).
