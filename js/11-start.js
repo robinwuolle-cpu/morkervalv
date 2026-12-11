@@ -183,6 +183,401 @@ const LSC=[
   // titel
   const ta=Math.max(0,Math.min(1,(t-4.8)/1.4));if(ta>0){const fs=Math.max(30,Math.min(78,w/10));c.globalAlpha=ta;c.font='800 '+fs+'px Cinzel,serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=18;c.fillStyle='#f6dca0';c.fillText('MÖRKERVALV',w*.56,h*.32);c.shadowBlur=0;
    c.font='600 '+Math.max(12,fs*.24)+'px Cinzel,serif';c.fillStyle='#fff1d8';c.globalAlpha=Math.max(0,Math.min(1,(t-6.2)/1.2));c.fillText('Din saga börjar nu',w*.56,h*.32+fs*.75);c.globalAlpha=1}}];
+/* ===== lore-cinematic v2: rikare scener, samma text/ljud/timing ===== */
+function lVig(c,w,h,a){const g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.max(w,h)*.75);
+ g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+(a||.5)+')');c.fillStyle=g;c.fillRect(0,0,w,h)}
+function lMist(c,w,h,y,a,col){for(let i=0;i<3;i++){const yy=y+Math.sin(i*2.1)*h*.02;
+ const g=c.createLinearGradient(0,yy-h*.05,0,yy+h*.05);g.addColorStop(0,'rgba(0,0,0,0)');
+ g.addColorStop(.5,(col||'rgba(200,200,230,')+a+')');g.addColorStop(1,'rgba(0,0,0,0)');
+ c.fillStyle=g;c.fillRect(-w*.1,yy-h*.05,w*1.2,h*.1)}}
+function lRidge(c,w,h,base,amp,seed,col){c.fillStyle=col;c.beginPath();c.moveTo(-w*.1,h*1.1);
+ for(let x=-w*.1;x<=w*1.1;x+=w/40){const y=base-Math.abs(Math.sin(x*.008+seed))*amp-Math.abs(Math.sin(x*.021+seed*2))*amp*.45;c.lineTo(x,y)}
+ c.lineTo(w*1.1,h*1.1);c.closePath();c.fill()}
+function lPines(c,w,h,base,seed,col,sc){c.fillStyle=col;let x=-20;
+ for(let i=0;x<w+30;i++){const s=(.6+((i*37+seed*13)%50)/60)*(sc||1),th=h*.09*s,tw=th*.34;
+  c.beginPath();c.moveTo(x,base);c.lineTo(x+tw/2,base-th);c.lineTo(x+tw,base);c.fill();
+  c.fillRect(x+tw*.44,base-th*.12,tw*.12,th*.14);x+=tw*.72}}
+function lTower(c,x,base,ww,hh,col,win,t,seed){c.fillStyle=col;c.fillRect(x-ww/2,base-hh,ww,hh);
+ // krenelering
+ const bw=ww/5;for(let i=0;i<5;i+=2)c.fillRect(x-ww/2+i*bw,base-hh-bw*.8,bw,bw*.8);
+ // spetsigt tak ibland
+ if(seed%3===0){c.beginPath();c.moveTo(x-ww*.62,base-hh);c.lineTo(x,base-hh-ww*1.5);c.lineTo(x+ww*.62,base-hh);c.fill()}
+ if(win){for(let r=0;r<Math.floor(hh/26);r++)for(let q=0;q<2;q++){
+  const on=Math.sin(t*1.5+seed*7+r*3+q*11)>-.75;if(!on)continue;
+  c.fillStyle='rgba(255,196,96,'+(.55+.35*Math.sin(t*2+seed+r+q))+')';
+  c.fillRect(x-ww*.28+q*ww*.36,base-hh+14+r*26,ww*.14,ww*.2)}}}
+function lBirds(c,w,h,t,n,col){c.strokeStyle=col;c.lineWidth=2;c.lineCap='round';
+ for(let i=0;i<n;i++){const bx=((i*173+t*(14+i*3))%(w*1.2))-w*.1,by=h*(.16+((i*29)%20)/100)+Math.sin(t*2+i)*4,s=5+((i*7)%5),f=Math.sin(t*7+i*2)*s*.6;
+  c.beginPath();c.moveTo(bx-s,by-f);c.quadraticCurveTo(bx-s*.3,by,bx,by);c.quadraticCurveTo(bx+s*.3,by,bx+s,by-f);c.stroke()}}
+
+// 0: Valvet — porten i bergets djup
+LSC[0]=(c,w,h,t)=>{lSky(c,w,h,'#030208','#0a0618','#0d0714');lStars(c,w,h,t,.5);
+ // bergväggar med skikt
+ for(let L=0;L<3;L++){c.fillStyle=['#1a1226','#120b1c','#0a0614'][L];c.beginPath();
+  c.moveTo(-w*.1,-h*.1);c.lineTo(w*(.3-L*.07),-h*.1);
+  for(let y=0;y<=h;y+=h/14)c.lineTo(w*(.3-L*.07)-Math.sin(y*.02+L*2)*w*.03,y);
+  c.lineTo(-w*.1,h*1.1);c.closePath();c.fill();
+  c.beginPath();c.moveTo(w*1.1,-h*.1);c.lineTo(w*(.7+L*.07),-h*.1);
+  for(let y=0;y<=h;y+=h/14)c.lineTo(w*(.7+L*.07)+Math.sin(y*.018+L)*w*.03,y);
+  c.lineTo(w*1.1,h*1.1);c.closePath();c.fill()}
+ // stalaktiter
+ c.fillStyle='#06040c';for(let i=0;i<16;i++){const x=w*(.04+i*.06),len=h*(.06+((i*41)%30)/220),ww=w*.016;
+  c.beginPath();c.moveTo(x-ww,0);c.lineTo(x,len);c.lineTo(x+ww,0);c.fill()}
+ const cx=w/2,cy=h*.52,R=Math.min(w,h)*.3,p=.72+.28*Math.sin(t*1.8);
+ lGlow(c,cx,cy,R*2.6,'rgba(140,60,255,.5)',p);
+ // portens ljusöppning
+ const g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'rgba(240,220,255,.95)');
+ g.addColorStop(.45,'rgba(180,110,255,.75)');g.addColorStop(.8,'rgba(90,30,180,.35)');g.addColorStop(1,'rgba(40,10,90,0)');
+ c.fillStyle=g;c.save();c.translate(cx,cy);c.scale(.72,1);c.beginPath();c.arc(0,0,R,0,7);c.fill();c.restore();
+ // stenbåge + runring
+ c.save();c.translate(cx,cy);c.scale(.72,1);
+ c.strokeStyle='#17102a';c.lineWidth=R*.16;c.beginPath();c.arc(0,0,R*1.04,0,7);c.stroke();
+ c.strokeStyle='rgba(210,160,255,'+(.55+.4*p)+')';c.lineWidth=2.5;c.shadowColor='#b060ff';c.shadowBlur=12;
+ c.beginPath();c.arc(0,0,R*.97,0,7);c.stroke();c.beginPath();c.arc(0,0,R*.82,0,7);c.stroke();
+ c.rotate(t*.25);for(let i=0;i<16;i++){c.rotate(Math.PI/8);c.fillStyle='rgba(235,205,255,.95)';
+  c.save();c.translate(R*.9,0);c.rotate(Math.PI/2);c.fillRect(-2,-6,4,12);c.fillRect(-5,-6,3,3);c.restore()}
+ c.restore();
+ // golv + ljusspill
+ c.fillStyle='#04030a';c.fillRect(-w*.1,h*.84,w*1.2,h*.3);
+ const gg=c.createRadialGradient(cx,h*.86,0,cx,h*.86,R*1.7);gg.addColorStop(0,'rgba(170,100,255,.4)');
+ gg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gg;c.save();c.translate(cx,h*.86);c.scale(1,.3);
+ c.beginPath();c.arc(0,0,R*1.7,0,7);c.fill();c.restore();
+ lMist(c,w,h,h*.8,.1);
+ if(Math.random()<.7)lPart(cx+(Math.random()-.5)*R,(cy+R*.8),(Math.random()-.5)*10,-26-Math.random()*36,1.4+Math.random()*1.6,'#c89aff',2.8,.85);
+ lVig(c,w,h,.55)};
+
+// 1: de gyllene städerna
+LSC[1]=(c,w,h,t)=>{lSky(c,w,h,'#2c1638','#c95a3a','#f6b95e');
+ const sx=w*.5,sy=h*.62;lGlow(c,sx,sy,Math.max(w,h)*.55,'rgba(255,214,130,.95)',.95);
+ c.fillStyle='#fff0c0';c.beginPath();c.arc(sx,sy,h*.085,0,7);c.fill();
+ c.save();c.globalAlpha=.14;c.fillStyle='#ffe9b0';
+ for(let i=0;i<7;i++){c.save();c.translate(sx,sy);c.rotate(-Math.PI/2+(i-3)*.22+Math.sin(t*.2)*.015);
+  c.beginPath();c.moveTo(0,0);c.lineTo(-w*.03,-h*1.1);c.lineTo(w*.03,-h*1.1);c.fill();c.restore()}c.restore();
+ lBirds(c,w,h,t,7,'rgba(40,16,30,.8)');
+ // tre stadslager
+ const layer=(base,col,sc,win,seed)=>{let x=-w*.02;
+  for(let i=0;x<w*1.02;i++){const ww=w*(.035+((i*31+seed)%4)*.012)*sc,hh=h*(.12+((i*47+seed*3)%40)/160)*sc;
+   if((i+seed)%4===2){c.fillStyle=col;c.fillRect(x,base-hh,ww,hh);
+    c.beginPath();c.arc(x+ww/2,base-hh,ww*.62,Math.PI,0);c.fill();
+    c.fillRect(x+ww/2-1.5,base-hh-ww*.62-8,3,9)}
+   else lTower(c,x+ww/2,base,ww,hh,col,win,t,i+seed);
+   x+=ww*.94}};
+ layer(h*.74,'#7a3a34',.8,false,3);
+ layer(h*.8,'#4c2118',1.05,true,7);
+ layer(h*.9,'#2a120c',1.35,true,13);
+ c.fillStyle='#1c0b06';c.fillRect(-w*.1,h*.9,w*1.2,h*.25);
+ if(Math.random()<.4)lPart(Math.random()*w,h*.92,(Math.random()-.5)*8,-14-Math.random()*12,1.2,'#ffd88a',3,.55);
+ lVig(c,w,h,.42)};
+
+// 2: fallet
+LSC[2]=(c,w,h,t,k)=>{lSky(c,w,h,'#120303','#5c1208','#a83a14');
+ const sh=Math.sin(t*38)*Math.max(0,1-Math.abs(k-.35)*4)*4;c.save();c.translate(sh,0);
+ lGlow(c,w*.5,h*.34,w*.5,'rgba(255,70,20,.55)',.8+.2*Math.sin(t*5));
+ // demonens ansikte i röken
+ const ea=Math.min(1,t/2.2);c.save();c.globalAlpha=ea;c.fillStyle='rgba(12,3,3,.92)';
+ [-1,1].forEach(s=>{c.beginPath();c.moveTo(w*.5+s*w*.09,h*.16);
+  c.quadraticCurveTo(w*.5+s*w*.22,h*.1,w*.5+s*w*.26,h*.24);
+  c.quadraticCurveTo(w*.5+s*w*.17,h*.16,w*.5+s*w*.11,h*.26);c.fill()});c.restore();
+ c.globalAlpha=ea;[-1,1].forEach(s=>{const ex=w*.5+s*w*.065,ey=h*.25;
+  lGlow(c,ex,ey,w*.05,'rgba(255,180,40,.9)',ea);
+  c.fillStyle='#ffdf6a';c.save();c.translate(ex,ey);c.rotate(s*.28);
+  c.beginPath();c.ellipse(0,0,w*.032,h*.011,0,0,7);c.fill();c.restore()});c.globalAlpha=1;
+ // brinnande stad, lutande torn
+ let x=-w*.02;for(let i=0;x<w*1.02;i++){const ww=w*(.04+((i*29)%4)*.012),hh=h*(.14+((i*53)%36)/150);
+  c.save();c.translate(x+ww/2,h*.76);c.rotate(Math.sin(i*1.7)*.14*k);c.translate(-(x+ww/2),-h*.76);
+  lTower(c,x+ww/2,h*.76,ww,hh,'#180806',false,t,i);
+  if(i%3===0){const fx=x+ww/2,fy=h*.76-hh;lGlow(c,fx,fy,h*.09,'rgba(255,110,30,.8)',.6+.4*Math.sin(t*9+i));
+   c.fillStyle='rgba(255,170,60,.9)';c.beginPath();c.moveTo(fx-6,fy);
+   c.quadraticCurveTo(fx+Math.sin(t*11+i)*5,fy-h*.07,fx+6,fy);c.fill()}
+  c.restore();x+=ww*.95}
+ // sanden stiger i dyner
+ const sy=h*(1.0-k*.34);
+ [['#8a5f30',0],['#a8793e',.045],['#c09a58',.09]].forEach(([col,off],li)=>{
+  c.fillStyle=col;c.beginPath();c.moveTo(-w*.1,h*1.15);
+  for(let xx=-w*.1;xx<=w*1.1;xx+=w/36)c.lineTo(xx,sy+off*h+Math.sin(xx*.012+t*.7+li*2)*h*.025+Math.sin(xx*.03)*h*.012);
+  c.lineTo(w*1.1,h*1.15);c.fill()});
+ c.restore();
+ for(let i=0;i<4;i++)lPart(Math.random()*w,-10,(Math.random()-.3)*26,50+Math.random()*70,1+Math.random()*2,Math.random()<.55?'#ff8a3a':'#3a2a24',4,.85);
+ lVig(c,w,h,.5)};
+
+// 3: Nidhögg över månen
+LSC[3]=(c,w,h,t,k)=>{lSky(c,w,h,'#01020a','#081228','#0e1a30');lStars(c,w,h,t,.9);
+ const mx=w*.6,my=h*.34,mr=Math.min(w,h)*.21;
+ lGlow(c,mx,my,mr*2.6,'rgba(190,215,255,.4)');
+ c.fillStyle='#e9edf6';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();
+ c.fillStyle='rgba(150,162,192,.4)';[[.3,-.2,.17],[-.36,.24,.12],[.08,.42,.1],[-.15,-.45,.08]].forEach(([a,b,r])=>{
+  c.beginPath();c.arc(mx+a*mr,my+b*mr,r*mr,0,7);c.fill()});
+ // drivande moln framför månen
+ c.fillStyle='rgba(16,24,48,.55)';
+ for(let i=0;i<4;i++){const cx2=((i*311+t*(6+i*2))%(w*1.3))-w*.15,cy2=h*(.2+i*.11);
+  c.beginPath();c.ellipse(cx2,cy2,w*.13,h*.028,0,0,7);c.ellipse(cx2+w*.07,cy2+h*.012,w*.09,h*.022,0,0,7);c.fill()}
+ lRidge(c,w,h,h*.86,h*.2,1.7,'#0a1226');
+ // draken med vingmembran
+ const dx=w*(1.32-k*1.3),dy=h*(.4-Math.sin(k*3)*.05),S=Math.min(w,h)*.0036,fl=Math.sin(t*4.6);
+ c.save();c.translate(dx,dy);c.scale(S,S);c.fillStyle='#04050c';
+ const wing=(s,al)=>{c.globalAlpha=al;c.beginPath();c.moveTo(16,-6);
+  const wy=s>0?-78-34*fl:-52-22*fl;
+  c.quadraticCurveTo(-6,wy-26,-34,wy-44*Math.abs(fl)-8);
+  c.quadraticCurveTo(-38,wy-6,-52,wy+2);c.quadraticCurveTo(-60,wy+16,-74,wy+8);
+  c.quadraticCurveTo(-80,wy+22,-92,wy+14);c.quadraticCurveTo(-66,10,-34,8);
+  c.quadraticCurveTo(-6,6,16,-6);c.fill();c.globalAlpha=1};
+ wing(-1,.72);
+ // kropp + svans med spets
+ c.beginPath();c.moveTo(66,0);c.quadraticCurveTo(26,-14,-24,-6);
+ c.quadraticCurveTo(-84,2,-138,-12);c.quadraticCurveTo(-168,-20,-196,-8);
+ c.lineTo(-178,2);c.lineTo(-196,10);c.quadraticCurveTo(-150,8,-96,16);
+ c.quadraticCurveTo(-34,18,22,11);c.quadraticCurveTo(54,8,66,0);c.fill();
+ // huvud med horn och käke
+ c.beginPath();c.moveTo(60,-4);c.lineTo(88,-12);c.lineTo(104,-4);c.lineTo(90,2);
+ c.lineTo(102,8);c.lineTo(80,10);c.lineTo(62,6);c.closePath();c.fill();
+ c.beginPath();c.moveTo(84,-11);c.quadraticCurveTo(94,-26,104,-30);
+ c.quadraticCurveTo(94,-16,90,-8);c.fill();
+ c.beginPath();c.moveTo(74,-10);c.quadraticCurveTo(78,-24,88,-30);
+ c.quadraticCurveTo(80,-14,79,-7);c.fill();
+ // ben
+ c.beginPath();c.moveTo(30,10);c.lineTo(44,26);c.lineTo(52,24);c.lineTo(40,8);c.fill();
+ c.beginPath();c.moveTo(-44,12);c.lineTo(-34,28);c.lineTo(-26,26);c.lineTo(-34,10);c.fill();
+ wing(1,1);
+ // öga
+ c.fillStyle='#ffd34d';c.beginPath();c.arc(86,-5,2.6,0,7);c.fill();
+ c.restore();
+ lRidge(c,w,h,h*.94,h*.13,4.2,'#050914');
+ lPines(c,w,h,h*1.0,3,'#03060f',1.15);
+ lMist(c,w,h,h*.88,.08);
+ lVig(c,w,h,.48)};
+
+// 4: Kronstad och Ilvara
+LSC[4]=(c,w,h,t)=>{lSky(c,w,h,'#080d22','#241d44','#38283e');lStars(c,w,h,t,.75);
+ const mx=w*.82,my=h*.2,mr=Math.min(w,h)*.09;
+ lGlow(c,mx,my,mr*2.4,'rgba(200,215,255,.35)');
+ c.fillStyle='#dfe6f4';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();
+ c.fillStyle='#141a38';c.beginPath();c.arc(mx+mr*.42,my-mr*.18,mr*.86,0,7);c.fill();
+ lRidge(c,w,h,h*.8,h*.14,2.6,'#141022');
+ // staden på kullen
+ c.fillStyle='#171126';c.beginPath();c.ellipse(w*.58,h*.88,w*.55,h*.24,0,Math.PI,0);c.fill();
+ let x=w*.3;for(let i=0;x<w*.88;i++){const ww=w*.034,hh=h*(.07+((i*37)%5)*.022),
+  by=h*.72+Math.abs(i-7)*h*.011;
+  lTower(c,x+ww/2,by,ww,hh,'#1e1730',true,t,i+20);x+=ww*1.06}
+ // huvudtornet
+ lTower(c,w*.585,h*.7,w*.05,h*.3,'#241b3a',true,t,99);
+ c.fillStyle='#241b3a';c.beginPath();c.moveTo(w*.552,h*.4);c.lineTo(w*.585,h*.3);c.lineTo(w*.618,h*.4);c.fill();
+ lGlow(c,w*.585,h*.31,h*.07,'rgba(255,210,130,.8)',.7+.3*Math.sin(t*3));
+ c.fillStyle='#ffe2a0';c.beginPath();c.arc(w*.585,h*.31,3,0,7);c.fill();
+ c.fillStyle='#07050e';c.fillRect(-w*.1,h*.88,w*1.2,h*.25);
+ lPines(c,w,h,h*.93,8,'#050310',.8);
+ // Ilvara med kappa, stav och kristall
+ const ix=w*.21,iy=h*.9,s=h*.0034;c.save();c.translate(ix,iy);c.scale(s,s);
+ c.fillStyle='#04030a';
+ c.beginPath();c.moveTo(-34,0);c.quadraticCurveTo(-30,-66,-16,-108);
+ c.quadraticCurveTo(-4,-132,10,-112);c.quadraticCurveTo(22,-72,34+Math.sin(t*2)*4,0);
+ c.quadraticCurveTo(0,-8,-34,0);c.fill();
+ c.beginPath();c.arc(-2,-116,12,0,7);c.fill();
+ // huva
+ c.beginPath();c.moveTo(-16,-108);c.quadraticCurveTo(-4,-140,12,-116);
+ c.quadraticCurveTo(2,-124,-8,-118);c.quadraticCurveTo(-14,-114,-16,-108);c.fill();
+ // arm mot staven
+ c.strokeStyle='#04030a';c.lineWidth=7;c.lineCap='round';
+ c.beginPath();c.moveTo(8,-88);c.quadraticCurveTo(26,-76,38,-64);c.stroke();
+ // stav
+ c.lineWidth=4.5;c.beginPath();c.moveTo(40,-128);c.lineTo(46,-2);c.stroke();
+ // rimljus
+ c.strokeStyle='rgba(190,170,255,.5)';c.lineWidth=2;
+ c.beginPath();c.moveTo(12,-112);c.quadraticCurveTo(22,-72,32+Math.sin(t*2)*4,-4);c.stroke();
+ c.restore();
+ const gx=ix+40*s,gy=iy-132*s;
+ lGlow(c,gx,gy,h*.15,'rgba(255,205,120,.95)',.8+.2*Math.sin(t*5));
+ c.fillStyle='#fff0c0';c.save();c.translate(gx,gy);c.rotate(Math.PI/4);
+ const cs=h*.016;c.fillRect(-cs/2,-cs/2,cs,cs);c.restore();
+ if(Math.random()<.45)lPart(Math.random()*w,h*(.45+Math.random()*.4),(Math.random()-.5)*12,(Math.random()-.5)*9,1.4,'#ffe9a8',2.6,.7);
+ lMist(c,w,h,h*.85,.07);
+ lVig(c,w,h,.5)};
+
+// 5: sigillen spricker — is och eld
+LSC[5]=(c,w,h,t,k)=>{lSky(c,w,h,'#05040c','#100818','#0a0510');lStars(c,w,h,t,.6);
+ // aurora till vänster
+ c.save();c.globalAlpha=.16+.06*Math.sin(t*.8);
+ for(let i=0;i<3;i++){const g=c.createLinearGradient(0,h*.06,0,h*.42);
+  g.addColorStop(0,'rgba(90,255,190,0)');g.addColorStop(.5,'rgba(90,230,200,.8)');
+  g.addColorStop(1,'rgba(120,90,255,0)');c.fillStyle=g;c.beginPath();
+  c.moveTo(-w*.05,h*(.1+i*.05));
+  for(let xx=0;xx<=w*.55;xx+=w/20)c.lineTo(xx,h*(.1+i*.05)+Math.sin(xx*.014+t*.7+i)*h*.035);
+  for(let xx=w*.55;xx>=0;xx-=w/20)c.lineTo(xx,h*(.24+i*.05)+Math.sin(xx*.014+t*.7+i)*h*.035);
+  c.fill()}c.restore();
+ // stadssiluett i mitten
+ let x=w*.34;for(let i=0;x<w*.68;i++){const ww=w*.036,hh=h*(.06+((i*41)%4)*.02);
+  lTower(c,x+ww/2,h*.52,ww,hh,'#150f20',true,t,i+40);x+=ww*1.05}
+ c.fillStyle='#0a0712';c.fillRect(-w*.1,h*.52,w*1.2,h*.6);
+ // sprickan
+ c.save();c.strokeStyle='rgba(205,130,255,.95)';c.shadowColor='#b060ff';c.shadowBlur=16;c.lineWidth=3;
+ const L=Math.min(1,k*1.5);
+ const br=(x2,y2,a,len,d)=>{if(d>4)return;const n=7;let px=x2,py=y2;
+  c.beginPath();c.moveTo(px,py);
+  for(let j=1;j<=n*L;j++){px+=Math.cos(a+Math.sin(j*3.1+d*2)*.45)*len/n;
+   py+=Math.sin(a+Math.sin(j*3.1+d*2)*.45)*len/n;c.lineTo(px,py)}
+  c.stroke();if(L>.35){br(px,py,a-.62,len*.58,d+1);br(px,py,a+.52,len*.52,d+1)}};
+ br(w*.5,h*.55,Math.PI/2,h*.5,0);br(w*.5,h*.55,Math.PI/2-.7,h*.34,1);br(w*.5,h*.55,Math.PI/2+.7,h*.34,1);c.restore();
+ lGlow(c,w*.5,h*.8,h*.45,'rgba(155,70,255,.55)',.65+.3*Math.sin(t*3));
+ // iskristaller vänster
+ for(let i=0;i<11;i++){const xx=w*(.015+i*.03),hh=h*(.16+((i*37)%40)/130)*Math.min(1,k*2+.2),ww=w*.02;
+  const g=c.createLinearGradient(xx,h,xx,h-hh);g.addColorStop(0,'rgba(90,150,210,.85)');
+  g.addColorStop(1,'rgba(215,245,255,.95)');c.fillStyle=g;
+  c.beginPath();c.moveTo(xx-ww,h);c.lineTo(xx+(i%3-1)*ww*.4,h-hh);c.lineTo(xx+ww,h);c.fill();
+  c.strokeStyle='rgba(240,252,255,.7)';c.lineWidth=1;
+  c.beginPath();c.moveTo(xx,h);c.lineTo(xx+(i%3-1)*ww*.4,h-hh);c.stroke()}
+ lGlow(c,w*.13,h*.92,h*.34,'rgba(120,200,255,.45)');
+ if(Math.random()<.6)lPart(Math.random()*w*.36,-5,12+Math.random()*12,34+Math.random()*24,1.5,'#eaf7ff',4,.9);
+ // vulkan + lava höger
+ c.fillStyle='#140a0c';c.beginPath();c.moveTo(w*.7,h);c.lineTo(w*.845,h*.54);
+ c.lineTo(w*.89,h*.58);c.lineTo(w*1.02,h);c.fill();
+ c.strokeStyle='rgba(255,110,30,.9)';c.lineWidth=2.5;c.shadowColor='#ff6a1a';c.shadowBlur=10;
+ c.beginPath();c.moveTo(w*.86,h*.58);c.quadraticCurveTo(w*.845,h*.76,w*.8,h*.95);c.stroke();
+ c.beginPath();c.moveTo(w*.875,h*.6);c.quadraticCurveTo(w*.915,h*.8,w*.95,h*.98);c.stroke();
+ c.shadowBlur=0;
+ lGlow(c,w*.865,h*.58,h*.16,'rgba(255,100,25,.85)',.75+.25*Math.sin(t*7));
+ lGlow(c,w*.88,h*.96,h*.36,'rgba(255,90,30,.6)',.7+.3*Math.sin(t*6));
+ for(let i=0;i<3;i++)lPart(w*(.74+Math.random()*.28),h,(Math.random()-.5)*22,-64-Math.random()*64,1.5+Math.random()*2,Math.random()<.5?'#ffb040':'#ff5020',2,.9);
+ lVig(c,w,h,.5)};
+
+// 6: de fyra väktarna
+LSC[6]=(c,w,h,t)=>{lSky(c,w,h,'#040205','#0c060c','#120710');
+ // pelarhall
+ for(let i=0;i<6;i++){const x=w*(.04+i*.185);c.fillStyle='#0d0810';
+  c.fillRect(x,h*.14,w*.035,h*.66);c.fillRect(x-w*.008,h*.14,w*.051,h*.035);
+  c.fillRect(x-w*.008,h*.76,w*.051,h*.035)}
+ c.fillStyle='#08050a';c.fillRect(-w*.1,h*.8,w*1.2,h*.35);
+ const G=[['Gravvaktaren','#9ad08a'],['Frostdrottningen','#9fdcff'],['Själaslukaren','#c48aff'],['Ärkedemonen','#ff5a3a']];
+ G.forEach(([n,col],i)=>{const on=t-1-i*1.5;if(on<0)return;
+  const x=w*(.155+i*.225),y=h*.8,a=Math.min(1,on/.7),fl=.82+.18*Math.sin(t*9+i*2);
+  lGlow(c,x,y-h*.24,h*.36,col,.4*a*fl);
+  const s=h*.0038*(i===3?1.16:1);c.save();c.translate(x,y);c.scale(s,s);
+  c.globalAlpha=a;c.fillStyle='#020102';c.shadowColor=col;c.shadowBlur=16;
+  if(i===0){ // gravriddare: hjälm, svärd i marken, sköld
+   c.beginPath();c.moveTo(-30,0);c.lineTo(-26,-86);c.quadraticCurveTo(0,-100,26,-86);c.lineTo(30,0);c.fill();
+   c.beginPath();c.arc(0,-104,15,0,7);c.fill();
+   c.fillRect(-3,-132,6,20); // hjälmkam
+   c.fillRect(34,-70,7,70);c.fillRect(26,-76,23,6); // svärd
+   c.beginPath();c.moveTo(-52,-78);c.lineTo(-34,-78);c.lineTo(-36,-30);
+   c.quadraticCurveTo(-43,-16,-50,-30);c.fill(); // sköld
+  }else if(i===1){ // frostdrottning: krona av is, klänning
+   c.beginPath();c.moveTo(-42,0);c.quadraticCurveTo(-20,-70,-12,-104);
+   c.quadraticCurveTo(0,-116,12,-104);c.quadraticCurveTo(20,-70,42,0);
+   c.quadraticCurveTo(0,-10,-42,0);c.fill();
+   c.beginPath();c.arc(0,-116,12,0,7);c.fill();
+   for(let q=-2;q<=2;q++){c.beginPath();c.moveTo(q*9-4,-124);
+    c.lineTo(q*9,-148-Math.abs(q)*-6);c.lineTo(q*9+4,-124);c.fill()}
+   c.strokeStyle='#020102';c.lineWidth=6;c.lineCap='round';
+   c.beginPath();c.moveTo(-12,-92);c.lineTo(-40,-58);c.stroke();
+   c.beginPath();c.moveTo(12,-92);c.lineTo(40,-58);c.stroke();
+  }else if(i===2){ // själaslukaren: huva och tentakler
+   c.beginPath();c.moveTo(-36,0);c.quadraticCurveTo(-42,-76,-18,-112);
+   c.quadraticCurveTo(0,-132,18,-112);c.quadraticCurveTo(42,-76,36,0);
+   for(let q=0;q<5;q++)c.quadraticCurveTo(28-q*14,-12-Math.sin(t*3+q)*5,20-q*14,0);
+   c.fill();
+   c.beginPath();c.ellipse(0,-108,13,16,0,0,7);c.fill();
+   c.strokeStyle='#020102';c.lineWidth=7;c.lineCap='round';
+   [-1,1].forEach(sd=>{c.beginPath();c.moveTo(sd*24,-70);
+    c.quadraticCurveTo(sd*52,-56+Math.sin(t*2.6+sd)*8,sd*58,-30);c.stroke()});
+  }else{ // ärkedemonen: horn och vingar
+   [-1,1].forEach(sd=>{c.beginPath();c.moveTo(sd*14,-84);
+    c.quadraticCurveTo(sd*74,-128,sd*96,-96);
+    c.quadraticCurveTo(sd*76,-88,sd*84,-62);
+    c.quadraticCurveTo(sd*62,-66,sd*64,-40);
+    c.quadraticCurveTo(sd*42,-52,sd*26,-40);c.fill()});
+   c.beginPath();c.moveTo(-34,0);c.lineTo(-28,-92);c.quadraticCurveTo(0,-108,28,-92);
+   c.lineTo(34,0);c.fill();
+   c.beginPath();c.arc(0,-112,16,0,7);c.fill();
+   [-1,1].forEach(sd=>{c.beginPath();c.moveTo(sd*12,-122);
+    c.quadraticCurveTo(sd*38,-152,sd*30,-178);
+    c.quadraticCurveTo(sd*22,-148,sd*6,-130);c.fill()});
+  }
+  // ögon
+  c.fillStyle=col;c.shadowColor=col;c.shadowBlur=12;
+  const ey=i===1?-118:i===3?-114:-108;
+  c.fillRect(-11,ey,7,3.5);c.fillRect(4,ey,7,3.5);
+  c.restore();c.globalAlpha=1;
+  // facklor
+  [x-w*.085,x+w*.085].forEach(fx=>{c.fillStyle='#241408';c.fillRect(fx-2,h*.62,4,h*.18);
+   lGlow(c,fx,h*.6,h*.07,col,a*fl);
+   c.fillStyle=col;c.globalAlpha=a*.9;c.beginPath();
+   c.moveTo(fx-4,h*.62);c.quadraticCurveTo(fx+Math.sin(t*12+fx)*3,h*.55,fx+4,h*.62);c.fill();
+   c.globalAlpha=1;
+   if(Math.random()<.3*a)lPart(fx,h*.6,(Math.random()-.5)*6,-26,1.3,col,1,.8)});
+  c.globalAlpha=a;c.font='800 '+Math.max(10,Math.min(17,w/56))+'px Cinzel,serif';
+  c.textAlign='center';c.fillStyle=col;c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=8;
+  c.fillText(n,x,h*.2);c.shadowBlur=0;c.globalAlpha=1});
+ lMist(c,w,h,h*.82,.06);
+ lVig(c,w,h,.55)};
+
+// 7: hjälten i gryningen + titel
+LSC[7]=(c,w,h,t)=>{lSky(c,w,h,'#141434','#b85a52','#ffb070');
+ const sx=w*.64,sy=h*.72;lGlow(c,sx,sy,Math.max(w,h)*.62,'rgba(255,205,125,.85)');
+ c.fillStyle='#fff2cc';c.beginPath();c.arc(sx,sy,h*.07,0,7);c.fill();
+ c.save();c.globalAlpha=.16;c.fillStyle='#fff1c8';
+ for(let i=0;i<9;i++){c.save();c.translate(sx,sy);c.rotate(-Math.PI/2+(i-4)*.16+Math.sin(t*.3)*.02);
+  c.beginPath();c.moveTo(0,0);c.lineTo(-w*.012,-Math.max(w,h));c.lineTo(w*.012,-Math.max(w,h));c.fill();c.restore()}
+ c.restore();
+ lBirds(c,w,h,t,9,'rgba(50,24,36,.85)');
+ lRidge(c,w,h,h*.82,h*.12,5.4,'#3a2036');
+ lRidge(c,w,h,h*.9,h*.09,2.2,'#1e1224');
+ // klippan hjälten står på
+ c.fillStyle='#0a0610';c.beginPath();c.moveTo(-w*.1,h*1.1);c.lineTo(-w*.1,h*.84);
+ c.lineTo(w*.2,h*.84);c.quadraticCurveTo(w*.27,h*.88,w*.25,h*1.1);c.fill();
+ lPines(c,w,h,h*.98,11,'#070410',.9);
+ // hjälten: kappa, sköld, svärd i marken
+ const hx=w*.11,hy=h*.84,s=h*.0034;c.save();c.translate(hx,hy);c.scale(s,s);
+ c.fillStyle='#05030a';
+ const wav=Math.sin(t*2.6)*7,wav2=Math.sin(t*2.1+1)*9;
+ c.beginPath();c.moveTo(-8,-96);c.quadraticCurveTo(-46-wav,-70,-66-wav2,-22);
+ c.quadraticCurveTo(-44,-30,-24,-34);c.quadraticCurveTo(-16,-60,-8,-96);c.fill(); // kappa
+ c.beginPath();c.moveTo(-14,-44);c.lineTo(-15,0);c.lineTo(-4,0);c.lineTo(-2,-40);c.fill(); // ben
+ c.beginPath();c.moveTo(3,-40);c.lineTo(5,0);c.lineTo(16,0);c.lineTo(14,-44);c.fill();
+ c.beginPath();c.moveTo(-16,-44);c.quadraticCurveTo(-19,-74,-14,-94);
+ c.lineTo(14,-94);c.quadraticCurveTo(19,-74,16,-44);
+ c.quadraticCurveTo(0,-38,-16,-44);c.fill(); // torso
+ c.beginPath();c.ellipse(-19,-90,12,8.5,-.3,0,7);c.ellipse(19,-90,12,8.5,.3,0,7);c.fill(); // axlar
+ c.fillRect(-5,-100,10,8); // hals
+ c.beginPath();c.arc(0,-108,11,0,7);c.fill(); // huvud
+ c.beginPath();c.moveTo(-12,-112);c.quadraticCurveTo(0,-126,12,-112);
+ c.lineTo(13,-106);c.lineTo(-13,-106);c.fill(); // hjälm
+ c.beginPath();c.moveTo(-2,-122);c.quadraticCurveTo(-20,-118,-30,-104);
+ c.quadraticCurveTo(-16,-108,-4,-114);c.fill(); // hjälmtofs
+ c.strokeStyle='#05030a';c.lineCap='round';c.lineWidth=7;
+ c.beginPath();c.moveTo(17,-86);c.quadraticCurveTo(30,-70,36,-56);c.stroke(); // arm till svärdet
+ c.beginPath();c.moveTo(-17,-86);c.quadraticCurveTo(-28,-66,-30,-48);c.stroke();
+ // sköld på ryggen/armen
+ c.beginPath();c.moveTo(-44,-84);c.lineTo(-24,-84);c.lineTo(-26,-38);
+ c.quadraticCurveTo(-34,-24,-42,-38);c.fill();
+ // svärd planterat framför
+ c.lineWidth=5;c.beginPath();c.moveTo(36,-58);c.lineTo(40,-6);c.stroke();
+ c.lineWidth=4;c.beginPath();c.moveTo(26,-58);c.lineTo(46,-58);c.stroke();
+ c.beginPath();c.arc(36,-63,4.5,0,7);c.fill();
+ // rimljus från gryningen
+ c.strokeStyle='rgba(255,220,160,.75)';c.lineWidth=2;
+ c.beginPath();c.moveTo(15,-94);c.lineTo(17,-42);c.stroke();
+ c.beginPath();c.arc(0,-106,11,-.9,.9);c.stroke();
+ c.strokeStyle='rgba(255,240,200,.9)';c.lineWidth=1.6;
+ c.beginPath();c.moveTo(38,-56);c.lineTo(41,-8);c.stroke();
+ c.restore();
+ if(Math.random()<.4)lPart(Math.random()*w,h*.55+Math.random()*.25,34+Math.random()*30,-4,1.2,'#ffe0b0',3,.55);
+ // titel
+ const ta=Math.max(0,Math.min(1,(t-4.6)/1.5));
+ if(ta>0){const fs=Math.max(30,Math.min(80,w/9.5));
+  c.globalAlpha=ta;c.textAlign='center';c.textBaseline='middle';
+  c.font='800 '+fs+'px Cinzel,serif';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=20;
+  const tg=c.createLinearGradient(0,h*.32-fs/2,0,h*.32+fs/2);
+  tg.addColorStop(0,'#fff3d0');tg.addColorStop(.55,'#f0cd8a');tg.addColorStop(1,'#c9974e');
+  c.fillStyle=tg;c.fillText('MÖRKERVALV',w*.57,h*.32);c.shadowBlur=0;
+  // dekorlinjer
+  const lw=w*.2,ly=h*.32+fs*.62;c.strokeStyle='rgba(246,220,160,'+(ta*.8)+')';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(w*.57-lw,ly);c.lineTo(w*.57-fs*.32,ly);
+  c.moveTo(w*.57+fs*.32,ly);c.lineTo(w*.57+lw,ly);c.stroke();
+  c.save();c.translate(w*.57,ly);c.rotate(Math.PI/4);c.fillStyle='#f6dca0';
+  c.fillRect(-4,-4,8,8);c.restore();
+  c.font='600 '+Math.max(12,fs*.23)+'px Cinzel,serif';c.fillStyle='#fff1d8';
+  c.globalAlpha=Math.max(0,Math.min(1,(t-6)/1.2));
+  c.fillText('Din saga börjar nu',w*.57,ly+fs*.42);c.globalAlpha=1}
+ lVig(c,w,h,.4)};
+
 // nya hjältar ser filmen en gång
 // loren är det första man ser när spelet startar, före inloggning och val av hjälte
 setTimeout(()=>{try{if(!hero)loreShow()}catch(e){}},150);
@@ -1732,7 +2127,7 @@ function faReport(){try{const now=performance.now(),recent=FA_HITS.filter(h=>now
  e.textContent='';const h=document.createElement('div');h.style.cssText='font:700 17px Cinzel,serif;color:#ff8a6a';h.textContent='Du dog';const c=document.createElement('div');c.style.marginTop='2px';c.textContent='Dödsorsak: '+(last.what||'Skada')+(last.who?' från '+last.who:'')+' · '+Math.round(last.d)+' skada';
  const ul=document.createElement('div');ul.style.cssText='margin-top:6px;font-size:14px;opacity:.9';ul.textContent='Största träffarna: '+top.map(x=>Math.round(x.d)+' ('+(x.what||'Skada')+(x.who?', '+x.who:'')+')').join(' · ');
  const tp=document.createElement('div');tp.style.cssText='margin-top:8px;color:#ffd27a;font-size:14px';tp.textContent='Tips: '+faTip(last,recent);const cl=document.createElement('div');cl.style.cssText='margin-top:6px;font-size:12px;opacity:.6';cl.textContent='Tryck för att stänga';
- e.append(h,c,ul,tp,cl);e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},12000);FA_HITS.length=0}catch(x){}}
+ const xb=document.createElement('button');xb.type='button';xb.textContent='✕';xb.setAttribute('aria-label','Stäng dödsrapporten');xb.style.cssText='position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#ffb09a;font-size:20px;line-height:1;cursor:pointer';xb.addEventListener('click',ev=>{ev.stopPropagation();e.hidden=true;clearTimeout(e._t)});h.style.paddingRight='44px';e.append(xb,h,c,ul,tp,cl);e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>{e.hidden=true},12000);FA_HITS.length=0}catch(x){}}
 {const _di=die;die=function(){const was=P.dead>0;const r=_di.apply(this,arguments);try{if(!was&&P.dead>0&&!(P.duel))setTimeout(faReport,0)}catch(e){}return r}} /* die anropas inifrån hurtP: vänta tills den dödande träffen hunnit registreras (ChatGPT #23) */
 // --- nivåvarning i målramen ---
 const FA_LV=['', 'Lite starkare', 'Starkare', 'Krossande slag (kliv ur konen)', 'Krossande slag · läker sig vid 50 % – avbryt!', 'Krossande slag · läker sig – avbryt! · raseri under 25 %'];

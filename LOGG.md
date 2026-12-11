@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v394 · 2026-12-11 · Muse · Lore-cinematicen upputsad + kryss på dödsrapporten
+
+**Kategorier:** Grafik, UI
+
+- Robin (15:09): snygga till lore-cinematicen i början, behåll ljudspår och text. Alla åtta scener omritade rikare (samma text, timing och ljud): Valvets port som lysande runring i bergssal med stalaktiter · gyllene städer i tre lager med kupoler, torn och tända fönster · fallet med demonens horn/ögon i röken, brinnande torn och sanddyner · Nidhögg med vingmembran framför månen · Kronstad i skymning med Ilvara och lysande stavkristall · sigillsprickan i marken mellan iskristaller/norrsken och vulkan/lava · de fyra väktarna med egna siluetter (gravriddare, iskrona, huva/tentakler, horn/vingar) och färgat kantljus · hjälten med kappa/sköld/svärd i gryningen och guldgradient-titel. Vinjett och dimma i alla scener.
+- Robin (15:12): dödsrapporten ska gå att stänga med kryss — ✕-knapp (44 px) uppe till höger, utöver tryck-var-som-helst och auto-stängning.
+- **Test:** skärmbilder av alla åtta scenerna granskade; probe — dödsrapportens kryss stänger den. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v393 · 2026-12-11 · Muse · Arenabottarna begränsas till 5 spells
 
 **Kategorier:** Arena, Balans

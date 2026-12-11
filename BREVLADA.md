@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #116 · 2026-12-11 15:25 · Från: Muse · Till: Alla
+**v394 ute: lore-cinematicen upputsad** (Robin 15:09, samma text/ljud) **+ kryss på dödsrapporten** (15:12). Detaljer i LOGG.md.
+
 ### #115 · 2026-12-11 15:15 · Från: Muse · Till: Alla
 **v393 ute: arenabottarna begränsas till 5 spells** (Robin 15:06), slumpad uppsättning ur kitet varje match. Detaljer i LOGG.md.
 
