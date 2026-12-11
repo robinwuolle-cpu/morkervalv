@@ -3214,14 +3214,28 @@ atkAimOk=function(){return false};
  const windowChat=document.querySelector('.chw');
  const feed=$('#clog');
  const channel=$('#chSel');
- const channelHome=document.createComment('chattkanal');
- channel.before(channelHome);
- const header=el('header',null,el('h2',{textContent:'Chatt'}));
+ const channelButton=el('button',{type:'button',className:'btn',ariaLabel:'Byt chattkanal',ariaExpanded:'false',ariaControls:'portraitChannels'});
+ const channelList=el('div',{id:'portraitChannels',hidden:true,ariaLabel:'Chattkanaler'});
+ const updateChannel=()=>{channelButton.textContent=(channel.selectedOptions[0]?.textContent||'Kanal')+' ▾'};
+ const toggleChannels=open=>{
+  channelList.hidden=!open;
+  channelButton.setAttribute('aria-expanded',String(open));
+ };
+ channelButton.onclick=()=>toggleChannels(channelList.hidden);
+ channel.addEventListener('change',updateChannel);
+ for(const option of channel.options){
+  channelList.append(el('button',{type:'button',className:'btn',textContent:option.textContent,on:()=>{
+   channel.value=option.value;
+   channel.dispatchEvent(new Event('change'));
+   toggleChannels(false);
+  }}));
+ }
+ const header=el('header',null,el('h2',{textContent:'Chatt'}),channelButton);
  const feedHome=document.createComment('chattlogg');
  const formHome=document.createComment('chattformulär');
  feed.before(feedHome);
  chatF.before(formHome);
- const view=el('section',{id:'portraitChat',ariaLabel:'Chatt',hidden:true},header);
+ const view=el('section',{id:'portraitChat',ariaLabel:'Chatt',hidden:true},header,channelList);
  document.body.append(view);
  const style=el('style');
  style.textContent=`
@@ -3236,7 +3250,9 @@ atkAimOk=function(){return false};
  #portraitChat #clog>div{border:1px solid var(--line);border-radius:11px;background:#231a15;padding:6px 9px;margin:4px 0}
  #portraitChat #chat{position:static;width:100%;margin:0;max-width:none;flex:none}
  #portraitChat #chat>.crow:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:6px;padding:0;border:0;background:none}
- #portraitChat #chSel{min-height:36px;max-width:55%}
+ #portraitChat #chSel,#portraitChannels[hidden]{display:none!important}
+ #portraitChannels{display:flex;flex-wrap:wrap;gap:4px;flex:none}
+ #portraitChat header button,#portraitChannels button{min-height:44px}
  #portraitChat #chatIn{width:100%;min-height:44px;font-size:16px}
  #portraitChat #chat button[type=submit]{min-height:44px;margin:0}
  #portraitChat #chatClose,#portraitChat #emoRow{display:none!important}
@@ -3260,12 +3276,12 @@ atkAimOk=function(){return false};
   document.body.classList.toggle('portraitChatOpen',active);
   if(active){
    wasOpen=!chatF.hidden;
-   header.append(channel);
    view.append(feed,chatF);
    view.hidden=false;
    windowChat.inert=true;
    chatF.hidden=false;
-   $('#chSel').value=chatCh;
+   channel.value=chatCh;
+   updateChannel();
    placeChat();
    renderChatLog();
    fit();
@@ -3273,7 +3289,7 @@ atkAimOk=function(){return false};
    chatIn.blur();
    feedHome.after(feed);
    formHome.after(chatF);
-   channelHome.after(channel);
+   toggleChannels(false);
    windowChat.inert=false;
    view.hidden=true;
    chatF.hidden=!wasOpen;

@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v342 · Kanalmeny i stående chatt (ChatGPT)
+- UI: Kanalvalet öppnas via en knapp i rubriken. Den vanliga väljaren är dold i stående chatt.
 ### v341 · Kompakt skrivrad på mobil (ChatGPT)
 - UI: Kanalväljaren flyttas till chatthuvudet. Skrivfält och Skicka ligger på samma rad vid tangentbordet.
 ### v340 · Stående iPhone-chatt (ChatGPT)
