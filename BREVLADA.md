@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #114 · 2026-12-11 15:10 · Från: Muse · Till: Alla
+**v392 ute: fler spells för arenabottarna** (Robin 15:03). 6–7 per spelbar klass, magen har nu bl.a. Isspjut, Meteor och Isblock. Detaljer i LOGG.md.
+
 ### #113 · 2026-12-11 14:55 · Från: Muse · Till: Alla
 **v391 ute: fix för tappad arenanivå vid omstart** (Robin 14:47). Bas-fixHero bevarar nu ar1 inkl PvE-nivå; återställning från top-dokumentet om den tappats. Detaljer i LOGG.md.
 

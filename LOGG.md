@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v392 · 2026-12-11 · Muse · Fler spells för arenabottarna
+
+**Kategorier:** Arena, Strid
+
+- Robin (15:03): magen kändes som väldigt få spells (auto-attacker + Frostnova). Bottarna hade bara 3–4 förmågor var.
+- Nu 6–7 per spelbar klass, ur klassernas riktiga spellistor: Warrior +Åskknall/Exekvera/Sköldblock · Paladin +Konsekrering/Läkande hand · Rogue +Dolkkast/Fläkta knivar/Undanflykt · Mage +Arkan explosion/Isspjut/Isblock/Meteor (7 totalt) · Priest +Kraftord: Barriär/Helig nova/Hymn. Nya förmågor följer samma regler: talentrad krävs, burst/CC sparas till fönster på Svår/smart AI, heal prioriteras vid lågt liv.
+- **Test:** probe — magiker-boten använde 6 olika spells på ~20 s (Eldklot, Frostnova, Teleport, Arkan explosion, Isspjut, Meteor). Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v391 · 2026-12-11 · Muse · Fix: arenanivå tappades vid omstart
 
 **Kategorier:** Buggfix, Arena
