@@ -3955,10 +3955,10 @@ function selectMenuGesture(label){
  /* skriver-indikator i stående chatt (Robin 18:04) */
  const typingEl=el('div',{id:'typingHint',ariaHidden:'true'});
  typingEl.innerHTML='<span id="typingName"></span> skriver<span class="tdots"><i>.</i><i>.</i><i>.</i></span>';
- typingEl.style.cssText='display:none;flex:none;color:#e8a7d8;font-size:15px;padding:2px 6px';
+ typingEl.style.cssText='display:none;flex:none;order:2;color:#e8a7d8;font-size:15px;padding:2px 6px';
  view.append(typingEl);
  const tstyle=document.createElement('style');
- tstyle.textContent='#typingHint .tdots i{font-style:normal;animation:tdot 1.2s infinite}#typingHint .tdots i:nth-child(2){animation-delay:.2s}#typingHint .tdots i:nth-child(3){animation-delay:.4s}@keyframes tdot{0%,60%,100%{opacity:.2}30%{opacity:1}}';
+ tstyle.textContent='#portraitChat #clog{order:1}#portraitChat #chat{order:3}#typingHint .tdots i{font-style:normal;animation:tdot 1.2s infinite}#typingHint .tdots i:nth-child(2){animation-delay:.2s}#typingHint .tdots i:nth-child(3){animation-delay:.4s}@keyframes tdot{0%,60%,100%{opacity:.2}30%{opacity:1}}';
  document.head.append(tstyle);
  setInterval(()=>{try{
   if(view.hidden){typingEl.style.display='none';return}
