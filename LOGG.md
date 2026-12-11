@@ -45,19 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### v405 · 2026-12-11 · ChatGPT · Nidhögg flyger i takt med ljudet
+### v405 · 2026-12-11 · Muse · Dödsrapporten stängs med kontroll-X eller Mellanslag
 
-**Kategorier:** Ljud
+**Kategorier:** UI, Handkontroll
 
-- Nidhögg dyker in från höger, tar höjd och glider ut ur bild. Animerade vingar och svans, stängd mun och siluett utan ögon.
-- De sex ordinarie vindljuden driver vingslagen. Vingarna når botten vid ljudets attacktopp, med ljudmotorns klocka som referens.
-- **Test:** Chromium, `test.html`, 844×390. Alla åtta scener genomspelade och granskade via skärmbilder. Vingslagens tider kontrollerade mot WebAudio.
+- Robin (16:28): "Du dog"-rapporten ska gå att stänga med X på kontrollen eller Mellanslag på PC. Poll med håll-vakt (knappen måste släppas först), hint-texten uppdaterad. Kryss-knappen och tryck-var-som-helst finns kvar.
+- **Test:** probe med mock-handkontroll — X stänger, Mellanslag stänger. Inga sidfel.
 
-**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
-
-### 2026-12-11 · ChatGPT · Påbörjar flyktanimation för Nidhögg
-
-Arbete påbörjat på Robins begäran.
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
 
 ### v404 · 2026-12-11 · Muse · Raidtopplistan som boss-karusell
 
