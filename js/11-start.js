@@ -4342,6 +4342,20 @@ setTimeout(()=>{try{
  }
  return _scW(t)}}
 
+/* spökpeer-rensning (Robin 17:13): frånkopplad spelare ska inte frysa
+   spelet för andra. Presence skickas nu som hjärtslag var 5:e sekund;
+   peer som inte hörts av på 20 s tas bort med avskedsanimation. */
+setInterval(()=>{try{
+ if(!hero||!Z)return;const now=performance.now();
+ for(const [k,q] of [...peers]){
+  if(q.bot||q.dummy||String(k).startsWith('bot:'))continue;
+  if(q.seenAt&&now-q.seenAt>20000){
+   if(q.z===Z.z&&!q.dead)lostPeers.set(k,{x:q.x,y:q.y,z:q.z,cls:q.c,race:q.r,face:q.f,look:q.lk,at:now/1000});
+   peers.delete(k);
+  }
+ }
+}catch(e){}},2000);
+
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{arRestoreTop();const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),

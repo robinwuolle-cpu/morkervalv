@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v416 · 2026-12-11 · Muse · Frånkopplad spelare fryser inte spelet för andra
+
+**Kategorier:** Buggfix, Multiplayer
+
+- Robin (17:13): en disconnected person fryser hela spelet för andra spelare. Tre skydd: (1) presence skickas som hjärtslag var 5:e sekund även när man står stilla, (2) peer som inte hörts av på 20 s tas bort med avskedsanimation i stället för att stå kvar som spöke, (3) varje figur/effekt ritas med felskydd — en trasig animation kan inte längre döda bildrutan eller förvränga canvasen för resten.
+- **Test:** probe med spökpeer + avskedsanimation, ~44 fps, inga sidfel. Robin: säg till om det fortfarande fryser och var/vad spelaren gjorde.
+
+**Filer:** `js/11-start.js`, `js/3-strid.js`, `js/5-grafik.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v415 · 2026-12-11 · Muse · Snabbkommando för viskning
 
 **Kategorier:** Chatt

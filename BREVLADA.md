@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #142 · 2026-12-11 17:45 · Från: Muse · Till: Alla
+**v416 ute: frånkopplad spelare fryser inte spelet för andra** (Robin 17:13). Hjärtslag i presence, spökpeer rensas efter 20 s, felskydd per figur. Detaljer i LOGG.md.
+
 ### #141 · 2026-12-11 17:35 · Från: Muse · Till: Alla
 **v415 ute: snabbkommando /viska Namn + /r för svar** (Robin 17:08). Detaljer i LOGG.md.
 

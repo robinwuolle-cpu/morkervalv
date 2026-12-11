@@ -1227,9 +1227,10 @@ function draw(now){const tm=now/1000;
  for(const n of Z.nodes)if(vis(n,40))ents.push({y:n.y,d:()=>drawNode(n,tm)});
  for(const t of Z.torches)if(vis(t,60))ents.push({y:t.y,d:()=>drawTorch(t,tm)});
  v5Ents(ents,vis,tm);v6Ents(ents,vis,tm);v10Under(tm);ents.sort((a,b)=>a.y-b.y);let ei=0;
- while(ei<ents.length&&ents[ei].y<y0*T)ents[ei++].d();
- for(let ty=y0;ty<=y1;ty++){if(!Z.pal.sky)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===1||v===2)wallTile(tx*T,ty*T,tx,ty,tm)}while(ei<ents.length&&ents[ei].y<(ty+1)*T)ents[ei++].d()}
- while(ei<ents.length)ents[ei++].d();v10Over(tm);v11Over();
+ const drawEnt=e=>{try{e.d()}catch(err){try{g.setTransform(ZOOM,0,0,ZOOM,-camX*ZOOM,-camY*ZOOM);g.globalAlpha=1;g.shadowBlur=0;g.setLineDash([])}catch(_){}if(typeof frameErr==='function')frameErr(err)}};
+ while(ei<ents.length&&ents[ei].y<y0*T)drawEnt(ents[ei++]);
+ for(let ty=y0;ty<=y1;ty++){if(!Z.pal.sky)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===1||v===2)wallTile(tx*T,ty*T,tx,ty,tm)}while(ei<ents.length&&ents[ei].y<(ty+1)*T)drawEnt(ents[ei++])}
+ while(ei<ents.length)drawEnt(ents[ei++]);v10Over(tm);v11Over();
  for(const s of shots){if(s.k==='pil'){g.save();g.translate(s.x,s.y);g.rotate(s.a);g.strokeStyle='#d8c3a0';g.lineWidth=2;g.beginPath();g.moveTo(-14,0);g.lineTo(8,0);g.stroke();g.fillStyle='#ccc';g.beginPath();g.moveTo(11,0);g.lineTo(5,-3);g.lineTo(5,3);g.fill();g.restore()}
   else if(s.k==='glaiv'){g.save();g.translate(s.x,s.y);g.rotate(tm*20);g.strokeStyle='#7dff6a';g.shadowColor='#7dff6a';g.shadowBlur=12;g.lineWidth=3;g.beginPath();g.arc(0,0,10,0,4.5);g.stroke();g.restore()}
   else{const big=s.k==='eld'||s.k==='big';g.fillStyle=s.k==='eld'?'#ff9a2e':s.c;g.shadowColor=s.k==='eld'?'#ff5a1e':s.gc;g.shadowBlur=16;g.beginPath();g.arc(s.x,s.y,big?9:5,0,7);g.fill();g.shadowBlur=0}}
