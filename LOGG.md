@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v352 · Förfinad profil och ryggvy (ChatGPT)
+- Grafik 2D: Hjälmen får en rundare baksida och ryggstycket ritas med mjuk skuggning. Ansiktet visas i profil vid löpning åt sidan med samma huvudstorlek.
 ### v351 · Riktat vapen- och sköldgrepp (ChatGPT)
 - Grafik 2D: Vid vila och löpning följer vapnets vinkel blickens riktning. Skölden lyfts åt norr och ritas bakom bålen i ryggvyn. Ansikte och hjälm vrids lätt med vid löpning åt sidan. Angrepp och specialposer använder sina egna vinklar.
 ### v350 · Tydligare ryggvy för baskaraktären (ChatGPT)
