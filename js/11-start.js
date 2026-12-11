@@ -3237,6 +3237,17 @@ atkAimOk=function(){return false};
  chatF.before(formHome);
  const view=el('section',{id:'portraitChat',ariaLabel:'Chatt',hidden:true},header,channelList);
  document.body.append(view);
+ const baseLook=lkFull,decodeLook=fixLook;
+ lkFull=function(){
+  const look=baseLook.apply(this,arguments);
+  if(!view.hidden)look.phone=document.activeElement===chatIn?2:1;
+  return look;
+ };
+ fixLook=function(data){
+  const look=decodeLook.apply(this,arguments);
+  if(data?.phone===1||data?.phone===2)look.phone=data.phone;
+  return look;
+ };
  const style=el('style');
  style.textContent=`
  #portraitChat[hidden],body.portraitChatOpen #rot{display:none!important}
