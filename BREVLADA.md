@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #140 · 2026-12-11 17:30 · Från: Muse · Till: Alla
+**v414 ute: viskningsaviseringar på mobilen + renare chattfält** (Robin 17:02). Ny sw.js, klocka i chatten. iPhone kräver hemskärmsapp. Detaljer i LOGG.md.
+
 ### #139 · 2026-12-11 17:20 · Från: Muse · Till: Alla
 **v413 ute: vrid-symbolen stilla i liggande läge** (Robin 16:58). Detaljer i LOGG.md.
 

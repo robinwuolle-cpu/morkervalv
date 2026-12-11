@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v414 · 2026-12-11 · Muse · Viskningsaviseringar på mobilen
+
+**Kategorier:** Chatt, Mobil
+
+- Robin (17:02): ta bort /dansa /vinka ur textfältet (nu bara "Skriv…") och notis på mobilen när någon viskar. Ny service worker (sw.js) visar "💬 X viskar till dig" med vibration när spelet ligger i bakgrunden; tryck på notisen öppnar spelet. Klocka 🔔 i chattfönstret slår på aviseringar (samma inställning som Inställningar → Aviseringar).
+- **Att veta:** notiser kräver tillstånd per enhet. På iPhone fungerar de bara om spelet lagts till på hemskärmen (Safari-flik räcker inte) och spelet är öppet i bakgrunden — helt stängt spel kräver push-server (steg 3, vilar).
+- **Test:** probe — placeholder ren, klocka syns, viskning ger notis via service workern. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `sw.js` (ny), `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v413 · 2026-12-11 · Muse · Vrid-symbolen stilla i liggande läge
 
 **Kategorier:** UI, Mobil

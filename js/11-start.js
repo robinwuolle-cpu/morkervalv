@@ -4289,6 +4289,38 @@ const TLB_ORDER=['raid_0','raid_1','raid2_b0','raid_2','raid_3','drake','raid2_b
    d.fast&&d.fast.length?'Snabbaste: '+fmtSec(d.fast[0].t):'')]));
  pnlB.append(grid)}}
 
+/* viskningsaviseringar (Robin 17:02): notis på mobilen när någon viskar,
+   även när spelet ligger i bakgrunden. Kräver tillstånd (klockan i chatten
+   eller Inställningar → Aviseringar). På iPhone krävs att spelet lagts
+   till på hemskärmen för att notiser ska fungera. */
+let swReg=null;
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{})}catch(e){}}
+function whisperNotify(n,t){
+ try{
+  if(!window.Notification||Notification.permission!=='granted')return;
+  if(!document.hidden&&document.hasFocus())return;
+  const opts={body:String(t).slice(0,140),icon:'icon192.png',badge:'icon192.png',
+   tag:'viska-'+n,renotify:true,vibrate:[120,60,120]};
+  if(swReg&&swReg.showNotification)swReg.showNotification('💬 '+n+' viskar till dig',opts).catch(()=>{});
+  else new Notification('💬 '+n+' viskar till dig',opts);
+ }catch(e){}}
+{const _acW=addChat;addChat=function(ch,n,t){_acW(ch,n,t);
+ if(ch==='w'&&hero&&n!==hero.name)whisperNotify(n,t)}}
+/* klocka i chattfönstret för att slå på aviseringar */
+setTimeout(()=>{try{
+ const head=document.querySelector('#portraitChat header');if(!head)return;
+ const bell=Bt('🔔',async()=>{
+  try{
+   if(!window.Notification){msg('Aviseringar stöds inte i den här webbläsaren. På iPhone: lägg till spelet på hemskärmen först.');return}
+   const p=await Notification.requestPermission();
+   if(p==='granted'){SETG.ntf=1;saveSet();msg('Aviseringar på — du får en notis när någon viskar till dig');bell.textContent='🔔✓'}
+   else msg('Aviseringar är blockerade — tillåt dem i webbläsarens inställningar');
+  }catch(e){msg('Aviseringar stöds inte här')}});
+ bell.title='Aviseringar vid viskningar';
+ if(window.Notification&&Notification.permission==='granted'&&SETG.ntf)bell.textContent='🔔✓';
+ head.insertBefore(bell,head.children[1]||null);
+}catch(e){}},800);
+
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{arRestoreTop();const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),
