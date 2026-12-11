@@ -905,7 +905,7 @@ const ABCL={krigare:{w:'Svärd',h:'Hjälm',a:'Pansar',sh:2,mel:1,cd:.9,pa:1},pal
 const ABN={krigare:'Krigaren',paladin:'Paladinen',rogue:'Skuggan',dh:'Demonjägaren',jagare:'Jägaren',magiker:'Magikern',warlock:'Häxmästaren',druid:'Druiden'};
 const BSH=[];
 // skapas i stället för den enkla botten
-arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=ABCL[bo.cls]?bo.cls:Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race='bask';const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
+arSpawnBot=function(Zn,bo){const D=bo.pve?arPveD(bo.pve):(ABD[bo.dk]||ABD.normal),cls=ABCL[bo.cls]?bo.cls:Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race='bask';const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  const mhp=Math.round(S.mhp*D.h),base=S.dmg*D.d,tb=arBotBuild(cls),spN=tb.spec?((SPEC[cls]||[]).find(s=>s.k===tb.spec)||{}).n:'';
  Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+(spN?' · '+spN:'')+' ('+D.n+')',r:14,el:0,mhp,mmp:S.mmp*(D.mp||1),mp:S.mmp*(D.mp||1),base,sp:185*(S.spd||1)*(D.sp||1),aggro:0,hold:1,rewarded:1,xp:0,parLv:hero.par,gs:gearScore(),tal:tb,
   cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
@@ -3558,6 +3558,35 @@ useRacial=function(){};
  try{pnlB.replaceChildren()}catch(e){}
  try{WMP=null}catch(e){}
  requestAnimationFrame(()=>{try{resize()}catch(e){}try{if(typeof fitHud==='function')fitHud()}catch(e){}})}}
+
+/* ---------- v384 PvE-arena: oändlig stege (Robin 14:13) ----------
+   PvP orörd. PvE: en bot i taget, grindar efter 5 s, vinst = nästa nivå i oändlighet.
+   Exponentiell skalning: liv x1,22/nivå, skada x1,14/nivå från 0,5x; AI:n blir smartare
+   (sm 0 -> 1 vid nivå 4 -> 2/smart vid nivå 7), reaktion/GCD/cooldowns skärps med nivån. */
+function arPveD(lvl){const k=lvl-1;return{h:.5*Math.pow(1.22,k),d:.5*Math.pow(1.14,k),re:Math.min(.95,.15+.09*k),sm:lvl<4?0:lvl<7?1:2,gcd:Math.max(.6,1-.05*k),acd:Math.max(.75,1-.03*k),cdm:Math.max(.5,1-.06*k),mp:1+Math.min(2,.25*k),sp:1+Math.min(.15,.015*k),n:'Nivå '+lvl}}
+function arPveCls(){return['krigare','paladin','rogue','dh','jagare','magiker','warlock','druid'][Math.random()*8|0]}
+function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLeave(true);
+ arStart({mid:'pve'+Date.now().toString(36),opp:'bot',n:'Arenan · PvE',side:0,bot:{pve:1,cls:arPveCls()}});
+ if(AR.m){AR.m.pve=1;AR.m.open=performance.now()+5000}
+ msg('PvE-arena · Nivå 1 · Vinn för att gå upp i nivå — det tar aldrig slut')}
+{const _ae=arEnd;arEnd=function(win){const m=AR.m;
+ if(m&&m.pve&&win&&m.state!=='done'){const lvl=m.pve,r=arRec();r.pve=Math.max(r.pve||0,lvl);
+  const gold=Math.round(15*Math.pow(lvl,1.6));hero.gold+=gold;dirty=1;
+  m.pve=lvl+1;m.state='wait';m.open=performance.now()+5000;m.gone=0;
+  P.hp=S.mhp;P.mp=S.mmp;P.db={};P.acd=[0,0,0,0,0];P.x=AR_SPAWN_W.x;P.y=AR_SPAWN_W.y;P.face=0;
+  if(Z.gates)for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*Z.N+gt.x);
+  mobs=mobs.filter(x=>!x.arb);arSpawnBot(Z,{pve:m.pve,cls:arPveCls()});
+  msg('Nivå '+lvl+' klar! +'+gold+' guld · Nästa: nivå '+m.pve);try{snd('lvl')}catch(e){}return}
+ if(m&&m.pve&&!win){const r=arRec();r.pve=Math.max(r.pve||0,m.pve-1);dirty=1;
+  msg('PvE-arenan slut · du föll på nivå '+m.pve+' · bästa nivå: '+(r.pve||0))}
+ return _ae.apply(this,arguments)}}
+{const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
+{const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{const r=arRec();
+ pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. Din bästa nivå: '+(r.pve||0)+'.','small'),
+  el('div',{className:'row'},Bt('Starta PvE-arena',()=>{closePnl();arPveStart()},'gold',!!AR.m)),H3('PvP · Arena 1 mot 1'))}catch(e){}}}
+{const _dw2=drawWeather;drawWeather=function(){_dw2.apply(this,arguments);try{const m=AR.m;
+ if(m&&m.pve&&arIn()){g.save();g.textAlign='center';g.font='800 20px Cinzel,serif';g.lineWidth=5;g.strokeStyle='#000';
+  const t='PvE-arena · Nivå '+m.pve;g.strokeText(t,W/2,86);g.fillStyle='#ffcf6a';g.fillText(t,W/2,86);g.restore()}}catch(e){}}}
 
 /* ---------- v378 Paladin som healerbot (Robin 12:12): "+ Healer (Paladin)" i bottpanelen ---------- */
 var botHealCls='prast';

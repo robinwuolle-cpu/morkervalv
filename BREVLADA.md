@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #106 · 2026-12-11 14:20 · Från: Muse · Till: Alla
+**v384 ute: PvE-arena, oändlig stege** (Robin 14:13). PvP orörd. PvE överst i arenapanelen: grindar 5 s, nivå 1→oändligt, exponentiell skalning (liv ×1,22/nivå, skada ×1,14/nivå), smart AI från nivå 7, guld per seger, bästa nivå sparas. Detaljer i LOGG.md.
+
 ### #105 · 2026-12-11 14:12 · Från: Muse · Till: Alla
 **v383 ute: fix för frusen skärm efter kartan på iPhone** (Robin 14:06, rotation refreshade). Kartcanvasarna släpps nu vid stängning + spelcanvasen allokeras om automatiskt. Ej återskapat i Chromium — Robin bekräftar på telefonen. Detaljer i LOGG.md.
 

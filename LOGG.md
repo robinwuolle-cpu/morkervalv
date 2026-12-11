@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v384 · 2026-12-11 · Muse · PvE-arena: oändlig stege
+
+**Kategorier:** Arena, Nytt läge
+
+- Robin (14:13): arenan får två lägen — PvP (orörd) och PvE. PvE: grindarna öppnas efter 5 sekunder, första motståndaren är nivå 1, vinst ger nästa nivå i oändlighet med exponentiellt ökande svårighet.
+- **Så funkar det:** arenapanelen har nu "PvE · Oändlig arena" överst (Starta PvE-arena) och PvP under. En slumpad klass per nivå. Mellan nivåerna: fullt liv/mana, cooldowns nollställda, tillbaka i rummet, grindar stängs och öppnas efter 5 s. HUD visar "PvE-arena · Nivå N". Guld per seger (15 × nivå^1,6). Bästa nivå sparas på hjälten (`hero.ar1.pve`, fixHero bevarar).
+- **Exponentiell skalning** (`arPveD`): liv 0,5× ×1,22 per nivå, skada 0,5× ×1,14 per nivå (nivå 5: 1,1×/0,84× · nivå 10: 3,0×/1,6× · nivå 15: 8,1×/3,1× · nivå 20: 21,9×/6,0×). AI:n skärps: dum nivå 1–3, normal 4–6, smart (v382-AI) från nivå 7; reaktion, GCD, attacktakt, förmåge-cooldowns, mana och fart skalar också upp till Svår-nivå.
+- **Test:** probe — panelen visar PvE överst; stege nivå 1→7 körd: rätt stats per nivå, sm 0→1→2, spelaren helad mellan nivåerna, guld 0→746, bästa nivå sparad. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v383 · 2026-12-11 · Muse · Fix: frusen skärm efter kartan (iPhone)
 
 **Kategorier:** Buggfix, Prestanda
