@@ -4790,3 +4790,58 @@ function lindRoads(){
    }
   }catch(e){}
   return r}}}
+
+/* ================= Lindbyn på världskartan (Robin 21:05) =================
+   Startbyn ligger sydväst om Kronstad. Markör med hus + namn + nivå på
+   världskartan; klick reser dit med samma regler som andra zoner
+   (upplåst waypoint krävs, resekostnad som specialmål via Kronstad). */
+{try{TPANCH.lindbyn='stad'}catch(e){}}
+const LIND_WM=[2*260+52,1*260+208]; /* stad-cellen (2,1), sydvästra hörnet */
+{if(typeof drawWorldMap2==='function'){const _lwm=drawWorldMap2;
+ drawWorldMap2=function(x,Wd,Hd){_lwm.apply(this,arguments);try{
+  const [px,py]=LIND_WM;
+  /* stig från Kronstad till byn */
+  x.save();x.strokeStyle='rgba(90,55,20,.55)';x.lineWidth=2.5;x.setLineDash([5,5]);
+  x.beginPath();x.moveTo(px+16,py-14);x.quadraticCurveTo(px+52,py-58,2*260+130,1*260+150);x.stroke();x.setLineDash([]);
+  /* grön glänta */
+  const gr=x.createRadialGradient(px,py,4,px,py,44);
+  gr.addColorStop(0,'rgba(122,208,106,.55)');gr.addColorStop(1,'rgba(122,208,106,0)');
+  x.fillStyle=gr;x.beginPath();x.arc(px,py,44,0,7);x.fill();
+  /* husikon */
+  x.translate(px,py);
+  x.fillStyle='#f3e2c2';x.strokeStyle='#000';x.lineWidth=2;
+  x.beginPath();x.rect(-11,-2,22,15);x.fill();x.stroke();
+  x.fillStyle='#b0502e';x.beginPath();x.moveTo(-14,-2);x.lineTo(0,-15);x.lineTo(14,-2);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#6a4326';x.fillRect(-3.5,4,7,9);
+  x.fillStyle='#ffd97a';x.fillRect(-8.5,2,4,4);x.fillRect(4.5,2,4,4);
+  x.restore();
+  /* namn + nivå */
+  x.save();x.textAlign='center';
+  x.font='800 17px Cinzel,serif';x.lineWidth=6;x.strokeStyle='#000';
+  x.strokeText('Lindbyn',px,py+32);x.fillStyle='#7ad06a';x.fillText('Lindbyn',px,py+32);
+  x.font='700 12px sans-serif';x.lineWidth=4;
+  x.strokeText('Nivå 1–20',px,py+48);x.fillStyle='#f3e6c8';x.fillText('Nivå 1–20',px,py+48);
+  /* waypoint-prick om upplåst */
+  if(hero&&hero.wps&&hero.wps.includes('lindbyn')){
+   x.fillStyle='#5ab0ff';x.strokeStyle='#000';x.lineWidth=2;
+   x.beginPath();x.arc(px+20,py-16,4.5,0,7);x.fill();x.stroke()}
+  /* du är här */
+  if(Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))){
+   x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;
+   x.beginPath();x.arc(px,py,17,0,7);x.stroke();
+   x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2.5;
+   x.beginPath();x.arc(px,py-24,7,0,7);x.fill();x.stroke();
+   x.font='800 12px sans-serif';x.lineWidth=4;x.strokeStyle='#000';
+   x.strokeText('Du',px,py-36);x.fillStyle='#fff';x.fillText('Du',px,py-36)}
+  x.restore();
+ }catch(e){}}}}
+{const _lmap=PANELS.map;PANELS.map=function(T2){_lmap.apply(this,arguments);
+ if(mapTab!=='varld')return;try{
+  const c=pnlB.querySelector('canvas');if(!c||c._lindClick)return;c._lindClick=1;
+  const orig=c.onclick;
+  c.onclick=e=>{try{const p=cpos(c,e,c.width,c.height);
+    if(Math.hypot(p.x-LIND_WM[0],p.y-LIND_WM[1])<58){
+     if(typeof isAdmin==='function'&&isAdmin()){closePnl();travel('lindbyn');msg('Admin: teleporterade till Lindbyn');return}
+     worldTp('lindbyn');return}}catch(err){}
+   if(orig)orig(e)};
+ }catch(e){}}}

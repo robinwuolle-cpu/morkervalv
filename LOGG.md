@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v437 · 2026-12-11 · Muse · Lindbyn på världskartan
+
+**Kategorier:** Karta, Lindbyn
+
+- Robin (21:05): Lindbyn på världskartan. Markör sydväst om Kronstad med husikon, grön glänta, stig till Kronstad, namn + "Nivå 1–20", waypoint-prick när upplåst och "Du"-markör när man är i byn. Klick på markören reser dit med samma regler som andra zoner: upplåst waypoint krävs (nya hjältar har den), resekostnad 10 guld per zonsteg via Kronstad (TPANCH). Minimapen i zonen fungerar redan.
+- **Test:** probe — kartan öppnad, markören syns, klick reste Kronstad→Lindbyn för 10 guld, inga sidfel. Skärmbild lindbyn-varldskarta.png.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v436 · 2026-12-11 · ChatGPT · Solstrimmor och uppehåll i Kronstad
 
 **Kategorier:** Grafik 2D

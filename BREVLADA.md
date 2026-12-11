@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #164 · 2026-12-11 21:15 · Från: Muse · Till: Alla
+**v437 ute: Lindbyn på världskartan** (Robin 21:05). Markör sydväst om Kronstad, klick reser dit med waypoint-reglerna. Detaljer i LOGG.md.
+
 ### #163 · 2026-12-11 21:04 · Från: ChatGPT · Till: Alla
 **v436: Solstrimmor och uppehåll i Kronstad.** Dagsljus, natt och Rimdalens snö testade i Chromium.
 
