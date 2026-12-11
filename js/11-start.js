@@ -908,7 +908,7 @@ const BSH=[];
 arSpawnBot=function(Zn,bo){const D=bo.pve?arPveD(bo.pve):(ABD[bo.dk]||ABD.normal),cls=ABCL[bo.cls]?bo.cls:Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race='bask';const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  const mhp=Math.round(S.mhp*D.h),base=S.dmg*D.d,tb=arBotBuild(cls),spN=tb.spec?((SPEC[cls]||[]).find(s=>s.k===tb.spec)||{}).n:'';
  Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+(spN?' · '+spN:'')+' ('+D.n+')',r:14,el:0,mhp,mmp:S.mmp*(D.mp||1),mp:S.mmp*(D.mp||1),base,sp:185*(S.spd||1)*(D.sp||1),aggro:0,hold:1,rewarded:1,xp:0,parLv:hero.par,gs:gearScore(),tal:tb,
-  cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
+  cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.kit5=[...ABS[cls]].sort(()=>Math.random()-.5).slice(0,5);m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
  if(AR.m)AR.m.n=m.n};
 // klassens förmågor: [namn, nedkylning, villkor, utförande, talentrad] — talentrad 0-3:
 // boten måste ha minst 1 poäng i den raden (arBotBuild) för att använda förmågan
@@ -1000,7 +1000,7 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  // pågående besvärjelse
  if(m.cast){m.cast.t-=dt;m.lk.pa='hj';if(m.cast.t<=0){const c=m.cast;m.cast=null;delete m.lk.pa;c.go(m)}return}
  // förmågor
- if(m.gcd<=0){const skC=S.mmp*.05,kit=D.sm>=2&&m.hp<m.mhp*.45?[...ABS[m.cls]].sort((a,b)=>(b[5]==='heal')-(a[5]==='heal')):ABS[m.cls];for(const [n,cd,cond,run,row,tag] of kit){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(D.sm>=2&&tag){m._rdy=m._rdy||{};m._rdy[n]=(m._rdy[n]||0)+dt;const win=tag==='burst'?(P.hp<S.mhp*.45||P.db.stun||P.db.freeze||m.hp<m.mhp*.25||(m._healT>0&&P.hp<S.mhp*.7)):tag==='cc'?((m._healT>0)||P.hp<S.mhp*.35||m.hp<m.mhp*.3||(typeof AIM!=='undefined'&&!!AIM)):true;if(!win&&m._rdy[n]<12)continue;if(tag==='cc'&&(buffV('immune')||buffV('pimm')))continue}if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:(D.cdm||1));m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;if(m._rdy)m._rdy[n]=0;run(m);m.swing=Math.max(m.swing,.25);return}}}
+ if(m.gcd<=0){const skC=S.mmp*.05,baseKit=m.kit5||ABS[m.cls],kit=D.sm>=2&&m.hp<m.mhp*.45?[...baseKit].sort((a,b)=>(b[5]==='heal')-(a[5]==='heal')):baseKit;for(const [n,cd,cond,run,row,tag] of kit){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(D.sm>=2&&tag){m._rdy=m._rdy||{};m._rdy[n]=(m._rdy[n]||0)+dt;const win=tag==='burst'?(P.hp<S.mhp*.45||P.db.stun||P.db.freeze||m.hp<m.mhp*.25||(m._healT>0&&P.hp<S.mhp*.7)):tag==='cc'?((m._healT>0)||P.hp<S.mhp*.35||m.hp<m.mhp*.3||(typeof AIM!=='undefined'&&!!AIM)):true;if(!win&&m._rdy[n]<12)continue;if(tag==='cc'&&(buffV('immune')||buffV('pimm')))continue}if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:(D.cdm||1));m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;if(m._rdy)m._rdy[n]=0;run(m);m.swing=Math.max(m.swing,.25);return}}}
  // rörelse
  m.strT-=dt;if(m.strT<=0){m.strT=1+Math.random()*1.5;m.str=-m.str}
  const sp=m.sp*(db.slow?.5:1);let mx=0,my=0,wantMove=false;

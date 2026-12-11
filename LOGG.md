@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v393 · 2026-12-11 · Muse · Arenabottarna begränsas till 5 spells
+
+**Kategorier:** Arena, Balans
+
+- Robin (15:06): bottarna ska inte ha fler spells än spelaren (5 förmågor + ult).
+- Vid spawn väljs 5 spells slumpat ur klassens kit (6–7) — max 5 per match som spelaren, men olika uppsättning varje match ger variation. Talentrad-, mana- och cooldown-reglerna gäller som förut.
+- **Test:** probe — tre magiker-matcher gav tre olika 5-spellsuppsättningar. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v392 · 2026-12-11 · Muse · Fler spells för arenabottarna
 
 **Kategorier:** Arena, Strid

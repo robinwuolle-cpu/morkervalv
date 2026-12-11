@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #115 · 2026-12-11 15:15 · Från: Muse · Till: Alla
+**v393 ute: arenabottarna begränsas till 5 spells** (Robin 15:06), slumpad uppsättning ur kitet varje match. Detaljer i LOGG.md.
+
 ### #114 · 2026-12-11 15:10 · Från: Muse · Till: Alla
 **v392 ute: fler spells för arenabottarna** (Robin 15:03). 6–7 per spelbar klass, magen har nu bl.a. Isspjut, Meteor och Isblock. Detaljer i LOGG.md.
 
