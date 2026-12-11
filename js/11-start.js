@@ -3775,9 +3775,12 @@ function selectMenuGesture(label){
  lkFull=function(){
   const look=baseLook.apply(this,arguments);
   if(document.hidden)look.away=1;
-  else if(!view.hidden)look.phone=document.activeElement===chatIn?2:1;
+  else if(!view.hidden){look.phone=document.activeElement===chatIn?2:1;
+   if(document.activeElement===chatIn){look.typing=1;
+    if(typeof chatCh!=='undefined'&&chatCh==='w'&&typeof whisperTo!=='undefined'&&whisperTo)look.typingTo=String(whisperTo)}}
   else{
-   if(document.activeElement===chatIn&&!chatF.hidden)look.typing=1;
+   if(document.activeElement===chatIn&&!chatF.hidden){look.typing=1;
+    if(typeof chatCh!=='undefined'&&chatCh==='w'&&typeof whisperTo!=='undefined'&&whisperTo)look.typingTo=String(whisperTo)}
    if(mapPanelOpen())look.map=1;
    else if(bagPanelOpen())look.bag=1;
    else if(pnlK==='meny'&&!pnl.hidden&&selectedMenuGesture){
@@ -3792,6 +3795,7 @@ function selectMenuGesture(label){
   if(data?.phone===1||data?.phone===2)look.phone=data.phone;
   if(data?.map===1)look.map=1;
   if(data?.typing===1)look.typing=1;
+  if(typeof data?.typingTo==='string')look.typingTo=data.typingTo;
   if(data?.bag===1)look.bag=1;
   const gesture=data?.menuAct;
   if(Array.isArray(gesture)&&gesture.length===2&&Number.isInteger(gesture[0])&&gesture[0]>=1&&
@@ -3963,7 +3967,7 @@ function selectMenuGesture(label){
  setInterval(()=>{try{
   if(view.hidden){typingEl.style.display='none';return}
   let who=null;
-  for(const q of peers.values())if(q.lk&&q.lk.typing&&!q.dummy){who=q;if(typeof whisperTo!=='undefined'&&q.id===whisperTo)break}
+  for(const q of peers.values())if(q.lk&&q.lk.typing&&!q.dummy&&q.lk.typingTo===String(myLab)){who=q;break}
   if(who){typingEl.querySelector('#typingName').textContent=who.n;typingEl.style.display='block';if(feed.lastElementChild!==typingEl){feed.append(typingEl);feed.scrollTop=feed.scrollHeight}}
   else typingEl.style.display='none';
  }catch(e){}},400);

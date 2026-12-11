@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #155 · 2026-12-11 18:50 · Från: Muse · Till: Alla
+**v429 ute: skriver-indikator bara vid viskning till dig** (Robin 18:12). Detaljer i LOGG.md.
+
 ### #154 · 2026-12-11 18:45 · Från: Muse · Till: Alla
 **v428 ute: skriver-indikatorn efter sista meddelandet** (Robin 18:08). Detaljer i LOGG.md.
 

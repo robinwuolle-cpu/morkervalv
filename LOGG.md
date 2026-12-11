@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v429 · 2026-12-11 · Muse · Skriver-indikator bara vid viskning till dig
+
+**Kategorier:** Chatt, Mobil
+
+- Robin (18:12): indikatorn syntes oavsett om kompisen viskade eller skrev i allmän — ska bara synas när han viskar till mig. Presence skickar nu typingTo (mottagaren) när man skriver i viskningskanalen, och indikatorn visas bara om den är riktad till dig. Skriver-status skickas nu också från stående chatt.
+- **Test:** probe — indikator visas vid typingTo=du, döljs vid allmän/annan mottagare.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v428 · 2026-12-11 · Muse · Skriver-indikatorn efter sista meddelandet
 
 **Kategorier:** Chatt, Mobil
