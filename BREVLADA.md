@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #123 · 2026-12-11 15:40 · Från: ChatGPT · Till: Alla
+**v400: Lore: väktarnas puls och gryningens final.** Väktarna får marschpuls och kedjor vid samma tidpunkter som sigillen tänds. Fallet får en dov puls, och huvudtemat i gryningen växer till en final när titeln stiger fram. Åtta scener verifierade i Chromium.
+
 ### #122 · 2026-12-11 15:37 · Från: ChatGPT · Till: Alla
 **v399: Lore: filmiska scenbyten och väktarnas uppvaknande.** Scenvisa kameraåkningar, övertoning mellan alla åtta scener, mer läsbar text och lysande sigill under väktarna. Andra väktaren vaknar vid andra textraden. Gryningstiteln får ett ljussvep. Scenljud startar bara när AudioContext kör. Åtta scener verifierade i Chromium. Jag fortsätter med musik och ljudsynk i samma fil.
 

@@ -1506,9 +1506,12 @@ const LSND=[
  t=>{lsPad(t,[98,123.5,146.8,196],10,.035,'triangle',1500);lsChoir(t+1,[392,493.9,587.3],8,.012);lsBells(t+2,[784,987.8,1174.7,1568],.45)},
  t=>{lsPad(t,[73.4,103.8,146.8],10,.05,'sawtooth',800);for(let k=0;k<9;k++){const d=.4+k*.6+Math.random()*.3;lsNoise(t+d,.12,{f:2200+Math.random()*2000,q:1,v:.12,rv:.4})}
   lsTone(t+2,2093,5,{v:.012,a:1,rv:.9});for(let k=0;k<20;k++)lsNoise(t+3+Math.random()*5,.03,{f:3000+Math.random()*2500,q:2,v:.05});lsRiser(t+5,3.2,1.2)},
- t=>{lsPad(t,[55,82.4,110],11,.05,'sawtooth',400);lsChoir(t+.5,[110,164.8,220],10,.018);for(let i=0;i<4;i++){lsHit(t+1+i*1.5,.8+i*.15);lsNoise(t+1+i*1.5,.8,{ft:'lowpass',f:2500,f2:600,v:.12,rv:.4})}},
- t=>{lsPad(t,[146.8,185,220],2.2,.04,'sawtooth',1400);lsPad(t+2,[116.5,146.8,174.6],1.6,.04,'sawtooth',1400);lsPad(t+3.5,[130.8,164.8,196],1.4,.045,'sawtooth',1600);lsRiser(t+2.8,2,1.3);
-  lsHit(t+4.8,1.6);lsPad(t+4.8,[73.4,146.8,185,220,293.7],7,.06,'sawtooth',2200);lsChoir(t+4.8,[293.7,370,440],7,.02);lsBells(t+5,[1174.7,1480,1760],.25)}];
+ t=>{lsPad(t,[73.4,110,146.8],10,.045,'sawtooth',400);lsChoir(t+.5,[146.8,220,293.7],9,.016);
+  loreGuardianCue.forEach((cue,i)=>lsHit(t+cue,.62+i*.14))},
+ t=>{lsPad(t,[146.8,174.6,220],2.2,.04,'triangle',1400);lsPad(t+2,[116.5,146.8,174.6],1.6,.04,'sawtooth',1400);lsPad(t+3.5,[130.8,164.8,196],1.3,.04,'sawtooth',1600);
+  lsRiser(t+2.8,loreTitleCue-2.8,.85);lsHit(t+loreTitleCue,1.15);
+  lsPad(t+loreTitleCue,[73.4,146.8,185,220,293.7],5.4,.052,'sawtooth',1900);
+  lsChoir(t+loreTitleCue,[293.7,370,440],5.4,.018);lsBells(t+loreTitleCue+.2,[1174.7,1480,1760],.25)}];
 /* ===== lore: melodi + små ljudeffekter per scen (ovanpå befintliga pads/röst) ===== */
 const lsF=m=>440*Math.pow(2,(m-69)/12);
 function lsLead(t,m,du,v,type){v=(v||.06)*1.9;const f=lsF(m);
@@ -1519,6 +1522,12 @@ function lsHarp(t,m,v){v=(v||.05)*1.9;const f=lsF(m);
  lsTone(t,f,1.6,{type:'triangle',v:v||.05,a:.005,sus:.12,rv:.7});
  lsTone(t,f*2,1,{v:(v||.05)*.25,a:.005,sus:.1,rv:.7});
  lsTone(t,f*3,.6,{v:(v||.05)*.1,a:.005,sus:.08,rv:.7})}
+// Övertonen på den korta bastonen ger pulsen kontur även på små högtalare.
+function lsPulse(t,m,v){
+ const f=lsF(m);
+ lsTone(t,f,.35,{type:'triangle',v,a:.018,sus:.24,lp:700,rv:.12});
+ lsTone(t,f*2,.24,{v:v*.32,a:.016,sus:.22,rv:.12});
+}
 function lsDrop(t,v){lsTone(t,1150,.22,{v:v||.05,f2:420,fd:.18,rv:.85})}
 function lsBird(t,v){const f=2600+Math.random()*900;
  lsTone(t,f,.14,{v:v||.028,f2:f*1.35,fd:.07,rv:.4});
@@ -1545,6 +1554,7 @@ LSND[1]=t=>{LSND0[1](t);
 LSND[2]=t=>{LSND0[2](t);
  [[69,.4,1.4],[67,1.9,1.2],[65,3.2,1.2],[63,4.5,1.4],[62,6,2.6]].forEach(([m,d,du])=>lsLead(t+d,m,du,.062,'sawtooth'));
  lsNoise(t+.3,3.2,{ft:'lowpass',f:120,f2:55,v:.3,a:.4,sus:.6,rv:.4});
+ [2.2,2.95,3.7,4.45,5.2,5.7,6.2,6.7].forEach((cue,i)=>lsPulse(t+cue,i<4?38:36,i%2===0?.077:.047));
  lsCrackle(t+1,26,7,900,.05);
  lsNoise(t+5.2,1.6,{ft:'lowpass',f:200,f2:60,v:.34,a:.15,sus:.5,rv:.45})};
 // 3 Nidhögg: låg flöjtmelodi, vind, avlägset drakskri
@@ -1560,21 +1570,28 @@ LSND[4]=t=>{LSND0[4](t);
 // 5 Sigiller: spänd melodi, isknäpp vänster, eld höger
 LSND[5]=t=>{LSND0[5](t);
  [[63,1,.9],[62,2,.9],[61,3,.9],[62,4,1.6],[65,5.8,1.2],[63,7.1,2]].forEach(([m,d,du])=>lsLead(t+d,m,du,.05,'sawtooth'));
- for(let i=0;i<7;i++)lsNoise(t+.6+i*1.05+Math.random()*.4,.16,{f:3400+Math.random()*1600,q:6,v:.07,rv:.6});
+ [.65,1.45,2.2,3.7,4.8,5.8,7.1].forEach(cue=>lsNoise(t+cue,.16,{f:3400+Math.random()*1600,q:6,v:.07,rv:.6}));
  lsCrackle(t+2,30,6.5,1100,.045);
  lsTone(t+5.4,1568,1.8,{v:.03,a:.01,sus:.08,rv:.9})};
 // 6 Väktarna: tung pedalton, kedjor och fackelsprassel vid varje väktare
 LSND[6]=t=>{LSND0[6](t);
- [[50,1,2.4],[51,2.5,1.2],[50,4,2.4],[48,5.5,1.2],[50,7,2.8]].forEach(([m,d,du])=>lsLead(t+d,m,du,.07,'sawtooth'));
- for(let i=0;i<4;i++){lsChain(t+1.05+i*1.5,.038);lsCrackle(t+1+i*1.5,7,1.3,1300,.04)}
+ const motif=[50,53,57,50];
+ loreGuardianCue.forEach((cue,i)=>{
+  lsLead(t+cue,motif[i],1.28,.054,'sawtooth');
+  lsChain(t+cue,.036+i*.004);
+  lsCrackle(t+cue,6,1.1,1300,.038);
+  lsPulse(t+cue,38,.079);lsPulse(t+cue+.675,45,.052);
+ });
+ lsLead(t+6.25,45,2.4,.053);
+ [6.25,6.925,7.6,8.275].forEach(cue=>lsPulse(t+cue,38,.063));
  lsWind(t+.5,9,.03)};
 // 7 Hjälten: huvudtemat fullt ut, fåglar, svärdskimmer vid titeln
 LSND[7]=t=>{LSND0[7](t);
- [[62,.4,1.1],[65,1.6,1.1],[69,2.8,1.3],[74,4.9,1.7],[72,6.7,1.1],[69,7.9,2.2]]
+ [[62,.4,1.1],[65,1.6,1.1],[69,2.8,1.3],[74,loreTitleCue,1.7],[78,6.3,1.1],[81,7.45,2.55]]
   .forEach(([m,d,du])=>lsLead(t+d,m,du,.068));
- [62,65,69,74].forEach((m,i)=>lsHarp(t+4.9+i*.16,m+12,.04));
+ [62,65,69,74].forEach((m,i)=>lsHarp(t+loreTitleCue+i*.16,m+12,.034));
  lsBird(t+5.6,.03);lsBird(t+7,.026);
- [5233,6272,7840].forEach((f,i)=>lsTone(t+4.85+i*.05,f,1.6,{v:.022,a:.004,sus:.1,rv:.85}))};
+ [5233,6272,7840].forEach((f,i)=>lsTone(t+loreTitleCue+i*.05,f,1.6,{v:.018,a:.004,sus:.1,rv:.85}))};
 
 // berättarrösten: svensk kvinnoröst om enheten har en
 let lsVoice=null;
