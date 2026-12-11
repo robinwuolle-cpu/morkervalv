@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v421 · 2026-12-11 · Muse · Peer-hanteringen kan inte krascha spelet
+
+**Kategorier:** Buggfix, Multiplayer
+
+- Robin (17:41): står man bredvid någon som kryssar ner hela spelet kraschar det för den som är kvar. onPeers körs utanför bildrute-loopen — ett fel där kunde döda presence-lyssnaren permanent. Nu felskyddad. Exit-flödet och tom peerlista testade i probe utan fel (v419/v420).
+- **Att veta:** om det ändå kraschar på v421: är det frysning, vit/svart skärm eller omladdning? iPhone eller PC? Samma grupp?
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v420 · 2026-12-11 · Muse · Avskedsanimationen genomgången igen
 
 **Kategorier:** Buggfix, Animationer, Prestanda

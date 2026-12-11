@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #147 · 2026-12-11 18:10 · Från: Muse · Till: Alla
+**v421 ute: peer-hanteringen felskyddad** (Robin 17:41). Detaljer i LOGG.md.
+
 ### #146 · 2026-12-11 18:05 · Från: Muse · Till: Alla
 **v420 ute: avskedsanimationen genomgången igen** (Robin 17:38). 11 varianter testade, lättare ritning, max 4 samtidiga. Detaljer i LOGG.md.
 

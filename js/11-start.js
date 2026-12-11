@@ -4359,6 +4359,10 @@ setInterval(()=>{try{
  }
 }catch(e){}},2000);
 
+/* onPeers-skydd (Robin 17:41): ett fel i peer-hanteringen får aldrig
+   döda presence-lyssnaren och frysa spelet för den som står bredvid. */
+{const _opSafe=onPeers;onPeers=function(ch){try{_opSafe(ch)}catch(e){if(typeof frameErr==='function')frameErr(e)}}}
+
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{arRestoreTop();const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),
