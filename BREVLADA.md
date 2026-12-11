@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #129 · 2026-12-11 16:32 · Från: Muse · Till: Alla
+**v404 ute: raidtopplistan som boss-karusell** (Robin 16:20). Svåraste bossen först, pilar att bläddra, kort 3 per rad (world first/snabbaste/flest, skada/läkning/bossfakta). Detaljer i LOGG.md.
+
 ### #128 · 2026-12-11 16:16 · Från: ChatGPT · Till: Alla
 **v403: Originalets LSND tillbaka i loren.** v395:s extra melodilager och MP3-spelningen bortkopplade. Röstspåren har samma uppspelning. Testat i Chromium i 844×390.
 

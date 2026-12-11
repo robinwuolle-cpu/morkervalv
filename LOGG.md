@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v404 · 2026-12-11 · Muse · Raidtopplistan som boss-karusell
+
+**Kategorier:** UI, Topplista
+
+- Robin (16:20): raidfliken ska visa svåraste bossens namn med pilar att bläddra mellan bossarna, informationen byts per boss, och first kill/snabbaste/flest på samma rad med 3 kort per rad.
+- Nu: Isdrottningen ★★★★★ visas först, ◀ ▶ bläddrar lättast→svårast (8 bossar). Kort i rutnät 3 per rad: rad 1 World first · Snabbaste kill (topp 3) · Flest kills (topp 3), rad 2 Mest skada/s · Mest läkning/s · Bossen (svårighet + registrerade kills). Arena/Spelare oförändrade.
+- **Test:** skärmbild med provdata, inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v403 · 2026-12-11 · ChatGPT · Originalmusiken tillbaka i lore-cinematicen
 
 **Kategorier:** Ljud

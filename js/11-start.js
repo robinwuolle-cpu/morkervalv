@@ -4166,6 +4166,65 @@ function tlbFmt(f,v){if(f==='l'){const lv=Math.floor(v),par=Math.round((v-lv)*10
  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
   i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:tlbFmt(f,r.v)})))))}}
 
+/* v404 raidfliken som boss-karusell (Robin 16:20): svåraste bossen först,
+   pilar bläddrar mellan bossarna, kort i rutnät 3 per rad. */
+TLB.boss='raid2_b2';
+const TLB_ORDER=['raid_0','raid_1','raid2_b0','raid_2','raid_3','drake','raid2_b1','raid2_b2'];
+{const _rl3=PANELS.raidlb;PANELS.raidlb=function(T2){
+ if(TLB.cat!=='raid')return _rl3.apply(this,arguments);
+ T2.textContent='Topplista';
+ const catRow=el('div',{style:'display:flex;gap:6px;margin-bottom:10px'},
+  ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare']].map(([k,n])=>{
+   const b=Bt(n,()=>{TLB.cat=k;renderPnl()},TLB.cat===k?'gold':'');
+   b.style.flex='1';b.style.minHeight='48px';return b}));
+ pnlB.append(catRow);
+ const idx=Math.max(0,TLB_ORDER.indexOf(TLB.boss)),bk=TLB_ORDER[idx];
+ const bn=(RLB_BOSS.find(b=>b[0]===bk)||[,''])[1];
+ const step=d=>{TLB.boss=TLB_ORDER[(idx+d+TLB_ORDER.length)%TLB_ORDER.length];RLB.sel=TLB.boss;renderPnl()};
+ const arrow=(txt,d)=>{const b=Bt(txt,()=>step(d));b.style.cssText='min-width:56px;min-height:56px;font-size:24px;flex:none';return b};
+ pnlB.append(el('div',{style:'display:flex;align-items:center;gap:8px;margin-bottom:4px'},
+  arrow('◀',-1),
+  el('div',{style:'flex:1;text-align:center;min-width:0'},
+   el('div',{textContent:bn,style:'font:800 clamp(20px,4.5vw,30px) Cinzel,serif;color:#f2d04a;line-height:1.1'}),
+   el('div',{textContent:'★'.repeat(TLB_DIFF[bk]||1)+' · '+(idx+1)+' av '+TLB_ORDER.length+' bossar',
+    style:'color:#c9a86a;font-size:13px;margin-top:2px'})),
+  arrow('▶',1)));
+ pnlB.append(Pp('Bläddra med pilarna — lättaste bossen till vänster, svåraste till höger.','small'));
+ if(!(bk in RLB.data)){RLB.data[bk]=null;rlbLoad(bk)}
+ const d=RLB.data[bk];
+ if(d===null){pnlB.append(Pp('Hämtar topplistan …','small'));return}
+ const cn=c=>(typeof CL!=='undefined'&&CL[c]&&CL[c].n)||c||'';
+ const card=(title,rows)=>el('div',{style:'background:#140c0acc;border:1.5px solid #5a4a3a;border-radius:12px;padding:10px 12px;min-width:0'},
+  el('div',{textContent:title,style:'font:700 13px Cinzel,serif;color:#c9a86a;letter-spacing:.06em;margin-bottom:6px'}),
+  ...(rows.length?rows:[el('div',{textContent:'Ingen än — bli först!',style:'opacity:.65;font-size:13px'})]));
+ const line=(main,sub,col)=>el('div',{style:'margin-bottom:5px'},
+  el('div',{textContent:main,style:'font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(col?';color:'+col:'')}),
+  sub?el('small',{textContent:sub,style:'display:block;opacity:.75;font-size:12px'}):null);
+ const grid=el('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px'});
+ // rad 1: world first, snabbaste, flest kills
+ const wf=d.wf?[line('🏆 '+(d.wf.ns||[]).join(', ')+(d.wf.nb?' + '+d.wf.nb+' bottar':''),
+   new Date(num(d.wf.d)).toLocaleDateString('sv-SE')+' · '+fmtSec(d.wf.t)+' · '+(DFN[d.wf.df|0]||''),'#ffd34d')]:[];
+ grid.append(card('WORLD FIRST',wf));
+ grid.append(card('SNABBASTE KILL',(d.fast||[]).slice(0,3).map((e,i)=>
+  line((i+1)+'. '+fmtSec(e.t),(e.ns||[]).join(', ')+(e.nb?' + '+e.nb+' bottar':'')+' · '+(DFN[e.df|0]||''),
+   i===0?'#ffd34d':''))));
+ grid.append(card('FLEST KILLS',(d.kc||[]).slice(0,3).map((e,i)=>
+  line((i+1)+'. '+e.n+' · '+num(e.k),cn(e.c)+(e.l?' · nivå '+e.l:''),i===0?'#ffd34d':''))));
+ // rad 2: skada, läkning, bossfakta
+ grid.append(card('MEST SKADA /S',(d.dmg||[]).slice(0,3).map((e,i)=>
+  line((i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv'),cn(e.c)+(e.bot?' · bott':'')+' · '+(DFN[e.df|0]||''),
+   i===0?'#ff8a6a':''))));
+ grid.append(card('MEST LÄKNING /S',(d.heal||[]).slice(0,3).map((e,i)=>
+  line((i+1)+'. '+e.n+' · '+num(e.ps).toLocaleString('sv'),cn(e.c)+(e.bot?' · bott':'')+' · '+(DFN[e.df|0]||''),
+   i===0?'#7dff9a':''))));
+ const totKills=(d.kc||[]).reduce((a,e)=>a+num(e.k),0);
+ grid.append(card('BOSSEN',[
+  line('Svårighet '+'★'.repeat(TLB_DIFF[bk]||1),'av 5 stjärnor'),
+  line(totKills?totKills+' kills registrerade':'Inga kills än',
+   d.fast&&d.fast.length?'Snabbaste: '+fmtSec(d.fast[0].t):'')]));
+ pnlB.append(grid);
+ pnlB.append(Pp('Varje spelare skickar in sin egen skada och läkning när bossen dör. Gruppledaren skickar in tiden.','small','margin-top:8px'))}}
+
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{arRestoreTop();const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),
