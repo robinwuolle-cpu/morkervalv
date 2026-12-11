@@ -4448,9 +4448,9 @@ ZN.lindbyn='Lindbyn';PCOL.lindbyn='#7ad06a';ZLV.lindbyn=[1,20];ZMOB.lindbyn=[4,0
 ZTIER.lindbyn=0;DECOR.lindbyn='barr';RARES.lindbyn=['Vargkungen Gråtand','Den gamla björnen Morra'];
 PAL.lindbyn={f:['#3d5a2e','#406032','#3a552b','#436534'],w:['#3d5a2e','#3a552b','#416032','#38522a'],top:'#5a7a42',face:'#1e2e16',fog:.08,wat:'#2a5a6a'};
 const LIND_HOUSES=[
- [92,92,8,6,'Astas bageri'],[111,92,8,6,'Borgmästarens hus'],[92,112,8,6,'Smedjan'],
- [111,112,8,6,'Värdshuset Linden'],[82,102,7,6,'Ylvas örtstuga'],[122,102,7,6,'Jägaren Björns stuga'],
- [97,82,7,5,'Majas hus'],[108,124,7,5,'Den övergivna stugan']];
+ [91,92,8,6,'Astas bageri'],[110,91,10,7,'Borgmästarens hus'],[90,113,10,5,'Smedjan'],
+ [110,111,11,7,'Värdshuset Linden'],[83,108,6,5,'Ylvas örtstuga'],[123,108,6,5,'Jägaren Björns stuga'],
+ [97,82,6,4,'Majas hus'],[109,125,6,4,'Den övergivna stugan']];
 const LIND_NPC=[
  ['Mormor Asta','folk',100,100,3,['Åh, en ny själ i Lindbyn! Kom, du ser hungrig ut.','Brödet är varmt än. Torvald säger att det doftar ända till smedjan.','Maja har tappat bort Plupp igen, stackars liten. Hunden älskar skogsbrynet.','Alla känner alla här, kära du. Snart känner vi dig också.']],
  ['Borgmästare Lind','folk',109,100,3,['Välkommen till Lindbyn. Jag är Lind, borgmästare — och lindträdet där är äldre än oss alla.','Vargarna har blivit djärvare i höst. Björn håller koll, men jag sover ändå dåligt.','När du är redo väntar Kronstad bortom portalen. Men ingen brådska.','Ebbe berättar historier vid brunnen. Hälften är sanna, tror jag.']],
@@ -4496,6 +4496,12 @@ GEN11.lindbyn=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=105;
   const x=Math.round(C+Math.cos(a)*d),y=Math.round(C+Math.sin(a)*d);
   if(M[y*N+x]!==0)continue;
   Z.decor.push({x:(x+.5)*T,y:(y+.5)*T,k:R()<.5?'blomster':'pil',s:.55+R()*.4,ph:R()*6})}
+ /* håll de breda vägarna (häst & vagn) fria från decor */
+ Z.decor=Z.decor.filter(d=>{const tx=d.x/T,ty=d.y/T;
+  if(Math.abs(tx-105.5)<2.2&&ty>74&&ty<137)return false;
+  if(Math.abs(ty-105.5)<2.2&&tx>74&&tx<137)return false;
+  const rd=Math.hypot(tx-105.5,ty-105.5);if(rd>1.6&&rd<5.4)return false;
+  return true});
  /* noder: läkeört + järnmalm (tier 0) */
  for(let k=0,tries=0;k<56&&tries<8000;tries++){
   const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;
@@ -4523,8 +4529,8 @@ GEN11.lindbyn=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=105;
  /* stationer */
  Z.st=[{k:'smith',...P2(96,110.5),n:'Smeden Torvald'},
        {k:'vendor',...P2(96,100.5),n:'Mormor Asta'},
-       {k:'alch',...P2(86,110.5),n:'Örtkvinnan Ylva'},
-       {k:'kock',...P2(115,110.5),n:'Värdshusvärden Holger'}];
+       {k:'alch',...P2(86,114.5),n:'Örtkvinnan Ylva'},
+       {k:'kock',...P2(115,109.5),n:'Värdshusvärden Holger'}];
  Z.portals=[{...P2(C+.5,C+11.5),to:'stad'}];
  Z.labels.push({x:(C+.5)*T,y:(C+9.5)*T,t:'Portal till Kronstad'});
  Z.wps=[{id:'lindbyn',x:(C+4.5)*T,y:(C+.5)*T,z:'lindbyn'}];
@@ -4589,14 +4595,14 @@ function lindInterior(i){i=Math.max(0,Math.min(LIND_HOUSES.length-1,i|0));
    Gulligare hus, ingen dimma inomhus, soluppgångsljus, finare vägar/brunn. */
 PAL.lindbyn={f:['#55703a','#5a783e','#506a35','#5f7f42'],w:['#55703a','#506a35','#5a783e','#4c6533'],top:'#7a9a52',face:'#2e4420',fog:.02,wat:'#3a7a8a'};
 const LIND_STYLE=[
- {wall:'#f3e2c2',roof:'#b4552d',door:'#7a4a26',acc:'#c96f4a'},
- {wall:'#e8ddc8',roof:'#5a6e8a',door:'#4a3a5a',acc:'#d9a441'},
- {wall:'#d8c8b0',roof:'#6e4a2e',door:'#3a2a1e',acc:'#8d949c'},
- {wall:'#f0d9a8',roof:'#8a3a2e',door:'#5a2e1e',acc:'#3f8f4f'},
- {wall:'#dce8c8',roof:'#4a7a4a',door:'#3a5a3a',acc:'#7ab86a'},
- {wall:'#c8b090',roof:'#7a5a34',door:'#4a3420',acc:'#5a7a3a'},
- {wall:'#f3d3d8',roof:'#c96a7a',door:'#8a4a5a',acc:'#e88aa0'},
- {wall:'#b8b4a8',roof:'#5a5a5e',door:'#3e3a34',acc:'#6a7a5a',dead:1}];
+ {wall:'#f6dfae',roof:'#c2531f',door:'#7a4a26',acc:'#c96f4a',sc:1},
+ {wall:'#e9e4f2',roof:'#46618f',door:'#4a3a5a',acc:'#d9a441',sc:1.22},
+ {wall:'#d9b98c',roof:'#5e3d22',door:'#3a2a1e',acc:'#8d949c',sc:.72},
+ {wall:'#f2cf8e',roof:'#93301f',door:'#5a2e1e',acc:'#3f8f4f',sc:1.38,floors:3},
+ {wall:'#cfe6b4',roof:'#3e7a3e',door:'#2f5a2f',acc:'#7ab86a',sc:.8},
+ {wall:'#b98d5f',roof:'#6e4c26',door:'#4a3420',acc:'#5a7a3a',sc:.8},
+ {wall:'#f6c3d0',roof:'#d1567a',door:'#8a4a5a',acc:'#e88aa0',sc:.74},
+ {wall:'#aaa294',roof:'#4e4e54',door:'#3e3a34',acc:'#6a7a5a',sc:.7,dead:1}];
 function lindWin(x,y,w,h,S,lit){
  g.fillStyle='rgba(255,190,90,.35)';g.beginPath();g.ellipse(x+w/2,y+h/2,w*.95,h*.95,0,0,7);g.fill();
  g.fillStyle='#fff6e0';g.fillRect(x-3,y-3,w+6,h+6);
@@ -4610,8 +4616,9 @@ function lindWin(x,y,w,h,S,lit){
 }
 function lindHouse(i,tm){
  const H0=LIND_HOUSES[i],S=LIND_STYLE[i];
- const x=H0[0]*T-8,wd=H0[2]*T+16,base=(H0[1]+H0[3])*T+8,wallTop=base-196,roofTop=base-340,cx=x+wd/2;
- g.save();
+ const x=H0[0]*T-8,wd=H0[2]*T+16,base=(H0[1]+H0[3])*T+8,sc=S.sc||1,
+  wallTop=base-196*sc,roofTop=base-340*sc,cx=x+wd/2;
+ g.save();if(S.dead){g.translate(cx,base);g.rotate(-.022);g.translate(-cx,-base)}
  g.fillStyle='rgba(58,38,18,.28)';g.beginPath();
  g.moveTo(x+12,base);g.lineTo(x+wd-8,base);g.lineTo(x+wd-92,base+36);g.lineTo(x-80,base+36);g.closePath();g.fill();
  const wg=g.createLinearGradient(x,wallTop,x+wd,base);
@@ -4644,7 +4651,9 @@ function lindHouse(i,tm){
  if(!S.dead)for(let k=0;k<5;k++){const p=((tm*.14+k/5)%1);
   g.fillStyle='rgba(255,246,235,'+(.5*(1-p))+')';g.beginPath();
   g.arc(chx+13+Math.sin(tm+k*2)*6-p*34,chy-58-p*74,7+p*17,0,7);g.fill()}
- const wy1=wallTop+34,wy2=base-118;
+ const wy1=wallTop+34*sc,wy2=base-118*Math.min(sc,1.15);
+ if(S.floors===3){lindWin(x+wd*.14,(wy1+wy2)/2,34,42,S,!S.dead);
+  lindWin(x+wd*.80-34,(wy1+wy2)/2,34,42,S,!S.dead)}
  lindWin(x+wd*.14,wy1,34,42,S,!S.dead);
  lindWin(x+wd*.80-34,wy1,34,42,S,!S.dead);
  lindWin(x+wd*.13,wy2,36,46,S,!S.dead);
@@ -4722,16 +4731,16 @@ function lindRoads(){
  const path=(pts,wd)=>{for(const [col,w2] of [['#a8906a',wd+10],['#d8c096',wd],['#e6d2a8',wd-12]]){
    g.strokeStyle=col;g.lineWidth=w2;g.lineCap='round';g.lineJoin='round';g.beginPath();
    pts.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.stroke()}};
- path([[C,76*T],[C,134*T]],40);
- path([[76*T,C],[134*T,C]],40);
- g.strokeStyle='#a8906a';g.lineWidth=52;g.beginPath();g.arc(C,C,3.4*T,0,7);g.stroke();
- g.strokeStyle='#d8c096';g.lineWidth=42;g.beginPath();g.arc(C,C,3.4*T,0,7);g.stroke();
+ path([[C,76*T],[C,134*T]],120);
+ path([[76*T,C],[134*T,C]],120);
+ g.strokeStyle='#a8906a';g.lineWidth=156;g.beginPath();g.arc(C,C,2.7*T,0,7);g.stroke();
+ g.strokeStyle='#d8c096';g.lineWidth=126;g.beginPath();g.arc(C,C,2.7*T,0,7);g.stroke();
  for(const [x0,y0,w,h] of LIND_HOUSES){
   const dx=(x0+Math.floor(w/2)+.5)*T,dy=(y0+h)*T+16;
   const mx=Math.abs(dx-C)<Math.abs(dy-C)?dx:C,my=mx===dx?C:dy;
-  path([[dx,dy],[mx,my]],26)}
+  path([[dx,dy],[mx,my]],78)}
  g.fillStyle='rgba(120,100,74,.55)';
- for(let k=0;k<130;k++){const vert=k%2,along=76+((k*37)%58),off=((k*23)%17)-8;
+ for(let k=0;k<260;k++){const vert=k%2,along=76+((k*37)%58),off=((k*23)%97)-48;
   const px=vert?C+off:along*T,py=vert?along*T:C+off;
   g.beginPath();g.ellipse(px,py,3.4,2.2,0,0,7);g.fill()}
 }

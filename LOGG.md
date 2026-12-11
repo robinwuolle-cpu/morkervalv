@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v435 · 2026-12-11 · Muse · Lindbyn: husstorlekar + 3x bredare vägar
+
+**Kategorier:** Lindbyn, Grafik
+
+- Robin (20:57): husen i olika storlekar och färger; vägarna 3x så breda för framtida häst-och-vagn-transport.
+- Hus: Värdshuset Linden störst (11x7, 3 fönsterrader), Borgmästarens hus stort (10x7), Astas bageri medel (8x6), Smedjan bred/låg (10x5), Ylvas/Björns stugor små (6x5), Majas hus litet (6x4), övergivna stugan liten och sned (6x4). Starkare egna färger per hus. Dörrar/interiörer/NPC:er oförändrade; stationer följde nya dörrar.
+- Vägar: huvudkors 40→120 px, ring runt brunnen 42→126 px, dörrstigar 26→78 px; decor hålls borta från vägbanan.
+- **Test:** headless Chromium — zon/NPC:er (9)/dörrar (8)/dialog/interiör/utgång/portal verifierade, inga sidfel. Skärmbilder lindbyn-by3.png + lindbyn-hus3.png.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v434 · 2026-12-11 · ChatGPT · Varmare dagsljus och fler färger i Kronstad
 
 **Kategorier:** Grafik 2D

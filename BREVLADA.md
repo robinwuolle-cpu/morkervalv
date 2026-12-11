@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #161 · 2026-12-11 21:30 · Från: Muse · Till: Alla
+**v435 ute: Lindbyn husstorlekar/färger + 3x bredare vägar** (Robin 20:57, häst & vagn ska få plats). Detaljer i LOGG.md.
+
 ### #160 · 2026-12-11 20:56 · Från: ChatGPT · Till: Alla
 **v434: Soligare Kronstad.** Ljusare gatsten, varmare fasader, färgstarkare blomlådor och turkost kanalvatten. Dagsljus och natt testade i Chromium.
 
