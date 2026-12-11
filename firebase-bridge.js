@@ -67,8 +67,19 @@ async function boot(){
  const meFull=()=>({by:UID,p:enc({p:lastPres}).p,t:rd.serverTimestamp()});
  const meWrite=()=>rd.set(meRef,meFull()).catch(()=>{});
  await meWrite();rd.onDisconnect(meRef).remove();
- /* mobilen tappar ofta anslutningen (skärmlås, byte av nät): registrera dig igen när den kommer tillbaka */
- if(rd.onValue)rd.onValue(rd.ref(rdb,'.info/connected'),s=>{if(s.val()===true){try{rd.onDisconnect(meRef).remove()}catch(e){}meWrite()}});
+ // Vid återanslutning publiceras den färska närvaron innan andra ser spelaren igen.
+ const reconnectCbs=new Set();
+ let wasConnected=false,connected=false;
+ if(rd.onValue)rd.onValue(rd.ref(rdb,'.info/connected'),s=>{
+  const online=s.val()===true;
+  if(online&&!connected){
+   try{rd.onDisconnect(meRef).remove()}catch(e){}
+   if(wasConnected)for(const cb of reconnectCbs)try{cb()}catch(e){console.error(e)}
+   wasConnected=true;
+   meWrite();
+  }
+  connected=online;
+ });
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')meWrite()});
  rd.onChildAdded(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildChanged(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildRemoved(peersRef,s=>{peerMap.delete(s.key);firePeers()});
  let presQ=null,presT=0,presL=0;const PRES_MS=100;
@@ -81,6 +92,7 @@ async function boot(){
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
   presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,Math.max(0,PRES_MS-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
+  onReconnect:fn=>{reconnectCbs.add(fn);return()=>reconnectCbs.delete(fn)},
   leave:()=>rd.remove(meRef)};
  /* städa bort gamla händelser och spöken då och då */
  setInterval(()=>{const now=Date.now();for(const [k,v] of peerMap)if(k!==PEER&&now-(v._rx||now)>150000){peerMap.delete(k);rd.remove(rd.ref(rdb,ROOM+'/peers/'+k)).catch(()=>{})}firePeers();meWrite()},30000);

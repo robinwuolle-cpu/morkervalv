@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v359 · Hjälten kommer upp ur Valvet (ChatGPT)
+- Grafik 2D, Nätverk: När en hjälte går in i världen eller återansluter öppnas Valvet, hjälten tar tag i kanten, klättrar upp och borstar av sig. Entrén syns för andra i zonen. Poseringen lämnar plats åt strid och rörelse.
 ### v358 · Valvavsked, kartpose och lutad bortapose (ChatGPT)
 - Grafik 2D: Vid flikbyte lutar sig hjälten bakåt med händerna mot marken och slutna ögon.
 - Grafik 2D: En portal öppnas vid frånkoppling. Hjälten landar på rumpan, griper kanten och försvinner ner i Valvet. Hjälmen studsar efter.

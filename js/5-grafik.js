@@ -298,7 +298,7 @@ function gxTool(GX,hx,hy,a,tm,gph,lk,T0){const gt=Array.isArray(lk.gt)?lk.gt:[30
  else if(GX==='herb'){for(let i=0;i<4;i++){const r=(tm*.8+i*.25)%1,sx=Math.sin(tm*2+i*2)*7;g.fillStyle='rgba('+(i%2?'120,220,110':'255,170,220')+','+(1-r)+')';g.beginPath();g.ellipse(bx+sx+(i-1.5)*5,by-6-r*28,2.4,1.3,tm*3+i,0,7);g.fill()}}
  g.restore()}
 const poseEase=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-const VAULT_EXIT_TIME=2.7;
+const VAULT_EXIT_TIME=2.7,VAULT_ARRIVAL_TIME=1.65;
 function drawMapScroll(x,y,width){
  g.save();g.translate(x,y);g.rotate(-.07);
  const left=-width/2,right=width/2;
@@ -500,7 +500,9 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(mounted){limb(1,hipY,.9,7,.2,7,4.2,pants);g.fillStyle=bootc;g.beginPath();g.roundRect(4,-1,7,4,1.5);fs(bootc)}
  else if(resting){
   for(const [x,a1,l1,a2,l2,col] of [[-2,relaxed?1.42:1.9,8,relaxed?1.52:.35,5,shadeC(pants,-.2)],[2,1.2,9,1.65,11,pants]]){
-   const [fx,fy]=limb(x,hipY,a1*resting,l1,a2*resting,l2,4.7,col);
+   const thigh=lk.vaultRise?4.4+(l1-4.4)*resting:l1;
+   const shin=lk.vaultRise?4.6+(l2-4.6)*resting:l2;
+   const [fx,fy]=limb(x,hipY,a1*resting,thigh,a2*resting,shin,4.7,col);
    g.beginPath();g.roundRect(fx-2,fy-3,6,5,1.6);fs(bootc);
   }
  }
@@ -666,6 +668,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(lk.pb&&!dead){a1=.48;a2=1.2;wa=-.92}
  if(cc==='freeze'){a1=.08;a2=.22}
  if(resting){a1=-.53;a2=-.38}
+ if(lk.vaultBrush){a1=.1-.5*lk.vaultBrush;a2=.4+2.35*lk.vaultBrush}
  if(mapStow!=null){
   const pocket=poseEase((mapAge-.12)/.14);
   a1=.35-.68*pocket+1.04*mapReach;
@@ -736,6 +739,8 @@ function drawMapHero(x,y,cls,race,look,f,hurt,tm,age){
  drawPhonePoseHero(x,y,cls,race,pose,Math.cos(f)<0?Math.PI-.42:.42,0,0,0,hurt,false,tm,null);
 }
 function drawPeerHero(q,tm){
+ const canClimb=!q.dead&&!q.lk.away&&!q.lk.phone&&!q.lk.map&&!q.lk.fo&&!q.lk.mo&&!q.lk.sw&&!q.lk.cc&&!q.lk.gx&&!q.lk.pb&&!q.lk.sm&&q.lk.rl==null&&!(q.swing>0);
+ if(drawVaultArrival(q.vaultArrival,q.x,q.y,q.c,q.r,q.lk,q.f,tm,canClimb))return;
  if(q.lk.away&&!q.dead&&!q.lk.fo&&!q.lk.mo&&!q.lk.sw&&!(q.swing>0)){
   const progress=Math.max(.001,Math.min(1,(tm-(q.awayAt??tm))/.3));
   const pose={...q.lk,rest:1-(1-progress)**2,phone:0,em:'',gx:null,rl:null,pb:0,pa:null,sm:null,tau:0,sk:0};
@@ -745,24 +750,70 @@ function drawPeerHero(q,tm){
  const backFor=tm-(q.backAt??-10),cheer=backFor>=0&&backFor<.85&&!q.dead&&!(q.swing>0)&&!q.lk.sw&&!q.lk.mo;
  drawHero(q.x,q.y,q.c,q.r,cheer?{...q.lk,em:'jubla'}:q.lk,q.f,q.wk,q.swing,0,0,q.dead,tm,q);
 }
+function drawVaultMouth(opening,age){
+ if(opening<=0)return 0;
+ const width=29*opening,height=9*opening;
+ const rim=g.createRadialGradient(0,3,1,0,3,36);
+ rim.addColorStop(0,'#1a051a');rim.addColorStop(.58,'#671947');rim.addColorStop(1,'#e06a69');
+ g.save();
+ g.beginPath();g.ellipse(0,3,width,height,0,0,7);
+ g.fillStyle=rim;g.fill();g.strokeStyle='#ffae91';g.lineWidth=1.5;g.stroke();
+ g.globalAlpha*=opening*.75;
+ for(let i=0;i<5;i++){
+  const angle=i*2.4-age*4;
+  g.fillStyle=i%2?'#f68c8e':'#ffe0ab';
+  g.fillRect(Math.cos(angle)*width*1.1,3+Math.sin(angle)*height*1.4,1.6,1.6);
+ }
+ g.restore();
+ return height;
+}
+function drawVaultArrival(arrival,x,y,cls,race,look,f,tm,ready){
+ if(!arrival)return false;
+ const age=tm-arrival.at;
+ if(age<0||age>=VAULT_ARRIVAL_TIME)return false;
+ const climb=poseEase((age-.12)/.77),land=poseEase((age-.89)/.2);
+ const opening=poseEase(age/.18)*(1-poseEase((age-1.11)/.42));
+ const closeEnough=Math.hypot(x-arrival.x,y-arrival.y)<14;
+ if(!ready||!closeEnough)arrival.poseInterrupted=true;
+ const poseActive=!arrival.poseInterrupted;
+ g.save();g.translate(arrival.x,arrival.y);
+ const height=drawVaultMouth(opening,-age);
+ if(poseActive){
+  const side=Math.cos(f)<0?-1:1;
+  const grip=poseEase((age-.13)/.24)*(1-poseEase((age-.65)/.25));
+  const transform=g.getTransform();
+  const handAt=(px)=>{
+   const py=5;
+   return {x:transform.a*px+transform.c*py+transform.e,y:transform.b*px+transform.d*py+transform.f};
+  };
+  const brush=Math.sin(Math.PI*poseEase((age-1.02)/.43));
+  const pose={...look,phone:0,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:'',
+   rest:Math.max(.001,(1-land)*.66),vault:1,vaultRise:1,vaultBrush:brush,
+   vaultGrip:grip>.03?[handAt(-side*(8+9*grip)),handAt(side*(8+9*grip))]:null};
+  if(climb<1){g.beginPath();g.rect(-100,-160,200,163+height*.48);g.clip()}
+  if(age>.17){
+   const blend=poseEase((age-1.42)/.23);
+   g.translate((x-arrival.x)*blend,(y-arrival.y)*blend+67*(1-climb)-4*Math.sin(Math.PI*land));
+   g.rotate(side*(-.18*climb*(1-land)));
+   const turn=(side<0?Math.PI-.42:.42)-f;
+   const face=f+(1-blend)*Math.atan2(Math.sin(turn),Math.cos(turn));
+   drawPhonePoseHero(0,0,cls,race,blend>.75?look:pose,face,0,0,0,0,false,tm,null);
+  }
+  if(age>1.06&&age<1.46){
+   const dust=(age-1.06)/.4;
+   g.fillStyle='#dbc3a1';g.globalAlpha*=.6*(1-dust);
+   for(let i=0;i<4;i++){g.beginPath();g.arc(side*(9+i*3+dust*9),-25+i*2+9*dust,1.3,0,7);g.fill()}
+  }
+ }
+ g.restore();
+ return poseActive;
+}
 function drawLostPeer(q,age,tm){
  const opening=poseEase(age/.25)*(1-poseEase((age-2.32)/.38));
  const fall=poseEase((age-.19)/.32);
  const pull=.26*poseEase((age-.52)/.36)+.74*poseEase((age-1.11)/.55);
- const width=29*opening,height=9*opening;
- const rim=g.createRadialGradient(0,3,1,0,3,36);
- rim.addColorStop(0,'#1a051a');rim.addColorStop(.58,'#671947');rim.addColorStop(1,'#e06a69');
  g.save();g.translate(q.x,q.y);
- if(opening>0){
-  g.beginPath();g.ellipse(0,3,width,height,0,0,7);
-  g.fillStyle=rim;g.fill();g.strokeStyle='#ffae91';g.lineWidth=1.5;g.stroke();
-  for(let i=0;i<5;i++){
-   const angle=i*2.4-age*4;
-   g.fillStyle=i%2?'#f68c8e':'#ffe0ab';g.globalAlpha=opening*.75;
-   g.fillRect(Math.cos(angle)*width*1.1,3+Math.sin(angle)*height*1.4,1.6,1.6);
-  }
-  g.globalAlpha=1;
- }
+ const height=drawVaultMouth(opening,age);
  const helmet=q.look.h==='Hjälm',dropAt=1.13;
  const dx=Math.cos(q.face)<0?-1:1;
  const grip=poseEase((age-.42)/.24)*(1-poseEase((age-1.22)/.32));
@@ -899,7 +950,11 @@ function draw(now){const tm=now/1000;
  }
  if(typeof BOATS!=='undefined')for(const b of BOATS)if(b.z===Z.z&&vis(b,140))ents.push({y:b.y-40,d:()=>drawBoat(b,tm)});
  if(Z.docks)for(const d of Z.docks)if(vis(d,140))ents.push({y:d.y,d:()=>drawDock(d,tm)});
- if(!GM.on)ents.push({y:P.y,d:()=>drawHero(P.x,P.y-(P.lh||0),hero.cls,hero.race,LKF,P.face,P.walk,P.swing,P.spin,P.hurt,P.dead>0,tm,P)});
+ if(!GM.on)ents.push({y:P.y,d:()=>{
+  const ready=!(P.dead>0||P.hurt>0||P.swing>0||P.spin>0||P.lh||LKF.rl!=null||LKF.pb||LKF.fo||LKF.mo||LKF.sw||LKF.phone||LKF.map||LKF.gx||LKF.cc||LKF.sm);
+  if(P.vaultArrival?.z===Z.z&&drawVaultArrival(P.vaultArrival,P.x,P.y,hero.cls,hero.race,LKF,P.face,tm,ready))return;
+  drawHero(P.x,P.y-(P.lh||0),hero.cls,hero.race,LKF,P.face,P.walk,P.swing,P.spin,P.hurt,P.dead>0,tm,P);
+ }});
  if(Z.shrine)ents.push({y:Z.shrine.y,d:()=>drawShrine(Z.shrine,tm)});if(Z.fort&&vis(Z.fort,200))ents.push({y:Z.fort.y,d:()=>drawFort(tm)});
  for(const p of Z.portals)if(vis(p,80))ents.push({y:p.y,d:()=>drawPortal(p,tm)});
  for(const s of Z.st)if(vis(s,80))ents.push({y:s.y,d:()=>drawStation(s,tm)});

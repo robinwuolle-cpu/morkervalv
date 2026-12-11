@@ -186,7 +186,7 @@ function pick(l){if(l.k==='guld'){l.v=Math.round(l.v*goldMul());hero.gold+=l.v;p
 /* =================== travel, gathering, world objects =================== */
 function travel(to,o){o=o||{};v10Travel(to);const from=Z&&Z.z;
  if(isDung(to)&&!isDung(from)&&!P.dm)P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};if(!isDung(to)&&P.dm&&!o.keepDm)P.dm=null;
- Z=getZone(to);P.x=o.x||Z.sx;P.y=o.y||Z.sy;if(to==='bg'){const b=Z.base[FA(hero.race)];P.x=b.x;P.y=b.y}
+ Z=getZone(to);P.vaultArrival=null;P.x=o.x||Z.sx;P.y=o.y||Z.sy;if(to==='bg'){const b=Z.base[FA(hero.race)];P.x=b.x;P.y=b.y}
  P.skid=null;P.auto=null;P.roll=null;P.leap=null;P.lh=0;GZ=[];TRAIL=[];P.px=P.x;P.py=P.y;if(P.cp){P.cp.x=P.x;P.cp.y=P.y}mobs=[];shots=[];loot=[];fx=[];txt=[];P.town=null;portalCd=1.2;cancelChan();closePnl();
  if(to==='raid'){lastK=null;aoeSeen.clear();remoteB=null;B.init=0;B.st=0;leaderNow=false;BM.dead=1}
  if(to==='bg'){bgLast=null}
@@ -852,6 +852,7 @@ const peers=new Map();
 async function cloud(){
  const cl=window.claude;if(!cl||!cl.use)return null;
  try{room=await cl.use('room');if(room){room.onPeers(onPeers,()=>{room=null;peers.clear()});
+  room.onReconnect?.(()=>{if(startVaultArrival()){presT=-Infinity;pushPresence(performance.now())}});
   room.on('pvp',onPvp,()=>{});room.on('pvpkill',onPvpKill,()=>{});room.on('trade',onTrade,()=>{});room.on('mob',onMob,()=>{});room.on('party',onParty,()=>{});room.on('social',onSocial,()=>{});room.on('chat',onChat,()=>{});room.on('fx',onFx,()=>{});
   room.on('heal',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const f=Math.max(0,Math.min(.8,num(d.f)));const q=peers.get(m.peer);heal(f);if(q)pop(P.x,P.y-90,q.n+' läkte dig','#7dff9a')},()=>{});
   room.on('rdmg',m=>{if(leaderNow&&Z&&Z.z==='raid'&&!m.sameTab&&!B.dead){const d=Math.max(0,Math.min(60000,num(m.data&&m.data.d)));B.hp-=d;BM.hit=.12}},()=>{})}}catch(e){room=null}
@@ -877,15 +878,26 @@ function peerInterp(q,dt){const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,d
    plantera vilken URL som helst. Bildlös text nollställer miniatyren. */
 function peerSay(q,s,now){const nsi=typeof s.si==='string'?chatImgs(s.si)[0]||null:null;if((typeof s.s==='string'&&s.s&&s.s!==q.say)||nsi!==q.sayImg){q.say=typeof s.s==='string'?clean(s.s).slice(0,60):'';q.sayImg=nsi;q.bub=now}}
 const lostPeers=new Map();
+let vaultArrivalId=0;
+function startVaultArrival(){
+ if(!hero||!Z||P.dead>0)return false;
+ P.vaultArrival={id:++vaultArrivalId,z:Z.z,x:P.x,y:P.y,at:performance.now()/1000};
+ return true;
+}
 function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Set();
  // Ett ordnat spelavslut använder samma avskedsanimation som bruten kontakt.
  for(const peer of ch.peers)if(peer.presence?.exit!==1)connected.add(peer.peer);
  for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
-  let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
+  let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
   q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;const wasAway=q.lk?.away;q.lk=fixLook(s.lk);
   if(q.lk.away&&!wasAway)q.awayAt=now/1000;
-  if((wasAway&&!q.lk.away)||lostPeers.delete(p.peer))q.backAt=now/1000;
+  const returned=lostPeers.delete(p.peer);
+  const arrival=Number.isSafeInteger(s.va)&&s.va>0&&q.vaultArrivalId!==s.va;
+  if(arrival)q.vaultArrivalId=s.va;
+  if((arrival||returned)&&Z?.z===q.z&&!q.dead){
+   q.vaultArrival={x:q.x,y:q.y,z:q.z,at:now/1000};
+  }else if(wasAway&&!q.lk.away)q.backAt=now/1000;
   q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.mt=Array.isArray(s.mt)?s.mt.slice(0,4).map(v=>Math.max(0,num(v))):null;q.ra=raIn(s.ra);q.dr=drIn(s.dr);q.drs=s.drs?1:0;q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;
@@ -907,6 +919,8 @@ function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)retur
 let presT=0,presK='',ivT=0,ivC=null;
 function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
  const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
+ const arrival=P.vaultArrival;
+ if(arrival?.z===Z.z&&performance.now()/1000-arrival.at<VAULT_ARRIVAL_TIME)o.va=arrival.id;
  if(MTR.last&&performance.now()-MTR.last<60000)o.mt=[Math.round(MTR.d),Math.round(MTR.h),Math.round(MTR.th),Math.round((MTR.last-MTR.t0)/100)];if(Z.z==='raid'&&RA.lead&&RA.init)o.ra=raOut();if(Z.z==='drake'){if(DR.lead&&DR.init)o.dr=drOut();if(P.db.stun&&P.db.stun.dr)o.drs=1}if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
  if(Z.z==='bg'){o.bt=bgTeam();if(bgL)o.bgs=bgS}
  const k=JSON.stringify(o);if(k===presK)return;presK=k;o.ts=Math.round(now);room.presence(o).catch(()=>{})}
