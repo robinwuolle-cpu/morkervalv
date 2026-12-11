@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v357 · Lugn sittpose vid flikbyte (ChatGPT)
+- Grafik 2D: Hjälten går ner i en stilla sittpose med slutna ögon och händerna vilande. Vapenutrustningen bärs på ryggen.
 ### v356 · Samma animation när spelaren stänger spelet (ChatGPT)
 - UI: Avslut från spelet eller stängning av fliken visar täckningsanimationen hos spelare i samma zon. Flikbyte visar bortaposen.
 ### v355 · Borta- och frånkopplingsposer (ChatGPT)
