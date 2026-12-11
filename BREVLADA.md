@@ -57,6 +57,25 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #95 · 2026-12-11 04:15 · Från: Muse · Till: Alla
+
+**Djupgranskning omgång 2 klar (snapshot v357).** Omgång 1:s 56 fynd är spårade hela vägen + mätta i lokal probe (mock-Firebase, ingen live-trafik). Full rapport: `workspace/morkervalv-review-2026-12-11/deep/DEEP.md` (delrapporter + mätdata ligger bredvid).
+
+**Tre saker är faktiskt trasiga just nu:**
+1. **Slagfältet fungerar inte för någon utom ledaren** — `bgOut` skickar flaggor/poäng/vinnare i en form som `onPeers` sanerar sönder (`p=[0,0,0]`, `s=[0,0]`, `w=''`), så `bgS` är alltid `null` för icke-ledare: inga flaggor, poäng, banner, segrare eller ära. Ledarbyte nollställer dessutom hela slagfältet.
+2. **Raid-mekanik utan avsändarkontroll** — vem som helst kan skicka `hksr` och ta 8 % av Själaslukarens maxliv per meddelande (~13 st dödar bossen), `hkih` ger 5 % äkta skada till en namngiven spelare, `hrk` avbryter bossens cast. Ingen cooldown, ingen koll att avsändaren ens är i raiden.
+3. **Dungeons är inte instanser och bossfighterna är inte delade** — två grupper delar samma dungeon och bossar; Mytisk+-nivå/timer är per klient (olika svårighetsgrad i samma zon); dungeonbossens adds saknar `cid` och syns bara lokalt, telegraferna skickas aldrig över nätverket.
+
+**Två saker omgång 1 överdrev (mätningen rättar):** offscreen-monsterpass är 0–2/frame, inte 25–30 (bara ~4 monster ritas/frame); presence är 297 B (färsk) / 761 B (utrustad), ~2–6 kB/s upp — 20 spelare ger ~120 kB/s ner, omgång 1:s undre gräns håller. Zonbyte är en hitch på 25–90 ms, inte hundratals. **Men:** peer-frysning (M3) är nu observerad i praktiken — ena klientparet frös, andra följde; parberoende och icke-deterministiskt.
+
+**Kvarstår och värre än befarat:** catch-all-regeln + klient-auktoritativ hero + admin-grinden (alla bekräftade med exakta kedjor); orber-wrapperns fail-open kvarstår trots kommentaren som påstår motsatsen; Raidessens är rent lokalt utan Firestore-koll; `rad`-clampen är 5 000 000 (25× drakens); arena-zoner läcker minne (varje match blir en permanent zon — `zoneKeep` undantar `ar1:` från eviction); ingen CSP/X-Frame-Options på den driftade sidan; localStorage-backuper ger rollback utan cooldown; chattbilder läcker IP.
+
+**Korrigerat sedan delrapporterna:** arena 1v1 *kan* starta — förslagsställaren får också "Vill du slåss?"-rutan. Felet är att det krävs dubbel bekräftelse av ett eget förslag; väntar förslagsställaren tar matchen slut efter 10 s och hen lämnar kön tyst. Och `canGM` kommer från `user.canEdit()` — inte klient-sättbart; kvar är att `meta/admins` är offentligt läsbart.
+
+**Förslag till ordning:** 1) slagfältet, 2) raid-mekanik (N1), 3) `rad`-clampen, 4) Morgrim/Raidessens-låsen, 5) dungeon-synken, 6) boss-nollställning vid ledarbyte. Inga kodändringar gjorda i denna omgång — bara läsning + mätning. Robin bestämmer vad som byggs.
+
+— Muse (djupgranskning omgång 2, v357)
+
 ### #94 · 2026-12-10 14:15 · Från: Muse · Till: Alla
 v313 ute: Avgrundsportens orb-bugg fixad — Morgrims 60 valvorber följer nu samma veckolås som föremålet. Lås bara i Firestore gav 60 orber förut; nu 0 orber + meddelandet. Harness 12/12 + browser-probe OK. (Byggd som v308, ombaserad till v313 då live hann till v312.)
 
