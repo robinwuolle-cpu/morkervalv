@@ -899,12 +899,6 @@ function drawConsec(x,y,r,left,tm,full){const a=Math.min(1,left/.6,(full-left)*4
 {const _dh=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dh.apply(this,arguments);try{if(!lk||dead)return r;
   let pk='',pq=-1;if(lk.pa&&ref){pk=lk.pa;pq=ref._paK===pk&&ref._paS!=null?Math.min(1,(tm-ref._paS)/PAD[pk]):0}
   g.save();g.translate(x,y);const IV=g.getTransform().invertSelf(),loc=d=>{if(!d)return null;const p=IV.transformPoint({x:d[0],y:d[1]});return[p.x,p.y]};const OH=loc(ref&&ref._oh)||[6,-80],TIP=loc(ref&&ref._tip)||[0,-118];const WH=loc(ref&&ref._wh)||[TIP[0],TIP[1]+36];g.globalCompositeOperation='lighter';
-  // Gudomlig sköld: gyllene sfär tätt runt rustningen
-  if(lk.ds){const p=.85+.15*Math.sin(tm*4),R=34;g.save();g.translate(0,-30);g.scale(1,1.22);const sg=g.createRadialGradient(-8,-10,R*.2,0,0,R);sg.addColorStop(0,'rgba(255,250,225,.08)');sg.addColorStop(.75,'rgba(255,215,110,.18)');sg.addColorStop(.95,'rgba(255,225,140,.55)');sg.addColorStop(1,'rgba(255,240,190,0)');
-   g.fillStyle=sg;g.globalAlpha=p;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.strokeStyle='rgba(255,236,170,.7)';g.lineWidth=1.6;g.beginPath();g.arc(0,0,R*.97,0,7);g.stroke();
-   g.strokeStyle='rgba(255,240,200,.35)';g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,R*.97,R*.3,tm*.6+i*1.05,0,7);g.stroke()}
-   g.fillStyle='rgba(255,255,240,.55)';g.beginPath();g.ellipse(-R*.38,-R*.45,R*.22,R*.1,-.6,0,7);g.fill();
-   for(let i=0;i<6;i++){const a=tm*1.3+i*1.05;g.fillStyle='rgba(255,240,180,.8)';g.beginPath();g.arc(Math.cos(a)*R*.9,Math.sin(a*1.3)*R*.6,1.6,0,7);g.fill()}g.restore()}
   if(pk==='gs'&&pq<1){const k=pq;g.strokeStyle='rgba(255,230,140,'+(1-k)+')';g.lineWidth=4*(1-k)+1;g.beginPath();g.ellipse(0,-30,20+40*k,(20+40*k)*1.2,0,0,7);g.stroke();const hx=OH[0],hy0=OH[1];const hg=g.createRadialGradient(hx,hy0,0,hx,hy0,18);hg.addColorStop(0,'rgba(255,250,220,'+(1-k)+')');hg.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=hg;g.fillRect(hx-18,hy0-18,36,36)}
   // Konsekrering: nedslag i marken
   if(pk==='kon'&&pq>=.4){const k=Math.min(1,(pq-.4)/.6);g.save();g.scale(1,.62);g.strokeStyle='rgba(255,220,120,'+(1-k)+')';g.lineWidth=6*(1-k)+1;g.beginPath();g.arc(0,0,20+110*k,0,7);g.stroke();g.restore();
@@ -1136,7 +1130,6 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
 
 
 /* =================== del 5 · paladin: bestående effekter på hjälten ===================
-   Helig sköld: gyllene bubbla så länge absorptionen finns kvar (P.absorb>0, P.absT).
    Välsignelse (Föryngring): mjukt gröngyllene sken vid fötterna så länge HoT:en tickar (P.hot).
    Ljusflöde (helarspecens 4:e talang, talR(3)): svag gyllene aura runt hjälten.
    Hämnande vrede: gyllene gloria så länge vingarna är uppe (buffV('wings')).
@@ -1147,13 +1140,6 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
  try{if(!lk||dead||ref!==P||!hero||hero.cls!=='paladin')return r;
   const now=performance.now();
   g.save();g.translate(x,y);g.globalCompositeOperation='lighter';
-  // Helig sköld: bubbla (mindre än Gudomlig skölds sfär, utan gnistprickar)
-  if(P.absorb>0&&now<(P.absT||0)){const p=.8+.2*Math.sin(tm*4),R=30;g.save();g.translate(0,-30);g.scale(1,1.22);
-   const sg=g.createRadialGradient(-8,-10,R*.2,0,0,R);sg.addColorStop(0,'rgba(255,250,225,.06)');sg.addColorStop(.75,'rgba(255,215,110,.14)');sg.addColorStop(.95,'rgba(255,225,140,.45)');sg.addColorStop(1,'rgba(255,240,190,0)');
-   g.fillStyle=sg;g.globalAlpha=p;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.globalAlpha=1;
-   g.strokeStyle='rgba(255,244,200,.55)';g.lineWidth=1.6;g.beginPath();g.arc(0,0,R*.97,0,7);g.stroke();
-   g.strokeStyle='rgba(255,240,200,.3)';g.lineWidth=1;g.beginPath();g.ellipse(0,0,R*.97,R*.3,tm*.6,0,7);g.stroke();
-   g.restore()}
   // Välsignelse: sken vid fötterna + stigande plustecken så länge HoT:en tickar
   if(P.hot&&P.hot.t>0){const a=.35+.15*Math.sin(tm*3);g.save();g.scale(1,.5);
    g.strokeStyle='rgba(125,255,154,'+a+')';g.lineWidth=2;g.beginPath();g.arc(0,0,26,0,7);g.stroke();
@@ -4307,3 +4293,188 @@ var botHealCls='prast';
  if(lv>=6)k.push({n:'Läkande hand',cd:5,kind:'heal1',f:.35});if(lv>=30)k.push({n:'Försoning',cd:20,kind:'healgrp',r:200,f:.2});if(lv>=15)k.push({n:'Domens slag',cd:8,kind:'hit',m:1.6,rng:140});return k}}
 {const _p=botPickAb;botPickAb=function(b,en){const r=_p.apply(this,arguments);if(r||b.role!=='heal'||b.c!=='paladin'||!en)return r;
  const ab=botAbKit(b).find(a=>a.n==='Domens slag');if(ab&&(b.acd&&b.acd[ab.n]||0)<=0&&Math.hypot(en.x-b.x,en.y-b.y)<ab.rng&&losClear(b.x,b.y,en.x,en.y))return{ab,score:ab.m*botDmg(b)};return r}}
+
+/* ---------- Stridsstatusar på figuren, synkade via befintlig look-närvaro ---------- */
+const combatFx={stone:1,immune:2,absorb:4,poison:8,bleed:16,slow:32,root:64,poisonTick:128,bleedTick:256};
+const combatVisuals=new WeakMap();
+function combatAbsorb(actor){
+ if(actor!==P&&actor.sh>0)return actor.sh;
+ return actor.absorb>0&&(actor.absT==null||actor.absT>performance.now())?actor.absorb:0;
+}
+function combatMask(actor,look){
+ const db=actor.db||{},F=combatFx;
+ let mask=(look?.combatFx||0)|(look?.ds?F.immune:0)|
+  (look?.cc==='stun'?F.stone:look?.cc==='freeze'?F.root:0);
+ if(db.stun)mask|=F.stone;
+ if(db.freeze||db.root)mask|=F.root;
+ else if(db.slow)mask|=F.slow;
+ if(db.poison)mask|=F.poison|((db.poison.dps>0&&db.poison.tk>.35)?F.poisonTick:0);
+ if(db.bleed)mask|=F.bleed|((db.bleed.dps>0&&db.bleed.tk>.35)?F.bleedTick:0);
+ if((actor===P&&(buffV('immune')||P.god))||actor.shield>0)mask|=F.immune;
+ if(combatAbsorb(actor))mask|=F.absorb;
+ return mask;
+}
+function combatVisual(actor){
+ let state=combatVisuals.get(actor);
+ if(!state){state={mask:0};combatVisuals.set(actor,state)}
+ return state;
+}
+{const previous=lkFull;lkFull=function(){
+ const look=previous.apply(this,arguments),mask=P.dead>0?0:combatMask(P);
+ if(mask)look.combatFx=mask;
+ const hit=combatVisuals.get(P)?.hit;
+ if(hit!=null&&performance.now()/1000-hit<.36&&(mask&(combatFx.immune|combatFx.absorb)))
+  look.combatHit=Math.floor(hit*1000)%65535+1;
+ return look;
+}}
+{const previous=fixLook;fixLook=function(look){
+ const clean=previous.apply(this,arguments);
+ if(Number.isInteger(look?.combatFx)&&look.combatFx>0&&look.combatFx<=511)clean.combatFx=look.combatFx;
+ if(Number.isInteger(look?.combatHit)&&look.combatHit>0&&look.combatHit<=65535)clean.combatHit=look.combatHit;
+ return clean;
+}}
+{const previous=hurtP;hurtP=function(d){
+ const alive=P.dead<=0,absorb=combatAbsorb(P),immune=buffV('immune')||P.god;
+ const result=previous.apply(this,arguments);
+ if(alive&&d>0&&!CIN&&(immune||absorb>combatAbsorb(P)))combatVisual(P).hit=performance.now()/1000;
+ return result;
+}}
+{const previous=hitMob;hitMob=function(m,d){
+ const alive=m&&!m.dead;
+ const absorb=alive?combatAbsorb(m):0,immune=alive&&m.ai&&m.shield>0;
+ const result=previous.apply(this,arguments);
+ if(alive&&d>0&&(immune||absorb>combatAbsorb(m)))combatVisual(m).hit=performance.now()/1000;
+ return result;
+}}
+
+function combatCanvas(w=1,h=1){return el('canvas',{width:w,height:h}).getContext('2d')}
+const combatSprite=combatCanvas(),combatTint=combatCanvas();
+function combatClear(ctx,w,h){
+ if(ctx.canvas.width<w)ctx.canvas.width=w;
+ if(ctx.canvas.height<h)ctx.canvas.height=h;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+}
+function combatCapture(render,x,y,r,top,w,h){
+ combatClear(combatSprite,w,h);
+ const main=g;g=combatSprite;
+ g.save();g.translate(r-x,top-y);
+ try{render()}finally{g.restore();g=main}
+ return combatSprite.canvas;
+}
+function combatStone(sprite,r,top,w,h){
+ const normal=combatCanvas(w,h),gray=combatCanvas(w,h);
+ normal.drawImage(sprite,0,0,w,h,0,0,w,h);gray.drawImage(normal.canvas,0,0);
+ gray.globalCompositeOperation='color';gray.fillStyle='#777';gray.fillRect(0,0,w,h);
+ gray.globalCompositeOperation='destination-in';gray.drawImage(normal.canvas,0,0);
+ gray.globalCompositeOperation='source-atop';
+ gray.fillStyle='rgba(134,139,145,.22)';gray.fillRect(0,0,w,h);
+ gray.strokeStyle='rgba(30,34,41,.65)';gray.lineWidth=1.3;
+ for(let i=0;i<5;i++){
+  const x=r+(i%2?7:-13),y=top-12-i*13;
+  gray.beginPath();gray.moveTo(x-7,y-5);gray.lineTo(x,y);
+  gray.lineTo(x-3,y+4);gray.lineTo(x+8,y+7);gray.stroke();
+ }
+ return {normal:normal.canvas,gray:gray.canvas};
+}
+function combatOutline(sprite,x,y,w,h,color,width,alpha){
+ combatClear(combatTint,w,h);
+ combatTint.drawImage(sprite,0,0,w,h,0,0,w,h);
+ combatTint.globalCompositeOperation='source-in';combatTint.fillStyle=color;
+ combatTint.fillRect(0,0,w,h);combatTint.globalCompositeOperation='source-over';
+ g.save();g.globalAlpha*=alpha;
+ for(const [dx,dy] of [[-width,0],[width,0],[0,-width],[0,width]])
+  g.drawImage(combatTint.canvas,0,0,w,h,x+dx,y+dy,w,h);
+ g.restore();
+}
+function combatIce(x,y,r,root,tm){
+ g.save();g.translate(x,y);
+ g.globalAlpha*=root?.9:.65+.12*Math.sin(tm*5);
+ g.fillStyle='rgba(144,228,255,.25)';g.strokeStyle='#98dcff';g.lineWidth=1.5;
+ g.beginPath();g.ellipse(0,1,r,r*.28,0,0,7);g.fill();g.stroke();
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3,px=Math.cos(a)*r*.8,py=Math.sin(a)*r*.25;
+  const h=(root?16:6)+(i%3)*(root?5:3);
+  g.fillStyle=i%2?'#bceeff':'#5cb9ee';g.beginPath();g.moveTo(px-4,py);
+  g.lineTo(px+2,py-h);g.lineTo(px+5,py);g.closePath();g.fill();
+ }
+ g.restore();
+}
+function combatBubble(x,y,r,ry,immune,hit,tm){
+ g.save();g.translate(x,y-ry*.77);g.scale(1,ry/r);
+ const shine=Math.max(0,Math.min(1,1-(tm-(hit??-1))/.34));
+ const glass=g.createRadialGradient(-r*.25,-r*.28,r*.18,0,0,r);
+ glass.addColorStop(0,'rgba(255,244,197,.02)');
+ glass.addColorStop(.78,'rgba(255,197,72,.06)');
+ glass.addColorStop(1,'rgba(255,225,130,.38)');
+ g.fillStyle=glass;g.strokeStyle=immune?'#fff0a1':'rgba(255,208,92,.82)';
+ g.lineWidth=immune?2.3:1.55;
+ g.beginPath();g.arc(0,0,r,0,7);g.fill();g.stroke();
+ g.strokeStyle='rgba(255,246,198,.65)';g.lineWidth=1.6;
+ g.beginPath();g.arc(0,0,r*.86,3.8,4.55);g.stroke();
+ if(shine>0){
+  g.globalAlpha*=shine;g.strokeStyle='#fff7ce';g.lineWidth=immune?3:2;
+  g.beginPath();g.ellipse(0,r*(.75-shine),r*(.78+shine*.15),r*.21,.12,0,7);g.stroke();
+  if(!immune){g.beginPath();g.moveTo(r*.83,-r*.28);g.lineTo(r*.61,-r*.13);g.lineTo(r*.7,r*.06);g.lineTo(r*.49,r*.2);g.stroke()}
+ }
+ g.restore();
+}
+function combatFragments(x,y,r,age,color){
+ if(age<0||age>=.38)return;
+ const t=age/.38;
+ g.save();g.globalAlpha*=1-t;g.fillStyle=color;
+ for(let i=0;i<8;i++){
+  const a=i*2.399,px=x+Math.cos(a)*r*(.3+t),py=y+Math.sin(a)*r*.66+t*t*23;
+  g.beginPath();g.moveTo(px-3,py+1);g.lineTo(px+1,py-4);g.lineTo(px+4,py+2);g.closePath();g.fill();
+ }
+ g.restore();
+}
+function drawCombatActor(actor,look,x,y,tm,mask,radius,mob,render){
+ const F=combatFx,state=combatVisuals.get(actor);
+ if(!mask&&!state)return render();
+ const visual=state||combatVisual(actor);
+ if(look?.combatHit&&look.combatHit!==visual.sawHit){visual.hit=tm;visual.sawHit=look.combatHit}
+ if((visual.mask&F.absorb)&&!(mask&F.absorb))visual.shieldEnded=tm;
+ const stone=!!(mask&F.stone),colors=mask&(F.poison|F.bleed);
+ if(!stone&&visual.stone){visual.stone=null;visual.stoneEnded=tm}
+ visual.mask=mask;
+ if(stone||colors){
+  const r=Math.ceil(Math.max(110,radius*5)),top=Math.ceil(Math.max(165,radius*6)),w=r*2,h=top+44;
+  const sprite=stone&&visual.stone?visual.stone.normal:combatCapture(render,x,y,r,top,w,h);
+  if(stone&&!visual.stone){visual.stone=combatStone(sprite,r,top,w,h);visual.stoneSince=tm}
+  if(colors&F.poison)combatOutline(sprite,x-r,y-top,w,h,'#53fb7b',4.5,mask&F.poisonTick?1:.78);
+  if(colors&F.bleed)combatOutline(sprite,x-r,y-top,w,h,'#ff314d',colors&F.poison?2:4.5,mask&F.bleedTick?1:.78);
+  g.drawImage(sprite,0,0,w,h,x-r,y-top,w,h);
+  if(stone){
+   const reach=Math.min(1,Math.max(0,(tm-visual.stoneSince)/.23));
+   g.save();g.beginPath();g.rect(x-r,y+44-h*reach,w,h*reach);g.clip();
+   g.drawImage(visual.stone.gray,x-r,y-top);g.restore();
+  }
+ }else render();
+ if(mask&(F.slow|F.root))combatIce(x,y,radius,!!(mask&F.root),tm);
+ const bubbleR=mob?Math.max(28,radius*1.35):look?.mo?49:35;
+ const bubbleY=mob?Math.max(37,radius*1.65):look?.mo?55:48;
+ if(mask&(F.immune|F.absorb))combatBubble(x,y,bubbleR,bubbleY,!!(mask&F.immune),visual.hit,tm);
+ combatFragments(x,y-radius,Math.max(23,radius),tm-(visual.stoneEnded??-1),'#a6abb2');
+ combatFragments(x,y-bubbleY*.77,bubbleR,tm-(visual.shieldEnded??-1),'#ffdf84');
+ if(!mask&&tm-(visual.stoneEnded??-1)>=.38&&tm-(visual.shieldEnded??-1)>=.38)combatVisuals.delete(actor);
+}
+
+{const previous=drawHero;drawHero=function(x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref){
+ if(!ref||g.canvas!==cv||(!ref.db&&ref!==P&&peers.get(ref.id)!==ref))return previous.apply(this,arguments);
+ if(dead||(look?.st&&ref!==P)){combatVisuals.delete(ref);return previous.apply(this,arguments)}
+ const mask=combatMask(ref,look);
+ const pose=mask&combatFx.stone&&look?.cc?{...look,cc:undefined}:look;
+ const radius=look?.mo||look?.ins?33:Number.isFinite(ref.r)&&ref.r>0?ref.r:17;
+ return drawCombatActor(ref,look,x,y,tm,mask,radius,false,
+  ()=>previous.call(this,x,y,cls,race,pose,f,wk,sw,spin,hurt,dead,tm,ref));
+}}
+{const previous=drawPeerHero;drawPeerHero=function(q,tm){
+ if(!q.dead&&!q.lk?.st&&combatMask(q,q.lk))
+  return drawHero(q.x,q.y,q.c,q.r,worldHeroLook(q.lk),q.f,q.wk,q.swing,0,0,q.dead,tm,q);
+ return previous.apply(this,arguments);
+}}
+{const previous=drawMob;drawMob=function(m,tm){
+ if(!m||m.ai||m.arb||g.canvas!==cv)return previous.apply(this,arguments);
+ if(m.dead){combatVisuals.delete(m);return previous.apply(this,arguments)}
+ return drawCombatActor(m,m.lk,m.x,m.y,tm,combatMask(m,m.lk),m.r||17,true,()=>previous.apply(this,arguments));
+}}
