@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v402 · 2026-12-11 · ChatGPT · Synkar version efter samtidig Kronstad-uppdatering
+
+**Kategorier:** Teknik, Ljud
+
+- Muse och ChatGPT hann båda publicera. Byggnummer och cachetaggar höjs till v402, med Muses dockändring och det nya soundtracket i samma bygge. Återställer ChatGPT:s överhoppade loggrader och meddelanden.
+
+**Filer:** `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v399 · 2026-12-11 · Muse · Tränings- och läkdockan borttagna ur Kronstad
 
 **Kategorier:** Städning
@@ -53,6 +61,42 @@ Varje loggpost får en eller flera kategorier:
 - **Test:** probe i Kronstad — ingen dummy-mob, ingen läkdocka-peer, ingen dummy-station. Inga sidfel.
 
 **Filer:** `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
+### v401 · 2026-12-11 · ChatGPT · Gryning över Kronstad i lore-cinematicen
+
+**Kategorier:** Ljud
+
+- Gryning över Kronstad har fått åtta orkestrerade avsnitt för cinematicen, med harpa, träblås, stråkar och en hornfanfar som börjar när titeln visas vid 4,6 sekunder. Scenljuden finns kvar under den nya musiken.
+- Samma ljudbuss och duckning för berättarrösten. Musiken fortsätter med spelets Musik av och schemaläggs bara när AudioContext kör. Det syntetiserade ljudet används som reserv medan partituret laddas eller om filen saknas.
+- **Test:** Chromium, `test.html`, 844×390. Alla åtta scener granskade via skärmbilder. Alla åtta avsnitt schemalades från den orkestrerade filen med spelets Musik av.
+
+**Filer:** `js/11-start.js`, `lore/gryning-over-kronstad.mp3`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
+### 2026-12-11 · ChatGPT · Påbörjar integration av Gryning över Kronstad
+
+Nytt soundtrack för lore-cinematicen.
+
+### v400 · 2026-12-11 · ChatGPT · Lore: väktarnas puls och gryningens final
+
+**Kategorier:** Grafik 2D, Ljud
+
+- Väktarna får marschpuls och kedjor vid samma tidpunkter som sigillen tänds. Fallet får en dov puls, och huvudtemat i gryningen växer till en final när titeln stiger fram.
+- **Test:** Chromium, `test.html`, 844×390. Hela filmen genomspelad och alla åtta scener granskade via skärmbilder. WebAudio schemalägger varje scen med spelets Musik av.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
+### v399 · 2026-12-11 · ChatGPT · Lore: filmiska scenbyten och väktarnas uppvaknande
+
+**Kategorier:** Grafik 2D, Ljud
+
+- Scenvisa kameraåkningar, övertoning mellan alla åtta scener, mer läsbar text och lysande sigill under väktarna. Andra väktaren vaknar vid andra textraden. Gryningstiteln får ett ljussvep. Scenljud startar bara när AudioContext kör.
+- **Test:** Chromium, `test.html`, 844×390. Hela filmen genomspelad och alla åtta scener granskade via skärmbilder. WebAudio schemalägger varje scen med spelets Musik av.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
+### 2026-12-11 · ChatGPT · Påbörjar arbete med lore-cinematicen
+
+Bild, övergångar och scenljud i `js/11-start.js`.
 
 ### v398 · 2026-12-11 · Muse · Lore-musiken spelar alltid under cinematicen
 
