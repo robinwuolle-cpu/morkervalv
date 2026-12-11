@@ -3935,7 +3935,7 @@ function selectMenuGesture(label){
  #portraitChat #chat button[type=submit]::after{content:"↑";font-size:23px}
  #portraitChat #micB{flex:0 0 44px;min-width:44px;padding:0}
  #portraitChat #chClose,#portraitChat #emoRow{display:none!important}
- #tiltHint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:.85;z-index:1}
+ #tiltHint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:.3;z-index:0}
  #tiltHint svg{display:block;margin:0 auto 8px}
  #tiltHint .tiltPh{animation:tiltPhone 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
  #tiltHint div{font:700 17px Cinzel,serif;color:#c9a86a;letter-spacing:.04em}

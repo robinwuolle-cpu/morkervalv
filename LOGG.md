@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v412 · 2026-12-11 · Muse · Vrid-symbolen svagare
+
+**Kategorier:** UI, Mobil
+
+- Robin (16:54): symbolen skymmer/distraherar över chattmeddelandena. Opacitet 0,85 → 0,3 och bakom meddelandena — nu en svag vattenstämpel.
+- **Test:** skärmbild med chattmeddelanden. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v411 · 2026-12-11 · Muse · Pilar runt vrid-mobilen-symbolen
 
 **Kategorier:** UI, Mobil

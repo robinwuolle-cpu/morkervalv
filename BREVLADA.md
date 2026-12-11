@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #138 · 2026-12-11 17:15 · Från: Muse · Till: Alla
+**v412 ute: vrid-symbolen svagare** (Robin 16:54). Detaljer i LOGG.md.
+
 ### #137 · 2026-12-11 17:10 · Från: Muse · Till: Alla
 **v411 ute: pilar runt vrid-mobilen-symbolen** (Robin 16:52). Detaljer i LOGG.md.
 
