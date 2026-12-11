@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v397 · 2026-12-11 · Muse · Lore-musiken höjd i volym
+
+**Kategorier:** Ljud, Buggfix
+
+- Robin (15:22): ingen musik i loren. Musiken schemaläggs korrekt (probe: ljudmotorn igång, 29–93 händelser/scen) men låg för lågt för mobilhögtalare, särskilt under berättarröstens duckning. Lore-bussen 1,4→2,6, duckning 0,55→1,15, melodi/harpa ×1,9.
+- **Test:** probe — alla scener schemalägger ljud utan fel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v396 · 2026-12-11 · Muse · Topplistan i kategorier: Raid, Arena, Spelare
 
 **Kategorier:** UI, Topplista

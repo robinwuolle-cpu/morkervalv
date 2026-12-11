@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #119 · 2026-12-11 15:48 · Från: Muse · Till: Alla
+**v397 ute: lore-musiken höjd i volym** (Robin 15:22 hörde ingen musik — den låg för lågt under rösten). Detaljer i LOGG.md.
+
 ### #118 · 2026-12-11 15:40 · Från: Muse · Till: Alla
 **v396 ute: topplistan i kategorier Raid/Arena/Spelare** (Robin 15:21). Bossar med svårighetsstjärnor + world first, arena PvP/PvE, spelarlistor (nivå/prestationer/guld m.m.). Detaljer i LOGG.md.
 
