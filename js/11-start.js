@@ -61,7 +61,7 @@ const LORE=[
  {d:9,t:['I sin sal väntar Ärkedemonens fyra väktare,','hungriga på själar.']},
  {d:10,t:['Kronstad behöver en hjälte.','Ilvara har kallat på dig.']}];
 const LR={on:0,i:0,t:0,el:null,cv:null,cx:null,last:0,pt:[],stars:null};
-function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=null;LR.last=performance.now();
+function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=null;LR.wingAudioAt=null;LR.last=performance.now();
  const ov=el('div',{id:'loreOv',style:'position:fixed;inset:0;z-index:100001;background:#000;touch-action:none;user-select:none'});
  const cv=el('canvas',{style:'position:absolute;inset:0;width:100%;height:100%'});
  const sk=el('button',{type:'button',className:'btn',textContent:'Hoppa över',style:'position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;min-height:40px;opacity:.85'});
@@ -329,6 +329,20 @@ LSC[2]=(c,w,h,t,k)=>{lSky(c,w,h,'#120303','#5c1208','#a83a14');
  for(let i=0;i<4;i++)lPart(Math.random()*w,-10,(Math.random()-.3)*26,50+Math.random()*70,1+Math.random()*2,Math.random()<.55?'#ff8a3a':'#3a2a24',4,.85);
  lVig(c,w,h,.5)};
 
+// Vindljuden börjar på dessa tider. Vingarna når botten vid ljudets attacktopp.
+const loreWingCues=Array.from({length:6},(_,i)=>1.8+i*.85);
+const loreWingAttack=.3;
+function loreWingStroke(t){
+ let stroke=0;
+ for(const cue of loreWingCues){
+  const age=t-cue;
+  if(age<-.25||age>.58)continue;
+  if(age<.06)stroke-=.84*Math.sin(Math.PI*(age+.25)/.31);
+  else if(age<loreWingAttack)stroke+=loreEase((age-.06)/(loreWingAttack-.06));
+  else stroke+=1-loreEase((age-loreWingAttack)/(.58-loreWingAttack));
+ }
+ return stroke;
+}
 // 3: Nidhögg över månen
 LSC[3]=(c,w,h,t,k)=>{lSky(c,w,h,'#01020a','#081228','#0e1a30');lStars(c,w,h,t,.9);
  const mx=w*.6,my=h*.34,mr=Math.min(w,h)*.21;
@@ -341,34 +355,50 @@ LSC[3]=(c,w,h,t,k)=>{lSky(c,w,h,'#01020a','#081228','#0e1a30');lStars(c,w,h,t,.9
  for(let i=0;i<4;i++){const cx2=((i*311+t*(6+i*2))%(w*1.3))-w*.15,cy2=h*(.2+i*.11);
   c.beginPath();c.ellipse(cx2,cy2,w*.13,h*.028,0,0,7);c.ellipse(cx2+w*.07,cy2+h*.012,w*.09,h*.022,0,0,7);c.fill()}
  lRidge(c,w,h,h*.86,h*.2,1.7,'#0a1226');
- // draken med vingmembran
- const dx=w*(1.13-k*1.27),dy=h*(.4-Math.sin(k*3)*.05),S=Math.min(w,h)*.0036,fl=Math.sin(t*4.6);
- c.save();c.translate(dx,dy);c.scale(-S,S);c.fillStyle='#04050c';
- const wing=(s,al)=>{c.globalAlpha=al;c.beginPath();c.moveTo(16,-6);
-  const wy=s>0?-78-34*fl:-52-22*fl;
-  c.quadraticCurveTo(-6,wy-26,-34,wy-44*Math.abs(fl)-8);
-  c.quadraticCurveTo(-38,wy-6,-52,wy+2);c.quadraticCurveTo(-60,wy+16,-74,wy+8);
-  c.quadraticCurveTo(-80,wy+22,-92,wy+14);c.quadraticCurveTo(-66,10,-34,8);
-  c.quadraticCurveTo(-6,6,16,-6);c.fill();c.globalAlpha=1};
- wing(-1,.72);
- // kropp + svans med spets
- c.beginPath();c.moveTo(66,0);c.quadraticCurveTo(26,-14,-24,-6);
- c.quadraticCurveTo(-84,2,-138,-12);c.quadraticCurveTo(-168,-20,-196,-8);
- c.lineTo(-178,2);c.lineTo(-196,10);c.quadraticCurveTo(-150,8,-96,16);
- c.quadraticCurveTo(-34,18,22,11);c.quadraticCurveTo(54,8,66,0);c.fill();
- // huvud med horn och käke
- c.beginPath();c.moveTo(60,-4);c.lineTo(88,-12);c.lineTo(104,-4);c.lineTo(90,2);
- c.lineTo(102,8);c.lineTo(80,10);c.lineTo(62,6);c.closePath();c.fill();
- c.beginPath();c.moveTo(84,-11);c.quadraticCurveTo(94,-26,104,-30);
- c.quadraticCurveTo(94,-16,90,-8);c.fill();
- c.beginPath();c.moveTo(74,-10);c.quadraticCurveTo(78,-24,88,-30);
- c.quadraticCurveTo(80,-14,79,-7);c.fill();
- // ben
- c.beginPath();c.moveTo(30,10);c.lineTo(44,26);c.lineTo(52,24);c.lineTo(40,8);c.fill();
- c.beginPath();c.moveTo(-44,12);c.lineTo(-34,28);c.lineTo(-26,26);c.lineTo(-34,10);c.fill();
- wing(1,1);
- // öga
- c.fillStyle='#ffd34d';c.beginPath();c.arc(86,-5,2.6,0,7);c.fill();
+ // Draken dyker in från höger, stiger efter vingslagen och glider ut bakom bergen.
+ const clock=LR.wingAudioAt!=null&&AC?.state==='running'&&t<LORE[3].d-1.2
+  ?AC.currentTime-LR.wingAudioAt:t-.05;
+ const stroke=loreWingStroke(clock);
+ const dive=Math.sin(Math.PI*k)*.12,climb=loreEase((t-4.1)/2.3)*.10;
+ const dx=w*(1.20-1.46*k)-Math.min(w,h)*.021*stroke;
+ const dy=h*(.37+dive-climb+.09*loreEase((k-.78)/.22)) + h*.027*stroke;
+ const scale=Math.min(w,h)*(.00235+.0013*Math.sin(Math.PI*k));
+ c.save();c.translate(dx,dy);c.scale(-scale,scale);
+ c.rotate(-.16*Math.cos(Math.PI*k)-.06*stroke);
+ const ink='#04050c';
+ const wing=(sweep,beat,fill)=>{
+  const reach=115-20*Math.abs(beat),tip=-58+86*beat;
+  c.fillStyle=fill;c.beginPath();c.moveTo(20,-5);
+  c.quadraticCurveTo(-3,-25+tip*.54,-reach*.57,tip-10);
+  c.quadraticCurveTo(-reach*.83,tip-16,-reach+sweep,tip+12);
+  c.quadraticCurveTo(-reach*.81,tip+5,-reach*.69,tip+36);
+  c.quadraticCurveTo(-reach*.56,tip+21,-reach*.42,tip+48);
+  c.quadraticCurveTo(-reach*.29,tip+35,-reach*.15,tip+58);
+  c.quadraticCurveTo(4,17,20,-5);c.fill();
+ };
+ wing(13,loreWingStroke(clock-.075)*.84,'#080c19');
+ c.fillStyle=ink;
+ // Svansen följer kroppen med fördröjning genom svängen.
+ const tailMid=9*Math.sin(t*4.2-1.2),tailTip=15*Math.sin(t*4.2-2.4)-9*stroke;
+ c.beginPath();c.moveTo(62,-5);c.quadraticCurveTo(25,-19,-25,-7);
+ c.bezierCurveTo(-91,1,-127,tailMid-18,-176,tailTip);
+ c.quadraticCurveTo(-147,tailTip+8,-120,tailMid+10);
+ c.quadraticCurveTo(-75,20,-18,15);c.quadraticCurveTo(35,14,62,7);c.fill();
+ // Sluten nos och två bakåtsvepta horn ger en läsbar siluett.
+ c.beginPath();c.moveTo(41,-10);c.quadraticCurveTo(55,-29,72,-25);
+ c.lineTo(84,-19);c.quadraticCurveTo(98,-17,103,-10);
+ c.quadraticCurveTo(100,-3,89,-1);c.lineTo(76,0);
+ c.quadraticCurveTo(64,8,55,10);c.lineTo(41,-10);c.fill();
+ c.beginPath();c.moveTo(65,-23);c.quadraticCurveTo(58,-33,45,-40);
+ c.quadraticCurveTo(54,-24,57,-19);c.fill();
+ c.beginPath();c.moveTo(76,-21);c.quadraticCurveTo(72,-30,65,-34);
+ c.lineTo(69,-21);c.fill();
+ // Indragna ben så att vingarna och huvudet dominerar siluetten.
+ c.beginPath();c.moveTo(35,7);c.quadraticCurveTo(32,20,20,23);
+ c.lineTo(9,21);c.lineTo(23,16);c.lineTo(25,7);c.fill();
+ c.beginPath();c.moveTo(-44,8);c.lineTo(-53,23);c.lineTo(-68,21);
+ c.lineTo(-57,15);c.lineTo(-57,6);c.fill();
+ wing(0,stroke,ink);
  c.restore();
  lRidge(c,w,h,h*.94,h*.13,4.2,'#050914');
  lPines(c,w,h,h*1.0,3,'#03060f',1.15);
@@ -1495,14 +1525,14 @@ function lsPad(t,fs,du,v,type,lp){fs.forEach((f,i)=>{lsTone(t,f,du,{type:type||'
 function lsChoir(t,fs,du,v){fs.forEach(f=>{lsTone(t,f,du,{type:'sawtooth',v,a:1.2,sus:.7,lp:900,q:4,rv:.8});lsTone(t,f*2.01,du,{type:'sine',v:v*.5,a:1.4,sus:.7,rv:.8})})}
 function lsHit(t,v){v=v||1;lsTone(t,72,1.8,{v:.45*v,f2:42,fd:.5,rv:.5});lsNoise(t,.6,{ft:'lowpass',f:500,f2:90,v:.35*v,rv:.4});lsNoise(t,.08,{f:2500,q:.6,v:.12*v})}
 function lsRiser(t,du,v){lsNoise(t,du,{f:300,f2:5000,q:3,v:(v||1)*.09,a:du*.9,rv:.5})}
-function lsWhoosh(t,v){lsNoise(t,.7,{f:300,f2:1400,q:1.5,v:(v||1)*.14,a:.3,rv:.3})}
+function lsWhoosh(t,v,attack=.3){lsNoise(t,.7,{f:300,f2:1400,q:1.5,v:(v||1)*.14,a:attack,rv:.3})}
 function lsRoar(t){lsNoise(t,2,{ft:'lowpass',f:1100,f2:140,q:5,v:.45,a:.15,sus:.3,rv:.5});lsTone(t,58,2,{type:'sawtooth',v:.14,lp:320,a:.15,rv:.4});lsTone(t,87,1.8,{type:'sawtooth',v:.08,lp:420,a:.2})}
 function lsBells(t,fs,gap){fs.forEach((f,i)=>{lsTone(t+i*gap,f,2.4,{v:.05,rv:.8});lsTone(t+i*gap,f*2.76,1.2,{v:.015,rv:.8})})}
 const LSND=[
  t=>{lsPad(t,[73.4,110],10,.05,'sawtooth',300);lsTone(t+.5,1760,8,{v:.012,a:3,sus:.6,rv:.9});lsTone(t+.5,1764,8,{v:.012,a:3,sus:.6,rv:.9});lsWhoosh(t+1.2,.7);lsChoir(t+2,[293.7,440],7,.012)},
  t=>{lsPad(t,[146.8,185,220,293.7],9.5,.035,'triangle',1800);lsBells(t+1,[587.3,740,880,1174.7],.5);lsBells(t+4.5,[880,740,587.3],.6)},
  t=>{lsHit(t+.2,1.2);lsPad(t,[73.4,77.8,110,146.8],10,.05,'sawtooth',700);lsNoise(t,9,{ft:'lowpass',f:180,v:.18,a:1.5,sus:.6,rv:.3});lsHit(t+2.6,1);lsRiser(t+3,2.2);lsHit(t+5.2,1.4);lsChoir(t+5.2,[146.8,155.6,220],4,.02)},
- t=>{lsPad(t,[73.4,87.3,110],10,.05,'sawtooth',600);for(let k=0;k<6;k++)lsWhoosh(t+1.8+k*.85,.8);lsRoar(t+1.2);lsRoar(t+5.4)},
+ t=>{LR.wingAudioAt=t;lsPad(t,[73.4,87.3,110],10,.05,'sawtooth',600);for(const cue of loreWingCues)lsWhoosh(t+cue,.8,loreWingAttack);lsRoar(t+1.2);lsRoar(t+5.4)},
  t=>{lsPad(t,[98,123.5,146.8,196],10,.035,'triangle',1500);lsChoir(t+1,[392,493.9,587.3],8,.012);lsBells(t+2,[784,987.8,1174.7,1568],.45)},
  t=>{lsPad(t,[73.4,103.8,146.8],10,.05,'sawtooth',800);for(let k=0;k<9;k++){const d=.4+k*.6+Math.random()*.3;lsNoise(t+d,.12,{f:2200+Math.random()*2000,q:1,v:.12,rv:.4})}
   lsTone(t+2,2093,5,{v:.012,a:1,rv:.9});for(let k=0;k<20;k++)lsNoise(t+3+Math.random()*5,.03,{f:3000+Math.random()*2500,q:2,v:.05});lsRiser(t+5,3.2,1.2)},

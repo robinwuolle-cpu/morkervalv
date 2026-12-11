@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Nidhöggs flykt och ljudsynk | `js/11-start.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v405 · 2026-12-11 · ChatGPT · Nidhögg flyger i takt med ljudet
+
+**Kategorier:** Ljud
+
+- Nidhögg dyker in från höger, tar höjd och glider ut ur bild. Animerade vingar och svans, stängd mun och siluett utan ögon.
+- De sex ordinarie vindljuden driver vingslagen. Vingarna når botten vid ljudets attacktopp, med ljudmotorns klocka som referens.
+- **Test:** Chromium, `test.html`, 844×390. Alla åtta scener genomspelade och granskade via skärmbilder. Vingslagens tider kontrollerade mot WebAudio.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### 2026-12-11 · ChatGPT · Påbörjar flyktanimation för Nidhögg
 
 Arbete påbörjat på Robins begäran.
