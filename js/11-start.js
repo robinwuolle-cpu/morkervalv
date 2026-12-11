@@ -4382,6 +4382,9 @@ setInterval(()=>{try{
    döda presence-lyssnaren och frysa spelet för den som står bredvid. */
 {const _opSafe=onPeers;onPeers=function(ch){try{_opSafe(ch)}catch(e){if(typeof frameErr==='function')frameErr(e)}}}
 
+/* attack-knappen blir aldrig interaktion (Robin 20:29): dölj ACT för updAtkBtn */
+{if(typeof updAtkBtn==='function'){const _updAtk=updAtkBtn;
+ updAtkBtn=function(){const a=ACT;ACT=null;try{_updAtk()}finally{ACT=a}}}}
 /* egen interaktionsknapp ovanför attack (Robin 20:21, alternativ 1):
    attack ersätts aldrig; PC=Mellanslag (finns), kontroll=pil upp */
 {const btn=document.createElement('button');btn.id='bInteract';btn.type='button';

@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v431 · 2026-12-11 · Muse · Attack förblir attack
+
+**Kategorier:** Kontroller, Buggfix
+
+- Robin (20:29, foto): FISKA låg kvar på primary attack. updAtkBtn körs varje bildruta och satte tillbaka den. Nu döljs ACT för updAtkBtn så attackknappen aldrig blir interaktion; egen knapp ovanför (v430) sköter interaktionen.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v430 · 2026-12-11 · Muse · Egen interaktionsknapp ovanför attack
 
 **Kategorier:** Kontroller, Mobil, PC
