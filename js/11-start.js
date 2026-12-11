@@ -3171,22 +3171,21 @@ function essGain(key,base,mul,name){const wk=weekNo(),c=hero.cnt||(hero.cnt={});
 atkAimOk=function(){return false};
 {const _a=attack;attack=function(tg){try{if(tg&&cs().st!=='m')tg=undefined}catch(e){}return _a.call(this,tg)}}
 
-/* Huvudmenyn visar en kategori i taget på mobilen. */
+/* Kategorierna styr både menyinnehåll och hjälteanimation. */
+let selectedMenuGesture=null,menuGestureSequence=0;
+function selectMenuGesture(label){
+ const gesture=MENU_GESTURES[label];
+ if(!gesture)return;
+ selectedMenuGesture={id:gesture.id,sequence:++menuGestureSequence,at:performance.now()};
+}
 {
  const style=document.createElement('style');
  style.textContent=`
- .menuCategories{display:none}
- @keyframes menuGroupIn{
-  from{opacity:.55;transform:translateY(4px)}
-  to{opacity:1;transform:translateY(0)}
- }
  @media (prefers-reduced-motion:no-preference){
-  #pnlB:has(>.menuCategories)>.mtg{animation:menuGroupIn 160ms ease-out both}
   #pnlB:has(>.menuCategories) .mt i{transition:transform 140ms ease-out}
   #pnlB:has(>.menuCategories) .mt:is(:hover,:focus-visible) i{transform:translateY(-2px)}
   #pnlB:has(>.menuCategories) .mt:active i{transform:scale(.91)}
  }
- @media (pointer:coarse) and (max-width:1000px){
   #pnlB:has(>.menuCategories){padding-top:0}
   #pnlB>.menuCategories{
    display:grid;grid-template-columns:repeat(auto-fit,minmax(93px,1fr));gap:4px;
@@ -3199,7 +3198,6 @@ atkAimOk=function(){return false};
   .menuCategories button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#352517}
   .menuCategories~.mg,.menuCategories~.mtg:not(.menuActive){display:none}
   .menuCategories~.mtg.menuActive{margin-top:5px}
- }
  `;
  document.head.append(style);
  const renderMenu=PANELS.meny;
@@ -3210,19 +3208,25 @@ atkAimOk=function(){return false};
   })).filter(group=>group.grid?.classList.contains('mtg'));
   if(!groups.length)return;
   const labels={'Mest använt':'Genvägar','Yrken och belöningar':'Yrken'};
-  const select=index=>{
+  const select=(index,replay=true)=>{
    groups.forEach(({grid},i)=>{
     grid.classList.toggle('menuActive',i===index);
     buttons[i].setAttribute('aria-pressed',String(i===index));
    });
    pnlB.scrollTop=0;
+   if(replay)selectMenuGesture(groups[index].label);
+   if(replay&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    groups[index].grid.animate([{opacity:.55,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
+     {duration:230,easing:'ease-out'});
+   }
   };
   const buttons=groups.map(({label},index)=>el('button',{
    type:'button',textContent:labels[label]||label,on:()=>select(index),
   }));
   const categories=el('nav',{className:'menuCategories',ariaLabel:'Menykategorier'},...buttons);
   pnlB.prepend(categories);
-  select(0);
+  const previous=groups.findIndex(({label})=>MENU_GESTURES[label]?.id===selectedMenuGesture?.id);
+  select(Math.max(previous,0),previous<0);
  };
 }
 
@@ -3273,6 +3277,9 @@ atkAimOk=function(){return false};
    if(document.activeElement===chatIn&&!chatF.hidden)look.typing=1;
    if(mapPanelOpen())look.map=1;
    else if(bagPanelOpen())look.bag=1;
+   else if(pnlK==='meny'&&!pnl.hidden&&selectedMenuGesture){
+    look.menuAct=[selectedMenuGesture.id,selectedMenuGesture.sequence];
+   }
   }
   return look;
  };
@@ -3283,6 +3290,9 @@ atkAimOk=function(){return false};
   if(data?.map===1)look.map=1;
   if(data?.typing===1)look.typing=1;
   if(data?.bag===1)look.bag=1;
+  const gesture=data?.menuAct;
+  if(Array.isArray(gesture)&&gesture.length===2&&Number.isInteger(gesture[0])&&gesture[0]>=1&&
+     gesture[0]<=menuGestureIcons.length&&Number.isSafeInteger(gesture[1])&&gesture[1]>0)look.menuAct=gesture;
   return look;
  };
  const publishPose=()=>{
@@ -3292,48 +3302,54 @@ atkAimOk=function(){return false};
   presT=-Infinity;
   pushPresence(performance.now());
  };
- const mapPreview=el('canvas',{width:144,height:104,hidden:true,'aria-hidden':'true',
-  style:'width:66px;height:48px;margin-left:auto;pointer-events:none'});
- $('#pnlX').before(mapPreview);
- const mapCtx=mapPreview.getContext('2d');
- let mapOpenedAt=0,mapPreviewFrame=0;
- function renderMapPreview(now){
-  mapPreviewFrame=0;
-  if(!hero||!mapPanelOpen()){mapPreview.hidden=true;return}
-  const age=(now-mapOpenedAt)/1000;
-  const previous=g;
-  g=mapCtx;
-  mapCtx.clearRect(0,0,mapPreview.width,mapPreview.height);
-  try{drawMapHero(71,99,hero.cls,hero.race,{...LK,ap:hero.app},.42,0,now/1000,age)}
-  finally{g=previous}
-  if(age<1)mapPreviewFrame=requestAnimationFrame(renderMapPreview);
+ const posePreview=el('canvas',{width:144,height:104,hidden:true,'aria-hidden':'true',
+  style:'width:86px;height:62px;margin-left:auto;pointer-events:none'});
+ $('#pnlX').before(posePreview);
+ const poseCtx=posePreview.getContext('2d');
+ const panelPose=()=>mapPanelOpen()?'map':bagPanelOpen()?'bag':pnlK==='meny'&&!pnl.hidden?'menu':null;
+ let previewKind=null,previewStarted=0,previewFrame=0;
+ function renderPosePreview(now){
+  previewFrame=0;
+  if(!hero||!previewKind)return;
+  const age=(now-previewStarted)/1000,tm=now/1000,look={...LK,ap:hero.app},previous=g;
+  g=poseCtx;
+  poseCtx.clearRect(0,0,posePreview.width,posePreview.height);
+  try{
+   if(previewKind==='map')drawMapHero(71,99,hero.cls,hero.race,look,.42,0,tm,age);
+   else if(previewKind==='bag')drawBagHero(63,99,hero.cls,hero.race,look,tm,age,null);
+   else if(selectedMenuGesture){
+    const gestureAge=(now-selectedMenuGesture.at)/1000;
+    drawMenuHero(63,99,hero.cls,hero.race,look,tm,selectedMenuGesture.id,gestureAge);
+   }
+  }finally{g=previous}
+  if(previewKind!=='map'||age<1)previewFrame=requestAnimationFrame(renderPosePreview);
  }
- function syncMapPanel(wasOpen){
-  const active=!!hero&&mapPanelOpen();
-  if(active===wasOpen)return;
-  mapPreview.hidden=!active;
-  cancelAnimationFrame(mapPreviewFrame);
-  mapPreviewFrame=0;
-  if(active){
-   mapOpenedAt=performance.now();
-   mapPreviewFrame=requestAnimationFrame(renderMapPreview);
+ function syncPosePanel(){
+  const kind=hero?panelPose():null;
+  if(kind===previewKind)return;
+  if(previewKind==='menu')selectedMenuGesture=null;
+  previewKind=kind;
+  posePreview.hidden=!kind;
+  cancelAnimationFrame(previewFrame);
+  previewFrame=0;
+  if(kind){
+   previewStarted=performance.now();
+   previewFrame=requestAnimationFrame(renderPosePreview);
   }
   publishPose();
  }
- const openPanel=openPnl,closePanel=closePnl;
- openPnl=function(){
-  const wasOpen=mapPanelOpen();
-  const result=openPanel.apply(this,arguments);
-  syncMapPanel(wasOpen);
+ const renderPanel=renderPnl,closePanel=closePnl;
+ renderPnl=function(){
+  const result=renderPanel.apply(this,arguments);
+  syncPosePanel();
   return result;
  };
  closePnl=function(){
-  const wasOpen=mapPanelOpen();
   const result=closePanel.apply(this,arguments);
-  syncMapPanel(wasOpen);
+  syncPosePanel();
   return result;
  };
- const renderHero=drawHero,phoneStarted=new WeakMap(),mapStarted=new WeakMap(),bags=new WeakMap();
+ const renderHero=drawHero,phoneStarted=new WeakMap(),mapStarted=new WeakMap(),bags=new WeakMap(),menuGestures=new WeakMap();
  drawHero=function(x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref){
   const bagOpen=ref&&look?.bag&&!look.away&&!look.phone&&!dead;
   let bag=ref&&bags.get(ref);
@@ -3342,7 +3358,7 @@ atkAimOk=function(){return false};
   }else if(!bagOpen&&bag&&bag.closedAt==null)bag.closedAt=tm;
   const bagAge=bag?tm-bag.openedAt:0,closing=bag?.closedAt==null?null:tm-bag.closedAt;
   const canSearch=bag&&!look?.away&&!look?.phone&&!look?.map&&!dead&&!look?.fo&&!look?.mo&&!look?.sw&&!look?.cc&&!look?.gx&&look?.rl==null&&!look?.pb&&!look?.sm&&!(sw>0)&&!(spin>0);
-  if(canSearch&&(closing==null||closing<.48)){
+  if(canSearch&&(closing==null||closing<BAG_CLOSE_TIME)){
    drawBagHero(x,y,cls,race,look,tm,bagAge,closing);
    if(look.typing)drawTypingDots(x,y,look,tm);
    return;
@@ -3350,13 +3366,28 @@ atkAimOk=function(){return false};
   if(bag&&closing!=null)bags.delete(ref);
   const reading=ref&&look?.map&&!look.away&&!look.phone&&!dead;
   if(reading){
-   if(!mapStarted.has(ref))mapStarted.set(ref,ref===P?mapOpenedAt/1000:tm);
+   if(!mapStarted.has(ref))mapStarted.set(ref,ref===P?previewStarted/1000:tm);
    if(!look.fo&&!look.mo&&!look.sw&&!look.cc&&!look.gx&&look.rl==null&&!look.pb&&!look.sm&&!(sw>0)&&!(spin>0)){
     drawMapHero(x,y,cls,race,look,f,hurt,tm,tm-mapStarted.get(ref));
     if(look.typing)drawTypingDots(x,y,look,tm);
     return;
    }
   }else if(ref)mapStarted.delete(ref);
+  const menuAct=ref&&look?.menuAct;
+  if(menuAct){
+   let gesture=menuGestures.get(ref);
+   if(!gesture||gesture.sequence!==menuAct[1]){
+    gesture={sequence:menuAct[1],startedAt:ref===P&&selectedMenuGesture?selectedMenuGesture.at/1000:tm};
+    menuGestures.set(ref,gesture);
+   }
+   const age=tm-gesture.startedAt;
+   if(age>=0&&age<MENU_GESTURE_TIME&&!dead&&!look.mo&&!look.sw&&!look.fo&&!look.cc&&!look.gx&&
+      look.rl==null&&!look.pb&&!look.sm&&!(sw>0)&&!(spin>0)){
+    drawMenuHero(x,y,cls,race,look,tm,menuAct[0],age);
+    if(look.typing)drawTypingDots(x,y,look,tm);
+    return;
+   }
+  }else if(ref)menuGestures.delete(ref);
   const active=ref&&look?.phone&&!dead;
   if(active&&!look.fo&&!look.gx&&look.rl==null&&!look.pb&&!look.sw&&!(sw>0)&&!(spin>0)){
    if(!phoneStarted.has(ref))phoneStarted.set(ref,tm);
