@@ -45,16 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### v413 · 2026-12-11 · ChatGPT · Stridsstatusar syns på figurerna
+### v413 · 2026-12-11 · Muse · Vrid-symbolen stilla i liggande läge
 
-**Kategorier:** Ljud
+**Kategorier:** UI, Mobil
 
-- Stun fryser figuren i en grå stenpose som krackelerar när effekten upphör. Immunitet och absorption får en gyllene bubbla, gift och blödning gröna respektive röda siluetter, och slow/freeze/root is vid fötterna.
-- Lokala stridsstatusar läses från befintlig speldata. Andra spelare får visuella statusar via befintlig närvaro. Inga nya förmågor. Blödnings- och rootgrafiken testades med motsvarande statusvärden.
-- Ändringen ligger ovanpå Muses senaste chattuppdatering. Claim finns i commit `01d5585`.
-- **Test:** Chromium, `test.html`, 844×390. Spelare, fjärrspelare och monster med kombinerade statusar, fryst pose, bortfall av absorption och avkodning av närvaro verifierade.
+- Robin (16:58): symbolen ska inte röra sig — telefonen visas stilla i liggande läge (pilarna kvar, opacitet 0,3 som i v412).
+- **Test:** skärmbild stående med chattmeddelanden. Inga sidfel.
 
-**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
 
 ### v412 · 2026-12-11 · Muse · Vrid-symbolen svagare
 
