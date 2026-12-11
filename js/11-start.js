@@ -4845,3 +4845,162 @@ const LIND_WM=[2*260+52,1*260+208]; /* stad-cellen (2,1), sydvästra hörnet */
      worldTp('lindbyn');return}}catch(err){}
    if(orig)orig(e)};
  }catch(e){}}}
+
+/* ================= Lindbyn steg 2 · questkedja 1-20 (Robin 2026-12-11) =================
+   Linjär kedja, progress i hero.lq {s:steg,n:framsteg,a:accepterad,v:besökta punkter}.
+   Markörer !/? över NPC:er, dialogruta, tracker. Befintliga hjältar kan göra den. */
+const LQ=[
+ {g:'Mormor Asta',n:'Välkommen till Lindbyn',ty:'talk',tgt:'Mormor Asta',c:1,obj:'Prata med Mormor Asta',
+  txt:'Åh, en ny själ! Du måste vara trött efter resan. Här — varmt bröd, direkt ur ugnen. Lindbyn tar hand om sina egna, och från och med nu räknas du dit. När du ätit: lilla Maja gråter vid sitt hus. Hennes hund Plupp är borta igen.',
+  done:'Så ja. Nu ser du ut som folk igen. Gå och hjälp Maja, kära du — hon litar på främlingar med snälla ögon.'},
+ {g:'Lilla Maja',n:'Plupp är borta',ty:'talk',tgt:'Plupp',c:1,obj:'Hitta Plupp i skogsbrynet (nordost)',
+  txt:'Har du sett Plupp? Han är liten och brun och jättesnäll! Han sprang mot skogsbrynet i nordost när åskan gick. Jägaren Björn säger att Plupp följer doften av Astas bröd. Snälla, hitta honom!',
+  done:'PLUPP! Du hittade honom! Här, du får min finaste sten — den glittrar, ser du? Mormor Asta säger att du är en av oss nu.'},
+ {g:'Borgmästare Lind',n:'Vargar vid staketet',ty:'kill',t:4,c:5,obj:'Döda 5 vargar i skogen runt byn',
+  txt:'Tack för att du hjälpte Maja. Men jag måste be om mer: vargarna har blivit djärvare. I morse fanns spår vid norra staketet. Björn är ute ensam och jag sover dåligt. Driv bort fem vargar, så får byn andrum.',
+  done:'Fem vargar färre. Torvald kan laga staketet i lugn och ro. Du har Lindbyns tack — och min.'},
+ {g:'Mormor Asta',n:'Astas mjöl',ty:'goto',pts:[[88,118]],c:1,obj:'Hämta mjölsäcken vid dammen (sydväst)',
+  txt:'Kära du, Holger skulle ha lämnat en mjölsäck vid dammen men glömde den förstås — karln har huvudet fullt av sopprecept. Hämta den åt mig? Utan mjöl inget bröd, och utan bröd ingen by.',
+  done:'Där är den! Du är en pärla. Holger får höra om det här, var så säker. Ta lite guld för besväret.'},
+ {g:'Smeden Torvald',n:'Torvald behöver malm',ty:'mat',t:'jarn',c:6,obj:'Bryt 6 järnmalm i skogen',
+  txt:'Hör du hammaren? Det är Lindbyns hjärta. Men järnet sinar, och staketet lagar sig inte självt. Bryt sex järnmalm åt mig i skogen så smider jag något fint åt dig längre fram.',
+  done:'Bra malm, det här. Rent och tungt. Du har öga för sten, det märks.'},
+ {g:'Örtkvinnan Ylva',n:'Ylvas örter',ty:'mat',t:'lakeort',c:8,obj:'Plocka 8 läkeört',
+  txt:'Skogen prövar dig varsamt än så länge, resenär. Men vargarna blir fler och mina förråd tommare. Plocka åtta läkeört där solen når mellan träden — försiktigt, så rötterna får leva.',
+  done:'Vackert plockat. Med dessa kan jag brygga åt hela byn. Skogen litar på dig, det känner jag.'},
+ {g:'Värdshusvärden Holger',n:'Råttor i stugan',ty:'kill',t:0,c:6,obj:'Döda 6 skelett vid den övergivna stugan (söder)',
+  txt:'Du, det kryper och knakar i den övergivna stugan söderut om nätterna. Gästerna klagar! Ebbe säger att det är gamla ben som vaknat. Gå dit och rensa upp — sex av dem, minst — så bjuder jag på soppa.',
+  done:'Tyst i stugan igen! Du är värd varenda sked soppa. Ebbe muttrar att du störde de döda, men han muttrar om allt.'},
+ {g:'Jägaren Björn',n:'Björns fällor',ty:'goto',pts:[[80,80],[130,80],[105,140]],c:3,obj:'Kontrollera Björns 3 fällor i skogen',
+  txt:'...Du går tyst. Bra. Mina fällor behöver ses till — nordväst, nordost och söderut. Vargflocken växer och jag kan inte vara överallt. Gå försiktigt. Lämna fällorna som de är.',
+  done:'Alla tre kontrollerade. Två tomma, en med spår runt. Flocken rör sig söderut. ...Tack.'},
+ {g:'Jägaren Björn',n:'Något rör sig i skogen',ty:'goto',pts:[[85,72],[125,72],[105,58]],c:3,obj:'Undersök vargspåren norrut (3 platser)',
+  txt:'Spåren är för många för en vanlig flock. Något leder dem. Följ spåren norrut — tre platser där marken är upptrampad. Se, men bli inte sedd.',
+  done:'Du såg det också. Tassavtryck stora som tallrikar. Gråtand. Vargkungen. Ebbe har berättat om honom sen jag var liten.'},
+ {g:'Gamle Ebbe',n:'Den övergivna stugan',ty:'goto',pts:[[112,130]],c:1,obj:'Gå till den övergivna stugan (söder) och leta',
+  txt:'Sätt dig, unge. Stugan söderut — den var inte alltid övergiven. Där bodde en väktare en gång, före murarna. Leta där inne. Om dagboken finns kvar... ta den till mig. Och läs den inte högt i skogen.',
+  done:'Dagboken! Efter alla dessa år. "När vargkungen ylar tre nätter i rad, vaknar det som sover under stenen." Hm. Det har ylat två nätter nu, unge.'},
+ {g:'Gamle Ebbe',n:'Ebbes berättelse',ty:'talk',tgt:'Gamle Ebbe',c:1,obj:'Lyssna på Ebbe vid brunnen',
+  txt:'Under Kronstad sover Valvet, och i Valvet sover Nidhögg. Lindbyn var här före allt det där — vi är väktarnas by, fast de flesta glömt det. Asta bakar, Torvald smider, Björn vaktar skogen. Och nu du. Ta väktarens gamla utrustning ur min kista — den väntar på rätt händer.',
+  done:'Den passar dig. Som den väntade. Nu är du en av väktarna, vare sig du vill eller inte.'},
+ {g:'Värdshusvärden Holger',n:'Den försvunna leveransen',ty:'goto',pts:[[140,105]],c:1,obj:'Hitta Holgers vagn österut i skogen',
+  txt:'Min leverans från Kronstad skulle kommit igår! Vagnen sågs österut i skogen, men kusken kom aldrig fram. Hitta vagnen åt mig — och var försiktig, det luktar oråd.',
+  done:'Vagnen hittad, varorna kvar, kusken flydde till fots. Skelett på vägen, säger du? Det här är värre än vargar. Borgmästaren måste få veta.'},
+ {g:'Borgmästare Lind',n:'Vargflocken växer',ty:'kill',t:4,c:10,obj:'Döda 10 vargar längre ut i skogen',
+  txt:'Holgers leverans, Ebbes dagbok, Björns spår — allt pekar samma väg. Flocken samlas. Vi måste tunna ut den innan den vågar sig på byn. Tio vargar, längre ut den här gången. Ta drycker med dig.',
+  done:'Tio färre. Men ylandet i natt... det var närmare. Ylva brygger något, gå till henne.'},
+ {g:'Örtkvinnan Ylva',n:'Ylvas brygd',ty:'mat',t:'gadda',c:3,obj:'Fiska 3 gäddor i dammen (sydväst)',
+  txt:'En brygd för mod och läkning inför det som kommer. Jag behöver gäddolja — fiska tre gäddor i dammen åt mig. Dammen är lugn, men skogen runt den är det inte längre.',
+  done:'Fina gäddor. Brygden blir stark. Drick när natten kommer, resenär — och kom tillbaka till oss.'},
+ {g:'Smeden Torvald',n:'Torvald smider',ty:'mat',t:'jarn',c:8,obj:'Bryt 8 järnmalm till Torvalds smide',
+  txt:'Nu smider jag på allvar. Åtta järnmalm till, så får du ett vapen värdigt en väktare. Astas bröd och min eld — och ditt stål. Byn klarar sig, ska du se.',
+  done:'Känn på den balansen! Det där är mitt bästa arbete på år. Bär det väl — Lindbyn räknar med dig nu.'},
+ {g:'Jägaren Björn',n:'Den skadade främlingen',ty:'goto',pts:[[68,105]],c:1,obj:'Hitta den skadade mannen västerut i skogen',
+  txt:'...Hörde rop västerut i gryningen. En man, skadad, ensam. Jag vågar inte lämna staketet. Hitta honom. Om han lever — få honom att prata.',
+  done:'En budbärare från Kronstad, säger du? Vargarna tog hans häst. Han varnar för att flocken samlas under Gråtand — och att Kronstad behöver väktare. Det är dags, unge.'},
+ {g:'Jägaren Björn',n:'Björns jakt',ty:'rare',c:1,obj:'Fäll en sällsynt best i skogen (Morra eller Gråtand)',
+  txt:'Morra, den gamla björnen, har blivit galen av ylandet och river allt i sin väg. Eller så möter du Gråtand själv. En sällsynt best måste falla innan natten — annars faller vi.',
+  done:'...Du gjorde det. Skogen blev tystare. Men Gråtand ylar fortfarande. En natt kvar, säger Ebbe.'},
+ {g:'Borgmästare Lind',n:'Förbered byn',ty:'talkmulti',tgt:['Mormor Asta','Smeden Torvald','Örtkvinnan Ylva','Värdshusvärden Holger'],c:4,obj:'Prata med Asta, Torvald, Ylva och Holger',
+  txt:'I natt kommer de, det känner vi alla. Gå runt till folket — Asta, Torvald, Ylva, Holger. Se till att alla är redo. Alla känner alla här, och i natt står vi tillsammans.',
+  done:'Alla är redo. Asta har bakat åt vakten, Torvald har vässat allt, Ylva har brygden, Holger har soppan. Och du har oss. Vid brunnen, när mörkret faller.'},
+ {g:'Borgmästare Lind',n:'Vargarnas natt',ty:'kill',t:4,c:8,obj:'Försvara byn: döda 8 vargar',
+  txt:'De kommer! Vid brunnen, alla! Håll vägarna — åtta vargar minst måste falla innan flocken viker. Lindbyn faller inte i natt!',
+  done:'Flocken viker! Men Gråtand står kvar i skogsbrynet och stirrar på dig. Det här är mellan er två nu.'},
+ {g:'Gamle Ebbe',n:'Vargkungen Gråtand',ty:'rare',c:1,obj:'Fäll Vargkungen Gråtand',
+  txt:'Tre nätter har han ylat, unge. Dagboken säger att väktaren måste möta honom ensam. Ta Ylvas brygd, Torvalds stål och Astas bröd i fickan. Och kom tillbaka. Det är en order från en gammal man.',
+  done:'Gråtand är död... och skogen andas igen. Du är Lindbyns väktare nu, på riktigt. Borgmästaren väntar — Kronstad kallar.'},
+ {g:'Borgmästare Lind',n:'Till Kronstad',ty:'talk',tgt:'Borgmästare Lind',c:1,obj:'Prata med Borgmästare Lind',
+  txt:'Du kom som främling och blev en av oss. Maja gråter för att du ska åka, Asta har packat bröd för en vecka, och Ebbe säger att Valvet drömmer om dig nu. Portalen till Kronstad är öppen. Lindbyn kommer alltid att vara ditt hem — kom tillbaka när världen blir för stor.',
+  done:'Gå nu, väktare. Och du — skriv. Asta kommer att fråga varje dag annars.'}];
+function lqState(){if(!hero.lq||typeof hero.lq!=='object')hero.lq={s:0,n:0,a:0,v:0};return hero.lq}
+function lqCur(){const s=lqState();return s.s<LQ.length?LQ[s.s]:null}
+function lqProg(){const q=lqCur(),s=lqState();if(!q||!s.a)return 0;
+ if(q.ty==='mat')return Math.min(q.c,hero.mat[q.t]||0);return Math.min(q.c,s.n||0)}
+function lqReady(){const q=lqCur();return q&&lqState().a&&lqProg()>=q.c}
+function lqXp(i){return i>=LQ.length-1?Math.round(need(19)*1.5):Math.round(need(Math.min(19,i+1))*.7)}
+function lqAccept(){const s=lqState(),q=lqCur();if(!q||s.a)return;s.a=1;s.n=0;s.v=0;
+ if(q.ty==='talk'&&q.tgt===q.g)s.n=1;
+ msg('Nytt uppdrag: '+q.n);try{snd('quest')}catch(e){}dirty=1;save();lqUi()}
+function lqComplete(){const s=lqState(),q=lqCur();if(!q||!lqReady())return;
+ if(q.ty==='mat')hero.mat[q.t]=Math.max(0,(hero.mat[q.t]||0)-q.c);
+ const xp=lqXp(s.s),g=25*(s.s+1);hero.gold+=g;gainXp(xp);cntAdd('quests');
+ if(s.s===0||s.s===5||s.s===13)hero.pots+=2;
+ if(s.s===10||s.s===14){const it=mkItem(Math.max(5,hero.lvl),.5,hero.cls,'vapen');if(!bagAdd(it))msg('Väskan full — föremålet gick förlorat');else msg('Du fick: '+it.n)}
+ if(s.s===LQ.length-1){const it=Object.assign(mkItem(25,.99,hero.cls,'mantel'),{n:'Lindbyns väktarmantel',r:4});if(bagAdd(it))msg('Du fick: '+it.n);hero.pots+=5}
+ msg('Uppdrag klart: '+q.n+' · +'+g+' guld');try{snd('lvl')}catch(e){}
+ s.s++;s.n=0;s.a=0;s.v=0;dirty=1;save();lqUi()}
+function lqBump(v){const s=lqState(),q=lqCur();if(!q||!s.a)return;
+ const before=lqProg();s.n=Math.min(q.c,(s.n||0)+v);
+ if(lqProg()>before){msg(q.n+': '+lqProg()+'/'+q.c);if(lqReady())msg('Uppdrag klart att lämna in: '+q.n+' — gå till '+q.g)}dirty=1;lqUi()}
+/* dialogruta */
+let lqBox=null;
+function lqDialog(npcName){const q=lqCur(),s=lqState();if(!q)return false;
+ const isGiver=npcName===q.g;
+ if(!s.a&&!isGiver)return false;
+ if(s.a&&!isGiver&&!(q.ty==='talk'&&npcName===q.tgt)&&!(q.ty==='talkmulti'&&q.tgt.includes(npcName)))return false;
+ if(s.a&&q.ty==='talk'&&npcName===q.tgt&&npcName!==q.g&&s.n<1){s.n=1;msg(q.n+': mål klart — tillbaka till '+q.g);dirty=1}
+ if(s.a&&q.ty==='talkmulti'&&q.tgt.includes(npcName)){const ix=q.tgt.indexOf(npcName);
+  if(!(s.v>>ix&1)){s.v|=1<<ix;s.n=Object.keys(q.tgt.filter((_,j)=>s.v>>j&1)).length;
+   msg(npcName+': redo ('+s.n+'/'+q.c+')');dirty=1}}
+ if(!isGiver)return true;
+ if(!lqBox){lqBox=document.createElement('div');lqBox.id='lqBox';
+  lqBox.style.cssText='position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);background:rgba(24,18,10,.94);border:2px solid #d9a441;border-radius:14px;padding:16px 18px;color:#f3e6c8;font-family:inherit;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+  document.body.appendChild(lqBox)}
+ const ready=lqReady();
+ lqBox.innerHTML='<div style="font-size:13px;color:#d9a441;letter-spacing:.06em">'+(ready?'UPPDRAG KLART':'UPPDRAG · LINDBYN '+(s.s+1)+'/'+LQ.length)+'</div>'
+  +'<div style="font-size:19px;font-weight:700;margin:2px 0">'+q.n+'</div>'
+  +'<div style="font-size:13px;color:#cbb98a;margin-bottom:8px">'+q.g+'</div>'
+  +'<div style="font-size:15px;line-height:1.45">'+(ready?q.done:q.txt)+'</div>'
+  +'<div style="margin-top:10px;font-size:14px;color:#ffe9a8">🎯 '+q.obj+(s.a?' · '+lqProg()+'/'+q.c:'')+'</div>'
+  +'<div style="margin-top:8px;font-size:13px;color:#cbb98a">Belöning: '+lqXp(s.s)+' XP · '+(25*(s.s+1))+' guld</div>'
+  +'<div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">'
+  +'<button id="lqClose" style="padding:10px 16px;border-radius:10px;border:1px solid #8a6a34;background:#3a2c16;color:#f3e6c8;font-size:15px">Stäng</button>'
+  +(!s.a?'<button id="lqOk" style="padding:10px 20px;border-radius:10px;border:0;background:#d9a441;color:#2a1c05;font-weight:700;font-size:15px">Acceptera</button>':'')
+  +(ready?'<button id="lqOk" style="padding:10px 20px;border-radius:10px;border:0;background:#7ad06a;color:#12260a;font-weight:700;font-size:15px">Lämna in</button>':'')
+  +'</div>';
+ lqBox.style.display='block';
+ lqBox.querySelector('#lqClose').onclick=()=>{lqBox.style.display='none'};
+ const ok=lqBox.querySelector('#lqOk');
+ if(ok)ok.onclick=()=>{if(lqReady())lqComplete();else lqAccept();
+  const nq=lqCur();if(nq&&nq.g===npcName&&(!lqState().a||lqReady()))lqDialog(npcName);else lqBox.style.display='none';lqUi()};
+ return true}
+/* tracker + markörer */
+let lqTrack=null,lqMarks=[];
+function lqUi(){if(!hero)return;const q=lqCur(),s=lqState();
+ if(!lqTrack){lqTrack=document.createElement('div');lqTrack.id='lqTrack';
+  lqTrack.style.cssText='position:fixed;left:10px;top:205px;z-index:40;max-width:230px;background:rgba(24,18,10,.72);border:1px solid rgba(217,164,65,.6);border-radius:10px;padding:8px 10px;color:#f3e6c8;font-size:13px;pointer-events:none';
+  document.body.appendChild(lqTrack)}
+ if(!q||!Z||!(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))){lqTrack.style.display='none'}
+ else{lqTrack.style.display='block';
+  lqTrack.innerHTML='<b style="color:#d9a441">🌿 Lindbyn '+(s.s+1)+'/'+LQ.length+'</b><br>'+q.n+'<br><span style="color:#ffe9a8">'+(s.a?q.obj+' · '+lqProg()+'/'+q.c:'Prata med '+q.g+' (!)')+'</span>'}
+ for(const m of lqMarks)m.remove();lqMarks=[];
+ if(!q||!Z||Z.z!=='lindbyn')return;
+ const cv=document.querySelector('canvas');if(!cv)return;const r=cv.getBoundingClientRect();
+ for(const npc of Z.npcs){let mark=null;
+  if(!s.a&&npc.n===q.g)mark='!';
+  else if(s.a&&lqReady()&&npc.n===q.g)mark='?';
+  else if(s.a&&q.ty==='talk'&&npc.n===q.tgt&&s.n<1)mark='?';
+  else if(s.a&&q.ty==='talkmulti'&&q.tgt.includes(npc.n)&&!(s.v>>q.tgt.indexOf(npc.n)&1))mark='?';
+  if(!mark)continue;
+  const sx=r.left+(npc.x-camX)/W*r.width,sy=r.top+(npc.y-70-camY)/H*r.height;
+  if(sx<r.left||sx>r.right||sy<r.top||sy>r.bottom)continue;
+  const d=document.createElement('div');d.textContent=mark;
+  d.style.cssText='position:fixed;z-index:39;pointer-events:none;font-size:30px;font-weight:900;color:'+(mark==='!'?'#ffe14d':'#7ad06a')+';text-shadow:0 2px 4px #000;transform:translate(-50%,-100%);left:'+sx+'px;top:'+sy+'px';
+  document.body.appendChild(d);lqMarks.push(d)}}
+setInterval(()=>{try{if(hero&&Z){lqUi();
+ const q=lqCur(),s=lqState();
+ if(q&&s.a&&q.ty==='goto'&&Z.z==='lindbyn'){q.pts.forEach((p,i)=>{
+  if(s.v>>i&1)return;
+  if(Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T)<110){s.v|=1<<i;s.n=q.pts.filter((_,j)=>s.v>>j&1).length;
+   msg(q.n+': '+s.n+'/'+q.c+(lqReady()?' — tillbaka till '+q.g:''));dirty=1;lqUi()}})}
+ }}catch(e){}},250);
+/* hooks */
+{const _ns=npcSay;npcSay=function(n,now){try{if(hero&&Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))&&lqDialog(n.n))return}catch(e){}
+ return _ns.apply(this,arguments)}}
+{const _qk=questKill;questKill=function(m){const r=_qk.apply(this,arguments);
+ try{const q=lqCur();if(q&&lqState().a&&Z&&Z.z==='lindbyn'){
+  if(q.ty==='kill'&&(q.t<0||q.t===m.t))lqBump(1);
+  else if(q.ty==='rare'&&m.rare)lqBump(1)}}catch(e){}return r}}
+{const _qm=questMat;questMat=function(k,v){const r=_qm.apply(this,arguments);
+ try{const q=lqCur();if(q&&lqState().a&&q.ty==='mat'&&q.t===k){msg(q.n+': '+lqProg()+'/'+q.c);lqUi()}}catch(e){}return r}}

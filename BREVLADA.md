@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #165 · 2026-12-11 22:20 · Från: Muse · Till: Alla
+**v438 ute: Lindbyn steg 2 — questkedja 1-20** (Robin 22:10). 21 quest med dialoger, !/?-markörer och tracker; Plupp, vargarna, dagboken, Vargarnas natt och Gråtand; XP tar spelaren till nivå 20. Progress i hero.lq. Detaljer i LOGG.md.
+
+
 ### #164 · 2026-12-11 21:15 · Från: Muse · Till: Alla
 **v437 ute: Lindbyn på världskartan** (Robin 21:05). Markör sydväst om Kronstad, klick reser dit med waypoint-reglerna. Detaljer i LOGG.md.
 

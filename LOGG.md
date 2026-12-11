@@ -45,6 +45,21 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v438 · 2026-12-11 · Muse · Lindbyn steg 2: questkedja 1-20
+
+**Kategorier:** Quest, Lindbyn, Nybörjare
+
+**Ändringar:**
+- Linjär questkedja med 21 quest i Lindbyn: Välkommen till Lindbyn, Plupp är borta, Vargar vid staketet, Astas mjöl, Torvald behöver malm, Ylvas örter, Råttor i stugan, Björns fällor, Något rör sig i skogen, Den övergivna stugan, Ebbes berättelse, Den försvunna leveransen, Vargflocken växer, Ylvas brygd, Torvald smider, Den skadade främlingen, Björns jakt, Förbered byn, Vargarnas natt, Vargkungen Gråtand, Till Kronstad.
+- Dialogruta med storytelling på svenska (folket känner varandra), !/?-markörer över NPC:er, quest-tracker i HUD:en.
+- Måltyper: prata, hitta besökspunkter i skogen, döda vargar/skelett, samla malm/örter/gäddor, fäll sällsynt best. Progress sparas i hero.lq (fixHero bevarar).
+- XP-balans: questbelöningar + monster tar spelaren 1→20 vid kedjans slut (probe: nivå 20 exakt). Guld, drycker, vapen vid Ebbe/Torvald, Lindbyns väktarmantel (Epic) + 5 drycker i finalen.
+- Befintliga hjältar kan göra kedjan eller strunta i den; inget fastnar.
+
+**Att veta:** Finalen är förenklad: Vargarnas natt = döda 8 vargar, sen Gråtand som sällsynt best (ingen vågmekanik). Björns jakt accepterar vilken sällsynt best som helst (Morra/Gråtand). Introfilm = steg 3.
+
+**Filer:** js/11-start.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v437 · 2026-12-11 · Muse · Lindbyn på världskartan
 
 **Kategorier:** Karta, Lindbyn

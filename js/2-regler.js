@@ -219,6 +219,7 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
  n.wps=[...new Set(['stad',...(Array.isArray(h.wps)?h.wps:[]).map(String).filter(x=>x.length<20)])];n.ch=(Array.isArray(h.ch)?h.ch:[]).map(String).slice(0,200);
  const qa=h.qa||{};for(const k in qa)if(Q.find(q=>q.id===k))n.qa[k]=Math.max(0,num(qa[k])|0);n.qd=(Array.isArray(h.qd)?h.qd:[]).filter(k=>Q.find(q=>q.id===k));
  n.story=Math.max(0,Math.min(STORY.length-1,num(h.story)|0));n.sb=num(h.sb)|0;
+ if(h.lq&&typeof h.lq==='object')n.lq={s:Math.max(0,Math.min(99,num(h.lq.s)|0)),n:Math.max(0,num(h.lq.n)|0),a:h.lq.a?1:0,v:Math.max(0,num(h.lq.v)|0)};
  /* v209: visade berättelse-cinematics (ch<i> / dg:<nyckel>) — överlever omladdning via fixHero */
  if(h.cinSeen&&typeof h.cinSeen==='object'){n.cinSeen={};for(const k in h.cinSeen){if(h.cinSeen[k]&&(/^ch\d+$/.test(k)||/^dg:[a-z0-9]+$/.test(k)))n.cinSeen[k]=1;if(Object.keys(n.cinSeen).length>=40)break}}
  if(h.dq&&typeof h.dq==='object')n.dq={d:String(h.dq.d||''),ix:(Array.isArray(h.dq.ix)?h.dq.ix:[]).map(x=>num(x)|0).slice(0,3),b:Object.assign({},h.dq.b||{}),done:(Array.isArray(h.dq.done)?h.dq.done:[]).map(x=>num(x)|0)};
