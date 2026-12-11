@@ -3605,6 +3605,28 @@ setInterval(()=>{const m=AR.m;if(m&&m.pve&&m.state==='fight'&&m.deadline&&perfor
 {const _pot=potion;potion=function(){if(AR.m&&arIn()){msg('Läkedrycker är förbjudna i arenan');return}return _pot.apply(this,arguments)}}
 {const _ua=useAb;useAb=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _ua.apply(this,arguments)}}
 {const _uu=ultUse;ultUse=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _uu.apply(this,arguments)}}
+/* v388 arenalistor i topplistan under menyknappen (Robin 14:36): pokalknappen vid
+   minimapen öppnar Raidtopplistan — där ska Arena PvP och Arena PvE också finnas. */
+const ARLB={data:{},t:{}};
+function arlbLoad(f){if(!db||performance.now()-(ARLB.t[f]||-1e9)<20000)return;ARLB.t[f]=performance.now();
+ db.collection('top').orderBy(f,'desc').limit(20).get().then(s2=>{
+  ARLB.data[f]=s2.docs.map(d=>{const v=d.data()||{};return{n:clean(v.n).slice(0,16),c:CL[v.c]?v.c:'krigare',v:num(v[f]),gu:clean(v.gu).slice(0,20)}}).filter(r=>r.v>0);
+  if(pnlK==='raidlb')renderPnl()}).catch(()=>{ARLB.data[f]=[]})}
+{const _rl=PANELS.raidlb;PANELS.raidlb=function(T2){const k=RLB.sel;
+ const arenaTabs=()=>{const row=pnlB.querySelector('div');if(!row)return;
+  for(const [bk,bn] of [['arpvp','Arena PvP'],['arpve','Arena PvE']]){const b=Bt(bn,()=>{RLB.sel=bk;renderPnl()},bk===k?'gold':'');b.classList.add('rlbtab');row.append(b)}};
+ if(k!=='arpvp'&&k!=='arpve'){_rl.apply(this,arguments);try{arenaTabs()}catch(e){}return}
+ T2.textContent='Topplista';
+ pnlB.append(el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'},
+  ...RLB_BOSS.map(([bk,bn])=>{const b=Bt(bn,()=>{RLB.sel=bk;renderPnl()},'');b.classList.add('rlbtab');return b})));
+ arenaTabs();
+ const f=k==='arpvp'?'a1':'ap';arlbLoad(f);const L=ARLB.data[f];
+ pnlB.append(H3(k==='arpvp'?'Arena PvP · rating 1 mot 1':'Arena PvE · bästa nivå i stegen'));
+ if(!db){pnlB.append(Pp('Topplistan kräver inloggning.','small'));return}
+ if(!L){pnlB.append(Pp('Hämtar topplistan …','small'));return}
+ if(!L.length){pnlB.append(Pp('Ingen på listan ännu.','small'));return}
+ pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
+  i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:k==='arpve'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))))}}
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),

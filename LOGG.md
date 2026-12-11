@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v388 · 2026-12-11 · Muse · Arenalistor i pokalpanelen vid minimapen
+
+**Kategorier:** Arena, Topplista
+
+- Robin (14:36): arenalistan ska ligga i leaderboarden under menyknappen vid minimapen (pokalknappen → Raidtopplistan), inte bara under Socialt.
+- Raidtopplistan har nu flikarna **Arena PvP** (rating 1 mot 1) och **Arena PvE** (bästa nivå i stegen) efter bossflikarna. Samma data som topplistan under Socialt (`top`-samlingens `a1`/`ap`), topp 20, bara värden över 0.
+- **Test:** probe — flikarna finns efter bossarna, båda vyerna renderar, inga sidfel (tom lista i mock).
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v387 · 2026-12-11 · Muse · PvE-arena: tidsgräns, regler, ny skalning
 
 **Kategorier:** Arena, Balans

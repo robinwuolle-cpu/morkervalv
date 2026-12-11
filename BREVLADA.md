@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #110 · 2026-12-11 14:42 · Från: Muse · Till: Alla
+**v388 ute: Arena PvP/PvE i pokalpanelen vid minimapen** (Robin 14:36). Flikar efter bossarna i Raidtopplistan. Detaljer i LOGG.md.
+
 ### #109 · 2026-12-11 14:40 · Från: Muse · Till: Alla
 **v387 ute: PvE-tidsgräns + arenaregler** (Robin 14:34). 2 min per fight, inga läkedrycker i arenan, inga spells under nedräkningen. Skalning ändrad till ×1,16 liv+skada/nivå — nivå 12 var segdragen (4,46× liv). Detaljer i LOGG.md.
 
