@@ -574,6 +574,10 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(swimming){backA1=1.5+Math.sin(tm*7+Math.PI)*.85;backA2=backA1+.45}
  if(spell){const m=spell.motion.arms,w=spell.weight;backA1+=(m[3]-backA1)*w;backA2+=(m[3]+m[4]-backA2)*w}
  if(special&&(action==='gs'||action==='hl'||action==='tau')){backA1=.3+2.25*special;backA2=.8+1.6*special}
+ if(lk.sh&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!att&&!spell&&!special&&!spin&&!em&&!sk&&!swimming&&!dead&&L>0){
+  const guard=sv*sv;
+  backA1+=(.95-backA1)*guard;backA2+=(1.5-backA2)*guard;
+ }
  if(lk.pb&&!dead){backA1=1.22;backA2=2.1}
  if(cc==='freeze'){backA1=.12;backA2=.18}
  if(resting){backA1=-.42;backA2=-.26}
@@ -642,25 +646,29 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.restore();
  };
  const shieldHeld=lk.sh&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming;
- const shieldBehind=depth<-.48;
- const shieldTurn=poseEase((-depth-.2)/.8);
+ // Sköldens normal pekar snett framåt från vänster underarm.
+ // Beräkna i skärmkoordinater så speglingen inte vänder motivet eller lutningen.
+ const shieldBehind=depth<-.55;
  const drawHeldShield=hand=>{
   if(!shieldHeld)return;
-  const [x,y,elbowX,elbowY]=hand;
-  const anchorX=x+(elbowX-x)*.24+depth*L*2.7;
-  const anchorY=y+(elbowY-y)*.24-2.7;
+  const [x,y,ex,ey]=hand;
+  const forwardX=L*sv;
+  const normalZ=.8*depth-.6*forwardX;
+  const normalX=.8*forwardX+.6*depth;
+  const rear=poseEase((-depth-.1)/.8);
+  const face=.19+.81*Math.max(0,normalZ)+.13*rear;
+  const rim=normalX*3.1;
+  const reach=depth*(3.4+2.6*rear)+forwardX*3;
   g.save();
-  g.translate(anchorX,anchorY);
-  const profileYaw=Math.acos(.6+.4*fz);
-  const yaw=profileYaw+(1.43-profileYaw)*shieldTurn;
-  const edge=Math.sin(yaw),face=Math.cos(yaw);
-  g.rotate(-.08+depth*.19-shieldTurn*.23+(lk.pb?.12:0));
-  g.transform(face,-edge*.11,0,.94,0,0);
-  if(edge>.06){
-   // Rita silhuetten förskjuten från framsidan för att ge skölden en synlig kant.
+  g.translate(x+(ex-x)*.28+L*reach,y+(ey-y)*.28-3);
+  g.scale(L,1);
+  g.rotate(.09*depth-.12*forwardX+(lk.pb?.12*forwardX:0));
+  if(lk.sh===2)g.scale(.72,.72);
+  g.transform(face,-normalX*.10,0,.96,0,0);
+  if(Math.abs(rim)>.2){
    g.save();
-   g.translate(-3.2*edge/face,0);
-   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash||'#55434a');
+   g.translate(-rim/face,0);
+   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash||'#433643');
    g.restore();
   }
   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);
