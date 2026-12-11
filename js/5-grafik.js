@@ -485,7 +485,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.save();g.globalAlpha*=alpha;g.setTransform(M0);
   if(RL){g.translate(0,-13);g.rotate(RL);g.translate(0,13)}
   const wv=Math.sin(tm*(mv?12:2))*(mv?2.5:1);
-  const trail=-(mv?12:8)*sv;
+  // Positivt lokalt x följer blicken. Samma kontur hamnar bakom ryggen i båda profilerna.
+  const shoulderX=-4*sv,trail=-(mv?21:15)*sv;
   const halfWidth=4.8+3.1*fz;
   const hemX=trail+wv*.35,hemY=-3+wv*.55;
   const color=tier?shadeC(tier.a,tier.k==='robe'||cls==='paladin'?-.05:-.15):
@@ -498,17 +499,17 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    cloth.addColorStop(1,'hsl('+((hue+240)%360)+',80%,52%)');
    g.shadowColor='#e7a6ff';g.shadowBlur=14;
   }else{
-   GW(64);cloth.addColorStop(0,shadeC(color,-.32));
+   GW(64);cloth.addColorStop(0,shadeC(color,-.18));
    cloth.addColorStop(.52,color);cloth.addColorStop(1,shadeC(color,.21));
   }
-  g.beginPath();g.moveTo(-halfWidth,-33);g.lineTo(halfWidth,-33);
-  g.quadraticCurveTo(halfWidth+trail*.28,-18,hemX+halfWidth+2,hemY);
+  g.beginPath();g.moveTo(shoulderX-halfWidth,-33);g.lineTo(shoulderX+halfWidth,-33);
+  g.quadraticCurveTo(shoulderX+halfWidth+trail*.34,-18,hemX+halfWidth+2,hemY);
   g.quadraticCurveTo(hemX,hemY+3,hemX-halfWidth-2,hemY-1);
-  g.quadraticCurveTo(-halfWidth+trail*.5,-18,-halfWidth,-33);g.closePath();
+  g.quadraticCurveTo(shoulderX-halfWidth+trail*.7,-23,shoulderX-halfWidth,-33);g.closePath();
   fs(gearFlash||cloth);g.shadowBlur=0;
   g.strokeStyle='rgba(0,0,0,.24)';g.lineWidth=.9;
   for(const fold of [-.5,.4]){
-   g.beginPath();g.moveTo(fold*halfWidth,-30);
+   g.beginPath();g.moveTo(shoulderX+fold*halfWidth,-30);
    g.quadraticCurveTo(fold*(halfWidth+2)+trail*.4,-16,hemX+fold*(halfWidth+1),hemY-.8);g.stroke();
   }
   g.strokeStyle=lk.m>=2?RAR[Math.min(5,lk.m)].c:'#c9a26a';g.lineWidth=1.2;
