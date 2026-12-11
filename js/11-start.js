@@ -4298,14 +4298,15 @@ if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').t
 function whisperNotify(n,t){
  try{
   if(!window.Notification||Notification.permission!=='granted')return;
-  if(!document.hidden&&document.hasFocus())return;
+  if(!document.hidden)return; /* bara när man är urtabbad (Robin 17:17) */
   const opts={body:String(t).slice(0,140),icon:'icon192.png',badge:'icon192.png',
    tag:'viska-'+n,renotify:true,vibrate:[120,60,120]};
   if(swReg&&swReg.showNotification)swReg.showNotification('💬 '+n+' viskar till dig',opts).catch(()=>{});
   else new Notification('💬 '+n+' viskar till dig',opts);
  }catch(e){}}
 {const _acW=addChat;addChat=function(ch,n,t){_acW(ch,n,t);
- if(ch==='w'&&hero&&n!==hero.name)whisperNotify(n,t)}}
+ if(ch==='w'&&hero&&n!==hero.name&&!String(n).startsWith(hero.name+' →'))
+  whisperNotify((typeof whisperName!=='undefined'&&whisperName)||n,t)}}
 /* klocka i chattfönstret för att slå på aviseringar */
 setTimeout(()=>{try{
  const head=document.querySelector('#portraitChat header');if(!head)return;

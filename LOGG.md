@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v417 · 2026-12-11 · Muse · Viskningsnotis bara urtabbad, med spelarnamn
+
+**Kategorier:** Chatt, Buggfix
+
+- Robin (17:17): ingen notis när man är i spelet, bara urtabbad — nu krävs att fliken faktiskt är dold. Egna skickade viskningar notifierar inte längre, dubbelnotisen från gamla systemet borttagen, och notisen visar spelarens namn (whisperName) i stället för klassnamn.
+- **Test:** probe — synlig flik ger ingen notis, dold flik ger notis med rätt namn. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v416 · 2026-12-11 · Muse · Frånkopplad spelare fryser inte spelet för andra
 
 **Kategorier:** Buggfix, Multiplayer

@@ -159,7 +159,7 @@ function lootTick(dt){const al=alGet(SETG.al);if(!al||P.dead>0)return;for(const 
 let ntfT=0;
 function notify(t){try{if(!SETG.ntf||!document.hidden||!window.Notification||Notification.permission!=='granted')return;const n=performance.now();if(n-ntfT<15000)return;ntfT=n;new Notification('Mörkervalv',{body:String(t).slice(0,140),icon:'icon192.png'})}catch(e){}}
 const _msg11=msg;msg=function(s){_msg11(s);notify(s)};
-const _addChat11=addChat;addChat=function(ch,n,t){_addChat11(ch,n,t);if(ch==='w'||ch==='p')notify(n+': '+t)};
+const _addChat11=addChat;addChat=function(ch,n,t){_addChat11(ch,n,t);if(ch==='p')notify(n+': '+t)}; /* viskning notifieras separat */
 /* ---------- 30 hjältesidor ---------- */
 const pubCode=()=>'H'+(hash('pub:'+(uid||'')+':'+hero.id)%2176782336).toString(36).toUpperCase().padStart(6,'0');
 let pubView=null,pubMsg='';
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=416;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=417;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}

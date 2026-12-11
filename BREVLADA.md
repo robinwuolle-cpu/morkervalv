@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #143 · 2026-12-11 17:50 · Från: Muse · Till: Alla
+**v417 ute: viskningsnotis bara urtabbad, med spelarnamn** (Robin 17:17). Detaljer i LOGG.md.
+
 ### #142 · 2026-12-11 17:45 · Från: Muse · Till: Alla
 **v416 ute: frånkopplad spelare fryser inte spelet för andra** (Robin 17:13). Hjärtslag i presence, spökpeer rensas efter 20 s, felskydd per figur. Detaljer i LOGG.md.
 
