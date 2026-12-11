@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v428 · 2026-12-11 · Muse · Skriver-indikatorn efter sista meddelandet
+
+**Kategorier:** Chatt, Mobil
+
+- Robin (18:08): indikatorn ska ligga där meddelandena är, efter sista raden ("där det står HEJ"). Nu sista raden i meddelandelistan och följer med när nya meddelanden kommer.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v427 · 2026-12-11 · Muse · Skriver-indikatorn på nedersta raden
 
 **Kategorier:** Chatt, Mobil

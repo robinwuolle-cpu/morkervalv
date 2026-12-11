@@ -3955,16 +3955,16 @@ function selectMenuGesture(label){
  /* skriver-indikator i stående chatt (Robin 18:04) */
  const typingEl=el('div',{id:'typingHint',ariaHidden:'true'});
  typingEl.innerHTML='<span id="typingName"></span> skriver<span class="tdots"><i>.</i><i>.</i><i>.</i></span>';
- typingEl.style.cssText='display:none;flex:none;order:2;color:#e8a7d8;font-size:15px;padding:2px 6px';
+ typingEl.style.cssText='display:none;color:#e8a7d8;font-size:15px;padding:6px 9px';
  view.append(typingEl);
  const tstyle=document.createElement('style');
- tstyle.textContent='#portraitChat #clog{order:1}#portraitChat #chat{order:3}#typingHint .tdots i{font-style:normal;animation:tdot 1.2s infinite}#typingHint .tdots i:nth-child(2){animation-delay:.2s}#typingHint .tdots i:nth-child(3){animation-delay:.4s}@keyframes tdot{0%,60%,100%{opacity:.2}30%{opacity:1}}';
+ tstyle.textContent='#typingHint .tdots i{font-style:normal;animation:tdot 1.2s infinite}#typingHint .tdots i:nth-child(2){animation-delay:.2s}#typingHint .tdots i:nth-child(3){animation-delay:.4s}@keyframes tdot{0%,60%,100%{opacity:.2}30%{opacity:1}}';
  document.head.append(tstyle);
  setInterval(()=>{try{
   if(view.hidden){typingEl.style.display='none';return}
   let who=null;
   for(const q of peers.values())if(q.lk&&q.lk.typing&&!q.dummy){who=q;if(typeof whisperTo!=='undefined'&&q.id===whisperTo)break}
-  if(who){typingEl.querySelector('#typingName').textContent=who.n;typingEl.style.display='block'}
+  if(who){typingEl.querySelector('#typingName').textContent=who.n;typingEl.style.display='block';if(feed.lastElementChild!==typingEl){feed.append(typingEl);feed.scrollTop=feed.scrollHeight}}
   else typingEl.style.display='none';
  }catch(e){}},400);
  const fit=()=>{
