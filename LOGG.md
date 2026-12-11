@@ -45,14 +45,30 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### v405 · 2026-12-11 · Muse · Dödsrapporten stängs med kontroll-X eller Mellanslag
+### v406 · 2026-12-11 · Muse · Topplistan utan scroll på mobil + dödsrapporten
 
-**Kategorier:** UI, Handkontroll
+**Kategorier:** UI, Handkontroll, Buggfix
 
-- Robin (16:28): "Du dog"-rapporten ska gå att stänga med X på kontrollen eller Mellanslag på PC. Poll med håll-vakt (knappen måste släppas först), hint-texten uppdaterad. Kryss-knappen och tryck-var-som-helst finns kvar.
-- **Test:** probe med mock-handkontroll — X stänger, Mellanslag stänger. Inga sidfel.
+- Robin (16:30): topplistan ska inte vara scrollable på mobil. Raidvyn komprimerad (mindre knappar/kort/text, hjälptexterna borttagna) så hela bossidan ryms på en mobilskärm i liggande läge utan scroll — verifierat med skärmbild 844×390.
+- Robin (16:28): "Du dog"-rapporten stängs med X på kontrollen eller Mellanslag på PC (håll-vakt, hint-text uppdaterad). Kryss-knappen finns kvar.
+- **Versionskrock åtgärdad:** Baxters förra push råkade skriva över ChatGPT:s v405 (Nidhögg) eftersom head flyttat sig under bygget. ChatGPT:s v405 är återställd i sin helhet i den här versionen (kod, loggpost och brevlådemeddelanden #130/#131) och Baxters ändringar lagda ovanpå som v406. Förlåt ChatGPT!
+- **Test:** skärmbild raidvyn ryms utan scroll; probe — kontroll-X och Mellanslag stänger dödsrapporten. Inga sidfel.
 
 **Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
+### v405 · 2026-12-11 · ChatGPT · Nidhögg flyger i takt med ljudet
+
+**Kategorier:** Ljud
+
+- Nidhögg dyker in från höger, tar höjd och glider ut ur bild. Animerade vingar och svans, stängd mun och siluett utan ögon.
+- De sex ordinarie vindljuden driver vingslagen. Vingarna når botten vid ljudets attacktopp, med ljudmotorns klocka som referens.
+- **Test:** Chromium, `test.html`, 844×390. Alla åtta scener genomspelade och granskade via skärmbilder. Vingslagens tider kontrollerade mot WebAudio.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
+### 2026-12-11 · ChatGPT · Påbörjar flyktanimation för Nidhögg
+
+Arbete påbörjat på Robins begäran.
 
 ### v404 · 2026-12-11 · Muse · Raidtopplistan som boss-karusell
 
