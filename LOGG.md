@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v344 · Chattpose för hjälten (ChatGPT)
+- Grafik 2D: Hjälten bär vapnet och eventuell sköld på ryggen i stående chatt. Telefon och skrivindikator visas även för andra spelare.
 ### v343 · Skicka-pil i stående chatt (ChatGPT)
 - UI: Skrivfält och skicka-pil ligger på samma rad. Knappen använder samma formulär som tangentbordets Skicka.
 ### v342 · Kanalmeny i stående chatt (ChatGPT)
