@@ -544,12 +544,58 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(cc==='freeze'){backA1=.12;backA2=.18}
  if(resting){backA1=-.42;backA2=-.26}
  if(mapStow!=null){backA1=-.22-.38*mapReach;backA2=-.21-2.36*mapReach}
- let bh=null;
- if(!phone){
- const arm=shadeC(robe?ac:acS,-.1),x=-3.5-fz*4.5;
- bh=handTargets?limbTo(x,shY,handTargets[0],3.6,arm):limb(x,shY,backA1*ka,resting?10:7,backA2*ka,resting?11:7,3.6,arm);
- if(att&&staff&&p<.6){g.save();g.globalCompositeOperation='lighter';const gl=(1-p/.6);g.globalAlpha=gl;g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore()}}
- PD(-3.5-fz*4.5,-29.5);
+ let a1,a2,wa;// a in "limb" convention: 0 = straight down, +ve = forward
+ if(phone){const lift=lk.phoneLift??1;a1=.14+1.05*lift;a2=.5+1.58*lift;if(lk.signal){a1=2.05+Math.sin(tm*9)*.28;a2=2.74}}
+ else if(spin>0){a1=Math.PI/2;a2=Math.PI/2;wa=spin*28}
+ else if(att&&melee){const k=p<.28?p/.28:p<.62?(p-.28)/.34:1;const wind=3.7,hit=.75;let s;if(p<.28)s=.35+(wind-.35)*k*k;else if(p<.62){const e=1-Math.pow(1-k,3);s=wind+(hit-wind)*e}else s=hit+(.35-hit)*((p-.62)/.38);a1=s+(-fa)*.35;a2=a1-.25;wa=null}
+ else if(att&&ranged){a1=Math.PI/2-fa;a2=a1}
+ else if(att&&staff){const k=Math.min(1,p/.25);a1=.4+(Math.PI/2-fa*.7-.4+.25)*k;a2=a1-.2*k}
+ else if(em==='jubla'){a1=Math.PI-.4+Math.sin(tm*10+1)*.15;a2=a1}
+ else if(em==='peka'){a1=1.45;a2=1.5}
+ else if(em==='salut'){a1=2.5;a2=-2.7}
+ else if(sk){a1=-1.6;a2=-2.1;if(melee)wa=Math.PI+.5}
+ else if(run&&melee){a1=.52-armBeat*.26;a2=1.42-armBeat*.16;wa=-1.05+armBeat*.08}
+ else if(run){a1=.38-armBeat*.58;a2=a1+1.08}
+ else{a1=armSw*-1+.12;a2=a1+(melee?.65:.4);if(ranged){a1=.2+armSw*-.6;a2=.55}if(staff){a1=1.15+armSw*-.4;a2=.95}}
+ const GX=!dead&&!mounted&&lk.gx?lk.gx:'';let gph=0;
+ if(GX==='herb'){a1=.95+Math.sin(tm*7)*.22;a2=a1+.75}
+ else if(GX==='mine'){gph=(tm/.65)%1;const s2=gph<.62?.5+3*Math.pow(gph/.62,1.4):gph<.74?3.5-2.5*((gph-.62)/.12):1;a1=s2;a2=s2-.25}
+ else if(GX==='fish'||GX==='reel'){a1=1.25+(GX==='reel'?Math.sin(tm*16)*.12:Math.sin(tm*1.5)*.05);a2=1.75}
+ if(swimming){a1=1.52+Math.sin(tm*7)*.85;a2=a1+.45}
+ if(spell){const m=spell.motion.arms,w=spell.weight;a1+=(m[0]-a1)*w;a2+=(m[0]+m[1]-a2)*w}
+ if(special&&(action==='kon'||action==='hj'||action==='tau')){
+  a1=.35+1.85*special;a2=.8+1.5*special;wa=-.95-special*.63;
+ }
+ if(lk.pb&&!dead){a1=.48;a2=1.2;wa=-.92}
+ if(cc==='freeze'){a1=.08;a2=.22}
+ if(resting){a1=-.53;a2=-.38}
+ if(lk.vaultBrush){a1=.1-.5*lk.vaultBrush;a2=.4+2.35*lk.vaultBrush}
+ if(mapStow!=null){
+  const pocket=poseEase((mapAge-.12)/.14);
+  a1=.35-.68*pocket+1.04*mapReach;
+  a2=.55-.43*pocket+2.42*mapReach;
+ }
+ const carry=!resting&&!dead&&!att&&!(spin>0)&&!phone&&!swimming&&!rolling&&!sk&&!em&&!GX&&!spell&&!special&&!cc&&!lk.pb;
+ const carryAngle=depth*1.1-(run?.92:.36)*sv;
+ if(carry){
+  a1-=depth*.25;a2-=depth*.38;
+  if(melee)wa=carryAngle+(run?Math.sin(ph)*.09:0);
+ }
+ // Projektera höger och vänster axel separat från figurens spegling.
+ const fixedPose=phone||resting||juggle||bagPose||mapStow!=null||em==='vinka';
+ const rightNear=fixedPose||L>0;
+ const shoulder=fixedPose?3.6+fz*4.5:3.6*sv-7.5*depth;
+ const farX=-shoulder,nearX=shoulder;
+ const drawArm=(x,near)=>{
+  const right=near===rightNear;
+  const color=near?(robe?ac:acH):shadeC(robe?ac:acS,-.1);
+  const width=near?3.8:3.6;
+  if(handTargets)return limbTo(x,shY,handTargets[near?1:0],width,color);
+  // Dämpa rörelsen i sidled framifrån och bakifrån så handen inte hoppar när speglingen byts.
+  const projected=ka*(fixedPose?1:sv);
+  return limb(x,shY,(right?a1:backA1)*projected,resting?(near?11:10):7,
+   (right?a2:backA2)*projected,resting?(near?12:11):7,width,color);
+ };
  const drawGlove=(hand,far)=>{
   const color=far?shadeC(glove,-.15):glove;
   const [x,y,ex,ey]=hand;
@@ -561,12 +607,11 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.beginPath();g.ellipse(lk.hd?1.2:0,0,3.55,2.85,0,0,7);fs(gearFlash||color,1.1);
   g.restore();
  };
- if(bh)drawGlove(bh,true);
- const drawHeldShield=()=>{
-  if(!lk.sh||!bh||dead||phone||resting||juggle||bagPose||mapStow!=null||swimming)return;
+ const drawHeldShield=hand=>{
+  if(!lk.sh||!hand||dead||phone||resting||juggle||bagPose||mapStow!=null||swimming)return;
   g.save();
   const profile=poseEase((sv-.5)/.5);
-  g.translate(bh[0]-profile*(lk.pb?-5:4)-4*Math.max(0,-depth),bh[1]-3+depth*4);
+  g.translate(hand[0]-profile*(lk.pb?-5:4)-4*Math.max(0,-depth),hand[1]-3+depth*4);
   g.rotate(depth*.55+.12*(1-fz));
   g.scale(.35+.65*fz,.9);
   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);
@@ -576,8 +621,34 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.restore();
  };
 
- const shieldBehindTorso=back||(sv>.7&&!lk.pb);
- if(shieldBehindTorso)drawHeldShield();
+ const drawRightHandGear=(hand,sx2)=>{
+  const [hx2,hy2]=hand;
+ // trail for melee
+ if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=22,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;
+  const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+14,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-4,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
+ if(!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
+  g.save();g.translate(hx2,hy2);GW(16);
+  if(ranged)g.rotate((att?fa:carry?carryAngle:.95*(1-fz)+.15*fz)+Math.PI/2);
+  else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.15+depth*.5:-.15)-Math.PI/2);
+  else g.rotate(wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz));
+  const bowDraw=ranged&&att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
+  h2weapon(wb,wr,lk,tm,c,gearFlash,bowDraw);
+  g.restore();
+ }
+ if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
+ };
+ const bh=phone?null:drawArm(farX,false);
+ if(bh){
+  if(rightNear){
+   if(att&&staff&&p<.6){
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=1-p/.6;
+    g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore();
+   }
+   drawHeldShield(bh);
+  }else drawRightHandGear(bh,farX);
+  drawGlove(bh,true);
+ }
+ PD(farX,-29.5);
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(1,breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
  if(back){
@@ -611,7 +682,6 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  g.restore();
- if(!shieldBehindTorso)drawHeldShield();
  // ---------- head ----------
  const hy=-44+(resting?0:mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3);
  const headTurn=run?sv:0,hx=1+2.4*headTurn;
@@ -672,60 +742,10 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  g.restore();
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}g.restore();return}
- let a1,a2,wa;// a in "limb" convention: 0 = straight down, +ve = forward
- if(phone){const lift=lk.phoneLift??1;a1=.14+1.05*lift;a2=.5+1.58*lift;if(lk.signal){a1=2.05+Math.sin(tm*9)*.28;a2=2.74}}
- else if(spin>0){a1=Math.PI/2;a2=Math.PI/2;wa=spin*28}
- else if(att&&melee){const k=p<.28?p/.28:p<.62?(p-.28)/.34:1;const wind=3.7,hit=.75;let s;if(p<.28)s=.35+(wind-.35)*k*k;else if(p<.62){const e=1-Math.pow(1-k,3);s=wind+(hit-wind)*e}else s=hit+(.35-hit)*((p-.62)/.38);a1=s+(-fa)*.35;a2=a1-.25;wa=null}
- else if(att&&ranged){a1=Math.PI/2-fa;a2=a1}
- else if(att&&staff){const k=Math.min(1,p/.25);a1=.4+(Math.PI/2-fa*.7-.4+.25)*k;a2=a1-.2*k}
- else if(em==='jubla'){a1=Math.PI-.4+Math.sin(tm*10+1)*.15;a2=a1}
- else if(em==='peka'){a1=1.45;a2=1.5}
- else if(em==='salut'){a1=2.5;a2=-2.7}
- else if(sk){a1=-1.6;a2=-2.1;if(melee)wa=Math.PI+.5}
- else if(run&&melee){a1=.52-armBeat*.26;a2=1.42-armBeat*.16;wa=-1.05+armBeat*.08}
- else if(run){a1=.38-armBeat*.58;a2=a1+1.08}
- else{a1=armSw*-1+.12;a2=a1+(melee?.65:.4);if(ranged){a1=.2+armSw*-.6;a2=.55}if(staff){a1=1.15+armSw*-.4;a2=.95}}
- const GX=!dead&&!mounted&&lk.gx?lk.gx:'';let gph=0;
- if(GX==='herb'){a1=.95+Math.sin(tm*7)*.22;a2=a1+.75}
- else if(GX==='mine'){gph=(tm/.65)%1;const s2=gph<.62?.5+3*Math.pow(gph/.62,1.4):gph<.74?3.5-2.5*((gph-.62)/.12):1;a1=s2;a2=s2-.25}
- else if(GX==='fish'||GX==='reel'){a1=1.25+(GX==='reel'?Math.sin(tm*16)*.12:Math.sin(tm*1.5)*.05);a2=1.75}
- if(swimming){a1=1.52+Math.sin(tm*7)*.85;a2=a1+.45}
- if(spell){const m=spell.motion.arms,w=spell.weight;a1+=(m[0]-a1)*w;a2+=(m[0]+m[1]-a2)*w}
- if(special&&(action==='kon'||action==='hj'||action==='tau')){
-  a1=.35+1.85*special;a2=.8+1.5*special;wa=-.95-special*.63;
- }
- if(lk.pb&&!dead){a1=.48;a2=1.2;wa=-.92}
- if(cc==='freeze'){a1=.08;a2=.22}
- if(resting){a1=-.53;a2=-.38}
- if(lk.vaultBrush){a1=.1-.5*lk.vaultBrush;a2=.4+2.35*lk.vaultBrush}
- if(mapStow!=null){
-  const pocket=poseEase((mapAge-.12)/.14);
-  a1=.35-.68*pocket+1.04*mapReach;
-  a2=.55-.43*pocket+2.42*mapReach;
- }
- const carry=!resting&&!dead&&!att&&!(spin>0)&&!phone&&!swimming&&!rolling&&!sk&&!em&&!GX&&!spell&&!special&&!cc&&!lk.pb;
- const carryAngle=depth*1.1-(run?.92:.36)*sv;
- if(carry){
-  a1-=depth*.25;a2-=depth*.38;
-  if(melee)wa=carryAngle+(run?Math.sin(ph)*.09:0);
- }
- const sx2=3.6+fz*4.5,arm=robe?ac:acH;
- const fh=handTargets?limbTo(sx2,shY,handTargets[1],3.8,arm):limb(sx2,shY,a1*ka,resting?11:7,a2*ka,resting?12:7,3.8,arm);
- const hx2=fh[0],hy2=fh[1];
- // trail for melee
- if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=22,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;
-  const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+14,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-4,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
- if(!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
-  g.save();g.translate(hx2,hy2);GW(16);
-  if(ranged)g.rotate((att?fa:carry?carryAngle:.95*(1-fz)+.15*fz)+Math.PI/2);
-  else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.15+depth*.5:-.15)-Math.PI/2);
-  else g.rotate(wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz));
-  const bowDraw=ranged&&att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
-  h2weapon(wb,wr,lk,tm,c,gearFlash,bowDraw);
-  g.restore();
- }
- if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
- drawGlove(fh,false);PD(sx2,-29.5);
+ const fh=drawArm(nearX,true),hx2=fh[0],hy2=fh[1];
+ if(rightNear)drawRightHandGear(fh,nearX);
+ else drawHeldShield(fh);
+ drawGlove(fh,false);PD(nearX,-29.5);
  if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}if(back)backLayer();
  if(mapAge>=.29){
   const width=3+mapUnroll*(hx2-(bh?.[0]??-12)-5);
@@ -751,7 +771,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}
  if(bagPose){
-  g.save();g.setTransform(M0);drawBagProp(bagPose,tm);g.restore();
+  g.save();g.setTransform(M0);
+  if(bagPose.id){
+   const [x,y]=bagPose.hands[1];
+   g.globalAlpha*=bagPose.lift;
+   g.font='18px sans-serif';g.textAlign='center';g.textBaseline='bottom';
+   g.fillText(menuGestureIcons[bagPose.id-1],x,y-3);
+  }else drawBagProp(bagPose,tm);
+  g.restore();
  }
  if(juggle){
   g.save();g.setTransform(M0);
@@ -776,25 +803,36 @@ function drawTypingDots(x,y,look,tm){
  }
  g.restore();
 }
+const BAG_CLOSE_TIME=.72;
 function bagSearchPose(age,closing){
- const lift=poseEase((age-(closing??0))/.36)*(closing==null?1:1-poseEase(closing/.48));
- const elapsed=Math.max(0,age-.42),cycleTime=1.35,phase=(elapsed%cycleTime)/cycleTime;
- const item=closing==null&&age>.42?Math.floor(elapsed/cycleTime)%3:-1;
- const reach=item<0?0:Math.sin(Math.PI*phase)**1.4;
- const x=6+5*lift,y=-13-9*lift;
- return {x,y,lift,item,reach,hands:[[x-10*lift,y-3],[x+5+reach*3,y-3-reach*18]]};
+ const opened=age-(closing??0);
+ const lift=poseEase(opened/.48)*(closing==null?1:1-poseEase(closing/BAG_CLOSE_TIME));
+ const elapsed=Math.max(0,age-.55),cycle=1.55,phase=elapsed%cycle;
+ const item=closing==null&&age>=.55?Math.floor(elapsed/cycle)%3:-1;
+ const reach=item<0?0:poseEase((phase-.16)/.27)*(1-poseEase((phase-.99)/.31));
+ const rummage=item<0?0:Math.sin(phase*34)*(1-poseEase(phase/.22));
+ const swing=Math.sin(Math.PI*lift);
+ const x=8-8*lift,y=-13-12*lift-6*swing;
+ const propX=x+8+reach*19,propY=y-5-reach*20;
+ return {x,y,lift,item,reach,rummage,propX,propY,hands:[[x-13*lift,y-3],
+  [propX,propY+3+4*rummage]]};
 }
 function drawBagProp(pose,tm){
- const {x,y,lift,item,reach}=pose;
- g.save();g.translate(x,y);g.scale(.25+.75*lift,.25+.75*lift);
+ const {x,y,lift,item,reach,rummage,propX,propY}=pose;
+ g.save();g.translate(x,y);g.rotate(.26*(1-lift)+rummage*.045);g.scale(.3+.98*lift,.3+.98*lift);
  g.globalAlpha*=lift;
  g.beginPath();g.moveTo(-9,-5);g.quadraticCurveTo(-17,5,-12,16);
- g.quadraticCurveTo(0,23,12,16);g.quadraticCurveTo(17,5,9,-5);g.closePath();fs('#9c6644',1.5);
+ g.quadraticCurveTo(0,23,12,16);g.quadraticCurveTo(17,5,9,-5);g.closePath();
+ const cloth=g.createLinearGradient(-14,0,14,0);
+ cloth.addColorStop(0,'#64412f');cloth.addColorStop(.45,'#bc8855');cloth.addColorStop(1,'#805136');
+ fs(cloth,1.5);
+ g.strokeStyle='#e2b87b';g.lineWidth=.85;g.setLineDash([1.5,1.4]);
+ g.beginPath();g.moveTo(-8,3);g.quadraticCurveTo(-14,12,-7,16);g.stroke();g.setLineDash([]);
  g.beginPath();g.ellipse(0,-4,10,3.8,0,0,7);fs('#382624',1.4);
  g.strokeStyle='#d5a862';g.lineWidth=1.3;g.beginPath();g.moveTo(-11,1);g.quadraticCurveTo(0,5,11,1);g.stroke();
  g.restore();
  if(item<0||reach<.13)return;
- g.save();g.translate(x+5+reach*3,y-8-reach*18);g.globalAlpha*=poseEase(reach/.3);
+ g.save();g.translate(propX,propY);g.scale(1.38,1.38);g.globalAlpha*=poseEase(reach/.3);
  if(item===1){
   g.rotate(-1.3);g.scale(.56,.56);
   h2weapon('Svärd',0,{},tm,CL.krigare,null);
@@ -818,6 +856,20 @@ function drawBagProp(pose,tm){
 function drawBagHero(x,y,cls,race,look,tm,age,closing){
  const bagPose=bagSearchPose(age,closing);
  drawPhonePoseHero(x,y,cls,race,{...look,bagPose,phone:0,em:'',pa:null,tau:0,sk:0},
+  Math.PI/2,0,0,0,0,false,tm,null);
+}
+const MENU_GESTURES={
+ 'Mest använt':{id:1,icon:'✦'},Hjälten:{id:2,icon:'🛡️'},Äventyr:{id:3,icon:'🧭'},
+ 'PvP och socialt':{id:4,icon:'⚔️'},'Yrken och belöningar':{id:5,icon:'🔨'},
+ Verktyg:{id:6,icon:'🔧'},Övrigt:{id:7,icon:'✨'}
+};
+const menuGestureIcons=Object.values(MENU_GESTURES).map(({icon})=>icon);
+const MENU_GESTURE_TIME=1.1;
+function drawMenuHero(x,y,cls,race,look,tm,id,age){
+ const lift=poseEase(age/.25)*(1-poseEase((age-.72)/.38));
+ const liftX=14+lift*(id===4?13:9),liftY=-20-lift*(id===3?27:18);
+ const motion={hands:[[-11,-18],[liftX,liftY]],lift,id};
+ drawPhonePoseHero(x,y,cls,race,{...look,bagPose:motion,phone:0,em:'',pa:null,tau:0,sk:0},
   Math.PI/2,0,0,0,0,false,tm,null);
 }
 function drawMapHero(x,y,cls,race,look,f,hurt,tm,age){

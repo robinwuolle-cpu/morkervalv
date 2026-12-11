@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v366 · Väskan, menygester och högerhandsgrepp (ChatGPT)
+- Grafik 2D: Hjälten lyfter en större säck, rotar och håller upp fynden längre. Väskan har en animerad förhandsvisning i panelhuvudet.
+- Grafik 2D, UI, Nätverk: Alla huvudmenykategorier har hjältegester i världen och i panelhuvudet. Kategorierna går att välja även på dator.
+- Grafik 2D: Armarna projiceras efter hjältens riktning och vapnet följer den anatomiska högerhanden när figuren speglas.
 ### v365 · 2026-12-11 · Claude · Steg 3 (den del som inte kräver Firebase-konsolen)
 
 **Kategorier:** Nätverk, Buggfix, Flerspelare
