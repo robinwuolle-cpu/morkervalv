@@ -3249,13 +3249,15 @@ atkAimOk=function(){return false};
  #portraitChat #clog{flex:1;min-height:0;height:auto;font-size:16px;line-height:1.35;padding:0;overscroll-behavior:contain}
  #portraitChat #clog>div{border:1px solid var(--line);border-radius:11px;background:#231a15;padding:6px 9px;margin:4px 0}
  #portraitChat #chat{position:static;width:100%;margin:0;max-width:none;flex:none}
- #portraitChat #chat>.crow:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:6px;padding:0;border:0;background:none}
+ #portraitChat #chat>.crow:first-child{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;padding:0;border:0;background:none}
  #portraitChat #chSel,#portraitChannels[hidden]{display:none!important}
  #portraitChannels{display:flex;flex-wrap:wrap;gap:4px;flex:none}
  #portraitChat header button,#portraitChannels button{min-height:44px}
- #portraitChat #chatIn{width:100%;min-height:44px;font-size:16px}
- #portraitChat #chat button[type=submit]{min-height:44px;margin:0}
- #portraitChat #chatClose,#portraitChat #emoRow{display:none!important}
+ #portraitChat #chatIn{flex:1 1 0;min-width:0;width:auto;min-height:44px;font-size:16px}
+ #portraitChat #chat button[type=submit]{order:1;display:grid;place-items:center;flex:0 0 44px;min-height:44px;margin:0;padding:0;font-size:0}
+ #portraitChat #chat button[type=submit]::after{content:"↑";font-size:23px}
+ #portraitChat #micB{flex:0 0 44px;min-width:44px;padding:0}
+ #portraitChat #chClose,#portraitChat #emoRow{display:none!important}
  `;
  document.head.append(style);
  const fit=()=>{
