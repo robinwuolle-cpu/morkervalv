@@ -1817,16 +1817,14 @@ requestAnimationFrame(frame);
    ['bPar',place(cx,cy,defenseRadius,130,defenseSize),defenseSize],
    ['bRace',place(cx,cy,R2,130,D),D],
   ])css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${size}px;height:${size}px}`);
-  const U=Math.max(42,Math.round(44*k));
-  // ult i yttre bågen ovanför; hålls under minikartan så att hudfit inte krymper hela klustret
-  const P=Math.max(42,Math.round(44*k)),xr=cx+R2+Math.round(D/2)+Math.round(14*k);
-  {let p=place(cx,cy,R2,108,U);const tr=document.querySelector('.tr'),trB=tr?tr.getBoundingClientRect().bottom:0,maxB=h-(trB>0?trB:110)-12-U;
-   // får den inte plats under minikartan (korta skärmar) hamnar den på nedre raden bredvid dryck och mat
-   if(p.b>maxB)p={r:xr+2*(P+Math.round(8*k)),b:8};
-   css.push(`#pad #bUlt{right:${p.r}px;bottom:${p.b}px;width:${U}px;height:${U}px}`)}
-  // drycken sitter som i DI: vid högerkanten direkt ovanför attackknappen, med antalsiffra (#potN)
-  css.push(`#pad #bPot{right:6px;bottom:${6+A+Math.round(10*k)}px;width:${P}px;height:${P}px}`);
-  css.push(`#pad #bQk{right:${xr}px;bottom:8px;width:${P}px;height:${P}px}`);
+  // Lägg ult och mat längs bågens vänsterkant, ovanför chatten.
+  const utilitySize=Math.max(42,Math.round(44*k));
+  const utilityRight=Math.round(cx+R1+48-utilitySize/2);
+  css.push(`#pad #bPot{right:6px;bottom:${6+A+Math.round(10*k)}px;width:${utilitySize}px;height:${utilitySize}px}`);
+  ['bUlt','bQk'].forEach((id,i)=>{
+   const bottom=Math.round(145*k+i*(utilitySize+8)-utilitySize/2);
+   css.push(`#pad #${id}{right:${utilityRight}px;bottom:${bottom}px;width:${utilitySize}px;height:${utilitySize}px}`);
+  });
   css.push(`#pad #bPar{border-color:#e8e1cf}#pad #bRoll{border-color:#7fd0ff}#pad #bRace{border-color:#d9a441}`);
   st.textContent=css.join('\n');
  };
@@ -3200,5 +3198,79 @@ atkAimOk=function(){return false};
   const categories=el('nav',{className:'menuCategories',ariaLabel:'Menykategorier'},...buttons);
   pnlB.prepend(categories);
   select(0);
+ };
+}
+
+/* Stående touchläge använder samma chattlogg och skrivfält som spelet. */
+{
+ const portrait=matchMedia('(pointer:coarse) and (orientation:portrait)');
+ const windowChat=document.querySelector('.chw');
+ const feed=$('#clog');
+ const feedHome=document.createComment('chattlogg');
+ const formHome=document.createComment('chattformulär');
+ feed.before(feedHome);
+ chatF.before(formHome);
+ const view=el('section',{id:'portraitChat',ariaLabel:'Chatt',hidden:true},el('h2',{textContent:'Chatt'}));
+ document.body.append(view);
+ const style=el('style');
+ style.textContent=`
+ #portraitChat[hidden]{display:none}
+ #portraitChat{position:fixed;inset:0 0 auto;z-index:90;height:var(--chat-height,100dvh);display:flex;flex-direction:column;gap:8px;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  box-sizing:border-box;background:#140e0d;pointer-events:auto}
+ #portraitChat h2{flex:none;color:var(--gold);font-size:20px;margin:0;padding:4px 0;border-bottom:1px solid var(--line)}
+ #portraitChat #clog{flex:1;min-height:0;height:auto;font-size:16px;line-height:1.35;padding:0;overscroll-behavior:contain}
+ #portraitChat #clog>div{border:1px solid var(--line);border-radius:11px;background:#231a15;padding:6px 9px;margin:4px 0}
+ #portraitChat #chat{position:static;width:100%;margin:0;max-width:none;flex:none}
+ #portraitChat #chat .crow:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #portraitChat #chSel{grid-column:1/-1;justify-self:start;max-width:100%}
+ #portraitChat #chatIn{width:100%;min-height:44px;font-size:16px}
+ #portraitChat #chatClose,#portraitChat #emoRow{display:none}
+ `;
+ document.head.append(style);
+ const fit=()=>{
+  const vv=window.visualViewport;
+  view.style.setProperty('--chat-height',Math.round(vv?vv.height:innerHeight)+'px');
+  if(!view.hidden)feed.scrollTop=feed.scrollHeight;
+ };
+ let wasOpen=false;
+ const close=closeChat;
+ closeChat=function(){
+  if(view.hidden)return close();
+  renderChatLog();
+ };
+ const sync=()=>{
+  const active=portrait.matches&&document.body.classList.contains('playing');
+  if(active===!view.hidden)return;
+  if(active){
+   wasOpen=!chatF.hidden;
+   view.append(feed,chatF);
+   view.hidden=false;
+   windowChat.inert=true;
+   chatF.hidden=false;
+   $('#chSel').value=chatCh;
+   placeChat();
+   renderChatLog();
+   fit();
+  }else{
+   chatIn.blur();
+   feedHome.after(feed);
+   formHome.after(chatF);
+   windowChat.inert=false;
+   view.hidden=true;
+   chatF.hidden=!wasOpen;
+   placeChat();
+   renderChatLog();
+  }
+ };
+ portrait.addEventListener('change',sync);
+ window.visualViewport?.addEventListener('resize',fit);
+ addEventListener('resize',()=>{sync();fit()});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+ sync();
+ // Behåll helskärm där den stöds, men låt användaren vrida till chatten.
+ lockLandscape=function(){
+  if(!matchMedia('(pointer:coarse)').matches)return;
+  try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{});}catch(e){}
  };
 }

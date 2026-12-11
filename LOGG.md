@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v339 · Stående mobilchatt (ChatGPT)
+- UI: Vrid telefonen till stående för chatt på hela skärmen. Vrid tillbaka för spelvyn. Mat och ult flyttas upp längs stridsbågen och ger plats åt chatten i mitten.
 ### v338 · Förfinad stridsbåge (ChatGPT)
 - UI: Mobilens tidigare båge är tillbaka med Dodge och Parera i en innerbåge närmare attack. Mat och rasförmåga har egna knappar igen.
 ### v337 · Kompakt actionbar på mobil (ChatGPT)
