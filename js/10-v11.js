@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=348;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=349;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2964,11 +2964,10 @@ let H2OLD=0;
  }catch(e){}return r}}
 /* ---------- /v187 simma/stun/freeze ---------- */
 drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const l=lk||{};
- if(H2OLD||(typeof SETG!=='undefined'&&SETG.oldFig))return drawHeroOld.apply(this,arguments);
- if(typeof SETG!=='undefined'&&SETG.rigFig===0)return drawHero2Old.apply(this,arguments); // opt-out: gamla rig-stilen
  const player=!ref||ref===P||peers.get(ref.id)===ref;
- const special=l.mon||l.mo||l.sw||l.cc||l.pb||l.tau||l.pa||l.sm||l.ins;
- if(player&&!special)return drawPhonePoseHero.apply(this,arguments);
+ if(player&&!l.mon)return drawPhonePoseHero.apply(this,arguments);
+ if(H2OLD||(typeof SETG!=='undefined'&&SETG.oldFig))return drawHeroOld.apply(this,arguments);
+ if(typeof SETG!=='undefined'&&SETG.rigFig===0)return drawHero2Old.apply(this,arguments);
  return drawHero2.apply(this,arguments)};
 
 {const _dp=drawPortrait;drawPortrait=function(){H2OLD=1;try{return _dp.apply(this,arguments)}finally{H2OLD=0}}}

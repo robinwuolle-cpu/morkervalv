@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v349 · Samma basfigur i specialposer (ChatGPT)
+- Grafik 2D: Samma figur vid simning, besvärjelser, block, stun och frysning. Dodge återgår till låg undanglidning. Stabilare svärdsgrepp vid löpning, mjukare vändningar och skölden följer armen.
 ### v348 · Telefonposen finjusterad (ChatGPT)
 - Grafik 2D: Hjälten lutar huvudet mot telefonen som hålls framför kroppen. Den andra handens pekfinger rör sig mot skärmen när spelaren skriver.
 ### v347 · Figurstilen från chattposen blir standard (ChatGPT)
