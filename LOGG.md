@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v425 · 2026-12-11 · Muse · Hjälmen i avskedet ritas på riktigt
+
+**Kategorier:** Buggfix, Animationer
+
+- Robin (17:59, foto av chatten): `Fel: drawHeroHelmet is not defined`. Rotorsaken till allt: avskedsanimationens hjälm-drop anropade en funktion som aldrig definierats — varje gång kompisen bar hjälm kastades felet mitt i ritningen med obalanserad canvas-skala, vilket zoomade sönder bilden (v422/v423 skyddade följderna). Nu definierad och hjälmen ritas.
+- **Test:** probe — avsked med hjälm genom hela animationen utan fel.
+
+**Filer:** `js/5-grafik.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v424 · 2026-12-11 · Muse · Fel skrivs i chatten
 
 **Kategorier:** Buggfix, Diagnostik

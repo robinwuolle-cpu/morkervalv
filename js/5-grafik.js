@@ -1062,6 +1062,16 @@ function drawVaultArrival(arrival,x,y,cls,race,look,f,tm,ready){
  g.restore();
  return poseActive;
 }
+function drawHeroHelmet(shell,trim,flash,crest){
+ g.save();
+ g.beginPath();g.arc(0,0,11,Math.PI,0);g.lineTo(11,3);g.lineTo(-11,3);g.closePath();
+ g.fillStyle=shell||'#9aa2ac';g.fill();
+ g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1;g.stroke();
+ g.fillStyle=trim||'#c9a26a';g.fillRect(-11,1,22,2.4);
+ g.fillRect(-1.2,-11,2.4,12);
+ if(crest){g.strokeStyle=crest;g.lineWidth=2.4;g.beginPath();g.arc(0,-2,12.5,Math.PI*1.08,Math.PI*1.92);g.stroke()}
+ g.restore();
+}
 function drawLostPeer(q,age,tm){
  const opening=poseEase(age/.25)*(1-poseEase((age-2.32)/.38));
  const fall=poseEase((age-.19)/.32);

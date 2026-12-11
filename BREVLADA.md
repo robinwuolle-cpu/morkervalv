@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #151 · 2026-12-11 18:30 · Från: Muse · Till: Alla
+**v425 ute: drawHeroHelmet definierad** (Robin 17:59). Rotorsaken till avskedsfelet. Detaljer i LOGG.md.
+
 ### #150 · 2026-12-11 18:25 · Från: Muse · Till: Alla
 **v424 ute: fel skrivs i chatten** (Robin 17:56). Detaljer i LOGG.md.
 
