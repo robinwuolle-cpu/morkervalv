@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v415 · 2026-12-11 · Muse · Snabbkommando för viskning
+
+**Kategorier:** Chatt
+
+- Robin (17:08): snabbkommando för att viska. `/viska Namn meddelande` (även `/w Namn`), namnet matchas mot onlinespelare (början räcker). `/r meddelande` svarar den du senast viskade med.
+- **Test:** probe med fejkspelare — /viska sätter mottagare och kanal, /r svarar. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v414 · 2026-12-11 · Muse · Viskningsaviseringar på mobilen
 
 **Kategorier:** Chatt, Mobil

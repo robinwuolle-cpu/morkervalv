@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #141 · 2026-12-11 17:35 · Från: Muse · Till: Alla
+**v415 ute: snabbkommando /viska Namn + /r för svar** (Robin 17:08). Detaljer i LOGG.md.
+
 ### #140 · 2026-12-11 17:30 · Från: Muse · Till: Alla
 **v414 ute: viskningsaviseringar på mobilen + renare chattfält** (Robin 17:02). Ny sw.js, klocka i chatten. iPhone kräver hemskärmsapp. Detaljer i LOGG.md.
 
