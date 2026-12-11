@@ -651,8 +651,18 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   const anchorY=y+(elbowY-y)*.24-2.7;
   g.save();
   g.translate(anchorX,anchorY);
+  const profileYaw=Math.acos(.6+.4*fz);
+  const yaw=profileYaw+(1.43-profileYaw)*shieldTurn;
+  const edge=Math.sin(yaw),face=Math.cos(yaw);
   g.rotate(-.08+depth*.19-shieldTurn*.23+(lk.pb?.12:0));
-  g.scale((.62+.38*fz)*(1-.70*shieldTurn),.94);
+  g.transform(face,-edge*.11,0,.94,0,0);
+  if(edge>.06){
+   // Rita silhuetten förskjuten från framsidan för att ge skölden en synlig kant.
+   g.save();
+   g.translate(-3.2*edge/face,0);
+   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash||'#55434a');
+   g.restore();
+  }
   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);
   g.restore();
  };
