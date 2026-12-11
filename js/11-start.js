@@ -61,7 +61,7 @@ const LORE=[
  {d:9,t:['I sin sal väntar Ärkedemonens fyra väktare,','hungriga på själar.']},
  {d:10,t:['Kronstad behöver en hjälte.','Ilvara har kallat på dig.']}];
 const LR={on:0,i:0,t:0,el:null,cv:null,cx:null,last:0,pt:[],stars:null};
-function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=null;LR.last=performance.now();
+function loreShow(){if(LR.on)return;lsScoreFetch();LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=null;LR.last=performance.now();
  const ov=el('div',{id:'loreOv',style:'position:fixed;inset:0;z-index:100001;background:#000;touch-action:none;user-select:none'});
  const cv=el('canvas',{style:'position:absolute;inset:0;width:100%;height:100%'});
  const sk=el('button',{type:'button',className:'btn',textContent:'Hoppa över',style:'position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;min-height:40px;opacity:.85'});
@@ -70,7 +70,7 @@ function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=n
  ov.append(cv,sk);document.body.append(ov);LR.el=ov;LR.cv=cv;LR.cx=cv.getContext('2d');
  LR.stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random()*.75,r:Math.random()*1.4+.3,p:Math.random()*6.28}));
  requestAnimationFrame(loreFrame)}
-function loreEnd(){if(!LR.on)return;LR.on=0;LR.outgoing=null;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;}
+function loreEnd(){if(!LR.on)return;lsScoreStop(AC?.currentTime);LR.on=0;LR.outgoing=null;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;}
 // Målpunkt, åkriktning och zoom för varje scen. Det målade området har marginal för kameran.
 const loreCamera=[
  [.50,.45,0,-.013,.09],[.45,.49,.038,0,.06],
@@ -1593,12 +1593,61 @@ LSND[7]=t=>{LSND0[7](t);
  lsBird(t+5.6,.03);lsBird(t+7,.026);
  [5233,6272,7840].forEach((f,i)=>lsTone(t+loreTitleCue+i*.05,f,1.6,{v:.018,a:.004,sus:.1,rv:.85}))};
 
+// Gryning över Kronstad: åtta orkestrerade avsnitt om 12 sekunder i samma fil.
+const lsScoreURL='lore/gryning-over-kronstad.mp3?v=1';
+const lsScoreSlot=12;
+let lsScoreRequest,lsScoreBuffer,lsScoreLoading=false,lsScoreSource;
+function lsScoreFetch(){
+ if(!lsScoreRequest)lsScoreRequest=fetch(lsScoreURL)
+  .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+}
+function lsScoreDecode(){
+ if(lsScoreBuffer||lsScoreLoading)return;
+ lsScoreFetch();
+ lsScoreLoading=true;
+ lsScoreRequest.then(data=>data?AC.decodeAudioData(data.slice(0)):null)
+  .then(buffer=>{if(buffer?.duration>=lsScoreSlot*LORE.length-.05)lsScoreBuffer=buffer})
+  .catch(()=>{}).finally(()=>{lsScoreLoading=false});
+}
+function lsScoreStop(t){
+ if(!lsScoreSource)return;
+ const {source,gain}=lsScoreSource;lsScoreSource=null;
+ if(t==null)return;
+ gain.gain.cancelScheduledValues(t);
+ gain.gain.setTargetAtTime(0,t,.045);
+ try{source.stop(t+.23)}catch(e){}
+}
+const lsScoreEffects=[
+ t=>{[.8,2.9,5.1,7.4].forEach(d=>lsDrop(t+d,.03));lsWind(t+1,7,.015)},
+ t=>{[1.4,3.4,5.8].forEach(d=>lsBird(t+d,.021))},
+ t=>{lsHit(t+2.2,.36);lsHit(t+5.2,.45);lsCrackle(t+1,22,6,900,.032)},
+ t=>{lsWind(t+.5,7,.026);lsRoar(t+4.4)},
+ t=>{lsBird(t+3.6,.02);lsWind(t+1,7,.015)},
+ t=>{[.65,1.45,2.2,3.7,4.8,5.8,7.1].forEach(d=>lsNoise(t+d,.16,{f:3900,q:6,v:.05,rv:.6}));
+  lsCrackle(t+2.2,22,5.8,1100,.03)},
+ t=>{loreGuardianCue.forEach((d,i)=>{lsChain(t+d,.032+i*.003);lsHit(t+d,.24+i*.07)})},
+ t=>{lsBird(t+2,.018);lsBird(t+3.3,.018);lsTone(t+loreTitleCue,2637,.85,{v:.018,rv:.7})}
+];
+LSND.forEach((fallback,i)=>{LSND[i]=t=>{
+ if(!lsScoreBuffer){fallback(t);return}
+ lsScoreStop(t);
+ const source=AC.createBufferSource(),gain=AC.createGain();
+ const duration=Math.min(lsScoreSlot,lsScoreBuffer.duration-i*lsScoreSlot);
+ const offset=LR.t;
+ source.buffer=lsScoreBuffer;source.connect(gain);gain.connect(LR.bus);
+ gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.32,t+.12);
+ source.onended=()=>{source.disconnect();gain.disconnect();if(lsScoreSource?.source===source)lsScoreSource=null};
+ source.start(t,i*lsScoreSlot+offset,duration-offset);
+ lsScoreSource={source,gain};
+ lsScoreEffects[i](t);
+}});
+
 // berättarrösten: svensk kvinnoröst om enheten har en
 let lsVoice=null;
 function lsPickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^sv/i.test(v.lang));const fem=/alva|hedvig|klara|sofie|astrid|elin|emma|maja|female|kvinna|google svenska|sv-se-standard-a|sv-se-wavenet-a/i;const nat=/natural|neural|online|google/i;lsVoice=vs.find(v=>nat.test(v.name)&&fem.test(v.name))||vs.find(v=>/google/i.test(v.name))||null}catch(e){lsVoice=null}return lsVoice}
 try{if(window.speechSynthesis){lsPickVoice();speechSynthesis.addEventListener('voiceschanged',lsPickVoice)}}catch(e){}
 function lsSpeak(text){LR.spDone=1;if(!window.speechSynthesis||!(SETG.sfx||SETG.mus))return 0;const v=lsVoice||lsPickVoice();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='sv-SE';if(v)u.voice=v;u.rate=.9;u.pitch=1.08;u.volume=1;LR.spDone=0;u.onend=u.onerror=()=>{LR.spDone=1};speechSynthesis.speak(u);return 1}catch(e){LR.spDone=1;return 0}}
-function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();auInit();if(!LR.bus||LR.bus.context!==AC){LR.bus=AC.createGain();LR.bus.connect(AUD.m)}LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(2.6,AC.currentTime)}catch(e){}}
+function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();auInit();if(!LR.bus||LR.bus.context!==AC){LR.bus=AC.createGain();LR.bus.connect(AUD.m)}LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(2.6,AC.currentTime);LR.scoreDeadline=performance.now()+1400;lsScoreDecode()}catch(e){}}
 {const _ls=loreShow;loreShow=function(){_ls.apply(this,arguments);LORE.forEach((s,i)=>s.d=LR.base[i]);LR.said=-1;const act=navigator.userActivation&&navigator.userActivation.isActive;LR.wait=act?0:1;if(!LR.wait)lsStart();
  if(LR.el){LR.el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();return}try{speechSynthesis.cancel()}catch(e2){}LR.spDone=1},true);LR.el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();auUnlock();lsStart()}},true)}}}
 {const _le=loreEnd;loreEnd=function(){try{speechSynthesis.cancel()}catch(e){}try{if(LR.bus&&AC){LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(LR.bus.gain.value,AC.currentTime);LR.bus.gain.linearRampToValueAtTime(0,AC.currentTime+1.2)}}catch(e){}LR.wait=0;return _le.apply(this,arguments)}}
@@ -1608,6 +1657,9 @@ function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.A
   const fs=Math.max(30,Math.min(78,w/10));c.textAlign='center';c.textBaseline='middle';c.font='800 '+fs+'px Cinzel,serif';c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=18;c.fillStyle='#f6dca0';c.fillText('MÖRKERVALV',w/2,h*.4);c.shadowBlur=0;
   c.globalAlpha=.55+.45*Math.sin(tm*3);c.font='700 '+Math.max(14,fs*.28)+'px "Alegreya Sans",sans-serif';c.fillStyle='#fff1d8';c.fillText('Tryck för att börja',w/2,h*.4+fs*.9);c.globalAlpha=.6;c.font='600 '+Math.max(11,fs*.18)+'px "Alegreya Sans",sans-serif';c.fillText(lsVoice?'🔊 Med ljud och berättarröst':'🔊 Med ljud',w/2,h*.4+fs*1.45);c.globalAlpha=1;
   LR.last=now;requestAnimationFrame(loreFrame);return}
+ // Ge partituret en kort chans att avkodas medan öppningsbilden visas.
+ if(LR.i===0&&LR.said<0&&AC?.state==='running'&&lsScoreLoading&&now<LR.scoreDeadline){
+  LR.t=Math.min(LR.t,.16);return _lf.apply(this,arguments)}
  // ny scen: musik och röst
  if(LR.said!==LR.i&&LORE[LR.i]){if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}if(LR.t>1.5)LR.said=LR.i;else return _lf.apply(this,arguments)}LR.said=LR.i;const S=LORE[LR.i];try{if(AC?.state==='running'&&LR.bus)LSND[LR.i](AC.currentTime+.05)}catch(e){}const txt=S.t.join(' ');if(lsSpeak(txt))S.d=Math.max(LR.base[LR.i],txt.length/12.5+1.6)}
  // vänta in rösten innan scenen tonar ut

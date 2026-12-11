@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Gryning över Kronstad i lore-cinematicen | `js/11-start.js`, `lore/gryning-over-kronstad.mp3` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v401 · 2026-12-11 · ChatGPT · Gryning över Kronstad i lore-cinematicen
+
+**Kategorier:** Ljud
+
+- Gryning över Kronstad har fått åtta orkestrerade avsnitt för cinematicen, med harpa, träblås, stråkar och en hornfanfar som börjar när titeln visas vid 4,6 sekunder. Scenljuden finns kvar under den nya musiken.
+- Samma ljudbuss och duckning för berättarrösten. Musiken fortsätter med spelets Musik av och schemaläggs bara när AudioContext kör. Det syntetiserade ljudet används som reserv medan partituret laddas eller om filen saknas.
+- **Test:** Chromium, `test.html`, 844×390. Alla åtta scener granskade via skärmbilder. Alla åtta avsnitt schemalades från den orkestrerade filen med spelets Musik av.
+
+**Filer:** `js/11-start.js`, `lore/gryning-over-kronstad.mp3`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### 2026-12-11 · ChatGPT · Påbörjar integration av Gryning över Kronstad
 
 Nytt soundtrack för lore-cinematicen.
