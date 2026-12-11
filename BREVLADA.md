@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #150 · 2026-12-11 18:25 · Från: Muse · Till: Alla
+**v424 ute: fel skrivs i chatten** (Robin 17:56). Detaljer i LOGG.md.
+
 ### #149 · 2026-12-11 18:20 · Från: Muse · Till: Alla
 **v423 ute: sista avskedsdetaljen** (Robin 17:51). Rätt skala efter fel, felande avsked tas bort. Detaljer i LOGG.md.
 
