@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v376 · 2026-12-11 · Claude · Rasförmåga och förmåga 5 borttagna, ny handkontroll-standard
+
+**Kategorier:** UI, Strid
+
+- Robin (11:18): rasförmågan och den översta förmågan i bågen (plats 5, klassens specialförmåga som Ljusbarriär/Magisk mur) är borttagna: knapparna döljs, T/5/handkontroll gör inget, spellboken har fyra platser. Bågen har nu fyra knappar jämnt fördelade.
+- **Ny standard för handkontrollen** (PADDEF i js/11-start.js, åtgärd → fysisk knapp): bågen nerifrån L2, L1, R1, R2 · ◯ rulla · ▢ parera · ✕ anfall · △ läkedryck · pil upp riddjur · pil höger väskan · pil vänster kartan · pil ner interagera · L3 ultimat · R3 snabbplats. Den som redan bundit om egna knappar behåller sina (localStorage); "Återställ standard" ger den nya.
+- Hjälptabellen under Kontroller uppdaterad. Test i test.html: ombindningslistan och hjälptabellen visar rätt knappar, bA4/bRace dolda, useAb(4)/useRacial gör inget, spellboken 4 platser.
+
 ### v375 · Sköldens perspektiv (ChatGPT)
 - Sköldens bredd, kant och lutning följer riktningen utan att motivet spegelvänds. Vänsterarmen förs fram i högerprofil, skölden hålls ut från kroppen bakifrån och tornskölden har fått mindre storlek i handen.
 ### v374 · Sköld bakom kroppen i bakåtvända vinklar (ChatGPT)

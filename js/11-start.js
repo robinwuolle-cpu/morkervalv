@@ -1554,15 +1554,18 @@ function dstReset(){Object.assign(DST,{h:0,s:0,mx:0,bh:0,bs:0,bmx:0,d:0,hl:0})}
  const t=(m.bn||'Bossen')+' fälld'+(sec?' på '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):'')+' · monster: snitt '+(DST.h?Math.round(DST.s/DST.h):0)+' (max '+Math.round(DST.mx)+') · boss: snitt '+(DST.bh?Math.round(DST.bs/DST.bh):0)+' (max '+Math.round(DST.bmx)+') · läkt '+Math.round(DST.hl)+' · dödsfall '+DST.d;
  setTimeout(()=>{try{msg(t);addChat('s','Mätare',t)}catch(e){}},400);dstReset()}}catch(e){}return r}}
 // ======= binda om handkontrollens knappar (Kontroller-menyn). Spelet läser knapparna via en ommappad getGamepads, så 2D, 3D-byn och 3D-zonerna följer med =======
-const PADA=[[0,'Anfall (håll in)'],[1,'Rulla · stänga fönster'],[2,'Klassförmågan'],[3,'Förmåga 2'],[4,'Förmåga 3'],[5,'Specförmåga'],[7,'Förmåga 5'],[6,'Rasförmåga'],[14,'Ultimat förmåga'],[15,'Interagera / plocka upp'],[10,'Parera'],[11,'Snabbplats'],[13,'Läkedryck'],[12,'Riddjur'],[9,'Väskan'],[8,'Kartan']];
+const PADA=[[0,'Anfall (håll in)'],[1,'Rulla · stänga fönster'],[10,'Parera'],[13,'Läkedryck'],[2,'Förmåga 1 (nederst i bågen)'],[3,'Förmåga 2'],[4,'Förmåga 3'],[5,'Förmåga 4 (överst i bågen)'],[12,'Riddjur'],[9,'Väskan'],[8,'Kartan'],[15,'Interagera / plocka upp'],[14,'Ultimat förmåga'],[11,'Snabbplats']];
+/* standardlayout (Robin 2026-12-11): åtgärd → fysisk knapp. Bågen nerifrån L2, L1, R1, R2 · ◯ rulla · ▢ parera · ✕ anfall · △ läkedryck · pil upp riddjur · pil höger väskan · pil vänster kartan.
+   Index = åtgärd (spelets interna knapp), värde = fysisk knapp. Ras (6) och förmåga 5 (7) är borttagna och ligger på Select/Start utan funktion. */
+const PADDEF=[0,1,6,4,5,7,8,9,14,15,2,11,12,3,10,13,16];
 const PADN=['A / ✕','B / ◯','X / ▢','Y / △','LB / L1','RB / R1','LT / L2','RT / R2','Select / Share','Start / Options','L3','R3','Pil upp','Pil ner','Pil vänster','Pil höger','Hem'];
-let padMap=null,padLearn=-1;
+let padMap=null,padLearn=-1; // null = PADDEF
 try{const v=JSON.parse(localStorage.getItem('mv_padmap')||'null');if(Array.isArray(v)&&v.length===17&&v.every(x=>Number.isInteger(x)&&x>=0&&x<17))padMap=v}catch(e){}
-function padMapSave(){try{if(padMap&&padMap.every((x,i)=>x===i))padMap=null;if(padMap)localStorage.setItem('mv_padmap',JSON.stringify(padMap));else localStorage.removeItem('mv_padmap')}catch(e){}}
+function padMapSave(){try{if(padMap&&padMap.every((x,i)=>x===PADDEF[i]))padMap=null;if(padMap)localStorage.setItem('mv_padmap',JSON.stringify(padMap));else localStorage.removeItem('mv_padmap')}catch(e){}}
 const padRaw=navigator.getGamepads?navigator.getGamepads.bind(navigator):null;
-if(padRaw){const OFF={pressed:false,touched:false,value:0};navigator.getGamepads=function(){const L=padRaw();if(!padMap&&padLearn<0)return L;const out=[];for(let i=0;i<L.length;i++){const p=L[i];if(!p){out.push(p);continue}const BT=Array.isArray(p.buttons)||(p.buttons&&p.buttons.length!=null)?p.buttons:[];
+if(padRaw){const OFF={pressed:false,touched:false,value:0};navigator.getGamepads=function(){const L=padRaw();const out=[];for(let i=0;i<L.length;i++){const p=L[i];if(!p){out.push(p);continue}const BT=Array.isArray(p.buttons)||(p.buttons&&p.buttons.length!=null)?p.buttons:[];
   // knapp i spelet = den fysiska knapp spelaren valt; fysiska knappar utanför 0–16 lämnas som de är
-  const nb=[];const n=Math.max(17,BT.length);for(let k=0;k<n;k++)nb.push(padLearn>=0?OFF:k<17?(BT[padMap?padMap[k]:k]||OFF):(BT[k]||OFF)); // medan man binder om ser spelet inga knapptryck
+  const nb=[];const n=Math.max(17,BT.length);for(let k=0;k<n;k++)nb.push(padLearn>=0?OFF:k<17?(BT[(padMap||PADDEF)[k]]||OFF):(BT[k]||OFF)); // medan man binder om ser spelet inga knapptryck
   out.push({id:p.id,index:p.index,connected:p.connected,mapping:p.mapping,timestamp:p.timestamp,axes:p.axes,buttons:nb,vibrationActuator:p.vibrationActuator})}return out}}
 // läs en fysisk knapp för ombindning
 function padLearnStart(slot){if(!padRaw){msg('Den här webbläsaren stöder inte handkontroll');return}padLearn=slot;const L0=padRaw();const held=new Set();for(const p of L0)if(p&&p.buttons)for(let k=0;k<Math.min(17,p.buttons.length);k++)if(p.buttons[k]&&p.buttons[k].pressed)held.add(k);const t0=performance.now();
@@ -1570,12 +1573,12 @@ function padLearnStart(slot){if(!padRaw){msg('Den här webbläsaren stöder inte
  const step=()=>{if(padLearn!==slot)return;if(performance.now()-t0>8000){padLearn=-1;msg('Ingen knapp trycktes');renderPnl();return}
   const L=padRaw();for(const p of L){if(!p||!p.buttons)continue;for(let k=0;k<Math.min(17,p.buttons.length);k++){const pr=!!(p.buttons[k]&&p.buttons[k].pressed);if(!pr){held.delete(k);continue}if(held.has(k))continue;
    // knapp k ska nu göra det slot gjorde; den åtgärd som hade k får slots gamla knapp (byte)
-   const m=padMap?padMap.slice():[...Array(17).keys()];const other=m.indexOf(k);const old=m[slot];m[slot]=k;if(other>=0&&other!==slot)m[other]=old;padMap=m;padMapSave();padLearn=-1;
+   const m=(padMap||PADDEF).slice();const other=m.indexOf(k);const old=m[slot];m[slot]=k;if(other>=0&&other!==slot)m[other]=old;padMap=m;padMapSave();padLearn=-1;
    try{if(typeof padPrev!=='undefined')padPrev=[...Array(20)].map(()=>true)}catch(e){}try{if(typeof padPrev2!=='undefined')padPrev2=[...Array(20)].map(()=>true)}catch(e){}
    msg(PADA.find(a=>a[0]===slot)[1]+' ligger nu på '+PADN[k]);renderPnl();return}}requestAnimationFrame(step)};requestAnimationFrame(step)}
-{const _pc=PANELS.ctrl;PANELS.ctrl=function(T2){_pc.apply(this,arguments);try{const cur=s=>PADN[padMap?padMap[s]:s];
+{const _pc=PANELS.ctrl;PANELS.ctrl=function(T2){_pc.apply(this,arguments);try{const cur=s=>PADN[(padMap||PADDEF)[s]];
  const _nodes=[H3('Binda om handkontrollen'),Pp(padLearn>=0?'Tryck nu på den knapp på handkontrollen som ska göra: '+PADA.find(a=>a[0]===padLearn)[1]+' …':'Tryck på Ändra och sedan på knappen på kontrollen. Tar du en knapp som redan används byter de två plats. Gäller den här enheten.','small'),
-  el('div',{className:'list'},...PADA.map(([s,n])=>LI(n,padLearn===s?'Väntar på knapp …':cur(s),padLearn===s?'#ffcf3a':(padMap&&padMap[s]!==s?'#9fe39a':''),Bt(padLearn===s?'Avbryt':'Ändra',()=>{if(padLearn===s){padLearn=-1;renderPnl()}else padLearnStart(s)})))),
+  el('div',{className:'list'},...PADA.map(([s,n])=>LI(n,padLearn===s?'Väntar på knapp …':cur(s),padLearn===s?'#ffcf3a':(padMap&&padMap[s]!==PADDEF[s]?'#9fe39a':''),Bt(padLearn===s?'Avbryt':'Ändra',()=>{if(padLearn===s){padLearn=-1;renderPnl()}else padLearnStart(s)})))),
   el('div',{className:'row'},Bt('Återställ standard',()=>{padMap=null;padLearn=-1;padMapSave();msg('Handkontrollen återställd');renderPnl()}))];const f0=pnlB.firstChild;if(f0)f0.after(..._nodes);else pnlB.append(..._nodes)}catch(e){}}}
 // ======= värme: rita inte sådant som inte syns (grafiken är densamma) =======
 // 1) en 3D-vy som är gömd (t.ex. Kronstad-3D när du är ute i en zon) pausar sin ritloop i stället för att rita i bakgrunden
@@ -1822,7 +1825,7 @@ requestAnimationFrame(frame);
   const D=Math.max(50,Math.round(50*k)),R2=Math.round(214*k);
   const css=[`#pad #bAtk{right:6px;bottom:6px;width:${A}px;height:${A}px}`];
   // bA0 närmast tummen (vänster), sedan uppåt i bågen; bA4 (blå kant) högst upp
-  ['bA0','bA1','bA2','bA3','bA4'].forEach((id,i)=>{const p=place(cx,cy,R1,184-i*22.5,S);css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${S}px;height:${S}px}`)});
+  ['bA0','bA1','bA2','bA3'].forEach((id,i)=>{const p=place(cx,cy,R1,184-i*30,S);css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${S}px;height:${S}px}`)});
   // Innerbågen håller försvaret nära attack, med rasförmågan i ytterbågen.
   const defenseSize=Math.max(44,Math.round(48*k));
   const defenseRadius=A/2+defenseSize/2+10;
@@ -3524,3 +3527,10 @@ RLFN.av=()=>{const wk=weekNo();hero.cnt.rlk=wk;dirty=1;try{let n=40;const nd=noD
  const [s,n]=AVLOOT[(Math.random()*AVLOOT.length)|0];let it=null;for(let i=0;i<300;i++){const t=mkItem(62,.97,hero.cls,s);if(!it||t.r>it.r)it=t;if(t.r>=4)break}it.n=n;it.ex='morgrim';try{it.v=value(it)}catch(e){}bagAdd(it);msg('Morgrims byte: '+n+'!');pop(P.x,P.y-90,n,'#ff8a1e');try{snd('lvl')}catch(e){}};
 avLoot=function(){const wk=weekNo();hero.cnt=hero.cnt||{};if((hero.cnt.rlk|0)===wk){msg('Du har redan fått Morgrims byte den här veckan');return}
  rlGate('','av',0,()=>{hero.cnt.rlk=wk;msg('Du har redan fått Morgrims byte den här veckan')})};
+
+/* ---------- v368 (Robin 11:18): rasförmågan och förmåga 5 (överst i bågen) borttagna ---------- */
+{const st=document.createElement('style');st.textContent='#bA4,#bRace{display:none!important}';document.head.append(st)}
+useRacial=function(){};
+{const _u=useAb;useAb=function(i,tg){if(i===4)return;return _u.apply(this,arguments)}}
+{const _sp=PANELS.spb;PANELS.spb=function(T2){_sp.apply(this,arguments);try{const bar=pnlB.querySelector('.spbar');if(bar&&bar.children[4])bar.children[4].remove();for(const p of pnlB.querySelectorAll('p'))if(/Välj vilka fem/.test(p.textContent))p.textContent=p.textContent.replace('Välj vilka fem','Välj vilka fyra').replace('1–5','1–4')}catch(e){}}}
+{const _am=aimMouse;aimMouse=function(i){if(i===4)return;return _am.apply(this,arguments)}}
