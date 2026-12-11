@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=377;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=378;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -273,7 +273,7 @@ CL.prast={n:'Priest',col:'#e6e2d6',hp:48,mp:52,dmg:7.5,rng:380,cd:.5,sc:20,w:'St
 PCN.prast='#f4f1ff';
 SPEC.prast=[{k:'ljus',n:'Helig',r:'heal'},{k:'disc',n:'Disciplin',r:'heal'},{k:'skuggpr',n:'Skugga',r:'dmg'}];
 AB.prast=[{n:'Kraftord: Sköld',lvl:10,mp:16,cd:14,t:'buff',k:'dr',v:.6,dur:5},{n:'Bön om läkning',lvl:20,mp:24,cd:14,t:'grpheal',f:.3}];
-SAB.ljus={n:'Helande ström',mp:20,cd:6,t:'allyheal',f:.42};SAB.disc={n:'Botgöring',mp:22,cd:10,t:'grpheal',f:.22,dr:1};SAB.skuggpr={n:'Sinnesplåga',mp:18,cd:7,t:'dot',range:420,deb:'burn',m:1.4,dd:6};
+SAB.ljus={n:'Helande ström',mp:20,cd:6,t:'allyheal',f:.35};SAB.disc={n:'Botgöring',mp:22,cd:10,t:'grpheal',f:.22,dr:1};SAB.skuggpr={n:'Sinnesplåga',mp:18,cd:7,t:'dot',range:420,deb:'burn',m:1.4,dd:6};
 CLP.prast={n:'Tro',d:'+15 % läkning och +10 % mana'};CLW.prast=['Stav','Klubba'];RSET.prast='Gryningsprästens';LSET.prast='Serafens';ULTN.prast='Gudomlig hymn';
 UT.prast={n:'Ljussprång',lvl:8,mp:12,cd:12,t:'leap',range:280,m:0,el:'holy',aim:1};
 Object.assign(ICON,{'Helig eld':['holy','sun'],'Kraftord: Sköld':['holy','shield'],'Bön om läkning':['holy','cross'],'Helande ström':['holy','cross'],'Botgöring':['holy','star'],'Sinnesplåga':['shadow','eye'],'Ljussprång':['holy','wing']});
@@ -1704,9 +1704,9 @@ const SPN={
   {n:'Försoning',lvl:30,mp:24,cd:20,t:'grpheal',f:.2,e:'holy',g:'cross'},
   {n:'Hämnande vrede',lvl:40,mp:20,cd:90,t:'buff',k:'dmg',v:1.3,dur:12,wings:1,e:'holy',g:'sun'}],
  prast:[
-  {n:'Förnyelse',lvl:2,mp:10,cd:2,t:'hotally',v:1,dur:4,e:'holy',g:'sun'},
+  {n:'Förnyelse',lvl:2,mp:10,cd:3,t:'hotally',v:1,dur:4,e:'holy',g:'sun'},
   {n:'Kraftord: Barriär',lvl:4,mp:14,cd:6,t:'absorb',v:1.4,e:'holy',g:'shield'},
-  {n:'Kedjeläkning',lvl:6,mp:18,cd:3,t:'chainheal',f:.28,jumps:4,e:'holy',g:'cross'},
+  {n:'Kedjeläkning',lvl:6,mp:18,cd:3,t:'chainheal',f:.28,jumps:3,e:'holy',g:'cross'},
   {n:'Smärta',lvl:8,mp:10,cd:6,t:'dot',range:400,deb:'burn',m:.6,dd:10,e:'shadow',g:'eye'},
   {n:'Bleknande',lvl:12,mp:8,cd:30,t:'buff',k:'dodge',v:1,dur:3,fade:1,e:'shadow',g:'eye'},
   {n:'Psykiskt skrik',lvl:15,mp:14,cd:25,t:'ring',r:160,m:.3,deb:'fear',dd:3,e:'shadow',g:'shout'},
@@ -2374,7 +2374,7 @@ function botWrapEmit(){if(!room||room._bot)return;room._bot=1;const em=room.emit
 {const _pfBot=pfList;pfList=function(){const a=_pfBot();for(const b of BOTS)a.push({id:b.id,n:b.n,c:b.c,hp:b.dead?0:b.hp/b.mhp,dead:!!b.dead,ro:b.role==='heal'?'heal':b.role,far:false,bot:1});return a}}
 PANELS.gmbot=T2=>{T2.textContent='Botmästaren';if(!isAdmin()){pnlB.append(Pp('Bara för admins.'));return}
  pnlB.append(Pp('Kalla på botar som går med i din grupp, följer dig överallt, även in i raider, och slåss på riktigt. Tanken drar till sig bossen, healern läker dig och de andra botarna, och DPS-boten skjuter. Du kan också skriva /bot tank, /bot heal, /bot dps eller /bot bort.','small'));
- pnlB.append(el('div',{className:'row'},Bt('+ Tank',()=>{botAdd('tank');renderPnl()}),Bt('+ Healer',()=>{botAdd('heal');renderPnl()}),Bt('+ DPS',()=>{botAdd('dps');renderPnl()}),Bt('Full grupp',()=>{botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps');renderPnl()},'gold'),Bt('Ta bort alla',()=>{botClear();renderPnl()})));
+ pnlB.append(el('div',{className:'row'},Bt('+ Tank',()=>{botAdd('tank');renderPnl()}),Bt('+ Healer (Priest)',()=>{botHealCls='prast';botAdd('heal');renderPnl()}),Bt('+ Healer (Paladin)',()=>{botHealCls='paladin';try{botAdd('heal')}finally{botHealCls='prast'}renderPnl()}),Bt('+ DPS',()=>{botAdd('dps');renderPnl()}),Bt('Full grupp',()=>{botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps');renderPnl()},'gold'),Bt('Ta bort alla',()=>{botClear();renderPnl()})));
  if(BOTS.length)pnlB.append(el('div',{className:'list'},...BOTS.map(b=>LI(b.n,CL[b.c].n+' · '+(b.dead?'död':Math.round(b.hp/b.mhp*100)+' % liv'),'#8fd0ff'))))};
 {const _scBot=sendChat;sendChat=function(t){let s=clean(t);if(/^\/(lvl|level)\b/i.test(s)){t=s.replace(/^\/(lvl|level)/i,'/nivå');s=t}let m=/^\/bot\b\s*(.*)$/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara admins kan använda det kommandot');return}const a=m[1].trim().toLowerCase();if(/^(bort|ta bort|clear|remove)$/.test(a))botClear();else if(a==='full'){botClear();botAdd('tank');botAdd('heal');botAdd('dps');botAdd('dps')}else{const [r,n]=a.split(/\s+/);const role=/^h/.test(r)?'heal':/^t/.test(r)?'tank':'dps';for(let i=0;i<Math.max(1,Math.min(4,+n||1));i++)botAdd(role)}return}
  m=/^\/(gmo|gmisland|gm island)\b/i.exec(s);if(m&&hero){if(!isAdmin()){msg('Bara för admins');return}travel('gmo');return}return _scBot(t)}}

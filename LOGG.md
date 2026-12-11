@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v378 · 2026-12-11 · Claude · Priest-nerf och paladin som healerbot
+
+**Kategorier:** Balans, Innehåll
+
+- Robin (12:12): priest healade ~20 % mer än paladin med fulla talanger och fick aldrig slut på mana. Nerf: Kedjeläkning 4 → 3 studsar, Förnyelse cd 2 → 3 s, Helande ström 42 % → 35 % (samma som paladinens Läkande ljus).
+- Mätt (nivå 60, healspec, 11/11 talanger, 60 s mot 3 bottar som tar slumpskada, flera körningar): paladin 528–542 HPS (6–7 s utan mana), priest 490–544 HPS (0 s utan mana). Före: paladin 526, priest 631.
+- **Paladin som healerbot:** bottpanelen har "+ Healer (Priest)" och "+ Healer (Paladin)". Paladinboten (hjälm, pansar, klubba, sköld) har Heligt ljus (26 %, 1,4 s), Läkande hand (35 %, 5 s), Försoning (nivå 30, grupp 20 %, 20 s) och Domens slag mot fienden när ingen behöver heal. Test 40 s: ~335 heal/s på tanken mot priestbotens ~310.
+
 ### v377 · 2026-12-11 · Claude · Världskartan
 
 **Kategorier:** UI, Buggfix

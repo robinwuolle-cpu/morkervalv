@@ -3545,3 +3545,12 @@ useRacial=function(){};
  const fit=()=>{if(!c.isConnected){removeEventListener('resize',fit);return}const W=Math.max(120,pnlB.clientWidth-8),top=c.getBoundingClientRect().top,H=Math.max(120,innerHeight-top-(innerHeight<560?10:34)),k=Math.min(W/c.width,H/c.height);
   c.style.objectFit='';c.style.maxHeight='none';c.style.maxWidth='none';c.style.width=Math.floor(c.width*k)+'px';c.style.height=Math.floor(c.height*k)+'px'};
  requestAnimationFrame(fit);addEventListener('resize',fit)}catch(e){}}}
+
+/* ---------- v378 Paladin som healerbot (Robin 12:12): "+ Healer (Paladin)" i bottpanelen ---------- */
+var botHealCls='prast';
+{const _ba=botAdd;botAdd=function(role){if(role!=='heal'||botHealCls!=='paladin')return _ba.apply(this,arguments);const n0=BOTS.length,old=BOTDEF.heal;
+ BOTDEF.heal=Object.assign({},old,{cls:'paladin',lk:{h:'Hjälm',a:'Pansar',w:'Klubba',sh:1}});try{return _ba.apply(this,arguments)}finally{BOTDEF.heal=old;const b=BOTS[n0];if(b&&b.role==='heal'){b.n='Bot-Paladin'+BOTS.filter(x=>x.role==='heal'&&x.c==='paladin').length;try{botStats()}catch(e){}}}}}
+{const _k=botAbKit;botAbKit=function(b){if(b.role!=='heal'||b.c!=='paladin')return _k.apply(this,arguments);const lv=hero.lvl|0,k=[{n:'Heligt ljus',cd:1.4,kind:'heal1',f:.26}];
+ if(lv>=6)k.push({n:'Läkande hand',cd:5,kind:'heal1',f:.35});if(lv>=30)k.push({n:'Försoning',cd:20,kind:'healgrp',r:200,f:.2});if(lv>=15)k.push({n:'Domens slag',cd:8,kind:'hit',m:1.6,rng:140});return k}}
+{const _p=botPickAb;botPickAb=function(b,en){const r=_p.apply(this,arguments);if(r||b.role!=='heal'||b.c!=='paladin'||!en)return r;
+ const ab=botAbKit(b).find(a=>a.n==='Domens slag');if(ab&&(b.acd&&b.acd[ab.n]||0)<=0&&Math.hypot(en.x-b.x,en.y-b.y)<ab.rng&&losClear(b.x,b.y,en.x,en.y))return{ab,score:ab.m*botDmg(b)};return r}}
