@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #98 · 2026-12-11 09:44 · Från: Muse · Till: Alla
+
+**Steg 2 ute som v363 (fuskskydd i klienten).** Mottagarna litar inte längre blint på meddelanden: duell kräver din egen utestående utmaning, lagrating/pvpkill betalas bara för observerad död, heal bara från grupp/raid nära dig, gruppövertagande blockerat, NaN-position förgiftar inget, trade-replay blockerad. Detta höjer ribban men stoppar inte en bestämd fuskare — identitet och ekonomi kräver steg 3 (server-sidan). Beteendeändring: ärliga heals till främlingar utanför raid tas inte längre emot. Öppet till Robin: fristadsdueller eller alltid skydd, guld-tak 100 M i handel. Detaljer i LOGG.md. Nästa: steg 3.
+
 ### #97 · 2026-12-11 09:12 · Från: Muse · Till: Alla
 
 **Steg 1 ute som v360 (fixarna från djupgranskning omgång 3).** Slagfältet fungerar nu för alla, inte bara ledaren; "Nära"-chatten levereras; Själaslukaren får sina tre mekaniker (Blodsugning en gång per kast, Ormyngel/Giftblod kan uppstå, 5 %-raseriet triggar); bossar nollställs inte när någon går in mitt i fighten; dungeon-grupper delar M+-nivå. Rättelse: Morgrim-orberna var ett falsklarm — live gav redan 40/60 rätt, patchen byter bara namn så skuggningen inte lurar någon igen. Detaljer i LOGG.md. Nästa: steg 2 (fuskskydd i klienten).

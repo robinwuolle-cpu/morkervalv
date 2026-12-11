@@ -7,7 +7,7 @@ function nearest(range){let b=null,bd=range;for(const m of targets()){if(m.dead)
  for(const q of pvpTargets()){const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}return b}
 function aim(range){const t=nearest(range);if(t)P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;return t}
 function shoot(a,k,d,c,gc,deb){const sp=k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480;shots.push({x:P.x+Math.cos(a)*16,y:P.y-10+Math.sin(a)*16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,l:1.1,a,c:c||'#9fb8ff',gc:gc||'#5a7dff',deb})}
-function pvpHit(q,d){if(!room)return;pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');room.emit('pvp',{to:q.id,d:Math.round(d)}).catch(()=>{})}
+function pvpHit(q,d){if(!room)return;notePvpHit(q.id);pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');room.emit('pvp',{to:q.id,d:Math.round(d)}).catch(()=>{})}
 function heal(f){const v=S.mhp*f;P.hp=Math.min(S.mhp,P.hp+v);pop(P.x,P.y-60,'+'+Math.round(v),'#7dff9a')}
 function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
 const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
@@ -644,28 +644,63 @@ function onChat(m){if(m.sameTab||!hero)return;if(!nearOk(m))return;ttsChat(m);co
 function emote(k){if(!EMO[k])return;P.em={k,t:performance.now()};P.sayImg=null;if(k==='skratta'){P.say='Haha!';P.bub=performance.now()}if(k==='vinka'){P.say='Hej!';P.bub=performance.now()}}
 /* =================== party =================== */
 let pinv=null;
+/* steg 2 (d) E3/D-R10: spåra utestående inbjudningar/förfrågningar så att acc/st bara
+   accepteras som svar på något vi själva skickat (eller en jreq vi fått), med timeout.
+   pinv/jreq-panelerna är samtycket; utan spårning kunde vem som helst tvinga sig in i
+   en grupp (acc), tvinga på någon en grupp (st) eller upplösa den (dis). */
+const PINV_TTL=300000; /* 5 min: en ärlig inbjudan ska hinna besvaras, sen dör den */
+const pSentInv=new Map(),pSentJreq=new Map(),pSentAcc=new Map(),pRecvJreq=new Map();
+function pTrack(map,key,val){const now=Date.now();for(const [k,v] of map)if(v.until<now)map.delete(k);map.set(key,Object.assign({until:now+PINV_TTL},val||{}))}
+function pTracked(map,key){const v=map.get(key);if(!v)return null;if(v.until<Date.now()){map.delete(key);return null}return v}
+/* steg 2 (c) D-R7/D-R5: vem får läka/skydda mig via nätverket? Bara en känd peer i samma
+   zon, inom spelstegens max healrange (630 px: allyheal/healParty/pfList-far; spAlly
+   450*1,4=630) + 120 px slack för presence-/interpolationsfördröjning och rörelse,
+   som är i samma grupp eller samma raidzon (raid/raid2/drake) och inte är fiende.
+   Botar/dockor skickar aldrig heal/spx via nätet (bothealern läker lokalt med heal(),
+   spelaren läker bot/docka via emit-interceptorerna) så de bryts inte av detta. */
+const HEAL_R=630,HEAL_SLACK=120,HEAL_RAIDZ=['raid','raid2','drake'];
+function healSenderOk(m){const q=peers.get(m.peer);if(!q||q.bot||q.dummy||q.dead||!Z||q.z!==Z.z)return null;
+ if(m.by&&q.by&&m.by!==q.by)return null; /* händelsens auth-uid ska vara peerens ägare */
+ const x=Number.isFinite(q.tx)?q.tx:q.x,y=Number.isFinite(q.ty)?q.ty:q.y;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x-P.x,y-P.y)>HEAL_R+HEAL_SLACK)return null;
+ const grp=!!(P.party&&P.party.mem.some(v=>v.p===m.peer));
+ if(!grp&&!HEAL_RAIDZ.includes(Z.z))return null;
+ try{if(enemyPeer(q))return null}catch(e){}
+ return q}
 function partyInvite(q){if(!room){msg('Kräver uppkoppling');return}if(P.party&&P.party.lead!==myLab){msg('Bara gruppledaren kan bjuda in');return}if(P.party&&P.party.mem.length>=5){msg('Gruppen är full');return}
- if(!P.party)P.party={id:myLab+'-'+Date.now().toString(36),lead:myLab,mem:[{p:myLab,n:hero.name}]};room.emit('party',{to:q.id,op:'inv',pid:P.party.id,n:hero.name}).catch(()=>{});msg('Bjöd in '+q.n+' i gruppen')}
+ if(!P.party)P.party={id:myLab+'-'+Date.now().toString(36),lead:myLab,mem:[{p:myLab,n:hero.name}]};pTrack(pSentInv,q.id,{pid:P.party.id});room.emit('party',{to:q.id,op:'inv',pid:P.party.id,n:hero.name}).catch(()=>{});msg('Bjöd in '+q.n+' i gruppen')}
 /* Fas B (b): gå med i en väns/gildemedlems grupp + resa dit */
 function isFrGu(q){return!!(q&&(q.by&&hero.fr.some(f=>f.u===q.by)||(q.gn&&hero.guild&&q.gn===hero.guild.n)))}
-function partyJoinReq(q){if(!room){msg('Kräver uppkoppling');return}room.emit('party',{to:q.id,op:'jreq',n:hero.name}).catch(()=>{});msg('Frågade '+q.n+' om att få gå med i gruppen')}
+function partyJoinReq(q){if(!room){msg('Kräver uppkoppling');return}pTrack(pSentJreq,q.id);room.emit('party',{to:q.id,op:'jreq',n:hero.name}).catch(()=>{});msg('Frågade '+q.n+' om att få gå med i gruppen')}
 function peerTravel(q){if(performance.now()-P.lastAct<5000){msg('Inte i strid');return}if(q.z==='raid'||q.z==='bg'||isDung(q.z))travel(q.z);else travel(q.z,{x:q.x+40,y:q.y})}
 function partyBroadcast(){if(!P.party||!room)return;for(const m of P.party.mem)if(m.p!==myLab)room.emit('party',{to:m.p,op:'st',pid:P.party.id,lead:P.party.lead,mem:P.party.mem}).catch(()=>{})}
-function partyLeave(){if(!P.party)return;if(room){if(P.party.lead===myLab){for(const m of P.party.mem)if(m.p!==myLab)room.emit('party',{to:m.p,op:'dis',pid:P.party.id}).catch(()=>{})}else room.emit('party',{to:P.party.lead,op:'lv',pid:P.party.id}).catch(()=>{})}P.party=null;msg('Du lämnade gruppen')}
+function partyLeave(){if(!P.party)return;pSentInv.clear();pSentAcc.clear();if(room){if(P.party.lead===myLab){for(const m of P.party.mem)if(m.p!==myLab)room.emit('party',{to:m.p,op:'dis',pid:P.party.id}).catch(()=>{})}else room.emit('party',{to:P.party.lead,op:'lv',pid:P.party.id}).catch(()=>{})}P.party=null;msg('Du lämnade gruppen')}
 function onParty(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;
- if(d.op==='inv'){if(P.party&&P.party.mem.length>1){room.emit('party',{to:m.peer,op:'no'}).catch(()=>{});return}pinv={from:m.peer,pid:String(d.pid).slice(0,60),n:clean(d.n).slice(0,16)};openPnl('pinv')}
- else if(d.op==='acc'){if(!P.party||P.party.lead!==myLab||d.pid!==P.party.id||P.party.mem.length>=5)return;if(!P.party.mem.some(x=>x.p===m.peer))P.party.mem.push({p:m.peer,n:clean(d.n).slice(0,16)});partyBroadcast();msg(clean(d.n)+' gick med i gruppen')}
- else if(d.op==='st'){if(m.peer!==d.lead)return;const mem=(Array.isArray(d.mem)?d.mem:[]).slice(0,5).map(x=>({p:String(x&&x.p),n:clean(x&&x.n).slice(0,16)}));if(!mem.some(x=>x.p===myLab))return;P.party={id:String(d.pid).slice(0,60),lead:String(d.lead),mem}}
- else if(d.op==='lv'){if(P.party&&P.party.lead===myLab){P.party.mem=P.party.mem.filter(x=>x.p!==m.peer);partyBroadcast();if(P.party.mem.length<=1)P.party=null}}
- else if(d.op==='dis'){if(P.party&&P.party.id===d.pid){P.party=null;msg('Gruppen upplöstes')}}
- else if(d.op==='jreq'){if(P.party&&P.party.lead!==myLab){room.emit('party',{to:m.peer,op:'jno'}).catch(()=>{});return}jreq={from:m.peer,n:clean(d.n).slice(0,16)};openPnl('jreq')}
- else if(d.op==='jno')msg('Tackade nej till att du går med i gruppen')
- else if(d.op==='no')msg('Personen är redan i en grupp')}
+ if(d.op==='inv'){if(P.party&&P.party.mem.length>1){room.emit('party',{to:m.peer,op:'no'}).catch(()=>{});return}pinv={from:m.peer,pid:String(d.pid).slice(0,60),n:clean(d.n).slice(0,16),until:Date.now()+PINV_TTL};openPnl('pinv')}
+ else if(d.op==='acc'){if(!P.party||P.party.lead!==myLab||d.pid!==P.party.id||P.party.mem.length>=5)return;
+  /* acc bara som svar på vår inbjudan till just den peeren, eller på en jreq från den */
+  const inv=pTracked(pSentInv,m.peer);if(!(inv&&inv.pid===P.party.id)&&!pTracked(pRecvJreq,m.peer))return;
+  pSentInv.delete(m.peer);pRecvJreq.delete(m.peer);
+  if(!P.party.mem.some(x=>x.p===m.peer))P.party.mem.push({p:m.peer,n:clean(d.n).slice(0,16)});partyBroadcast();msg(clean(d.n)+' gick med i gruppen')}
+ else if(d.op==='st'){if(m.peer!==d.lead||d.lead===myLab)return;const pid=String(d.pid||'').slice(0,60);if(!pid)return;
+  const mem=(Array.isArray(d.mem)?d.mem:[]).slice(0,5).map(x=>({p:String(x&&x.p),n:clean(x&&x.n).slice(0,16)}));
+  if(mem.length<2||!mem.some(x=>x.p===myLab)||!mem.some(x=>x.p===d.lead)||mem.some(x=>!x.p||x.p==='undefined')||new Set(mem.map(x=>x.p)).size!==mem.length)return;
+  /* st är legitim bara som uppdatering av gruppen vi redan är med i (samma pid+ledare)
+     eller som svar på acc vi själva skickade till ledaren för just den gruppen */
+  const mine=!!(P.party&&P.party.id===pid&&P.party.lead===d.lead),acc=pTracked(pSentAcc,m.peer);
+  if(!mine&&!(acc&&acc.pid===pid))return;if(acc&&acc.pid===pid)pSentAcc.delete(m.peer);
+  P.party={id:pid,lead:String(d.lead),mem}}
+ else if(d.op==='lv'){if(P.party&&P.party.lead===myLab&&d.pid===P.party.id&&P.party.mem.some(x=>x.p===m.peer)){P.party.mem=P.party.mem.filter(x=>x.p!==m.peer);partyBroadcast();if(P.party.mem.length<=1)P.party=null}}
+ else if(d.op==='dis'){/* bara ledaren kan upplösa/sparka (kick skickar också dis, från ledaren) */
+  if(P.party&&P.party.id===d.pid&&m.peer===P.party.lead){P.party=null;pSentInv.clear();pSentAcc.clear();msg('Gruppen upplöstes')}}
+ else if(d.op==='jreq'){if(P.party&&P.party.lead!==myLab){room.emit('party',{to:m.peer,op:'jno'}).catch(()=>{});return}pTrack(pRecvJreq,m.peer);jreq={from:m.peer,n:clean(d.n).slice(0,16)};openPnl('jreq')}
+ else if(d.op==='jno'){if(pTracked(pSentJreq,m.peer)){pSentJreq.delete(m.peer);msg('Tackade nej till att du går med i gruppen')}}
+ else if(d.op==='no'){if(pTracked(pSentInv,m.peer)){pSentInv.delete(m.peer);msg('Personen är redan i en grupp')}}}
 PANELS.pinv=T2=>{T2.textContent='Gruppinbjudan';if(!pinv){closePnl();return}pnlB.append(Pp(pinv.n+' bjuder in dig i en grupp. I grupp delar ni erfarenhet och har en egen chattkanal.',''),el('div',{className:'row'},
- Bt('Gå med',()=>{room.emit('party',{to:pinv.from,op:'acc',pid:pinv.pid,n:hero.name}).catch(()=>{});P.party=null;pinv=null;closePnl()},'gold'),Bt('Nej tack',()=>{pinv=null;closePnl()})))};
+ Bt('Gå med',()=>{if(pinv.until&&pinv.until<Date.now()){pinv=null;closePnl();msg('Inbjudan har gått ut');return}pTrack(pSentAcc,pinv.from,{pid:pinv.pid});room.emit('party',{to:pinv.from,op:'acc',pid:pinv.pid,n:hero.name}).catch(()=>{});P.party=null;pinv=null;closePnl()},'gold'),Bt('Nej tack',()=>{pinv=null;closePnl()})))};
 let jreq=null;
 PANELS.jreq=T2=>{T2.textContent='Gruppförfrågan';if(!jreq){closePnl();return}pnlB.append(Pp(jreq.n+' vill gå med i din grupp.',''),el('div',{className:'row'},
- Bt('Bjud in',()=>{const q=peers.get(jreq.from),n=jreq.n;jreq=null;closePnl();if(q)partyInvite(q);else msg(n+' är inte här längre')},'gold'),Bt('Nej tack',()=>{room.emit('party',{to:jreq.from,op:'jno'}).catch(()=>{});jreq=null;closePnl()})))};
+ Bt('Bjud in',()=>{const q=peers.get(jreq.from),n=jreq.n;jreq=null;closePnl();if(q)partyInvite(q);else msg(n+' är inte här längre')},'gold'),Bt('Nej tack',()=>{pRecvJreq.delete(jreq.from);room.emit('party',{to:jreq.from,op:'jno'}).catch(()=>{});jreq=null;closePnl()})))};
 /* =================== guild (db) =================== */
 let gUnsub=null,gData=null,gInv=null;
 const guildLv=()=>gData?Math.min(20,Math.floor(Math.sqrt((gData.xp||0)/300))+1):0;
@@ -681,21 +716,88 @@ async function guildMod(fn){if(!db||!hero.guild)return false;const ref=db.doc('g
 async function guildAddGold(gid,v){if(!db||!uid)return;const ref=db.doc('guilds/'+gid);try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired)return;const s=await ref.get();if(s.exists)await ref.update({g:Math.max(0,num(s.data().g))+v})}catch(e){}}
 setInterval(()=>{if(gxBuf>0&&hero&&hero.guild&&db){const v=gxBuf;gxBuf=0;guildMod(d=>({xp:Math.max(0,num(d.xp))+v}))}},60000);
 /* =================== friends, duel, inspect, social events =================== */
-let dreq=null;
-function onSocial(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;if(d.op==='lak'){const q=peers.get(m.peer);if(q&&laEnemy(q))laResult(true);return}if(d.op==='gwk'){const q=peers.get(m.peer);if(q&&gwOn(q)){onGwKill();msg('Seger i guildkriget!')}return}
- if(d.op==='ginv'){gInv={gid:clean(d.gid).slice(0,40),gn:clean(d.gn).slice(0,20),n:clean(d.n).slice(0,16)};openPnl('ginv')}
- else if(d.op==='duel'){if(P.duel){room.emit('social',{to:m.peer,op:'dno'}).catch(()=>{});return}dreq={from:m.peer,n:clean(d.n).slice(0,16)};openPnl('dreq')}
- else if(d.op==='dacc'){const q=peers.get(m.peer);P.duel={with:m.peer,n:q?q.n:'Någon'};msg('Duell mot '+P.duel.n+'! Den som först når 1 liv förlorar')}
- else if(d.op==='dend'){if(P.duel&&P.duel.with===m.peer){msg('Du vann duellen mot '+P.duel.n+'!');cntAdd('duels');P.duel=null;snd('lvl')}}
- else if(d.op==='dno')msg('Personen är upptagen')}
+/* Steg 2 (klient-fuskskydd): duell kräver samtycke åt båda hållen. dOut = utmaning JAG
+   skickat (dacc accepteras bara mot den, inom DUEL_REQ_MS); dreq = utmaning jag fått
+   (samma zon, högst 900 px — samma radie som duellen avbryts vid — och timeout).
+   lak/pvpkill betalas bara för en död jag själv sett i presence (peerDeathSeen) efter
+   att jag träffat avsändaren, en gång per observerad död + cooldown per avsändare.
+   Meddelandet ensamt bevisar ingenting; presence är fortfarande avsändarstyrd, så en
+   samarbetande alt eller fejkad död-flagga stoppas inte här — det kräver serverregler. */
+const DUEL_REQ_MS=60000,DUEL_MS=300000,DUEL_R=900;
+let dreq=null,dOut=null;const dReqCd=new Map(),pvpHits=new Map(),killPend=new Map(),killClaimed=new Map(),killCd=new Map();
+const duelNear=q=>!!(q&&Z&&q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<=DUEL_R);
+function duelChallenge(q){if(!room||!q)return false;if(P.duel){msg('Du är redan i en duell');return false}
+ if(!duelNear(q)){msg('Ni måste vara nära varandra i samma zon för att duellera');return false}
+ dOut={to:q.id,n:q.n,at:Date.now()};room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});return true}
+function duelStart(id,n){P.duel={with:id,n:n,t0:Date.now(),safe0:safeAt(P.x,P.y)?1:0};dOut=null;dreq=null}
+function duelWin(){if(!P.duel)return;msg('Du vann duellen mot '+P.duel.n+'!');cntAdd('duels');P.duel=null;snd('lvl')}
+function duelTick(){if(!P.duel)return;const q=peers.get(P.duel.with),now=Date.now();
+ if(!q||q.z!==Z.z||Math.hypot(q.x-P.x,q.y-P.y)>DUEL_R){P.duel=null;msg('Duellen avbröts');return}
+ if(P.duel.ar)return; /* arenaduell (arOpen) styrs av arEnd, ingen timeout här */
+ if(P.duel.t0&&now-P.duel.t0>DUEL_MS){P.duel=null;msg('Duellen avbröts (tiden gick ut)');return}
+ if(P.duel.endPend){if(q.dead||q.hp<=.01)duelWin();else if(now-P.duel.endPend>3000)P.duel.endPend=0}}
+function notePvpHit(id){if(id)pvpHits.set(id,Date.now())}
+/* Anropas från onPeers för varje peer: stämplar observerad död (alive->dead) och
+   löser väntande lak/pvpkill som kom före presence-uppdateringen med döden. */
+function peerDeathSeen(q){if(q.dead&&!q._pd)q.deadAt=Date.now();q._pd=!!q.dead;
+ if(q.deadAt)for(const k of[...killPend.keys()]){const e=killPend.get(k);if(e.peer===q.id&&killClaim(e.kind,e.peer,e.data)!=='pend')killPend.delete(k)}}
+function killClaim(kind,peer,d){const q=peers.get(peer),now=Date.now();
+ if(!q||q.z!==Z.z)return false;
+ if(kind==='lak'&&!laEnemy(q))return false;
+ const hit=pvpHits.get(peer);if(!hit||now-hit>36000)return false; /* jag måste ha träffat avsändaren nyss */
+ if(!q.deadAt||now-q.deadAt>10000)return'pend'; /* döden kanske inte hunnit synas i presence än */
+ if(q.deadAt-hit>30000||hit-q.deadAt>2000)return false; /* träffen ska höra till den här döden */
+ const key=kind+'|'+peer;
+ if(killClaimed.get(key)===q.deadAt)return false; /* en gång per observerad död */
+ if(now-(killCd.get(key)||0)<(kind==='lak'?5000:10000))return false;
+ killClaimed.set(key,q.deadAt);killCd.set(key,now);
+ if(kind==='lak'){laResult(true);return true}
+ hero.honor+=15;hero.pvpk++;if(!hero.pvw||hero.pvw.w!==weekKey())hero.pvw={w:weekKey(),k:0};hero.pvw.k++;topK='';topWrite();MON=null;
+ msg('Du besegrade '+q.n+' · +15 ära');
+ if(inArena(P.x,P.y)){const opp=Math.max(0,Math.min(4000,num(q.ar,1500)));const E=1/(1+10**((opp-hero.ar)/400));hero.ar=Math.round(hero.ar+32*(1-E));msg('Seger! Arenarating: '+hero.ar)}
+ if(q.by)claimBounty(q.by);dirty=1;return true}
+function killMsg(kind,m){const r=killClaim(kind,m.peer,m.data||{});
+ if(r==='pend')killPend.set(kind+'|'+m.peer,{kind:kind,peer:m.peer,data:m.data||{},at:Date.now()})}
+setInterval(()=>{const now=Date.now();for(const[k,e]of[...killPend])if(now-e.at>6000||killClaim(e.kind,e.peer,e.data)!=='pend')killPend.delete(k)},500);
+/* steg 2 (d) D-R10: guildinbjudan visas bara om avsändaren verkligen är med i guilden.
+   Presence (gn/gid) ska stämma med inbjudan och medlemskapet verifieras mot guild-
+   dokumentet (eller gData om vi själva är med i samma guild) med avsändarens auth-uid
+   (m.by, som RTDB-reglerna binder till inloggningen) — inte mot namn i meddelandet. */
+const ginvSeen=new Map();
+async function ginvCheck(m,d){const gid=String(d.gid||''),gn=clean(d.gn).slice(0,20),n=clean(d.n).slice(0,16);
+ if(!/^[A-Za-z0-9_-]{1,40}$/.test(gid)||!gn)return;
+ const q=peers.get(m.peer);if(!q||q.bot||q.dummy||q.gn!==gn||(q.gid&&q.gid!==gid))return;
+ const by=m.by||q.by;if(!by||(m.by&&q.by&&m.by!==q.by))return;
+ let docN=gn;
+ if(hero.guild&&hero.guild.id===gid&&gData&&gData.m&&gData.m[by])docN=gData.n||gn;
+ else{if(!db)return;const now=Date.now();for(const [k,t] of ginvSeen)if(now-t>60000)ginvSeen.delete(k);
+  const key=m.peer+':'+gid;if(now-(ginvSeen.get(key)||0)<5000||ginvSeen.size>=30)return;ginvSeen.set(key,now);
+  try{const s=await db.doc('guilds/'+gid).get();if(!s.exists)return;const gd=s.data()||{};if(!(gd.m&&gd.m[by]))return;docN=clean(gd.n).slice(0,20)||gn}catch(e){return}}
+ if(!hero)return;gInv={gid,gn:docN,n};openPnl('ginv')}
+function onSocial(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;if(d.op==='lak'){killMsg('lak',m);return}if(d.op==='gwk'){const q=peers.get(m.peer);if(q&&gwOn(q)){onGwKill();msg('Seger i guildkriget!')}return}
+ if(d.op==='ginv'){ginvCheck(m,d)}
+ else if(d.op==='duel'){const q=peers.get(m.peer),now=Date.now();
+  if(P.duel){if(room)room.emit('social',{to:m.peer,op:'dno'}).catch(()=>{});return}
+  if(!duelNear(q)||P.dead>0)return; /* annan zon / för långt bort: ingen popup */
+  if(dreq&&now-dreq.at<=DUEL_REQ_MS&&dreq.from!==m.peer)return; /* en väntande utmaning i taget */
+  if(now-(dReqCd.get(m.peer)||0)<10000)return; /* popup-spam från samma avsändare */
+  dReqCd.set(m.peer,now);dreq={from:m.peer,n:q.n,at:now};openPnl('dreq')}
+ else if(d.op==='dacc'){const q=peers.get(m.peer);
+  if(P.duel||!dOut||dOut.to!==m.peer||Date.now()-dOut.at>DUEL_REQ_MS||!duelNear(q))return; /* bara svar på MIN utmaning */
+  duelStart(m.peer,q.n);msg('Duell mot '+P.duel.n+'! Den som först når 1 liv förlorar')}
+ else if(d.op==='dend'){if(!P.duel||P.duel.ar||P.duel.with!==m.peer)return;const q=peers.get(m.peer);
+  /* Motståndaren ska synas vid ~1 liv (presence-hp är andel, avrundad till 0,00/0,01)
+     eller död. Annars vänta max 3 s på presence (duelTick) — fullt liv = ingen vinst. */
+  if(q&&(q.dead||q.hp<=.01))duelWin();else P.duel.endPend=Date.now()}
+ else if(d.op==='dno'){if(dOut&&dOut.to===m.peer){dOut=null;msg('Personen är upptagen')}}}
 function duelLost(){if(!P.duel)return;if(room)room.emit('social',{to:P.duel.with,op:'dend'}).catch(()=>{});msg('Du förlorade duellen mot '+P.duel.n);P.duel=null}
 PANELS.ginv=T2=>{T2.textContent='Guildinbjudan';if(!gInv){closePnl();return}pnlB.append(Pp(gInv.n+' bjuder in dig till guilden '+gInv.gn+'.',''),el('div',{className:'row'},Bt('Gå med',()=>{if(hero.guild){msg('Lämna din guild först');return}const g2=gInv;gInv=null;closePnl();guildJoin(g2.gid,g2.gn)},'gold'),Bt('Nej tack',()=>{gInv=null;closePnl()})))};
-PANELS.dreq=T2=>{T2.textContent='Duell';if(!dreq){closePnl();return}pnlB.append(Pp(dreq.n+' utmanar dig på duell. Ingen dör, den som når 1 liv förlorar.',''),el('div',{className:'row'},Bt('Anta',()=>{room.emit('social',{to:dreq.from,op:'dacc'}).catch(()=>{});P.duel={with:dreq.from,n:dreq.n};dreq=null;closePnl();msg('Duell! Kämpa!')},'gold'),Bt('Nej tack',()=>{room.emit('social',{to:dreq.from,op:'dno'}).catch(()=>{});dreq=null;closePnl()})))};
+PANELS.dreq=T2=>{T2.textContent='Duell';if(!dreq){closePnl();return}pnlB.append(Pp(dreq.n+' utmanar dig på duell. Ingen dör, den som når 1 liv förlorar.',''),el('div',{className:'row'},Bt('Anta',()=>{const r=dreq;if(!r||Date.now()-r.at>DUEL_REQ_MS||P.duel||!duelNear(peers.get(r.from))){dreq=null;closePnl();msg('Utmaningen har gått ut eller motståndaren är för långt bort');return}room.emit('social',{to:r.from,op:'dacc'}).catch(()=>{});duelStart(r.from,r.n);closePnl();msg('Duell! Kämpa!')},'gold'),Bt('Nej tack',()=>{room.emit('social',{to:dreq.from,op:'dno'}).catch(()=>{});dreq=null;closePnl()})))};
 function gearScore(){let s=0;for(const k of SLOTS){const it=hero.eq[k];if(it)s+=Math.round(it.lv*(1+it.r*.25)+(it.up||0)*3)}return s}
 function inspectData(){return{gs:gearScore(),sp:specOf()?specOf().n:'',gu:hero.guild?hero.guild.n:'',ac:achPts(),ar:hero.ar,eq:SLOTS.map(k=>{const it=hero.eq[k];return it?[k,iname(it).slice(0,30),it.r,it.lv]:null}).filter(Boolean)}}
 PANELS.plr=T2=>{const q=peers.get(plrSel);if(!q){T2.textContent='Spelare';pnlB.append(Pp('Spelaren är inte här längre.'));return}T2.textContent=dispName(q.n,q.lk.ti);const iv=q.iv||{};
  pnlB.append(Pp(RC[q.r].n+' '+CL[q.c].n+' · nivå '+q.l+' · '+FAN[q.fa]+(iv.gu?' · <'+iv.gu+'>':'')+(iv.sp?' · '+iv.sp:''),''));
- const bts=[Bt('Handla',()=>{closePnl();tradeReq(q)}),Bt('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[Bt('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[Bt('Res dit',()=>peerTravel(q),'gold')]:[]),Bt('Utmana till duell',()=>{if(!room)return;room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()})];
+ const bts=[Bt('Handla',()=>{closePnl();tradeReq(q)}),Bt('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[Bt('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[Bt('Res dit',()=>peerTravel(q),'gold')]:[]),Bt('Utmana till duell',()=>{if(duelChallenge(q))msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()})];
  if(hero.guild)bts.push(Bt('Bjud in i guild',()=>{if(!room)return;room.emit('social',{to:q.id,op:'ginv',gid:hero.guild.id,gn:hero.guild.n,n:hero.name}).catch(()=>{});msg('Bjöd in '+q.n+' till guilden')}));
  if(q.by&&!hero.fr.some(f=>f.u===q.by))bts.push(Bt('Lägg till vän',()=>{hero.fr.push({u:q.by,n:q.n});msg(q.n+' är nu din vän');dirty=1;renderPnl()}));
  pnlB.append(el('div',{className:'row'},...bts));
@@ -705,7 +807,17 @@ PANELS.plr=T2=>{const q=peers.get(plrSel);if(!q){T2.textContent='Spelare';pnlB.a
 let bList=[],bLoadT=0;
 async function placeBounty(q,amt){if(!db||!uid||!q.by)return;if(hero.gold<amt){msg('Inte nog med guld');return}const ref=db.doc('bounty/b'+hash(q.by));
  try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return}const s=await ref.get();const d=s.exists?s.data():null;await ref.set({tn:q.n,g:(d?Math.max(0,num(d.g)|0):0)+amt,t:Date.now()});hero.gold-=amt;msg('Pris satt på '+q.n+': '+amt+' guld');save()}catch(e){msg('Det gick inte')}}
-async function claimBounty(by){if(!db||!uid||!by)return;const ref=db.doc('bounty/b'+hash(by));try{const s0=await ref.get();if(!s0.exists)return;const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired)return;const s=await ref.get();if(!s.exists)return;const g2=Math.max(0,num(s.data().g)|0);await ref.delete();hero.gold+=g2;msg('Du tog priset på huvudet: '+g2+' guld!');snd('coin');save()}catch(e){}}
+/* Lokalt dödsbevis: tidpunkt då målets död observerades här via presence (onPeers).
+   claimBounty kräver ett färskt bevis — ett förfalskat pvpkill-event räcker inte.
+   Beviset säger inte vem som dödade (presence har ingen killer), så samarbete med
+   målet självt kan inte stoppas klient-side; det kräver serverregler (steg 3). */
+const bProof=new Map();
+function bNoteDeath(by){if(by){bProof.set(String(by),Date.now());if(bProof.size>64)bProof.delete(bProof.keys().next().value)}}
+async function claimBounty(by){if(!db||!uid||!by)return;const start=Date.now();let t=bProof.get(String(by));
+ /* pvpkill kommer oftast före presence-uppdateringen med dead-flaggan: vänta kort på beviset */
+ for(let i=0;!(t&&t>=start-10000)&&i<24;i++){await new Promise(r=>setTimeout(r,250));t=bProof.get(String(by))}
+ if(!(t&&t>=start-10000))return;
+ const ref=db.doc('bounty/b'+hash(by));try{const s0=await ref.get();if(!s0.exists)return;const a=await ref.acquire({holder:uid+':'+nid(),ttlMs:4000});if(!a.acquired)return;const s=await ref.get();if(!s.exists)return;const g2=Math.max(0,num(s.data().g)|0);await ref.delete();bProof.delete(String(by));hero.gold+=g2;msg('Du tog priset på huvudet: '+g2+' guld!');snd('coin');save()}catch(e){}}
 function bountyList(box){if(!db){box.append(Pp('Prislistan kräver inloggning.'));return}if(performance.now()-bLoadT>15000){bLoadT=performance.now();db.collection('bounty').limit(30).get().then(s=>{bList=s.docs.map(d=>{const v=d.data()||{};return{n:clean(v.tn).slice(0,16),g:Math.max(0,num(v.g)|0)}}).filter(x=>x.g>0).sort((a,b)=>b.g-a.g);if(pnlK==='pvpv')renderPnl()}).catch(()=>{})}
  if(!bList.length)box.append(Pp('Inga priser just nu. Sätt ett pris via en spelares alternativ.'));else box.append(el('div',{className:'list'},...bList.map(b=>LI(b.n,b.g+' guld','#ff7a7a'))))}
 /* =================== fort (helv) =================== */
@@ -799,31 +911,58 @@ async function ahSell(o,p){if(ahBusy)return;ahBusy=1;const doc={s:uid,sn:hero.na
  if(o.it){hero.bag=hero.bag.filter(x=>x.id!==o.it.id);doc.it=JSON.parse(JSON.stringify(o.it))}else{hero.mat[o.mt.m]-=o.mt.q;doc.mt=o.mt}sel=null;
  try{await db.collection('ah').doc().set(doc);msg('Utlagd för '+p+' guld');save()}
  catch(e){if(o.it)hero.bag.push(o.it);else hero.mat[o.mt.m]+=o.mt.q;msg(e&&e.code==='quota_exceeded'?'Auktionshuset är fullt':'Det gick inte att lägga ut')}finally{ahBusy=0;renderPnl()}}
-async function ahCollect(l){if(ahBusy)return;ahBusy=1;try{const ref=db.collection('ah').doc(l.id);const s=await ref.get();const d=s.exists?s.data():null;if(!d||!d.sold||d.s!==uid)return;await ref.delete();const g2=Math.floor(Math.max(1,num(d.p,1)|0)*.95);hero.gold+=g2;msg('+'+g2+' guld');save()}catch(e){msg('Försök igen')}finally{ahBusy=0;renderPnl()}}
+async function ahCollect(l){if(ahBusy)return;ahBusy=1;try{const ref=db.collection('ah').doc(l.id);
+ /* Unik hållare per försök: bryggans acquire släpper igenom samma holder-sträng,
+    så holder=uid skulle låta samma konto på två enheter hämta dubbelt (E4). */
+ const a=await ref.acquire({holder:uid+':'+nid(),ttlMs:4000});if(!a.acquired){msg('Försök igen');return}
+ const s=await ref.get();const d=s.exists?s.data():null;if(!d||!d.sold||d.s!==uid)return;await ref.delete();const g2=Math.floor(Math.max(1,num(d.p,1)|0)*.95);hero.gold+=g2;msg('+'+g2+' guld');save()}catch(e){msg('Försök igen')}finally{ahBusy=0;renderPnl()}}
 async function ahCancel(l){if(ahBusy)return;if(l.it&&hero.bag.length>=BAG){msg('Väskan är full');return}ahBusy=1;const ref=db.collection('ah').doc(l.id);
  try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return}const s=await ref.get();const d=s.exists?s.data():null;if(!d||d.sold||d.s!==uid){msg('Den hann säljas');return}await ref.delete();
   if(d.mt&&MATN[d.mt.m])hero.mat[d.mt.m]=(hero.mat[d.mt.m]||0)+Math.max(1,num(d.mt.q)|0);else{const it=fixItem(d.it);if(it)hero.bag.push(it)}save()}
  catch(e){msg('Försök igen')}finally{ahBusy=0;renderPnl()}}
 
 /* =================== trade (room events) =================== */
-let TR=null,treq=null;
-function tradeReq(q){if(!room){msg('Handel kräver att ni är uppkopplade');return}room.emit('trade',{to:q.id,op:'req',n:hero.name}).then(()=>msg('Frågade '+q.n+' om handel')).catch(()=>msg('Du får inte handla här'))}
-function trSend(op,extra){if(room&&TR)room.emit('trade',Object.assign({to:TR.with,op},extra||{})).catch(()=>{})}
-function trOffer(){TR.myOk='';TR.thOk='';trSend('offer',{items:TR.mine.ids.map(id=>hero.bag.find(i=>i.id===id)).filter(Boolean),gold:TR.mine.gold})}
-function trHash(){const a={i:TR.mine.ids.slice().sort(),g:TR.mine.gold},b={i:TR.theirs.items.map(x=>x.id).sort(),g:TR.theirs.gold};return JSON.stringify(myLab<TR.with?[a,b]:[b,a])}
-function trTry(){if(!TR)return;const h=trHash();if(TR.myOk===h&&TR.thOk===h){const mine=TR.mine.ids.map(id=>hero.bag.find(i=>i.id===id));if(mine.some(x=>!x)||hero.gold<TR.mine.gold||hero.bag.length-mine.length+TR.theirs.items.length>BAG){tradeCancel();msg('Handeln avbröts');return}
- hero.bag=hero.bag.filter(i=>!TR.mine.ids.includes(i.id));hero.gold+=TR.theirs.gold-TR.mine.gold;for(const it of TR.theirs.items){const c=fixItem(it);if(c){c.id=nid();bagAdd(c)}}msg('Handeln med '+TR.name+' är klar');TR=null;closePnl();recalc();save()}}
-function tradeCancel(silent){if(TR)trSend('x');TR=null;if(!silent){pnlK=null;pnl.hidden=true}}
-function onTrade(m){const d=m.data||{};if(!d||d.to!==myLab||m.sameTab||!hero)return;const q=peers.get(m.peer);
- if(d.op==='req'){if(TR){room.emit('trade',{to:m.peer,op:'x'}).catch(()=>{});return}treq={from:m.peer,n:clean(d.n).slice(0,16)||'Någon'};openPnl('treq')}
- else if(d.op==='acc'){TR={with:m.peer,name:q?q.n:'Någon',mine:{ids:[],gold:0},theirs:{items:[],gold:0},myOk:'',thOk:''};openPnl('trade')}
- else if(!TR||TR.with!==m.peer)return;
- else if(d.op==='offer'){TR.theirs={items:(Array.isArray(d.items)?d.items:[]).slice(0,4).map(fixItem).filter(Boolean),gold:Math.max(0,num(d.gold)|0)};TR.myOk='';TR.thOk='';if(pnlK==='trade')renderPnl()}
- else if(d.op==='ok'){TR.thOk=String(d.h||'');if(pnlK==='trade')renderPnl();trTry()}
- else if(d.op==='x'){TR=null;if(pnlK==='trade'){pnlK=null;pnl.hidden=true}msg('Handeln avbröts')}}
+let TR=null,treq=null,trPend=null;
+/* Engångs-nonce per handel: req-sändaren skapar den, acc/offer/ok/x måste bära den,
+   och den bränns vid avslut/avbrott. ok-hashen binder nonce + båda parterna + erbjudandena.
+   OBS: detta stänger replay och oombedd acc, men INTE duplicering helt — mottagaren kan
+   inte bevisa att givaren ägde bag-föremålen/guldet (q.iv visar bara eq, inte bag).
+   En förfalskad klient kan fortfarande erbjuda påhittade föremål i en handel som
+   mottagaren själv godkänner. Ägarskapsbevis kräver server-sidan (steg 3). */
+const trDone=new Map(),trSeen=new Set();
+const TR_TTL=180000,TR_REQ_TTL=60000;
+function trNonce(){try{const a=new Uint8Array(12);crypto.getRandomValues(a);return[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return nid()+nid()}}
+function trPrune(){const n=Date.now();for(const[k,t]of trDone)if(n-t>TR_TTL*2)trDone.delete(k);while(trSeen.size>512)trSeen.delete(trSeen.values().next().value)}
+function trNew(peer,name,tn){return{with:peer,name,mine:{ids:[],gold:0},theirs:{items:[],gold:0},myOk:'',thOk:'',tn,exp:Date.now()+TR_TTL}}
+function tradeReq(q){if(!room){msg('Handel kräver att ni är uppkopplade');return}if(TR){msg('Du handlar redan');return}trPrune();const tn=trNonce();trPend={to:q.id,tn,exp:Date.now()+TR_REQ_TTL};
+ room.emit('trade',{to:q.id,op:'req',n:hero.name,tn}).then(()=>msg('Frågade '+q.n+' om handel')).catch(()=>{if(trPend&&trPend.tn===tn)trPend=null;msg('Du får inte handla här')})}
+function trSend(op,extra){if(room&&TR)room.emit('trade',Object.assign({to:TR.with,op,tn:TR.tn},extra||{})).catch(()=>{})}
+function trOffer(){if(!TR)return;TR.myOk='';TR.thOk='';TR.exp=Date.now()+TR_TTL;trSend('offer',{items:TR.mine.ids.map(id=>hero.bag.find(i=>i.id===id)).filter(Boolean),gold:TR.mine.gold})}
+function trHash(){const a={i:TR.mine.ids.slice().sort(),g:TR.mine.gold},b={i:TR.theirs.items.map(x=>x.id).sort(),g:TR.theirs.gold};return JSON.stringify({tn:TR.tn,p:[myLab,TR.with].sort(),o:myLab<TR.with?[a,b]:[b,a]})}
+function trTry(){if(!TR)return;if(Date.now()>TR.exp){tradeCancel();msg('Handeln gick ut på tid');return}const h=trHash();if(TR.myOk===h&&TR.thOk===h){const mine=TR.mine.ids.map(id=>hero.bag.find(i=>i.id===id));if(mine.some(x=>!x)||hero.gold<TR.mine.gold||hero.bag.length-mine.length+TR.theirs.items.length>BAG){tradeCancel();msg('Handeln avbröts');return}
+ const q=peers.get(TR.with),giver=(q&&q.by)||TR.with;
+ hero.bag=hero.bag.filter(i=>!TR.mine.ids.includes(i.id));hero.gold+=TR.theirs.gold-TR.mine.gold;for(const it of TR.theirs.items){trSeen.add(giver+'|'+it.id);const c=fixItem(it);if(c){c.id=nid();bagAdd(c)}}msg('Handeln med '+TR.name+' är klar');trDone.set(TR.tn,Date.now());trPend=null;TR=null;closePnl();recalc();save()}}
+function tradeCancel(silent){if(TR){trSend('x');trDone.set(TR.tn,Date.now())}TR=null;trPend=null;if(!silent){pnlK=null;pnl.hidden=true}}
+function onTrade(m){const d=m.data||{};if(!d||d.to!==myLab||m.sameTab||!hero)return;const q=peers.get(m.peer);const tn=typeof d.tn==='string'?d.tn.slice(0,64):'';trPrune();
+ if(d.op==='req'){if(TR||!tn||trDone.has(tn)||(treq&&treq.exp>Date.now()&&treq.from!==m.peer)){room.emit('trade',{to:m.peer,op:'x',tn}).catch(()=>{});return}treq={from:m.peer,n:clean(d.n).slice(0,16)||'Någon',tn,exp:Date.now()+TR_REQ_TTL};openPnl('treq')}
+ else if(d.op==='acc'){/* bara svar på en req JAG skickade till just den här peer, med samma nonce, inom tid */
+  if(TR||!trPend||trPend.to!==m.peer||!tn||tn!==trPend.tn||trPend.exp<Date.now()||trDone.has(tn))return;
+  trPend=null;TR=trNew(m.peer,q?q.n:'Någon',tn);openPnl('trade')}
+ else if(d.op==='x'&&!TR&&trPend&&trPend.to===m.peer&&tn===trPend.tn){trPend=null;msg('Handeln avböjdes')}
+ else if(!TR||TR.with!==m.peer||tn!==TR.tn||trDone.has(tn))return;
+ else if(Date.now()>TR.exp){trDone.set(TR.tn,Date.now());TR=null;if(pnlK==='trade'){pnlK=null;pnl.hidden=true}msg('Handeln gick ut på tid')}
+ else if(d.op==='offer'){const items=(Array.isArray(d.items)?d.items:[]).slice(0,4).map(fixItem).filter(Boolean);const ids=items.map(x=>x.id);const giver=(q&&q.by)||m.peer;
+  /* Ärlig ribba: q.iv.eq visar bara utrustade föremål (slot/namn/sällsynthet/nivå), inte väskan,
+     så bag-föremål kan inte verifieras mot den utan att bryta normal handel. Det som KAN
+     kontrolleras: inga dubbletter i samma erbjudande och inget föremåls-id som samma givare
+     redan lämnat över i en avslutad handel (exakt replay). Nytt id varje gång går inte att stoppa här. */
+  if(new Set(ids).size!==ids.length||ids.some(id=>trSeen.has(giver+'|'+id))){msg('Handeln avbröts: ogiltigt erbjudande');tradeCancel();return}
+  TR.theirs={items,gold:Math.max(0,Math.min(100000000,num(d.gold)|0))};TR.myOk='';TR.thOk='';TR.exp=Date.now()+TR_TTL;if(pnlK==='trade')renderPnl()}
+ else if(d.op==='ok'){TR.thOk=String(d.h||'');TR.exp=Date.now()+TR_TTL;if(pnlK==='trade')renderPnl();trTry()}
+ else if(d.op==='x'){trDone.set(TR.tn,Date.now());TR=null;if(pnlK==='trade'){pnlK=null;pnl.hidden=true}msg('Handeln avbröts')}}
 PANELS.treq=T2=>{T2.textContent='Handel';if(!treq){closePnl();return}pnlB.append(Pp(treq.n+' vill handla med dig.',''),el('div',{className:'row'},
- Bt('Handla',()=>{const f=treq;treq=null;room.emit('trade',{to:f.from,op:'acc'}).catch(()=>{});TR={with:f.from,name:f.n,mine:{ids:[],gold:0},theirs:{items:[],gold:0},myOk:'',thOk:''};openPnl('trade')},'gold'),
- Bt('Nej tack',()=>{room.emit('trade',{to:treq.from,op:'x'}).catch(()=>{});treq=null;closePnl()})))};
+ Bt('Handla',()=>{const f=treq;treq=null;if(!f||f.exp<Date.now()||trDone.has(f.tn)){msg('Handelsförfrågan har gått ut');closePnl();return}room.emit('trade',{to:f.from,op:'acc',tn:f.tn}).catch(()=>{});TR=trNew(f.from,f.n,f.tn);openPnl('trade')},'gold'),
+ Bt('Nej tack',()=>{room.emit('trade',{to:treq.from,op:'x',tn:treq.tn}).catch(()=>{});treq=null;closePnl()})))};
 PANELS.trade=T2=>{if(!TR){closePnl();return}T2.textContent='Handel med '+TR.name;const h=trHash();
  pnlB.append(H3('Du ger (högst 4 föremål)'),bagGrid(it=>{const i=TR.mine.ids.indexOf(it.id);if(i>=0)TR.mine.ids.splice(i,1);else if(TR.mine.ids.length<4)TR.mine.ids.push(it.id);sel=null;trOffer()},it=>!TR.mine.ids.includes(it.id)));
  const gi=el('input',{type:'number',inputMode:'numeric',min:0,value:String(TR.mine.gold),style:'width:130px'});gi.onchange=()=>{TR.mine.gold=Math.max(0,Math.min(hero.gold,num(gi.value)|0));trOffer();renderPnl()};
@@ -854,7 +993,7 @@ async function cloud(){
  try{room=await cl.use('room');if(room){room.onPeers(onPeers,()=>{room=null;peers.clear()});
   room.onReconnect?.(()=>{if(startVaultArrival()){presT=-Infinity;pushPresence(performance.now())}});
   room.on('pvp',onPvp,()=>{});room.on('pvpkill',onPvpKill,()=>{});room.on('trade',onTrade,()=>{});room.on('mob',onMob,()=>{});room.on('party',onParty,()=>{});room.on('social',onSocial,()=>{});room.on('chat',onChat,()=>{});room.on('fx',onFx,()=>{});
-  room.on('heal',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const f=Math.max(0,Math.min(.8,num(d.f)));const q=peers.get(m.peer);heal(f);if(q)pop(P.x,P.y-90,q.n+' läkte dig','#7dff9a')},()=>{});
+  room.on('heal',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=healSenderOk(m);if(!q)return;const f=Math.max(0,Math.min(.8,num(d.f)));heal(f);pop(P.x,P.y-90,q.n+' läkte dig','#7dff9a')},()=>{});
   room.on('rdmg',m=>{if(leaderNow&&Z&&Z.z==='raid'&&!m.sameTab&&!B.dead){const d=Math.max(0,Math.min(60000,num(m.data&&m.data.d)));B.hp-=d;BM.hit=.12}},()=>{})}}catch(e){room=null}
  try{const user=await cl.use('user');uid=user?await user.id():null;try{canGM=!!(user&&user.canEdit&&await user.canEdit())}catch(e){canGM=false}const gb=$('#bGm');if(gb)gb.hidden=!canGM;db=await cl.use('db');if(db&&uid){const col=db.collection('data/users/'+uid);saveRef=col.doc('roster');
   const to=()=>new Promise(r=>setTimeout(()=>r(null),10000));const [a,b]=await Promise.all([Promise.race([saveRef.get(),to()]),Promise.race([col.doc('hjalte').get(),to()])]);
@@ -863,10 +1002,10 @@ async function cloud(){
   if(b&&b.exists){const d=b.data();const h=d&&fixHero(d.hero);if(h){h.id='gammal';list.push(h)}}return{list,del}}}catch(e){}
  return null}
 /* mjuk rörelse för andra spelare: tidsstämplade punkter som spelas upp med en liten fördröjning */
-function peerSample(q,s){const ar=performance.now();let t=ar;if(typeof s.ts==='number'&&isFinite(s.ts)){const off=ar-s.ts;q.off=q.off==null?off:Math.min(off,q.off+(ar-(q.offT||ar))*.02);q.offT=ar;t=s.ts+q.off}
+function peerSample(q,s){const ar=performance.now();let t=ar;if(typeof s.ts==='number'&&Number.isFinite(s.ts)){const off=ar-s.ts;q.off=q.off==null?off:Math.min(off,q.off+(ar-(q.offT||ar))*.02);q.offT=ar;t=s.ts+q.off;if(!Number.isFinite(t))t=ar}
  const sm=q.sm||(q.sm=[]),l=sm[sm.length-1];if(l&&l.x===s.x&&l.y===s.y){l.h=t;return}if(l&&t<=l.t)return;
  if(l&&Math.hypot(s.x-l.x,s.y-l.y)>500){sm.length=0;q.x=s.x;q.y=s.y}sm.push({t,x:s.x,y:s.y,h:t});if(sm.length>10)sm.shift()}
-function peerInterp(q,dt){const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;return}
+function peerInterp(q,dt){if(!Number.isFinite(q.x)||!Number.isFinite(q.y)){q.x=Number.isFinite(q.tx)?q.tx:0;q.y=Number.isFinite(q.ty)?q.ty:0}const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;return}
  const n=sm.length,now=performance.now();let gap=150;if(n>1){gap=0;for(let i=1;i<n;i++)gap+=sm[i].t-sm[i-1].t;gap/=n-1}
  const rt=now-Math.max(90,Math.min(380,gap*1.4+40));let x,y;
  if(rt<=sm[0].t){x=sm[0].x;y=sm[0].y}
@@ -887,10 +1026,20 @@ function startVaultArrival(){
 function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Set();
  // Ett ordnat spelavslut använder samma avskedsanimation som bruten kontakt.
  for(const peer of ch.peers)if(peer.presence?.exit!==1)connected.add(peer.peer);
- for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};if(typeof s.x!=='number'||typeof s.y!=='number'||!ZN[s.z])continue;seen.add(p.peer);
-  let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
-  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
-  q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;const wasAway=q.lk?.away;q.lk=fixLook(s.lk);
+ for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};
+  /* steg 2 (e) D-R1: Number.isFinite på x/y (typeof släpper igenom NaN/Infinity, som
+     förgiftar interpolationen). En känd peer med trasig position/zon behåller senast
+     goda läge i stället för att kastas bort (och därmed sparkas ur gruppen av ledaren);
+     en ny peer utan giltig position kan inte placeras och hoppas över tills den har en. */
+  const old=peers.get(p.peer);
+  if(!ZN[s.z]){if(old)seen.add(p.peer);continue}
+  const posOk=Number.isFinite(s.x)&&Number.isFinite(s.y);
+  if(!posOk&&!old)continue;
+  seen.add(p.peer);
+  const cx=posOk?Math.max(-2000,Math.min(14000,s.x)):old.x,cy=posOk?Math.max(-2000,Math.min(14000,s.y)):old.y;
+  const wasDead=old&&old.z===s.z?old.dead:null;let q=old;if(!q||q.z!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:cx,y:cy,px:cx,py:cy,wk:0,swing:0,lsw:Number.isFinite(s.sw)?s.sw:0,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
+  q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=cx;q.ty=cy;if(posOk)peerSample(q,Object.assign({},s,{x:cx,y:cy}));q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Number.isFinite(s.l)?Math.max(1,Math.min(60,s.l|0)):(q.l||1);if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  q.f=Number.isFinite(s.f)?s.f:(q.f||0);q.hp=Number.isFinite(s.hp)?Math.max(0,Math.min(1,s.hp)):(q.hp!=null?q.hp:1);q.dead=!!s.d;peerDeathSeen(q);if(wasDead===false&&q.dead&&q.by&&typeof bNoteDeath==='function')bNoteDeath(q.by);q.pv=!!s.pv;const wasAway=q.lk?.away;q.lk=fixLook(s.lk);
   if(q.lk.away&&!wasAway){q.awayAt=now/1000;q.backAt=null;}
   const returned=lostPeers.delete(p.peer);
   const arrival=Number.isSafeInteger(s.va)&&s.va>0&&q.vaultArrivalId!==s.va;
@@ -898,14 +1047,14 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   if((arrival||returned)&&Z?.z===q.z&&!q.dead){
    q.vaultArrival={x:q.x,y:q.y,z:q.z,at:now/1000};
   }else if(wasAway&&!q.lk.away){
-   q.backAt=now/1000;q.backX=s.x;q.backY=s.y;
+   q.backAt=now/1000;q.backX=cx;q.backY=cy;
   }
-  q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
+  q.gn=clean(s.gn).slice(0,20);q.gid=typeof s.gid==='string'?s.gid.slice(0,40):'';q.lf=LFGA[s.lf]?s.lf:'';q.ar=Number.isFinite(s.ar)?Math.max(0,Math.min(4000,s.ar|0)):(q.ar!=null?q.ar:1500);
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.mt=Array.isArray(s.mt)?s.mt.slice(0,4).map(v=>Math.max(0,num(v))):null;q.ra=raIn(s.ra);q.dr=drIn(s.dr);q.drs=s.drs?1:0;q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;
   q.bgs=s.bgs&&typeof s.bgs==='object'&&Array.isArray(s.bgs.p)?{p:s.bgs.p.slice(0,3).map(x=>({o:x&&typeof x.o==='string'?x.o.slice(0,60):'',v:Math.max(0,Math.min(100,num(x&&x.v)))})).concat([{o:'',v:0},{o:'',v:0},{o:'',v:0}]).slice(0,3),s:(s.bgs.s&&typeof s.bgs.s==='object'&&!Array.isArray(s.bgs.s)?Object.fromEntries(Object.entries(s.bgs.s).slice(0,8).map(([k,v])=>[String(k).slice(0,60),Math.max(0,Math.min(400,num(v)))])):{}),w:typeof s.bgs.w==='string'?s.bgs.w.slice(0,60):'',k:num(s.bgs.k)}:null;
   q.dm=s.dm&&typeof s.dm==='object'?{l:Math.max(0,Math.min(30,num(s.dm.l)|0)),a:clean(s.dm.a).slice(0,20),t:Math.max(0,num(s.dm.t)),lim:Math.max(0,num(s.dm.lim))}:null;
-  if(s.sw!==q.lsw){q.lsw=s.sw;q.swing=.25}
+  if(Number.isFinite(s.sw)&&s.sw!==q.lsw){q.lsw=s.sw;q.swing=.25}
   peerSay(q,s,now)}
  for(const k of [...peers.keys()])if(!seen.has(k)){
   const q=peers.get(k);
@@ -914,14 +1063,19 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
    lostPeers.set(k,{x:q.x,y:q.y,z:q.z,cls:q.c,race:q.r,face:q.f,look:q.lk,at:now/1000});
   }
   peers.delete(k);if(P.party){if(P.party.lead===myLab&&P.party.mem.some(x=>x.p===k)){P.party.mem=P.party.mem.filter(x=>x.p!==k);partyBroadcast();if(P.party.mem.length<=1)P.party=null}else if(P.party.lead===k){P.party=null;msg('Gruppledaren lämnade, gruppen upplöstes')}}if(P.duel&&P.duel.with===k)P.duel=null}}
-function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero)return;const q=peers.get(m.peer);if(!q||q.z!==Z.z)return;const duel=P.duel&&P.duel.with===m.peer;
+function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero)return;const q=peers.get(m.peer);if(!q||q.z!==Z.z)return;
+ if(P.duel&&!P.duel.ar&&P.duel.t0&&Date.now()-P.duel.t0>DUEL_MS)P.duel=null; /* utgången duell ger ingen grindförbi */
+ const duel=P.duel&&P.duel.with===m.peer;
+ /* Icke-duell: pvpOn (inkl. fristad)/fraktion/bg-grinden nedan är oförändrad. Duell är
+    samtyckt och får därför gå förbi pvpOn/fraktion, men flyr man in i en fristad där
+    duellen inte startade skyddar fristaden (arenaduell ar undantagen). */
+ if(duel&&!P.duel.ar&&!P.duel.safe0&&safeAt(P.x,P.y))return;
  if(!duel&&!gwOn(q)&&!laEnemy(q)){if(!pvpOn()||!q.pv)return;if(!inArena(P.x,P.y)&&(Z.z==='bg'?!bgEnemy(q):q.fa===FA(hero.race)))return}
- P.unav=!!d.ub;const died=hurtP(Math.max(0,Math.min(800,num(d.d))),true,m.peer);P.unav=0;if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
-function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;hero.honor+=15;hero.pvpk++;if(!hero.pvw||hero.pvw.w!==weekKey())hero.pvw={w:weekKey(),k:0};hero.pvw.k++;topK='';topWrite();MON=null;const q=peers.get(m.peer);msg('Du besegrade '+(q?q.n:'en spelare')+' · +15 ära');
- if(inArena(P.x,P.y)){const opp=Math.max(0,Math.min(4000,num(d.ar,1500)));const E=1/(1+10**((opp-hero.ar)/400));hero.ar=Math.round(hero.ar+32*(1-E));msg('Seger! Arenarating: '+hero.ar)}if(q&&q.by)claimBounty(q.by);dirty=1}
+ P.unav=0; /* d.ub ignoreras helt: avsändaren får inte stänga av parering/undvik/block */const died=hurtP(Math.max(0,Math.min(800,num(d.d))),true,m.peer);P.unav=0;if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
+function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;killMsg('pvpkill',m)} /* betalning i killClaim: observerad död + egen träff + engång/cooldown */
 let presT=0,presK='',ivT=0,ivC=null;
 function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
- const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
+ const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  const arrival=P.vaultArrival;
  if(arrival?.z===Z.z&&performance.now()/1000-arrival.at<VAULT_ARRIVAL_TIME)o.va=arrival.id;
  if(MTR.last&&performance.now()-MTR.last<60000)o.mt=[Math.round(MTR.d),Math.round(MTR.h),Math.round(MTR.th),Math.round((MTR.last-MTR.t0)/100)];if(Z.z==='raid'){const _rs=raState();if(_rs)o.ra=_rs}if(Z.z==='drake'){const _ds=drState();if(_ds)o.dr=_ds;if(P.db.stun&&P.db.stun.dr)o.drs=1}if(isDung(Z.z)&&P.dm)o.dm={l:P.dm.lvl|0,a:String(P.dm.aff||'').slice(0,20),t:Math.round(P.dm.t0)||0,lim:Math.round(P.dm.lim)||0};if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};

@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=362;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=363;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -892,7 +892,7 @@ function peerAt(wx,wy){let best=null,bd=1e9;for(const q of peers.values()){if(q.
 function pmClose(){const m=$('#pmenu');if(m)m.remove()}
 function peerMenu(q,sx,sy){pmClose();if(!q)return;const iv=q.iv||{};
  const B2=(t,f,c)=>{const b=el('button',{type:'button',className:'btn'+(c?' '+c:''),textContent:t});b.onclick=e=>{e.stopPropagation();pmClose();f()};return b};
- const items=[B2('Inspektera',()=>{inspSel=q.id;inspTab='char';openPnl('pinsp')},'gold'),B2('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[B2('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[B2('Res dit',()=>peerTravel(q),'gold')]:[]),B2('Utmana till duell',()=>{if(!room)return;room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n+' till duell')}),
+ const items=[B2('Inspektera',()=>{inspSel=q.id;inspTab='char';openPnl('pinsp')},'gold'),B2('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[B2('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[B2('Res dit',()=>peerTravel(q),'gold')]:[]),B2('Utmana till duell',()=>{if(duelChallenge(q))msg('Utmanade '+q.n+' till duell')}),
   B2('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';openChat()}),B2('Handla',()=>tradeReq(q))];
  if(q.by&&!hero.fr.some(f=>f.u===q.by))items.push(B2('Lägg till vän',()=>{hero.fr.push({u:q.by,n:q.n});msg(q.n+' är nu din vän');dirty=1}));
  items.push(B2('Mer…',()=>{plrSel=q.id;_openPnlS('plr')}));
@@ -925,7 +925,7 @@ PANELS.pinsp=T2=>{const q=peers.get(inspSel);if(!q){T2.textContent='Inspektera';
  const row=(a,b,c)=>el('div',{className:'crow2'},el('span',{textContent:a}),el('b',{textContent:String(b),style:c?'color:'+c:''})),box=(t,...r)=>el('div',{className:'cbox'},el('div',{className:'cbh',textContent:t}),...r);
  const stats=el('div',{className:'cstats'},box('Gearscore',el('div',{className:'cil',textContent:String(iv.gs||0)})),box('Om spelaren',row('Ras',RC[q.r]?RC[q.r].n:''),row('Klass',CL[q.c]?CL[q.c].n:''),row('Inriktning',iv.sp||'Ingen'),row('Roll',ROLN[peerRole(q)]),row('Fraktion',FAN[q.fa]||''),row('Guild',iv.gu||'Ingen'),row('Arenarating',iv.ar||1500),row('Prestationspoäng',iv.ac||0)));
  pnlB.append(el('div',{className:'cwin'},el('div',{className:'cpaper'},el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),el('div',{className:'cmid'},cvs,el('div',{className:'rotB'},Bt('⟲',()=>{inspF+=Math.PI/4;inspDraw()}),Bt('Framifrån',()=>{inspF=Math.PI/2;inspDraw()}),Bt('⟳',()=>{inspF-=Math.PI/4;inspDraw()}))),el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen'].map(slot))),stats));
- pnlB.append(el('div',{className:'row'},Bt('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[Bt('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[Bt('Res dit',()=>peerTravel(q),'gold')]:[]),Bt('Duell',()=>{if(room)room.emit('social',{to:q.id,op:'duel',n:hero.name}).catch(()=>{});msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()}),Bt('Handla',()=>{closePnl();tradeReq(q)})));
+ pnlB.append(el('div',{className:'row'},Bt('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[Bt('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[Bt('Res dit',()=>peerTravel(q),'gold')]:[]),Bt('Duell',()=>{if(duelChallenge(q))msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()}),Bt('Handla',()=>{closePnl();tradeReq(q)})));
  requestAnimationFrame(inspDraw)};
 /* =================== admins och /kommandon =================== */
 let admReady=0,ADMU=new Set(),admSel=null,admOn=0,admT=0,admRef=null;
@@ -1806,8 +1806,12 @@ AB.rogue[1]=Object.assign({},AB.rogue[1],{n:'Osynlighet',cd:2,mp:5});if(ICON['F�
 // absorbering
 {const _hpSP=hurtP;hurtP=function(d,pvp,src){if(!(P.absorb>0)||P.dead>0)return _hpSP(d,pvp,src);if(performance.now()>(P.absT||0)){P.absorb=0;return _hpSP(d,pvp,src)}
  const H=P.hp,A=P.absorb;P.hp=H+A;const r=_hpSP(d,pvp,src);if(P.dead>0){P.absorb=0;return r}const L=H+A-P.hp,used=Math.min(A,L);P.absorb=A-used;P.hp=Math.min(S.mhp,P.hp-P.absorb);if(used>0)pop(P.x,P.y-54,'Absorberat '+Math.round(used),'#ffe9a0');return r}}
-let spOn=0;function spTick(){if(!spOn&&room&&room.on){spOn=1;try{room.on('spx',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=peers.get(m.peer);
- if(d.k==='abs'){spGiveAbsorb(Math.max(0,Math.min(20000,num(d.v)|0)));if(q)msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(5000,num(d.v)|0)),Math.max(1,Math.min(10,num(d.d)||4)))}},()=>{})}catch(e){}}}
+let spOn=0;function spTick(){if(!spOn&&room&&room.on){spOn=1;try{room.on('spx',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=healSenderOk(m);if(!q)return;
+ /* steg 2 (c) D-R5: clamp relativt mottagarens maxliv i stället för absoluta tal.
+    Ärlig absorb = kastarens mhp*0,2*v(≤1,4)*healm(≤~2) ≈ ≤0,57 kastar-mhp → tak
+    60 % av mottagarens mhp. Ärlig HoT = kastar-mhp*0,05*healm ≈ ≤0,10/s i 4 s →
+    tak 15 % av mottagarens mhp/s och max 6 s. */
+ if(d.k==='abs'){spGiveAbsorb(Math.max(0,Math.min(Math.round(S.mhp*.6),num(d.v)|0)));msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(Math.round(S.mhp*.15),num(d.v)|0)),Math.max(1,Math.min(6,num(d.d)||4)))}},()=>{})}catch(e){}}}
 {const _uSP=update;update=function(dt,now){_uSP(dt,now);spTick()}}
 /* spellboken */
 const mpCost=ab=>ab&&ab.mpFix?ab.mp:!ab||!ab.mp||ab.t==='basic'||!S?(ab&&ab.mp||0):Math.round(Math.max(ab.mp,ab.mp*S.mmp/220));

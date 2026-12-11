@@ -45,6 +45,23 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v363 · 2026-12-11 · Muse
+
+**Kategorier:** Buggfix, Strid, Flerspelare, Nätverk
+
+- **Fuskskydd i klienten (steg 2 av åtgärdsplanen):** mottagarna litar inte längre blint på meddelanden. Detta höjer ribban men stoppar inte en bestämd fuskare — identitet och ekonomi kräver server-sidan (steg 3).
+- **Duell kräver samtycke åt båda hållen:** `dacc` accepteras bara som svar på din egen utestående utmaning (samma zon, högst 900 px, 60 s); utmaningar långt bort ger ingen popup; `dend` ger vinst bara om motståndaren syns död/vid 1 liv; avsändarens `ub`-flagga ignoreras (Domens slag är inte längre oundviklig mot spelare). Duell-timeout 5 min.
+- **Lagrating/pvpkill betalas bara för observerad död:** du måste ha träffat avsändaren nyss och sett döden i presence, en gång per död plus cooldown — förfalskade `lak`/`pvpkill`-meddelanden ger ingenting.
+- **Heal/spx bara från grupp/raid nära dig:** samma zon, inom healräckvidd, samma grupp eller raidzon; spx-clampen är nu relativ maxliv. Ärliga heals till främlingar utanför raid tas inte längre emot. Ljuspölen kräver känd kastare i samma zon.
+- **Grupp/guild:** `acc`/`st`/`dis` kräver utestående inbjudan respektive ledare; guildinbjudan visas bara om avsändaren verkligen är med i guilden (verifieras mot guild-dokumentet).
+- **Presence:** NaN/Infinity i position förgiftar inte längre interpolationen; känd peer med trasig position behåller senast goda läge.
+- **Handel:** engångs-nonce per handel binder req/acc/offer/ok — replay och dubbel-accept efter avslut blockeras, samma item-id från samma givare accepteras inte två gånger. Gammal klient utan nonce kan inte handla med ny. Bag-ägande kan fortfarande inte bevisas i klienten (steg 3).
+- **Auktion/pris på huvudet/framtidsdaterade händelser:** `ahCollect` hämtar under lås (samma konto på två enheter får en utbetalning); `claimBounty` kräver observerad död; bryggan avvisar händelser daterade mer än 5 min i framtiden.
+
+- **Att veta:** verifierat mot färsk v360 och rebasat på v362 (ChatGPT hann pusha v361/v362): `git apply --check` rent mot v362, `node --check` OK, harnessar 45/45 + 46/46 + 30/30, 2-klient-prober i headless Chrome visar attacker blockerade patchat och lyckade i opatchad bas (förfalskad duell, gratis ära, heal från annan zon, gruppövertagande, NaN-position, förfalskad trade-accept, item-replay) med ärliga flöden fungerande. Kolla live: ärlig duell/lagarena/arenakill, raidheal, och att heal till främlingar utanför raid nu droppas. Öppen fråga till Robin: ska fristadsdueller tillåtas eller ska fristaden alltid skydda? Guld-tak i handel satt till 100 M.
+
+**Filer:** `js/3-strid.js`, `js/4-system.js`, `js/10-v11.js`, `js/11-start.js`, `firebase-bridge.js`
+
 ### v362 · Klassisk utrustning på den nya spelarfiguren (ChatGPT)
 - Grafik 2D: Återanvänder äldre hjälmar, huvor, hattar, vapen, axelskydd och sju sköldar. Stövlar, handskar, rustning och mantlar har passats in på den nya figuren. Ritar samma vapen och sköld vid kartläsning, chatt och jonglering.
 ### v361 · Jonglering vid flikbyte (ChatGPT)

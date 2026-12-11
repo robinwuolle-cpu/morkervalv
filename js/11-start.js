@@ -858,7 +858,7 @@ BFI.dom=['kors','#ffd25a',0,'Dom'];BFD.dom=()=>'Märkt av ljuset: tar 10 % mer s
 const DJ=[],DJseen=new Map();
 // skadan kommer fram när hammaren träffar
 function djFly(x0,y0,tg,dmg,own){const d=Math.hypot(tg.x-x0,tg.y-y0);DJ.push({x0,y0,tg,tx:tg.x,ty:tg.y,t:0,dur:Math.max(.12,Math.min(.45,d/950)),dmg,own,hit:0,ht:0})}
-function djImpact(j){const t=j.tg;j.hit=1;if(!j.own)return;if(t.id){if(room)room.emit('pvp',{to:t.id,d:Math.round(j.dmg),ub:1}).catch(()=>{});pop(t.x,t.y-60,Math.round(j.dmg)+'','#ffd25a')}
+function djImpact(j){const t=j.tg;j.hit=1;if(!j.own)return;if(t.id){if(room){notePvpHit(t.id);room.emit('pvp',{to:t.id,d:Math.round(j.dmg),ub:1}).catch(()=>{})};pop(t.x,t.y-60,Math.round(j.dmg)+'','#ffd25a')}
  else if(!t.dead){hitMob(t,j.dmg,{});if(!t.dead){t.db=t.db||{};t.db.dom={t:8,dps:0,tk:.5};t.domBy=1}}try{sndAt('hammer',t.x,t.y)}catch(e){}addShake(3)}
 {const _cd=castAb;castAb=function(ab){if(!ab||ab.n!=='Domens slag')return _cd.apply(this,arguments);const t=nearest(ab.range||420);if(!t){msg('Inget mål');return false}
  actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);const D=dmgNow()*S.abm*(P.stealth?2:1)*(ab.m||3);djFly(P.x,P.y-40,t,D,1);P.djX=[Math.round(P.x),Math.round(P.y-40),Math.round(t.x),Math.round(t.y)];P.djT=performance.now();
@@ -2813,7 +2813,7 @@ function hpoolTake(p,who){const i=HPOOL.indexOf(p);if(i<0)return;HPOOL.splice(i,
  if(typeof room!=='undefined'&&room)room.emit('hpoolt',{i:p.id}).catch(()=>{})}
 {const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const now=performance.now();
   if(!hpoolOn&&typeof room!=='undefined'&&room&&room.on){hpoolOn=1;try{
-   room.on('hpool',m=>{const d=m.data||{};if(m.sameTab||!Z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;if(HPOOL.length>20)return;HPOOL.push({id:String(d.i).slice(0,24),x:+d.x||0,y:+d.y||0,f:Math.max(0,Math.min(.8,+d.f||0)),t0:performance.now(),mine:0,z:Z.z,by:m.peer})},()=>{});
+   room.on('hpool',m=>{const d=m.data||{};if(m.sameTab||!Z)return;const q=peers.get(m.peer);/* steg 2: känd avsändare i samma zon, finit pöl nära kastaren (siktad heal), annars kan vem som helst lägga en 80 %-pöl på offret från ingenstans */if(!q||q.bot||q.dummy||q.dead||q.z!==Z.z||enemyPeer(q)||!Number.isFinite(d.x)||!Number.isFinite(d.y)||Math.hypot(d.x-q.x,d.y-q.y)>750)return;if(HPOOL.length>20||HPOOL.some(o=>o.by===m.peer&&performance.now()-o.t0<1500))return;HPOOL.push({id:String(d.i).slice(0,24),x:d.x,y:d.y,f:Math.max(0,Math.min(.8,+d.f||0)),t0:performance.now(),mine:0,z:Z.z,by:m.peer})},()=>{});
    room.on('hpoolt',m=>{const d=m.data||{};const p=HPOOL.find(o=>o.id===String(d.i));if(!p)return;const i=HPOOL.indexOf(p);if(i>=0)HPOOL.splice(i,1)},()=>{})}catch(e){}}
   for(let i=HPOOL.length-1;i>=0;i--){const p=HPOOL[i];if(now-p.t0>6000||!Z||p.z!==Z.z){HPOOL.splice(i,1);continue}
    const inP=(x,y)=>Math.hypot(x-p.x,(y-p.y)*1.5)<36;
