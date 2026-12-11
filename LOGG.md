@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v409 · 2026-12-11 · Muse · Vrid-mobilen-symbol i chattfönstret
+
+**Kategorier:** UI, Mobil
+
+- Robin (16:44): i chattfönstret (stående mobil) ska en symbol visa att man ska tilta mobilen för att spela. Animerad telefon som vrider sig till liggande läge + texten "Vrid mobilen för att spela", mitt i chattvyn. Pekar inte emot — chatten går att använda som vanligt.
+- **Test:** skärmbild stående 390×844, symbolen syns och animeras. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v408 · 2026-12-11 · ChatGPT · Nidhögg flyger rakt genom bilden
 
 **Kategorier:** Ljud

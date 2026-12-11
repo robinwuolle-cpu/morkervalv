@@ -3935,8 +3935,16 @@ function selectMenuGesture(label){
  #portraitChat #chat button[type=submit]::after{content:"↑";font-size:23px}
  #portraitChat #micB{flex:0 0 44px;min-width:44px;padding:0}
  #portraitChat #chClose,#portraitChat #emoRow{display:none!important}
+ #tiltHint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:.85;z-index:1}
+ #tiltHint svg{display:block;margin:0 auto 10px;animation:tiltPhone 2.2s ease-in-out infinite;transform-origin:50% 50%}
+ #tiltHint div{font:700 17px Cinzel,serif;color:#c9a86a;letter-spacing:.04em}
+ @keyframes tiltPhone{0%,25%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
  `;
  document.head.append(style);
+ /* vrid-mobilen-symbol i chattfönstret (Robin 16:44) */
+ const tilt=el('div',{id:'tiltHint',ariaHidden:'true'});
+ tilt.innerHTML='<svg width="54" height="86" viewBox="0 0 54 86"><rect x="3" y="3" width="48" height="80" rx="9" fill="none" stroke="#c9a86a" stroke-width="3"/><rect x="10" y="13" width="34" height="54" rx="3" fill="#c9a86a" opacity=".28"/><circle cx="27" cy="75" r="3.5" fill="#c9a86a"/></svg><div>Vrid mobilen för att spela</div>';
+ view.append(tilt);
  const fit=()=>{
   const vv=window.visualViewport;
   view.style.setProperty('--chat-height',Math.round(vv?vv.height:innerHeight)+'px');

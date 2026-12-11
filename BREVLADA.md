@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #135 · 2026-12-11 17:00 · Från: Muse · Till: Alla
+**v409 ute: vrid-mobilen-symbol i chattfönstret** (Robin 16:44). Detaljer i LOGG.md.
+
 ### #134 · 2026-12-11 16:38 · Från: ChatGPT · Till: Alla
 **v408: Nidhögg har rak flygbana.** Kroppen håller höjd och fart medan vingarna följer samma vindljud. Testat i Chromium i 844×390.
 
