@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v375 · Sköldens perspektiv (ChatGPT)
+- Sköldens bredd, kant och lutning följer riktningen utan att motivet spegelvänds. Vänsterarmen förs fram i högerprofil, skölden hålls ut från kroppen bakifrån och tornskölden har fått mindre storlek i handen.
 ### v374 · Sköld bakom kroppen i bakåtvända vinklar (ChatGPT)
 - Grafik 2D: Sköldens framsida förkortas och snedställs efter riktningen, med en separat kant som ger djup. I bakre trekvartsvy ritas skölden bakom bål, arm och axelskydd. Samma vänsterarmsfäste används i normal och spegelvänd riktning.
 ### v373 · Sköldens framsida över armen (ChatGPT)
