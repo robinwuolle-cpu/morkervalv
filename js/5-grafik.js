@@ -485,8 +485,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.save();g.globalAlpha*=alpha;g.setTransform(M0);
   if(RL){g.translate(0,-13);g.rotate(RL);g.translate(0,13)}
   const wv=Math.sin(tm*(mv?12:2))*(mv?2.5:1);
-  // Positivt lokalt x följer blicken. Samma kontur hamnar bakom ryggen i båda profilerna.
-  const shoulderX=-4*sv,trail=-(mv?21:15)*sv;
+  const trail=-(mv?12:8)*sv;
   const halfWidth=4.8+3.1*fz;
   const hemX=trail+wv*.35,hemY=-3+wv*.55;
   const color=tier?shadeC(tier.a,tier.k==='robe'||cls==='paladin'?-.05:-.15):
@@ -499,17 +498,17 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    cloth.addColorStop(1,'hsl('+((hue+240)%360)+',80%,52%)');
    g.shadowColor='#e7a6ff';g.shadowBlur=14;
   }else{
-   GW(64);cloth.addColorStop(0,shadeC(color,-.18));
+   GW(64);cloth.addColorStop(0,shadeC(color,-.32));
    cloth.addColorStop(.52,color);cloth.addColorStop(1,shadeC(color,.21));
   }
-  g.beginPath();g.moveTo(shoulderX-halfWidth,-33);g.lineTo(shoulderX+halfWidth,-33);
-  g.quadraticCurveTo(shoulderX+halfWidth+trail*.34,-18,hemX+halfWidth+2,hemY);
+  g.beginPath();g.moveTo(-halfWidth,-33);g.lineTo(halfWidth,-33);
+  g.quadraticCurveTo(halfWidth+trail*.28,-18,hemX+halfWidth+2,hemY);
   g.quadraticCurveTo(hemX,hemY+3,hemX-halfWidth-2,hemY-1);
-  g.quadraticCurveTo(shoulderX-halfWidth+trail*.7,-23,shoulderX-halfWidth,-33);g.closePath();
+  g.quadraticCurveTo(-halfWidth+trail*.5,-18,-halfWidth,-33);g.closePath();
   fs(gearFlash||cloth);g.shadowBlur=0;
   g.strokeStyle='rgba(0,0,0,.24)';g.lineWidth=.9;
   for(const fold of [-.5,.4]){
-   g.beginPath();g.moveTo(shoulderX+fold*halfWidth,-30);
+   g.beginPath();g.moveTo(fold*halfWidth,-30);
    g.quadraticCurveTo(fold*(halfWidth+2)+trail*.4,-16,hemX+fold*(halfWidth+1),hemY-.8);g.stroke();
   }
   g.strokeStyle=lk.m>=2?RAR[Math.min(5,lk.m)].c:'#c9a26a';g.lineWidth=1.2;
@@ -970,19 +969,23 @@ function drawJugglingHero(x,y,cls,race,look,tm,started,returned){
  drawPhonePoseHero(x,y,cls,race,{...look,juggle,phone:0,em:'',pa:null,tau:0,sk:0},
   Math.PI/2,0,0,0,0,false,tm,null);
 }
+function worldHeroLook(look){
+ return look.m==null?look:{...look,m:undefined};
+}
 function drawPeerHero(q,tm){
- const ready=!q.dead&&!q.lk.phone&&!q.lk.map&&!q.lk.fo&&!q.lk.mo&&!q.lk.sw&&!q.lk.cc&&!q.lk.gx&&!q.lk.pb&&!q.lk.sm&&q.lk.rl==null&&!(q.swing>0);
- if(drawVaultArrival(q.vaultArrival,q.x,q.y,q.c,q.r,q.lk,q.f,tm,ready&&!q.lk.away))return;
- if(ready&&q.lk.away){
-  drawJugglingHero(q.x,q.y,q.c,q.r,q.lk,tm,q.awayAt??tm);
+ const look=worldHeroLook(q.lk);
+ const ready=!q.dead&&!look.phone&&!look.map&&!look.fo&&!look.mo&&!look.sw&&!look.cc&&!look.gx&&!look.pb&&!look.sm&&look.rl==null&&!(q.swing>0);
+ if(drawVaultArrival(q.vaultArrival,q.x,q.y,q.c,q.r,look,q.f,tm,ready&&!look.away))return;
+ if(ready&&look.away){
+  drawJugglingHero(q.x,q.y,q.c,q.r,look,tm,q.awayAt??tm);
   return;
  }
  if(!ready||Math.hypot(q.tx-q.backX,q.ty-q.backY)>2)q.backAt=null;
  if(q.backAt!=null&&tm-q.backAt<JUGGLE_CATCH_TIME){
-  drawJugglingHero(q.x,q.y,q.c,q.r,q.lk,tm,q.awayAt??q.backAt,q.backAt);
+  drawJugglingHero(q.x,q.y,q.c,q.r,look,tm,q.awayAt??q.backAt,q.backAt);
   return;
  }
- drawHero(q.x,q.y,q.c,q.r,q.lk,q.f,q.wk,q.swing,0,0,q.dead,tm,q);
+ drawHero(q.x,q.y,q.c,q.r,look,q.f,q.wk,q.swing,0,0,q.dead,tm,q);
 }
 function drawVaultMouth(opening,age){
  if(opening<=0)return 0;
@@ -1057,7 +1060,7 @@ function drawLostPeer(q,age,tm){
   return {x:transform.a*x+transform.c*y+transform.e,y:transform.b*x+transform.d*y+transform.f};
  };
  if(pull<1){
-  const look={...q.look,phone:0,rest:fall, vault:1,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:'',au:null,wg:0,wt:0,st:0};
+  const look={...worldHeroLook(q.look),phone:0,rest:fall, vault:1,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:'',au:null,wg:0,wt:0,st:0};
   if(helmet&&age>=dropAt)look.h=null;
   g.save();
   g.beginPath();g.rect(-100,-160,200,163+height*.48);g.clip();
@@ -1185,15 +1188,16 @@ function draw(now){const tm=now/1000;
  if(typeof BOATS!=='undefined')for(const b of BOATS)if(b.z===Z.z&&vis(b,140))ents.push({y:b.y-40,d:()=>drawBoat(b,tm)});
  if(Z.docks)for(const d of Z.docks)if(vis(d,140))ents.push({y:d.y,d:()=>drawDock(d,tm)});
  if(!GM.on)ents.push({y:P.y,d:()=>{
-  const ready=!(P.dead>0||P.hurt>0||P.swing>0||P.spin>0||P.lh||LKF.rl!=null||LKF.pb||LKF.fo||LKF.mo||LKF.sw||LKF.phone||LKF.map||LKF.gx||LKF.cc||LKF.sm);
-  if(P.vaultArrival?.z===Z.z&&drawVaultArrival(P.vaultArrival,P.x,P.y,hero.cls,hero.race,LKF,P.face,tm,ready))return;
+  const look=worldHeroLook(LKF);
+  const ready=!(P.dead>0||P.hurt>0||P.swing>0||P.spin>0||P.lh||look.rl!=null||look.pb||look.fo||look.mo||look.sw||look.phone||look.map||look.gx||look.cc||look.sm);
+  if(P.vaultArrival?.z===Z.z&&drawVaultArrival(P.vaultArrival,P.x,P.y,hero.cls,hero.race,look,P.face,tm,ready))return;
   const tab=P.tabJuggle;
   if(tab&&(tab.z!==Z.z||!ready||Math.hypot(P.x-tab.x,P.y-tab.y)>2||tm-tab.backAt>=JUGGLE_CATCH_TIME))P.tabJuggle=null;
   if(P.tabJuggle&&tab.backAt!=null){
-   drawJugglingHero(P.x,P.y,hero.cls,hero.race,LKF,tm,tab.awayAt,tab.backAt);
+   drawJugglingHero(P.x,P.y,hero.cls,hero.race,look,tm,tab.awayAt,tab.backAt);
    return;
   }
-  drawHero(P.x,P.y-(P.lh||0),hero.cls,hero.race,LKF,P.face,P.walk,P.swing,P.spin,P.hurt,P.dead>0,tm,P);
+  drawHero(P.x,P.y-(P.lh||0),hero.cls,hero.race,look,P.face,P.walk,P.swing,P.spin,P.hurt,P.dead>0,tm,P);
  }});
  if(Z.shrine)ents.push({y:Z.shrine.y,d:()=>drawShrine(Z.shrine,tm)});if(Z.fort&&vis(Z.fort,200))ents.push({y:Z.fort.y,d:()=>drawFort(tm)});
  for(const p of Z.portals)if(vis(p,80))ents.push({y:p.y,d:()=>drawPortal(p,tm)});

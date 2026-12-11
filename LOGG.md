@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v370 · Dölj spelarnas mantlar i världen (ChatGPT)
+- Grafik 2D: Återställer v369:s längre mantelprofil. Den egna hjälten och andra spelare visas utan mantel i spelvärlden och i världsanimationerna. Manteln fungerar fortfarande som utrustning och syns i figurförhandsvisningen.
 ### v369 · Tydligare mantel i sidovy (ChatGPT)
 - Grafik 2D: Manteln faller längre bakom axeln och skjuter ut tydligare bakom kroppen i sidovy, även när hjälten står still. Effekten speglas för vänster och höger profil.
 ### v368 · Mantel, sköldgrepp och menyföremål (ChatGPT)
