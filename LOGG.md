@@ -45,6 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v396 · 2026-12-11 · Muse · Topplistan i kategorier: Raid, Arena, Spelare
+
+**Kategorier:** UI, Topplista
+
+- Robin (15:21, skärmbild): topplistan ska ha kategorierna Raid–Arena–Spelare. Raid visar alla raidbossar, vem som dödat vad, bossarna rangordnade efter svårighetsgrad och first kill. Resten fick Baxter fylla i:
+  - **⚔️ Raid:** åtta bossar med svårighetsstjärnor (Gravvaktaren ★ → Isdrottningen ★★★★★). Per boss: World first (vem, när, tid, svårighet, klassikoner), Snabbaste kill, Flest kills, Mest skada/s, Mest läkning/s.
+  - **🏟️ Arena:** Arena PvP (rating) och Arena PvE (bästa nivå).
+  - **👤 Spelare:** Nivå (+Paragon), Prestationer, Guld, PvP-segrar, Högsta rift, Snabbaste raid, Kill streak — ur samma top-data som Socialt-topplistan.
+- **Test:** skärmbilder av alla tre kategorierna med provdata, inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v395 · 2026-12-11 · Muse · Lore: melodi och ljudeffekter per scen
 
 **Kategorier:** Ljud, Grafik

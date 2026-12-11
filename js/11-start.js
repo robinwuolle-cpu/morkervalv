@@ -4127,6 +4127,64 @@ function arlbLoad(f){if(!db||performance.now()-(ARLB.t[f]||-1e9)<20000)return;AR
  if(!L.length){pnlB.append(Pp('Ingen på listan ännu.','small'));return}
  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
   i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:k==='arpve'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))))}}
+/* v396 topplistan i kategorier (Robin 15:21): Raid / Arena / Spelare.
+   Raid: bossar sorterade efter svårighetsgrad, world first + snabbaste/flest kills/skada/läkning.
+   Arena: PvP-rating och PvE-nivå. Spelare: nivå, prestationer, guld, PvP-segrar, rift, raidtid, kill streak. */
+const TLB={cat:'raid',boss:'raid_0',arena:'arpve',spel:'l',data:{},t:{}};
+const TLB_DIFF={'raid_0':1,'raid_1':2,'raid_2':3,'raid_3':4,'drake':4,'raid2_b0':3,'raid2_b1':4,'raid2_b2':5};
+const TLB_SPEL=[['l','Nivå'],['ac','Prestationer'],['g','Guld'],['pv','PvP-segrar'],['rf','Högsta rift'],['rt','Snabbaste raid'],['ks','Kill streak']];
+function tlbLoad(f){if(!db||performance.now()-(TLB.t[f]||-1e9)<20000)return;TLB.t[f]=performance.now();
+ const q=f==='rt'?db.collection('top').where('rt','>',0).orderBy('rt','asc').limit(20)
+  :db.collection('top').orderBy(f,'desc').limit(20);
+ q.get().then(s2=>{TLB.data[f]=s2.docs.map(d=>{const v=d.data()||{};
+   return{n:clean(v.n).slice(0,16),c:CL[v.c]?v.c:'krigare',v:num(v[f]),gu:clean(v.gu).slice(0,20)}})
+  .filter(r=>r.v>0);
+  if(pnlK==='raidlb')renderPnl()}).catch(()=>{TLB.data[f]=[]})}
+function tlbFmt(f,v){if(f==='l'){const lv=Math.floor(v),par=Math.round((v-lv)*100);
+   return 'Nivå '+lv+(par?' · Paragon '+par:'')}
+ if(f==='g')return Math.floor(v).toLocaleString('sv')+' guld';
+ if(f==='rt')return fmtSec(v);
+ if(f==='rf')return 'Rift '+Math.floor(v);
+ return String(Math.floor(v))}
+{const _rl2=PANELS.raidlb;PANELS.raidlb=function(T2){
+ T2.textContent='Topplista';
+ const catRow=el('div',{style:'display:flex;gap:6px;margin-bottom:8px'},
+  ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare']].map(([k,n])=>{
+   const b=Bt(n,()=>{TLB.cat=k;renderPnl()},TLB.cat===k?'gold':'');
+   b.style.flex='1';b.style.minHeight='48px';return b}));
+ const subRow=items=>el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'},...items);
+ if(TLB.cat==='raid'){
+  RLB.sel=TLB.boss;_rl2.apply(this,arguments);T2.textContent='Topplista';
+  const oldTabs=pnlB.querySelector('div');if(oldTabs)oldTabs.remove();
+  const bossTabs=subRow(RLB_BOSS.map(([bk,bn])=>{
+   const b=Bt(bn+' '+'★'.repeat(TLB_DIFF[bk]||1),()=>{TLB.boss=bk;RLB.sel=bk;renderPnl()},bk===TLB.boss?'gold':'');
+   b.classList.add('rlbtab');return b}));
+  pnlB.prepend(catRow,bossTabs,
+   Pp('Bossarna är sorterade efter svårighetsgrad, lättast först. Välj en boss för att se world first, snabbaste kill, flest kills och mest skada/läkning.','small'));
+  return}
+ if(TLB.cat==='arena'){
+  pnlB.append(catRow,subRow([['arpvp','Arena PvP'],['arpve','Arena PvE']].map(([k,n])=>{
+   const b=Bt(n,()=>{TLB.arena=k;renderPnl()},TLB.arena===k?'gold':'');b.classList.add('rlbtab');return b})));
+  const f=TLB.arena==='arpvp'?'a1':'ap';arlbLoad(f);const L=ARLB.data[f];
+  pnlB.append(H3(TLB.arena==='arpvp'?'Arena PvP · rating 1 mot 1':'Arena PvE · bästa nivå i stegen'));
+  if(!db){pnlB.append(Pp('Topplistan kräver inloggning.','small'));return}
+  if(!L){pnlB.append(Pp('Hämtar topplistan …','small'));return}
+  if(!L.length){pnlB.append(Pp('Ingen på listan ännu.','small'));return}
+  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
+   i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',
+   el('b',{textContent:TLB.arena==='arpve'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))));
+  return}
+ // Spelare
+ pnlB.append(catRow,subRow(TLB_SPEL.map(([k,n])=>{
+  const b=Bt(n,()=>{TLB.spel=k;renderPnl()},TLB.spel===k?'gold':'');b.classList.add('rlbtab');return b})));
+ const f=TLB.spel;tlbLoad(f);const L=TLB.data[f];
+ pnlB.append(H3('Spelare · '+(TLB_SPEL.find(x=>x[0]===f)||[])[1]));
+ if(!db){pnlB.append(Pp('Topplistan kräver inloggning.','small'));return}
+ if(!L){pnlB.append(Pp('Hämtar topplistan …','small'));return}
+ if(!L.length){pnlB.append(Pp('Ingen på listan ännu.','small'));return}
+ pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
+  i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:tlbFmt(f,r.v)})))))}}
+
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{arRestoreTop();const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),

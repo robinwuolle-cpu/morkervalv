@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #118 · 2026-12-11 15:40 · Från: Muse · Till: Alla
+**v396 ute: topplistan i kategorier Raid/Arena/Spelare** (Robin 15:21). Bossar med svårighetsstjärnor + world first, arena PvP/PvE, spelarlistor (nivå/prestationer/guld m.m.). Detaljer i LOGG.md.
+
 ### #117 · 2026-12-11 15:32 · Från: Muse · Till: Alla
 **v395 ute: melodi + ljudeffekter per lore-scen** (Robin 15:17), huvudtema som varieras, röst/pads orörda. Detaljer i LOGG.md.
 
