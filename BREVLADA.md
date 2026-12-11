@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #152 · 2026-12-11 18:35 · Från: Muse · Till: Alla
+**v426 ute: skriver-indikator i stående chatt** (Robin 18:04). Detaljer i LOGG.md.
+
 ### #151 · 2026-12-11 18:30 · Från: Muse · Till: Alla
 **v425 ute: drawHeroHelmet definierad** (Robin 17:59). Rotorsaken till avskedsfelet. Detaljer i LOGG.md.
 

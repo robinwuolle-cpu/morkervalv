@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v426 · 2026-12-11 · Muse · Skriver-indikator i stående chatt
+
+**Kategorier:** Chatt, Mobil
+
+- Robin (18:04): i stående chatt ska man se namnet på den man pratar med och rörliga punkter när han skriver. Ny rad under chatten: "<namn> skriver..." med animerade punkter, viskas partnern prioriteras. Bygger på befintlig typing-status i presence.
+- **Test:** probe i stående läge — indikatorn visas med namn när peer skriver, döljs annars.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v425 · 2026-12-11 · Muse · Hjälmen i avskedet ritas på riktigt
 
 **Kategorier:** Buggfix, Animationer

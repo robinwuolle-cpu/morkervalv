@@ -3952,6 +3952,21 @@ function selectMenuGesture(label){
  +'<circle cx="59" cy="87" r="3" fill="#c9a86a"/></g></svg>'
  +'<div>Du chattar i stående läge</div><div style="font-size:14px;opacity:.85;margin-top:3px">Vrid mobilen för att spela</div>';
  view.append(tilt);
+ /* skriver-indikator i stående chatt (Robin 18:04) */
+ const typingEl=el('div',{id:'typingHint',ariaHidden:'true'});
+ typingEl.innerHTML='<span id="typingName"></span> skriver<span class="tdots"><i>.</i><i>.</i><i>.</i></span>';
+ typingEl.style.cssText='display:none;flex:none;color:#e8a7d8;font-size:15px;padding:2px 6px';
+ view.append(typingEl);
+ const tstyle=document.createElement('style');
+ tstyle.textContent='#typingHint .tdots i{font-style:normal;animation:tdot 1.2s infinite}#typingHint .tdots i:nth-child(2){animation-delay:.2s}#typingHint .tdots i:nth-child(3){animation-delay:.4s}@keyframes tdot{0%,60%,100%{opacity:.2}30%{opacity:1}}';
+ document.head.append(tstyle);
+ setInterval(()=>{try{
+  if(view.hidden){typingEl.style.display='none';return}
+  let who=null;
+  for(const q of peers.values())if(q.lk&&q.lk.typing&&!q.dummy){who=q;if(typeof whisperTo!=='undefined'&&q.id===whisperTo)break}
+  if(who){typingEl.querySelector('#typingName').textContent=who.n;typingEl.style.display='block'}
+  else typingEl.style.display='none';
+ }catch(e){}},400);
  const fit=()=>{
   const vv=window.visualViewport;
   view.style.setProperty('--chat-height',Math.round(vv?vv.height:innerHeight)+'px');
