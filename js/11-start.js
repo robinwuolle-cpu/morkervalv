@@ -61,7 +61,7 @@ const LORE=[
  {d:9,t:['I sin sal väntar Ärkedemonens fyra väktare,','hungriga på själar.']},
  {d:10,t:['Kronstad behöver en hjälte.','Ilvara har kallat på dig.']}];
 const LR={on:0,i:0,t:0,el:null,cv:null,cx:null,last:0,pt:[],stars:null};
-function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.last=performance.now();
+function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=null;LR.last=performance.now();
  const ov=el('div',{id:'loreOv',style:'position:fixed;inset:0;z-index:100001;background:#000;touch-action:none;user-select:none'});
  const cv=el('canvas',{style:'position:absolute;inset:0;width:100%;height:100%'});
  const sk=el('button',{type:'button',className:'btn',textContent:'Hoppa över',style:'position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;min-height:40px;opacity:.85'});
@@ -70,26 +70,55 @@ function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.last=perfo
  ov.append(cv,sk);document.body.append(ov);LR.el=ov;LR.cv=cv;LR.cx=cv.getContext('2d');
  LR.stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random()*.75,r:Math.random()*1.4+.3,p:Math.random()*6.28}));
  requestAnimationFrame(loreFrame)}
-function loreEnd(){if(!LR.on)return;LR.on=0;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;}
+function loreEnd(){if(!LR.on)return;LR.on=0;LR.outgoing=null;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;}
+// Målpunkt, åkriktning och zoom för varje scen. Det målade området har marginal för kameran.
+const loreCamera=[
+ [.50,.45,0,-.013,.09],[.45,.49,.038,0,.06],
+ [.51,.49,-.02,.022,.09],[.53,.39,.02,-.01,.07],
+ [.49,.52,.028,0,.07],[.50,.43,0,.018,.10],
+ [.50,.47,0,.009,.065],[.57,.48,-.018,0,-.055]
+];
+const loreEase=x=>{const n=Math.max(0,Math.min(1,x));return n*n*(3-2*n)};
 function loreFrame(now){if(!LR.on)return;const dt=Math.min(.05,(now-LR.last)/1000);LR.last=now;
  const cv=LR.cv,dpr=Math.min(2,window.devicePixelRatio||1),w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const c=LR.cx;c.setTransform(dpr,0,0,dpr,0,0);LR.t+=dt;const sc=LORE[LR.i];if(!sc){loreEnd();return}
  if(LR.t>=sc.d){LR.i++;LR.t=0;LR.pt=[];if(!LORE[LR.i]){loreEnd();return}}
- const S=LORE[LR.i],t=LR.t,k=t/S.d;c.clearRect(0,0,w,h);c.save();
- // långsam kameraåkning
- const z=1+.06*k;c.translate(w/2,h/2);c.scale(z,z);c.translate(-w/2,-h/2+(LR.i===3?0:-h*.02*k));
+ const S=LORE[LR.i],t=LR.t,k=t/S.d;
+ const [fx,fy,dx,dy,zoom]=loreCamera[LR.i];
+ const travel=loreEase(k),z=1+(zoom<0?.075:.02)+zoom*travel;
+ c.clearRect(0,0,w,h);c.save();
+ c.translate(w*(fx+dx*travel),h*(fy+dy*travel));c.scale(z,z);c.translate(-w*fx,-h*fy);
  try{LSC[LR.i](c,w,h,t,k,dt)}catch(e){}
- c.restore();
- // partiklar
  for(const p of LR.pt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}LR.pt=LR.pt.filter(p=>p.l>0);
- for(const p of LR.pt){c.globalAlpha=Math.min(1,p.l)*p.a;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}c.globalAlpha=1;
- // filmremsor och text
- const bar=h*.11;c.fillStyle='#000';c.fillRect(0,0,w,bar);c.fillRect(0,h-bar,w,bar);
- const fs=Math.max(13,Math.min(22,w/44));c.font='600 '+fs+'px "Alegreya Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';
- S.t.forEach((ln,j)=>{const a=Math.max(0,Math.min(1,(t-.6-j*1.6)/1.1,(S.d-.5-t)/.8));if(a<=0)return;c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.6)';c.fillText(ln,w/2+1,h-bar-fs*(2.6-j*1.35)+1);c.fillStyle='#f1e6cf';c.fillText(ln,w/2,h-bar-fs*(2.6-j*1.35))});
- c.globalAlpha=1;
- // toning mellan scenerna
- const f=Math.max(0,1-t/.9,(t-(S.d-.9))/.9);if(f>0){c.fillStyle='rgba(0,0,0,'+Math.min(1,f)+')';c.fillRect(0,0,w,h)}
+ for(const p of LR.pt){c.globalAlpha=Math.min(1,p.l)*p.a;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()}
+ c.restore();
+ // Spara den sista rena bilden för en kort övertoning under nästa scens första bildrutor.
+ if(S.d-t<=.075&&LR.i<LORE.length-1){
+  if(!LR.outgoing)LR.outgoing=document.createElement('canvas');
+  const plate=LR.outgoing;
+  if(plate.width!==cv.width||plate.height!==cv.height){plate.width=cv.width;plate.height=cv.height}
+  const pc=plate.getContext('2d');pc.clearRect(0,0,plate.width,plate.height);
+  pc.drawImage(cv,0,0);LR.outgoingScene=LR.i;
+ }
+ if(LR.outgoing&&LR.outgoingScene===LR.i-1&&t<.85){
+  c.globalAlpha=1-loreEase(t/.85);c.drawImage(LR.outgoing,0,0,w,h);c.globalAlpha=1;
+ }
+ const bar=h*.11;
+ c.fillStyle='#000';c.fillRect(0,0,w,bar);c.fillRect(0,h-bar,w,bar);
+ const fs=Math.max(13,Math.min(22,w/44)),textY=h-bar-fs*.75;
+ const shade=c.createLinearGradient(0,textY-fs*3,0,h-bar);
+ shade.addColorStop(0,'rgba(6,4,10,0)');shade.addColorStop(1,'rgba(6,4,10,.88)');
+ c.fillStyle=shade;c.fillRect(0,textY-fs*3,w,h-bar-(textY-fs*3));
+ c.font='600 '+fs+'px "Alegreya Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';
+ c.shadowColor='#080509';c.shadowBlur=6;c.fillStyle='#fff0d6';
+ const out=loreEase((S.d-.15-t)/.8);
+ S.t.forEach((ln,j)=>{
+  c.globalAlpha=loreEase((t-.6-j*1.6)/1.05)*out;
+  c.fillText(ln,w/2,textY-(1-j)*fs*1.35,w*.90);
+ });
+ c.shadowBlur=0;c.globalAlpha=1;
+ const f=LR.i===0?1-loreEase(t/.85):LR.i===LORE.length-1?1-loreEase((S.d-t)/1.1):0;
+ if(f>0){c.fillStyle='rgba(0,0,0,'+f+')';c.fillRect(0,0,w,h)}
  // framsteg
  c.fillStyle='rgba(255,220,160,.35)';c.fillRect(0,h-3,w*((LR.i+k)/LORE.length),3);
  requestAnimationFrame(loreFrame)}
@@ -313,8 +342,8 @@ LSC[3]=(c,w,h,t,k)=>{lSky(c,w,h,'#01020a','#081228','#0e1a30');lStars(c,w,h,t,.9
   c.beginPath();c.ellipse(cx2,cy2,w*.13,h*.028,0,0,7);c.ellipse(cx2+w*.07,cy2+h*.012,w*.09,h*.022,0,0,7);c.fill()}
  lRidge(c,w,h,h*.86,h*.2,1.7,'#0a1226');
  // draken med vingmembran
- const dx=w*(1.32-k*1.3),dy=h*(.4-Math.sin(k*3)*.05),S=Math.min(w,h)*.0036,fl=Math.sin(t*4.6);
- c.save();c.translate(dx,dy);c.scale(S,S);c.fillStyle='#04050c';
+ const dx=w*(1.13-k*1.27),dy=h*(.4-Math.sin(k*3)*.05),S=Math.min(w,h)*.0036,fl=Math.sin(t*4.6);
+ c.save();c.translate(dx,dy);c.scale(-S,S);c.fillStyle='#04050c';
  const wing=(s,al)=>{c.globalAlpha=al;c.beginPath();c.moveTo(16,-6);
   const wy=s>0?-78-34*fl:-52-22*fl;
   c.quadraticCurveTo(-6,wy-26,-34,wy-44*Math.abs(fl)-8);
@@ -399,9 +428,11 @@ LSC[5]=(c,w,h,t,k)=>{lSky(c,w,h,'#05040c','#100818','#0a0510');lStars(c,w,h,t,.6
  for(let i=0;i<3;i++){const g=c.createLinearGradient(0,h*.06,0,h*.42);
   g.addColorStop(0,'rgba(90,255,190,0)');g.addColorStop(.5,'rgba(90,230,200,.8)');
   g.addColorStop(1,'rgba(120,90,255,0)');c.fillStyle=g;c.beginPath();
-  c.moveTo(-w*.05,h*(.1+i*.05));
-  for(let xx=0;xx<=w*.55;xx+=w/20)c.lineTo(xx,h*(.1+i*.05)+Math.sin(xx*.014+t*.7+i)*h*.035);
-  for(let xx=w*.55;xx>=0;xx-=w/20)c.lineTo(xx,h*(.24+i*.05)+Math.sin(xx*.014+t*.7+i)*h*.035);
+  const ribbonY=(j,edge)=>h*(.1+i*.05+Math.sin(j*w*.00063+t*.7+i)*.035+edge*.14*loreEase((14-j)/5));
+  c.moveTo(-w*.06,ribbonY(0,0));
+  for(let j=0;j<=14;j++)c.lineTo(w*(-.06+j*.045),ribbonY(j,0));
+  for(let j=14;j>=0;j--)c.lineTo(w*(-.06+j*.045),ribbonY(j,1));
+  c.closePath();
   c.fill()}c.restore();
  // stadssiluett i mitten
  let x=w*.34;for(let i=0;x<w*.68;i++){const ww=w*.036,hh=h*(.06+((i*41)%4)*.02);
@@ -439,6 +470,8 @@ LSC[5]=(c,w,h,t,k)=>{lSky(c,w,h,'#05040c','#100818','#0a0510');lStars(c,w,h,t,.6
  lVig(c,w,h,.5)};
 
 // 6: de fyra väktarna
+const loreGuardianCue=[.85,2.2,3.55,4.9];
+const loreTitleCue=4.6;
 LSC[6]=(c,w,h,t)=>{lSky(c,w,h,'#040205','#0c060c','#120710');
  // pelarhall
  for(let i=0;i<6;i++){const x=w*(.04+i*.185);c.fillStyle='#0d0810';
@@ -446,10 +479,19 @@ LSC[6]=(c,w,h,t)=>{lSky(c,w,h,'#040205','#0c060c','#120710');
   c.fillRect(x-w*.008,h*.76,w*.051,h*.035)}
  c.fillStyle='#08050a';c.fillRect(-w*.1,h*.8,w*1.2,h*.35);
  const G=[['Gravvaktaren','#9ad08a'],['Frostdrottningen','#9fdcff'],['Själaslukaren','#c48aff'],['Ärkedemonen','#ff5a3a']];
- G.forEach(([n,col],i)=>{const on=t-1-i*1.5;if(on<0)return;
-  const x=w*(.155+i*.225),y=h*.8,a=Math.min(1,on/.7),fl=.82+.18*Math.sin(t*9+i*2);
+ G.forEach(([n,col],i)=>{const on=t-loreGuardianCue[i];if(on<0)return;
+  const x=w*(.145+i*.224),y=h*.8,a=loreEase(on/.65),fl=.82+.18*Math.sin(t*9+i*2);
   lGlow(c,x,y-h*.24,h*.36,col,.4*a*fl);
-  const s=h*.0038*(i===3?1.16:1);c.save();c.translate(x,y);c.scale(s,s);
+  // Ljus från sigillet fångar golvet och bakkanten på väktarens siluett.
+  const wake=Math.exp(-on*2.7)*loreEase(on/.13);
+  c.save();c.translate(x,y-h*.017);c.scale(1,.24);
+  lGlow(c,0,0,h*.23,col,(.29+wake*.65)*a);
+  c.strokeStyle=col;c.lineWidth=1.5;c.globalAlpha=(.28+wake*.6)*a;
+  for(const radius of [h*.092,h*.115]){
+   c.beginPath();c.arc(0,0,radius,0,Math.PI*2);c.stroke();
+  }
+  c.restore();
+  const s=h*(i===3?.00315:.00355);c.save();c.translate(x,y);c.scale(s,s);
   c.globalAlpha=a;c.fillStyle='#020102';c.shadowColor=col;c.shadowBlur=16;
   if(i===0){ // gravriddare: hjälm, svärd i marken, sköld
    c.beginPath();c.moveTo(-30,0);c.lineTo(-26,-86);c.quadraticCurveTo(0,-100,26,-86);c.lineTo(30,0);c.fill();
@@ -504,7 +546,7 @@ LSC[6]=(c,w,h,t)=>{lSky(c,w,h,'#040205','#0c060c','#120710');
    if(Math.random()<.3*a)lPart(fx,h*.6,(Math.random()-.5)*6,-26,1.3,col,1,.8)});
   c.globalAlpha=a;c.font='800 '+Math.max(10,Math.min(17,w/56))+'px Cinzel,serif';
   c.textAlign='center';c.fillStyle=col;c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=8;
-  c.fillText(n,x,h*.2);c.shadowBlur=0;c.globalAlpha=1});
+  c.fillText(n,x,h*.19);c.shadowBlur=0;c.globalAlpha=1});
  lMist(c,w,h,h*.82,.06);
  lVig(c,w,h,.55)};
 
@@ -560,10 +602,16 @@ LSC[7]=(c,w,h,t)=>{lSky(c,w,h,'#141434','#b85a52','#ffb070');
  c.restore();
  if(Math.random()<.4)lPart(Math.random()*w,h*.55+Math.random()*.25,34+Math.random()*30,-4,1.2,'#ffe0b0',3,.55);
  // titel
- const ta=Math.max(0,Math.min(1,(t-4.6)/1.5));
+ const ta=loreEase((t-loreTitleCue)/1.5);
  if(ta>0){const fs=Math.max(30,Math.min(80,w/9.5));
   c.globalAlpha=ta;c.textAlign='center';c.textBaseline='middle';
   c.font='800 '+fs+'px Cinzel,serif';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=20;
+  const shimmer=loreEase((t-loreTitleCue)/1.75);
+  const gleam=c.createLinearGradient(w*(shimmer-.18),0,w*(shimmer+.18),0);
+  gleam.addColorStop(0,'rgba(255,224,158,0)');
+  gleam.addColorStop(.5,'rgba(255,224,158,.19)');
+  gleam.addColorStop(1,'rgba(255,224,158,0)');
+  c.fillStyle=gleam;c.fillRect(w*.26,h*.31,w*.62,h*.015);
   const tg=c.createLinearGradient(0,h*.32-fs/2,0,h*.32+fs/2);
   tg.addColorStop(0,'#fff3d0');tg.addColorStop(.55,'#f0cd8a');tg.addColorStop(1,'#c9974e');
   c.fillStyle=tg;c.fillText('MÖRKERVALV',w*.57,h*.32);c.shadowBlur=0;
@@ -1544,7 +1592,7 @@ function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.A
   c.globalAlpha=.55+.45*Math.sin(tm*3);c.font='700 '+Math.max(14,fs*.28)+'px "Alegreya Sans",sans-serif';c.fillStyle='#fff1d8';c.fillText('Tryck för att börja',w/2,h*.4+fs*.9);c.globalAlpha=.6;c.font='600 '+Math.max(11,fs*.18)+'px "Alegreya Sans",sans-serif';c.fillText(lsVoice?'🔊 Med ljud och berättarröst':'🔊 Med ljud',w/2,h*.4+fs*1.45);c.globalAlpha=1;
   LR.last=now;requestAnimationFrame(loreFrame);return}
  // ny scen: musik och röst
- if(LR.said!==LR.i&&LORE[LR.i]){if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}if(LR.t>1.5)LR.said=LR.i;else return _lf.apply(this,arguments)}LR.said=LR.i;const S=LORE[LR.i];try{if(AC&&LR.bus)LSND[LR.i](AC.currentTime+.05)}catch(e){}const txt=S.t.join(' ');if(lsSpeak(txt))S.d=Math.max(LR.base[LR.i],txt.length/12.5+1.6)}
+ if(LR.said!==LR.i&&LORE[LR.i]){if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}if(LR.t>1.5)LR.said=LR.i;else return _lf.apply(this,arguments)}LR.said=LR.i;const S=LORE[LR.i];try{if(AC?.state==='running'&&LR.bus)LSND[LR.i](AC.currentTime+.05)}catch(e){}const txt=S.t.join(' ');if(lsSpeak(txt))S.d=Math.max(LR.base[LR.i],txt.length/12.5+1.6)}
  // vänta in rösten innan scenen tonar ut
  const S=LORE[LR.i];if(S&&!LR.spDone&&LR.t>S.d-1.1&&LR.t<S.d+12)LR.t=S.d-1.1;
  return _lf.apply(this,arguments)}}

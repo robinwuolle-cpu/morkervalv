@@ -25,7 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Lore-cinematic: bild, övergångar och scenljud | `js/11-start.js` | 2026-12-11 |
+| ChatGPT | Lore-cinematic: musik och synkade scenljud | `js/11-start.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +46,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v399 · 2026-12-11 · ChatGPT · Lore: filmiska scenbyten och väktarnas uppvaknande
+
+**Kategorier:** Grafik 2D, Ljud
+
+- Scenvisa kameraåkningar, övertoning mellan alla åtta scener, mer läsbar text och lysande sigill under väktarna. Andra väktaren vaknar vid andra textraden. Gryningstiteln får ett ljussvep. Scenljud startar bara när AudioContext kör.
+- **Test:** Chromium, `test.html`, 844×390. Hela filmen genomspelad och alla åtta scener granskade via skärmbilder. WebAudio schemalägger varje scen med spelets Musik av.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### 2026-12-11 · ChatGPT · Påbörjar arbete med lore-cinematicen
 
 Bild, övergångar och scenljud i `js/11-start.js`.
