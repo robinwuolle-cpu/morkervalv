@@ -31,7 +31,7 @@ const GEN11={raid2:(Z,R,carve,P2)=>{const N=Z.N;Z.M.fill(1);for(let x=3;x<=60;x+
   for(let k=0;k<24;k++){const cx=[16,33,51][k%3],r=[7,8,9][k%3],a=k/8*6.28;Z.torches.push({x:(cx+.5+Math.cos(a)*(r-.5))*T,y:(32.5+Math.sin(a)*(r-.5))*T,post:1})}},
  torn:(Z,R,carve,P2)=>{Z.M.fill(1);carve(15,15,11);Z.portals=[{...P2(15.5,26.5),to:'stad'}];Z.sx=15.5*T;Z.sy=24.5*T;Z.safe={x:15.5,y:25,r:1.6};for(let k=0;k<12;k++){const a=k/12*6.28;Z.torches.push({x:(15.5+Math.cos(a)*10)*T,y:(15.5+Math.sin(a)*10)*T,post:1})}},
  larena:(Z,R,carve,P2)=>{Z.M.fill(1);carve(15,15,12);for(const [x,y] of [[10,10],[20,10],[10,20],[20,20]])carve(x,y,1,1);Z.portals=[{...P2(15.5,2.8),to:'stad'}];Z.sx=15.5*T;Z.sy=5*T;for(let k=0;k<12;k++){const a=k/12*6.28;Z.torches.push({x:(15.5+Math.cos(a)*11)*T,y:(15.5+Math.sin(a)*11)*T,post:1})}}};
-function zoneV11(Zn){const z=Zn.z;if(z==='stad'){const put=(k,n,x,y)=>{const s=openSpot(Zn,x*T,y*T);if(s)Zn.st.push({k,x:s.x,y:s.y,n})};put('torn','Tornväktaren',44,34);put('larena','Arenamästaren',31,46);put('dummy','Tränaren',29,34)}
+function zoneV11(Zn){const z=Zn.z;if(z==='stad'){const put=(k,n,x,y)=>{const s=openSpot(Zn,x*T,y*T);if(s)Zn.st.push({k,x:s.x,y:s.y,n})};put('torn','Tornväktaren',44,34);put('larena','Arenamästaren',31,46);}
  if(z==='borg'){const s=openSpot(Zn,(Zn.C+6.5)*T,(Zn.C-5.5)*T);if(s)Zn.portals.push({x:s.x,y:s.y,to:'raid2'})}}
 const _gz11=genZone;genZone=function(z){const Zn=_gz11(z);try{zoneV11(Zn)}catch(e){repErr(e.message,'zoneV11')}return Zn};
 /* ---------- 1 kombos, 2 ultimat, 14 runor ---------- */
@@ -181,7 +181,7 @@ function v11Kill(m){const x=X11(),cid=String(m.cid||'');if(m.el&&!m.rare&&!m.bos
 const _inv11=PANELS.inv;PANELS.inv=T2=>{_inv11(T2);if(invTab==='eq'){const it=sel;const inBag=it&&hero.bag.some(b=>b.id===it.id);const row=el('div',{className:'row'});if(inBag&&it.s!=='pet'&&!it.lk)row.append(Bt('Plocka isär',()=>{salvage(it);sel=null;renderPnl()},'red'));const cheap=hero.bag.filter(b=>b.r<=1&&!b.lk&&b.s!=='pet');if(cheap.length)row.append(Bt('Plocka isär alla Common och Uncommon ('+cheap.length+')',()=>{let n=0;for(const b of cheap)if(salvage(b,true))n++;msg('Plockade isär '+n+' föremål');sel=null;renderPnl()}));if(row.children.length)pnlB.append(row)}else if(invTab==='inst')instV11()};
 function instV11(){const al=alGet(SETG.al);pnlB.append(H3('Mer'),el('div',{className:'row',style:'margin-top:0;flex-wrap:wrap'},Bt('Plocka upp automatiskt: '+ALN[al],()=>{SETG.al=(al+1)%ALN.length;saveSet();renderPnl()}),Bt('Ljudlandskap: '+(SETG.amb===0?'av':'på'),()=>{SETG.amb=SETG.amb===0?1:0;saveSet();renderPnl()}),Bt('Aviseringar: '+(SETG.ntf?'på':'av'),async()=>{if(SETG.ntf){SETG.ntf=0;saveSet();renderPnl();return}try{if(!window.Notification){msg('Aviseringar stöds inte här');return}const p=await Notification.requestPermission();if(p!=='granted'){msg('Aviseringar är blockerade i webbläsaren');return}SETG.ntf=1;saveSet();msg('Aviseringar på · de visas när spelet ligger i bakgrunden');renderPnl()}catch(e){msg('Aviseringar stöds inte här')}})),Pp('Aviseringar fungerar bara när spelet är öppet i bakgrunden och webbläsaren tillåter det.','small'))}
 const _meny11=PANELS.meny;PANELS.meny=T2=>{_meny11(T2);const B=(t,f)=>{const b=el('button',{type:'button',className:'btn',textContent:t,style:'min-height:56px'});b.onclick=f;return b};const dc=dcGet(),dl=dcList().filter(c=>!dc.done.includes(c[0])&&dcProg(c)>=c[2]).length;
- pnlB.append(H3('Äventyr och handel'),el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},B('Dagliga utmaningar'+(dl?' •':''),()=>openPnl('dch')),B('Bossjakt',()=>openPnl('jakt')),B('Tornet',()=>openPnl('torn')),B('Lagarenan',()=>openPnl('larena')),B('Raid: Isdrottningen',()=>worldTp('raid2')),B('Mästarprovet',()=>openPnl('klassq')),B('Runor',()=>openPnl('runor')),B('Smedsbeställningar',()=>{soList=null;openPnl('bestall')}),B('Skattkistor',()=>{kistLast='';openPnl('kista')}),B('Hjältesidor',()=>openPnl('hsida')),B('Träningsdocka',()=>openPnl('dummy'))))};
+ pnlB.append(H3('Äventyr och handel'),el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},B('Dagliga utmaningar'+(dl?' •':''),()=>openPnl('dch')),B('Bossjakt',()=>openPnl('jakt')),B('Tornet',()=>openPnl('torn')),B('Lagarenan',()=>openPnl('larena')),B('Raid: Isdrottningen',()=>worldTp('raid2')),B('Mästarprovet',()=>openPnl('klassq')),B('Runor',()=>openPnl('runor')),B('Smedsbeställningar',()=>{soList=null;openPnl('bestall')}),B('Skattkistor',()=>{kistLast='';openPnl('kista')}),B('Hjältesidor',()=>openPnl('hsida')),))};
 /* ---------- rita och uppdatera ---------- */
 let t11s=0,t11l=0,v11Err=0,ultK='';
 function v11Upd(dt){if(!hero||!Z)return;try{towerTick(dt);af2Tick(dt);lootTick(dt);ambTick(dt);t11s-=dt;if(t11s<=0){t11s=.5;slow11()}}catch(e){if(v11Err++<3)repErr(e.message,'v11Upd')}}
@@ -189,7 +189,7 @@ function slow11(){giftTick();const x=X11(),b=$('#bUlt');if(b){const k=Math.floor
  /* v200 · fallback för attackringens laddning (hjältebyte/laddning) + dryckens antalsiffra.
     #potN uppdaterades aldrig av någon kod (visade alltid 0) — nu synkas den här, 2 ggr/s. */
  ultRingSync();{const pn=$('#potN');if(pn){const s=String(hero?hero.pots|0:0);if(pn.textContent!==s)pn.textContent=s}}
- if(Z.z==='stad')dummyTick();
+ 
  const wk=wxNow()||'';if(wk!==wxK){const old=wxK;wxK=wk;recalc();if(wk&&old!==undefined)msg('Väder · '+WXE[wk].s)}
  if(db&&!verOn)verWatch();t11l-=.5;if(t11l>0)return;t11l=10;checkRelease(hero);tmogTick();friendDays();wevSync();gqFlush();{const dc=dcGet(),nd=hero.cnt.deaths||0;if(dc.b.deaths!==nd){dc.b.deaths=nd;dc.el=0}}}
 function v11Over(){try{const now=performance.now();g.save();g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000c';for(const m of mobs){if(m.dead||!vis10(m))continue;
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=401;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=399;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1908,7 +1908,7 @@ const HD={id:'__lakdocka',hp:.55,abs:0,hot:null,log:[],burstT:6};
 function hdPeer(){const st=Z.st&&Z.st.find(s=>s.k==='dummy'),bx=st?st.x+110:30*T,by=st?st.y+70:36*T;
  return{id:HD.id,dummy:1,z:'stad',x:bx,y:by,tx:bx,ty:by,px:bx,py:by,n:'Skadad rekryt',c:'krigare',r:'bask',fa:FA(hero.race),l:hero.lvl,hp:HD.hp,lk:{h:'Hjälm',a:'Brynja',w:'Svärd',sh:1,ap:fixAp(defAp('bask'))},f:Math.PI/2,wk:0,swing:0,dead:0,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',sw:0}}
 function hdHeal(f,who){const before=HD.hp;HD.hp=Math.min(1,HD.hp+f);const eff=HD.hp-before;HD.log.push({t:performance.now(),e:eff,o:f-eff});const q=peers.get(HD.id);if(q)pop(q.x,q.y-70,'+'+Math.round(eff*100)+' %','#7dff9a')}
-function hdTick(dt){if(!hero||!Z||Z.z!=='stad'){peers.delete(HD.id);return}
+function hdTick(dt){peers.delete(HD.id);return;if(!hero||!Z||Z.z!=='stad'){peers.delete(HD.id);return}
  HD.hp=Math.max(.08,HD.hp-.03*dt);HD.burstT-=dt;if(HD.burstT<=0){HD.burstT=7+Math.random()*4;let d=.22;if(HD.abs>0){const u=Math.min(HD.abs,d);HD.abs-=u;d-=u}HD.hp=Math.max(.05,HD.hp-d);const q0=peers.get(HD.id);if(q0){pop(q0.x,q0.y-60,d>0?'-'+Math.round(d*100)+' %':'Absorberat','#ff6a5a');fx.push({k:'boom',x:q0.x,y:q0.y,r:40,t:.3,m:.3})}}
  if(HD.hot){HD.hot.t-=dt;hdHeal(HD.hot.f*dt);if(HD.hot.t<=0)HD.hot=null}
  const now=performance.now();HD.log=HD.log.filter(x=>now-x.t<10000);const q=hdPeer();q.hp=HD.hp;peers.set(HD.id,q)}
