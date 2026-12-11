@@ -310,13 +310,22 @@ function drawChatGear(wb,wr,shield){
   g.fillStyle='#424d59';g.fill();g.strokeStyle='#d5bc83';g.lineWidth=1.5;g.stroke();g.restore();
  }
 }
-function drawChatPhone(x,y,typing,tm){
- g.save();g.translate(x+2,y-3);g.rotate(-.24);
+function drawChatPhone(x,y,typing,tm,arm,glove){
+ const tap=typing?Math.pow(Math.max(0,Math.sin(tm*11)),2):0;
+ const wristX=x-9+5*tap,wristY=y-3+2*tap;
+ g.save();
+ g.lineCap='round';g.lineJoin='round';
+ g.beginPath();g.moveTo(-4,-31);g.lineTo(x-13,y+8);g.lineTo(wristX,wristY);
+ g.strokeStyle='#211713';g.lineWidth=7;g.stroke();
+ g.strokeStyle=arm;g.lineWidth=4.5;g.stroke();
+ g.fillStyle=glove;g.beginPath();g.arc(wristX,wristY,2.4,0,Math.PI*2);g.fill();
+ g.translate(x+3,y-5);g.rotate(.48);
  g.fillStyle='#0a1119';g.strokeStyle='#a78451';g.lineWidth=1;
  g.beginPath();g.roundRect(-3.5,-8,7,12,1.3);g.fill();g.stroke();
- g.fillStyle='#85ddff';g.fillRect(-2.2,-6.5,4.4,8);
- if(typing){g.fillStyle='#f3ead8';g.fillRect(Math.sin(tm*24)*1.3,-1,1.8,1.5)}
+ g.fillStyle=tap>.8?'#d7f6ff':'#85ddff';g.fillRect(-2.2,-6.5,4.4,8);
  g.restore();
+ g.save();g.lineCap='round';g.strokeStyle=glove;g.lineWidth=1.8;
+ g.beginPath();g.moveTo(wristX,wristY);g.lineTo(wristX+4,wristY-3);g.stroke();g.restore();
 }
 function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]||CL.krigare,rc=RC[race]||RC.human;lk=lk||{};const ap=lk.ap||defAp(race),fem=(ap[9]|0)===1;g.save();g.translate(x,y);const GX0=lk.gx&&g.getTransform?g.getTransform():null;
  if(lk.au&&!dead)drawAura(lk.au,tm);
@@ -377,8 +386,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(att&&ranged){backA1=-Math.PI/2-fa+(p<.2?0:-.5*Math.min(1,(p-.2)*4));backA2=backA1+.2}
  if(att&&staff&&p<.6){backA1=-Math.PI/2-fa+.3;backA2=backA1}
  if(spin>0){backA1=-1.6;backA2=-1.6}if(em==='jubla'){backA1=Math.PI-.5+Math.sin(tm*10)*.15;backA2=backA1}
- const bh=limb(-3.5-fz*4.5,shY,backA1*ka,7,backA2*ka,7,3.6,shadeC(robe?ac:acS,-.1));g.fillStyle=shadeC(glove,-.15);g.beginPath();g.arc(bh[0],bh[1],3.5,0,7);fs(shadeC(glove,-.15),.9);
- if(att&&staff&&p<.6){g.save();g.globalCompositeOperation='lighter';const gl=(1-p/.6);g.globalAlpha=gl;g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore()}
+ if(!phone){const bh=limb(-3.5-fz*4.5,shY,backA1*ka,7,backA2*ka,7,3.6,shadeC(robe?ac:acS,-.1));g.fillStyle=shadeC(glove,-.15);g.beginPath();g.arc(bh[0],bh[1],3.5,0,7);fs(shadeC(glove,-.15),.9);
+ if(att&&staff&&p<.6){g.save();g.globalCompositeOperation='lighter';const gl=(1-p/.6);g.globalAlpha=gl;g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore()}}
  PD(-3.5-fz*4.5,-29.5);
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(1,breathe);g.translate(0,22);
@@ -400,7 +409,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.strokeStyle='#cfd5dc';g.lineWidth=1.4;g.stroke();g.fillStyle='#e8c46a';g.fillRect(-1,-6.5,2,13);g.fillRect(-4.5,-2.5,9,2);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.ellipse(-2.5,-4,1.6,3,.2,0,7);g.fill();g.restore()}
  // ---------- head ----------
  const hy=-44+(mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3),hx=1;
- g.save();g.translate(hx,hy-1);g.scale(1.55,1.55);if(att&&melee)g.rotate(p<.3?-.08:.06);
+ g.save();g.translate(hx,hy-1);g.scale(1.55,1.55);if(phone)g.rotate(.14);if(att&&melee)g.rotate(p<.3?-.08:.06);
  g.fillStyle=skin;g.beginPath();g.ellipse(0,1.5,3,3,0,0,7);g.fill();
  if(rc.ears&&!back){g.beginPath();g.moveTo(-3,-1);g.lineTo(-13,-9+(Math.sin(tm*1.5)>.97?2:0));g.lineTo(-4,3);g.closePath();fs(skin)}
  // face shape: anime (round top, pointed chin)
@@ -441,7 +450,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);g.restore();return}
  let a1,a2,wa;// a in "limb" convention: 0 = straight down, +ve = forward
- if(phone){const lift=lk.phoneLift??1;a1=.14;a2=.5+1.45*lift+(lk.phone===2?Math.sin(tm*20)*.32*lift:0)}
+ if(phone){const lift=lk.phoneLift??1;a1=.14+1.05*lift;a2=.5+1.58*lift}
  else if(spin>0){a1=Math.PI/2;a2=Math.PI/2;wa=spin*28}
  else if(att&&melee){const k=p<.28?p/.28:p<.62?(p-.28)/.34:1;const wind=3.7,hit=.75;let s;if(p<.28)s=.35+(wind-.35)*k*k;else if(p<.62){const e=1-Math.pow(1-k,3);s=wind+(hit-wind)*e}else s=hit+(.35-hit)*((p-.62)/.38);a1=s+(-fa)*.35;a2=a1-.25;wa=null}
  else if(att&&ranged){a1=Math.PI/2-fa;a2=a1}
@@ -486,7 +495,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}if(back)backLayer();
  if(phone){
   if(back)drawChatGear(wb,wr,lk.sh);
-  else drawChatPhone(hx2,hy2,lk.phone===2,tm);
+  else drawChatPhone(hx2,hy2,lk.phone===2,tm,acS,glove);
   if(lk.phone===2){
    g.save();g.setTransform(M0);g.fillStyle='#1a1412';g.strokeStyle='#8d7252';g.lineWidth=.8;
    g.beginPath();g.roundRect(-9,hy-29,18,8,4);g.fill();g.stroke();

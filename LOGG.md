@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v348 · Telefonposen finjusterad (ChatGPT)
+- Grafik 2D: Hjälten lutar huvudet mot telefonen som hålls framför kroppen. Den andra handens pekfinger rör sig mot skärmen när spelaren skriver.
 ### v347 · Figurstilen från chattposen blir standard (ChatGPT)
 - Grafik 2D: Hjältar använder stilen från chattposen i vanliga poser, vid rörelse och basattacker. Specialposer använder sina befintliga animationer.
 ### v346 · Synlig chattpose (ChatGPT)
