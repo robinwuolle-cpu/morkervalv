@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v434 · 2026-12-11 · ChatGPT · Varmare dagsljus och fler färger i Kronstad
+
+**Kategorier:** Grafik 2D
+
+- Kronstad har fått ljusare gatsten, varmare fasader, klarare kanaler och mer färg i träd och blomlådor. Dagtid får staden ett varmt ljus. Nattetid finns ett svalare, mörkare ljus och facklorna syns mer.
+- **Test:** Chromium i 844×390. Jämförde torget före och efter, kontrollerade marknaden, kanalen och nattläget samt att inga sidfel uppstod.
+
+**Filer:** `js/5-grafik.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v433 · 2026-12-11 · Muse · Lindbyn: sagohus + golden hour
 
 **Kategorier:** Grafik, Lindbyn
