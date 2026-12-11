@@ -441,7 +441,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);g.restore();return}
  let a1,a2,wa;// a in "limb" convention: 0 = straight down, +ve = forward
- if(phone){a1=.14;a2=1.95+(lk.phone===2?Math.sin(tm*20)*.15:0)}
+ if(phone){const lift=lk.phoneLift??1;a1=.14;a2=.5+1.45*lift+(lk.phone===2?Math.sin(tm*20)*.32*lift:0)}
  else if(spin>0){a1=Math.PI/2;a2=Math.PI/2;wa=spin*28}
  else if(att&&melee){const k=p<.28?p/.28:p<.62?(p-.28)/.34:1;const wind=3.7,hit=.75;let s;if(p<.28)s=.35+(wind-.35)*k*k;else if(p<.62){const e=1-Math.pow(1-k,3);s=wind+(hit-wind)*e}else s=hit+(.35-hit)*((p-.62)/.38);a1=s+(-fa)*.35;a2=a1-.25;wa=null}
  else if(att&&ranged){a1=Math.PI/2-fa;a2=a1}
@@ -495,6 +495,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  g.restore()}
+// Behåll renderaren med chattposen när de nyare figurstilarna laddas.
+const drawPhonePoseHero=drawHero;
 function drawDragon(m,tm,fl){const L=faceX(m)<m.x?-1:1,w=Math.sin(tm*3);g.save();g.translate(m.x,m.y);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,4,70,20,0,0,7);g.fill();g.translate(0,-20+w*4);g.scale(L,1);
  const c=fl?'#fff':'#8a1a2a';g.fillStyle=fl?'#fff':'#5a0e18';for(const sd of [-1,1]){g.beginPath();g.moveTo(0,-30);g.quadraticCurveTo(sd*60,-110-w*20,sd*110,-40);g.lineTo(sd*80,-46);g.lineTo(sd*90,-20);g.lineTo(sd*50,-30);g.closePath();g.fill()}
  g.fillStyle=c;g.beginPath();g.ellipse(0,-20,50,24,0,0,7);g.fill();g.beginPath();g.moveTo(30,-30);g.quadraticCurveTo(60,-70,80,-62);g.lineTo(96,-56);g.lineTo(80,-46);g.quadraticCurveTo(60,-50,40,-14);g.fill();

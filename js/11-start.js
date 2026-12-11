@@ -3256,8 +3256,18 @@ atkAimOk=function(){return false};
   presT=-Infinity;
   pushPresence(performance.now());
  };
- const renderHero=drawHero;
+ const renderHero=drawHero,phoneStarted=new WeakMap();
  drawHero=function(x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref){
+  const active=ref&&look?.phone&&!dead;
+  if(active&&!look.fo&&!look.gx&&look.rl==null&&!look.pb&&!look.sw&&!(sw>0)&&!(spin>0)){
+   if(!phoneStarted.has(ref))phoneStarted.set(ref,tm);
+   const elapsed=Math.max(0,tm-phoneStarted.get(ref));
+   const pose={...look,phoneLift:Math.min(1,elapsed/.3)};
+   // En lätt sidovinkel gör att både handen och det hängda vapnet syns.
+   const facing=Math.cos(f)<0?Math.PI-.42:.42;
+   return drawPhonePoseHero(x,y,cls,race,pose,facing,wk,sw,spin,hurt,dead,tm,ref);
+  }
+  if(ref&&!active)phoneStarted.delete(ref);
   const result=renderHero.apply(this,arguments);
   // Markören syns även bakifrån och när en annan pose skymmer telefonen.
   if(ref&&look?.phone&&!dead){
