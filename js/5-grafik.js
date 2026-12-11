@@ -1077,7 +1077,7 @@ function drawLostPeer(q,age,tm){
   return {x:transform.a*x+transform.c*y+transform.e,y:transform.b*x+transform.d*y+transform.f};
  };
  if(pull<1){
-  const look={...worldHeroLook(q.look),phone:0,rest:fall, vault:1,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:'',au:null,wg:0,wt:0,st:0};
+  const look={...worldHeroLook(q.look),phone:0,rest:fall, vault:1,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:'',au:null,wg:0,wt:0,st:0,gl:0,pe:null,cp:null};
   if(helmet&&age>=dropAt)look.h=null;
   g.save();
   g.beginPath();g.rect(-100,-160,200,163+height*.48);g.clip();

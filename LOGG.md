@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v420 · 2026-12-11 · Muse · Avskedsanimationen genomgången igen
+
+**Kategorier:** Buggfix, Animationer, Prestanda
+
+- Robin (17:38): se över avskedsanimationen igen. Genomgång med probe: hela exit-flödet (onPeers → borttagning → avsked) med 11 look-varianter (hjälm/set/vingar, mount/pet, telefon, karta, väska, away, simning/frysning, form/dans, fiske, rullning, block) — alla tas bort korrekt, avskedet ritas på 4–10 ms per bildruta, inga fel. Extra lättnad: glöd/pet/companion strippas i avskedet och max 4 samtidiga avsked ritas.
+- **Att veta:** om det fortfarande fryser på iPhone efter omladdning till v420 behöver jag veta zon + vad kompisen gjorde (klass/gear) — då är det en specifik look som är tung.
+
+**Filer:** `js/5-grafik.js`, `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v419 · 2026-12-11 · Muse · Avskedsanimationen fastnar inte längre
 
 **Kategorier:** Buggfix, Multiplayer, Animationer

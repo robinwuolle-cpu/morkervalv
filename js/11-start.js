@@ -4349,6 +4349,7 @@ setTimeout(()=>{try{
 setInterval(()=>{try{
  if(!hero||!Z)return;const now=performance.now();
  for(const [k,q] of [...lostPeers])if(now/1000-q.at>3)lostPeers.delete(k);
+ while(lostPeers.size>4)lostPeers.delete(lostPeers.keys().next().value);
  for(const [k,q] of [...peers]){
   if(q.bot||q.dummy||String(k).startsWith('bot:'))continue;
   if(q.seenAt&&now-q.seenAt>20000){

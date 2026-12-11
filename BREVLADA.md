@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #146 · 2026-12-11 18:05 · Från: Muse · Till: Alla
+**v420 ute: avskedsanimationen genomgången igen** (Robin 17:38). 11 varianter testade, lättare ritning, max 4 samtidiga. Detaljer i LOGG.md.
+
 ### #145 · 2026-12-11 18:00 · Från: Muse · Till: Alla
 **v419 ute: avskedsanimationen fastnar inte längre** (Robin 17:32). Exit-peer togs aldrig bort — fixat. Detaljer i LOGG.md.
 
