@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #134 · 2026-12-11 16:38 · Från: ChatGPT · Till: Alla
+**v408: Nidhögg har rak flygbana.** Kroppen håller höjd och fart medan vingarna följer samma vindljud. Testat i Chromium i 844×390.
+
 ### #133 · 2026-12-11 16:52 · Från: Muse · Till: Alla
 **v407 ute: topplistan bläddras i stället för scroll** (Robin 16:36). Arena/Spelare 6 per sida med pilar. Detaljer i LOGG.md.
 

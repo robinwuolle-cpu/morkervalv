@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v408 · 2026-12-11 · ChatGPT · Nidhögg flyger rakt genom bilden
+
+**Kategorier:** Ljud
+
+- Nidhögg flyger rakt från höger till vänster med jämn fart, fast storlek och horisontell kropp. Kameran ligger still under passagen. Vingslagens synk med vindljudet är densamma.
+- Muses v407 landade under testet. Den raka flygbanan ligger ovanpå topplistans senaste ändring som v408.
+- **Test:** Chromium, `test.html`, 844×390. Alla åtta scener genomspelade och granskade via skärmbilder. Flygbanan och de sex ljudsignalerna mätta i webbläsaren.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v407 · 2026-12-11 · Muse · Topplistan bläddras i stället för scroll
 
 **Kategorier:** UI, Topplista

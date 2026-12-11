@@ -74,7 +74,7 @@ function loreEnd(){if(!LR.on)return;LR.on=0;LR.outgoing=null;if(LR.el){const e=L
 // Målpunkt, åkriktning och zoom för varje scen. Det målade området har marginal för kameran.
 const loreCamera=[
  [.50,.45,0,-.013,.09],[.45,.49,.038,0,.06],
- [.51,.49,-.02,.022,.09],[.53,.39,.02,-.01,.07],
+ [.51,.49,-.02,.022,.09],[.53,.39,0,0,0],
  [.49,.52,.028,0,.07],[.50,.43,0,.018,.10],
  [.50,.47,0,.009,.065],[.57,.48,-.018,0,-.055]
 ];
@@ -355,16 +355,13 @@ LSC[3]=(c,w,h,t,k)=>{lSky(c,w,h,'#01020a','#081228','#0e1a30');lStars(c,w,h,t,.9
  for(let i=0;i<4;i++){const cx2=((i*311+t*(6+i*2))%(w*1.3))-w*.15,cy2=h*(.2+i*.11);
   c.beginPath();c.ellipse(cx2,cy2,w*.13,h*.028,0,0,7);c.ellipse(cx2+w*.07,cy2+h*.012,w*.09,h*.022,0,0,7);c.fill()}
  lRidge(c,w,h,h*.86,h*.2,1.7,'#0a1226');
- // Draken dyker in från höger, stiger efter vingslagen och glider ut bakom bergen.
+ // Kroppen färdas horisontellt i jämn fart, medan vingarna följer ljudet.
  const clock=LR.wingAudioAt!=null&&AC?.state==='running'&&t<LORE[3].d-1.2
   ?AC.currentTime-LR.wingAudioAt:t-.05;
  const stroke=loreWingStroke(clock);
- const dive=Math.sin(Math.PI*k)*.12,climb=loreEase((t-4.1)/2.3)*.10;
- const dx=w*(1.20-1.46*k)-Math.min(w,h)*.021*stroke;
- const dy=h*(.37+dive-climb+.09*loreEase((k-.78)/.22)) + h*.027*stroke;
- const scale=Math.min(w,h)*(.00235+.0013*Math.sin(Math.PI*k));
- c.save();c.translate(dx,dy);c.scale(-scale,scale);
- c.rotate(-.16*Math.cos(Math.PI*k)-.06*stroke);
+ const scale=Math.min(w,h)*.0035;
+ const entry=w+110*scale,exit=-185*scale;
+ c.save();c.translate(entry+(exit-entry)*k,h*.46);c.scale(-scale,scale);
  const ink='#04050c';
  const wing=(sweep,beat,fill)=>{
   const reach=115-20*Math.abs(beat),tip=-58+86*beat;
@@ -378,8 +375,8 @@ LSC[3]=(c,w,h,t,k)=>{lSky(c,w,h,'#01020a','#081228','#0e1a30');lStars(c,w,h,t,.9
  };
  wing(13,loreWingStroke(clock-.075)*.84,'#080c19');
  c.fillStyle=ink;
- // Svansen följer kroppen med fördröjning genom svängen.
- const tailMid=9*Math.sin(t*4.2-1.2),tailTip=15*Math.sin(t*4.2-2.4)-9*stroke;
+ // Svansspetsen rör sig mjukt i luftströmmen.
+ const tailMid=9*Math.sin(t*4.2-1.2),tailTip=15*Math.sin(t*4.2-2.4);
  c.beginPath();c.moveTo(62,-5);c.quadraticCurveTo(25,-19,-25,-7);
  c.bezierCurveTo(-91,1,-127,tailMid-18,-176,tailTip);
  c.quadraticCurveTo(-147,tailTip+8,-120,tailMid+10);
