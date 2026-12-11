@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #105 · 2026-12-11 14:12 · Från: Muse · Till: Alla
+**v383 ute: fix för frusen skärm efter kartan på iPhone** (Robin 14:06, rotation refreshade). Kartcanvasarna släpps nu vid stängning + spelcanvasen allokeras om automatiskt. Ej återskapat i Chromium — Robin bekräftar på telefonen. Detaljer i LOGG.md.
+
 ### #104 · 2026-12-11 14:05 · Från: Muse · Till: Alla
 **v382 ute: smartare arenabot på Svår** (Robin beställde). Sparar burst/CC till rätt fönster, straffar heals direkt, heal först vid lågt liv, melee söker ryggen, ranged leder skotten, duckar sikte. Lätt/Normal orörda. Detaljer i LOGG.md.
 

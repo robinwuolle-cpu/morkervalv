@@ -3550,6 +3550,15 @@ useRacial=function(){};
   c.style.objectFit='';c.style.maxHeight='none';c.style.maxWidth='none';c.style.width=Math.floor(c.width*k)+'px';c.style.height=Math.floor(c.height*k)+'px'};
  requestAnimationFrame(fit);addEventListener('resize',fit)}catch(e){}}}
 
+/* ---------- v383 karta fryser skärmen på iPhone (Robin 14:06): kartans canvasar (värld 1040x780 +
+   pergament-cache + zon 640x640) låg kvar i den dolda panelen efter stängning och höll canvasminne;
+   Safari kan då rensa spelcanvasens backing store -> frusen bild tills rotation tvingade resize().
+   Nu släpps kartcanvasarna vid stängning och spelcanvasen allokeras om, som vid rotation. ---------- */
+{const _cp=closePnl;closePnl=function(){const wasMap=pnlK==='map';_cp.apply(this,arguments);if(!wasMap)return;
+ try{pnlB.replaceChildren()}catch(e){}
+ try{WMP=null}catch(e){}
+ requestAnimationFrame(()=>{try{resize()}catch(e){}try{if(typeof fitHud==='function')fitHud()}catch(e){}})}}
+
 /* ---------- v378 Paladin som healerbot (Robin 12:12): "+ Healer (Paladin)" i bottpanelen ---------- */
 var botHealCls='prast';
 {const _ba=botAdd;botAdd=function(role){if(role!=='heal'||botHealCls!=='paladin')return _ba.apply(this,arguments);const n0=BOTS.length,old=BOTDEF.heal;

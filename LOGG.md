@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v383 · 2026-12-11 · Muse · Fix: frusen skärm efter kartan (iPhone)
+
+**Kategorier:** Buggfix, Prestanda
+
+- Robin (14:06): efter att ha kollat runt i kartan i Kronstad frös hela skärmen; rotation till portrait "refreshade" sidan. Ej återskapat i Chromium-probe (loop + rörelse levde efter stängd karta) — iOS Safari-specifikt.
+- **Trolig orsak:** kartans canvasar (världskarta 1040×780, pergament-cachen WMP, zonkarta 640×640) låg kvar i den dolda panelen efter stängning och höll canvasminne. Safari kan då rensa spelcanvasens backing store → frusen sista bild. Rotation fixade det för att `resize()` allokerar om spelcanvasen.
+- **Fix:** när kartpanelen stängs släpps nu panelens canvasar (`pnlB.replaceChildren()`), pergament-cachen nollas (`WMP=null`) och spelcanvasen allokeras om via `resize()` + `fitHud()` — samma refresh som rotationen gav, automatiskt.
+- **Test:** probe mobilvy 844×390: karta Världen/Zon/Waypoints öppnad/stängd, pnlB tom efter stängning, WMP null, kartan går att återöppna, rörelse fungerar före/efter, inga sidfel. Robin behöver bekräfta på iPhone att frysningen är borta.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v382 · 2026-12-11 · Muse · Smartare arenabot på Svår
 
 **Kategorier:** Strid, Balans
