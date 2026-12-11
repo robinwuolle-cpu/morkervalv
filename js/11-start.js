@@ -4441,3 +4441,146 @@ var botHealCls='prast';
  if(lv>=6)k.push({n:'Läkande hand',cd:5,kind:'heal1',f:.35});if(lv>=30)k.push({n:'Försoning',cd:20,kind:'healgrp',r:200,f:.2});if(lv>=15)k.push({n:'Domens slag',cd:8,kind:'hit',m:1.6,rng:140});return k}}
 {const _p=botPickAb;botPickAb=function(b,en){const r=_p.apply(this,arguments);if(r||b.role!=='heal'||b.c!=='paladin'||!en)return r;
  const ab=botAbKit(b).find(a=>a.n==='Domens slag');if(ab&&(b.acd&&b.acd[ab.n]||0)<=0&&Math.hypot(en.x-b.x,en.y-b.y)<ab.rng&&losClear(b.x,b.y,en.x,en.y))return{ab,score:ab.m*botDmg(b)};return r}}
+/* ================= Lindbyn · ny startzon steg 1 (Robin 2026-12-11) =================
+   Mysig skogsby nivå 1-20: grusvägar, buskar, gamla hus man kan gå in i,
+   folk som bor där och känner alla. Quest/intro = steg 2-3. */
+ZN.lindbyn='Lindbyn';PCOL.lindbyn='#7ad06a';ZLV.lindbyn=[1,20];ZMOB.lindbyn=[4,0,1];
+ZTIER.lindbyn=0;DECOR.lindbyn='barr';RARES.lindbyn=['Vargkungen Gråtand','Den gamla björnen Morra'];
+PAL.lindbyn={f:['#3d5a2e','#406032','#3a552b','#436534'],w:['#3d5a2e','#3a552b','#416032','#38522a'],top:'#5a7a42',face:'#1e2e16',fog:.08,wat:'#2a5a6a'};
+const LIND_HOUSES=[
+ [92,92,8,6,'Astas bageri'],[111,92,8,6,'Borgmästarens hus'],[92,112,8,6,'Smedjan'],
+ [111,112,8,6,'Värdshuset Linden'],[82,102,7,6,'Ylvas örtstuga'],[122,102,7,6,'Jägaren Björns stuga'],
+ [97,82,7,5,'Majas hus'],[108,124,7,5,'Den övergivna stugan']];
+const LIND_NPC=[
+ ['Mormor Asta','folk',100,100,3,['Åh, en ny själ i Lindbyn! Kom, du ser hungrig ut.','Brödet är varmt än. Torvald säger att det doftar ända till smedjan.','Maja har tappat bort Plupp igen, stackars liten. Hunden älskar skogsbrynet.','Alla känner alla här, kära du. Snart känner vi dig också.']],
+ ['Borgmästare Lind','folk',109,100,3,['Välkommen till Lindbyn. Jag är Lind, borgmästare — och lindträdet där är äldre än oss alla.','Vargarna har blivit djärvare i höst. Björn håller koll, men jag sover ändå dåligt.','När du är redo väntar Kronstad bortom portalen. Men ingen brådska.','Ebbe berättar historier vid brunnen. Hälften är sanna, tror jag.']],
+ ['Jägaren Björn','folk',120,110,4,['...Du går tyst. Bra.','Vargspår vid norra staketet i morse. Flocken växer.','Plupp? Hunden följer alltid doften av Astas bröd. Kolla skogsbrynet.','Skogen ger, skogen tar. Respektera den så respekterar den dig.']],
+ ['Lilla Maja','folk',101,90,3,['Har du sett Plupp? Han är liten och brun och jättesnäll!','Plupp sprang mot skogen när åskan gick. Jag ropar och ropar...','Mormor Asta säger att Plupp alltid kommer tillbaka. Men tänk om inte?','Om du hittar Plupp får du min finaste sten. Den glittrar!']],
+ ['Smeden Torvald','folk',100,110,3,['Hör du hammaren? Det är Lindbyns hjärta, det.','Järnmalm finns i skogen om du letar. Jag betalar bra.','Astas bröd och min eld — byn klarar sig, ska du se.','Vargarna? Låt dem komma. Mina staket håller.']],
+ ['Örtkvinnan Ylva','folk',90,110,3,['Läkeört växer där solen når mellan träden. Plocka försiktigt.','Du har resenärens ögon. Skogen kommer att pröva dig, men varsamt först.','Ebbe tror att Valvet drömmer. Jag tror att skogen lyssnar.','Te? Det smakar tallbarr och lugn.']],
+ ['Gamle Ebbe','folk',103,104,2,['Sätt dig vid brunnen, unge. Har jag berättat om Valvet?','Under Kronstad sover något gammalt. Nidhögg, viskar de. Jag har hört vingarna.','Lindbyn var här före murarna, före portalerna. Vi minns.','Asta var ung en gång, tro det eller ej. Och jag var... också ung.']],
+ ['Värdshusvärden Holger','folk',110,110,3,['Välkommen till Linden! Bästa soppan norr om Kronstad.','Resenärer berättar om demoner och drakar. Här berättar vi om vargar och väder.','Rummet uppe är ledigt. Utsikt över lindträdet ingår.','Betala med guld eller med en bra historia. Båda duger.']]];
+GEN11.lindbyn=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=105;
+ M.fill(1);
+ /* bygläntan + ängar */
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=Math.hypot(x-C,(y-C)*1.08);
+  if(d<27+Math.sin(Math.atan2(y-C,x-C)*5)*2.5)M[y*N+x]=0}
+ /* skogsvägar ut i fyra riktningar + stigar till gläntor */
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+  let x=C,y=C,a=Math.atan2(dy,dx);
+  for(let s=0;s<95;s++){a+=(R()-.5)*.14;x+=Math.cos(a);y+=Math.sin(a);
+   carve(Math.round(x),Math.round(y),s<30?2:1);
+   if(s%22===21)carve(Math.round(x),Math.round(y),4+R()*3|0)}}
+ /* damm sydväst om byn */
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(x-88,y-122)<6)M[y*N+x]=3;
+ for(const [x,y] of [[84,118],[92,118],[84,125],[92,125]])Z.fish.push({x:x*T,y:y*T,f:'gadda',cd:0});
+ /* husen */
+ for(const [x0,y0,w,h,n] of LIND_HOUSES){
+  for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)M[y*N+x]=2;
+  Z.labels.push({x:(x0+w/2)*T,y:y0*T-26,t:n})}
+ Z.doors=LIND_HOUSES.map(([x0,y0,w,h,n],i)=>({x:(x0+Math.floor(w/2)+.5)*T,y:(y0+h)*T+10,to:'lindhus:'+i,l:'Gå in · '+n,n,i}));
+ Z.labels.push({x:C*T,y:(C-13)*T,t:'Lindbyn'},{x:(C-17)*T,y:(C+14)*T,t:'Dammen'});
+ /* brunn + lindträd i mitten (decor + facklor runt) */
+ Z.decor.push({x:(C-2)*T,y:(C-2)*T,k:'pil',s:2.2,ph:0},{x:(C+3)*T,y:(C+2)*T,k:'barr',s:1.2,ph:2});
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;Z.torches.push({x:(C+.5+Math.cos(a)*6)*T,y:(C+.5+Math.sin(a)*6)*T,post:1})}
+ for(const [x,y] of [[92,96],[118,96],[92,114],[118,114],[105,84],[105,126],[84,105],[126,105]])
+  Z.torches.push({x:(x+.5)*T,y:(y+.5)*T,post:1});
+ /* buskar/träd: tätt i skogen, glest i byn */
+ for(let k=0,tries=0;k<520&&tries<9000;tries++){
+  const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;
+  if(M[y*N+x]!==0)continue;
+  const d=Math.hypot(x-C,y-C);
+  if(d<24&&R()<.82)continue;
+  Z.decor.push({x:(x+.5)*T+(R()-.5)*20,y:(y+.5)*T,k:R()<.75?'barr':'pil',s:.8+R()*.6,ph:R()*6});k++}
+ for(let k=0;k<90;k++){const a=R()*6.283,d=4+R()*20;
+  const x=Math.round(C+Math.cos(a)*d),y=Math.round(C+Math.sin(a)*d);
+  if(M[y*N+x]!==0)continue;
+  Z.decor.push({x:(x+.5)*T,y:(y+.5)*T,k:R()<.5?'blomster':'pil',s:.55+R()*.4,ph:R()*6})}
+ /* noder: läkeört + järnmalm (tier 0) */
+ for(let k=0,tries=0;k<56&&tries<8000;tries++){
+  const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;
+  if(M[y*N+x]!==0||Math.hypot(x-C,y-C)<16)continue;
+  const ore=k%2===0;Z.nodes.push({x:(x+.5)*T,y:(y+.5)*T,ore,m:ore?'jarn':'lakeort',tier:0,cd:0,v:R()*6});k++}
+ /* monster i skogen: vargar (frostvarg-typ), skelett, vandöda — nivå efter avstånd */
+ const types=[4,4,4,0,1,2];
+ for(let k=0,tries=0;k<95&&tries<12000;tries++){
+  const x=3+R()*(N-6)|0,y=3+R()*(N-6)|0;
+  if(M[y*N+x]!==0)continue;
+  const d=Math.hypot(x-C,y-C);if(d<30)continue;
+  if(Z.camps.some(c=>Math.hypot(c.x/T-.5-x,c.y/T-.5-y)<7))continue;
+  const lv=Math.max(1,Math.min(20,1+Math.floor((d-30)/3.4)));
+  Z.camps.push({id:'lindbyn:'+k,x:(x+.5)*T,y:(y+.5)*T,t:types[R()*types.length|0],lv});k++}
+ RARES.lindbyn.forEach((nm,i)=>{
+  const a=i*2.4+1,x=Math.round(C+Math.cos(a)*62),y=Math.round(C+Math.sin(a)*62);
+  carve(x,y,5);Z.camps.push({id:'lindbyn:r'+i,x:(x+.5)*T,y:(y+.5)*T,t:4,lv:18+i*2,rare:nm})});
+ /* Plupp i skogsbrynet */
+ const plupp=mkNpc(['Plupp','folk','bask',C+24,C-18,1.5]);
+ plupp.lines=['Voff! Voff voff!','*viftar på svansen*','Voff?'];
+ Z.npcs.push(plupp);
+ /* folket */
+ for(const [n,k,x,y,rad,lines] of LIND_NPC){
+  const npc=mkNpc([n,k,'bask',x,y,rad]);npc.lines=lines;Z.npcs.push(npc)}
+ /* stationer */
+ Z.st=[{k:'smith',...P2(96,110.5),n:'Smeden Torvald'},
+       {k:'vendor',...P2(96,100.5),n:'Mormor Asta'},
+       {k:'alch',...P2(86,110.5),n:'Örtkvinnan Ylva'},
+       {k:'kock',...P2(115,110.5),n:'Värdshusvärden Holger'}];
+ Z.portals=[{...P2(C+.5,C+11.5),to:'stad'}];
+ Z.labels.push({x:(C+.5)*T,y:(C+9.5)*T,t:'Portal till Kronstad'});
+ Z.wps=[{id:'lindbyn',x:(C+4.5)*T,y:(C+.5)*T,z:'lindbyn'}];
+ Z.sx=(C+.5)*T;Z.sy=(C+4.5)*T;Z.safe={x:C+.5,y:C+.5,r:26};
+};
+/* husinteriörer: samma mekanik som Kronstads hus, eget innehåll */
+const LIND_IN=[
+ {npc:['Mormor Asta',['Kom in, kom in! Ugnens värme räcker åt alla.','Receptet? Det sitter i händerna, kära du, inte på papper.']],f:[['fire',13,4,2],['table',9,7,2],['counter',5,5,4],['sack',4,10],['shelf',3,4,2],['rug',8,9,3]]},
+ {npc:['Borgmästare Lind',['Kartan på väggen är äldre än jag. Byn har vuxit runt den.','Te? Asta säger att jag dricker för mycket. Hon har rätt, som vanligt.']],f:[['table',9,7,2],['shelf',4,4,3],['shelf',12,4,3],['rug',8,9,4],['chand',10,7],['chair',7,8],['chair',11,8]]},
+ {st:['smith','Smeden Torvald'],f:[['forge',4,4,2],['anvil',8,6],['barrel',15,4],['rack',12,4,2],['crate',4,10]]},
+ {st:['kock','Värdshusvärden Holger'],pat:[['Gamle Ebbe','En soppa till, Holger. Och sen berättar jag om draken igen.']],f:[['counter',4,5,5],['fire',13,4,2],['table',5,8,2],['table',10,8,2],['table',14,9,2],['barrel',3,7],['chair',4,8],['chair',9,8]]},
+ {st:['alch','Örtkvinnan Ylva'],f:[['cauldron',8,6],['shelf',4,4,3],['shelf',12,4,3],['herbs',4,10],['table',14,8,2]]},
+ {npc:['Jägaren Björn',['...Stäng dörren. Värmen rymmer.','Bågen på väggen var min fars. Den har aldrig svikit.']],f:[['bed',4,4],['fire',13,4,2],['table',9,7,2],['rack',12,8,2],['rug',8,9,3]]},
+ {npc:['Lilla Maja',['Det här är mitt rum! Plupp sover där, på mattan.','Mamma säger att jag inte får gå till skogen själv. Men Plupp är ju där!']],f:[['bed',4,4],['rug',9,8,3],['table',12,7,2],['shelf',6,4,2]]},
+ {f:[['bed',4,4],['table',9,7,2],['crate',14,9],['shelf',12,4,2]]}];
+function lindInterior(i){i=Math.max(0,Math.min(LIND_HOUSES.length-1,i|0));
+ const H0=LIND_HOUSES[i],D=LIND_IN[i],N=20,M=new Uint8Array(N*N).fill(1),V=new Uint8Array(N*N),R=rng(4000+i);
+ for(let k=0;k<N*N;k++)V[k]=R()*4|0;
+ for(let y=4;y<=11;y++)for(let x=3;x<=16;x++)M[y*N+x]=0;M[12*N+9]=0;M[12*N+10]=0;
+ const Zi={z:'lindhus:'+i,N,M,V,pal:PAL.hus,inside:1,torches:[],portals:[],nodes:[],st:[],labels:[],npcs:[],camps:[],cs:{},wps:[],chests:[],decor:[],fish:[],plots:[],C:10,safe:null,fb:new Set(),furn:[],wl:new Map(),sx:10*T,sy:10.2*T,doors:[]};
+ const ox=(H0[0]+Math.floor(H0[2]/2)+.5)*T,oy=(H0[1]+H0[3])*T+10;
+ Zi.doors.push({x:10*T,y:12.4*T,to:'lindbyn',ox,oy:oy+T*.9,l:'Gå ut',out:1});
+ for(const x of [5,14])Zi.torches.push({x:(x+.5)*T,y:4*T-2});
+ Zi.torches.push({x:3*T+4,y:8*T},{x:17*T-4,y:8*T});
+ for(const f of D.f){const [k,x,y,w]=f,ww=w||1;Zi.furn.push({k,x,y,w:ww});
+  if(!['rug','chand','chair','herbs','net','sack'].includes(k))for(let j=0;j<ww;j++)Zi.fb.add(y*N+x+j)}
+ if(D.st){const cnt=Zi.furn.find(f=>f.k==='counter');
+  const sx=cnt?cnt.x+cnt.w/2:10,sy=cnt?Math.max(4.5,cnt.y-.4):6.5;
+  Zi.st.push({k:D.st[0],x:sx*T,y:sy*T,n:D.st[1]})}
+ if(D.npc){const n=mkNpc([D.npc[0],'folk','bask',9.5,6.5,1.2]);n.lines=D.npc[1];Zi.npcs.push(n)}
+ for(const [nm,l] of D.pat||[]){const n=mkNpc([nm,'folk','bask',6+Zi.npcs.length*5,9.5,.6]);n.lines=[l];Zi.npcs.push(n)}
+ ZN[Zi.z]=H0[4];
+ const mm=document.createElement('canvas');mm.width=mm.height=N;
+ const c=mm.getContext('2d');c.fillStyle='#1a120c';c.fillRect(0,0,N,N);
+ c.fillStyle='#8a6a48';c.fillRect(3,4,14,8);c.fillRect(9,12,2,1);
+ c.fillStyle='#4a3424';for(const k of Zi.fb)c.fillRect(k%N,k/N|0,1,1);
+ Zi.mm=mm;return Zi}
+{const _trL=travel;travel=function(to,o){
+ if(typeof to==='string'&&to.startsWith('lindhus:')&&!ZONES[to])ZONES[to]=lindInterior(+to.slice(8));
+ return _trL.apply(this,arguments)}}
+{const _udL=useDoor;useDoor=function(d){
+ if(d.out&&d.to==='lindbyn'){if(portalCd>0)return;travel('lindbyn',{x:d.ox,y:d.oy});resize();snd('coin');return}
+ return _udL.apply(this,arguments)}}
+/* portal i Kronstad till Lindbyn */
+{const _pgL=postGen;postGen=function(Zn){const r=_pgL.apply(this,arguments);
+ try{if(Zn&&Zn.z==='stad'&&!Zn.lindP){Zn.lindP=1;
+  Zn.portals.push({x:36.5*T,y:28.5*T,to:'lindbyn'});
+  Zn.labels.push({x:36.5*T,y:26.8*T,t:'Lindbyn · nivå 1-20'})}}catch(e){}
+ return r}}
+/* nya hjältar börjar i Lindbyn; befintliga påverkas inte */
+{const _nhL=newHero;newHero=function(){const h=_nhL.apply(this,arguments);
+ h.loc={z:'lindbyn',x:105.5*T,y:109.5*T};
+ if(!h.wps.includes('lindbyn'))h.wps.push('lindbyn');
+ return h}}
+{const _bgL=begin;begin=function(h){const r=_bgL.apply(this,arguments);
+ try{const l=h&&h.loc;
+  if(l&&(l.z==='lindbyn'||String(l.z).startsWith('lindhus:'))&&Z&&Z.z!==l.z)
+   travel(l.z,{x:num(l.x,105.5*T),y:num(l.y,109.5*T)})}catch(e){}
+ return r}}

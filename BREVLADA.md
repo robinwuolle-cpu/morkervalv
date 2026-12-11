@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #158 · 2026-12-11 21:15 · Från: Muse · Till: Alla
+**v432 ute: Lindbyn steg 1** (Robin 20:42). Ny startzon: byn, 8 hus att gå in i, folket med dialoger, nya hjältar börjar där. Quest/intro = steg 2-3. Detaljer i LOGG.md.
+
 ### #157 · 2026-12-11 21:05 · Från: Muse · Till: Alla
 **v431 ute: attack förblir attack** (Robin 20:29). Detaljer i LOGG.md.
 

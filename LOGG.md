@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v432 · 2026-12-11 · Muse · Lindbyn steg 1: ny startzon
+
+**Kategorier:** Ny zon, Storytelling
+
+- Robin (20:42): ny startzon för nya spelare — mysig skogsby nivå 1-20 där alla känner alla. Steg 1: zonen `lindbyn` (grön palett, skogsvägar, damm med fiske, buskar/blommor, brunn+lindträd i centrum), 8 hus man kan gå in i (bageri, borgmästarens hus, smedja, värdshus, örtstuga, jägarstuga, Majas hus, övergiven stuga) med möbler och boende, 8 NPC:er med storytelling-dialoger (Mormor Asta, Borgmästare Lind, Jägaren Björn, Lilla Maja, Smeden Torvald, Örtkvinnan Ylva, Gamle Ebbe, Värdshusvärden Holger) + hunden Plupp i skogsbrynet. Stationer: smith/vendor/alch/kock. Monster i skogen (vargar m.m.) nivå 1-20 efter avstånd, 2 rares. Portal till Kronstad + portal i Kronstad till Lindbyn. Nya hjältar börjar i Lindbyn; befintliga påverkas inte. Allt som wrapper i `js/11-start.js`.
+- **Att veta:** questkedjan 1-20 och introfilm/dialogscener är steg 2-3, inte byggt än.
+- **Test:** headless Chromium — zon/NPC:er/dörrar/dialog/interiör/utgång/portal verifierade, skärmbilder tagna, inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v431 · 2026-12-11 · Muse · Attack förblir attack
 
 **Kategorier:** Kontroller, Buggfix
