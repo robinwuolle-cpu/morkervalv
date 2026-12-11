@@ -3534,3 +3534,14 @@ useRacial=function(){};
 {const _u=useAb;useAb=function(i,tg){if(i===4)return;return _u.apply(this,arguments)}}
 {const _sp=PANELS.spb;PANELS.spb=function(T2){_sp.apply(this,arguments);try{const bar=pnlB.querySelector('.spbar');if(bar&&bar.children[4])bar.children[4].remove();for(const p of pnlB.querySelectorAll('p'))if(/Välj vilka fem/.test(p.textContent))p.textContent=p.textContent.replace('Välj vilka fem','Välj vilka fyra').replace('1–5','1–4')}catch(e){}}}
 {const _am=aimMouse;aimMouse=function(i){if(i===4)return;return _am.apply(this,arguments)}}
+
+/* ---------- v377 världskartan (Robin 11:45): visa hela världen på alla skärmar + tillbaka-knapp till zonen ----------
+   Canvasen fick tidigare sin storlek via object-fit/max-height:100dvh, som äldre Safari inte klarar för <canvas> –
+   kartan blev för stor och kapades. Nu räknas storleken ut i px så hela världen alltid ryms. */
+{const _m=PANELS.map;PANELS.map=function(T2){_m.apply(this,arguments);if(mapTab!=='varld')return;try{
+ const c=pnlB.querySelector('canvas');if(!c)return;
+ const back=Bt('← '+(ZN[Z.z]||'Zonen'),()=>{mapTab='zon';renderPnl()});back.title='Tillbaka till zonen du är i';const tb=pnlB.querySelector('.tabs');if(tb){back.style.marginLeft='auto';tb.append(back)}else c.before(back);
+ const hint=c.nextElementSibling;if(hint&&innerHeight<560)hint.remove();
+ const fit=()=>{if(!c.isConnected){removeEventListener('resize',fit);return}const W=Math.max(120,pnlB.clientWidth-8),top=c.getBoundingClientRect().top,H=Math.max(120,innerHeight-top-(innerHeight<560?10:34)),k=Math.min(W/c.width,H/c.height);
+  c.style.objectFit='';c.style.maxHeight='none';c.style.maxWidth='none';c.style.width=Math.floor(c.width*k)+'px';c.style.height=Math.floor(c.height*k)+'px'};
+ requestAnimationFrame(fit);addEventListener('resize',fit)}catch(e){}}}

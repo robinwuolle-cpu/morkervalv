@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v377 · 2026-12-11 · Claude · Världskartan
+
+**Kategorier:** UI, Buggfix
+
+- Robin (11:45): kunde inte se hela världen. Världskartans canvas fick sin storlek via `object-fit` + `max-height:100dvh`, som Safari inte klarar för `<canvas>` – kartan kunde bli för stor och kapas. Nu räknas storleken ut i px (ryms alltid, räknas om vid rotation/storleksändring). På små skärmar tas tipstexten under bort för mer plats.
+- Ny knapp till höger om flikarna i världsvyn, "← <zonen du är i>", tillbaka till zonkartan.
+- Test i test.html: 844×390 → 310×233, 1280×720 → 715×537, 390×844 → ryms, ingen rullning.
+
 ### v376 · 2026-12-11 · Claude · Rasförmåga och förmåga 5 borttagna, ny handkontroll-standard
 
 **Kategorier:** UI, Strid
