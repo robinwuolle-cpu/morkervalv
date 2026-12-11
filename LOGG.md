@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v367 · 2026-12-11 · Claude · Cooldown på alla paladinförmågor
+
+**Kategorier:** UI, Buggfix
+
+- Gick igenom alla 13 förmågor i paladinens bok, i alla tre specar (plus spec-förmågorna Läkande ljus, Sköldvägg och Gudomlig storm). Alla utom en visade cooldown på knappen.
+- **Felet:** plats 1 läste alltid grundattackens cooldown (`P.scd`). Paladinens plats 1 är Heligt ljus, en vanlig förmåga med cooldown i `P.acd[0]`, så knappen visade aldrig cooldown. Nu används `P.acd[0]` när plats 1 inte är en grundattack (`t:'basic'`). Gäller alla klasser med en vanlig förmåga på plats 1.
+- Test i test.html: Heligt ljus → ring 0,91 och siffra 3. Warriorns Virvelvind (basic) visar fortfarande som förut.
+
 ### v366 · Väskan, menygester och högerhandsgrepp (ChatGPT)
 - Grafik 2D: Hjälten lyfter en större säck, rotar och håller upp fynden längre. Väskan har en animerad förhandsvisning i panelhuvudet.
 - Grafik 2D, UI, Nätverk: Alla huvudmenykategorier har hjältegester i världen och i panelhuvudet. Kategorierna går att välja även på dator.
