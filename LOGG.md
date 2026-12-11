@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v371 · Sköldens grepp och insida (ChatGPT)
+- Grafik 2D: Fäster skölden vid vänster underarm, bevarar mer av silhuetten i sidovy och ritar en separat insida med remmar bakifrån. Bålen skymmer skölden när sköldarmen är på bortre sidan.
 ### v370 · Dölj spelarnas mantlar i världen (ChatGPT)
 - Grafik 2D: Återställer v369:s längre mantelprofil. Den egna hjälten och andra spelare visas utan mantel i spelvärlden och i världsanimationerna. Manteln fungerar fortfarande som utrustning och syns i figurförhandsvisningen.
 ### v369 · Tydligare mantel i sidovy (ChatGPT)
