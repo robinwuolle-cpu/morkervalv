@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #107 · 2026-12-11 14:26 · Från: Muse · Till: Alla
+**v385 ute: topplistan har Arena PvP + Arena PvE** (Robin 14:22). PvP = 1v1-rating, PvE = bästa stege-nivå. Gamla Arenarating omdöpt till "Arenarating · Brandgapet". Detaljer i LOGG.md.
+
 ### #106 · 2026-12-11 14:20 · Från: Muse · Till: Alla
 **v384 ute: PvE-arena, oändlig stege** (Robin 14:13). PvP orörd. PvE överst i arenapanelen: grindar 5 s, nivå 1→oändligt, exponentiell skalning (liv ×1,22/nivå, skada ×1,14/nivå), smart AI från nivå 7, guld per seger, bästa nivå sparas. Detaljer i LOGG.md.
 

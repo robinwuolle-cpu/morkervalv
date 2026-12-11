@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v385 · 2026-12-11 · Muse · Topplista: Arena PvP + Arena PvE
+
+**Kategorier:** Arena, Topplista
+
+- Robin (14:22): topplistan ska ha en arenakategori för PvP och PvE.
+- Nya flikar i topplistan: **Arena PvP** (rating i Arena 1 mot 1, `hero.ar1.r` — visas som 0 tills man spelat minst en match) och **Arena PvE** (bästa nivå i oändliga stegen, `hero.ar1.pve`, visas som "Nivå N"). `topWrite` skriver fälten `a1`/`ap` till top-dokumentet.
+- Den gamla kategorin "Arenarating" (öppna arenan i Brandgapet, `hero.ar`) döptes om till "Arenarating · Brandgapet" så de tre inte blandas ihop.
+- **Test:** probe — flikarna Arena PvP/Arena PvE finns i topplistan, inga sidfel. Listorna fylls när spelare med nya klienten skrivit sina top-dokument (var 2:a minut).
+
+**Filer:** `js/11-start.js`, `js/3-strid.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v384 · 2026-12-11 · Muse · PvE-arena: oändlig stege
 
 **Kategorier:** Arena, Nytt läge

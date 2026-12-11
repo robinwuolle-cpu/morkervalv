@@ -3563,6 +3563,7 @@ useRacial=function(){};
    PvP orörd. PvE: en bot i taget, grindar efter 5 s, vinst = nästa nivå i oändlighet.
    Exponentiell skalning: liv x1,22/nivå, skada x1,14/nivå från 0,5x; AI:n blir smartare
    (sm 0 -> 1 vid nivå 4 -> 2/smart vid nivå 7), reaktion/GCD/cooldowns skärps med nivån. */
+TOPF.a1='Arena PvP';TOPF.ap='Arena PvE';TOPF.ar='Arenarating · Brandgapet';
 function arPveD(lvl){const k=lvl-1;return{h:.5*Math.pow(1.22,k),d:.5*Math.pow(1.14,k),re:Math.min(.95,.15+.09*k),sm:lvl<4?0:lvl<7?1:2,gcd:Math.max(.6,1-.05*k),acd:Math.max(.75,1-.03*k),cdm:Math.max(.5,1-.06*k),mp:1+Math.min(2,.25*k),sp:1+Math.min(.15,.015*k),n:'Nivå '+lvl}}
 function arPveCls(){return['krigare','paladin','rogue','dh','jagare','magiker','warlock','druid'][Math.random()*8|0]}
 function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLeave(true);

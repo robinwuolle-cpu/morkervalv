@@ -850,7 +850,7 @@ function bgUpdate(dt){const ps=[{t:bgTeam(),x:P.x,y:P.y,dead:P.dead>0}];for(cons
 let topK='',topData={},topLoadT={};
 const achPts=()=>hero?hero.ach.reduce((s,id)=>{const a=ACH.find(x=>x[0]===id);return s+(a?a[3]:0)},0):0;
 function checkAch(){for(const a of ACH){if(hero.ach.includes(a[0]))continue;let ok=false;try{ok=a[4](hero)}catch(e){}if(ok){hero.ach.push(a[0]);msg('Prestation: '+a[1]+' (+'+a[3]+')');snd('lvl');dirty=1}}}
-async function topWrite(){if(!db||!uid||!hero)return;const d={n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl+Math.min(99,hero.par)/100,g:hero.gold,pv:hero.pvpk,ar:hero.ar,ac:achPts(),rt:hero.cnt.rt||0,rf:hero.riftBest||0,rs:hero.x10&&hero.x10.rsk===monthKey()?hero.x10.rsb|0:0,rsk:monthKey(),tw:hero.x11?hero.x11.twb|0:0,la:hero.x11?hero.x11.lar|0:0,ks:hero.cnt.ksRec|0,pw:pvpWeek(),pwk:weekKey(),gu:hero.guild?hero.guild.n:''};const k=JSON.stringify(d);if(k===topK)return;topK=k;d.t=Date.now();try{await db.doc('top/h'+hash(uid+':'+hero.id)).set(d)}catch(e){}}
+async function topWrite(){if(!db||!uid||!hero)return;const d={n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl+Math.min(99,hero.par)/100,g:hero.gold,pv:hero.pvpk,ar:hero.ar,a1:hero.ar1&&(hero.ar1.w+hero.ar1.l)>0?hero.ar1.r|0:0,ap:hero.ar1?hero.ar1.pve|0:0,ac:achPts(),rt:hero.cnt.rt||0,rf:hero.riftBest||0,rs:hero.x10&&hero.x10.rsk===monthKey()?hero.x10.rsb|0:0,rsk:monthKey(),tw:hero.x11?hero.x11.twb|0:0,la:hero.x11?hero.x11.lar|0:0,ks:hero.cnt.ksRec|0,pw:pvpWeek(),pwk:weekKey(),gu:hero.guild?hero.guild.n:''};const k=JSON.stringify(d);if(k===topK)return;topK=k;d.t=Date.now();try{await db.doc('top/h'+hash(uid+':'+hero.id)).set(d)}catch(e){}}
 setInterval(()=>{if(hero)topWrite()},120000);
 function topLoad(f){if(!db)return;if(performance.now()-(topLoadT[f]||-1e9)<20000)return;topLoadT[f]=performance.now();
  const q=f==='rt'?db.collection('top').where('rt','>',0).orderBy('rt','asc').limit(20):db.collection('top').orderBy(f,'desc').limit(20);
@@ -871,7 +871,7 @@ PANELS.soc=T2=>{T2.textContent='Socialt';pnlB.append(tabs(socTab,[['van','Vänne
   pnlB.append(el('div',{className:'row'},Bt('Lämna guilden',guildLeave,'red')))}
  else if(socTab==='top'){pnlB.append(tabs(topTab,Object.entries(TOPF),k=>topTab=k));if(!db){pnlB.append(Pp('Topplistan kräver inloggning.'));return}topLoad(topTab);const L=topData[topTab];
   if(!L){pnlB.append(Pp('Hämtar…'));return}if(!L.length)pnlB.append(Pp('Ingen på listan ännu.'));
-  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:topTab==='rt'?Math.floor(r.v/60000)+':'+String(Math.floor(r.v/1000)%60).padStart(2,'0'):topTab==='l'?Math.floor(r.v)+(r.v%1?' · P'+Math.round(r.v%1*100):''):String(Math.floor(r.v))})))))}
+  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:topTab==='rt'?Math.floor(r.v/60000)+':'+String(Math.floor(r.v/1000)%60).padStart(2,'0'):topTab==='l'?Math.floor(r.v)+(r.v%1?' · P'+Math.round(r.v%1*100):''):topTab==='ap'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))))}
  else{pnlB.append(Pp('Poäng: '+achPts()+' · '+hero.ach.length+'/'+ACH.length+' klara'),el('div',{className:'list'},...ACH.map(a=>{const ok=hero.ach.includes(a[0]);return LI(a[1]+' · '+a[3],a[2],ok?'#f2d04a':'#7a6a5a')})))}};
 
 /* =================== auction house (db) =================== */
