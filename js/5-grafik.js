@@ -1077,7 +1077,7 @@ function drawLostPeer(q,age,tm){
   return {x:transform.a*x+transform.c*y+transform.e,y:transform.b*x+transform.d*y+transform.f};
  };
  if(pull<1){
-  const look={...worldHeroLook(q.look),phone:0,rest:fall, vault:1,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:'',au:null,wg:0,wt:0,st:0,gl:0,pe:null,cp:null};
+  const look={...worldHeroLook(q.look),phone:0,bag:0,map:0,menuAct:null,typing:0,away:0,rest:fall, vault:1,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:'',au:null,wg:0,wt:0,st:0,gl:0,pe:null,cp:null,ins:0};
   if(helmet&&age>=dropAt)look.h=null;
   g.save();
   g.beginPath();g.rect(-100,-160,200,163+height*.48);g.clip();
@@ -1174,6 +1174,10 @@ const nmCol=q=>P.party&&P.party.mem.some(x=>x.p===q.id)?'#8fd0ff':enemyPeer(q)?'
    för att det poppar. Utanför dungeons: 1 (ingen ändring). tm är sekunder. */
 function mobFade(m,tm){if(!isDung(Z.z))return 1;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>360)return 1;if(m.fade0==null)m.fade0=tm;return Math.min(1,Math.max(0,(tm-m.fade0)/.8))}
 function draw(now){const tm=now/1000;
+ /* nollställ canvasläget varje bildruta: en obalanserad save/scale i någon
+    animation får aldrig växa vidare och zooma sönder bilden (Robin 17:46) */
+ g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);g.globalAlpha=1;g.shadowBlur=0;
+ g.globalCompositeOperation='source-over';g.setLineDash([]);
  if(GM.on){camX=Math.round(GM.cx-W/2);camY=Math.round(GM.cy-H/2)}else if(Z.inside){camX=Math.round(10*T-W/2+(P.x-10*T)*.25);camY=Math.round(6.5*T-H/2+(P.y-8*T)*.15)}else{const cp=cinCam();camX=Math.round(cp.x-W/2+(Math.random()-.5)*shake);camY=Math.round(cp.y-H*.55+(Math.random()-.5)*shake)}
  g.fillStyle=Z.pal.sky?'#e6e1fb':'#0b0809';g.fillRect(0,0,W,H);g.save();g.translate(-camX,-camY);
  const N=Z.N,M=Z.M,x0=Math.max(0,Math.floor(camX/T)-1),x1=Math.min(N-1,Math.ceil((camX+W)/T)),y0=Math.max(0,Math.floor(camY/T)-1),y1=Math.min(N-1,Math.ceil((camY+H)/T)+1);

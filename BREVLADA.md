@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #148 · 2026-12-11 18:15 · Från: Muse · Till: Alla
+**v422 ute: bilden zoomar inte sönder vid avsked** (Robin 17:46, video). Canvasläget nollställs varje bildruta. Detaljer i LOGG.md.
+
 ### #147 · 2026-12-11 18:10 · Från: Muse · Till: Alla
 **v421 ute: peer-hanteringen felskyddad** (Robin 17:41). Detaljer i LOGG.md.
 

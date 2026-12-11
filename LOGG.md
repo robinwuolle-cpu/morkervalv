@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v422 · 2026-12-11 · Muse · Bilden zoomar inte sönder vid avsked
+
+**Kategorier:** Buggfix, Animationer, Grafik
+
+- Robin (17:46, video): efter att kompisen försvinner växer ljusfläckarna som eld som sprider sig tills hela bilden är vit/orange. Det är canvas-transformen som ackumuleras bildruta för bildruta (obalanserad save/scale i avskedsvägen) — allt ritas större och större. Nu nollställs canvasläget (transform/alpha/skugga) i början av varje draw(), så ingen animation kan zooma sönder bilden. Avskedets look strippas också på bag/map/menu/typing/away/ins.
+- **Test:** probe — medvetet obalanserad scale före draw() återställs; avskedsflödet med 11 varianter utan fel.
+
+**Filer:** `js/5-grafik.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v421 · 2026-12-11 · Muse · Peer-hanteringen kan inte krascha spelet
 
 **Kategorier:** Buggfix, Multiplayer
