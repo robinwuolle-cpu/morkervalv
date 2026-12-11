@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v364 · Rättvisans hammare, väskanimation och sköldlager (ChatGPT)
+- Strid: Rättvisans hammare kastas omedelbart mot närmaste giltiga fiende inom räckvidd och fri sikt. Kastet visas som en flygande hammare.
+- Grafik 2D, Nätverk: Chatt i liggande läge och på dator visar tre skrivpunkter. Väskan öppnar en säck med kanin, svärd och fågel och stoppar undan säcken vid stängning.
+- Grafik 2D, UI: Skölden ligger bakom bålen i vanlig sidovy. Huvudmenyn har korta kategori- och knappanimationer som respekterar inställningen för minskad rörelse.
 ### v363 · 2026-12-11 · Muse
 
 **Kategorier:** Buggfix, Strid, Flerspelare, Nätverk

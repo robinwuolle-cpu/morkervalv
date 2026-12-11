@@ -3,7 +3,8 @@
 function targets(){return Z.z==='raid'?(BM.dead?mobs:[BM,...mobs]):mobs}
 const enemyPeer=q=>q.z===Z.z&&!q.dead&&((P.duel&&P.duel.with===q.id)||gwOn(q)||laEnemy(q)||(pvpOn()&&q.pv&&(inArena(P.x,P.y)||(Z.z==='bg'?bgEnemy(q):q.fa!==FA(hero.race)))));
 const pvpTargets=()=>[...peers.values()].filter(enemyPeer);
-function nearest(range){let b=null,bd=range;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}
+function nearest(range){return closestHostile(range)}
+function closestHostile(range){let b=null,bd=range;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}
  for(const q of pvpTargets()){const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}return b}
 function aim(range){const t=nearest(range);if(t)P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;return t}
 function shoot(a,k,d,c,gc,deb){const sp=k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480;shots.push({x:P.x+Math.cos(a)*16,y:P.y-10+Math.sin(a)*16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,l:1.1,a,c:c||'#9fb8ff',gc:gc||'#5a7dff',deb})}
@@ -54,7 +55,8 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  switch(ab.t){
  case 'buff':setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;
  case 'ring':actBreak();area(ab.r,ab.m*S.abm*mult,(ELC[(ICON[ab.n]||['phys'])[0]]||ELC.phys)[1],ab.deb,ab.dd);return;
- case 'target':case 'dot':t=tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
+ case 'target':case 'dot':t=ab.hammer?closestHostile(ab.range):tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);
+  if(ab.hammer)justiceHammerFx(t);else fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
   if(t.id){pvpHit(t,D*ab.m);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead)applyDeb(t,ab.deb,ab.dd,D*ab.m*(ab.t==='dot'?.6:.25));return;
  case 'shot':actBreak();if(!ab.cone)aim(500);shoot(P.face,'big',D*ab.m,CL[hero.cls].bc||'#ffd97a',CL[hero.cls].gc||'#ff8a2e',ab.deb?{k:ab.deb,dd:ab.dd,dps:D*.3}:null);return;
  case 'volley':actBreak();if(!ab.cone)aim(500);for(let i=0;i<ab.n2;i++)shoot(P.face+(i-(ab.n2-1)/2)*ab.spread,ab.k2,D*ab.m,CL[hero.cls].bc,CL[hero.cls].gc);return;

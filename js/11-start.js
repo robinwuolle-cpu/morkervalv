@@ -460,11 +460,17 @@ if(typeof SFX!=='undefined'){
  SFX.holylight=t=>{[0,4,7,11].forEach((s,i)=>aTone(t,330*2**(s/12),.7,{type:'sine',v:.025,a:.5,rv:.6}));aNoise(t,.7,{f:3000,f2:7000,q:2,v:.04,a:.5});[0,4,7,12,16,19].forEach((s,i)=>aTone(t+.6+i*.03,784*2**(s/12),1.2,{v:.03,rv:.7}));aNoise(t+.6,1,{ft:'lowpass',f:3000,f2:800,v:.08,rv:.4})};
  Object.assign(GAP,{dshield:500,consec:500,holylight:500})}
 
-/* =================== Rättvisans hammare: pekar på målet, en lysande hammare slår ner och ljusringar snurrar runt huvudet =================== */
+/* =================== Rättvisans hammare: kastas mot närmaste fiende och ljusringar snurrar runt huvudet =================== */
 PAD.hj=.45;const HJ=[];
 for(const a of AB.paladin||[])if(a.n==='Rättvisans hammare'){a.dd=3;a.range=Math.max(a.range||0,320)}
-function hjFx(x,y,r){HJ.push({x,y,r:r||14,t:0})}
-{const _cj=castAb;castAb=function(ab){let tg=null;if(ab&&ab.n==='Rättvisans hammare')try{tg=nearest(ab.range)}catch(e){}const r=_cj.apply(this,arguments);try{if(tg&&r!==false){P.face=Math.atan2(tg.y-P.y,tg.x-P.x);P.hjX=[Math.round(tg.x),Math.round(tg.y),Math.round(tg.r||14)];paSet('hj');hjFx(tg.x,tg.y,tg.r||14);tg.hjU=performance.now()+3000;if(typeof sndAt==='function')sndAt('hammer',tg.x,tg.y)}}catch(e){}return r}}
+function hjFx(x,y,r,from){HJ.push({x,y,r:r||14,t:0,from})}
+function justiceHammerFx(target){
+ P.hjX=[Math.round(target.x),Math.round(target.y),Math.round(target.r||14)];
+ paSet('hj');
+ hjFx(target.x,target.y,target.r,{x:P.x,y:P.y});
+ target.hjU=performance.now()+3000;
+ if(typeof sndAt==='function')sndAt('hammer',target.x,target.y);
+}
 {const _lh=lkFull;lkFull=function(){const o=_lh.apply(this,arguments);if(o.pa==='hj'&&P.hjX)o.hj=P.hjX;return o}}
 {const _fh2=fixLook;fixLook=function(l){const o=_fh2(l);if(l&&l.pa==='hj')o.pa='hj';if(l&&Array.isArray(l.hj)&&l.hj.length===3&&l.hj.every(v=>Number.isFinite(+v)))o.hj=l.hj.map(Number);return o}}
 /* =================== del 5 · paladin: synliga effekter vid kast ===================
@@ -502,10 +508,15 @@ function hlBurst5(x,y,rem){if(!rem)try{if(typeof room!=='undefined'&&room&&Z)roo
  return r}}
 // andra spelare ser också hammaren
 const HJseen=new Map();
-function hjPeers(){for(const q of peers.values()){if(q.z!==Z.z||!q.lk||!q.lk.hj)continue;const k=q.lk.hj.join(',');if(HJseen.get(q.id)===k)continue;HJseen.set(q.id,k);hjFx(q.lk.hj[0],q.lk.hj[1],q.lk.hj[2]);const m=mobs.find(m=>!m.dead&&Math.hypot(m.x-q.lk.hj[0],m.y-q.lk.hj[1])<40);if(m)m.hjU=performance.now()+3000}}
-function drawHammer(h,tm){const t=h.t,hit=h.y-h.r*2-2,top=hit-150;let y,rot,al;
- if(t<.22){const k=t/.22;y=top-26;rot=Math.PI-1.3*k;al=k}else if(t<.34){const k=(t-.22)/.12;y=top-26+(hit-top)*k*k;rot=Math.PI-1.3+1.3*k;al=1}else{y=hit-26;rot=Math.PI;al=Math.max(0,1-(t-.34)/.5)}
- g.save();g.translate(h.x,y);g.rotate(rot);g.globalAlpha=al;g.globalCompositeOperation='lighter';
+function hjPeers(){for(const q of peers.values()){if(q.z!==Z.z||!q.lk||!q.lk.hj)continue;const k=q.lsw+':'+q.lk.hj.join(',');if(HJseen.get(q.id)===k)continue;HJseen.set(q.id,k);hjFx(q.lk.hj[0],q.lk.hj[1],q.lk.hj[2],{x:q.x,y:q.y});const m=mobs.find(m=>!m.dead&&Math.hypot(m.x-q.lk.hj[0],m.y-q.lk.hj[1])<40);if(m)m.hjU=performance.now()+3000}}
+function drawHammer(h,tm){const t=h.t,hit=h.y-h.r*2-2,top=hit-150;let x=h.x,y,rot,al;
+ if(h.from){
+  const progress=Math.min(1,t/.32);
+  x=h.from.x+(h.x-h.from.x)*progress;
+  y=h.from.y-32+(hit-26-(h.from.y-32))*progress-32*Math.sin(Math.PI*progress);
+  rot=Math.PI*(1+2*progress);al=t<.32?1:Math.max(0,1-(t-.32)/.5);
+ }else if(t<.22){const k=t/.22;y=top-26;rot=Math.PI-1.3*k;al=k}else if(t<.34){const k=(t-.22)/.12;y=top-26+(hit-top)*k*k;rot=Math.PI-1.3+1.3*k;al=1}else{y=hit-26;rot=Math.PI;al=Math.max(0,1-(t-.34)/.5)}
+ g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=al;g.globalCompositeOperation='lighter';
  const gl=g.createRadialGradient(0,-10,0,0,-10,46);gl.addColorStop(0,'rgba(255,245,200,.8)');gl.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gl;g.fillRect(-46,-56,92,92);
  g.globalCompositeOperation='source-over';
  // skaft
@@ -3164,6 +3175,16 @@ atkAimOk=function(){return false};
  const style=document.createElement('style');
  style.textContent=`
  .menuCategories{display:none}
+ @keyframes menuGroupIn{
+  from{opacity:.55;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+ }
+ @media (prefers-reduced-motion:no-preference){
+  #pnlB:has(>.menuCategories)>.mtg{animation:menuGroupIn 160ms ease-out both}
+  #pnlB:has(>.menuCategories) .mt i{transition:transform 140ms ease-out}
+  #pnlB:has(>.menuCategories) .mt:is(:hover,:focus-visible) i{transform:translateY(-2px)}
+  #pnlB:has(>.menuCategories) .mt:active i{transform:scale(.91)}
+ }
  @media (pointer:coarse) and (max-width:1000px){
   #pnlB:has(>.menuCategories){padding-top:0}
   #pnlB>.menuCategories{
@@ -3241,12 +3262,17 @@ atkAimOk=function(){return false};
  const view=el('section',{id:'portraitChat',ariaLabel:'Chatt',hidden:true},header,channelList);
  document.body.append(view);
  const mapPanelOpen=()=>pnlK==='map'&&!pnl.hidden;
+ const bagPanelOpen=()=>pnlK==='inv'&&invTab==='eq'&&!pnl.hidden;
  const baseLook=lkFull,decodeLook=fixLook;
  lkFull=function(){
   const look=baseLook.apply(this,arguments);
   if(document.hidden)look.away=1;
   else if(!view.hidden)look.phone=document.activeElement===chatIn?2:1;
-  else if(mapPanelOpen())look.map=1;
+  else{
+   if(document.activeElement===chatIn&&!chatF.hidden)look.typing=1;
+   if(mapPanelOpen())look.map=1;
+   else if(bagPanelOpen())look.bag=1;
+  }
   return look;
  };
  fixLook=function(data){
@@ -3254,6 +3280,8 @@ atkAimOk=function(){return false};
   if(data?.away===1)look.away=1;
   if(data?.phone===1||data?.phone===2)look.phone=data.phone;
   if(data?.map===1)look.map=1;
+  if(data?.typing===1)look.typing=1;
+  if(data?.bag===1)look.bag=1;
   return look;
  };
  const publishPose=()=>{
@@ -3304,13 +3332,28 @@ atkAimOk=function(){return false};
   syncMapPanel(wasOpen);
   return result;
  };
- const renderHero=drawHero,phoneStarted=new WeakMap(),mapStarted=new WeakMap();
+ const renderHero=drawHero,phoneStarted=new WeakMap(),mapStarted=new WeakMap(),bags=new WeakMap();
  drawHero=function(x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref){
+  const bagOpen=ref&&look?.bag&&!look.away&&!look.phone&&!dead;
+  let bag=ref&&bags.get(ref);
+  if(bagOpen&&(!bag||bag.closedAt!=null)){
+   bag={openedAt:tm};bags.set(ref,bag);
+  }else if(!bagOpen&&bag&&bag.closedAt==null)bag.closedAt=tm;
+  const bagAge=bag?tm-bag.openedAt:0,closing=bag?.closedAt==null?null:tm-bag.closedAt;
+  const canSearch=bag&&!look?.away&&!look?.phone&&!look?.map&&!dead&&!look?.fo&&!look?.mo&&!look?.sw&&!look?.cc&&!look?.gx&&look?.rl==null&&!look?.pb&&!look?.sm&&!(sw>0)&&!(spin>0);
+  if(canSearch&&(closing==null||closing<.48)){
+   drawBagHero(x,y,cls,race,look,tm,bagAge,closing);
+   if(look.typing)drawTypingDots(x,y,look,tm);
+   return;
+  }
+  if(bag&&closing!=null)bags.delete(ref);
   const reading=ref&&look?.map&&!look.away&&!look.phone&&!dead;
   if(reading){
    if(!mapStarted.has(ref))mapStarted.set(ref,ref===P?mapOpenedAt/1000:tm);
    if(!look.fo&&!look.mo&&!look.sw&&!look.cc&&!look.gx&&look.rl==null&&!look.pb&&!look.sm&&!(sw>0)&&!(spin>0)){
-    return drawMapHero(x,y,cls,race,look,f,hurt,tm,tm-mapStarted.get(ref));
+    drawMapHero(x,y,cls,race,look,f,hurt,tm,tm-mapStarted.get(ref));
+    if(look.typing)drawTypingDots(x,y,look,tm);
+    return;
    }
   }else if(ref)mapStarted.delete(ref);
   const active=ref&&look?.phone&&!dead;
@@ -3324,6 +3367,7 @@ atkAimOk=function(){return false};
   }
   if(ref&&!active)phoneStarted.delete(ref);
   const result=renderHero.apply(this,arguments);
+  if(ref&&look?.typing&&!look.away&&!look.phone&&!dead)drawTypingDots(x,y,look,tm);
   // Markören syns även bakifrån och när en annan pose skymmer telefonen.
   if(ref&&look?.phone&&!dead){
    g.save();g.translate(x+20,y-(look.mo?77:63));
@@ -3398,7 +3442,7 @@ atkAimOk=function(){return false};
   }
   publishPose();
  };
- const publishFocus=()=>{if(!view.hidden)queueMicrotask(publishPose)};
+ const publishFocus=()=>queueMicrotask(publishPose);
  chatIn.addEventListener('focus',publishFocus);
  chatIn.addEventListener('blur',publishFocus);
  document.addEventListener('visibilitychange',()=>{

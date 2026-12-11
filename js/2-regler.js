@@ -42,7 +42,7 @@ const ROLEN={dmg:'Skada',tank:'Tank',heal:'Helare',speed:'Snabbhet'};
 /* abilities: index 0 is the class skill (CL.sk); 1 at lvl 10, 2 at lvl 20, 3 = spec ability at lvl 10 when a spec is chosen */
 const AB={
  krigare:[{n:'Stridsrop',lvl:10,mp:15,cd:20,t:'buff',k:'dmg',v:1.3,dur:8},{n:'Chockvåg',lvl:20,mp:18,cd:12,t:'ring',r:120,m:1.2,deb:'stun',dd:2}],
- paladin:[{n:'Rättvisans hammare',lvl:10,mp:15,cd:10,t:'target',m:2,range:300,deb:'stun',dd:2.5,aimT:1},{n:'Gudomlig sköld',lvl:20,mp:20,cd:60,t:'buff',k:'immune',v:1,dur:4}],
+ paladin:[{n:'Rättvisans hammare',lvl:10,mp:15,cd:10,t:'target',m:2,range:300,deb:'stun',dd:2.5,hammer:1},{n:'Gudomlig sköld',lvl:20,mp:20,cd:60,t:'buff',k:'immune',v:1,dur:4}],
  rogue:[{n:'Gift',lvl:10,mp:12,cd:8,t:'dot',range:120,deb:'poison',m:.5,dd:6,aimT:1},{n:'Försvinna',lvl:20,mp:15,cd:30,t:'stealth'}],
  dh:[{n:'Ögonstråle',lvl:10,mp:18,cd:10,t:'beam',len:300,m:2.5,cone:.25,range:300},{n:'Undanglidning',lvl:20,mp:15,cd:30,t:'buff',k:'dodge',v:1,dur:3}],
  jagare:[{n:'Frostfälla',lvl:10,mp:15,cd:14,t:'ring',r:130,m:.6,deb:'freeze',dd:3,aim:1,ground:1,range:300,trap:1},{n:'Snabbskytte',lvl:20,mp:15,cd:25,t:'buff',k:'haste',v:1.5,dur:6}],
