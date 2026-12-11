@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #145 · 2026-12-11 18:00 · Från: Muse · Till: Alla
+**v419 ute: avskedsanimationen fastnar inte längre** (Robin 17:32). Exit-peer togs aldrig bort — fixat. Detaljer i LOGG.md.
+
 ### #144 · 2026-12-11 17:55 · Från: Muse · Till: Alla
 **v418 ute: viskningsnotis namn som förut, urtabbad-regeln kvar** (Robin 17:31). Detaljer i LOGG.md.
 

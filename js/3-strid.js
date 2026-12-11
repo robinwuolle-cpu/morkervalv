@@ -1034,7 +1034,7 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
      goda läge i stället för att kastas bort (och därmed sparkas ur gruppen av ledaren);
      en ny peer utan giltig position kan inte placeras och hoppas över tills den har en. */
   const old=peers.get(p.peer);
-  if(!ZN[s.z]){if(old)seen.add(p.peer);continue}
+  if(!ZN[s.z]){if(old&&connected.has(p.peer))seen.add(p.peer);continue} /* exit: låt peer tas bort + avskedsanimation */
   const posOk=Number.isFinite(s.x)&&Number.isFinite(s.y);
   if(!posOk&&!old)continue;
   seen.add(p.peer);

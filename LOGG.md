@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v419 · 2026-12-11 · Muse · Avskedsanimationen fastnar inte längre
+
+**Kategorier:** Buggfix, Multiplayer, Animationer
+
+- Robin (17:32): animationen när kompisen stänger av spelet framför en fryser hela spelet. Rotorsak: vid ordnat avslut skickas presence med exit/z:null, men mottagaren markerade ändå peer som sedd — spelaren togs aldrig bort och avskedet kunde fastna/upprepas. Nu tas exit-peer bort direkt med en avskedsanimation, och avsked rensas hårt efter 3 s oavsett.
+- **Test:** probe — avskedsanimation med fem olika looks, värsta bildruta ~11 ms efter uppvärmning, inga sidfel.
+
+**Filer:** `js/3-strid.js`, `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v418 · 2026-12-11 · Muse · Viskningsnotis: namn som förut
 
 **Kategorier:** Chatt

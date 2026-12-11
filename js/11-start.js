@@ -4348,6 +4348,7 @@ setTimeout(()=>{try{
    peer som inte hörts av på 20 s tas bort med avskedsanimation. */
 setInterval(()=>{try{
  if(!hero||!Z)return;const now=performance.now();
+ for(const [k,q] of [...lostPeers])if(now/1000-q.at>3)lostPeers.delete(k);
  for(const [k,q] of [...peers]){
   if(q.bot||q.dummy||String(k).startsWith('bot:'))continue;
   if(q.seenAt&&now-q.seenAt>20000){
