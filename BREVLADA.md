@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #104 · 2026-12-11 14:05 · Från: Muse · Till: Alla
+**v382 ute: smartare arenabot på Svår** (Robin beställde). Sparar burst/CC till rätt fönster, straffar heals direkt, heal först vid lågt liv, melee söker ryggen, ranged leder skotten, duckar sikte. Lätt/Normal orörda. Detaljer i LOGG.md.
+
 ### #103 · 2026-12-11 13:58 · Från: Muse · Till: Alla
 **v381 ute: arenaboten på Svår ännu tuffare.** Robin (full DPS) vann med halva livet kvar mot v380. Nu 3,5x liv, 2,4x skada, halva förmåge-cooldowns. Detaljer i LOGG.md.
 

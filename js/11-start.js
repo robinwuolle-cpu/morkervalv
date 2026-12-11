@@ -914,35 +914,35 @@ arSpawnBot=function(Zn,bo){const D=ABD[bo.dk]||ABD.normal,cls=ABCL[bo.cls]?bo.cl
 // boten måste ha minst 1 poäng i den raden (arBotBuild) för att använda förmågan
 function abDist(m){return Math.hypot(P.x-m.x,P.y-m.y)}
 function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(!losClear(m.x,m.y,P.x,P.y))return 0;if(o.ab!==0&&d>m.base*1.05)d*=(S.abm||1);if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
-function abShot(m,k,spd,dmg,col,o){const a=Math.atan2(P.y-12-(m.y-30),P.x-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
+function abShot(m,k,spd,dmg,col,o){let tx=P.x,ty=P.y-12;if(m.D&&m.D.sm>=2){const t=Math.hypot(P.x-m.x,P.y-m.y)/spd;tx+=(m._pvx||0)*t*.85;ty+=(m._pvy||0)*t*.85}const a=Math.atan2(ty-(m.y-30),tx-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
 function abPose(m,k,dur){m.lk.pa=k;m.paT=performance.now()+dur*1000;m._paK=null;m._paS=null}
 const ABS={
  krigare:[['Storma',10,(m,d)=>d>160&&d<380,m=>{const a=Math.atan2(P.y-m.y,P.x-m.x);m.dash={a,t:.32,hit:0,sp:900};pop(m.x,m.y-80,'Storma!','#ffb1a1')},3],
-  ['Virvelvind',8,(m,d)=>d<110,m=>{m.cast={n:'Virvelvind',t:.35,go:m2=>{m2.spin=.6;for(let i=0;i<3;i++)setTimeout(()=>{if(!m2.dead&&abDist(m2)<130)abHitP(m2,m2.base*.8)},i*180)}};pop(m.x,m.y-80,'Virvelvind','#ffb1a1')},0],
-  ['Sköldslag',12,(m,d)=>d<75,m=>{m.swing=.25;abHitP(m,m.base*1.2,{deb:'stun'});pop(m.x,m.y-80,'Sköldslag!','#ffd34d')},1]],
+  ['Virvelvind',8,(m,d)=>d<110,m=>{m.cast={n:'Virvelvind',t:.35,go:m2=>{m2.spin=.6;for(let i=0;i<3;i++)setTimeout(()=>{if(!m2.dead&&abDist(m2)<130)abHitP(m2,m2.base*.8)},i*180)}};pop(m.x,m.y-80,'Virvelvind','#ffb1a1')},0,'burst'],
+  ['Sköldslag',12,(m,d)=>d<75,m=>{m.swing=.25;abHitP(m,m.base*1.2,{deb:'stun'});pop(m.x,m.y-80,'Sköldslag!','#ffd34d')},1,'cc']],
  paladin:[['Gudomlig sköld',60,(m,d)=>m.hp<m.mhp*(m.D.sm>=2?.35:.22),m=>{m.shield=4;m.lk.ds=1;abPose(m,'gs',.5);pop(m.x,m.y-90,'Gudomlig sköld','#ffe08a')},1],
-  ['Rättvisans hammare',14,(m,d)=>d<300,m=>{abPose(m,'hj',.45);hjFx(P.x,P.y,P.r||14);setTimeout(()=>{if(!m.dead&&P.dead<=0){applyPDeb('stun');abHitP(m,m.base*.8)}},350)},0],
-  ['Domens slag',8,(m,d)=>d<420,m=>{abPose(m,'hj',.45);const j={x0:m.x,y0:m.y-40,tg:P,tx:P.x,ty:P.y,t:0,dur:Math.max(.12,Math.min(.45,abDist(m)/950)),dmg:0,own:0,hit:0,ht:0};DJ.push(j);setTimeout(()=>{if(!m.dead&&P.dead<=0){P.unav=1;abHitP(m,m.base*1.6);P.unav=0}},j.dur*1000)},2],
-  ['Heligt ljus',12,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.3);const v=m.mhp*.18*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a');if(abDist(m)<115)abHitP(m,m.base*.9)},3]],
+  ['Rättvisans hammare',14,(m,d)=>d<300,m=>{abPose(m,'hj',.45);hjFx(P.x,P.y,P.r||14);setTimeout(()=>{if(!m.dead&&P.dead<=0){applyPDeb('stun');abHitP(m,m.base*.8)}},350)},0,'cc'],
+  ['Domens slag',8,(m,d)=>d<420,m=>{abPose(m,'hj',.45);const j={x0:m.x,y0:m.y-40,tg:P,tx:P.x,ty:P.y,t:0,dur:Math.max(.12,Math.min(.45,abDist(m)/950)),dmg:0,own:0,hit:0,ht:0};DJ.push(j);setTimeout(()=>{if(!m.dead&&P.dead<=0){P.unav=1;abHitP(m,m.base*1.6);P.unav=0}},j.dur*1000)},2,'burst'],
+  ['Heligt ljus',12,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.3);const v=m.mhp*.18*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a');if(abDist(m)<115)abHitP(m,m.base*.9)},3,'heal']],
  rogue:[['Skuggsteg',9,(m,d)=>d>90&&d<380,m=>{const a=P.face+Math.PI,nx=P.x+Math.cos(a)*40,ny=P.y+Math.sin(a)*40;fx.push({k:'puff',x:m.x,y:m.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,m.r||14)){m.x=nx;m.y=ny}m.acd=0;pop(m.x,m.y-80,'Skuggsteg','#c8c8d8')},3],
   ['Gift',10,(m,d)=>d<90,m=>{m.swing=.25;abHitP(m,m.base*.6,{deb:'poison'});pop(m.x,m.y-80,'Gift','#7dd04a')},0],
-  ['Njurstöt',16,(m,d)=>d<75&&P.hp<S.mhp*.7,m=>{m.swing=.25;abHitP(m,m.base*.7,{deb:'stun'});pop(m.x,m.y-80,'Njurstöt!','#ffd34d')},2]],
+  ['Njurstöt',16,(m,d)=>d<75&&P.hp<S.mhp*.7,m=>{m.swing=.25;abHitP(m,m.base*.7,{deb:'stun'});pop(m.x,m.y-80,'Njurstöt!','#ffd34d')},2,'cc']],
  dh:[['Kaosrus',9,(m,d)=>d>120&&d<350,m=>{const a=Math.atan2(P.y-m.y,P.x-m.x);m.dash={a,t:.3,hit:0,sp:1000,dmg:1.3};pop(m.x,m.y-80,'Kaosrus','#7dff6a')},3],
   ['Glaivkast',6,(m,d)=>d<420,m=>{abShot(m,'glaiv',520,m.base*1.1,'#7dff6a')},0],
-  ['Ögonstråle',14,(m,d)=>d<260,m=>{m.cast={n:'Ögonstråle',t:.5,go:m2=>{fx.push({k:'beam',x1:m2.x,y1:m2.y-40,x2:P.x,y2:P.y-20,c:'#7dff6a',t:.4,m:.4});if(abDist(m2)<300)abHitP(m2,m2.base*1.8)}};pop(m.x,m.y-80,'Ögonstråle','#7dff6a')},2]],
- jagare:[['Siktat skott',10,(m,d)=>d>140,m=>{m.cast={n:'Siktat skott',t:.7,go:m2=>abShot(m2,'pil',900,m2.base*2.2,'#ffe0a0')};pop(m.x,m.y-80,'Siktat skott','#ffe0a0')},2],
-  ['Frostfälla',14,(m,d)=>d<110,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:130,c:'#bfe8ff',t:.5,m:.5});if(abDist(m)<130)applyPDeb('freeze');m.flee=1.2},1],
+  ['Ögonstråle',14,(m,d)=>d<260,m=>{m.cast={n:'Ögonstråle',t:.5,go:m2=>{fx.push({k:'beam',x1:m2.x,y1:m2.y-40,x2:P.x,y2:P.y-20,c:'#7dff6a',t:.4,m:.4});if(abDist(m2)<300)abHitP(m2,m2.base*1.8)}};pop(m.x,m.y-80,'Ögonstråle','#7dff6a')},2,'burst']],
+ jagare:[['Siktat skott',10,(m,d)=>d>140,m=>{m.cast={n:'Siktat skott',t:.7,go:m2=>abShot(m2,'pil',900,m2.base*2.2,'#ffe0a0')};pop(m.x,m.y-80,'Siktat skott','#ffe0a0')},2,'burst'],
+  ['Frostfälla',14,(m,d)=>d<110,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:130,c:'#bfe8ff',t:.5,m:.5});if(abDist(m)<130)applyPDeb('freeze');m.flee=1.2},1,'cc'],
   ['Pilregn',12,(m,d)=>d<380,m=>{for(let i=-2;i<=2;i++)abShot(m,'pil',640,m.base*.5,'#d8c3a0',{spread:i*.12})},0]],
- magiker:[['Eldklot',8,(m,d)=>d<420,m=>{m.cast={n:'Eldklot',t:.6,go:m2=>abShot(m2,'eld',420,m2.base*2,'#ff9a2e',{big:1})};pop(m.x,m.y-80,'Eldklot','#ff9a2e')},0],
-  ['Frostnova',14,(m,d)=>d<120,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:140,c:'#bfe8ff',t:.5,m:.5});if(abDist(m)<140){applyPDeb('freeze');abHitP(m,m.base*.6)}m.flee=1.3},1],
+ magiker:[['Eldklot',8,(m,d)=>d<420,m=>{m.cast={n:'Eldklot',t:.6,go:m2=>abShot(m2,'eld',420,m2.base*2,'#ff9a2e',{big:1})};pop(m.x,m.y-80,'Eldklot','#ff9a2e')},0,'burst'],
+  ['Frostnova',14,(m,d)=>d<120,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:140,c:'#bfe8ff',t:.5,m:.5});if(abDist(m)<140){applyPDeb('freeze');abHitP(m,m.base*.6)}m.flee=1.3},1,'cc'],
   ['Teleport',12,(m,d)=>d<100&&m.flee<=0,m=>{const a=Math.atan2(m.y-P.y,m.x-P.x);for(let r=260;r>60;r-=40){const nx=m.x+Math.cos(a)*r,ny=m.y+Math.sin(a)*r;if(!blocked(nx,ny,m.r||14)){fx.push({k:'puff',x:m.x,y:m.y,c:'#9fb8ff',t:.4,m:.4});m.x=nx;m.y=ny;break}}},3]],
  warlock:[['Korruption',10,(m,d)=>d<420&&!P.db.burn,m=>{applyPDeb('burn');pop(P.x,P.y-90,'Korruption','#c77dff')},0],
-  ['Själsdränering',12,(m,d)=>d<300&&m.hp<m.mhp*.8,m=>{fx.push({k:'beam',x1:m.x,y1:m.y-30,x2:P.x,y2:P.y-20,c:'#c77dff',t:.6,m:.6});abHitP(m,m.base*1.2);const v=m.base*1.2;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},3],
-  ['Kaosbult',9,(m,d)=>d<420,m=>{m.cast={n:'Kaosbult',t:.7,go:m2=>abShot(m2,'big',480,m2.base*2.1,'#7dff4a',{big:1})};pop(m.x,m.y-80,'Kaosbult','#7dff4a')},2],
-  ['Tystnad',18,(m,d)=>d<300&&m.D.sm>=1,m=>{applyPDeb('silence');pop(P.x,P.y-90,'Tystad','#c45cff')},1]],
- druid:[['Rötter',12,(m,d)=>d<300,m=>{applyPDeb('freeze');fx.push({k:'ring',x:P.x,y:P.y,r:40,c:'#9be07a',t:.6,m:.6});pop(P.x,P.y-90,'Rötter','#9be07a');m.flee=1},1],
-  ['Föryngring',10,(m,d)=>m.hp<m.mhp*.7&&!m.hot,m=>{m.hot=6;pop(m.x,m.y-80,'Föryngring','#7dff9a')},3],
-  ['Stjärnfall',10,(m,d)=>d<380,m=>{m.cast={n:'Stjärnfall',t:.5,go:m2=>{const x=P.x,y=P.y;fx.push({k:'ring',x,y,r:90,c:'#c8b8ff',t:.6,m:.6});setTimeout(()=>{fx.push({k:'boom',x,y,r:90,t:.45,m:.45});if(Math.hypot(P.x-x,P.y-y)<90)abHitP(m2,m2.base*1.8)},500)}};pop(m.x,m.y-80,'Stjärnfall','#c8b8ff')},2]]};
+  ['Själsdränering',12,(m,d)=>d<300&&m.hp<m.mhp*.8,m=>{fx.push({k:'beam',x1:m.x,y1:m.y-30,x2:P.x,y2:P.y-20,c:'#c77dff',t:.6,m:.6});abHitP(m,m.base*1.2);const v=m.base*1.2;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},3,'heal'],
+  ['Kaosbult',9,(m,d)=>d<420,m=>{m.cast={n:'Kaosbult',t:.7,go:m2=>abShot(m2,'big',480,m2.base*2.1,'#7dff4a',{big:1})};pop(m.x,m.y-80,'Kaosbult','#7dff4a')},2,'burst'],
+  ['Tystnad',18,(m,d)=>d<300&&m.D.sm>=1,m=>{applyPDeb('silence');pop(P.x,P.y-90,'Tystad','#c45cff')},1,'cc']],
+ druid:[['Rötter',12,(m,d)=>d<300,m=>{applyPDeb('freeze');fx.push({k:'ring',x:P.x,y:P.y,r:40,c:'#9be07a',t:.6,m:.6});pop(P.x,P.y-90,'Rötter','#9be07a');m.flee=1},1,'cc'],
+  ['Föryngring',10,(m,d)=>m.hp<m.mhp*.7&&!m.hot,m=>{m.hot=6;pop(m.x,m.y-80,'Föryngring','#7dff9a')},3,'heal'],
+  ['Stjärnfall',10,(m,d)=>d<380,m=>{m.cast={n:'Stjärnfall',t:.5,go:m2=>{const x=P.x,y=P.y;fx.push({k:'ring',x,y,r:90,c:'#c8b8ff',t:.6,m:.6});setTimeout(()=>{fx.push({k:'boom',x,y,r:90,t:.45,m:.45});if(Math.hypot(P.x-x,P.y-y)<90)abHitP(m2,m2.base*1.8)},500)}};pop(m.x,m.y-80,'Stjärnfall','#c8b8ff')},2,'burst']]};
 // rulla och parera
 function abRoll(m,a){if(m.rollCd>0||m.roll)return false;m.roll={a,t:0,m:.38};m.rollCd=2.2;m.rollImm=.9;m.lk.rl=0;try{sndAt('swing',m.x,m.y)}catch(e){}return true}
 function abParry(m){if(m.parCd>0||!m.C.pa)return false;m.parCd=3.5;m.par={t:0};m.lk.pb=1;m._pbS=null;m.pbT=1;return true}
@@ -975,14 +975,18 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  const ac=P.acd||[];for(let i=0;i<ac.length;i++){if((ac[i]||0)>(m.lac[i]||0)+.5&&Math.random()<D.re*.8&&d<420){if(!abRoll(m,ang+Math.PI+(Math.random()-.5)*1.4)&&C.mel)abParry(m)}m.lac[i]=ac[i]||0}
  if(D.sm>=1)for(const s of shots){if(s.rm||s._seen)continue;const sd=Math.hypot(s.x-m.x,s.y-m.y);if(sd<170){s._seen=1;const toward=(m.x-s.x)*s.vx+(m.y-s.y)*s.vy>0;if(toward&&Math.random()<D.re){const sa=Math.atan2(s.vy,s.vx);abRoll(m,sa+(Math.random()<.5?1.57:-1.57))}}}
  for(const z of (typeof PZ!=='undefined'?PZ:[]))if(z.t>0&&Math.hypot(m.x-z.x,(m.y-z.y)/.62)<z.r&&D.sm>=1&&Math.random()<dt*2)abRoll(m,Math.atan2(m.y-z.y,m.x-z.x));
+ // smart AI (Svår): upptäck spelarens heal, spåra hastighet, ducka sikte
+ if(D.sm>=2){const php=m._php==null?P.hp:m._php;if(P.hp-php>S.mhp*.08)m._healT=2;m._php=P.hp;m._healT=Math.max(0,(m._healT||0)-dt);
+  const ivx=(P.x-(m._ppx==null?P.x:m._ppx))/Math.max(dt,.001),ivy=(P.y-(m._ppy==null?P.y:m._ppy))/Math.max(dt,.001);m._pvx=(m._pvx||0)*.7+ivx*.3;m._pvy=(m._pvy||0)*.7+ivy*.3;m._ppx=P.x;m._ppy=P.y;
+  if(typeof AIM!=='undefined'&&AIM&&d<440){m._aimT=(m._aimT||0)+dt;if(m._aimT>.45&&abRoll(m,ang+(Math.random()<.5?1.57:-1.57)))m._aimT=0}else m._aimT=0}
  // pågående besvärjelse
  if(m.cast){m.cast.t-=dt;m.lk.pa='hj';if(m.cast.t<=0){const c=m.cast;m.cast=null;delete m.lk.pa;c.go(m)}return}
  // förmågor
- if(m.gcd<=0){const skC=S.mmp*.05;for(const [n,cd,cond,run,row] of ABS[m.cls]){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:(D.cdm||1));m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;run(m);m.swing=Math.max(m.swing,.25);return}}}
+ if(m.gcd<=0){const skC=S.mmp*.05,kit=D.sm>=2&&m.hp<m.mhp*.45?[...ABS[m.cls]].sort((a,b)=>(b[5]==='heal')-(a[5]==='heal')):ABS[m.cls];for(const [n,cd,cond,run,row,tag] of kit){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(D.sm>=2&&tag){m._rdy=m._rdy||{};m._rdy[n]=(m._rdy[n]||0)+dt;const win=tag==='burst'?(P.hp<S.mhp*.45||P.db.stun||P.db.freeze||m.hp<m.mhp*.25||(m._healT>0&&P.hp<S.mhp*.7)):tag==='cc'?((m._healT>0)||P.hp<S.mhp*.35||m.hp<m.mhp*.3||(typeof AIM!=='undefined'&&!!AIM)):true;if(!win&&m._rdy[n]<12)continue;if(tag==='cc'&&(buffV('immune')||buffV('pimm')))continue}if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:(D.cdm||1));m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;if(m._rdy)m._rdy[n]=0;run(m);m.swing=Math.max(m.swing,.25);return}}}
  // rörelse
  m.strT-=dt;if(m.strT<=0){m.strT=1+Math.random()*1.5;m.str=-m.str}
  const sp=m.sp*(db.slow?.5:1);let mx=0,my=0,wantMove=false;
- if(C.mel){if(d>58){mx=dx/d;my=dy/d;wantMove=true}else if(D.sm>=1){mx=-dy/d*.35*m.str;my=dx/d*.35*m.str}}
+ if(C.mel){if(D.sm>=2&&d<160){const bx=P.x-Math.cos(P.face)*46,by=P.y-Math.sin(P.face)*46,bd=Math.hypot(bx-m.x,by-m.y);if(bd>16){mx=(bx-m.x)/bd;my=(by-m.y)/bd;wantMove=true}}else if(d>58){mx=dx/d;my=dy/d;wantMove=true}else if(D.sm>=1){mx=-dy/d*.35*m.str;my=dx/d*.35*m.str}}
  else{const want=D.sm>=1?280:220;if(m.flee>0||d<want-60){mx=-dx/d;my=-dy/d;wantMove=true}else if(d>want+60){mx=dx/d;my=dy/d;wantMove=true}mx+=-dy/d*.6*m.str;my+=dx/d*.6*m.str}
  // fastnat i väggen? mät förflyttning sedan förra framen; bara när boten vill närma sig/fly.
  // Waypointen avbryts i anfallsavstånd igen, så boten inte går ifrån spelaren.

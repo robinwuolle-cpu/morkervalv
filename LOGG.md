@@ -45,6 +45,22 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v382 · 2026-12-11 · Muse · Smartare arenabot på Svår
+
+**Kategorier:** Strid, Balans
+
+- Robin bad om smartare AI. På Svår (sm>=2) spelar arenaboten nu med fönster i stället för att dumpa allt på cooldown:
+  - **Burst sparas** (Virvelvind, Domens slag, Ögonstråle, Siktat skott, Eldklot, Kaosbult, Stjärnfall) tills spelaren är under 45 %, bedövad/frusen, boten själv låg, eller spelaren just healat och är under 70 %. Hålls max 12 s.
+  - **CC sparas** (Sköldslag, Rättvisans hammare, Njurstöt, Frostfälla, Frostnova, Rötter, Tystnad) tills spelaren healar (livhopp >8 % upptäcks), är under 35 %, boten är i fara, eller spelaren siktar. Aldrig in i immunitet.
+  - **Heal först** vid lågt liv (paladin/druid/warlock prioriterar sin heal).
+  - **Ryggsökande:** melee-boten positionerar sig bakom spelaren (ryggbonus, undviker frontkoner).
+  - **Ledda skott:** ranged-boten siktar där spelaren är på väg, inte där den är.
+  - **Siktduckning:** rullar undan när spelaren håller sikte >0,45 s.
+- Lätt/Normal helt oförändrade (ingen grindning där).
+- **Test:** probe med mock, krigare-bot med talanger: Svår + full hp spelare = inga burst/CC använda; spelare 30 % = båda använda; heal-hopp 55→80 % = CC släppt direkt; Normal = allt direkt som förut. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v381 · 2026-12-11 · Muse · Arenaboten på Svår ännu tuffare
 
 **Kategorier:** Balans, Strid
