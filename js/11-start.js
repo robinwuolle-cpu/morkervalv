@@ -3195,3 +3195,43 @@ atkAimOk=function(){return false};
   select(0);
  };
 }
+
+/* Kompakt touchlayout med försvar bredvid attack. */
+{
+ const pad=$('#pad');
+ const more=el('button',{id:'bCombatMore',type:'button',className:'rb',ariaLabel:'Mat och rasförmåga',textContent:'•••'});
+ more.setAttribute('aria-pressed','false');
+ more.onclick=()=>{
+  const open=pad.classList.toggle('combatMore');
+  more.setAttribute('aria-pressed',String(open));
+ };
+ pad.append(more);
+ $('#bPar').append(el('span',{className:'defenseLabel',textContent:'Parera'}));
+ $('#bRoll').append(el('span',{className:'defenseLabel',textContent:'Dodge'}));
+ const style=el('style');
+ const scope='body:not(.pc) #pad';
+ const button=(id,right,bottom,w,h=w)=>`${scope} #${id}{right:${right}px;bottom:${bottom}px;width:${w}px;height:${h}px}`;
+ const skills=['bA0','bA1','bA2','bA3','bA4'].map((id,i)=>button(id,214-52*i,122,46));
+ style.textContent=`
+ #bCombatMore,.defenseLabel{display:none}
+ @media (pointer:coarse) and (min-width:340px){
+  ${button('bAtk',6,6,82)}
+  ${button('bPar',96,64,52,52)}
+  ${button('bRoll',96,6,52,52)}
+  ${skills.join('')}
+  ${button('bPot',156,6,44)}
+  ${button('bUlt',208,6,44)}
+  ${button('bCombatMore',260,6,44)}
+  ${button('bQk',156,64,44)}
+  ${button('bRace',208,64,44)}
+  ${scope} #bCombatMore{display:grid;place-items:center;pointer-events:auto;font:800 16px/1 sans-serif;color:var(--ink);border-color:#765837}
+  ${scope} #bCombatMore[aria-pressed="true"]{border-color:var(--gold);background:#352517}
+  body:not(.pc):not(.layedit) #pad:not(.combatMore) :is(#bQk,#bRace){display:none}
+  ${scope} :is(#bPar,#bRoll){border-radius:13px;transform:none}
+  ${scope} #bRoll svg{transform:none}
+  ${scope} :is(#bPar,#bRoll) svg{width:24px;height:24px;margin-top:-8px}
+  ${scope} .defenseLabel{display:block;position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 10px/1 sans-serif;pointer-events:none}
+ }
+ `;
+ document.head.append(style);
+}
