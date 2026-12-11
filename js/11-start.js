@@ -4165,12 +4165,30 @@ function tlbFmt(f,v){if(f==='l'){const lv=Math.floor(v),par=Math.round((v-lv)*10
  if(f==='rt')return fmtSec(v);
  if(f==='rf')return 'Rift '+Math.floor(v);
  return String(Math.floor(v))}
+
+/* bläddring för topplistorna: 6 rader per sida i 2 kolumner, ingen scroll */
+TLB.page=0;
+function tlbPaged(L,rowFn){
+ const per=6,pages=Math.max(1,Math.ceil(L.length/per));
+ TLB.page=Math.max(0,Math.min(pages-1,TLB.page|0));
+ const start=TLB.page*per;
+ const grid=el('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:6px'},
+  ...L.slice(start,start+per).map((r,i)=>{const it=rowFn(r,start+i);it.style.padding='6px 10px';it.style.margin='0';return it}));
+ const nav=el('div',{style:'display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px'});
+ const mk=(txt,d,dis)=>{const b=Bt(txt,()=>{TLB.page+=d;renderPnl()});
+  b.style.cssText='min-width:52px;min-height:42px;font-size:18px';b.disabled=!!dis;
+  if(dis)b.style.opacity='.35';return b};
+ nav.append(mk('◀',-1,TLB.page<=0),
+  el('span',{textContent:'Sida '+(TLB.page+1)+' av '+pages,style:'font-weight:700;color:#c9a86a'}),
+  mk('▶',1,TLB.page>=pages-1));
+ return [grid,nav]}
+
 {const _rl2=PANELS.raidlb;PANELS.raidlb=function(T2){
  T2.textContent='Topplista';
  const catRow=el('div',{style:'display:flex;gap:6px;margin-bottom:8px'},
   ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare']].map(([k,n])=>{
-   const b=Bt(n,()=>{TLB.cat=k;renderPnl()},TLB.cat===k?'gold':'');
-   b.style.flex='1';b.style.minHeight='48px';return b}));
+   const b=Bt(n,()=>{TLB.cat=k;TLB.page=0;renderPnl()},TLB.cat===k?'gold':'');
+   b.style.flex='1';b.style.minHeight='40px';return b}));
  const subRow=items=>el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'},...items);
  if(TLB.cat==='raid'){
   RLB.sel=TLB.boss;_rl2.apply(this,arguments);T2.textContent='Topplista';
@@ -4183,26 +4201,24 @@ function tlbFmt(f,v){if(f==='l'){const lv=Math.floor(v),par=Math.round((v-lv)*10
   return}
  if(TLB.cat==='arena'){
   pnlB.append(catRow,subRow([['arpvp','Arena PvP'],['arpve','Arena PvE']].map(([k,n])=>{
-   const b=Bt(n,()=>{TLB.arena=k;renderPnl()},TLB.arena===k?'gold':'');b.classList.add('rlbtab');return b})));
+   const b=Bt(n,()=>{TLB.arena=k;TLB.page=0;renderPnl()},TLB.arena===k?'gold':'');b.classList.add('rlbtab');return b})));
   const f=TLB.arena==='arpvp'?'a1':'ap';arlbLoad(f);const L=ARLB.data[f];
-  pnlB.append(H3(TLB.arena==='arpvp'?'Arena PvP · rating 1 mot 1':'Arena PvE · bästa nivå i stegen'));
   if(!db){pnlB.append(Pp('Topplistan kräver inloggning.','small'));return}
   if(!L){pnlB.append(Pp('Hämtar topplistan …','small'));return}
   if(!L.length){pnlB.append(Pp('Ingen på listan ännu.','small'));return}
-  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
+  pnlB.append(...tlbPaged(L,(r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
    i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',
-   el('b',{textContent:TLB.arena==='arpve'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))));
+   el('b',{textContent:TLB.arena==='arpve'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))}))));
   return}
  // Spelare
  pnlB.append(catRow,subRow(TLB_SPEL.map(([k,n])=>{
-  const b=Bt(n,()=>{TLB.spel=k;renderPnl()},TLB.spel===k?'gold':'');b.classList.add('rlbtab');return b})));
+  const b=Bt(n,()=>{TLB.spel=k;TLB.page=0;renderPnl()},TLB.spel===k?'gold':'');b.classList.add('rlbtab');return b})));
  const f=TLB.spel;tlbLoad(f);const L=TLB.data[f];
- pnlB.append(H3('Spelare · '+(TLB_SPEL.find(x=>x[0]===f)||[])[1]));
  if(!db){pnlB.append(Pp('Topplistan kräver inloggning.','small'));return}
  if(!L){pnlB.append(Pp('Hämtar topplistan …','small'));return}
  if(!L.length){pnlB.append(Pp('Ingen på listan ännu.','small'));return}
- pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
-  i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:tlbFmt(f,r.v)})))))}}
+ pnlB.append(...tlbPaged(L,(r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
+  i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:tlbFmt(f,r.v)}))))}}
 
 /* v404 raidfliken som boss-karusell (Robin 16:20): svåraste bossen först,
    pilar bläddrar mellan bossarna, kort i rutnät 3 per rad. */
@@ -4213,7 +4229,7 @@ const TLB_ORDER=['raid_0','raid_1','raid2_b0','raid_2','raid_3','drake','raid2_b
  T2.textContent='Topplista';
  const catRow=el('div',{style:'display:flex;gap:6px;margin-bottom:10px'},
   ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare']].map(([k,n])=>{
-   const b=Bt(n,()=>{TLB.cat=k;renderPnl()},TLB.cat===k?'gold':'');
+   const b=Bt(n,()=>{TLB.cat=k;TLB.page=0;renderPnl()},TLB.cat===k?'gold':'');
    b.style.flex='1';b.style.minHeight='40px';return b}));
  pnlB.append(catRow);
  const idx=Math.max(0,TLB_ORDER.indexOf(TLB.boss)),bk=TLB_ORDER[idx];

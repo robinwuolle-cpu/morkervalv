@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Nidhöggs raka flygbana | `js/11-start.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,9 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### 2026-12-11 · ChatGPT · Påbörjar rak flygbana för Nidhögg
+### v407 · 2026-12-11 · Muse · Topplistan bläddras i stället för scroll
 
-Arbete påbörjat på Robins begäran.
+**Kategorier:** UI, Topplista
+
+- Robin (16:36): Spelare-fliken är scrollbar — skapa bläddrarfunktion i stället. Arena- och Spelare-listorna visas nu 6 per sida i 2 kolumner med ◀ ▶ och "Sida X av Y", ingen scroll. Sidan nollställs vid flikbyte.
+- **Test:** skärmbild med 14 provspelare — sida 1 av 3 ryms utan scroll. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
 
 ### v406 · 2026-12-11 · Muse · Topplistan utan scroll på mobil + dödsrapporten
 
