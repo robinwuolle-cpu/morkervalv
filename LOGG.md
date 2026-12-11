@@ -45,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v423 · 2026-12-11 · Muse · Sista avskedsdetaljen
+
+**Kategorier:** Buggfix, Animationer
+
+- Robin (17:51): felmeddelande på skärmen men spelbart, med tendenser kvar. Orsak: felskyddet per figur återställde skalan till ZOOM i stället för DPR×ZOOM — efter ett fel ritades resten av bildrutan i fel skala (tendenserna). Nu rätt skala. Ett avsked som felar tas dessutom bort direkt i stället för att fela varje bildruta, och felmeddelandet visar kort feltext så det går att rapportera exakt.
+
+**Filer:** `js/5-grafik.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v422 · 2026-12-11 · Muse · Bilden zoomar inte sönder vid avsked
 
 **Kategorier:** Buggfix, Animationer, Grafik

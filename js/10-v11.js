@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=422;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=423;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -247,7 +247,7 @@ function updReload(v){try{const u=new URL(location.href);u.searchParams.set('mv'
 
 /* ett fel i en enskild frame ska aldrig frysa spelet */
 let frameErrN=0,frameErrK='';
-function frameErr(e){const m=String(e&&e.message||e);if(m!==frameErrK){frameErrK=m;frameErrN=0}frameErrN++;if(frameErrN===1&&typeof repErr==='function')repErr('Frame: '+m,String(e&&e.stack||'').split('\n').slice(1,3).join(' | ').slice(0,200));if(frameErrN===1)try{msg('Ett fel inträffade · spelet fortsätter')}catch(_){}}
+function frameErr(e){const m=String(e&&e.message||e);if(m!==frameErrK){frameErrK=m;frameErrN=0}frameErrN++;if(frameErrN===1&&typeof repErr==='function')repErr('Frame: '+m,String(e&&e.stack||'').split('\n').slice(1,3).join(' | ').slice(0,200));if(frameErrN===1)try{msg('Ett fel inträffade · spelet fortsätter · '+m.slice(0,60))}catch(_){}}
 
 /* tryck på ett föremål på marken för att plocka upp det */
 function tapLoot(e){if(P.dead>0||!loot.length)return false;const wx=e.clientX/ZOOM+camX,wy=e.clientY/ZOOM+camY;let best=null,bd=1e9;
