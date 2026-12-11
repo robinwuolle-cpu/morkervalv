@@ -227,7 +227,8 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
  n.glog=typeof h.glog==='string'?clean(h.glog).slice(0,90):'';
  n.dqHide=typeof h.dqHide==='string'?h.dqHide.slice(0,10):'';
  if(h.wq&&typeof h.wq==='object')n.wq={d:String(h.wq.d||''),ix:(Array.isArray(h.wq.ix)?h.wq.ix:[]).map(x=>num(x)|0).slice(0,2),b:Object.assign({},h.wq.b||{}),done:(Array.isArray(h.wq.done)?h.wq.done:[]).map(x=>num(x)|0)};
- n.key=Math.max(2,Math.min(30,num(h.key,2)|0));n.ar=Math.max(0,Math.min(4000,num(h.ar,1500)|0));n.arS=String(h.arS||monthKey());if(n.arS!==monthKey()){n.ar=1500;n.arS=monthKey()}
+ n.key=Math.max(2,Math.min(30,num(h.key,2)|0));n.ar=Math.max(0,Math.min(4000,num(h.ar,1500)|0));
+ if(h.ar1&&typeof h.ar1==='object')n.ar1={w:Math.max(0,num(h.ar1.w)|0),l:Math.max(0,num(h.ar1.l)|0),r:Math.max(0,Math.min(5000,num(h.ar1.r)|0))||1000,pve:Math.max(0,num(h.ar1.pve)|0)};n.arS=String(h.arS||monthKey());if(n.arS!==monthKey()){n.ar=1500;n.arS=monthKey()}
  if(h.guild&&typeof h.guild==='object'&&h.guild.id)n.guild={id:clean(h.guild.id).slice(0,40),n:clean(h.guild.n).slice(0,20)};
  n.fr=(Array.isArray(h.fr)?h.fr:[]).filter(f=>f&&f.u).map(f=>({u:String(f.u).slice(0,80),n:clean(f.n).slice(0,16)})).slice(0,50);
  if(h.food&&h.food.k)n.food={k:String(h.food.k),until:num(h.food.until)};n.beast=num(h.beast,-1)|0;

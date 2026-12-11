@@ -3569,7 +3569,14 @@ useRacial=function(){};
 TOPF.a1='Arena PvP';TOPF.ap='Arena PvE';TOPF.ar='Arenarating · Brandgapet';
 function arPveD(lvl){const k=lvl-1;return{h:.5*Math.pow(1.16,k),d:.5*Math.pow(1.16,k),re:Math.min(.95,.15+.09*k),sm:lvl<4?0:lvl<7?1:2,gcd:Math.max(.6,1-.05*k),acd:Math.max(.75,1-.03*k),cdm:Math.max(.5,1-.06*k),mp:1+Math.min(2,.25*k),sp:1+Math.min(.15,.015*k),n:'Nivå '+lvl}}
 function arPveCls(){const c=Object.keys(CL).filter(k=>!CL[k].hidden&&ABCL[k]);return c[Math.random()*c.length|0]}
-function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLeave(true);
+let arRestored=0;
+async function arRestoreTop(){if(arRestored||!db||!uid||!hero)return;arRestored=1;
+ try{const s2=await db.doc('top/h'+hash(uid+':'+hero.id)).get();if(!s2||!s2.exists)return;
+  const v=s2.data()||{},r=arRec();let ch=0;
+  if(num(v.ap)>(r.pve||0)){r.pve=num(v.ap)|0;ch=1}
+  if(num(v.a1)>0&&(r.w+r.l)===0){r.r=num(v.a1)|0;ch=1}
+  if(ch){dirty=1;try{save()}catch(e){}if(pnlK==='ar1')renderPnl()}}catch(e){}}
+async function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLeave(true);await arRestoreTop();
  const lvl=Math.max(1,arRec().pve||1);
  arStart({mid:'pve'+Date.now().toString(36),opp:'bot',n:'Arenan · PvE',side:0,bot:{pve:lvl,cls:arPveCls()}});
  if(AR.m){AR.m.pve=lvl;AR.m.open=performance.now()+5000}
@@ -3605,11 +3612,11 @@ function arPveQuit(){const m=AR.m;if(!m)return;const b=m.back;AR.m=null;P.duel=n
  if(arIn())travel(b&&okZ(b.z)?b.z:'stad',b&&okZ(b.z)?{x:b.x,y:b.y}:{});P.dead=0;P.hp=S.mhp;P.mp=S.mmp}
 {const _ae=arEnd;arEnd=function(win){const m=AR.m;
  if(m&&m.pve&&m.state!=='done'){const lvl=m.pve,r=arRec();m.state='done';m.res=win;
-  if(win){r.pve=Math.max(r.pve||0,lvl);const gold=Math.round(15*Math.pow(lvl,1.6));hero.gold+=gold;dirty=1;
+  if(win){r.pve=Math.max(r.pve||0,lvl);const gold=Math.round(15*Math.pow(lvl,1.6));hero.gold+=gold;dirty=1;try{save()}catch(e){}
    P.hp=S.mhp;P.mp=S.mmp;P.db={};mobs=mobs.filter(x=>!x.arb);try{snd('lvl')}catch(e){}
    arPveShowBox('Nivå '+lvl+' klar!','+'+gold+' guld · Bästa nivå: '+(r.pve||0)+'. Nästa motståndare är nivå '+(lvl+1)+' — starkare och smartare.',
     [['Fortsätt',()=>arPveNext(lvl+1),1],['Avsluta',()=>arPveQuit()]])}
-  else{r.pve=Math.max(r.pve||0,lvl-1);dirty=1;try{snd('die')}catch(e){}
+  else{r.pve=Math.max(r.pve||0,lvl-1);dirty=1;try{save()}catch(e){}try{snd('die')}catch(e){}
    arPveShowBox(m.timeout?'Tiden tog slut på nivå '+lvl:'Du föll på nivå '+lvl,'Bästa nivå: '+(r.pve||0)+'. Försök igen på samma nivå eller avsluta.',
     [['Försöka igen',()=>arPveNext(lvl),1],['Avsluta',()=>arPveQuit()]])}
   return}
@@ -3644,7 +3651,7 @@ function arlbLoad(f){if(!db||performance.now()-(ARLB.t[f]||-1e9)<20000)return;AR
  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,
   i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:k==='arpve'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))))}}
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
-{const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{const r=arRec();
+{const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{arRestoreTop();const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),
   el('div',{className:'row'},Bt('Starta PvE-arena · nivå '+Math.max(1,r.pve||1),()=>{closePnl();arPveStart()},'gold',!!AR.m)),H3('PvP · Arena 1 mot 1'))}catch(e){}}}
 {const _dw2=drawWeather;drawWeather=function(){_dw2.apply(this,arguments);try{const m=AR.m;

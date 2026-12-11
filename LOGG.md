@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v391 · 2026-12-11 · Muse · Fix: arenanivå tappades vid omstart
+
+**Kategorier:** Buggfix, Arena
+
+- Robin (14:47): startade om och började på nivå 1 igen i PvE-arenan.
+- **Orsak:** den lokala roster-laddningen kör `fixHero` högst upp i `11-start.js`, innan wrappern som bevarade `hero.ar1` (vinster/förluster/rating/PvE-nivå) hade definierats längre ner i filen. Bas-`fixHero` kopierade inte `ar1`, så hela arenaregistret tappades vid omstart från lokal sparfil (molnkopian kunde rädda det om den var nyast).
+- **Fix:** bas-`fixHero` i `2-regler.js` bevarar nu `ar1` inklusive `pve`. Dessutom sparas hjälten direkt vid PvE-vinst/förlust, och bästa nivå/rating återställs från det egna top-dokumentet (`top/h…`, fälten `ap`/`a1`) om hjälten tappat dem — det kan ge Robin tillbaka nivå 12 om top-dokumentet inte hunnit skrivas över.
+- **Test:** probe — fixHero bevarar ar1, roster efter omladdning har kvar pve 12. Inga sidfel.
+
+**Filer:** `js/2-regler.js`, `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v390 · 2026-12-11 · Muse · PvE-valrutan med handkontroll och tangentbord
 
 **Kategorier:** Arena, Kontroller

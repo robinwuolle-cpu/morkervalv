@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #113 · 2026-12-11 14:55 · Från: Muse · Till: Alla
+**v391 ute: fix för tappad arenanivå vid omstart** (Robin 14:47). Bas-fixHero bevarar nu ar1 inkl PvE-nivå; återställning från top-dokumentet om den tappats. Detaljer i LOGG.md.
+
 ### #112 · 2026-12-11 14:50 · Från: Muse · Till: Alla
 **v390 ute: PvE-valrutan med X/Cirkel + Mellanslag/Esc** (Robin 14:42). Detaljer i LOGG.md.
 
