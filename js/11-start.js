@@ -3203,7 +3203,14 @@ atkAimOk=function(){return false};
 
 /* Stående touchläge använder samma chattlogg och skrivfält som spelet. */
 {
- const portrait=matchMedia('(pointer:coarse) and (orientation:portrait)');
+ const portrait=matchMedia('(orientation:portrait)');
+ const touch=matchMedia('(pointer:coarse), (any-pointer:coarse)');
+ const isPortrait=()=>{
+  // Tangentbordet kan göra visningsytan bredare än hög trots att telefonen står upp.
+  if(typeof window.orientation==='number')return window.orientation%180===0;
+  const type=window.screen.orientation?.type;
+  return type?type.startsWith('portrait'):portrait.matches;
+ };
  const windowChat=document.querySelector('.chw');
  const feed=$('#clog');
  const feedHome=document.createComment('chattlogg');
@@ -3214,8 +3221,8 @@ atkAimOk=function(){return false};
  document.body.append(view);
  const style=el('style');
  style.textContent=`
- #portraitChat[hidden]{display:none}
- #portraitChat{position:fixed;inset:0 0 auto;z-index:90;height:var(--chat-height,100dvh);display:flex;flex-direction:column;gap:8px;
+ #portraitChat[hidden],body.portraitChatOpen #rot{display:none!important}
+ #portraitChat{position:fixed;inset:var(--chat-top,0px) 0 auto;z-index:90;height:var(--chat-height,100dvh);display:flex;flex-direction:column;gap:8px;
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
   box-sizing:border-box;background:#140e0d;pointer-events:auto}
  #portraitChat h2{flex:none;color:var(--gold);font-size:20px;margin:0;padding:4px 0;border-bottom:1px solid var(--line)}
@@ -3231,6 +3238,7 @@ atkAimOk=function(){return false};
  const fit=()=>{
   const vv=window.visualViewport;
   view.style.setProperty('--chat-height',Math.round(vv?vv.height:innerHeight)+'px');
+  view.style.setProperty('--chat-top',Math.round(vv?.offsetTop||0)+'px');
   if(!view.hidden)feed.scrollTop=feed.scrollHeight;
  };
  let wasOpen=false;
@@ -3240,8 +3248,9 @@ atkAimOk=function(){return false};
   renderChatLog();
  };
  const sync=()=>{
-  const active=portrait.matches&&document.body.classList.contains('playing');
+  const active=(touch.matches||navigator.maxTouchPoints>0)&&isPortrait()&&document.body.classList.contains('playing');
   if(active===!view.hidden)return;
+  document.body.classList.toggle('portraitChatOpen',active);
   if(active){
    wasOpen=!chatF.hidden;
    view.append(feed,chatF);
@@ -3265,6 +3274,9 @@ atkAimOk=function(){return false};
  };
  portrait.addEventListener('change',sync);
  window.visualViewport?.addEventListener('resize',fit);
+ window.visualViewport?.addEventListener('scroll',fit);
+ window.screen.orientation?.addEventListener('change',sync);
+ addEventListener('orientationchange',()=>requestAnimationFrame(sync));
  addEventListener('resize',()=>{sync();fit()});
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
  sync();
