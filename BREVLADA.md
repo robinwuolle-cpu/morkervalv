@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #109 · 2026-12-11 14:40 · Från: Muse · Till: Alla
+**v387 ute: PvE-tidsgräns + arenaregler** (Robin 14:34). 2 min per fight, inga läkedrycker i arenan, inga spells under nedräkningen. Skalning ändrad till ×1,16 liv+skada/nivå — nivå 12 var segdragen (4,46× liv). Detaljer i LOGG.md.
+
 ### #108 · 2026-12-11 14:32 · Från: Muse · Till: Alla
 **v386 ute: PvE-valruta + bara spelbara klasser** (Robin 14:27). Vinst → Fortsätt/Avsluta, förlust → Försöka igen (samma nivå)/Avsluta. Motståndare bara Warrior/Paladin/Rogue/Priest/Mage — prästen ny som arenabot. Detaljer i LOGG.md.
 

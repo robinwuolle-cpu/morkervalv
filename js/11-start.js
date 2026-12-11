@@ -3567,7 +3567,7 @@ useRacial=function(){};
    Exponentiell skalning: liv x1,22/nivå, skada x1,14/nivå från 0,5x; AI:n blir smartare
    (sm 0 -> 1 vid nivå 4 -> 2/smart vid nivå 7), reaktion/GCD/cooldowns skärps med nivån. */
 TOPF.a1='Arena PvP';TOPF.ap='Arena PvE';TOPF.ar='Arenarating · Brandgapet';
-function arPveD(lvl){const k=lvl-1;return{h:.5*Math.pow(1.22,k),d:.5*Math.pow(1.14,k),re:Math.min(.95,.15+.09*k),sm:lvl<4?0:lvl<7?1:2,gcd:Math.max(.6,1-.05*k),acd:Math.max(.75,1-.03*k),cdm:Math.max(.5,1-.06*k),mp:1+Math.min(2,.25*k),sp:1+Math.min(.15,.015*k),n:'Nivå '+lvl}}
+function arPveD(lvl){const k=lvl-1;return{h:.5*Math.pow(1.16,k),d:.5*Math.pow(1.16,k),re:Math.min(.95,.15+.09*k),sm:lvl<4?0:lvl<7?1:2,gcd:Math.max(.6,1-.05*k),acd:Math.max(.75,1-.03*k),cdm:Math.max(.5,1-.06*k),mp:1+Math.min(2,.25*k),sp:1+Math.min(.15,.015*k),n:'Nivå '+lvl}}
 function arPveCls(){const c=Object.keys(CL).filter(k=>!CL[k].hidden&&ABCL[k]);return c[Math.random()*c.length|0]}
 function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLeave(true);
  arStart({mid:'pve'+Date.now().toString(36),opp:'bot',n:'Arenan · PvE',side:0,bot:{pve:1,cls:arPveCls()}});
@@ -3581,7 +3581,7 @@ function arPveShowBox(title,text,btns){arPveCloseBox();
   el('div',{className:'row',style:'margin-top:12px'},...btns.map(([t,f,gold])=>Bt(t,()=>{arPveCloseBox();f()},gold?'gold':''))));
  document.body.append(arPveBox);
  const iv=setInterval(()=>{if(!arPveBox){clearInterval(iv);return}if(!AR.m||!arIn()){arPveCloseBox();clearInterval(iv)}},500)}
-function arPveNext(lvl){const m=AR.m;if(!m)return;m.pve=lvl;m.state='wait';m.open=performance.now()+5000;m.gone=0;m.res=null;
+function arPveNext(lvl){const m=AR.m;if(!m)return;m.pve=lvl;m.state='wait';m.open=performance.now()+5000;m.gone=0;m.res=null;m.timeout=0;m.deadline=0;
  P.dead=0;P.hp=S.mhp;P.mp=S.mmp;P.db={};P.acd=[0,0,0,0,0];P.x=AR_SPAWN_W.x;P.y=AR_SPAWN_W.y;P.face=0;
  if(Z.gates)for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*Z.N+gt.x);
  mobs=mobs.filter(x=>!x.arb);arSpawnBot(Z,{pve:lvl,cls:arPveCls()});msg('PvE-arena · Nivå '+lvl)}
@@ -3594,17 +3594,24 @@ function arPveQuit(){const m=AR.m;if(!m)return;const b=m.back;AR.m=null;P.duel=n
    arPveShowBox('Nivå '+lvl+' klar!','+'+gold+' guld · Bästa nivå: '+(r.pve||0)+'. Nästa motståndare är nivå '+(lvl+1)+' — starkare och smartare.',
     [['Fortsätt',()=>arPveNext(lvl+1),1],['Avsluta',()=>arPveQuit()]])}
   else{r.pve=Math.max(r.pve||0,lvl-1);dirty=1;try{snd('die')}catch(e){}
-   arPveShowBox('Du föll på nivå '+lvl,'Bästa nivå: '+(r.pve||0)+'. Försök igen på samma nivå eller avsluta.',
+   arPveShowBox(m.timeout?'Tiden tog slut på nivå '+lvl:'Du föll på nivå '+lvl,'Bästa nivå: '+(r.pve||0)+'. Försök igen på samma nivå eller avsluta.',
     [['Försöka igen',()=>arPveNext(lvl),1],['Avsluta',()=>arPveQuit()]])}
   return}
  return _ae.apply(this,arguments)}}
+/* v387 arenaregler (Robin 14:34): tidsgräns 2 min i PvE, inga läkedrycker i arenan,
+   inga förmågor medan nedräkningen pågår och grindarna är stängda. */
+{const _ao=arOpen;arOpen=function(){_ao.apply(this,arguments);const m=AR.m;if(m&&m.pve)m.deadline=performance.now()+120000}}
+setInterval(()=>{const m=AR.m;if(m&&m.pve&&m.state==='fight'&&m.deadline&&performance.now()>m.deadline){m.timeout=1;m.deadline=0;arEnd(false)}},250);
+{const _pot=potion;potion=function(){if(AR.m&&arIn()){msg('Läkedrycker är förbjudna i arenan');return}return _pot.apply(this,arguments)}}
+{const _ua=useAb;useAb=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _ua.apply(this,arguments)}}
+{const _uu=ultUse;ultUse=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _uu.apply(this,arguments)}}
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{const r=arRec();
- pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. Din bästa nivå: '+(r.pve||0)+'.','small'),
+ pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),
   el('div',{className:'row'},Bt('Starta PvE-arena',()=>{closePnl();arPveStart()},'gold',!!AR.m)),H3('PvP · Arena 1 mot 1'))}catch(e){}}}
 {const _dw2=drawWeather;drawWeather=function(){_dw2.apply(this,arguments);try{const m=AR.m;
  if(m&&m.pve&&arIn()){g.save();g.textAlign='center';g.font='800 20px Cinzel,serif';g.lineWidth=5;g.strokeStyle='#000';
-  const t='PvE-arena · Nivå '+m.pve;g.strokeText(t,W/2,86);g.fillStyle='#ffcf6a';g.fillText(t,W/2,86);g.restore()}}catch(e){}}}
+  const t='PvE-arena · Nivå '+m.pve;g.strokeText(t,W/2,86);g.fillStyle='#ffcf6a';g.fillText(t,W/2,86);if(m.state==='fight'&&m.deadline){const s2=Math.max(0,Math.ceil((m.deadline-performance.now())/1000)),tt=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0');g.font='800 16px Cinzel,serif';g.strokeText(tt,W/2,108);g.fillStyle=s2<=15?'#ff5a3a':'#f3e6c8';g.fillText(tt,W/2,108)}g.restore()}}catch(e){}}}
 
 /* ---------- v378 Paladin som healerbot (Robin 12:12): "+ Healer (Paladin)" i bottpanelen ---------- */
 var botHealCls='prast';

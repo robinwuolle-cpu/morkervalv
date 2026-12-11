@@ -45,6 +45,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v387 · 2026-12-11 · Muse · PvE-arena: tidsgräns, regler, ny skalning
+
+**Kategorier:** Arena, Balans
+
+- Robin (14:34): tidsgräns, inga potions, inga spells under nedräkningen — och vid nivå 12 gick det nästan varken att dö eller döda.
+- **Tidsgräns:** 2 minuter per PvE-fight från att grindarna öppnas. HUD visar nedräkning under nivån (röd under 15 s). Tar tiden slut förlorar du: "Tiden tog slut på nivå N" med Försöka igen/Avsluta.
+- **Inga läkedrycker** i arenan (PvE och PvP): "Läkedrycker är förbjudna i arenan".
+- **Inga förmågor under nedräkningen:** useAb/ultUse blockerade medan grindarna är stängda ("Vänta på grindarna") — inga buffar/heals innan start.
+- **Ny skalning mot segdragna fighter:** liv och skada växer nu båda ×1,16/nivå (var liv ×1,22, skada ×1,14). Nivå 12: 2,56×/2,56× (var 4,46×/2,11× — botens procent-heals på enorm livpool gjorde den odödlig). Nivå 15: 4,0×/4,0× · nivå 20: 8,4×/8,4×. Kortare och dödligare fighter.
+- **Test:** probe — spells/potion blockerade under nedräkning (mana/potions oförändrade), potion blockerad i fight, deadline 120 s, timeout ger rätt ruta, retry nollar timeout-flaggan. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v386 · 2026-12-11 · Muse · PvE-arena: valruta + bara spelbara klasser
 
 **Kategorier:** Arena
