@@ -81,11 +81,10 @@ function cityRoofDetail(sx,sy,v){
 }
 function floorTile(sx,sy,tx,ty){const v=Z.V[ty*Z.N+tx];let p=Z.pal,z=Z.z;if(Z.TH){z=GTH[Z.TH[ty*Z.N+tx]]||'aska';p=PAL[z]||p}if((Z.z==='stad'||Z.z==='aska'||Z.z==='trask')&&(z==='stad'||z==='aska'||z==='trask')){
   zoneFloor(z,p,v,sx,sy,tx,ty);
-  if(z==='stad'&&JUL&&(tx*7+ty*3)%5===0){g.fillStyle='#ffffff48';g.fillRect(sx+6,sy+8,10,4)}
   return;
  }g.fillStyle=p.f[v];g.fillRect(sx,sy,T,T);
  if(z==='hus'){g.strokeStyle='#2e1e12';g.lineWidth=1.5;for(let k=0;k<4;k++){g.beginPath();g.moveTo(sx,sy+k*12+1);g.lineTo(sx+T,sy+k*12+1);g.stroke()}g.beginPath();const o=((tx*3+ty)%4)*12;for(let k=0;k<4;k++){const xx=sx+((o+k*29)%T);g.moveTo(xx,sy+k*12+1);g.lineTo(xx,sy+k*12+13)}g.stroke();g.fillStyle='#ffffff08';g.fillRect(sx,sy+2,T,3)}
- else if(z==='stad'){g.strokeStyle='#2a221d';g.lineWidth=2;g.strokeRect(sx+2,sy+2,T/2-3,T/2-3);g.strokeRect(sx+T/2+1,sy+2,T/2-3,T/2-3);g.strokeRect(sx+2+(v&1)*8,sy+T/2+1,T-8,T/2-3);if(JUL&&(tx*7+ty*3)%5===0){g.fillStyle='#ffffff30';g.fillRect(sx+6,sy+8,10,4)}}
+ else if(z==='stad'){g.strokeStyle='#2a221d';g.lineWidth=2;g.strokeRect(sx+2,sy+2,T/2-3,T/2-3);g.strokeRect(sx+T/2+1,sy+2,T/2-3,T/2-3);g.strokeRect(sx+2+(v&1)*8,sy+T/2+1,T-8,T/2-3);}
  else if(z==='frost'){if(v>=2){g.fillStyle='#c8dcea33';g.fillRect(sx+8+v*3,sy+10,6,3);g.fillRect(sx+28,sy+30-v,4,3)}}
  else if(z==='helv'){if(v===3){g.strokeStyle='#ff5a1e88';g.lineWidth=2;g.beginPath();g.moveTo(sx+6,sy+14);g.lineTo(sx+20,sy+24);g.lineTo(sx+30,sy+20);g.stroke()}}
  else if(z==='trask'){if(v>=2){g.fillStyle='#3a5a2a55';g.beginPath();g.arc(sx+14+v*4,sy+20,5,0,7);g.arc(sx+30,sy+34,4,0,7);g.fill()}}
@@ -101,7 +100,7 @@ function wallTile(sx,sy,tx,ty,tm){const N=Z.N,M=Z.M,i=ty*N+tx,v=Z.V[i],p=Z.TH?(P
  if(p.sky){g.fillStyle=(tx+ty)%2?'#ece8ff':'#e6e1fb';g.fillRect(sx,sy,T,T);if(v===0){g.fillStyle='#ffffffcc';g.beginPath();g.arc(sx+16+Math.sin(tm*.3+tx)*6,sy+24,12,0,7);g.arc(sx+30+Math.sin(tm*.3+tx)*6,sy+22,10,0,7);g.fill()}if(!below){g.fillStyle='#8a7fb0';g.fillRect(sx,sy+T-6,T,6)}return}
  if(!below){g.fillStyle=house?(Z.z==='stad'?'#eddbbd':'#4a3a2e'):p.face;g.fillRect(sx,sy+T-(house?30:18),T,house?30:18);g.fillStyle='#00000055';g.fillRect(sx,sy+T-4,T,4);
   if(house){if((tx+ty)%3===0){g.fillStyle=isNight()?'#ffe08a':'#ffc86a';g.fillRect(sx+16,sy+T-24,14,12);g.fillStyle='#3a2a1e';g.fillRect(sx+22,sy+T-24,2,12)}else if((tx+ty)%3===1){g.fillStyle='#2a1c14';g.fillRect(sx+4,sy+T-28,T-8,2)}}}
- if(house){const roof=Z.z==='stad'?cityRoofs[v]:['#7a2c22','#74291f','#7e3024','#782b21'][v];g.fillStyle=roof;g.fillRect(sx,sy-30,T,T);if(Z.z==='stad')cityRoofDetail(sx,sy,v);else{g.strokeStyle='#4a1a14';g.lineWidth=1.5;for(let k=0;k<3;k++){g.beginPath();g.moveTo(sx,sy-30+k*16+8);g.lineTo(sx+T,sy-30+k*16+8);g.stroke()}}if(!above){g.fillStyle=JUL?'#f3f3f3':Z.z==='stad'?'#d9a441':'#9a4434';g.fillRect(sx,sy-30,T,JUL?6:3)}return}
+ if(house){const roof=Z.z==='stad'?cityRoofs[v]:['#7a2c22','#74291f','#7e3024','#782b21'][v];g.fillStyle=roof;g.fillRect(sx,sy-30,T,T);if(Z.z==='stad')cityRoofDetail(sx,sy,v);else{g.strokeStyle='#4a1a14';g.lineWidth=1.5;for(let k=0;k<3;k++){g.beginPath();g.moveTo(sx,sy-30+k*16+8);g.lineTo(sx+T,sy-30+k*16+8);g.stroke()}}if(!above){g.fillStyle=Z.z==='stad'?'#d9a441':JUL?'#f3f3f3':'#9a4434';g.fillRect(sx,sy-30,T,JUL&&Z.z!=='stad'?6:3)}return}
  g.fillStyle=p.w[v];g.fillRect(sx,sy-18,T,T);g.fillStyle=p.top;if(!above)g.fillRect(sx,sy-18,T,3);
  g.strokeStyle='#00000040';g.lineWidth=1.5;g.beginPath();g.moveTo(sx,sy+6);g.lineTo(sx+T,sy+6);g.moveTo(sx+(v&1?16:30),sy-18);g.lineTo(sx+(v&1?16:30),sy+6);g.stroke()}
 function drawTorch(t,tm){g.save();g.translate(t.x,t.y);const f=Math.sin(tm*20+t.x)*1.5;
@@ -1188,7 +1187,7 @@ function hole(x,y,r,a){const sx=(x-camX)/FS,sy=(y-camY)/FS,rr=r/FS;if(sx<-rr||sy
 let WX=[];
 function weather(){if(!Z||Z.inside)return null;const z=Z.z,r=hash(z+Math.floor(Date.now()/180000))%100;
  if(z==='frost')return{k:'sno',storm:r<30};if(z==='helv')return{k:'aska'};if(z==='trask')return r<50?{k:'regn'}:{k:'dimma'};if(z==='oken')return r<25?{k:'sand',storm:1}:null;if(z==='aska')return r<20?{k:'regn'}:null;
- if(z==='stad'&&JUL)return{k:'sno'};if(z==='sjunken')return{k:'bubblor'};if(z==='himmel')return{k:'vind'};return null}
+ if(z==='sjunken')return{k:'bubblor'};if(z==='himmel')return{k:'vind'};return null}
 function weatherTick(dt){const w=weather();const n=w&&w.k!=='dimma'?(w.storm?170:90):0;while(WX.length<n)WX.push({x:Math.random()*W,y:Math.random()*H,v:Math.random()});if(WX.length>n)WX.length=n;if(!w)return;
  for(const p of WX){if(w.k==='sno'){p.y+=(30+p.v*40)*dt*(w.storm?3:1);p.x+=(Math.sin(p.y*.02+p.v*6)*20+(w.storm?160:0))*dt}else if(w.k==='regn'){p.y+=620*dt;p.x+=90*dt}else if(w.k==='aska'){p.y+=22*dt;p.x+=Math.sin(p.y*.03+p.v*6)*12*dt}else if(w.k==='sand'){p.x+=520*dt;p.y+=Math.sin(p.x*.02)*30*dt}else if(w.k==='bubblor'){p.y-=40*(.5+p.v)*dt;p.x+=Math.sin(p.y*.05)*10*dt}else{p.x+=320*(.5+p.v)*dt}
   if(p.y>H+10)p.y=-10;if(p.y<-10)p.y=H+10;if(p.x>W+10)p.x=-10;if(p.x<-10)p.x=W+10}}
@@ -1204,6 +1203,20 @@ const nmCol=q=>P.party&&P.party.mem.some(x=>x.p===q.id)?'#8fd0ff':enemyPeer(q)?'
    0,8 s från första gången det är inom 360 px (strax utanför ljuskanten), i stället
    för att det poppar. Utanför dungeons: 1 (ingen ändring). tm är sekunder. */
 function mobFade(m,tm){if(!isDung(Z.z))return 1;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>360)return 1;if(m.fade0==null)m.fade0=tm;return Math.min(1,Math.max(0,(tm-m.fade0)/.8))}
+function drawCitySunbeams(tm){
+ const drift=Math.sin(tm*.22)*W*.018;
+ g.save();g.translate(W*.04,-H*.17);g.rotate(-.43);
+ for(let i=0;i<4;i++){
+  const cx=W*(.06+i*.145)+drift*(i%2?1:-1),half=W*(.023+(i%3)*.008);
+  const beam=g.createLinearGradient(cx-half,0,cx+half,0);
+  beam.addColorStop(0,'rgba(255,235,172,0)');
+  beam.addColorStop(.52,'rgba(255,235,172,'+(i%2?.13:.19)+')');
+  beam.addColorStop(1,'rgba(255,235,172,0)');
+  g.fillStyle=beam;g.beginPath();g.moveTo(cx-half*.46,0);g.lineTo(cx+half*.46,0);
+  g.lineTo(cx+half,H*1.65);g.lineTo(cx-half,H*1.65);g.fill();
+ }
+ g.restore();
+}
 function draw(now){const tm=now/1000;
  /* nollställ canvasläget varje bildruta: en obalanserad save/scale i någon
     animation får aldrig växa vidare och zooma sönder bilden (Robin 17:46) */
@@ -1300,6 +1313,7 @@ function draw(now){const tm=now/1000;
   const sun=g.createLinearGradient(0,0,W,H);
   sun.addColorStop(0,'rgba(255,230,167,.15)');sun.addColorStop(.8,'rgba(255,230,167,0)');
   g.fillStyle=sun;g.fillRect(0,0,W,H);
+  drawCitySunbeams(tm);
  }
  g.globalCompositeOperation='lighter';const tc=Z.z==='raid'?'196,92,255':Z.z==='frost'||Z.z==='sjunken'?'110,180,255':Z.z==='trask'?'140,230,120':'255,140,40';
  for(const t of Z.torches){const sx=t.x-camX,sy=t.y-14-camY;if(sx<-150||sy<-150||sx>W+150||sy>H+150)continue;const gr=g.createRadialGradient(sx,sy,0,sx,sy,120);gr.addColorStop(0,'rgba('+tc+','+(city&&!night?.07:.22)+')');gr.addColorStop(1,'rgba('+tc+',0)');g.fillStyle=gr;g.fillRect(sx-120,sy-120,240,240)}g.globalCompositeOperation='source-over';

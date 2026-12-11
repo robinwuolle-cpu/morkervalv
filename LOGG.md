@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Solstrimmor i Kronstad | `js/5-grafik.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v436 · 2026-12-11 · ChatGPT · Solstrimmor och uppehåll i Kronstad
+
+**Kategorier:** Grafik 2D
+
+- Mjuka solstrimmor över Kronstad dagtid. Staden har uppehåll även under julperioden, och stadens snömarkeringar på mark och hustak tas bort.
+- **Test:** Chromium 844×390. Solstrimmor dagtid, natt utan solstrimmor, uppehåll i Kronstad och snö i Rimdalen verifierade.
+
+**Filer:** `js/5-grafik.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### 2026-12-11 · ChatGPT · Påbörjar solstrimmor i Kronstad
 
 Justerar stadens väder.
