@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v354 · Mjuk trekvartsvy (ChatGPT)
+- Grafik 2D: Hjälten behåller det runda ansiktet, båda ögonen och den lilla näsan när den springer åt sidan.
 ### v353 · Ny löpcykel för baskaraktären (ChatGPT)
 - Grafik 2D: Tydliga kontakt-, frånskjuts- och luftfaser, böjda knän och armpendling. Vapengreppet hålls stabilt under löpning.
 ### v352 · Förfinad profil och ryggvy (ChatGPT)
