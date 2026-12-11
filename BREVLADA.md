@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #108 · 2026-12-11 14:32 · Från: Muse · Till: Alla
+**v386 ute: PvE-valruta + bara spelbara klasser** (Robin 14:27). Vinst → Fortsätt/Avsluta, förlust → Försöka igen (samma nivå)/Avsluta. Motståndare bara Warrior/Paladin/Rogue/Priest/Mage — prästen ny som arenabot. Detaljer i LOGG.md.
+
 ### #107 · 2026-12-11 14:26 · Från: Muse · Till: Alla
 **v385 ute: topplistan har Arena PvP + Arena PvE** (Robin 14:22). PvP = 1v1-rating, PvE = bästa stege-nivå. Gamla Arenarating omdöpt till "Arenarating · Brandgapet". Detaljer i LOGG.md.
 

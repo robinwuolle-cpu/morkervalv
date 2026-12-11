@@ -841,7 +841,7 @@ function arDrawGate(gt,k){const gx=gt.x*T,gy0=gt.y0*T,gy1=(gt.y1+1)*T,ym=(gy0+gy
 {const _flAR=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flAR.apply(this,arguments);if(!arIn())return;try{arDrawRooms()}catch(e){}}}
 // öva mot bot
 const ARBD={latt:[.6,.6,'Lätt'],normal:[1,1,'Normal'],svar:[1.5,1.4,'Svår']};
-function arPractice(dk){if(AR.m){msg('Du är redan i en match');return}arLeave(true);const d=ARBD[dk]||ARBD.normal;const cls=['krigare','paladin','rogue','dh','jagare','magiker','warlock','druid'][Math.random()*8|0];arStart({mid:'solo'+Date.now().toString(36),opp:'bot',n:'Arenakämpen ('+d[2]+')',side:0,bot:{dk,cls}})}
+function arPractice(dk){if(AR.m){msg('Du är redan i en match');return}arLeave(true);const d=ARBD[dk]||ARBD.normal;const cls=arPveCls();arStart({mid:'solo'+Date.now().toString(36),opp:'bot',n:'Arenakämpen ('+d[2]+')',side:0,bot:{dk,cls}})}
 function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race='bask';const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  Object.assign(m,{arb:1,cls:bo.cls,race,lk:Object.assign({ap:fixAp(defAp(race))},{h:'Hjälm',a:'Pansar',w:bo.cls==='rogue'?'Dolk':bo.cls==='dh'?'Glaiv':bo.cls==='paladin'?'Klubba':'Svärd',sh:bo.cls==='krigare'||bo.cls==='paladin'?2:undefined}),n:'Arenakämpen',r:14,el:0,mhp:S.dmg*28*d[0],dmg:S.mhp*.065*d[1]/Math.max(.2,1-S.def/(S.def+60)),sp:150,aggro:0,hold:1});m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m}
 // botten står still bakom grinden tills den öppnas
@@ -901,8 +901,8 @@ function drawDom(m,tm){const d=m.db&&m.db.dom;if(!d)return;const y=m.y-m.r*2-44,
 /* =================== Arenakämpen: en datorstyrd motståndare som spelar som en riktig spelare =================== */
 const ABD={latt:{h:.8,d:.75,re:.15,sm:0,n:'Lätt'},normal:{h:1,d:1,re:.45,sm:1,n:'Normal'},svar:{h:3.5,d:2.4,re:.95,sm:2,gcd:.6,acd:.75,mp:3,sp:1.1,cdm:.5,n:'Svår'} /* Robin 2026-12-11: Svår ~5x svårare */};
 const ABCL={krigare:{w:'Svärd',h:'Hjälm',a:'Pansar',sh:2,mel:1,cd:.9,pa:1},paladin:{w:'Klubba',h:'Hjälm',a:'Pansar',sh:1,mel:1,cd:.95,pa:1},rogue:{w:'Dolk',h:'Huva',a:'Pansar',mel:1,cd:.55,pa:1},dh:{w:'Glaiv',h:'Huva',a:'Pansar',mel:1,cd:.7,pa:1},
- jagare:{w:'Båge',h:'Huva',a:'Pansar',rng:1,cd:1.05,col:'#d8c3a0'},magiker:{w:'Stav',h:'Spetshatt',a:'Klädnad',rng:1,cd:1.1,col:'#9fd8ff'},warlock:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#c77dff'},druid:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#9be07a'}};
-const ABN={krigare:'Krigaren',paladin:'Paladinen',rogue:'Skuggan',dh:'Demonjägaren',jagare:'Jägaren',magiker:'Magikern',warlock:'Häxmästaren',druid:'Druiden'};
+ prast:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.05,col:'#ffe9a8'},jagare:{w:'Båge',h:'Huva',a:'Pansar',rng:1,cd:1.05,col:'#d8c3a0'},magiker:{w:'Stav',h:'Spetshatt',a:'Klädnad',rng:1,cd:1.1,col:'#9fd8ff'},warlock:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#c77dff'},druid:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#9be07a'}};
+const ABN={krigare:'Krigaren',paladin:'Paladinen',rogue:'Skuggan',dh:'Demonjägaren',jagare:'Jägaren',magiker:'Magikern',warlock:'Häxmästaren',druid:'Druiden',prast:'Prästen'};
 const BSH=[];
 // skapas i stället för den enkla botten
 arSpawnBot=function(Zn,bo){const D=bo.pve?arPveD(bo.pve):(ABD[bo.dk]||ABD.normal),cls=ABCL[bo.cls]?bo.cls:Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race='bask';const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
@@ -936,6 +936,9 @@ const ABS={
  magiker:[['Eldklot',8,(m,d)=>d<420,m=>{m.cast={n:'Eldklot',t:.6,go:m2=>abShot(m2,'eld',420,m2.base*2,'#ff9a2e',{big:1})};pop(m.x,m.y-80,'Eldklot','#ff9a2e')},0,'burst'],
   ['Frostnova',14,(m,d)=>d<120,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:140,c:'#bfe8ff',t:.5,m:.5});if(abDist(m)<140){applyPDeb('freeze');abHitP(m,m.base*.6)}m.flee=1.3},1,'cc'],
   ['Teleport',12,(m,d)=>d<100&&m.flee<=0,m=>{const a=Math.atan2(m.y-P.y,m.x-P.x);for(let r=260;r>60;r-=40){const nx=m.x+Math.cos(a)*r,ny=m.y+Math.sin(a)*r;if(!blocked(nx,ny,m.r||14)){fx.push({k:'puff',x:m.x,y:m.y,c:'#9fb8ff',t:.4,m:.4});m.x=nx;m.y=ny;break}}},3]],
+ prast:[['Psykiskt skrik',16,(m,d)=>d<140,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:150,c:'#c45cff',t:.5,m:.5});if(abDist(m)<160){applyPDeb('fear');abHitP(m,m.base*.5)}pop(m.x,m.y-80,'Psykiskt skrik','#c45cff')},1,'cc'],
+  ['Smärta',8,(m,d)=>d<380,m=>{abPose(m,'hj',.4);abShot(m,'bolt',620,m.base*1.1,'#ffe9a8',{deb:'burn'});pop(m.x,m.y-80,'Smärta','#ffe9a8')},0,'burst'],
+  ['Kedjeläkning',10,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.2);const v=m.mhp*.2*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},3,'heal']],
  warlock:[['Korruption',10,(m,d)=>d<420&&!P.db.burn,m=>{applyPDeb('burn');pop(P.x,P.y-90,'Korruption','#c77dff')},0],
   ['Själsdränering',12,(m,d)=>d<300&&m.hp<m.mhp*.8,m=>{fx.push({k:'beam',x1:m.x,y1:m.y-30,x2:P.x,y2:P.y-20,c:'#c77dff',t:.6,m:.6});abHitP(m,m.base*1.2);const v=m.base*1.2;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},3,'heal'],
   ['Kaosbult',9,(m,d)=>d<420,m=>{m.cast={n:'Kaosbult',t:.7,go:m2=>abShot(m2,'big',480,m2.base*2.1,'#7dff4a',{big:1})};pop(m.x,m.y-80,'Kaosbult','#7dff4a')},2,'burst'],
@@ -3565,21 +3568,35 @@ useRacial=function(){};
    (sm 0 -> 1 vid nivå 4 -> 2/smart vid nivå 7), reaktion/GCD/cooldowns skärps med nivån. */
 TOPF.a1='Arena PvP';TOPF.ap='Arena PvE';TOPF.ar='Arenarating · Brandgapet';
 function arPveD(lvl){const k=lvl-1;return{h:.5*Math.pow(1.22,k),d:.5*Math.pow(1.14,k),re:Math.min(.95,.15+.09*k),sm:lvl<4?0:lvl<7?1:2,gcd:Math.max(.6,1-.05*k),acd:Math.max(.75,1-.03*k),cdm:Math.max(.5,1-.06*k),mp:1+Math.min(2,.25*k),sp:1+Math.min(.15,.015*k),n:'Nivå '+lvl}}
-function arPveCls(){return['krigare','paladin','rogue','dh','jagare','magiker','warlock','druid'][Math.random()*8|0]}
+function arPveCls(){const c=Object.keys(CL).filter(k=>!CL[k].hidden&&ABCL[k]);return c[Math.random()*c.length|0]}
 function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLeave(true);
  arStart({mid:'pve'+Date.now().toString(36),opp:'bot',n:'Arenan · PvE',side:0,bot:{pve:1,cls:arPveCls()}});
  if(AR.m){AR.m.pve=1;AR.m.open=performance.now()+5000}
  msg('PvE-arena · Nivå 1 · Vinn för att gå upp i nivå — det tar aldrig slut')}
+let arPveBox=null;
+function arPveCloseBox(){if(arPveBox){arPveBox.remove();arPveBox=null}}
+function arPveShowBox(title,text,btns){arPveCloseBox();
+ if(!document.getElementById('arCss')){const st=document.createElement('style');st.id='arCss';st.textContent='#arBox{position:fixed;z-index:70;left:50%;top:22%;transform:translateX(-50%);width:min(320px,86vw);background:rgba(20,12,10,.96);border:2px solid #c9a26a;border-radius:14px;padding:14px;text-align:center;box-shadow:0 12px 40px #000;font:600 14px "Alegreya Sans",sans-serif;color:#f1e6cf}#arBox h3{margin:0 0 6px;font:800 17px Cinzel,serif;color:#ffcf6a}#arBox .bar{height:6px;background:#000a;border-radius:3px;overflow:hidden;margin:10px 0}#arBox .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3a,#ffcf6a)}#arBox .row{display:flex;gap:8px;justify-content:center}#arBox .btn{min-width:110px}';document.head.append(st)}
+ arPveBox=el('div',{id:'arBox'});arPveBox.append(el('h3',{textContent:title}),el('div',{textContent:text}),
+  el('div',{className:'row',style:'margin-top:12px'},...btns.map(([t,f,gold])=>Bt(t,()=>{arPveCloseBox();f()},gold?'gold':''))));
+ document.body.append(arPveBox);
+ const iv=setInterval(()=>{if(!arPveBox){clearInterval(iv);return}if(!AR.m||!arIn()){arPveCloseBox();clearInterval(iv)}},500)}
+function arPveNext(lvl){const m=AR.m;if(!m)return;m.pve=lvl;m.state='wait';m.open=performance.now()+5000;m.gone=0;m.res=null;
+ P.dead=0;P.hp=S.mhp;P.mp=S.mmp;P.db={};P.acd=[0,0,0,0,0];P.x=AR_SPAWN_W.x;P.y=AR_SPAWN_W.y;P.face=0;
+ if(Z.gates)for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*Z.N+gt.x);
+ mobs=mobs.filter(x=>!x.arb);arSpawnBot(Z,{pve:lvl,cls:arPveCls()});msg('PvE-arena · Nivå '+lvl)}
+function arPveQuit(){const m=AR.m;if(!m)return;const b=m.back;AR.m=null;P.duel=null;mobs=mobs.filter(x=>!x.arb);
+ if(arIn())travel(b&&okZ(b.z)?b.z:'stad',b&&okZ(b.z)?{x:b.x,y:b.y}:{});P.dead=0;P.hp=S.mhp;P.mp=S.mmp}
 {const _ae=arEnd;arEnd=function(win){const m=AR.m;
- if(m&&m.pve&&win&&m.state!=='done'){const lvl=m.pve,r=arRec();r.pve=Math.max(r.pve||0,lvl);
-  const gold=Math.round(15*Math.pow(lvl,1.6));hero.gold+=gold;dirty=1;
-  m.pve=lvl+1;m.state='wait';m.open=performance.now()+5000;m.gone=0;
-  P.hp=S.mhp;P.mp=S.mmp;P.db={};P.acd=[0,0,0,0,0];P.x=AR_SPAWN_W.x;P.y=AR_SPAWN_W.y;P.face=0;
-  if(Z.gates)for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*Z.N+gt.x);
-  mobs=mobs.filter(x=>!x.arb);arSpawnBot(Z,{pve:m.pve,cls:arPveCls()});
-  msg('Nivå '+lvl+' klar! +'+gold+' guld · Nästa: nivå '+m.pve);try{snd('lvl')}catch(e){}return}
- if(m&&m.pve&&!win){const r=arRec();r.pve=Math.max(r.pve||0,m.pve-1);dirty=1;
-  msg('PvE-arenan slut · du föll på nivå '+m.pve+' · bästa nivå: '+(r.pve||0))}
+ if(m&&m.pve&&m.state!=='done'){const lvl=m.pve,r=arRec();m.state='done';m.res=win;
+  if(win){r.pve=Math.max(r.pve||0,lvl);const gold=Math.round(15*Math.pow(lvl,1.6));hero.gold+=gold;dirty=1;
+   P.hp=S.mhp;P.mp=S.mmp;P.db={};mobs=mobs.filter(x=>!x.arb);try{snd('lvl')}catch(e){}
+   arPveShowBox('Nivå '+lvl+' klar!','+'+gold+' guld · Bästa nivå: '+(r.pve||0)+'. Nästa motståndare är nivå '+(lvl+1)+' — starkare och smartare.',
+    [['Fortsätt',()=>arPveNext(lvl+1),1],['Avsluta',()=>arPveQuit()]])}
+  else{r.pve=Math.max(r.pve||0,lvl-1);dirty=1;try{snd('die')}catch(e){}
+   arPveShowBox('Du föll på nivå '+lvl,'Bästa nivå: '+(r.pve||0)+'. Försök igen på samma nivå eller avsluta.',
+    [['Försöka igen',()=>arPveNext(lvl),1],['Avsluta',()=>arPveQuit()]])}
+  return}
  return _ae.apply(this,arguments)}}
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{const r=arRec();

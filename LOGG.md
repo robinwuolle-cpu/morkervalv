@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v386 · 2026-12-11 · Muse · PvE-arena: valruta + bara spelbara klasser
+
+**Kategorier:** Arena
+
+- Robin (14:27): efter varje vinst eller förlust ska en ruta komma upp — fortsätta/försöka igen/avsluta. Motståndarna ska bara vara de spelbara klasserna.
+- **Valruta:** vinst → "Nivå N klar! +X guld · Bästa nivå" med **Fortsätt** (nästa nivå, grindar 5 s) / **Avsluta** (tillbaka dit du kom ifrån). Förlust → "Du föll på nivå N" med **Försöka igen** (samma nivå, fullt liv) / **Avsluta**. Ingen auto-fortsättning längre; rutan väntar på val och stängs om man lämnar arenan.
+- **Bara spelbara klasser:** motståndare slumpas nu ur CL utan hidden-flagga — Warrior, Paladin, Rogue, Priest, Mage (gäller PvE-stegen och övningsboten). Demon Hunter/Hunter/Warlock/Druid borta som arenamotståndare. Prästen saknades som arenabot och är ny: Psykiskt skrik (fear), Smärta (burn), Kedjeläkning (egen heal).
+- **Test:** probe — klasspoolen exakt de fem spelbara; vinst → ruta → Fortsätt → nivå 2; död → ruta → Försöka igen → samma nivå med fullt liv; vinst → Avsluta → tillbaka i Kronstad. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v385 · 2026-12-11 · Muse · Topplista: Arena PvP + Arena PvE
 
 **Kategorier:** Arena, Topplista
