@@ -801,8 +801,11 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const fh=drawArm(nearX,true),hx2=fh[0],hy2=fh[1];
  if(rightNear){
   drawRightHandGear(fh,nearX);drawGlove(fh,false);
- }else drawShieldArm(fh,false);
- PD(nearX,-29.5);
+  PD(nearX,-29.5);
+ }else{
+  PD(nearX,-29.5);
+  drawShieldArm(fh,false);
+ }
  if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}if(back)backLayer();
  if(mapAge>=.29){
   const width=3+mapUnroll*(hx2-(bh?.[0]??-12)-5);
