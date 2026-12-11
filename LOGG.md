@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v345 · Tydligare synk av chattstatus (ChatGPT)
+- UI och nätverk: Publicera chattstatus vid rotation och fokusbyte. En telefonmarkör syns även när själva posen är skymd.
 ### v344 · Chattpose för hjälten (ChatGPT)
 - Grafik 2D: Hjälten bär vapnet och eventuell sköld på ryggen i stående chatt. Telefon och skrivindikator visas även för andra spelare.
 ### v343 · Skicka-pil i stående chatt (ChatGPT)

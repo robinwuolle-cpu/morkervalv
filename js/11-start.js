@@ -3248,6 +3248,28 @@ atkAimOk=function(){return false};
   if(data?.phone===1||data?.phone===2)look.phone=data.phone;
   return look;
  };
+ // Uppdatera närvaron direkt när chatten byter läge, även mellan spelbilder.
+ const publishPhone=()=>{
+  if(!hero||!Z)return;
+  LKF=lkFull();
+  if(!room)return;
+  presT=-Infinity;
+  pushPresence(performance.now());
+ };
+ const renderHero=drawHero;
+ drawHero=function(x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref){
+  const result=renderHero.apply(this,arguments);
+  // Markören syns även bakifrån och när en annan pose skymmer telefonen.
+  if(ref&&look?.phone&&!dead){
+   g.save();g.translate(x+20,y-(look.mo?77:63));
+   g.fillStyle='#191212';g.strokeStyle='#8cd8ff';g.lineWidth=1;
+   g.beginPath();g.roundRect(-8,-9,16,18,4);g.fill();g.stroke();
+   g.fillStyle='#8cd8ff';g.fillRect(-3,-5,6,9);
+   if(look.phone===2){g.fillStyle='#fff';g.fillRect(-2,Math.sin(tm*10)*2,4,1)}
+   g.restore();
+  }
+  return result;
+ };
  const style=el('style');
  style.textContent=`
  #portraitChat[hidden],body.portraitChatOpen #rot{display:none!important}
@@ -3309,7 +3331,11 @@ atkAimOk=function(){return false};
    placeChat();
    renderChatLog();
   }
+  publishPhone();
  };
+ const publishFocus=()=>{if(!view.hidden)queueMicrotask(publishPhone)};
+ chatIn.addEventListener('focus',publishFocus);
+ chatIn.addEventListener('blur',publishFocus);
  portrait.addEventListener('change',sync);
  window.visualViewport?.addEventListener('resize',fit);
  window.visualViewport?.addEventListener('scroll',fit);
