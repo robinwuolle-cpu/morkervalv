@@ -3240,11 +3240,13 @@ atkAimOk=function(){return false};
  const baseLook=lkFull,decodeLook=fixLook;
  lkFull=function(){
   const look=baseLook.apply(this,arguments);
-  if(!view.hidden)look.phone=document.activeElement===chatIn?2:1;
+  if(document.hidden)look.away=1;
+  else if(!view.hidden)look.phone=document.activeElement===chatIn?2:1;
   return look;
  };
  fixLook=function(data){
   const look=decodeLook.apply(this,arguments);
+  if(data?.away===1)look.away=1;
   if(data?.phone===1||data?.phone===2)look.phone=data.phone;
   return look;
  };
@@ -3346,6 +3348,7 @@ atkAimOk=function(){return false};
  const publishFocus=()=>{if(!view.hidden)queueMicrotask(publishPhone)};
  chatIn.addEventListener('focus',publishFocus);
  chatIn.addEventListener('blur',publishFocus);
+ document.addEventListener('visibilitychange',publishPhone);
  portrait.addEventListener('change',sync);
  window.visualViewport?.addEventListener('resize',fit);
  window.visualViewport?.addEventListener('scroll',fit);
