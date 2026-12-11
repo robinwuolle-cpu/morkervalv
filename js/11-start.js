@@ -61,7 +61,7 @@ const LORE=[
  {d:9,t:['I sin sal väntar Ärkedemonens fyra väktare,','hungriga på själar.']},
  {d:10,t:['Kronstad behöver en hjälte.','Ilvara har kallat på dig.']}];
 const LR={on:0,i:0,t:0,el:null,cv:null,cx:null,last:0,pt:[],stars:null};
-function loreShow(){if(LR.on)return;lsScoreFetch();LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=null;LR.last=performance.now();
+function loreShow(){if(LR.on)return;LR.on=1;LR.i=0;LR.t=0;LR.pt=[];LR.outgoing=null;LR.last=performance.now();
  const ov=el('div',{id:'loreOv',style:'position:fixed;inset:0;z-index:100001;background:#000;touch-action:none;user-select:none'});
  const cv=el('canvas',{style:'position:absolute;inset:0;width:100%;height:100%'});
  const sk=el('button',{type:'button',className:'btn',textContent:'Hoppa över',style:'position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;min-height:40px;opacity:.85'});
@@ -70,7 +70,7 @@ function loreShow(){if(LR.on)return;lsScoreFetch();LR.on=1;LR.i=0;LR.t=0;LR.pt=[
  ov.append(cv,sk);document.body.append(ov);LR.el=ov;LR.cv=cv;LR.cx=cv.getContext('2d');
  LR.stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random()*.75,r:Math.random()*1.4+.3,p:Math.random()*6.28}));
  requestAnimationFrame(loreFrame)}
-function loreEnd(){if(!LR.on)return;lsScoreStop(AC?.currentTime);LR.on=0;LR.outgoing=null;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;}
+function loreEnd(){if(!LR.on)return;LR.on=0;LR.outgoing=null;if(LR.el){const e=LR.el;e.style.transition='opacity .6s';e.style.opacity='0';setTimeout(()=>e.remove(),650)}LR.el=null;}
 // Målpunkt, åkriktning och zoom för varje scen. Det målade området har marginal för kameran.
 const loreCamera=[
  [.50,.45,0,-.013,.09],[.45,.49,.038,0,.06],
@@ -1506,148 +1506,15 @@ const LSND=[
  t=>{lsPad(t,[98,123.5,146.8,196],10,.035,'triangle',1500);lsChoir(t+1,[392,493.9,587.3],8,.012);lsBells(t+2,[784,987.8,1174.7,1568],.45)},
  t=>{lsPad(t,[73.4,103.8,146.8],10,.05,'sawtooth',800);for(let k=0;k<9;k++){const d=.4+k*.6+Math.random()*.3;lsNoise(t+d,.12,{f:2200+Math.random()*2000,q:1,v:.12,rv:.4})}
   lsTone(t+2,2093,5,{v:.012,a:1,rv:.9});for(let k=0;k<20;k++)lsNoise(t+3+Math.random()*5,.03,{f:3000+Math.random()*2500,q:2,v:.05});lsRiser(t+5,3.2,1.2)},
- t=>{lsPad(t,[73.4,110,146.8],10,.045,'sawtooth',400);lsChoir(t+.5,[146.8,220,293.7],9,.016);
-  loreGuardianCue.forEach((cue,i)=>lsHit(t+cue,.62+i*.14))},
- t=>{lsPad(t,[146.8,174.6,220],2.2,.04,'triangle',1400);lsPad(t+2,[116.5,146.8,174.6],1.6,.04,'sawtooth',1400);lsPad(t+3.5,[130.8,164.8,196],1.3,.04,'sawtooth',1600);
-  lsRiser(t+2.8,loreTitleCue-2.8,.85);lsHit(t+loreTitleCue,1.15);
-  lsPad(t+loreTitleCue,[73.4,146.8,185,220,293.7],5.4,.052,'sawtooth',1900);
-  lsChoir(t+loreTitleCue,[293.7,370,440],5.4,.018);lsBells(t+loreTitleCue+.2,[1174.7,1480,1760],.25)}];
-/* ===== lore: melodi + små ljudeffekter per scen (ovanpå befintliga pads/röst) ===== */
-const lsF=m=>440*Math.pow(2,(m-69)/12);
-function lsLead(t,m,du,v,type){v=(v||.06)*1.9;const f=lsF(m);
- lsTone(t,f,du,{type:type||'triangle',v:v||.06,a:.09,sus:.55,rv:.65});
- lsTone(t,f*2,du*.9,{type:'sine',v:(v||.06)*.32,a:.12,sus:.4,rv:.7});
- lsTone(t,f*1.002,du,{type:'sine',v:(v||.06)*.5,a:.14,sus:.5,det:6,rv:.6})}
-function lsHarp(t,m,v){v=(v||.05)*1.9;const f=lsF(m);
- lsTone(t,f,1.6,{type:'triangle',v:v||.05,a:.005,sus:.12,rv:.7});
- lsTone(t,f*2,1,{v:(v||.05)*.25,a:.005,sus:.1,rv:.7});
- lsTone(t,f*3,.6,{v:(v||.05)*.1,a:.005,sus:.08,rv:.7})}
-// Övertonen på den korta bastonen ger pulsen kontur även på små högtalare.
-function lsPulse(t,m,v){
- const f=lsF(m);
- lsTone(t,f,.35,{type:'triangle',v,a:.018,sus:.24,lp:700,rv:.12});
- lsTone(t,f*2,.24,{v:v*.32,a:.016,sus:.22,rv:.12});
-}
-function lsDrop(t,v){lsTone(t,1150,.22,{v:v||.05,f2:420,fd:.18,rv:.85})}
-function lsBird(t,v){const f=2600+Math.random()*900;
- lsTone(t,f,.14,{v:v||.028,f2:f*1.35,fd:.07,rv:.4});
- lsTone(t+.16,f*1.15,.12,{v:(v||.028)*.8,f2:f*.9,fd:.08,rv:.4})}
-function lsCrackle(t,n,span,f0,v){for(let i=0;i<n;i++)
- lsNoise(t+Math.random()*span,.03+Math.random()*.05,{f:(f0||1600)+Math.random()*1800,q:1.4,v:(v||.06)*(0.5+Math.random()*.8),rv:.35})}
-function lsChain(t,v){[1244,1866,2489,3322].forEach((f,i)=>
- lsTone(t+i*.03,f,.5-i*.08,{v:(v||.04)*(1-i*.2),a:.002,sus:.08,rv:.6}))}
-function lsWind(t,du,v){lsNoise(t,du,{f:420,f2:900,q:.7,v:v||.05,a:du*.4,sus:.5,rv:.4});
- lsNoise(t+du*.4,du*.6,{f:800,f2:380,q:.7,v:(v||.05)*.7,a:du*.25,sus:.4,rv:.4})}
-const LSND0=LSND.slice();
-// 0 Valvet: långsam mystisk melodi, vattendroppar i grottan
-LSND[0]=t=>{LSND0[0](t);
- [[62,1.2,2.2],[65,3.6,2],[69,5.8,2.4],[67,8.2,2.6]].forEach(([m,d,du])=>lsLead(t+d,m,du,.05));
- [0.8,2.9,5.1,7.4].forEach(d=>lsDrop(t+d,.045));
- lsWind(t+1,7,.028)};
-// 1 Gyllene städer: varm harpmelodi i dur, fåglar, avlägsna klockor
-LSND[1]=t=>{LSND0[1](t);
- [[62,0],[66,0.55],[69,1.1],[74,1.65],[73,2.6],[69,3.15],[66,3.7],[62,4.25],
-  [64,5.4],[69,5.95],[74,6.5],[76,7.05],[74,7.9]].forEach(([m,d])=>lsHarp(t+.6+d,m,.052));
- [1.4,3.4,5.8].forEach(d=>lsBird(t+d,.026));
- lsTone(t+6.8,lsF(50),2.6,{v:.035,a:.01,sus:.1,rv:.85})};
-// 2 Fallet: fallande melodi, muller och eldsprassel
-LSND[2]=t=>{LSND0[2](t);
- [[69,.4,1.4],[67,1.9,1.2],[65,3.2,1.2],[63,4.5,1.4],[62,6,2.6]].forEach(([m,d,du])=>lsLead(t+d,m,du,.062,'sawtooth'));
- lsNoise(t+.3,3.2,{ft:'lowpass',f:120,f2:55,v:.3,a:.4,sus:.6,rv:.4});
- [2.2,2.95,3.7,4.45,5.2,5.7,6.2,6.7].forEach((cue,i)=>lsPulse(t+cue,i<4?38:36,i%2===0?.077:.047));
- lsCrackle(t+1,26,7,900,.05);
- lsNoise(t+5.2,1.6,{ft:'lowpass',f:200,f2:60,v:.34,a:.15,sus:.5,rv:.45})};
-// 3 Nidhögg: låg flöjtmelodi, vind, avlägset drakskri
-LSND[3]=t=>{LSND0[3](t);
- [[62,1,2],[60,3.1,1.8],[58,5,1.8],[57,6.9,2.6]].forEach(([m,d,du])=>lsLead(t+d,m,du,.055,'sine'));
- lsWind(t+.5,8,.05);
- lsTone(t+4.6,880,1.5,{type:'sawtooth',v:.02,lp:1400,f2:520,fd:1.4,a:.35,sus:.4,rv:.85})};
-// 4 Kronstad: hoppfull melodi, vindspel, kvällsfåglar
-LSND[4]=t=>{LSND0[4](t);
- [[67,1,1.6],[71,2.7,1.5],[74,4.3,1.9],[72,6.3,1.5],[69,7.9,2.4]].forEach(([m,d,du])=>lsLead(t+d,m,du,.05));
- [2.2,4.9,7.1].forEach(d=>lsHarp(t+d,86+((d*10)|0)%5,.02));
- lsBird(t+3.6,.02);lsWind(t+1,7,.024)};
-// 5 Sigiller: spänd melodi, isknäpp vänster, eld höger
-LSND[5]=t=>{LSND0[5](t);
- [[63,1,.9],[62,2,.9],[61,3,.9],[62,4,1.6],[65,5.8,1.2],[63,7.1,2]].forEach(([m,d,du])=>lsLead(t+d,m,du,.05,'sawtooth'));
- [.65,1.45,2.2,3.7,4.8,5.8,7.1].forEach(cue=>lsNoise(t+cue,.16,{f:3400+Math.random()*1600,q:6,v:.07,rv:.6}));
- lsCrackle(t+2,30,6.5,1100,.045);
- lsTone(t+5.4,1568,1.8,{v:.03,a:.01,sus:.08,rv:.9})};
-// 6 Väktarna: tung pedalton, kedjor och fackelsprassel vid varje väktare
-LSND[6]=t=>{LSND0[6](t);
- const motif=[50,53,57,50];
- loreGuardianCue.forEach((cue,i)=>{
-  lsLead(t+cue,motif[i],1.28,.054,'sawtooth');
-  lsChain(t+cue,.036+i*.004);
-  lsCrackle(t+cue,6,1.1,1300,.038);
-  lsPulse(t+cue,38,.079);lsPulse(t+cue+.675,45,.052);
- });
- lsLead(t+6.25,45,2.4,.053);
- [6.25,6.925,7.6,8.275].forEach(cue=>lsPulse(t+cue,38,.063));
- lsWind(t+.5,9,.03)};
-// 7 Hjälten: huvudtemat fullt ut, fåglar, svärdskimmer vid titeln
-LSND[7]=t=>{LSND0[7](t);
- [[62,.4,1.1],[65,1.6,1.1],[69,2.8,1.3],[74,loreTitleCue,1.7],[78,6.3,1.1],[81,7.45,2.55]]
-  .forEach(([m,d,du])=>lsLead(t+d,m,du,.068));
- [62,65,69,74].forEach((m,i)=>lsHarp(t+loreTitleCue+i*.16,m+12,.034));
- lsBird(t+5.6,.03);lsBird(t+7,.026);
- [5233,6272,7840].forEach((f,i)=>lsTone(t+loreTitleCue+i*.05,f,1.6,{v:.018,a:.004,sus:.1,rv:.85}))};
-
-// Gryning över Kronstad: åtta orkestrerade avsnitt om 12 sekunder i samma fil.
-const lsScoreURL='lore/gryning-over-kronstad.mp3?v=1';
-const lsScoreSlot=12;
-let lsScoreRequest,lsScoreBuffer,lsScoreLoading=false,lsScoreSource;
-function lsScoreFetch(){
- if(!lsScoreRequest)lsScoreRequest=fetch(lsScoreURL)
-  .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
-}
-function lsScoreDecode(){
- if(lsScoreBuffer||lsScoreLoading)return;
- lsScoreFetch();
- lsScoreLoading=true;
- lsScoreRequest.then(data=>data?AC.decodeAudioData(data.slice(0)):null)
-  .then(buffer=>{if(buffer?.duration>=lsScoreSlot*LORE.length-.05)lsScoreBuffer=buffer})
-  .catch(()=>{}).finally(()=>{lsScoreLoading=false});
-}
-function lsScoreStop(t){
- if(!lsScoreSource)return;
- const {source,gain}=lsScoreSource;lsScoreSource=null;
- if(t==null)return;
- gain.gain.cancelScheduledValues(t);
- gain.gain.setTargetAtTime(0,t,.045);
- try{source.stop(t+.23)}catch(e){}
-}
-const lsScoreEffects=[
- t=>{[.8,2.9,5.1,7.4].forEach(d=>lsDrop(t+d,.03));lsWind(t+1,7,.015)},
- t=>{[1.4,3.4,5.8].forEach(d=>lsBird(t+d,.021))},
- t=>{lsHit(t+2.2,.36);lsHit(t+5.2,.45);lsCrackle(t+1,22,6,900,.032)},
- t=>{lsWind(t+.5,7,.026);lsRoar(t+4.4)},
- t=>{lsBird(t+3.6,.02);lsWind(t+1,7,.015)},
- t=>{[.65,1.45,2.2,3.7,4.8,5.8,7.1].forEach(d=>lsNoise(t+d,.16,{f:3900,q:6,v:.05,rv:.6}));
-  lsCrackle(t+2.2,22,5.8,1100,.03)},
- t=>{loreGuardianCue.forEach((d,i)=>{lsChain(t+d,.032+i*.003);lsHit(t+d,.24+i*.07)})},
- t=>{lsBird(t+2,.018);lsBird(t+3.3,.018);lsTone(t+loreTitleCue,2637,.85,{v:.018,rv:.7})}
-];
-LSND.forEach((fallback,i)=>{LSND[i]=t=>{
- if(!lsScoreBuffer){fallback(t);return}
- lsScoreStop(t);
- const source=AC.createBufferSource(),gain=AC.createGain();
- const duration=Math.min(lsScoreSlot,lsScoreBuffer.duration-i*lsScoreSlot);
- const offset=LR.t;
- source.buffer=lsScoreBuffer;source.connect(gain);gain.connect(LR.bus);
- gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.32,t+.12);
- source.onended=()=>{source.disconnect();gain.disconnect();if(lsScoreSource?.source===source)lsScoreSource=null};
- source.start(t,i*lsScoreSlot+offset,duration-offset);
- lsScoreSource={source,gain};
- lsScoreEffects[i](t);
-}});
-
+ t=>{lsPad(t,[55,82.4,110],11,.05,'sawtooth',400);lsChoir(t+.5,[110,164.8,220],10,.018);for(let i=0;i<4;i++){lsHit(t+1+i*1.5,.8+i*.15);lsNoise(t+1+i*1.5,.8,{ft:'lowpass',f:2500,f2:600,v:.12,rv:.4})}},
+ t=>{lsPad(t,[146.8,185,220],2.2,.04,'sawtooth',1400);lsPad(t+2,[116.5,146.8,174.6],1.6,.04,'sawtooth',1400);lsPad(t+3.5,[130.8,164.8,196],1.4,.045,'sawtooth',1600);lsRiser(t+2.8,2,1.3);
+  lsHit(t+4.8,1.6);lsPad(t+4.8,[73.4,146.8,185,220,293.7],7,.06,'sawtooth',2200);lsChoir(t+4.8,[293.7,370,440],7,.02);lsBells(t+5,[1174.7,1480,1760],.25)}];
 // berättarrösten: svensk kvinnoröst om enheten har en
 let lsVoice=null;
 function lsPickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^sv/i.test(v.lang));const fem=/alva|hedvig|klara|sofie|astrid|elin|emma|maja|female|kvinna|google svenska|sv-se-standard-a|sv-se-wavenet-a/i;const nat=/natural|neural|online|google/i;lsVoice=vs.find(v=>nat.test(v.name)&&fem.test(v.name))||vs.find(v=>/google/i.test(v.name))||null}catch(e){lsVoice=null}return lsVoice}
 try{if(window.speechSynthesis){lsPickVoice();speechSynthesis.addEventListener('voiceschanged',lsPickVoice)}}catch(e){}
 function lsSpeak(text){LR.spDone=1;if(!window.speechSynthesis||!(SETG.sfx||SETG.mus))return 0;const v=lsVoice||lsPickVoice();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='sv-SE';if(v)u.voice=v;u.rate=.9;u.pitch=1.08;u.volume=1;LR.spDone=0;u.onend=u.onerror=()=>{LR.spDone=1};speechSynthesis.speak(u);return 1}catch(e){LR.spDone=1;return 0}}
-function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();auInit();if(!LR.bus||LR.bus.context!==AC){LR.bus=AC.createGain();LR.bus.connect(AUD.m)}LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(2.6,AC.currentTime);LR.scoreDeadline=performance.now()+1400;lsScoreDecode()}catch(e){}}
+function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();auInit();if(!LR.bus||LR.bus.context!==AC){LR.bus=AC.createGain();LR.bus.connect(AUD.m)}LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(2.6,AC.currentTime)}catch(e){}}
 {const _ls=loreShow;loreShow=function(){_ls.apply(this,arguments);LORE.forEach((s,i)=>s.d=LR.base[i]);LR.said=-1;const act=navigator.userActivation&&navigator.userActivation.isActive;LR.wait=act?0:1;if(!LR.wait)lsStart();
  if(LR.el){LR.el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();return}try{speechSynthesis.cancel()}catch(e2){}LR.spDone=1},true);LR.el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();auUnlock();lsStart()}},true)}}}
 {const _le=loreEnd;loreEnd=function(){try{speechSynthesis.cancel()}catch(e){}try{if(LR.bus&&AC){LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(LR.bus.gain.value,AC.currentTime);LR.bus.gain.linearRampToValueAtTime(0,AC.currentTime+1.2)}}catch(e){}LR.wait=0;return _le.apply(this,arguments)}}
@@ -1657,9 +1524,6 @@ function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.A
   const fs=Math.max(30,Math.min(78,w/10));c.textAlign='center';c.textBaseline='middle';c.font='800 '+fs+'px Cinzel,serif';c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=18;c.fillStyle='#f6dca0';c.fillText('MÖRKERVALV',w/2,h*.4);c.shadowBlur=0;
   c.globalAlpha=.55+.45*Math.sin(tm*3);c.font='700 '+Math.max(14,fs*.28)+'px "Alegreya Sans",sans-serif';c.fillStyle='#fff1d8';c.fillText('Tryck för att börja',w/2,h*.4+fs*.9);c.globalAlpha=.6;c.font='600 '+Math.max(11,fs*.18)+'px "Alegreya Sans",sans-serif';c.fillText(lsVoice?'🔊 Med ljud och berättarröst':'🔊 Med ljud',w/2,h*.4+fs*1.45);c.globalAlpha=1;
   LR.last=now;requestAnimationFrame(loreFrame);return}
- // Ge partituret en kort chans att avkodas medan öppningsbilden visas.
- if(LR.i===0&&LR.said<0&&AC?.state==='running'&&lsScoreLoading&&now<LR.scoreDeadline){
-  LR.t=Math.min(LR.t,.16);return _lf.apply(this,arguments)}
  // ny scen: musik och röst
  if(LR.said!==LR.i&&LORE[LR.i]){if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}if(LR.t>1.5)LR.said=LR.i;else return _lf.apply(this,arguments)}LR.said=LR.i;const S=LORE[LR.i];try{if(AC?.state==='running'&&LR.bus)LSND[LR.i](AC.currentTime+.05)}catch(e){}const txt=S.t.join(' ');if(lsSpeak(txt))S.d=Math.max(LR.base[LR.i],txt.length/12.5+1.6)}
  // vänta in rösten innan scenen tonar ut

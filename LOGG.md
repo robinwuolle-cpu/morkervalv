@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Återställ LSND-originalmusik | `js/11-start.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v403 · 2026-12-11 · ChatGPT · Originalmusiken tillbaka i lore-cinematicen
+
+**Kategorier:** Ljud
+
+- Återställer originalets åtta arrangemang från `const LSND=` i v394. Tar bort v395:s extra melodilager och uppspelningen av det separata MP3-spåret.
+- Behåller berättarröst och duckning. Scenljudet schemaläggs bara när AudioContext kör, även med spelets Musik av.
+- **Test:** Chromium, `test.html`, 844×390. Alla åtta scener genomspelade och granskade via skärmbilder. WebAudio schemalägger originalets ljud per scen.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### 2026-12-11 · ChatGPT · Återställer originalets LSND
 
 Arbete påbörjat på Robins begäran.
