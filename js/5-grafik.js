@@ -641,37 +641,17 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.beginPath();g.ellipse(lk.hd?1.2:0,0,3.55,2.85,0,0,7);fs(gearFlash||color,1.1);
   g.restore();
  };
- // Skölden följer vänster underarm och vänder runt sin kant.
- const shieldFacing=depth+.23;
- const shieldInside=shieldFacing<0;
- const drawShieldArm=(hand,far)=>{
-  const held=lk.sh&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming;
-  if(!held){drawGlove(hand,far);return}
-  if(!shieldInside)drawGlove(hand,far);
-
+ const drawHeldShield=hand=>{
+  if(!lk.sh||dead||phone||resting||juggle||bagPose||mapStow!=null||swimming)return;
   const [x,y,elbowX,elbowY]=hand;
   const anchorX=x+(elbowX-x)*.24+depth*L*2.7;
   const anchorY=y+(elbowY-y)*.24-2.7;
-  const projection=Math.min(1,Math.abs(shieldFacing));
   g.save();
   g.translate(anchorX,anchorY);
   g.rotate(-.08+depth*.19+(lk.pb?.12:0));
-  g.scale(.49+.51*projection,.94);
-  if(shieldInside){
-   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash||'#87828a');
-   g.save();g.scale(.86,.87);
-   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash||'#54413d');
-   g.restore();
-   if(!gearFlash){
-    for(const sy of [-4,3]){
-     g.beginPath();g.roundRect(-5.4,sy,10.8,2.5,1.1);fs('#3a2924',.7);
-     g.fillStyle='#bc9d75';g.fillRect(-5,sy+.6,1.2,1.2);g.fillRect(3.8,sy+.6,1.2,1.2);
-    }
-   }
-  }else drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);
+  g.scale(.62+.38*fz,.94);
+  drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);
   g.restore();
-
-  if(shieldInside)drawGlove(hand,far);
  };
 
  const drawRightHandGear=(hand,sx2)=>{
@@ -697,13 +677,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=1-p/.6;
     g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore();
    }
-   drawShieldArm(bh,true);
+   drawGlove(bh,true);
   }else{
    drawRightHandGear(bh,farX);
    drawGlove(bh,true);
   }
  }
  PD(farX,-29.5);
+ if(bh&&rightNear)drawHeldShield(bh);
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(1,breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
  if(back){
@@ -799,14 +780,11 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}g.restore();return}
  const fh=drawArm(nearX,true),hx2=fh[0],hy2=fh[1];
- if(rightNear){
-  drawRightHandGear(fh,nearX);drawGlove(fh,false);
-  PD(nearX,-29.5);
- }else{
-  PD(nearX,-29.5);
-  drawShieldArm(fh,false);
- }
- if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}if(back)backLayer();
+ if(rightNear)drawRightHandGear(fh,nearX);
+ drawGlove(fh,false);PD(nearX,-29.5);
+ if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
+ if(!rightNear)drawHeldShield(fh);
+ if(back)backLayer();
  if(mapAge>=.29){
   const width=3+mapUnroll*(hx2-(bh?.[0]??-12)-5);
   drawMapScroll(hx2-2-width/2,hy2-3,width);
