@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v390 · 2026-12-11 · Muse · PvE-valrutan med handkontroll och tangentbord
+
+**Kategorier:** Arena, Kontroller
+
+- Robin (14:42): med kontroll ska X vara fortsätt och Cirkel avbryta i valrutan efter vinst/förlust; på PC Mellanslag för fortsätt.
+- Valrutan lyssnar nu på: **✕ (knapp 0) / Mellanslag** = första valet (Fortsätt/Försöka igen), **○ (knapp 1) / Esc** = Avsluta. Hintrad i rutan visar det. Knappen måste släppas först — ett hållet anfall när rutan dyker upp bekräftar inte direkt.
+- Mellanslag läses via `spAct` och Esc via `keys` i samma poll som handkontrollen, eftersom spelets egna keydown-lyssnare stoppar händelsen innan den når en vanlig lyssnare.
+- **Test:** probe med falsk handkontroll — hållet X bekräftar inte, X-tryck fortsätter till nivå 2, Mellanslag till nivå 3, Cirkel avslutar till Kronstad. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v389 · 2026-12-11 · Muse · PvE-arena startar på högsta nivån
 
 **Kategorier:** Arena

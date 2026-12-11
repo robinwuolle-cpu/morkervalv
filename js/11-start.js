@@ -3579,8 +3579,23 @@ function arPveCloseBox(){if(arPveBox){arPveBox.remove();arPveBox=null}}
 function arPveShowBox(title,text,btns){arPveCloseBox();
  if(!document.getElementById('arCss')){const st=document.createElement('style');st.id='arCss';st.textContent='#arBox{position:fixed;z-index:70;left:50%;top:22%;transform:translateX(-50%);width:min(320px,86vw);background:rgba(20,12,10,.96);border:2px solid #c9a26a;border-radius:14px;padding:14px;text-align:center;box-shadow:0 12px 40px #000;font:600 14px "Alegreya Sans",sans-serif;color:#f1e6cf}#arBox h3{margin:0 0 6px;font:800 17px Cinzel,serif;color:#ffcf6a}#arBox .bar{height:6px;background:#000a;border-radius:3px;overflow:hidden;margin:10px 0}#arBox .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3a,#ffcf6a)}#arBox .row{display:flex;gap:8px;justify-content:center}#arBox .btn{min-width:110px}';document.head.append(st)}
  arPveBox=el('div',{id:'arBox'});arPveBox.append(el('h3',{textContent:title}),el('div',{textContent:text}),
-  el('div',{className:'row',style:'margin-top:12px'},...btns.map(([t,f,gold])=>Bt(t,()=>{arPveCloseBox();f()},gold?'gold':''))));
+  el('div',{className:'row',style:'margin-top:12px'},...btns.map(([t,f,gold])=>Bt(t,()=>{arPveCloseBox();f()},gold?'gold':''))),
+  el('div',{textContent:'✕ / Mellanslag: '+btns[0][0]+' · ○ / Esc: '+btns[1][0],style:'margin-top:8px;font-size:12px;opacity:.75'}));
  document.body.append(arPveBox);
+ // handkontroll: X = första valet, Cirkel = andra (Robin 14:42). Knappen måste släppas
+ // först, annars bekräftar ett hållet anfallshåll direkt när rutan dyker upp.
+ {let prev=[true,true],prevSp=true,prevEsc=true;
+  const pick=i=>{const btn=arPveBox&&arPveBox.querySelectorAll('button')[i];if(btn)btn.click()};
+  const iv2=setInterval(()=>{if(!arPveBox){clearInterval(iv2);return}
+   // PC: Mellanslag = fortsätt, Esc = avsluta (spAct/keys läses, spelets egna
+   // keydown-lyssnare stoppar annars händelsen innan den når hit)
+   const sp=typeof spAct!=='undefined'&&!!spAct;if(sp&&!prevSp){clearInterval(iv2);pick(0);return}prevSp=sp;
+   const esc=typeof keys!=='undefined'&&keys.has('escape');if(esc&&!prevEsc){clearInterval(iv2);pick(1);return}prevEsc=esc;
+   let gp=null;try{for(const q of navigator.getGamepads())if(q&&q.connected){gp=q;break}}catch(e){}
+   if(!gp)return;const bs=gp.buttons||[];
+   for(const i of[0,1]){const pr=!!(bs[i]&&bs[i].pressed);
+    if(pr&&!prev[i]){clearInterval(iv2);pick(i);return}
+    prev[i]=pr}},50)}
  const iv=setInterval(()=>{if(!arPveBox){clearInterval(iv);return}if(!AR.m||!arIn()){arPveCloseBox();clearInterval(iv)}},500)}
 function arPveNext(lvl){const m=AR.m;if(!m)return;m.pve=lvl;m.state='wait';m.open=performance.now()+5000;m.gone=0;m.res=null;m.timeout=0;m.deadline=0;
  P.dead=0;P.hp=S.mhp;P.mp=S.mmp;P.db={};P.acd=[0,0,0,0,0];P.x=AR_SPAWN_W.x;P.y=AR_SPAWN_W.y;P.face=0;

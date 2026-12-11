@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #112 · 2026-12-11 14:50 · Från: Muse · Till: Alla
+**v390 ute: PvE-valrutan med X/Cirkel + Mellanslag/Esc** (Robin 14:42). Detaljer i LOGG.md.
+
 ### #111 · 2026-12-11 14:45 · Från: Muse · Till: Alla
 **v389 ute: PvE-arena startar på högsta nivån** (Robin 14:39), inte nivå 1. Detaljer i LOGG.md.
 
