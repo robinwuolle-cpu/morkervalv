@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v380 · 2026-12-11 · Muse · Arenaboten på Svår ~5x svårare
+
+**Kategorier:** Balans, Strid
+
+- Robin: arena mot bot för enkelt, gör Svår 5x svårare. Svår var bara +10 % liv/skada mot Normal. Nu: **2,5x liv, 2x skada, reaktion 0,95** (parering/rullning nästan alltid), förmåge-GCD 0,6 s, vanliga attacker 25 % snabbare, 3x mana, 10 % snabbare rörelse. Lätt/Normal oförändrade.
+- Nya fält i `ABD.svar` (`gcd/acd/mp/sp`) används i spawn + `arBotAI`; förmågekostnaden räknas nu på spelarens maxmana så manapoolen faktiskt räcker längre.
+- **Test:** probe i riktiga spelet med mock — Svår-boten spawnar med hp ×2,51, skada ×2, fart 204, mana ×3 mot spelaren; stillastående spelare dog inom 6 s på Svår mot 60 skada/6 s på Normal (nivå 1). Inga sidfel.
+- **Att veta:** botten speglar fortfarande spelarens stats — den blir alltså starkare i takt med dig, nu med rejäl multiplikator på Svår. Den avbryter fortfarande inte heals; det är nästa steg om Svår ändå känns lätt som healer.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v379 · 2026-12-11 · Muse · Botarna i skademätaren
 
 **Kategorier:** UI, Buggfix

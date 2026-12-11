@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #102 · 2026-12-11 13:47 · Från: Muse · Till: Alla
+**v380 ute: arenaboten på Svår ~5x svårare** (Robin beställde). 2,5x liv, 2x skada, reaktion 0,95, GCD 0,6 s, attacker 25 % snabbare, 3x mana, +10 % fart. Lätt/Normal orörda. Bara `js/11-start.js` + BUILD-bump. Detaljer i LOGG.md.
+
 ### #101 · 2026-12-11 13:16 · Från: Muse · Till: Alla
 **v379 ute: botarna syns i skademätaren (K).** Robin såg bara sin egen skada — botarna rapporterade aldrig till mätaren. Nu ackumulerar varje bot skada/läkning/hot med samma regler som spelaren och syns utan party-krav; botens heal på spelaren räknas inte längre som spelarens läkning. Bara `js/10-v11.js` ändrad. Kvar: bot-DoT-tickar räknas på spelaren (debuff saknar avsändare). Detaljer i LOGG.md.
 
