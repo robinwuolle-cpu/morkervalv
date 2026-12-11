@@ -1533,7 +1533,7 @@ let lsVoice=null;
 function lsPickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^sv/i.test(v.lang));const fem=/alva|hedvig|klara|sofie|astrid|elin|emma|maja|female|kvinna|google svenska|sv-se-standard-a|sv-se-wavenet-a/i;const nat=/natural|neural|online|google/i;lsVoice=vs.find(v=>nat.test(v.name)&&fem.test(v.name))||vs.find(v=>/google/i.test(v.name))||null}catch(e){lsVoice=null}return lsVoice}
 try{if(window.speechSynthesis){lsPickVoice();speechSynthesis.addEventListener('voiceschanged',lsPickVoice)}}catch(e){}
 function lsSpeak(text){LR.spDone=1;if(!window.speechSynthesis||!(SETG.sfx||SETG.mus))return 0;const v=lsVoice||lsPickVoice();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='sv-SE';if(v)u.voice=v;u.rate=.9;u.pitch=1.08;u.volume=1;LR.spDone=0;u.onend=u.onerror=()=>{LR.spDone=1};speechSynthesis.speak(u);return 1}catch(e){LR.spDone=1;return 0}}
-function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();auInit();if(!LR.bus||LR.bus.context!==AC){LR.bus=AC.createGain();LR.bus.connect(AUD.m)}LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(SETG.mus?2.6:0,AC.currentTime)}catch(e){}}
+function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();auInit();if(!LR.bus||LR.bus.context!==AC){LR.bus=AC.createGain();LR.bus.connect(AUD.m)}LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(2.6,AC.currentTime)}catch(e){}}
 {const _ls=loreShow;loreShow=function(){_ls.apply(this,arguments);LORE.forEach((s,i)=>s.d=LR.base[i]);LR.said=-1;const act=navigator.userActivation&&navigator.userActivation.isActive;LR.wait=act?0:1;if(!LR.wait)lsStart();
  if(LR.el){LR.el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();return}try{speechSynthesis.cancel()}catch(e2){}LR.spDone=1},true);LR.el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')return;if(LR.wait){e.stopImmediatePropagation();auUnlock();lsStart()}},true)}}}
 {const _le=loreEnd;loreEnd=function(){try{speechSynthesis.cancel()}catch(e){}try{if(LR.bus&&AC){LR.bus.gain.cancelScheduledValues(AC.currentTime);LR.bus.gain.setValueAtTime(LR.bus.gain.value,AC.currentTime);LR.bus.gain.linearRampToValueAtTime(0,AC.currentTime+1.2)}}catch(e){}LR.wait=0;return _le.apply(this,arguments)}}
@@ -1544,7 +1544,7 @@ function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.A
   c.globalAlpha=.55+.45*Math.sin(tm*3);c.font='700 '+Math.max(14,fs*.28)+'px "Alegreya Sans",sans-serif';c.fillStyle='#fff1d8';c.fillText('Tryck för att börja',w/2,h*.4+fs*.9);c.globalAlpha=.6;c.font='600 '+Math.max(11,fs*.18)+'px "Alegreya Sans",sans-serif';c.fillText(lsVoice?'🔊 Med ljud och berättarröst':'🔊 Med ljud',w/2,h*.4+fs*1.45);c.globalAlpha=1;
   LR.last=now;requestAnimationFrame(loreFrame);return}
  // ny scen: musik och röst
- if(LR.said!==LR.i&&LORE[LR.i]){LR.said=LR.i;const S=LORE[LR.i];try{if(AC&&LR.bus&&SETG.mus)LSND[LR.i](AC.currentTime+.05)}catch(e){}const txt=S.t.join(' ');if(lsSpeak(txt))S.d=Math.max(LR.base[LR.i],txt.length/12.5+1.6)}
+ if(LR.said!==LR.i&&LORE[LR.i]){if(AC&&AC.state!=='running'){try{AC.resume()}catch(e){}if(LR.t>1.5)LR.said=LR.i;else return _lf.apply(this,arguments)}LR.said=LR.i;const S=LORE[LR.i];try{if(AC&&LR.bus)LSND[LR.i](AC.currentTime+.05)}catch(e){}const txt=S.t.join(' ');if(lsSpeak(txt))S.d=Math.max(LR.base[LR.i],txt.length/12.5+1.6)}
  // vänta in rösten innan scenen tonar ut
  const S=LORE[LR.i];if(S&&!LR.spDone&&LR.t>S.d-1.1&&LR.t<S.d+12)LR.t=S.d-1.1;
  return _lf.apply(this,arguments)}}
@@ -1552,7 +1552,7 @@ function lsStart(){LR.wait=0;LR.i=0;LR.t=0;LR.said=-1;try{if(!AC)AC=new(window.A
 /* loren: inspelad berättarröst (en fil per scen) */
 const LVA=[];let lvCur=null;
 function lvLoad(){if(LVA.length)return;for(let i=0;i<8;i++){const a=new Audio('lore/'+(i+1)+'.mp3?v='+BUILD);a.preload='auto';LVA.push(a)}}
-function lvDuck(on){try{if(!LR.bus||!AC)return;const g=LR.bus.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(SETG.mus?(on?1.15:2.6):0,t+.4)}catch(e){}}
+function lvDuck(on){try{if(!LR.bus||!AC)return;const g=LR.bus.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?1.15:2.6,t+.4)}catch(e){}}
 function lvStop(){if(lvCur){try{lvCur.pause()}catch(e){}lvCur=null}lvDuck(false)}
 lsVoice=lsVoice||{name:'inspelad'};
 lsSpeak=function(){lvStop();LR.spDone=1;if(!(SETG.sfx||SETG.mus))return 0;const a=LVA[LR.i];if(!a)return 0;try{a.currentTime=0;a.volume=1;LR.spDone=0;lvCur=a;a.onended=()=>{if(lvCur===a){LR.spDone=1;lvCur=null;lvDuck(false)}};const p=a.play();if(p&&p.catch)p.catch(()=>{LR.spDone=1;lvCur=null;lvDuck(false)});lvDuck(true);if(a.duration&&isFinite(a.duration))setTimeout(()=>{const S=LORE[LR.i];if(S)S.d=Math.max(S.d,a.duration+1.3)},0);return 1}catch(e){LR.spDone=1;return 0}};

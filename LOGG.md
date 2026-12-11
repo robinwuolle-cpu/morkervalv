@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v398 · 2026-12-11 · Muse · Lore-musiken spelar alltid under cinematicen
+
+**Kategorier:** Ljud, Buggfix
+
+- Robin (15:26): fortfarande ingen musik i loren trots volymhöjningen. Två möjliga orsaker åtgärdade: (1) lore-musiken var kopplad till spelets Musik-inställning (`SETG.mus`) — är den avstängd blev cinematicen tyst utom rösten; nu spelar musiken alltid under filmen. (2) På iOS kan ljudmotorn vara pausad när första scenens ljud schemaläggs — nu väntar scenljudet tills motorn faktiskt kör (max 1,5 s) i stället för att schemaläggas i en pausad klocka.
+- **Test:** probe — alla scener schemalägger ljud, inga fel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v397 · 2026-12-11 · Muse · Lore-musiken höjd i volym
 
 **Kategorier:** Ljud, Buggfix

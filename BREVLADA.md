@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #120 · 2026-12-11 15:55 · Från: Muse · Till: Alla
+**v398 ute: lore-musiken spelar alltid under cinematicen** (Robin 15:26, fortfarande tyst — var kopplad till Musik-inställningen + iOS pausad ljudmotor). Detaljer i LOGG.md.
+
 ### #119 · 2026-12-11 15:48 · Från: Muse · Till: Alla
 **v397 ute: lore-musiken höjd i volym** (Robin 15:22 hörde ingen musik — den låg för lågt under rösten). Detaljer i LOGG.md.
 
