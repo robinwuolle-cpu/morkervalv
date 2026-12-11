@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v358 · Valvavsked, kartpose och lutad bortapose (ChatGPT)
+- Grafik 2D: Vid flikbyte lutar sig hjälten bakåt med händerna mot marken och slutna ögon.
+- Grafik 2D: En portal öppnas vid frånkoppling. Hjälten landar på rumpan, griper kanten och försvinner ner i Valvet. Hjälmen studsar efter.
+- UI, Nätverk: Kartans huvud visar hur hjälten lägger utrustningen över axeln och rullar ut en karta. Samma pose visas i världen hos andra spelare när kartan är öppen.
 ### v357 · Lugn sittpose vid flikbyte (ChatGPT)
 - Grafik 2D: Hjälten går ner i en stilla sittpose med slutna ögon och händerna vilande. Vapenutrustningen bärs på ryggen.
 ### v356 · Samma animation när spelaren stänger spelet (ChatGPT)

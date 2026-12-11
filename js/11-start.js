@@ -3240,29 +3240,79 @@ atkAimOk=function(){return false};
  chatF.before(formHome);
  const view=el('section',{id:'portraitChat',ariaLabel:'Chatt',hidden:true},header,channelList);
  document.body.append(view);
+ const mapPanelOpen=()=>pnlK==='map'&&!pnl.hidden;
  const baseLook=lkFull,decodeLook=fixLook;
  lkFull=function(){
   const look=baseLook.apply(this,arguments);
   if(document.hidden)look.away=1;
   else if(!view.hidden)look.phone=document.activeElement===chatIn?2:1;
+  else if(mapPanelOpen())look.map=1;
   return look;
  };
  fixLook=function(data){
   const look=decodeLook.apply(this,arguments);
   if(data?.away===1)look.away=1;
   if(data?.phone===1||data?.phone===2)look.phone=data.phone;
+  if(data?.map===1)look.map=1;
   return look;
  };
- // Uppdatera närvaron direkt när chatten byter läge, även mellan spelbilder.
- const publishPhone=()=>{
+ const publishPose=()=>{
   if(!hero||!Z)return;
   LKF=lkFull();
   if(!room)return;
   presT=-Infinity;
   pushPresence(performance.now());
  };
- const renderHero=drawHero,phoneStarted=new WeakMap();
+ const mapPreview=el('canvas',{width:144,height:104,hidden:true,'aria-hidden':'true',
+  style:'width:66px;height:48px;margin-left:auto;pointer-events:none'});
+ $('#pnlX').before(mapPreview);
+ const mapCtx=mapPreview.getContext('2d');
+ let mapOpenedAt=0,mapPreviewFrame=0;
+ function renderMapPreview(now){
+  mapPreviewFrame=0;
+  if(!hero||!mapPanelOpen()){mapPreview.hidden=true;return}
+  const age=(now-mapOpenedAt)/1000;
+  const previous=g;
+  g=mapCtx;
+  mapCtx.clearRect(0,0,mapPreview.width,mapPreview.height);
+  try{drawMapHero(71,99,hero.cls,hero.race,{...LK,ap:hero.app},.42,0,now/1000,age)}
+  finally{g=previous}
+  if(age<1)mapPreviewFrame=requestAnimationFrame(renderMapPreview);
+ }
+ function syncMapPanel(wasOpen){
+  const active=!!hero&&mapPanelOpen();
+  if(active===wasOpen)return;
+  mapPreview.hidden=!active;
+  cancelAnimationFrame(mapPreviewFrame);
+  mapPreviewFrame=0;
+  if(active){
+   mapOpenedAt=performance.now();
+   mapPreviewFrame=requestAnimationFrame(renderMapPreview);
+  }
+  publishPose();
+ }
+ const openPanel=openPnl,closePanel=closePnl;
+ openPnl=function(){
+  const wasOpen=mapPanelOpen();
+  const result=openPanel.apply(this,arguments);
+  syncMapPanel(wasOpen);
+  return result;
+ };
+ closePnl=function(){
+  const wasOpen=mapPanelOpen();
+  const result=closePanel.apply(this,arguments);
+  syncMapPanel(wasOpen);
+  return result;
+ };
+ const renderHero=drawHero,phoneStarted=new WeakMap(),mapStarted=new WeakMap();
  drawHero=function(x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref){
+  const reading=ref&&look?.map&&!look.away&&!look.phone&&!dead;
+  if(reading){
+   if(!mapStarted.has(ref))mapStarted.set(ref,ref===P?mapOpenedAt/1000:tm);
+   if(!look.fo&&!look.mo&&!look.sw&&!look.cc&&!look.gx&&look.rl==null&&!look.pb&&!look.sm&&!(sw>0)&&!(spin>0)){
+    return drawMapHero(x,y,cls,race,look,f,hurt,tm,tm-mapStarted.get(ref));
+   }
+  }else if(ref)mapStarted.delete(ref);
   const active=ref&&look?.phone&&!dead;
   if(active&&!look.fo&&!look.gx&&look.rl==null&&!look.pb&&!look.sw&&!(sw>0)&&!(spin>0)){
    if(!phoneStarted.has(ref))phoneStarted.set(ref,tm);
@@ -3346,12 +3396,12 @@ atkAimOk=function(){return false};
    placeChat();
    renderChatLog();
   }
-  publishPhone();
+  publishPose();
  };
- const publishFocus=()=>{if(!view.hidden)queueMicrotask(publishPhone)};
+ const publishFocus=()=>{if(!view.hidden)queueMicrotask(publishPose)};
  chatIn.addEventListener('focus',publishFocus);
  chatIn.addEventListener('blur',publishFocus);
- document.addEventListener('visibilitychange',publishPhone);
+ document.addEventListener('visibilitychange',publishPose);
  portrait.addEventListener('change',sync);
  window.visualViewport?.addEventListener('resize',fit);
  window.visualViewport?.addEventListener('scroll',fit);
