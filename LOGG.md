@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v361 · Jonglering vid flikbyte (ChatGPT)
+- Grafik 2D, Nätverk: Tre bollar kastas mellan händerna medan fliken är dold. När spelaren återvänder fångas bollarna och stoppas undan. Den sista studsar på huvudet. Fångsten avbryts av rörelse eller strid.
 ### v360 · 2026-12-11 · Muse
 
 **Kategorier:** Buggfix, Strid, Flerspelare, Nätverk

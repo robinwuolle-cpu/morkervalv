@@ -391,7 +391,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(lk.fo&&!dead){drawForm(lk.fo,L,wk,sw,hurt,tm);g.restore();return}
  // movement state
  let mv=false;if(ref){const now=tm;if(ref._lwk!==wk){ref._lwk=wk;ref._mvt=now}mv=now-(ref._mvt||-9)<.12}
- const resting=lk.rest,mapAge=lk.mapAge;
+ const resting=lk.rest,mapAge=lk.mapAge,juggle=lk.juggle;
  const relaxed=resting&&!lk.vault;
  const mapStow=mapAge==null?null:poseEase(mapAge/.24);
  const mapReach=mapStow==null?0:poseEase((mapAge-.27)/.32);
@@ -416,7 +416,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  const spell=ref&&!dead&&!phone&&!swimming&&lk.sm?.[0]===cls?SpellMotion.sample(ref,lk.sm,tm):null;
  if(spell)SpellMotion.canvas(g,spell,Math.PI/2-f,14,SETG.lowfx);
- const mounted=!!(lk.mo&&!dead),sit=(lk.away||em==='sitt'||(lk.gx==='herb'&&!dead))&&!mounted,sk=!!lk.sk&&!mounted&&!dead,run=mv&&!phone&&!rolling&&!swimming&&!spell&&!special&&!lk.pb&&!cc&&!sk&&!mounted&&!sit&&!(sw>0)&&!(spin>0)&&!em&&!dead,RL=run?.27*Math.min(1,Math.abs(Math.cos(f))*1.4):sk?-.65*Math.min(1,Math.abs(Math.cos(f))*1.4):0;
+ const mounted=!!(lk.mo&&!dead),sit=(em==='sitt'||(lk.gx==='herb'&&!dead))&&!mounted,sk=!!lk.sk&&!mounted&&!dead,run=mv&&!phone&&!rolling&&!swimming&&!spell&&!special&&!lk.pb&&!cc&&!sk&&!mounted&&!sit&&!(sw>0)&&!(spin>0)&&!em&&!dead,RL=run?.27*Math.min(1,Math.abs(Math.cos(f))*1.4):sk?-.65*Math.min(1,Math.abs(Math.cos(f))*1.4):0;
  let mountFront=null,mountTransform=null;
  if(mounted){
   if(fly)g.translate(0,-30+Math.sin(tm*3)*4);
@@ -485,7 +485,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   if(!lk.im)GW(64);const wv=mv?Math.sin(tm*12)*2.5:Math.sin(tm*2)*1,tr=(mv?-8:-2)*(1-fz);g.beginPath();g.moveTo(-6,-33);g.lineTo(5,-33);g.quadraticCurveTo(4+tr*.3,-16,tr+6,-3+wv*.5);g.quadraticCurveTo(tr-2,1+wv,tr-11,-2-wv);g.quadraticCurveTo(-10+tr*.4,-18,-6,-33);g.closePath();fs(cc);g.shadowBlur=0;g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1.1;g.beginPath();g.moveTo(-3,-30);g.quadraticCurveTo(-4+tr*.5,-16,tr-3,-1+wv*.3);g.moveTo(1,-30);g.quadraticCurveTo(1+tr*.4,-14,tr+2,-2+wv*.4);g.stroke();g.strokeStyle=lk.m>=2?RAR[Math.min(5,lk.m)].c:'#c9a26a';g.lineWidth=1.3;g.beginPath();g.moveTo(tr+6,-3+wv*.5);g.quadraticCurveTo(tr-2,1+wv,tr-11,-2-wv);g.stroke();
   if(lk.im)for(let k=0;k<3;k++){const t=(tm*.8+k/3)%1;g.fillStyle='rgba(255,230,255,'+(1-t)+')';g.fillRect(tr-6+k*6,-4+t*-24,2,2)}}
  };if(!back)backLayer();
- if((phone||resting||mapStow!=null)&&!back)drawChatGear(wb,wr,lk.sh,mapStow);
+ if((phone||resting||juggle||mapStow!=null)&&!back)drawChatGear(wb,wr,lk.sh,mapStow);
  // ---------- long hair behind ----------
  if(!lk.h||lk.h==='Hjälm'){if(hs===1){const hw=mv?Math.sin(tm*10)*1.5:Math.sin(tm*2)*.6;g.beginPath();g.moveTo(-9,-46);g.quadraticCurveTo(-12,-34,-8+hw,-25);g.lineTo(-2+hw,-27);g.quadraticCurveTo(-4,-36,2,-46);g.closePath();fs(hcolS)}
   else if(hs===2){const hw=mv?Math.sin(tm*11)*3:Math.sin(tm*2)*1;g.beginPath();g.moveTo(-7,-48);g.quadraticCurveTo(-16+hw,-44,-15+hw,-30);g.quadraticCurveTo(-11+hw,-34,-8,-44);g.closePath();fs(hcol);g.fillStyle='#d9a441';g.fillRect(-10,-47,3,3)}}
@@ -495,7 +495,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const handTargets=relaxed?[-12,-20].map((x,i)=>{
   const matrix=g.getTransform(),px=x*resting,py=-22+(17+i)*resting;
   return {x:matrix.a*px+matrix.c*py+matrix.e,y:matrix.b*px+matrix.d*py+matrix.f};
- }):lk.vaultGrip;
+ }):juggle?juggle.hands.map(([x,y])=>M0.transformPoint({x,y})):lk.vaultGrip;
  let ll=[0,0],rl=[0,0];g.save();if(RL){g.translate(0,-13);g.rotate(-RL);g.translate(0,13)}
  if(mounted){limb(1,hipY,.9,7,.2,7,4.2,pants);g.fillStyle=bootc;g.beginPath();g.roundRect(4,-1,7,4,1.5);fs(bootc)}
  else if(resting){
@@ -538,7 +538,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(att&&staff&&p<.6){g.save();g.globalCompositeOperation='lighter';const gl=(1-p/.6);g.globalAlpha=gl;g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore()}}
  PD(-3.5-fz*4.5,-29.5);
  const drawHeldShield=()=>{
-  if(!lk.sh||!bh||dead||phone||resting||mapStow!=null||swimming)return;
+  if(!lk.sh||!bh||dead||phone||resting||juggle||mapStow!=null||swimming)return;
   g.save();
   g.translate(bh[0]-4*Math.max(0,-depth),bh[1]-3+depth*4);
   g.rotate(depth*.55+.12*(1-fz));
@@ -686,7 +686,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  // trail for melee
  if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=22,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;
   const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+14,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-4,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
- if(!lk.nw&&!GX&&!phone&&!resting&&mapStow==null&&!swimming){g.save();g.translate(hx2,hy2);
+ if(!lk.nw&&!GX&&!phone&&!resting&&!juggle&&mapStow==null&&!swimming){g.save();g.translate(hx2,hy2);
  const wc=wr>=2?RAR[wr].c:'#dfe4ea',GL=(x0,len)=>{const gt=(tm*.55+x0*.01)%2.4;if(gt<1&&!SETG.lowfx){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.sin(gt*Math.PI)*.85;g.drawImage(spr('#ffffff'),x0+gt*len-6,-6,12,12);g.restore()}},BL=w=>{const q=g.createLinearGradient(0,-w,0,w);q.addColorStop(0,shadeC(wc,-.4));q.addColorStop(.45,'#ffffff');q.addColorStop(.6,shadeC(wc,.25));q.addColorStop(1,shadeC(wc,-.3));return q};
  if(ranged){const ba=att?fa:carry?carryAngle:.95*(1-fz)+.15*fz;g.rotate(ba);const draw=att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
   g.lineWidth=3.4;g.strokeStyle=OL;g.beginPath();g.arc(-5,0,16,-1.25,1.25);g.stroke();g.strokeStyle=wr>=2?RAR[wr].c:'#8a5a2b';g.lineWidth=2.2;g.stroke();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=.7;g.beginPath();g.arc(-4.4,0,16,-1.1,1.1);g.stroke();g.fillStyle='#3a2414';g.fillRect(9.5,-3,2.4,6);g.strokeStyle='#d9a441';g.lineWidth=.6;g.beginPath();g.moveTo(9.5,-1);g.lineTo(11.9,-1);g.moveTo(9.5,1);g.lineTo(11.9,1);g.stroke();
@@ -731,6 +731,17 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}
+ if(juggle){
+  g.save();g.setTransform(M0);
+  for(const {x,y,color,alpha} of juggle.balls){
+   if(alpha<=0)continue;
+   g.globalAlpha*=alpha;
+   g.beginPath();g.arc(x,y,3.8,0,7);fs(color,1);
+   g.beginPath();g.arc(x-1,y-1.3,1.15,0,7);g.fillStyle='#fff9';g.fill();
+   g.globalAlpha/=alpha;
+  }
+  g.restore();
+ }
  g.restore()}
 // Behåll renderaren med chattposen när de nyare figurstilarna laddas.
 const drawPhonePoseHero=drawHero;
@@ -738,17 +749,59 @@ function drawMapHero(x,y,cls,race,look,f,hurt,tm,age){
  const pose={...look,mapAge:Math.max(0,age),phone:0,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:''};
  drawPhonePoseHero(x,y,cls,race,pose,Math.cos(f)<0?Math.PI-.42:.42,0,0,0,hurt,false,tm,null);
 }
+const JUGGLE_CATCH_TIME=1;
+function jugglePose(time,age){
+ const hands=[[-13,-28],[13,-28]];
+ const balls=['#ff7369','#ffd362','#75dbff'].map((color,i)=>{
+  const phase=(Math.max(0,time)+i*1.6/3)%1.6;
+  const side=phase<.8?-1:1,beat=phase%.8;
+  const flight=Math.min(1,beat/.66);
+  let x=side*(11-24*flight),y=-32-164*flight*(1-flight);
+  if(age==null){
+   if(beat>=.66){
+    y+=3*Math.sin(Math.PI*(beat-.66)/.14);
+    hands[side<0?1:0]=[x,y+4];
+   }
+   return {x,y,color,alpha:1};
+  }
+  const end=i===0?-13:13,catchAt=[.27,.41,.69][i];
+  const pocket=poseEase((age-catchAt)/.23);
+  if(age>=catchAt-.09&&age<catchAt+.23)hands[i===0?0:1]=[end*(1-.54*pocket),-28+14*pocket];
+  const bounce=i===2?.44:0;
+  if(age<bounce){
+   const progress=poseEase(age/bounce);
+   x*=1-progress;y+=(-66-y)*progress;
+  }else if(age<catchAt){
+   if(bounce){x=0;y=-66}
+   const progress=(age-bounce)/(catchAt-bounce);
+   x+=(end-x)*progress;
+   y+=(-32-y)*progress**2;
+   if(bounce)y-=8*Math.sin(Math.PI*progress);
+  }else{
+   x=end*(1-.54*pocket);y=-32+14*pocket;
+  }
+  return {x,y,color,alpha:1-pocket};
+ });
+ return {hands,balls};
+}
+function drawJugglingHero(x,y,cls,race,look,tm,started,returned){
+ const juggle=jugglePose((returned??tm)-started,returned==null?null:tm-returned);
+ drawPhonePoseHero(x,y,cls,race,{...look,juggle,phone:0,em:'',pa:null,tau:0,sk:0},
+  Math.PI/2,0,0,0,0,false,tm,null);
+}
 function drawPeerHero(q,tm){
- const canClimb=!q.dead&&!q.lk.away&&!q.lk.phone&&!q.lk.map&&!q.lk.fo&&!q.lk.mo&&!q.lk.sw&&!q.lk.cc&&!q.lk.gx&&!q.lk.pb&&!q.lk.sm&&q.lk.rl==null&&!(q.swing>0);
- if(drawVaultArrival(q.vaultArrival,q.x,q.y,q.c,q.r,q.lk,q.f,tm,canClimb))return;
- if(q.lk.away&&!q.dead&&!q.lk.fo&&!q.lk.mo&&!q.lk.sw&&!(q.swing>0)){
-  const progress=Math.max(.001,Math.min(1,(tm-(q.awayAt??tm))/.3));
-  const pose={...q.lk,rest:1-(1-progress)**2,phone:0,em:'',gx:null,rl:null,pb:0,pa:null,sm:null,tau:0,sk:0};
-  drawPhonePoseHero(q.x,q.y,q.c,q.r,pose,Math.cos(q.f)<0?Math.PI-.38:.38,0,0,0,0,false,progress*.3,null);
+ const ready=!q.dead&&!q.lk.phone&&!q.lk.map&&!q.lk.fo&&!q.lk.mo&&!q.lk.sw&&!q.lk.cc&&!q.lk.gx&&!q.lk.pb&&!q.lk.sm&&q.lk.rl==null&&!(q.swing>0);
+ if(drawVaultArrival(q.vaultArrival,q.x,q.y,q.c,q.r,q.lk,q.f,tm,ready&&!q.lk.away))return;
+ if(ready&&q.lk.away){
+  drawJugglingHero(q.x,q.y,q.c,q.r,q.lk,tm,q.awayAt??tm);
   return;
  }
- const backFor=tm-(q.backAt??-10),cheer=backFor>=0&&backFor<.85&&!q.dead&&!(q.swing>0)&&!q.lk.sw&&!q.lk.mo;
- drawHero(q.x,q.y,q.c,q.r,cheer?{...q.lk,em:'jubla'}:q.lk,q.f,q.wk,q.swing,0,0,q.dead,tm,q);
+ if(!ready||Math.hypot(q.tx-q.backX,q.ty-q.backY)>2)q.backAt=null;
+ if(q.backAt!=null&&tm-q.backAt<JUGGLE_CATCH_TIME){
+  drawJugglingHero(q.x,q.y,q.c,q.r,q.lk,tm,q.awayAt??q.backAt,q.backAt);
+  return;
+ }
+ drawHero(q.x,q.y,q.c,q.r,q.lk,q.f,q.wk,q.swing,0,0,q.dead,tm,q);
 }
 function drawVaultMouth(opening,age){
  if(opening<=0)return 0;
@@ -953,6 +1006,12 @@ function draw(now){const tm=now/1000;
  if(!GM.on)ents.push({y:P.y,d:()=>{
   const ready=!(P.dead>0||P.hurt>0||P.swing>0||P.spin>0||P.lh||LKF.rl!=null||LKF.pb||LKF.fo||LKF.mo||LKF.sw||LKF.phone||LKF.map||LKF.gx||LKF.cc||LKF.sm);
   if(P.vaultArrival?.z===Z.z&&drawVaultArrival(P.vaultArrival,P.x,P.y,hero.cls,hero.race,LKF,P.face,tm,ready))return;
+  const tab=P.tabJuggle;
+  if(tab&&(tab.z!==Z.z||!ready||Math.hypot(P.x-tab.x,P.y-tab.y)>2||tm-tab.backAt>=JUGGLE_CATCH_TIME))P.tabJuggle=null;
+  if(P.tabJuggle&&tab.backAt!=null){
+   drawJugglingHero(P.x,P.y,hero.cls,hero.race,LKF,tm,tab.awayAt,tab.backAt);
+   return;
+  }
   drawHero(P.x,P.y-(P.lh||0),hero.cls,hero.race,LKF,P.face,P.walk,P.swing,P.spin,P.hurt,P.dead>0,tm,P);
  }});
  if(Z.shrine)ents.push({y:Z.shrine.y,d:()=>drawShrine(Z.shrine,tm)});if(Z.fort&&vis(Z.fort,200))ents.push({y:Z.fort.y,d:()=>drawFort(tm)});

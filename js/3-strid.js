@@ -891,13 +891,15 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   let q=peers.get(p.peer);if(!q||q.z!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:s.x,y:s.y,px:s.x,py:s.y,wk:0,swing:0,lsw:s.sw,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
   q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=s.x;q.ty=s.y;peerSample(q,s);q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Math.max(1,Math.min(60,num(s.l,1)|0));if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=num(s.f);q.hp=Math.max(0,Math.min(1,num(s.hp,1)));q.dead=!!s.d;q.pv=!!s.pv;const wasAway=q.lk?.away;q.lk=fixLook(s.lk);
-  if(q.lk.away&&!wasAway)q.awayAt=now/1000;
+  if(q.lk.away&&!wasAway){q.awayAt=now/1000;q.backAt=null;}
   const returned=lostPeers.delete(p.peer);
   const arrival=Number.isSafeInteger(s.va)&&s.va>0&&q.vaultArrivalId!==s.va;
   if(arrival)q.vaultArrivalId=s.va;
   if((arrival||returned)&&Z?.z===q.z&&!q.dead){
    q.vaultArrival={x:q.x,y:q.y,z:q.z,at:now/1000};
-  }else if(wasAway&&!q.lk.away)q.backAt=now/1000;
+  }else if(wasAway&&!q.lk.away){
+   q.backAt=now/1000;q.backX=s.x;q.backY=s.y;
+  }
   q.gn=clean(s.gn).slice(0,20);q.lf=LFGA[s.lf]?s.lf:'';q.ar=Math.max(0,Math.min(4000,num(s.ar,1500)|0));
   const iv=s.iv&&typeof s.iv==='object'?s.iv:{};q.iv={gs:num(iv.gs)|0,sp:clean(iv.sp).slice(0,20),gu:clean(iv.gu).slice(0,20),ac:num(iv.ac)|0,ar:num(iv.ar,1500)|0,eq:(Array.isArray(iv.eq)?iv.eq:[]).slice(0,8).filter(e=>Array.isArray(e)&&SLN[e[0]]).map(e=>[e[0],clean(e[1]).slice(0,30),Math.max(0,Math.min(4,num(e[2])|0)),num(e[3])|0])};
   q.mt=Array.isArray(s.mt)?s.mt.slice(0,4).map(v=>Math.max(0,num(v))):null;q.ra=raIn(s.ra);q.dr=drIn(s.dr);q.drs=s.drs?1:0;q.b=s.b&&typeof s.b==='object'?{h:num(s.b.h),m:num(s.b.m),x:num(s.b.x),y:num(s.b.y),tg:String(s.b.tg||''),k:num(s.b.k),dd:s.b.dd?1:0,st:Math.max(0,Math.min(3,num(s.b.st)|0)),df:Math.max(0,Math.min(2,num(s.b.df)|0)),pt:num(s.b.pt),ao:(Array.isArray(s.b.ao)?s.b.ao:[]).slice(0,12).map(a=>({i:String(a&&a.i||''),x:num(a&&a.x),y:num(a&&a.y),t:num(a&&a.t)}))}:null;

@@ -3401,7 +3401,14 @@ atkAimOk=function(){return false};
  const publishFocus=()=>{if(!view.hidden)queueMicrotask(publishPose)};
  chatIn.addEventListener('focus',publishFocus);
  chatIn.addEventListener('blur',publishFocus);
- document.addEventListener('visibilitychange',publishPose);
+ document.addEventListener('visibilitychange',()=>{
+  if(hero&&Z){
+   const now=performance.now()/1000;
+   if(document.hidden)P.tabJuggle={awayAt:now,z:Z.z,x:P.x,y:P.y};
+   else if(P.tabJuggle)P.tabJuggle.backAt=now;
+  }
+  publishPose();
+ });
  portrait.addEventListener('change',sync);
  window.visualViewport?.addEventListener('resize',fit);
  window.visualViewport?.addEventListener('scroll',fit);
