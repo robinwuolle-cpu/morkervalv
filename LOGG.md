@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v411 · 2026-12-11 · Muse · Pilar runt vrid-mobilen-symbolen
+
+**Kategorier:** UI, Mobil
+
+- Robin (16:52): pilar med på vrid-symbolen. Två böjda pilar runt den animerade telefonen visar vridriktningen.
+- **Test:** skärmbild stående 390×844. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v410 · 2026-12-11 · Muse · Chatt i stående läge förklaras
 
 **Kategorier:** UI, Mobil

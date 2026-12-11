@@ -3936,14 +3936,23 @@ function selectMenuGesture(label){
  #portraitChat #micB{flex:0 0 44px;min-width:44px;padding:0}
  #portraitChat #chClose,#portraitChat #emoRow{display:none!important}
  #tiltHint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:.85;z-index:1}
- #tiltHint svg{display:block;margin:0 auto 10px;animation:tiltPhone 2.2s ease-in-out infinite;transform-origin:50% 50%}
+ #tiltHint svg{display:block;margin:0 auto 8px}
+ #tiltHint .tiltPh{animation:tiltPhone 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
  #tiltHint div{font:700 17px Cinzel,serif;color:#c9a86a;letter-spacing:.04em}
  @keyframes tiltPhone{0%,25%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
  `;
  document.head.append(style);
  /* vrid-mobilen-symbol i chattfönstret (Robin 16:44) */
  const tilt=el('div',{id:'tiltHint',ariaHidden:'true'});
- tilt.innerHTML='<svg width="54" height="86" viewBox="0 0 54 86"><rect x="3" y="3" width="48" height="80" rx="9" fill="none" stroke="#c9a86a" stroke-width="3"/><rect x="10" y="13" width="34" height="54" rx="3" fill="#c9a86a" opacity=".28"/><circle cx="27" cy="75" r="3.5" fill="#c9a86a"/></svg><div>Du chattar i stående läge</div><div style="font-size:14px;opacity:.85;margin-top:3px">Vrid mobilen för att spela</div>';
+ tilt.innerHTML='<svg width="118" height="118" viewBox="0 0 118 118">'
+ +'<path d="M20 34 A46 46 0 0 1 84 22" fill="none" stroke="#c9a86a" stroke-width="3.5" stroke-linecap="round"/>'
+ +'<path d="M84 10 L86 26 L71 21 Z" fill="#c9a86a"/>'
+ +'<path d="M98 84 A46 46 0 0 1 34 96" fill="none" stroke="#c9a86a" stroke-width="3.5" stroke-linecap="round"/>'
+ +'<path d="M34 108 L32 92 L47 97 Z" fill="#c9a86a"/>'
+ +'<g class="tiltPh"><rect x="40" y="24" width="38" height="70" rx="8" fill="#140e0d" stroke="#c9a86a" stroke-width="3"/>'
+ +'<rect x="46" y="33" width="26" height="46" rx="3" fill="#c9a86a" opacity=".28"/>'
+ +'<circle cx="59" cy="87" r="3" fill="#c9a86a"/></g></svg>'
+ +'<div>Du chattar i stående läge</div><div style="font-size:14px;opacity:.85;margin-top:3px">Vrid mobilen för att spela</div>';
  view.append(tilt);
  const fit=()=>{
   const vv=window.visualViewport;
