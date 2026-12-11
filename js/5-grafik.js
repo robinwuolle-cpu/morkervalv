@@ -382,7 +382,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(lk.fo&&!dead){drawForm(lk.fo,L,wk,sw,hurt,tm);g.restore();return}
  // movement state
  let mv=false;if(ref){const now=tm;if(ref._lwk!==wk){ref._lwk=wk;ref._mvt=now}mv=now-(ref._mvt||-9)<.12}
- const resting=lk.rest,mapAge=lk.mapAge,juggle=lk.juggle;
+ const resting=lk.rest,mapAge=lk.mapAge,juggle=lk.juggle,bagPose=lk.bagPose;
  const relaxed=resting&&!lk.vault;
  const mapStow=mapAge==null?null:poseEase(mapAge/.24);
  const mapReach=mapStow==null?0:poseEase((mapAge-.27)/.32);
@@ -487,7 +487,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   fs(gearFlash||cc);g.shadowBlur=0;g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1.1;g.beginPath();g.moveTo(-3,-30);g.quadraticCurveTo(-4+tr*.5,-16,tr-3,-1+wv*.3);g.moveTo(1,-30);g.quadraticCurveTo(1+tr*.4,-14,tr+2,-2+wv*.4);g.stroke();g.strokeStyle=lk.m>=2?RAR[Math.min(5,lk.m)].c:'#c9a26a';g.lineWidth=1.3;g.beginPath();g.moveTo(tr+6,-3+wv*.5);g.quadraticCurveTo(tr-2,1+wv,tr-11,-2-wv);g.stroke();
   if(lk.im)for(let k=0;k<3;k++){const t=(tm*.8+k/3)%1;g.fillStyle='rgba(255,230,255,'+(1-t)+')';g.fillRect(tr-6+k*6,-4+t*-24,2,2)}}
  };if(!back)backLayer();
- if((phone||resting||juggle||mapStow!=null)&&!back)drawChatGear(wb,wr,lk,c,so,stc,tm,mapStow);
+ if((phone||resting||juggle||bagPose||mapStow!=null)&&!back)drawChatGear(wb,wr,lk,c,so,stc,tm,mapStow);
  // ---------- long hair behind ----------
  if(!lk.h||lk.h==='Hjälm'){if(hs===1){const hw=mv?Math.sin(tm*10)*1.5:Math.sin(tm*2)*.6;g.beginPath();g.moveTo(-9,-46);g.quadraticCurveTo(-12,-34,-8+hw,-25);g.lineTo(-2+hw,-27);g.quadraticCurveTo(-4,-36,2,-46);g.closePath();fs(hcolS)}
   else if(hs===2){const hw=mv?Math.sin(tm*11)*3:Math.sin(tm*2)*1;g.beginPath();g.moveTo(-7,-48);g.quadraticCurveTo(-16+hw,-44,-15+hw,-30);g.quadraticCurveTo(-11+hw,-34,-8,-44);g.closePath();fs(hcol);g.fillStyle='#d9a441';g.fillRect(-10,-47,3,3)}}
@@ -509,7 +509,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const handTargets=relaxed?[-12,-20].map((x,i)=>{
   const matrix=g.getTransform(),px=x*resting,py=-22+(17+i)*resting;
   return {x:matrix.a*px+matrix.c*py+matrix.e,y:matrix.b*px+matrix.d*py+matrix.f};
- }):juggle?juggle.hands.map(([x,y])=>M0.transformPoint({x,y})):lk.vaultGrip;
+ }):(juggle||bagPose)?.hands.map(([x,y])=>M0.transformPoint({x,y}))||lk.vaultGrip;
  let ll=[0,0],rl=[0,0];g.save();if(RL){g.translate(0,-13);g.rotate(-RL);g.translate(0,13)}
  if(mounted)drawFoot(limb(1,hipY,.9,7,.2,7,4.2,pants),0);
  else if(resting){
@@ -563,11 +563,12 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  };
  if(bh)drawGlove(bh,true);
  const drawHeldShield=()=>{
-  if(!lk.sh||!bh||dead||phone||resting||juggle||mapStow!=null||swimming)return;
+  if(!lk.sh||!bh||dead||phone||resting||juggle||bagPose||mapStow!=null||swimming)return;
   g.save();
-  g.translate(bh[0]-4*Math.max(0,-depth),bh[1]-3+depth*4);
+  const profile=poseEase((sv-.5)/.5);
+  g.translate(bh[0]-profile*(lk.pb?-5:4)-4*Math.max(0,-depth),bh[1]-3+depth*4);
   g.rotate(depth*.55+.12*(1-fz));
-  g.scale(.5+.5*fz,.9);
+  g.scale(.35+.65*fz,.9);
   drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);
   if(back){
    g.fillStyle='#3e2920';g.fillRect(-4.5,-5,9,2.2);g.fillRect(-4.5,3,9,2.2);
@@ -575,7 +576,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.restore();
  };
 
- if(back)drawHeldShield();
+ const shieldBehindTorso=back||(sv>.7&&!lk.pb);
+ if(shieldBehindTorso)drawHeldShield();
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(1,breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
  if(back){
@@ -609,7 +611,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  g.restore();
- if(!back)drawHeldShield();
+ if(!shieldBehindTorso)drawHeldShield();
  // ---------- head ----------
  const hy=-44+(resting?0:mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3);
  const headTurn=run?sv:0,hx=1+2.4*headTurn;
@@ -713,7 +715,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  // trail for melee
  if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=22,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;
   const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+14,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-4,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
- if(!lk.nw&&!GX&&!phone&&!resting&&!juggle&&mapStow==null&&!swimming){
+ if(!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
   g.save();g.translate(hx2,hy2);GW(16);
   if(ranged)g.rotate((att?fa:carry?carryAngle:.95*(1-fz)+.15*fz)+Math.PI/2);
   else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.15+depth*.5:-.15)-Math.PI/2);
@@ -748,6 +750,9 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}
+ if(bagPose){
+  g.save();g.setTransform(M0);drawBagProp(bagPose,tm);g.restore();
+ }
  if(juggle){
   g.save();g.setTransform(M0);
   for(const {x,y,color,alpha} of juggle.balls){
@@ -762,6 +767,59 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  g.restore()}
 // Behåll renderaren med chattposen när de nyare figurstilarna laddas.
 const drawPhonePoseHero=drawHero;
+function drawTypingDots(x,y,look,tm){
+ g.save();g.translate(x,y-(look.mo?95:77));
+ g.beginPath();g.roundRect(-12,-5,24,11,4);fs('#211923',1);
+ for(let i=0;i<3;i++){
+  const lift=Math.max(0,Math.sin(tm*11-i*1.35));
+  g.fillStyle=lift>.55?'#bceaff':'#7893aa';g.beginPath();g.arc((i-1)*6,-2*lift,1.65,0,7);g.fill();
+ }
+ g.restore();
+}
+function bagSearchPose(age,closing){
+ const lift=poseEase((age-(closing??0))/.36)*(closing==null?1:1-poseEase(closing/.48));
+ const elapsed=Math.max(0,age-.42),cycleTime=1.35,phase=(elapsed%cycleTime)/cycleTime;
+ const item=closing==null&&age>.42?Math.floor(elapsed/cycleTime)%3:-1;
+ const reach=item<0?0:Math.sin(Math.PI*phase)**1.4;
+ const x=6+5*lift,y=-13-9*lift;
+ return {x,y,lift,item,reach,hands:[[x-10*lift,y-3],[x+5+reach*3,y-3-reach*18]]};
+}
+function drawBagProp(pose,tm){
+ const {x,y,lift,item,reach}=pose;
+ g.save();g.translate(x,y);g.scale(.25+.75*lift,.25+.75*lift);
+ g.globalAlpha*=lift;
+ g.beginPath();g.moveTo(-9,-5);g.quadraticCurveTo(-17,5,-12,16);
+ g.quadraticCurveTo(0,23,12,16);g.quadraticCurveTo(17,5,9,-5);g.closePath();fs('#9c6644',1.5);
+ g.beginPath();g.ellipse(0,-4,10,3.8,0,0,7);fs('#382624',1.4);
+ g.strokeStyle='#d5a862';g.lineWidth=1.3;g.beginPath();g.moveTo(-11,1);g.quadraticCurveTo(0,5,11,1);g.stroke();
+ g.restore();
+ if(item<0||reach<.13)return;
+ g.save();g.translate(x+5+reach*3,y-8-reach*18);g.globalAlpha*=poseEase(reach/.3);
+ if(item===1){
+  g.rotate(-1.3);g.scale(.56,.56);
+  h2weapon('Svärd',0,{},tm,CL.krigare,null);
+ }else{
+  const rabbit=item===0,fur=rabbit?'#e7d6bc':'#77b3ce';
+  if(rabbit){
+   for(const ear of [-1,1]){
+    g.beginPath();g.ellipse(ear*2.7,-8,2,6,ear*.19,0,7);fs(fur,.8);
+   }
+  }else{
+   const flap=Math.sin(tm*18)*2;
+   g.beginPath();g.ellipse(-5,2+flap,6,2.4,.4,0,7);fs('#4489a8',.8);
+  }
+  g.beginPath();g.ellipse(0,1,6.1,5.2,0,0,7);fs(fur,1);
+  g.beginPath();g.arc(2,-3,4.2,0,7);fs(fur,1);
+  g.fillStyle='#211921';g.beginPath();g.arc(3.6,-4,1,0,7);g.fill();
+  if(!rabbit){g.beginPath();g.moveTo(5,-3);g.lineTo(9,-1);g.lineTo(5,0);g.closePath();fs('#e6ab55',.7)}
+ }
+ g.restore();
+}
+function drawBagHero(x,y,cls,race,look,tm,age,closing){
+ const bagPose=bagSearchPose(age,closing);
+ drawPhonePoseHero(x,y,cls,race,{...look,bagPose,phone:0,em:'',pa:null,tau:0,sk:0},
+  Math.PI/2,0,0,0,0,false,tm,null);
+}
 function drawMapHero(x,y,cls,race,look,f,hurt,tm,age){
  const pose={...look,mapAge:Math.max(0,age),phone:0,fo:null,mo:null,gx:null,rl:null,pb:0,sw:0,cc:null,pa:null,sm:null,tau:0,sk:0,em:''};
  drawPhonePoseHero(x,y,cls,race,pose,Math.cos(f)<0?Math.PI-.42:.42,0,0,0,hurt,false,tm,null);
