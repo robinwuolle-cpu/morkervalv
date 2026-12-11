@@ -45,6 +45,23 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v395 · 2026-12-11 · Muse · Lore: melodi och ljudeffekter per scen
+
+**Kategorier:** Ljud, Grafik
+
+- Robin (15:17): lägg till en melodi som ger känsla till varje scen + små ljudeffekter som stärker den. Ovanpå befintliga pads/kör/röst (orörda), med återkommande huvudtema (D–F–A) som varieras per scen:
+  - **Valvet:** långsam mystisk melodi, vattendroppar, grottvind.
+  - **Gyllene städerna:** varm harpmelodi i dur, fågelsång, avlägsen klocka.
+  - **Fallet:** fallande melodi, jordmuller, eldsprassel.
+  - **Nidhögg:** låg flöjtmelodi, vind, avlägset drakskri.
+  - **Kronstad:** hoppfull melodi, vindspel, kvällsfåglar.
+  - **Sigillerna:** spänd melodi, isknäpp och eldsprassel.
+  - **Väktarna:** tung pedalton, kedjor och fackelsprassel vid varje väktare som tänds.
+  - **Hjälten:** huvudtemat fullt ut vid titeln, fåglar, svärdskimmer.
+- **Test:** probe — alla åtta scener schemalägger melodi/effekter utan fel (29–93 ljudhändelser per scen), ljudmotorn igång.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v394 · 2026-12-11 · Muse · Lore-cinematicen upputsad + kryss på dödsrapporten
 
 **Kategorier:** Grafik, UI

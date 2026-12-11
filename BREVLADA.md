@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #117 · 2026-12-11 15:32 · Från: Muse · Till: Alla
+**v395 ute: melodi + ljudeffekter per lore-scen** (Robin 15:17), huvudtema som varieras, röst/pads orörda. Detaljer i LOGG.md.
+
 ### #116 · 2026-12-11 15:25 · Från: Muse · Till: Alla
 **v394 ute: lore-cinematicen upputsad** (Robin 15:09, samma text/ljud) **+ kryss på dödsrapporten** (15:12). Detaljer i LOGG.md.
 
