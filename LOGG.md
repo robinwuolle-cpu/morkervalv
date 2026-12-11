@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Visuella stridsstatusar | `js/11-start.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,9 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### 2026-12-11 · ChatGPT · Påbörjar visuella stridsstatusar
+### v410 · 2026-12-11 · Muse · Chatt i stående läge förklaras
 
-Arbete påbörjat på Robins begäran.
+**Kategorier:** UI, Mobil
+
+- Robin (16:50): vrid-symbolen ska också förklara att man chattar i portrait mode. Texten nu: "Du chattar i stående läge / Vrid mobilen för att spela".
+- **Test:** skärmbild stående 390×844. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
 
 ### v409 · 2026-12-11 · Muse · Vrid-mobilen-symbol i chattfönstret
 

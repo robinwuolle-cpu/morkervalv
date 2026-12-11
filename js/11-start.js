@@ -3943,7 +3943,7 @@ function selectMenuGesture(label){
  document.head.append(style);
  /* vrid-mobilen-symbol i chattfönstret (Robin 16:44) */
  const tilt=el('div',{id:'tiltHint',ariaHidden:'true'});
- tilt.innerHTML='<svg width="54" height="86" viewBox="0 0 54 86"><rect x="3" y="3" width="48" height="80" rx="9" fill="none" stroke="#c9a86a" stroke-width="3"/><rect x="10" y="13" width="34" height="54" rx="3" fill="#c9a86a" opacity=".28"/><circle cx="27" cy="75" r="3.5" fill="#c9a86a"/></svg><div>Vrid mobilen för att spela</div>';
+ tilt.innerHTML='<svg width="54" height="86" viewBox="0 0 54 86"><rect x="3" y="3" width="48" height="80" rx="9" fill="none" stroke="#c9a86a" stroke-width="3"/><rect x="10" y="13" width="34" height="54" rx="3" fill="#c9a86a" opacity=".28"/><circle cx="27" cy="75" r="3.5" fill="#c9a86a"/></svg><div>Du chattar i stående läge</div><div style="font-size:14px;opacity:.85;margin-top:3px">Vrid mobilen för att spela</div>';
  view.append(tilt);
  const fit=()=>{
   const vv=window.visualViewport;
