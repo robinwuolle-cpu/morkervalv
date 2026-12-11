@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v381 · 2026-12-11 · Muse · Arenaboten på Svår ännu tuffare
+
+**Kategorier:** Balans, Strid
+
+- Robin kör full DPS och vann ändå med halva livet kvar mot v380-Svår. Höjt igen: **3,5x liv, 2,4x skada** och botens förmåge-cooldowns halverade på Svår (`cdm:.5` — fler stuns, burst och egen heal). Resten från v380 kvar (reaktion 0,95, GCD 0,6, attacker +25 %, 3x mana, +10 % fart).
+- **Test:** probe med mock — Svår-boten spawnar hp ×3,51, skada ×2,4; stillastående spelare dog inom 6 s. Inga sidfel.
+- **Att veta:** fortfarande spegel av spelarens stats med multiplikator. Känns den fortfarande lätt är nästa steg smartare AI (avbryta, spara burst), inte mer stats.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v380 · 2026-12-11 · Muse · Arenaboten på Svår ~5x svårare
 
 **Kategorier:** Balans, Strid

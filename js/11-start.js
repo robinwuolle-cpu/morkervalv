@@ -899,7 +899,7 @@ function drawDom(m,tm){const d=m.db&&m.db.dom;if(!d)return;const y=m.y-m.r*2-44,
 {const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);try{for(const j of DJ)drawDj(j,tm);for(const m of mobs)if(!m.dead&&m.db&&m.db.dom)drawDom(m,tm)}catch(e){}}}
 
 /* =================== Arenakämpen: en datorstyrd motståndare som spelar som en riktig spelare =================== */
-const ABD={latt:{h:.8,d:.75,re:.15,sm:0,n:'Lätt'},normal:{h:1,d:1,re:.45,sm:1,n:'Normal'},svar:{h:2.5,d:2,re:.95,sm:2,gcd:.6,acd:.75,mp:3,sp:1.1,n:'Svår'} /* Robin 2026-12-11: Svår ~5x svårare */};
+const ABD={latt:{h:.8,d:.75,re:.15,sm:0,n:'Lätt'},normal:{h:1,d:1,re:.45,sm:1,n:'Normal'},svar:{h:3.5,d:2.4,re:.95,sm:2,gcd:.6,acd:.75,mp:3,sp:1.1,cdm:.5,n:'Svår'} /* Robin 2026-12-11: Svår ~5x svårare */};
 const ABCL={krigare:{w:'Svärd',h:'Hjälm',a:'Pansar',sh:2,mel:1,cd:.9,pa:1},paladin:{w:'Klubba',h:'Hjälm',a:'Pansar',sh:1,mel:1,cd:.95,pa:1},rogue:{w:'Dolk',h:'Huva',a:'Pansar',mel:1,cd:.55,pa:1},dh:{w:'Glaiv',h:'Huva',a:'Pansar',mel:1,cd:.7,pa:1},
  jagare:{w:'Båge',h:'Huva',a:'Pansar',rng:1,cd:1.05,col:'#d8c3a0'},magiker:{w:'Stav',h:'Spetshatt',a:'Klädnad',rng:1,cd:1.1,col:'#9fd8ff'},warlock:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#c77dff'},druid:{w:'Stav',h:'Huva',a:'Klädnad',rng:1,cd:1.1,col:'#9be07a'}};
 const ABN={krigare:'Krigaren',paladin:'Paladinen',rogue:'Skuggan',dh:'Demonjägaren',jagare:'Jägaren',magiker:'Magikern',warlock:'Häxmästaren',druid:'Druiden'};
@@ -978,7 +978,7 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  // pågående besvärjelse
  if(m.cast){m.cast.t-=dt;m.lk.pa='hj';if(m.cast.t<=0){const c=m.cast;m.cast=null;delete m.lk.pa;c.go(m)}return}
  // förmågor
- if(m.gcd<=0){const skC=S.mmp*.05;for(const [n,cd,cond,run,row] of ABS[m.cls]){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:1);m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;run(m);m.swing=Math.max(m.swing,.25);return}}}
+ if(m.gcd<=0){const skC=S.mmp*.05;for(const [n,cd,cond,run,row] of ABS[m.cls]){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:(D.cdm||1));m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;run(m);m.swing=Math.max(m.swing,.25);return}}}
  // rörelse
  m.strT-=dt;if(m.strT<=0){m.strT=1+Math.random()*1.5;m.str=-m.str}
  const sp=m.sp*(db.slow?.5:1);let mx=0,my=0,wantMove=false;

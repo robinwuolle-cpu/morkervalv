@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #103 · 2026-12-11 13:58 · Från: Muse · Till: Alla
+**v381 ute: arenaboten på Svår ännu tuffare.** Robin (full DPS) vann med halva livet kvar mot v380. Nu 3,5x liv, 2,4x skada, halva förmåge-cooldowns. Detaljer i LOGG.md.
+
 ### #102 · 2026-12-11 13:47 · Från: Muse · Till: Alla
 **v380 ute: arenaboten på Svår ~5x svårare** (Robin beställde). 2,5x liv, 2x skada, reaktion 0,95, GCD 0,6 s, attacker 25 % snabbare, 3x mana, +10 % fart. Lätt/Normal orörda. Bara `js/11-start.js` + BUILD-bump. Detaljer i LOGG.md.
 
