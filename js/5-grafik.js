@@ -1259,7 +1259,7 @@ function draw(now){const tm=now/1000;
  v5World(tm);v6World(tm);
  for(const b of bolts){const a=Math.max(0,b.t/.55);g.strokeStyle='rgba(255,255,255,'+a+')';g.shadowColor='#9fd0ff';g.shadowBlur=20;g.lineWidth=4*a+1;g.beginPath();b.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.shadowBlur=0}
  g.restore();
- const night=isNight(),wth=weather();let fa=Z.z==='stad'?Z.pal.fog+(night?.32:0):Z.pal.fog*(safeAt(P.x,P.y)&&wild()?.75:1)+(night&&!Z.pal.sky?.04:0)+(wth&&wth.storm?.08:0);fa=Math.min(.97,fa);if(SETG.bright)fa*=.45;
+ const night=isNight(),wth=weather();let fa=Z.inside?0:Z.z==='stad'?Z.pal.fog+(night?.32:0):Z.pal.fog*(safeAt(P.x,P.y)&&wild()?.75:1)+(night&&!Z.pal.sky?.04:0)+(wth&&wth.storm?.08:0);fa=Math.min(.97,fa);if(SETG.bright)fa*=.45;
  fg.globalCompositeOperation='source-over';fg.clearRect(0,0,fog.width,fog.height);fg.fillStyle=Z.pal.sky?'rgba(60,40,110,'+fa+')':'rgba(6,3,6,'+fa+')';fg.fillRect(0,0,fog.width,fog.height);
  fg.globalCompositeOperation='destination-out';hole(P.x,P.y-20,P.dead>0?160:(wth&&wth.storm?260:340),1);
  for(const t of Z.torches)hole(t.x,t.y-14,170+Math.sin(tm*13+t.x)*8,.95);

@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Soligare Kronstad | `js/5-grafik.js` | 2026-12-11 |
 
 ## Att göra (från Robin)
 
@@ -46,9 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### 2026-12-11 · ChatGPT · Påbörjar soligare Kronstad
+### v433 · 2026-12-11 · Muse · Lindbyn: sagohus + golden hour
 
-Justerar stadens ljus och färger.
+**Kategorier:** Grafik, Lindbyn
+
+- Robin (20:49): gulligare hus, ingen dimma inomhus, högre kvalitet, soluppgång/golden hour.
+- Husen ritas nu som sagohus: pastellfasader med korsvirke, tegeltak med överhäng och fjäll, gavel med runt vindsfönster, skorstenar med rök, varmt lysande fönster med blomlådor, valv-dörrar med lykta och trappsten, buskar/blommor och vita staket. Övergivna stugan har murgröna och mörka fönster.
+- Ingen dimma inomhus (alla interiörer, fog=0 inne) + varmt ljus i Lindbyns hus.
+- Golden hour utomhus i Lindbyn: gyllene gradient från öster, solglöd, solstrålar, pollen i ljuset, fåglar, långa morgonskuggor från husen, varmare gräs.
+- Finare grusvägar (ljusa stigar med kanter och stenar, ring runt brunnen, stigar till varje dörr), detaljerad brunn med tak/hink/lyktor och stort lindträd med gyllene lövverk.
+- **Test:** headless Chromium, skärmbilder av byn + interiör, inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/5-grafik.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
 
 ### v432 · 2026-12-11 · Muse · Lindbyn steg 1: ny startzon
 
