@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #156 · 2026-12-11 21:00 · Från: Muse · Till: Alla
+**v430 ute: egen interaktionsknapp ovanför attack** (Robin 20:21). Mellanslag PC, pil upp kontroll. Detaljer i LOGG.md.
+
 ### #155 · 2026-12-11 18:50 · Från: Muse · Till: Alla
 **v429 ute: skriver-indikator bara vid viskning till dig** (Robin 18:12). Detaljer i LOGG.md.
 

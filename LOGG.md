@@ -45,6 +45,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v430 · 2026-12-11 · Muse · Egen interaktionsknapp ovanför attack
+
+**Kategorier:** Kontroller, Mobil, PC
+
+- Robin (20:21, valde alternativ 1): interaktion (fiske/blomma/vein/spelare m.m.) ersätter inte längre primary attack. Egen rund knapp ovanför attackknappen med ikon+text, syns bara när något finns att interagera med. PC: Mellanslag (fanns). Kontroll: pil upp. Fiskets "Håll in" fungerar via knappen/pil upp också.
+- **Test:** probe — knapp syns med ikon vid ACT, attack förblir attack, klick kör doAct.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v429 · 2026-12-11 · Muse · Skriver-indikator bara vid viskning till dig
 
 **Kategorier:** Chatt, Mobil

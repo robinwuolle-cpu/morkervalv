@@ -4382,6 +4382,46 @@ setInterval(()=>{try{
    döda presence-lyssnaren och frysa spelet för den som står bredvid. */
 {const _opSafe=onPeers;onPeers=function(ch){try{_opSafe(ch)}catch(e){if(typeof frameErr==='function')frameErr(e)}}}
 
+/* egen interaktionsknapp ovanför attack (Robin 20:21, alternativ 1):
+   attack ersätts aldrig; PC=Mellanslag (finns), kontroll=pil upp */
+{const btn=document.createElement('button');btn.id='bInteract';btn.type='button';
+ btn.style.cssText='position:fixed;z-index:60;width:76px;height:76px;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 45% 35%,#5a3d16,#241503);color:#ffe9b0;font-size:26px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 0 0 2px #000,0 6px 16px #000c;touch-action:none';
+ btn.innerHTML='<span id="biIco"></span><span id="biLab" style="font-size:10px;line-height:1.1;max-width:68px"></span>';
+ document.body.append(btn);
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();
+  if(typeof FG!=='undefined'&&FG){reelHeld=true;return}
+  if(typeof ACT!=='undefined'&&ACT)doAct()});
+ for(const ev of ['pointerup','pointercancel','pointerleave'])
+  btn.addEventListener(ev,()=>{if(typeof reelHeld!=='undefined')reelHeld=false});
+ let prevUp=false,lastLab='';
+ setInterval(()=>{try{
+  /* attack-knappen förblir attack */
+  if(typeof ATKMODE!=='undefined'&&ATKMODE==='act'){ATKMODE='atk';
+   const ba=document.querySelector('#bAtk');
+   if(ba){ba.classList.remove('iact');if(typeof atkSVG!=='undefined')ba.innerHTML=atkSVG}}
+  const a=(typeof ACT!=='undefined')?ACT:null;
+  const ba=document.querySelector('#bAtk');
+  if(a&&hero&&ba&&document.body.classList.contains('playing')){
+   const r=ba.getBoundingClientRect();
+   btn.style.left=(r.left+r.width/2-38)+'px';
+   btn.style.top=(r.top-86)+'px';
+   btn.style.display='flex';
+   const lab=a.l||'';
+   if(lab!==lastLab){lastLab=lab;
+    btn.querySelector('#biIco').textContent=(typeof atkIconFor==='function')?atkIconFor(a):'✦';
+    btn.querySelector('#biLab').textContent=lab}
+  }else{btn.style.display='none';lastLab=''}
+  /* kontroll: pil upp (knapp 12) = interagera / håll in vid fiske */
+  const gps=navigator.getGamepads?navigator.getGamepads():[];
+  let up=false;
+  for(const gp of gps)if(gp&&gp.buttons[12]&&gp.buttons[12].pressed)up=true;
+  if(up&&!prevUp){if(typeof FG!=='undefined'&&FG)reelHeld=true;
+   else if(typeof ACT!=='undefined'&&ACT)doAct()}
+  if(!up&&prevUp&&typeof reelHeld!=='undefined')reelHeld=false;
+  prevUp=up;
+ }catch(e){}},80);
+}
+
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{arRestoreTop();const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),
