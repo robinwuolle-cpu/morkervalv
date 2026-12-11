@@ -45,6 +45,9 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v368 · Mantel, sköldgrepp och menyföremål (ChatGPT)
+- Grafik 2D: Manteln skymtar bakom hjälten i profil åt båda håll och lägger sig över ryggen bakifrån. Sköldens utsida ritas över den bärande handsken.
+- Grafik 2D: Hjälten öppnar säcken i menyn, plockar upp kategorins föremål och lägger tillbaka det. Samma pose används i världen och i panelhuvudet.
 ### v367 · 2026-12-11 · Claude · Cooldown på alla paladinförmågor
 
 **Kategorier:** UI, Buggfix
