@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v355 · Borta- och frånkopplingsposer (ChatGPT)
+- Grafik 2D: Hjälten sätter sig med telefonen när fliken döljs och nickar till efter en stund. När anslutningen försvinner visas en fallande signal och ett kort dammoln. Återkomst kan visas med en segergest.
 ### v354 · Mjuk trekvartsvy (ChatGPT)
 - Grafik 2D: Hjälten behåller det runda ansiktet, båda ögonen och den lilla näsan när den springer åt sidan.
 ### v353 · Ny löpcykel för baskaraktären (ChatGPT)
