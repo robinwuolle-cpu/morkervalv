@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v373 · Sköldens framsida över armen (ChatGPT)
+- Grafik 2D: Skölden visar framsidan även när hjälten vänder sig och ritas efter vänsterarmens handske, klor och axelskydd. Bålen skymmer fortfarande bortre armen.
 ### v372 · Sköld framför axelskydd i vänsterprofil (ChatGPT)
 - Grafik 2D: När sköldarmen är närmast kameran ritas axelskyddet före skölden. Bortre armens sköld ligger kvar bakom bålen.
 ### v371 · Sköldens grepp och insida (ChatGPT)
