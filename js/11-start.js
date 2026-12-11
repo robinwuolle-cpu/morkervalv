@@ -4306,7 +4306,7 @@ function whisperNotify(n,t){
  }catch(e){}}
 {const _acW=addChat;addChat=function(ch,n,t){_acW(ch,n,t);
  if(ch==='w'&&hero&&n!==hero.name&&!String(n).startsWith(hero.name+' →'))
-  whisperNotify((typeof whisperName!=='undefined'&&whisperName)||n,t)}}
+  whisperNotify(n,t)}}
 /* klocka i chattfönstret för att slå på aviseringar */
 setTimeout(()=>{try{
  const head=document.querySelector('#portraitChat header');if(!head)return;
