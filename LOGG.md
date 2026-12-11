@@ -45,6 +45,8 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v338 · Förfinad stridsbåge (ChatGPT)
+- UI: Mobilens tidigare båge är tillbaka med Dodge och Parera i en innerbåge närmare attack. Mat och rasförmåga har egna knappar igen.
 ### v337 · Kompakt actionbar på mobil (ChatGPT)
 - UI: Parera och Dodge sitter bredvid attack. Förmågorna ligger på en rad och mat och rasförmåga öppnas med prickknappen. Datorns actionbar använder samma layout som tidigare.
 ### v336 · Menykategorier på mobil (ChatGPT)

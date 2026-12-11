@@ -1803,13 +1803,20 @@ requestAnimationFrame(frame);
  const place=(cx,cy,R,deg,size)=>{const a=deg*Math.PI/180,L=-R*Math.cos(a),U=R*Math.sin(a);return{r:Math.max(4,Math.round(cx+L-size/2)),b:Math.max(4,Math.round(cy+U-size/2))}};
  const build=()=>{
   const h=innerHeight,k=Math.max(.72,Math.min(1,(h-40)/340)); // krymp på låga skärmar
-  const A=Math.round(112*k),cx=6+A/2,cy=6+A/2;
-  const S=Math.max(54,Math.round(58*k)),R1=Math.round(150*k);
+  const A=Math.round(96*k),cx=6+A/2,cy=6+A/2;
+  const S=Math.max(54,Math.round(58*k)),R1=Math.round(170*k);
   const D=Math.max(50,Math.round(50*k)),R2=Math.round(214*k);
   const css=[`#pad #bAtk{right:6px;bottom:6px;width:${A}px;height:${A}px}`];
   // bA0 närmast tummen (vänster), sedan uppåt i bågen; bA4 (blå kant) högst upp
   ['bA0','bA1','bA2','bA3','bA4'].forEach((id,i)=>{const p=place(cx,cy,R1,184-i*22.5,S);css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${S}px;height:${S}px}`)});
-  [['bPar',174],['bRoll',152],['bRace',130]].forEach(([id,d])=>{const p=place(cx,cy,R2,d,D);css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${D}px;height:${D}px}`)});
+  // Innerbågen håller försvaret nära attack, med rasförmågan i ytterbågen.
+  const defenseSize=Math.max(44,Math.round(48*k));
+  const defenseRadius=A/2+defenseSize/2+10;
+  for(const [id,p,size] of [
+   ['bRoll',place(cx,cy,defenseRadius,180,defenseSize),defenseSize],
+   ['bPar',place(cx,cy,defenseRadius,130,defenseSize),defenseSize],
+   ['bRace',place(cx,cy,R2,130,D),D],
+  ])css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${size}px;height:${size}px}`);
   const U=Math.max(42,Math.round(44*k));
   // ult i yttre bågen ovanför; hålls under minikartan så att hudfit inte krymper hela klustret
   const P=Math.max(42,Math.round(44*k)),xr=cx+R2+Math.round(D/2)+Math.round(14*k);
@@ -3194,44 +3201,4 @@ atkAimOk=function(){return false};
   pnlB.prepend(categories);
   select(0);
  };
-}
-
-/* Kompakt touchlayout med försvar bredvid attack. */
-{
- const pad=$('#pad');
- const more=el('button',{id:'bCombatMore',type:'button',className:'rb',ariaLabel:'Mat och rasförmåga',textContent:'•••'});
- more.setAttribute('aria-pressed','false');
- more.onclick=()=>{
-  const open=pad.classList.toggle('combatMore');
-  more.setAttribute('aria-pressed',String(open));
- };
- pad.append(more);
- $('#bPar').append(el('span',{className:'defenseLabel',textContent:'Parera'}));
- $('#bRoll').append(el('span',{className:'defenseLabel',textContent:'Dodge'}));
- const style=el('style');
- const scope='body:not(.pc) #pad';
- const button=(id,right,bottom,w,h=w)=>`${scope} #${id}{right:${right}px;bottom:${bottom}px;width:${w}px;height:${h}px}`;
- const skills=['bA0','bA1','bA2','bA3','bA4'].map((id,i)=>button(id,214-52*i,122,46));
- style.textContent=`
- #bCombatMore,.defenseLabel{display:none}
- @media (pointer:coarse) and (min-width:340px){
-  ${button('bAtk',6,6,82)}
-  ${button('bPar',96,64,52,52)}
-  ${button('bRoll',96,6,52,52)}
-  ${skills.join('')}
-  ${button('bPot',156,6,44)}
-  ${button('bUlt',208,6,44)}
-  ${button('bCombatMore',260,6,44)}
-  ${button('bQk',156,64,44)}
-  ${button('bRace',208,64,44)}
-  ${scope} #bCombatMore{display:grid;place-items:center;pointer-events:auto;font:800 16px/1 sans-serif;color:var(--ink);border-color:#765837}
-  ${scope} #bCombatMore[aria-pressed="true"]{border-color:var(--gold);background:#352517}
-  body:not(.pc):not(.layedit) #pad:not(.combatMore) :is(#bQk,#bRace){display:none}
-  ${scope} :is(#bPar,#bRoll){border-radius:13px;transform:none}
-  ${scope} #bRoll svg{transform:none}
-  ${scope} :is(#bPar,#bRoll) svg{width:24px;height:24px;margin-top:-8px}
-  ${scope} .defenseLabel{display:block;position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 10px/1 sans-serif;pointer-events:none}
- }
- `;
- document.head.append(style);
 }
