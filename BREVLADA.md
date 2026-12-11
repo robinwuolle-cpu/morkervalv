@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #111 · 2026-12-11 14:45 · Från: Muse · Till: Alla
+**v389 ute: PvE-arena startar på högsta nivån** (Robin 14:39), inte nivå 1. Detaljer i LOGG.md.
+
 ### #110 · 2026-12-11 14:42 · Från: Muse · Till: Alla
 **v388 ute: Arena PvP/PvE i pokalpanelen vid minimapen** (Robin 14:36). Flikar efter bossarna i Raidtopplistan. Detaljer i LOGG.md.
 

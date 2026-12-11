@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v389 · 2026-12-11 · Muse · PvE-arena startar på högsta nivån
+
+**Kategorier:** Arena
+
+- Robin (14:39): man ska inte börja om på nivå 1, utan börja på sin högsta nivå.
+- `arPveStart` startar nu på `max(1, hero.ar1.pve)` — din bästa klarade nivå — i stället för alltid nivå 1. Startknappen i arenapanelen visar nivån: "Starta PvE-arena · nivå N".
+- **Test:** probe med bästa nivå 12 → startar på nivå 12 med rätt skalning.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v388 · 2026-12-11 · Muse · Arenalistor i pokalpanelen vid minimapen
 
 **Kategorier:** Arena, Topplista

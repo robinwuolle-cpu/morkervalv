@@ -3570,9 +3570,10 @@ TOPF.a1='Arena PvP';TOPF.ap='Arena PvE';TOPF.ar='Arenarating · Brandgapet';
 function arPveD(lvl){const k=lvl-1;return{h:.5*Math.pow(1.16,k),d:.5*Math.pow(1.16,k),re:Math.min(.95,.15+.09*k),sm:lvl<4?0:lvl<7?1:2,gcd:Math.max(.6,1-.05*k),acd:Math.max(.75,1-.03*k),cdm:Math.max(.5,1-.06*k),mp:1+Math.min(2,.25*k),sp:1+Math.min(.15,.015*k),n:'Nivå '+lvl}}
 function arPveCls(){const c=Object.keys(CL).filter(k=>!CL[k].hidden&&ABCL[k]);return c[Math.random()*c.length|0]}
 function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLeave(true);
- arStart({mid:'pve'+Date.now().toString(36),opp:'bot',n:'Arenan · PvE',side:0,bot:{pve:1,cls:arPveCls()}});
- if(AR.m){AR.m.pve=1;AR.m.open=performance.now()+5000}
- msg('PvE-arena · Nivå 1 · Vinn för att gå upp i nivå — det tar aldrig slut')}
+ const lvl=Math.max(1,arRec().pve||1);
+ arStart({mid:'pve'+Date.now().toString(36),opp:'bot',n:'Arenan · PvE',side:0,bot:{pve:lvl,cls:arPveCls()}});
+ if(AR.m){AR.m.pve=lvl;AR.m.open=performance.now()+5000}
+ msg('PvE-arena · Nivå '+lvl+' · Vinn för att gå upp i nivå — det tar aldrig slut')}
 let arPveBox=null;
 function arPveCloseBox(){if(arPveBox){arPveBox.remove();arPveBox=null}}
 function arPveShowBox(title,text,btns){arPveCloseBox();
@@ -3630,7 +3631,7 @@ function arlbLoad(f){if(!db||performance.now()-(ARLB.t[f]||-1e9)<20000)return;AR
 {const _fh2=fixHero;fixHero=function(h){const n=_fh2(h);if(n&&h&&h.ar1&&typeof h.ar1==='object'&&n.ar1)n.ar1.pve=Math.max(0,num(h.ar1.pve)|0);return n}}
 {const _ap=PANELS.ar1;PANELS.ar1=function(T2){_ap.apply(this,arguments);try{const r=arRec();
  pnlB.prepend(H3('PvE · Oändlig arena'),Pp('En motståndare i taget och grindarna öppnas efter 5 sekunder. Vinner du går du upp en nivå — motståndaren blir exponentiellt starkare och smartare, i oändlighet. Fullt liv, mana och nollställda cooldowns mellan nivåerna. Guld för varje seger. 2 minuters tidsgräns per fight, inga läkedrycker. Din bästa nivå: '+(r.pve||0)+'.','small'),
-  el('div',{className:'row'},Bt('Starta PvE-arena',()=>{closePnl();arPveStart()},'gold',!!AR.m)),H3('PvP · Arena 1 mot 1'))}catch(e){}}}
+  el('div',{className:'row'},Bt('Starta PvE-arena · nivå '+Math.max(1,r.pve||1),()=>{closePnl();arPveStart()},'gold',!!AR.m)),H3('PvP · Arena 1 mot 1'))}catch(e){}}}
 {const _dw2=drawWeather;drawWeather=function(){_dw2.apply(this,arguments);try{const m=AR.m;
  if(m&&m.pve&&arIn()){g.save();g.textAlign='center';g.font='800 20px Cinzel,serif';g.lineWidth=5;g.strokeStyle='#000';
   const t='PvE-arena · Nivå '+m.pve;g.strokeText(t,W/2,86);g.fillStyle='#ffcf6a';g.fillText(t,W/2,86);if(m.state==='fight'&&m.deadline){const s2=Math.max(0,Math.ceil((m.deadline-performance.now())/1000)),tt=Math.floor(s2/60)+':'+String(s2%60).padStart(2,'0');g.font='800 16px Cinzel,serif';g.strokeText(tt,W/2,108);g.fillStyle=s2<=15?'#ff5a3a':'#f3e6c8';g.fillText(tt,W/2,108)}g.restore()}}catch(e){}}}
