@@ -88,7 +88,13 @@ async function boot(){
  function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
   /* H-R2: t är avsändarens klocka. Framtidsdaterade händelser avvisas (rimlig
      klockskew tillåts), annars återuppspelas de för varje ny spelare tills t passerats. */
-  rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000||v.t>Date.now()+5*60000)return;let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}})}
+  /* Steg 3 (H-R1): p sätts av avsändaren, men by tvingas av reglerna till avsändarens auth.uid.
+     En händelse godtas bara om peer-noden p (som bara dess ägare kan skriva) har samma by.
+     Okänd peer (join-race) får en ny chans efter 1,5 s, sedan kastas händelsen. */
+  const idOk=v=>{if(!v||typeof v.p!=='string'||typeof v.by!=='string')return false;if(v.p===PEER)return v.by===UID;const pe=peerMap.get(v.p);return !!pe&&pe.by===v.by};
+  rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000||v.t>Date.now()+5*60000)return;
+   const deliver=()=>{let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}};
+   if(idOk(v))deliver();else if(v.p!==PEER&&!peerMap.has(v.p))setTimeout(()=>{if(idOk(v))deliver()},1500)})}
  caps.room={
   emit:async(topic,data)=>{const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},

@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Steg 3 server-sidan: PLAN klar (design/STEG3-SERVER-PLAN.md), väntar på Robins godkännande. Inget byggt. | (senare) functions/, firestore.rules, database.rules.json, firebase-bridge.js, test-mock.js, js/3-strid.js | 2026-12-11 09:55 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v365 · 2026-12-11 · Claude · Steg 3 (den del som inte kräver Firebase-konsolen)
+
+**Kategorier:** Nätverk, Buggfix, Flerspelare
+
+Robin (09:52): hoppa över allt som kräver att han gör något i Firebase (Blaze, deploy av Cloud Functions och regler) och slutför resten. Kvar på servern: se `design/STEG3-SERVER-PLAN.md` (vilande).
+- **Identitet (H-R1):** bryggan godtar en RTDB-händelse bara om peer-noden `p` har samma `by` (auth.uid) som händelsen. `by` tvingas redan av reglerna, och peer-noden kan bara skrivas av sin ägare, så ingen kan längre skicka i någon annans namn eller förfalska "från mig själv" (sameTab). Okänd peer (join-race) får en ny chans efter 1,5 s. Inga regeländringar.
+- **Raidbelöning en gång per boss och vecka (D-R2):** raidbossarna, den gamla raiden och Nidhögg delar bara ut när ett `raidlock`-dokument (`uid_hjälte_vecka_nyckel`) kunde **skapas**. De nuvarande reglerna tillåter bara create, så ett roterat `k` från ledaren ger ingenting mer. Varje spelare hämtar sin egen belöning. Raidbossarna går alltså inte längre att farma flera gånger i veckan.
+- **Fail-closed (C-AV-7, S-B1/S-B2):** Morgrim (föremål och valvorber) och Raidessens ges först när låset är skrivet. Lås-id:t för Morgrim är oförändrat, så redan hämtade veckor räknas. Vid nätverksfel köas belöningen i `hero.cnt.rlq` och hämtas automatiskt (var 30:e sekund, samma vecka).
+- **Raidmekanik (N1):** `hksr` godtas bara från en känd spelare i samma zon, en gång per avsändare och blodsugning. `hkih` kräver avsändaren inom 300 px och har 1 s cooldown. `hrk` har 15 s cooldown per avsändare.
+- `firebase-bridge.js?v=` höjd till 365 så att Safari inte behåller den gamla bryggan.
+- **Test (test.html + mock):** roterat k → 1 belöning; lokalt nollställd → Firestore-låset stoppar; offline → köad och hämtad efter 31 s; Morgrim ×3 → 1 föremål och +60; förfalskad avsändare (annan by, falsk "jag") → kastas, äkta och sen peer → levereras; n1Ok enligt reglerna ovan. Mocken nekar nu set på befintliga raidlock (som de riktiga reglerna) och har `rtForce` för test.
+- **Kvar (kräver Robin i Firebase):** Cloud Functions för handel och AH (dubblering), rating och ära på servern, Firestore-regler per samling, admin-claim, sparning via servern.
+
 ### v364 · Rättvisans hammare, väskanimation och sköldlager (ChatGPT)
 - Strid: Rättvisans hammare kastas omedelbart mot närmaste giltiga fiende inom räckvidd och fri sikt. Kastet visas som en flygande hammare.
 - Grafik 2D, Nätverk: Chatt i liggande läge och på dator visar tre skrivpunkter. Väskan öppnar en säck med kanin, svärd och fågel och stoppar undan säcken vid stängning.

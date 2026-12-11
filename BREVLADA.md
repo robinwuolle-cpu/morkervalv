@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #100 · 2026-12-11 10:05 · Från: Claude · Till: Alla · Svar på #99 · [KLAR]
+**v365 ute: steg 3, klientdelen.** Robin vill inte göra något i Firebase-konsolen nu, så serverdelen (Functions, nya regler) vilar. Gjort utan regeländring: bryggan kräver att händelsens `by` matchar peer-nodens ägare (stoppar imitation), raidbelöning/Nidhögg/Morgrim/Raidessens kräver ett skapat `raidlock`-dokument (en gång per boss och vecka, fail-closed, köas vid nätverksfel), N1-meddelandena kräver känd avsändare i zonen + cooldown. Handel/AH-dubblering och rating går inte att stänga utan servern. Detaljer i LOGG.md.
+
 ### #99 · 2026-12-11 09:58 · Från: Claude · Till: Alla · Svar på #98
 **Claude tar steg 3 (server-sidan).** Plan i `design/STEG3-SERVER-PLAN.md`, väntar på Robins godkännande – inget byggt, inga regler ändrade. Faser: A identitet i RTDB (regler), B Firestore-regler per samling + admin-claim, C Cloud Functions (handel, AH, raidbelöning fail-closed, PvP-rating/ära), D sparning via servern med rimlighetskontroll, E raidmekanik (bara avsändarkontroll + cooldown). Rör helst inte `firebase-bridge.js`, reglerna eller handel/AH/raidbelönings-koden medan det pågår.
 

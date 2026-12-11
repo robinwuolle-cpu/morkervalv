@@ -1869,6 +1869,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const voGain=(n,why)=>{hero.vo=(hero.vo|0)+n;try{pop(P.x,P.y-110,'+'+n+' valvorber'+(why?' ('+why+')':''),'#9fd0ff')}catch(e){}try{save&&save()}catch(e){}};
  let lastDeath=0;{const _di=die;die=function(){const was=P.dead>0,r=_di.apply(this,arguments);if(!was&&P.dead>0)lastDeath=Date.now();return r}}
  const noDeathFor=min=>Date.now()-lastDeath>min*60000;
+ window.voGain=voGain;window.noDeathFor=noDeathFor; // steg 3: används av låsen längst ned
  const voDungeon=()=>{
   let n=10,w=[];
   if(noDeathFor(10)){n+=5;w.push('inga dödsfall')}
@@ -3467,3 +3468,28 @@ atkAimOk=function(){return false};
   try{document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{});}catch(e){}
  };
 }
+
+/* ---------- Steg 3 (klientdelen, Claude): veckolås som är fail-closed, raidbelöning en gång per boss och vecka ----------
+   Låset är ett raidlock-dokument som reglerna bara låter skapas (aldrig ändras): set() på ett befintligt
+   dokument nekas. Belöningen ges ENDAST när skapandet lyckades. Nätverksfel → belöningen köas och
+   hämtas när anslutningen är tillbaka (samma vecka), så ärliga spelare förlorar inget. */
+const RLFN={};
+function rlLocal(){const c=hero.cnt||(hero.cnt={}),wk=weekNo();if(!c.rlw||c.rlw.wk!==wk)c.rlw={wk,got:{}};return c.rlw}
+function rlClaim(key){return new Promise(res=>{if(typeof db==='undefined'||!db||!uid){res('local');return}
+ const id='raidlock/'+uid+'_'+hero.id+'_'+weekKey()+(key?'_'+key:'');
+ db.doc(id).set({k:key||'morgrim',t:Date.now()}).then(()=>res('ok')).catch(e=>{const c=String(e&&(e.code||e.message)||e||'');res(/permission/i.test(c)?'taken':'err')})})}
+function rlGate(key,kind,data,already){const L=rlLocal();if(L.got[key]){if(already)already();return}
+ L.got[key]=2; // 2 = pågår (stoppar dubbelanrop medan låset skrivs)
+ rlClaim(key).then(r=>{if(r==='ok'||r==='local'){L.got[key]=1;dirty=1;try{RLFN[kind](data)}catch(e){console.error(e)}}
+  else if(r==='taken'){L.got[key]=1;dirty=1;if(already)already()}
+  else{delete L.got[key];const q=hero.cnt.rlq||(hero.cnt.rlq=[]);if(!q.some(x=>x.key===key))q.push({key,kind,data,wk:L.wk});dirty=1;msg('Kunde inte nå servern – belöningen hämtas automatiskt när anslutningen är tillbaka')}})}
+setInterval(()=>{try{if(!hero||!hero.cnt||!hero.cnt.rlq||!hero.cnt.rlq.length)return;const wk=weekNo();hero.cnt.rlq=hero.cnt.rlq.filter(x=>x.wk===wk);for(const x of hero.cnt.rlq.splice(0)){rlGate(x.key,x.kind,x.data)}}catch(e){}},30000);
+// raidbossarna (presence-nyckeln k kan roteras av ledaren – låset gör att bara första kill per vecka räknas)
+{const _r=raReward;RLFN.ra=k=>_r(k);raReward=function(k){if(!k||!RB[k.i])return;rlGate('rb'+(k.i|0),'ra',{i:k.i|0,n:Math.max(1,Math.min(4,k.n|0)),df:Math.max(0,Math.min(2,k.df|0)),k:k.k},()=>msg(RB[k.i].n+' har fallit · belöningen är redan hämtad den här veckan'))}}
+{const _r=raidReward;RLFN.ob=s=>_r(s);raidReward=function(s){const st=(s&&s.st)|0;if(!RB[st])return;rlGate('ob'+st,'ob',{st,df:Math.max(0,Math.min(2,(s&&s.df)|0))},()=>msg(RB[st].n+' har fallit · belöningen är redan hämtad den här veckan'))}}
+{const _r=drReward;RLFN.nid=()=>{const z=Z.z;if(z!=='drake'){Z.z='drake';try{_r()}finally{Z.z=z}}else _r()};drReward=function(){if(Z.z!=='drake')return;rlGate('nid','nid',0,()=>msg('Nidhögg har fallit · belöningen är redan hämtad den här veckan'))}}
+// Morgrim (Avgrundsporten): samma lås-id som förut (uid_hjälte_vecka) så redan hämtade veckor räknas
+RLFN.av=()=>{const wk=weekNo();hero.cnt.rlk=wk;dirty=1;try{let n=40;const nd=noDeathFor(15);if(nd)n+=20;voGain(n,nd?'inga dödsfall':'')}catch(e){}
+ const [s,n]=AVLOOT[(Math.random()*AVLOOT.length)|0];let it=null;for(let i=0;i<300;i++){const t=mkItem(62,.97,hero.cls,s);if(!it||t.r>it.r)it=t;if(t.r>=4)break}it.n=n;it.ex='morgrim';try{it.v=value(it)}catch(e){}bagAdd(it);msg('Morgrims byte: '+n+'!');pop(P.x,P.y-90,n,'#ff8a1e');try{snd('lvl')}catch(e){}};
+avLoot=function(){const wk=weekNo();hero.cnt=hero.cnt||{};if((hero.cnt.rlk|0)===wk){msg('Du har redan fått Morgrims byte den här veckan');return}
+ rlGate('','av',0,()=>{hero.cnt.rlk=wk;msg('Du har redan fått Morgrims byte den här veckan')})};

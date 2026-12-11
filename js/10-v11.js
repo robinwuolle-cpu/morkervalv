@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=364;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=365;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1225,6 +1225,13 @@ function drTick(){if(!drOn&&room&&room.on){drOn=1;try{
  room.on('drd',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab||DR.dd||DR.fly||!DR.ph)return;const d=Math.max(0,Math.min(2e5,num(m.data&&m.data.d))),th=Math.max(0,Math.min(1e6,num(m.data&&m.data.th)));DR.hp-=d;DR.thr[m.peer]=(DR.thr[m.peer]||0)+th},()=>{});
  room.on('drt',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab)return;DR.tau=m.peer;DR.tauT=Date.now()+6000;let mx=0;for(const k in DR.thr)mx=Math.max(mx,DR.thr[k]);DR.thr[m.peer]=mx*1.2+100},()=>{})}catch(e){}}}
 {const _tauDR=taunt;taunt=function(){const r=_tauDR();if(Z&&Z.z==='drake'&&drTargetable()&&Math.hypot(DM.x-P.x,DM.y-P.y)<320){if(DR.lead){DR.tau=myLab;DR.tauT=Date.now()+6000;let mx=0;for(const k in DR.thr)mx=Math.max(mx,DR.thr[k]);DR.thr[myLab]=mx*1.2+100}else if(room)room.emit('drt',{}).catch(()=>{});msg('Du hånar Nidhögg!')}return r}}
+/* Steg 3 (N1): raidmekanik-meddelanden godtas bara från en känd spelare i samma zon, med cooldown per avsändare,
+   högst ett hksr per avsändare och blodsugning (id), och för hkih inom räckhåll. */
+const N1T=new Map();
+function n1Ok(m,topic,cd,perId,near){const q=peers.get(m.peer);if(!q||q.z!==Z.z||q.dead)return false;if(near&&Math.hypot(q.x-P.x,q.y-P.y)>near)return false;const now=performance.now();
+ if(N1T.size>400)N1T.clear();
+ if(perId){const k=topic+':'+m.peer+':'+String(m.data&&m.data.id);if(N1T.has(k))return false;N1T.set(k,now)}
+ if(cd){const k=topic+':'+m.peer;if(now-(N1T.get(k)||-1e9)<cd)return false;N1T.set(k,now)}return true}
 function drReward(){if(Z.z!=='drake')return;cntAdd('nid');hero.cnt.nid=(hero.cnt.nid||0);msg('Nidhögg har fallit!');bossFx(DM.x,DM.y,true);gainMat('orb',5);bpXp(80);hero.gold+=800;pop(P.x,P.y-90,'+5 legendariska orber · +800 guld','#ff8a1e');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});
  const ilv=Math.max(60,hero.lvl)+4,drops=[mkItem(ilv,.99,hero.cls),mkItem(ilv,.5,hero.cls),mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls)];if(Math.random()<.3)drops.push(mkPet('drake'));if(Math.random()<.15)drops.push(mkImmortal());
  for(const it of drops){const a=Math.random()*6.28;loot.push({x:DM.x+Math.cos(a)*70,y:DM.y+50+Math.sin(a)*40,k:'sak',it})}dirty=1;save()}
@@ -3643,7 +3650,7 @@ TI.nidM={t:'Mytisk drakdräpare',c:'#ff7a3a',req:'Fäll Nidhögg på Mytisk',ok:
 
 /* ---------- avbryt-förfrågningar till ledaren ---------- */
 let hrOn=0;function hrNet(){if(hrOn||!room||!room.on)return;hrOn=1;try{
- room.on('hrk',m=>{if(m.sameTab||!Z||!m.data||m.data.z!==Z.z||!hrIsLead())return;const q=peers.get(m.peer);hrKickLead((q&&q.n)||clean(String(m.data.n||'')).slice(0,30)||'någon')},()=>{});
+ room.on('hrk',m=>{if(m.sameTab||!Z||!m.data||m.data.z!==Z.z||!hrIsLead())return;if(!n1Ok(m,'hrk',15000))return;const q=peers.get(m.peer);hrKickLead((q&&q.n)||clean(String(m.data.n||'')).slice(0,30)||'någon')},()=>{});
  room.on('hrr',m=>{if(m.sameTab||!Z||!m.data)return;const q=peers.get(m.peer);if(!q)return;const same=m.data.z===Z.z,inP=P.party&&P.party.mem.some(x=>x.p===m.peer);if(!same&&!inP)return;hrShowRop(num(m.data.c)|0,q.n)},()=>{});
  room.on('hrm',m=>{if(m.sameTab||!Z||!m.data||m.data.z!==Z.z)return;hrMarkApply(m.data,false)},()=>{});
  room.on('hrx',m=>{if(m.sameTab||!Z||!m.data||m.data.z!==Z.z||!AT.on)return;const q=peers.get(m.peer),n=(q&&q.n)||'?',c=clean(String(m.data.c||'')).slice(0,30);
@@ -3829,9 +3836,9 @@ const hkB=()=>typeof RA!=='undefined'?RA.bs.find(b=>b.i===2):null;
 const hkSipSeen=new Map(); /* Blodsugning: ett kast-id får bara verka en gång (J1-01) */
 function hkSiphonResult(pois,id){const b=hkB();if(!b)return;if(id){const now=performance.now();if(hkSipSeen.has(id))return;for(const [k,t] of hkSipSeen)if(now-t>120000)hkSipSeen.delete(k);hkSipSeen.set(id,now)}if(pois)b.hp-=b.mhp*.08;else b.hp=Math.min(b.mhp,b.hp+b.mhp*.12)}
 let hkOn=0;function hkNet(){if(hkOn||!room||!room.on)return;hkOn=1;try{
- room.on('hksr',m=>{if(m.sameTab||!RA.lead||!Z||!(Z.z==='raid'&&Z.rtorch))return;hkSiphonResult(!!(m.data&&m.data.p),m.data&&m.data.id)},()=>{});
+ room.on('hksr',m=>{if(m.sameTab||!RA.lead||!Z||!(Z.z==='raid'&&Z.rtorch))return;if(!n1Ok(m,'hksr',0,1))return;hkSiphonResult(!!(m.data&&m.data.p),m.data&&m.data.id)},()=>{});
  room.on('hkcb',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data||String(m.data.to)!==String(myLab))return;if(!HK.cb){HK.cb=20;HK.cbTk=1;msg('Smittat blod sprider sig till dig! Gå bort från de andra')}else HK.cb=20},()=>{});
- room.on('hkih',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data||String(m.data.to)!==String(myLab))return;if(typeof hrTrue==='function')hrTrue(.05,'Vansinnig allierad',false)},()=>{});
+ room.on('hkih',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data||String(m.data.to)!==String(myLab))return;if(!n1Ok(m,'hkih',1000,0,300))return;if(typeof hrTrue==='function')hrTrue(.05,'Vansinnig allierad',false)},()=>{});
  room.on('hkcl',m=>{if(m.sameTab||!Z||!(Z.z==='raid'&&Z.rtorch)||!m.data)return;HK.clouds.push({x:num(m.data.x),y:num(m.data.y),t:15})},()=>{})}catch(e){}}
 function hkCloud(x,y){HK.clouds.push({x,y,t:15});if(room)room.emit('hkcl',{x:Math.round(x),y:Math.round(y)}).catch(()=>{})}
 // varje klient

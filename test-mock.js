@@ -5,7 +5,7 @@ const FS=new Map();const fsSubs=[];const LOG=window.MV_MOCK_LOG=[];
 const notify=()=>{for(const s of fsSubs.slice())s()};
 const snap=(path)=>{const d=FS.get(path);return{id:path.split('/').pop(),exists:()=>d!==undefined,data:()=>d===undefined?undefined:JSON.parse(JSON.stringify(d))}};
 const fs={getFirestore:()=>({}),doc:(db,p)=>({p}),collection:(db,p)=>({c:p}),
- getDoc:async r=>snap(r.p),setDoc:async(r,d)=>{valid(d);FS.set(r.p,JSON.parse(JSON.stringify(d)));LOG.push('set '+r.p);notify()},deleteDoc:async r=>{FS.delete(r.p);notify()},
+ getDoc:async r=>snap(r.p),setDoc:async(r,d)=>{valid(d);if(/^raidlock\//.test(r.p)&&FS.has(r.p)){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';throw e}if(window.MV_MOCK_FAIL&&window.MV_MOCK_FAIL(r.p)){const e=new Error('offline');e.code='unavailable';throw e}FS.set(r.p,JSON.parse(JSON.stringify(d)));LOG.push('set '+r.p);notify()},deleteDoc:async r=>{FS.delete(r.p);notify()},
  runTransaction:async(db,fn)=>{const tx={get:async r=>snap(r.p),set:(r,d)=>{valid(d);FS.set(r.p,JSON.parse(JSON.stringify(d)));LOG.push('tx '+r.p)}};const res=await fn(tx);notify();return res},
  where:(f,op,v)=>({k:'w',f,op,v}),orderBy:(f,d)=>({k:'o',f,d}),limit:n=>({k:'l',n}),query:(c,...cons)=>({c:c.c,cons}),
  getDocs:async q=>run(q),onSnapshot:(r,cb,er)=>{const f=()=>{if(r.p)cb(snap(r.p));else cb(run(r.c?{c:r.c,cons:r.cons||[]}:r))};fsSubs.push(f);setTimeout(f,0);return()=>{const i=fsSubs.indexOf(f);if(i>=0)fsSubs.splice(i,1)}}};
@@ -31,6 +31,6 @@ let authCb=null,user=null;
 const au={getAuth:()=>({}),GoogleAuthProvider:function(){},onAuthStateChanged:(a,cb)=>{authCb=cb;setTimeout(()=>cb(user),0)},
  signInAnonymously:async()=>{user={uid:'gast123',email:null,displayName:''};authCb&&authCb(user)},signInWithPopup:async()=>{user={uid:'google1',email:'robin@example.com',displayName:'Robin'};authCb&&authCb(user)},signInWithRedirect:async()=>{},signOut:async()=>{user=null}};
 window.MV_FB_MOCK={app:{initializeApp:c=>({c})},au,fs,rd};
-window.MV_MOCK={FS,RT,rtSet:(p,v)=>rd.set({p},v),rtRemove:p=>rd.remove({p})};
+window.MV_MOCK={FS,RT,rtSet:(p,v)=>rd.set({p},v),rtRemove:p=>rd.remove({p}),rtForce:(p,v)=>{const had=setP(p,fix(v));rtChanged(p,had?'changed':'added')}};
 window.MV_FIREBASE={apiKey:'test',projectId:'test'};window.MV_ADMINS=['robin@example.com'];
 })();

@@ -1,6 +1,6 @@
 # Steg 3 · Server-sidan · plan (Claude, 2026-12-11)
 
-Status: **PLAN – väntar på Robins godkännande.** Inget är byggt. Ingen Firebase-regel, inställning eller konto är ändrat.
+Status: **VILANDE** (Robin 09:52: skippa allt som kräver honom i Firebase). Det som gick utan konsolen är gjort i v365: identitetskontroll i bryggan, fail-closed veckolås via befintliga `raidlock`-regeln, raidbelöning en gång per boss och vecka, avsändarkontroll för raidmekaniken. Resten nedan väntar.
 
 Bas: main efter v364 (9d85c7a). Bygger på fynden i BREVLADA #95–#98.
 
