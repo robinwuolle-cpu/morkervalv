@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=378;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=379;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1949,15 +1949,17 @@ function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L
 /* ---------- 6: mätare för skada, läkning och hot ---------- */
 const MTR={d:0,h:0,th:0,t0:0,last:0};let mtTab='d',mtOn=false,mtLast='';
 function mtAdd(k,v){const now=performance.now();if(now-MTR.last>12000){MTR.d=0;MTR.h=0;MTR.th=0;MTR.t0=now}MTR.last=now;MTR[k]+=v;MTR.th+=k==='d'?v*(myRole()==='tank'?4:1):v*.5}
-{const _heM=heal;heal=function(f){const b=P.hp;_heM(f);const v=P.hp-b;if(v>0)mtAdd('h',v)}}
+let mtSupp=0;function botMtAdd(b,k,v){if(!b||!(v>0))return;const now=performance.now();if(!b.mt||now-b.mt.last>12000)b.mt={d:0,h:0,th:0,t0:now,last:0};b.mt.last=now;b.mt[k]+=v;b.mt.th+=k==='d'?v*(b.role==='tank'?4:1):v*.5} /* botar i mätaren (Robin 2026-12-11): samma regler som MTR */
+function botHealPlayer(b,f){const h0=P.hp;mtSupp++;try{heal(f)}finally{mtSupp--}botMtAdd(b,'h',P.hp-h0)} /* botens heal på spelaren krediteras boten, inte spelaren */
+{const _heM=heal;heal=function(f){const b=P.hp;_heM(f);const v=P.hp-b;if(v>0&&!mtSupp)mtAdd('h',v)}}
 {const _hdM=hdHeal;hdHeal=function(f,w){_hdM(f,w);mtAdd('h',f*S.mhp)}}
 function mtWrapEmit(){if(!room||room._mt)return;room._mt=1;const em=room.emit.bind(room);room.emit=(topic,data)=>{try{if(topic==='heal'&&data&&data.to!==HD.id)mtAdd('h',num(data.f)*S.mhp*.95);if(topic==='spx'&&data&&data.k==='hot')mtAdd('h',num(data.v)*num(data.d||4)*.9)}catch(e){}return em(topic,data)}}
 function mtRows(){const dur=s=>Math.max(1,s/1000),rows=[];const me=MTR.last?{n:hero.name,c:hero.cls,d:MTR.d,h:MTR.h,th:MTR.th,t:dur(MTR.last-MTR.t0)}:null;if(me)rows.push(me);
- for(const q of peers.values()){if(q.dummy||!q.mt||q.z!==Z.z)continue;if(P.party&&!P.party.mem.some(x=>x.p===q.id))continue;if(!P.party)continue;rows.push({n:q.n,c:q.c,d:q.mt[0],h:q.mt[1],th:q.mt[2],t:Math.max(1,q.mt[3]/10)})}
+ for(const q of peers.values()){if(q.dummy||!q.mt||q.z!==Z.z)continue;if(!q.bot&&(!P.party||!P.party.mem.some(x=>x.p===q.id)))continue;rows.push({n:q.n,c:q.c,d:q.mt[0],h:q.mt[1],th:q.mt[2],t:Math.max(1,q.mt[3]/10)})}
  return rows.sort((a,b)=>b[mtTab]-a[mtTab])}
 function mtUI(){let f=$('#meterF');if(!mtOn){if(f)f.hidden=true;return}if(!f){f=el('div',{id:'meterF'});document.body.append(f)}f.hidden=false;const rows=mtRows(),mx=Math.max(1,...rows.map(r=>r[mtTab]));
  const key=mtTab+'|'+rows.map(r=>r.n+Math.round(r[mtTab])).join(',');if(key===mtLast)return;mtLast=key;
- const head=el('div',{className:'mh'},...[['d','Skada'],['h','Läkning'],['th','Hot']].map(([k,n])=>el('button',{type:'button',className:mtTab===k?'on':'',textContent:n,on:()=>{mtTab=k;mtLast='';mtUI()}})),el('button',{type:'button',textContent:'↺',title:'Nollställ',on:()=>{MTR.d=MTR.h=MTR.th=0;MTR.last=0;mtLast='';mtUI()}}),el('button',{type:'button',textContent:'×',on:()=>{mtOn=false;mtUI()}}));
+ const head=el('div',{className:'mh'},...[['d','Skada'],['h','Läkning'],['th','Hot']].map(([k,n])=>el('button',{type:'button',className:mtTab===k?'on':'',textContent:n,on:()=>{mtTab=k;mtLast='';mtUI()}})),el('button',{type:'button',textContent:'↺',title:'Nollställ',on:()=>{MTR.d=MTR.h=MTR.th=0;MTR.last=0;for(const b of BOTS)b.mt=null;mtLast='';mtUI()}}),el('button',{type:'button',textContent:'×',on:()=>{mtOn=false;mtUI()}}));
  f.replaceChildren(head,...(rows.length?rows.map(r=>el('div',{className:'mr'},el('b',{style:'width:'+(r[mtTab]/mx*100)+'%;background:'+((CL[r.c]||{}).col||'#888')}),el('span',{textContent:r.n}),el('em',{textContent:mtFmt(r[mtTab])+(mtTab==='th'?'':' · '+mtFmt(r[mtTab]/r.t)+'/s')}))):[el('div',{className:'mr0',textContent:'Ingen strid än'})]))}
 const mtFmt=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'k':v>=1e3?(v/1e3).toFixed(1)+'k':String(Math.round(v));
 addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='k'&&!e.ctrlKey){e.preventDefault();mtOn=!mtOn;mtLast='';mtUI()}},true);
@@ -2174,18 +2176,18 @@ function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');retu
 function botStats(){for(const b of BOTS){let m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);if(b.role==='tank')m*=1+.04*botTalR(b,1); /* Uthållighet: +4 % liv per rank */ const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr;b.mmp=S.mmp;if(!b.mp)b.mp=b.mmp}}
 function botClear(){BOTS.length=0;for(const k of [...peers.keys()])if(String(k).startsWith('bot:'))peers.delete(k);msg('Botarna har lämnat gruppen');pfLast=''}
 function botsArrive(){for(const [i,b] of BOTS.entries()){const s=openSpot(Z,P.x+((i%2)?50:-50),P.y+40+i*10)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y}}
-function botPeer(b){return{id:b.id,bot:1,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:''}}
+function botPeer(b){return{id:b.id,bot:1,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',mt:b.mt&&performance.now()-b.mt.last<60000?[Math.round(b.mt.d),Math.round(b.mt.h),Math.round(b.mt.th),Math.round((b.mt.last-b.mt.t0)/100)]:null}}
 function botHurt(b,d){if(b.dead)return;
  if(b.role==='tank'){const r3=botTalR(b,3);if(r3>0&&Math.random()<.02*r3){pop(b.x,b.y-70,'Undvek!','#bfe8ff');return}if(r3>0)d*=1-.06*r3} /* Bastion: +2 % undvika och +6 % försvar per rank */
  if(b.buff&&b.buff.k==='dr'&&b.buff.t>0)d*=b.buff.v; /* Sköldvägg: tar mindre skada */
  b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
-function botHeal(b,f){if(b.dead)return;const v=b.mhp*f;b.hp=Math.min(b.mhp,b.hp+v);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
+function botHeal(b,f,src){if(b.dead)return;const v=b.mhp*f,h0=b.hp;b.hp=Math.min(b.mhp,b.hp+v);if(src)botMtAdd(src,'h',b.hp-h0);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
 function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
 function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
- if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}return}
- if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;return}
- hitMob(m,d,{noMeter:1})}
+ if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}botMtAdd(b,'d',d);return}
+ if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;botMtAdd(b,'d',x?d/raMul(x.n).arm:d);return}
+ const hb=m.hp;hitMob(m,d,{noMeter:1});botMtAdd(b,'d',Math.max(0,(hb||0)-m.hp))}
 /* ---------- botar använder skills (rollbaserat val) ----------
    Kit per klass = grundförmåga (CL.sk, parametrarna ur skill())
    + AB[cls]. Inga nya förmågor — bara val bland befintliga.
@@ -2201,9 +2203,9 @@ function botAllies(){const a=[];if(P.dead<=0)a.push({o:'me',hp:P.hp,mhp:S.mhp,x:
 function botLowAlly(b,th){let nl=null,nf=th==null?.92:th;for(const a of botAllies())if(a.hp/a.mhp<nf){nf=a.hp/a.mhp;nl=a}return nl}
 function botMobsNear(x,y,r){const a=[];for(const m of targets()){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-x,m.y-y)<r+(m.r||14)&&losClear(x,y,m.x,m.y))a.push(m)}return a}
 function botGrpHeal(b,x,y,r,f){let tot=0;
- if(P.dead<=0&&Math.hypot(P.x-x,P.y-y)<r){tot+=Math.min(S.mhp*f,S.mhp-P.hp);heal(f)}
- for(const o of BOTS){if(o.dead||o===b)continue;if(Math.hypot(o.x-x,o.y-y)<r){tot+=Math.min(o.mhp*f,o.mhp-o.hp);botHeal(o,f)}}
- if(Math.hypot(b.x-x,b.y-y)<r){tot+=Math.min(b.mhp*f,b.mhp-b.hp);botHeal(b,f)}
+ if(P.dead<=0&&Math.hypot(P.x-x,P.y-y)<r){tot+=Math.min(S.mhp*f,S.mhp-P.hp);botHealPlayer(b,f)}
+ for(const o of BOTS){if(o.dead||o===b)continue;if(Math.hypot(o.x-x,o.y-y)<r){tot+=Math.min(o.mhp*f,o.mhp-o.hp);botHeal(o,f,b)}}
+ if(Math.hypot(b.x-x,b.y-y)<r){tot+=Math.min(b.mhp*f,b.mhp-b.hp);botHeal(b,f,b)}
  return tot}
 function botArea(b,r,mult,deb,dd){let n=0;const D=botDmg(b);
  for(const m of botMobsNear(b.x,b.y,r)){botHitTarget(b,m,D*mult);if(deb&&!m.dead)applyDeb(m,deb,dd,D*.25);n++}
@@ -2328,8 +2330,8 @@ function botCastAb(b,pick,en){
  else if(ab.kind==='hit'){
   if(ab.n==='Helig eld'){
    if(en){fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#ffd84a',t:.4,m:.4});botHitTarget(b,en,D*ab.m);if(!en.dead)applyDeb(en,'burn',3,D*.3)}
-   botHeal(b,ab.healSelf);
-   const nl=botLowAlly(b,.9);if(nl&&nl.o!=='me')botHeal(nl.o,ab.healAlly);else if(nl)heal(ab.healAlly);
+   botHeal(b,ab.healSelf,b);
+   const nl=botLowAlly(b,.9);if(nl&&nl.o!=='me')botHeal(nl.o,ab.healAlly,b);else if(nl)botHealPlayer(b,ab.healAlly);
    fx.push({k:'ring',x:b.x,y:b.y,r:60,c:'#fff3b0',t:.4,m:.4});
   }else{
    fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,D*ab.m);
@@ -2337,7 +2339,7 @@ function botCastAb(b,pick,en){
   }}
  else if(ab.kind==='buff'){b.buff={k:ab.k||'dmg',v:ab.v,t:ab.dur};fx.push({k:'ring',x:b.x,y:b.y,r:70,c:ab.k==='dr'?'#9fd0ff':'#ffd97a',t:.5,m:.5})}
  else if(ab.kind==='taunt'){botTaunt(b,ab.r)}
- else if(ab.kind==='heal1'){const nl=botLowAlly(b,.92);if(nl&&nl.o==='me'){heal(ab.f);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:P.x,y2:P.y-20,c:'#fff3b0',t:.4,m:.4})}else if(nl){botHeal(nl.o,ab.f);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:nl.o.x,y2:nl.o.y-20,c:'#fff3b0',t:.4,m:.4})}}
+ else if(ab.kind==='heal1'){const nl=botLowAlly(b,.92);if(nl&&nl.o==='me'){botHealPlayer(b,ab.f);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:P.x,y2:P.y-20,c:'#fff3b0',t:.4,m:.4})}else if(nl){botHeal(nl.o,ab.f,b);fx.push({k:'beam',x1:b.x,y1:b.y-20,x2:nl.o.x,y2:nl.o.y-20,c:'#fff3b0',t:.4,m:.4})}}
  else if(ab.kind==='healgrp'){const G=grpCenter(b);botGrpHeal(b,G.x,G.y,ab.r,ab.f);if(typeof HZV!=='undefined')HZV.push({x:G.x,y:G.y,r:ab.r,t:.9,m:.9,dur:0,c:'holy'});fx.push({k:'ring',x:G.x,y:G.y,r:ab.r,c:'#ffe9a0',t:.5,m:.5})}
  else if(ab.kind==='healzone'){const G=grpCenter(b);b.hz={x:G.x,y:G.y,r:ab.r,t:ab.dur,tk:0,f:ab.f};if(typeof HZV!=='undefined')HZV.push({x:G.x,y:G.y,r:ab.r,t:ab.dur,m:ab.dur,dur:1,c:'holy'});if(room)room.emit('spx',{to:'*',k:'hz',z:Z.z,x:Math.round(G.x),y:Math.round(G.y),r:ab.r,d:ab.dur,c:'holy'}).catch(()=>{});fx.push({k:'ring',x:G.x,y:G.y,r:ab.r,c:'#ffe9a0',t:.5,m:.5})}
 }

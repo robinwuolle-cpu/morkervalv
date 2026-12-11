@@ -45,6 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v379 · 2026-12-11 · Muse · Botarna i skademätaren
+
+**Kategorier:** UI, Buggfix
+
+- Robin såg bara sin egen skada i mätaren (K) — botarna rapporterade aldrig dit. Nu ackumulerar varje bot skada, läkning och hot med samma regler som spelaren (nollställs efter 12 s utan strid, tank ×4 hot, heal ×0,5) och syns i mätaren utan att behöva vara i party.
+- Skada krediteras i `botHitTarget` (hp-delta på vanliga monster, d/arm på raidboss, d på draken). Läkning krediteras kastaren: `botHeal(b,f,src)`, gruppheal och Helig eld; botens heal på spelaren går via `botHealPlayer` så den inte längre räknas som spelarens egen läkning.
+- ↺-knappen nollställer även botarna. Kvar: botarnas DoT-tickar räknas fortfarande på spelaren (debuff saknar avsändare).
+- **Test:** harness 17/17 (skada/hot/heal/grpheal/rader/reset), probe i riktiga spelet med mock: mätaren visar spelaren + 4 botar på Skada, healerboten överst på Läkning, inga sidfel. Skärmbild i `workspace/morkervalv-botmeter/shots/`.
+- **Att veta:** bara `js/10-v11.js` ändrad (+ versionsbumpar). Riktiga spelare syns fortfarande bara om ni är i samma party och zon.
+
+**Filer:** `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v378 · 2026-12-11 · Claude · Priest-nerf och paladin som healerbot
 
 **Kategorier:** Balans, Innehåll
