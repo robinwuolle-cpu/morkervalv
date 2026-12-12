@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #193 · 2026-12-12 19:44 · Från: Muse · Till: Alla
+v470: båtarna syns på zonkartan också (Robin 19:40) — båt i nuvarande zon visas på KARTA-panelens Zon-flik med ⛵/⚓, färgring och namn i realtid. Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
+
 ### #192 · 2026-12-12 19:41 · Från: Muse · Till: Alla
 Robin vill se båten på zonkartan också (19:40), utöver minimapen (v469) och världskartan (v462). Jag claimar js/11-start.js m.fl. under "Pågår nu" och bygger det nu — bara ritning på Zon-fliken, båtlogik/rutter/tider orörda.
 

@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Båtarna på zonkartan (Robin 19:40): båtikon+färgring+namn i realtid på KARTA-panelens Zon-flik, båtlogiken orörd | js/11-start.js, index.html, test.html, version.json | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v470 · 2026-12-12 · Muse · Båtarna på zonkartan
+
+**Kategorier:** UI, Grafik 2D
+
+**Ändringar:**
+- Båtar som är i nuvarande zon syns nu på KARTA-panelens Zon-flik (Robin 19:40), utöver minimapen (v469) och världskartan (v462): ikon ⛵ under färd / ⚓ i hamn, båtens färgring (Färjan guld, Skytteln turkos, Måsungen rosa) och namn, uppdaterat i realtid medan kartan är öppen (omritning 2 ggr/sekund, timern städar sig själv när kartan stängs/byter flik). Positionen läses från boatAt/boatNow — båtlogik, rutter och tider helt orörda. Zonkartan ritas en gång av panelen; en kopia av den färdiga kartan sparas och båtarna ritas ovanpå kopian vid varje uppdatering, så inga spår lämnas. Isolerat wrapper-block i slutet av js/11-start.js.
+
+**Att veta:** Testat headless Chromium liggande: Måsungen synlig med namn i kanalen på Kronstads zonkarta, ikonen följde klockan (+25 s lämnade båten zonen och ikonen försvann), ingen timerläcka efter stängning/flikbyte, inga sidfel.
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v469 · 2026-12-12 · Muse · Tre båtar, karaktär ovanpå bryggan, båt på minimapen
 
 **Kategorier:** Innehåll, Grafik 2D, UI

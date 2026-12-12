@@ -6509,3 +6509,67 @@ window.__updates={UPD_PATCHES,updNew};
   if(k==='adm'||k==='gmbot'||k==='errs'||String(k).startsWith('gmv_')){devMsg();return}
   return _op.apply(this,arguments)}}
 }catch(e){}})();
+
+/* ================= Båtarna på zonkartan (Robin 2026-12-12 19:40) =================
+   Båtar som är i nuvarande zon syns på KARTA-panelens Zon-flik med ikon
+   ⛵/⚓ (i hamn), båtens färgring och namn, uppdaterat i realtid medan
+   kartan är öppen (samma mönster som världskartan v462, timern städar
+   sig själv). Positionen läses från boatAt/boatNow — båtlogik, rutter
+   och tider är helt orörda. Zonkartan ritas en gång av panelen; vi
+   sparar en kopia av den färdiga kartan och ritar båtarna ovanpå den
+   kopian vid varje uppdatering, så inga spår lämnas. */
+(function(){
+ if(typeof PANELS==='undefined'||typeof boatAt!=='function')return;
+ const COLS=['#b8860b','#2a8a9a','#d05a8a'];
+ const boatsHere=t=>{const out=[];
+  BOAT_ROUTES.forEach((R,bi)=>{const s=boatAt(t,bi);
+   if(!s||!Z||s.z!==Z.z)return;
+   out.push({bi,n:R.n||'Båt',dwell:!!s.dwell,
+    px:s.x/T*640/Z.N,py:s.y/T*640/Z.N})});
+  return out};
+ const drawBoats=(x)=>{
+  const t=(typeof boatNow==='function')?boatNow():Date.now();
+  x.save();
+  for(const b of boatsHere(t)){
+   const pulse=1+.12*Math.sin(performance.now()/280+b.bi*2);
+   x.beginPath();x.arc(b.px,b.py,19*pulse,0,7);
+   x.fillStyle='rgba(42,90,106,.35)';x.fill();
+   x.beginPath();x.arc(b.px,b.py,15,0,7);
+   x.fillStyle='#fdf6e0';x.fill();
+   x.strokeStyle=COLS[b.bi]||'#5a3a1a';x.lineWidth=3;x.stroke();
+   x.font='18px sans-serif';x.textAlign='center';x.textBaseline='middle';
+   x.fillText(b.dwell?'⚓':'⛵',b.px,b.py+1);
+   x.textBaseline='alphabetic';
+   const label=b.n+(b.dwell?' · i hamn':'');
+   x.font='800 14px sans-serif';const tw=x.measureText(label).width+16;
+   const ly=b.py-38<4?b.py+24:b.py-38;
+   const lx=Math.max(tw/2+2,Math.min(640-tw/2-2,b.px));
+   x.fillStyle='rgba(20,12,6,.88)';
+   x.beginPath();x.roundRect(lx-tw/2,ly,tw,21,10);x.fill();
+   x.strokeStyle='#d9a441';x.lineWidth=1.5;x.stroke();
+   x.fillStyle='#ffe9b0';x.fillText(label,lx,ly+15)}
+  x.restore()};
+ let timer=null;
+ const _pmapZon=PANELS.map;
+ PANELS.map=function(T2){_pmapZon.apply(this,arguments);
+  try{
+   if(timer){clearInterval(timer);timer=null}
+   if(typeof mapTab==='undefined'||mapTab!=='zon'||!Z)return;
+   const c=pnlB.querySelector('canvas');
+   if(!c||c.width!==640)return;
+   const x=c.getContext('2d');
+   const snap=document.createElement('canvas');
+   snap.width=c.width;snap.height=c.height;
+   snap.getContext('2d').drawImage(c,0,0);
+   const redraw=()=>{x.drawImage(snap,0,0);drawBoats(x)};
+   redraw();
+   timer=setInterval(()=>{
+    if(!document.contains(c)||pnlK!=='map'||mapTab!=='zon'||
+       (typeof pnl!=='undefined'&&pnl.hidden)){
+     clearInterval(timer);timer=null;return}
+    try{redraw()}catch(e){}
+   },500);
+  }catch(e){}};
+ window.__boatZoneMap={here:t=>boatsHere(t||((typeof boatNow==='function')?boatNow():Date.now())),
+  timer:()=>!!timer};
+})();
