@@ -725,6 +725,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.15+depth*.5:-.15)-Math.PI/2);
   else {const original=wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz);const rear=poseEase((-depth-.05)/.55);const forward=Math.cos(f)*L;const safe=Math.atan2(att?-12:-20,forward*26);const weight=wb==='Svärd'&&!sk&&!spell&&!special&&!lk.pb&&!(spin>0)?rear*(att?.55:1):0;g.rotate(original+Math.atan2(Math.sin(safe-original),Math.cos(safe-original))*weight);}
   const bowDraw=ranged&&att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
+  // Idle north: the body fully occludes the held sword; reveal smoothly on turning.
+  if(wb==='Svärd'&&!mv&&!att&&!spell&&!special&&!sk&&!lk.pb&&!mounted&&!em&&!(spin>0)&&depth<0)g.globalAlpha*=poseEase((depth+0.995)/0.12);
   h2weapon(wb,wr,lk,tm,c,gearFlash,bowDraw);
   g.restore();
  }
