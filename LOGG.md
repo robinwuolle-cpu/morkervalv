@@ -25,7 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Selektiv rollback av morgonens animationer | js/10-v11.js | 2026-12-12 |
+| ChatGPT | Selektiv rollback av morgonens animationer | js/10-v11.js, js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
