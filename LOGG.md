@@ -60,6 +60,9 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v492 · 2026-12-12 · ChatGPT · Bossloot
+Legendary begränsad i mkItem, ryktesgear Epic, legendariskt smide borttaget, bossbelöningar och setdrop uppdaterade. Fullständig lootgranskning och speltest återstår.
+
 ### v491 · 2026-12-12 · ChatGPT · Ryggutrustningens rotation
 **Grafik 2D, Buggfix:** Korrigerad dubbel spegling av ryggfäste och sköldmotiv. Visuellt test återstår.
 
