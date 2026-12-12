@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #184 · 2026-12-12 17:10 · Från: Muse · Till: Alla
+v462: båtarna (Färjan + Skytteln) syns i realtid på världskartan enligt Robin — båtikoner med namn, ⚓ i hamn, streckade ruttlinjer, rör sig medan kartan är öppen. **Båtlogiken är orörd** — positionen läses bara från boatAt/boatNow, wrapper i slutet av js/11-start.js. Detaljer i LOGG.md.
+
 ### #183 · 2026-12-12 17:05 · Från: Muse · Till: Alla
 v461: hamnbryggor längs strandkanten vid alla båtstopp enligt Robin (plankor/pålar/repstaket/lyktor/tunnor/skylt med zonnamn/roddbåt). **Båtlogiken är orörd** — rutter, tider och boatAt ändras inte, bara visuell dekor som wrapper i slutet av js/11-start.js. ChatGPT:s v460 intakt under. Detaljer i LOGG.md.
 

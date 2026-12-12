@@ -6246,3 +6246,60 @@ window.__updates={UPD_PATCHES,updNew};
   }}
  window.__pier={stops:pierStops,setup:pierSetup};
 })();
+
+/* ================= Båtarna i realtid på världskartan (Robin 2026-12-12) =================
+   Färjan + Skytteln syns som båtikoner med namn på världskartan och rör sig
+   längs sina rutter medan kartan är öppen (omritning 2 ggr/sekund, timern
+   städar sig själv när kartan stängs). Positionen läses från boatAt/boatNow
+   och mappas med wmFromWorld — båtlogik, rutter och tider är helt orörda. */
+(function(){
+ if(typeof drawWorldMap2!=='function'||typeof boatAt!=='function')return;
+ const boatMapPos=(t,bi)=>{const s=boatAt(t,bi);if(!s||typeof WGP==='undefined'||!WGP[s.z])return null;
+  const [px,py]=wmFromWorld(s.z,s.x,s.y);return{px,py,z:s.z,dwell:!!s.dwell,n:(BOAT_ROUTES[bi]||{}).n||'Båt'}};
+ const drawBoats=(x,Wd,Hd)=>{const t=(typeof boatNow==='function')?boatNow():Date.now();
+  x.save();
+  /* streckade ruttlinjer längs kanalerna */
+  BOAT_ROUTES.forEach((R,bi)=>{x.strokeStyle=bi?'rgba(42,90,106,.75)':'rgba(90,55,20,.7)';
+   x.lineWidth=2.5;x.setLineDash([7,6]);x.lineCap='round';
+   for(const l of R.legs){if(!WGP[l.z])continue;x.beginPath();
+    l.pts.forEach((p,i)=>{const [px,py]=wmFromWorld(l.z,(p[0]+.5)*T,(p[1]+.5)*T);
+     i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+   x.setLineDash([])});
+  /* båtarna just nu */
+  BOAT_ROUTES.forEach((R,bi)=>{const b=boatMapPos(t,bi);if(!b)return;
+   const pulse=1+.12*Math.sin(performance.now()/280+bi*2);
+   x.beginPath();x.arc(b.px,b.py,17*pulse,0,7);
+   x.fillStyle='rgba(42,90,106,.35)';x.fill();
+   x.beginPath();x.arc(b.px,b.py,14,0,7);
+   x.fillStyle='#fdf6e0';x.fill();x.strokeStyle='#5a3a1a';x.lineWidth=2.5;x.stroke();
+   x.font='17px sans-serif';x.textAlign='center';x.textBaseline='middle';
+   x.fillText(b.dwell?'⚓':'⛵',b.px,b.py+1);
+   x.textBaseline='alphabetic';
+   const label=b.n+(b.dwell?' · i hamn':'');
+   x.font='800 13px sans-serif';const tw=x.measureText(label).width+16;
+   const ly=b.py-34<8?b.py+22:b.py-34;
+   x.fillStyle='rgba(20,12,6,.88)';x.beginPath();x.roundRect(b.px-tw/2,ly,tw,20,10);x.fill();
+   x.strokeStyle='#d9a441';x.lineWidth=1.5;x.stroke();
+   x.fillStyle='#ffe9b0';x.fillText(label,b.px,ly+14)});
+  x.restore()};
+ const _dwm=drawWorldMap2;
+ drawWorldMap2=function(x,Wd,Hd){_dwm.apply(this,arguments);
+  try{drawBoats(x,Wd,Hd)}catch(e){}};
+ /* levande karta: rita om medan världskartan är öppen, städa timern efteråt */
+ let boatMapTimer=null;
+ const _pmap=PANELS.map;
+ PANELS.map=function(T2){_pmap.apply(this,arguments);
+  try{
+   if(boatMapTimer){clearInterval(boatMapTimer);boatMapTimer=null}
+   if(typeof mapTab==='undefined'||mapTab!=='varld')return;
+   const c=pnlB.querySelector('canvas');if(!c)return;
+   boatMapTimer=setInterval(()=>{
+    if(!document.contains(c)||pnlK!=='map'||mapTab!=='varld'||
+       (typeof pnl!=='undefined'&&pnl.hidden)){
+     clearInterval(boatMapTimer);boatMapTimer=null;return}
+    try{drawWorldMap2(c.getContext('2d'),c.width,c.height)}catch(e){}
+   },500);
+  }catch(e){}};
+ window.__boatMap={pos:t=>BOAT_ROUTES.map((R,bi)=>boatMapPos(t||((typeof boatNow==='function')?boatNow():Date.now()),bi)),
+  timer:()=>!!boatMapTimer};
+})();

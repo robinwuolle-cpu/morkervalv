@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v462 · 2026-12-12 · Muse · Båtarna i realtid på världskartan
+
+**Kategorier:** Grafik 2D, Innehåll
+
+**Ändringar:**
+- Färjan och Skytteln syns nu på världskartan som båtikoner med namn (⛵ under färd, ⚓ "i hamn" vid brygga) och streckade ruttlinjer längs kanalerna. Ikonerna rör sig i realtid medan kartan är öppen (omritning 2 ggr/sekund, timern städar sig själv när kartan stängs) och visar var båten är just nu, även mitt mellan zoner.
+- Positionen läses från boatAt/boatNow och mappas med wmFromWorld — båtlogik, rutter och tider är helt orörda, bara ett isolerat wrapper-block i slutet av js/11-start.js.
+
+**Att veta:** Testat headless Chromium: båda båtarna synliga på kartan med namn och ruttlinjer, ikonerna flyttade sig när klockan flyttades +60 s, ingen timerläcka efter stängning/återöppning, inga sidfel. Skärmbild varldskarta-bat.png i ~/workspace/morkervalv-batkarta/shots/.
+
+**Filer:** js/11-start.js (båtkartblock), js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v461 · 2026-12-12 · Muse · Hamnbryggor vid båtstoppen
 
 **Kategorier:** Grafik 2D, Innehåll
