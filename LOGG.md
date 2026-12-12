@@ -46,6 +46,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v455 · 2026-12-12 · Muse · Uppdateringar-flik: veckans patch + mäktigare login
+
+**Kategorier:** UI, Innehåll
+
+**Ändringar:**
+- Ny flik "Uppdateringar" i menyn (☰ → Nyheter): senaste veckans versioner summerade som EN patch (v143–v455, 6–12 december) med kategorier (✨ Nytt, 🏰 Värld & zoner, ⚔️ Strid & balans, 👥 Klaner & socialt, 🎨 Grafik & UI, 📱 Mobil & kontroll, 🐛 Buggfixar) och spelarvänliga punkter, plus utfällbar lista version för version. Kuraterad data i UPD_PATCHES i js/11-start.js — lägg nytt objekt överst varje vecka.
+- NYTT-badge på menyknappen och i menyn tills spelaren öppnat fliken (localStorage mv_upd_seen).
+- Login: undertexten omskriven mäktigare ("Bli en hjälte i Kronstad. Raida med din klan, erövra slagfältet och skriv din legend — tillsammans.") i samma runskrift-stil; "Så spelar du" längre ner vid botten; "Logga in som <hjälte>" halvtransparent guld med glöd så portalen syns igenom.
+- Testat headless Chromium: badge visas före, fliken öppnas från menyn, badge försvinner efter, ✕ stänger, inga sidfel. Skärmbilder update-flik.png/update-flik2.png/login-transparent.png. Obs: ChatGPT har claim på js/11-start.js (sikten-granskning) — detta är ett isolerat block i slutet av filen + BUILD-bump, inga krockar i kod.
+
+**Att veta:** Bara index.html/test.html (login-CSS/text), js/11-start.js (patch-block i slutet), js/10-v11.js (BUILD) och versionsbump. Auth/save orörda.
+
 ### v454 · 2026-12-12 · Muse · Undertexten som glödande runskrift
 
 **Kategorier:** UI

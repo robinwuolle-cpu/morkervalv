@@ -5956,3 +5956,142 @@ loginCheck=function(){const r=_loginCheck.apply(this,arguments);
  setTimeout(()=>{heroDupCheck();clanDupCheck()},2500);return r};
 window.__unikNamn={clanNameTaken,heroNameTaken,clanDupCheck,heroDupCheck,clanRenameDialog};
 }catch(e){try{console.error('uniknamn',e)}catch(_){}}})();
+
+/* =================== Uppdateringar: veckans patch (Robin 2026-12-12) ===================
+   Kuraterad sammanfattning av senaste veckans versioner som EN patch.
+   Uppdatera varje vecka: lägg ett nytt objekt överst i UPD_PATCHES
+   (id = högsta versionen i patchen, cats = kategorier med spelarvänliga punkter,
+    vers = [version, datum, en rad] nyast först). NYTT-badge visas tills
+   spelaren öppnat fliken (localStorage mv_upd_seen). */
+(function(){try{
+const UPD_PATCHES=[{
+ id:455,from:143,to:455,dates:'6–12 december 2026',title:'Veckans patch',
+ intro:'En hel vecka av Mörkervalv i en patch: en ny startby att växa upp i, en oändlig arena, klaner med unika namn och en loginsida värd en saga. Här är det viktigaste — version för version längst ner.',
+ cats:[
+  ['✨ Nytt',[
+   'Lindbyn — ny startzon nivå 1–20: mysig skogsby i golden hour med 8 hus att gå in i, folk som känner varandra, höns, katt och småprat vid brunnen.',
+   '21 quest i Lindbyn: hitta Plupp, driv bort vargarna, lös mysteriet i den övergivna stugan och försvara byn i Vargarnas natt — belöningen är Lindbyns väktarmantel.',
+   'Introfilm för nya hjältar: soluppgång över Lindbyn, berättarröst och dialogscener med byborna.',
+   'PvE-arena: oändlig stege med allt starkare motståndare, valruta efter varje match och guld per seger. Hur högt når du?',
+   'Världskarta: se hela världen, Lindbyn sydväst om Kronstad, res med waypoint.',
+   'Skademätare (K): skada, läkning och hot — bottarna syns också i mätaren.']],
+  ['🏰 Värld & zoner',[
+   'Lindbyn på världskartan med portal till Kronstad och tillbaka.',
+   'Zonerna flyter ihop: vatten och mark stämmer vid gränserna, världen laddas runt dig för att spara data.',
+   'Färjor på fasta rutter mellan zonerna — båten stannar vid varje zons centrum.',
+   'Kronstad i varmare dagsljus med solstrimmor, fler färger och gryning i lore-filmen.',
+   'Lore-cinematicen upputsad: rikare scener, melodi per scen, Nidhögg flyger genom bilden i takt med vinden.']],
+  ['⚔️ Strid & balans',[
+   'Arenabottar på Svår är mycket tuffare och smartare: de sparar burst och CC till rätt ögonblick, helar sig och siktar framför dig. Max 5 spells, precis som du.',
+   'Nya stridseffekter: stenstaty, gyllene bubbla, gift, blödning, is och lila kontur för tystnad. Helig sköld ombalanserad.',
+   'Siktade förmågor kräver skicklighet — sikta med markmål eller kona, tom punkt är en miss. Projektiler har raka sikten och träffmarkering.',
+   'Tankar håller aggro: nya monster går först på tanken, healer kan heala i fred. Priest nerfad lite, paladin kan vara healerbot.',
+   'Botar i gruppen syns i skademätaren och helar inte längre åt fel håll i statistiken.']],
+  ['👥 Klaner & socialt',[
+   'Guild heter nu Klan överallt — klanhall, klankrig, klanbank och klanledare.',
+   'Unika namn: klannamn och spelarnamn kan inte längre krocka. Dubbletter tvingas byta eller får ett nummer efter namnet.',
+   'Viskningar: /viska Namn och /r för att svara, notis på mobilen när du är urtabbad, och "skriver..."-indikator när någon viskar till just dig.',
+   'Chatt i stående läge med vrid-symbol, topplistor i kategorier (Raid, Arena, Spelare) som bläddras med pilar i stället för scroll.',
+   'Namnskylten sitter lägre, närmare huvudet — utan klan åker namnet ner mot hp-baren.']],
+  ['🎨 Grafik & UI',[
+   'Ny loginsida: levande portal med fladdrande facklor och blinkande ögon, sagolik MÖRKERVALV-titel med horn och demonsvans, runskrift med glow.',
+   '"Logga in som <hjälte>" framför portalen är tydligaste knappen när du redan har en hjälte. + Ny hjälte och Logga ut i hörnen.',
+   'Hjältekort med klassikon, nivå-badge och var hjälten befinner sig.',
+   'Baskaraktären har ny figur med löpcykel, mantel, sköldgrepp och poser för chatt, karta och avsked.',
+   'Spelet är nu helt 2D — 3D är borttaget så allt flyter bättre på mobilen.']],
+  ['📱 Mobil & kontroll',[
+   'Egen interaktionsknapp ovanför attack (fiska, prata, handla) — attacken förblir alltid attack. Mellanslag på PC, pil upp på kontrollen.',
+   'Interaktionsknappen och quest-trackern döljs när en panel är öppen, så inget skymmer handlaren.',
+   'Handkontroll: ny standard, sikta med höger spak, X/Mellanslag fortsätter i arenan, ○/Esc avslutar.',
+   'Dödsrapporten går att kryssa ner, questfönstret stängs med ✕, tryck utanför, Esc eller ○.']],
+  ['🐛 Buggfixar',[
+   'Avskedsanimationen kraschade spelet om den som loggade ut bar hjälm — fixat, bilden zoomar inte längre sönder.',
+   'Frusen skärm efter kartan på iPhone fixad, arenanivån tappas inte längre vid omstart.',
+   'Fuskskydd: dueller kräver egen utmaning, rating bara för observerad död, handel med nonce och guldtak.',
+   'Fiska vart som helst där det finns vatten, flötet och konan beter sig som de ska.']],
+ ],
+ vers:[
+  [455,'12 dec','Uppdateringar-fliken: veckans patch samlad på ett ställe'],
+  [454,'12 dec','Loginsidans undertext som glödande runskrift'],
+  [453,'12 dec','"Logga in som"-knapp + Så spelar du-modal'],
+  [452,'12 dec','Spela-knappen framför portalen, ingen play-ikon'],
+  [451,'12 dec','Sikten för projektiler och förmågor'],
+  [450,'12 dec','Interaktionsknapp döljs över paneler, login utan stående-tvång'],
+  [449,'12 dec','Klan i stället för guild, unika namn, lägre namnskylt'],
+  [448,'12 dec','Ny sagolik titel på loginsidan'],
+  [447,'12 dec','Helig sköld varannan minut'],
+  [446,'12 dec','Loginsidan finslipad: levande portal, Spela tydligast'],
+  [444,'12 dec','Lindbyn polish: levande by med skyltar, höns och småprat'],
+  [443,'12 dec','Helig sköld och skadevisning'],
+  [442,'12 dec','Mörkgrönt gift'],
+  [441,'12 dec','Stridseffekter och dynamiska sköldar'],
+  [440,'12 dec','Stridseffekter: staty, bubbla, gift, blödning, is'],
+  [439,'12 dec','Lindbyn steg 3: introfilm + dialogscener'],
+  [438,'11 dec','Lindbyn steg 2: questkedja 1–20'],
+  [437,'11 dec','Lindbyn på världskartan'],
+  [435,'11 dec','Lindbyn: hus i olika storlekar, 3x bredare vägar'],
+  [433,'11 dec','Lindbyn: sagohus + golden hour, ingen dimma inomhus'],
+  [432,'11 dec','Lindbyn steg 1: ny startzon'],
+  [431,'11 dec','Attack förblir attack'],
+  [430,'11 dec','Egen interaktionsknapp ovanför attack'],
+  [429,'11 dec','Skriver-indikator bara vid viskning till dig'],
+  [425,'11 dec','Hjälmen i avskedet ritas på riktigt (kraschfix)'],
+  [418,'11 dec','Viskningsnotis bara urtabbad'],
+  [415,'11 dec','Snabbkommando /viska och /r'],
+  [414,'11 dec','Viskningsaviseringar på mobilen'],
+  [413,'11 dec','Vrid-symbol i stående chatt'],
+  [408,'11 dec','Nidhögg flyger genom bilden i lore-filmen'],
+  [407,'11 dec','Topplistan bläddras med pilar'],
+  [404,'11 dec','Raidtopplistan som boss-karusell'],
+  [399,'11 dec','Tränings- och läkdockan borttagna ur Kronstad'],
+  [396,'11 dec','Topplista i kategorier: Raid, Arena, Spelare'],
+  [394,'11 dec','Lore-cinematicen upputsad'],
+  [393,'11 dec','Arenabottarna begränsas till 5 spells'],
+  [391,'11 dec','Arenanivån tappas inte vid omstart'],
+  [387,'11 dec','PvE-arena: tidsgräns, regler, ny skalning'],
+  [384,'11 dec','PvE-arena: oändlig stege'],
+  [383,'11 dec','Frusen skärm efter kartan fixad'],
+  [382,'11 dec','Smartare arenabot på Svår'],
+  [379,'11 dec','Botarna i skademätaren'],
+  [378,'11 dec','Priest-nerf, paladin som healerbot'],
+  [377,'11 dec','Världskartan'],
+  [365,'11 dec','Server-skydd i klienten: identitet och raid-lås'],
+  [363,'11 dec','Fuskskydd i klienten'],
+  [360,'11 dec','Trasiga saker lagade: slagfält, Nära-chatt, bossar'],
+ ]}];
+const updSeen=()=>{try{return Number(localStorage.getItem('mv_upd_seen'))||0}catch(e){return 0}};
+const updNew=()=>UPD_PATCHES.length&&updSeen()<UPD_PATCHES[0].id;
+function updBadge(){const b=document.querySelector('#bMenu');if(!b)return;
+ let d=b.querySelector('.updDot');
+ if(updNew()){if(!d){d=document.createElement('span');d.className='updDot';d.textContent='NYTT';
+   d.style.cssText='position:absolute;top:-7px;right:-9px;background:#c0392b;color:#fff;font:800 8px/1.5 sans-serif;padding:0 5px;border-radius:8px;pointer-events:none;box-shadow:0 1px 4px #000a';
+   if(getComputedStyle(b).position==='static')b.style.position='relative';b.append(d)}}
+ else if(d)d.remove()}
+PANELS.updates=T2=>{T2.textContent='Uppdateringar';
+ try{localStorage.setItem('mv_upd_seen',String(UPD_PATCHES[0].id))}catch(e){}
+ setTimeout(updBadge,50);
+ for(const p of UPD_PATCHES){
+  pnlB.append(el('div',{style:'text-align:center;margin:2px 0 4px'},
+   el('div',{textContent:'📜 '+p.title+' · v'+p.from+'–v'+p.to,style:'font:700 19px Cinzel,serif;color:#ffd97a;text-shadow:0 0 12px #ff9a2e66'}),
+   el('div',{textContent:p.dates,style:'font-size:12px;color:#cbbaa0;letter-spacing:.12em;text-transform:uppercase'})));
+  pnlB.append(Pp(p.intro,''));
+  for(const [cat,pts] of p.cats){pnlB.append(H3(cat));
+   const ul=el('ul',{style:'margin:2px 0 10px;padding-left:20px'});
+   for(const t of pts)ul.append(el('li',{textContent:t,style:'margin:3px 0;font-size:14px;line-height:1.45'}));
+   pnlB.append(ul)}
+  const det=el('details',{style:'margin-top:6px'});
+  det.append(el('summary',{textContent:'Alla versioner i patchen ('+p.vers.length+' st) — tryck för att fälla ut',
+   style:'cursor:pointer;color:#ffd97a;font-weight:700;padding:8px 2px'}));
+  for(const [v,d,t] of p.vers)det.append(LI('v'+v+' · '+t,d,''));
+  pnlB.append(det);
+  pnlB.append(Pp('Tack för att du spelar Mörkervalv! Nästa patch samlar nästa veckas uppdateringar här.','small'))}};
+const _menyUpd=PANELS.meny;
+PANELS.meny=T2=>{_menyUpd(T2);
+ const b=el('button',{type:'button',className:'btn',style:'min-height:56px;width:100%',
+  textContent:'📰 Uppdateringar'+(updNew()?'  •  NYTT':'')});
+ if(updNew())b.style.borderColor='#c0392b';
+ b.onclick=()=>openPnl('updates');
+ pnlB.append(H3('Nyheter'),b)};
+updBadge();setInterval(updBadge,4000);
+window.__updates={UPD_PATCHES,updNew};
+}catch(e){try{console.error('updates',e)}catch(_){}}})();

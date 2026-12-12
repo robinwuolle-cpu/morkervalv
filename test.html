@@ -180,6 +180,9 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #start .sub::before{content:"᛭ ";color:rgba(255,200,90,.8)}
 #start .sub::after{content:" ᛭";color:rgba(255,200,90,.8)}
 @keyframes lgRuneGlow{0%,100%{text-shadow:0 0 6px rgba(255,170,60,.45),0 0 16px rgba(255,140,40,.28),0 1px 2px #000}50%{text-shadow:0 0 9px rgba(255,180,70,.8),0 0 24px rgba(255,150,50,.5),0 1px 2px #000}}
+/* v455 login: mäktig undertext, Så spelar du vid botten, halvtransparent Logga in-knapp (Robin) */
+.lgHelp{margin-top:36px;position:sticky;bottom:4px}
+.gateW #bPlayMain{background:linear-gradient(rgba(226,178,90,.52),rgba(156,107,31,.42));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff6dd;text-shadow:0 1px 3px #000c,0 0 14px rgba(255,190,80,.65);border:1px solid rgba(255,214,130,.8)}
 
 .small{font-size:13px;color:var(--mut);margin:0}
 .ctr{text-align:center}
@@ -523,7 +526,7 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
   </svg><span class="lgPt" style="left:46%"></span><span class="lgPt" style="left:52%;animation-delay:1.6s"></span><span class="lgPt" style="left:49%;animation-delay:3.1s"></span><span class="lgPt" style="left:55%;animation-delay:4.2s"></span><button class="go alt" type="button" id="bPlayMain" hidden></button></div>
   <h1 class="lgTitle" aria-label="Mörkervalv"><i class="lgSpark s1" aria-hidden="true">✦</i><i class="lgSpark s2" aria-hidden="true">✦</i><i class="lgSpark s3" aria-hidden="true">✦</i><span class="lt horn" style="--r:-3deg">M</span><span class="lt eyes" style="--r:2deg;--y:-3px;animation-delay:.15s">Ö</span><span class="lt" style="--r:-2deg;animation-delay:.3s">R</span><span class="lt red" style="--r:3deg;--y:-4px;animation-delay:.45s">K</span><span class="lt" style="--r:-3deg;animation-delay:.6s">E</span><span class="lt" style="--r:2deg;--y:-3px;animation-delay:.75s">R</span><span class="lt red" style="--r:-2deg;animation-delay:.9s">V</span><span class="lt" style="--r:3deg;--y:-4px;animation-delay:1.05s">A</span><span class="lt" style="--r:-3deg;animation-delay:1.2s">L</span><span class="lt tail" style="--r:2deg;--y:-3px;animation-delay:1.35s">V</span></h1>
   <div class="lgDiv" aria-hidden="true"><i></i></div>
-  <p class="sub">Börja i Lindbyn, väx till hjälte i Kronstad. Sju zoner, dungeons, raider, slagfält, klaner, yrken — och en hel berättelse.</p>
+  <p class="sub">Bli en hjälte i Kronstad. Raida med din klan, erövra slagfältet och skriv din legend — tillsammans.</p>
   <div id="selP">
    <div id="cont"></div>
    <button class="go" type="button" id="bNew" style="margin-top:12px">Skapa ny hjälte</button>
@@ -632,8 +635,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=209"></script>
 <script src="js/9-v10.js?v=449"></script>
 <script src="js/spell-motion.js?v=442"></script>
-<script src="js/10-v11.js?v=454"></script>
-<script src="js/11-start.js?v=454"></script>
+<script src="js/10-v11.js?v=455"></script>
+<script src="js/11-start.js?v=455"></script>
 <script src="js/combat-effects.js?v=442"></script>
 <script src="js/12-hudfit.js?v=249"></script>
 
