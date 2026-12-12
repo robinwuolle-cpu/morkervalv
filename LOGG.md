@@ -45,6 +45,22 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v446 · 2026-12-12 · Muse · Loginsidan finslipad
+
+**Kategorier:** UI, Grafik 2D, Ljud
+
+**Ändringar:**
+- Har man redan hjälte är inloggning tydligast: stor guldknapp "▶ Spela som <senast spelade>" överst, "Skapa ny hjälte" diskret sekundärknapp under korten. Utan hjälte är "Skapa ny hjälte" huvudknappen som förut (Robins önskemål).
+- Ny text: "Börja i Lindbyn, väx till hjälte i Kronstad" (gamla Kronstad-texten inaktuell).
+- Hjältekort: klassikon i klassfärg, nivå-badge, zon där hjälten är; Radera är nu diskret ✕ (texten svämmade över knappen) med samma "Säkert?"-bekräftelse.
+- Levande portal: fladdrande facklor, glödande runor, drivande dimma, blinkande ögon, stigande partiklar. Titel med guldgradient/glöd + guldlinje med diamant. Bakgrund: stjärnor, måne, bergs-/hussilhuetter, dimma.
+- Kontrolltexten bakom utfällbar "Så spelar du"; versionsnummer diskret längst ner. Mjuk ambient efter första tryck om musikinställningen tillåter (stängs av vid spelstart).
+- Bara presentation/knappordning, auth/save orörda. Byggd mot v444, rebaserad ovanpå v445 (ChatGPT:s Helig sköld-balans orörd).
+
+**Att veta:** Probe-verifierat headless 390x844 med och utan hjälte: Spela tydligast, Radera ryms, Spela startar spelet, Skapa ny hjälte öppnar formuläret, inga sidfel.
+
+**Filer:** index.html, test.html, js/11-start.js, js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md
+
 ### v445 · 2026-12-12 · ChatGPT · Balans för Helig sköld
 
 Helig sköld varar i 6 s, har 18 s grundnedkylning och tar upp 18 % av kastarens maxliv, högst 24 % med läkningsbonus. Starkare skydd av annan typ behåller sin egen sluttid. Testat i test.html med Snabbhet (17,1 s), återkast, sköldbrott och simulerad PvP. Gudomlig sköld oförändrad.

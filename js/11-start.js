@@ -30,10 +30,16 @@ function picker(){const cats=$('#mkCats');if(!cats)return;const K=Object.keys(RC
 function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get(h.id);if(!o||h.t>o.t)m.set(h.id,h)}return[...m.values()]}
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
 function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';prevF=Math.PI/2;picker()}else renderRoster()}
-function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=roster.length>=8;if(!roster.length){c.append(el('p',{className:'small ctr',textContent:rReady?'Du har inga hjältar än. Skapa din första!':'Hämtar dina hjältar …'}));return}
- c.append(el('h3',{className:'small',textContent:'Dina hjältar',style:'margin-bottom:6px'}),el('div',{className:'roster'},...roster.map(h=>{const del=el('button',{className:'btn',type:'button',textContent:'Radera'});
-  del.onclick=()=>{if(del.dataset.s){roster=roster.filter(x=>x.id!==h.id);rosterDel.push(h.id);writeRoster();renderRoster()}else{del.dataset.s='1';del.textContent='Säkert?';del.classList.add('red');setTimeout(()=>{if(del.isConnected){delete del.dataset.s;del.textContent='Radera';del.classList.remove('red')}},3000)}};
-  return el('div',{className:'rc'},el('div',null,el('b',{textContent:h.name}),el('small',{textContent:RC[h.race].n+' '+CL[h.cls].n+' · nivå '+h.lvl+(h.par?' · Paragon '+h.par:'')+' · '+FAN[FA(h.race)]})),el('span',{style:'display:flex;gap:6px'},el('button',{className:'btn gold',type:'button',textContent:'Spela',on:()=>begin(h)}),del))})))}
+function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=roster.length>=8;
+ const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='▶ Spela som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
+ $('#bNew').classList.toggle('sec',roster.length>0);
+ if(!roster.length){c.append(el('p',{className:'small ctr',textContent:rReady?'Du har inga hjältar än. Skapa din första!':'Hämtar dina hjältar …'}));return}
+ const CI={krigare:'⚔️',paladin:'🛡️',rogue:'🗡️',magiker:'🔮',prast:'✨'};
+ c.append(el('h3',{className:'small',textContent:'Dina hjältar',style:'margin-bottom:6px'}),el('div',{className:'roster'},...roster.map(h=>{const del=el('button',{className:'del',type:'button',textContent:'✕',title:'Radera hjälten'});
+  del.setAttribute('aria-label','Radera '+h.name);
+  del.onclick=()=>{if(del.dataset.s){roster=roster.filter(x=>x.id!==h.id);rosterDel.push(h.id);writeRoster();renderRoster()}else{del.dataset.s='1';del.textContent='Säkert?';del.classList.add('red');setTimeout(()=>{if(del.isConnected){delete del.dataset.s;del.textContent='✕';del.classList.remove('red')}},3000)}};
+  const col=(CL[h.cls]&&CL[h.cls].col)||'#c9a26a',zon=h.loc&&ZN[h.loc.z]?ZN[h.loc.z]:'';
+  return el('div',{className:'rc',style:'border-left:3px solid '+col},el('span',{className:'ava',textContent:CI[h.cls]||'★',style:'border-color:'+col}),el('div',{className:'who'},el('b',{textContent:h.name}),el('small',{textContent:CL[h.cls].n+(h.par?' · Paragon '+h.par:'')+(zon?' · 📍 '+zon:'')})),el('span',{className:'lvb',textContent:'Nv '+h.lvl}),el('button',{className:'btn gold',type:'button',textContent:'Spela',on:()=>begin(h)}),del)})))}
 {let c=[],del=[];try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');if(r){c=(Array.isArray(r.c)?r.c:[]).map(fixHero).filter(Boolean);del=Array.isArray(r.del)?r.del.map(String):[];if(Array.isArray(r.stash))stash=fixList(r.stash,24)}}catch(e){}
  try{const old=fixHero(JSON.parse(localStorage.getItem(KEY)||'null'));if(old){old.id='gammal';c.push(old)}}catch(e){}setRoster(mergeR(c,[]),del)}
 picker();renderRoster();
@@ -5800,3 +5806,20 @@ setInterval(()=>{try{
   gn.gain.exponentialRampToValueAtTime(.0001,t+.15);
   o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+.18)}
 }catch(e){}},4200);
+
+/* v445 login polish: hjälp, version, mjuk ambient efter första tryck */
+(function(){try{
+ const bh=$('#bHelp'),ht=$('#helpTxt');
+ if(bh&&ht)bh.onclick=()=>{ht.hidden=!ht.hidden;bh.setAttribute('aria-expanded',String(!ht.hidden));bh.textContent=ht.hidden?'Så spelar du ▾':'Så spelar du ▴'};
+ const v=$('#lgVer');if(v&&typeof BUILD!=='undefined')v.textContent='Mörkervalv v'+BUILD;
+ let started=0,gain=null;
+ const stop=()=>{if(gain){try{gain.gain.setTargetAtTime(0,AC.currentTime,.4)}catch(e){}gain=null}};
+ document.addEventListener('pointerdown',function once(){document.removeEventListener('pointerdown',once);
+  try{if(started||typeof SETG==='undefined'||!SETG.mus)return;const st=$('#start');if(!st||st.hidden)return;started=1;
+   if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();
+   gain=AC.createGain();gain.gain.value=0;gain.gain.setTargetAtTime(.05,AC.currentTime,1.2);
+   const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;gain.connect(f);f.connect(AC.destination);
+   [146.8,220,293.7,349.2].forEach((fr,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i?'sine':'triangle';o.frequency.value=fr;g.gain.value=.25/(i+1);o.connect(g);g.connect(gain);o.start()});
+   const iv=setInterval(()=>{const s2=$('#start');if(!s2||s2.hidden){clearInterval(iv);stop()}},800);
+  }catch(e){}});
+}catch(e){}})();
