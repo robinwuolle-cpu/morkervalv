@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### Fristående demo · 2026-12-12 · ChatGPT · Skägg
+
+Lagt till Inget skägg, Kort, Långt och Flätat i demo/krigare.html. Testat alla 20 kombinationer med frisyrer i vila och rörelse. Ingen ändring av spelbygget.
+
 ### Fristående demo · 2026-12-12 · ChatGPT · Frisyrer och gång
 
 demo/krigare.html har nu fem frisyrer, samma hudton på nacken hela varvet, korrigerat fotlyft och bättre placering av svärdet bakom benen. Testat alla fem i vila och rörelse med Chromium. Ingen ändring av spelbygget.
