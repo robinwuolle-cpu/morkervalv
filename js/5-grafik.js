@@ -672,6 +672,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   const right=near===rightNear;
   const color=near?(robe?ac:acH):shadeC(robe?ac:acS,-.1);
   const width=near?3.8:3.6;
+  if(mounted&&right&&!phone){const a=-.12*sv;return limb(x,shY,a,7,-.08*sv,7,width,color,paint);}
   if(handTargets)return limbTo(x,shY,handTargets[near?1:0],width,color,paint);
   // Dämpa rörelsen i sidled framifrån och bakifrån så handen inte hoppar när speglingen byts.
   const projected=ka*(fixedPose?1:sv);
