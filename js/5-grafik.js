@@ -496,7 +496,12 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const M0=g.getTransform();
  const breathe=resting?1:1+Math.sin(tm*2.2)*.015;
  // colours
- const ac=lk.dy&&!so?lk.dy:so?so.a:lk.a==='Klädnad'?c.col:lk.a?ACOL[lk.a]:'#5e4b3c',acS=shadeC(ac,-.32),acH=shadeC(ac,.22),robe=lk.a==='Klädnad'&&!so;
+ // Class-specific plate families; existing equipment and animation state remain unchanged.
+ const plateClass=(cls==='paladin'||cls==='warrior')&&lk.a==='Pansar';
+ const plateRank=Math.min(2,Math.floor((lk.ar||0)/2));
+ const platePalette=plateClass?(cls==='paladin'?[['#aab9c8','#c5a45c'],['#355b92','#e9c16b'],['#eee5cf','#ffce55']]:[['#50545a','#96918a'],['#442c32','#b64b42'],['#24232b','#ff8438']])[plateRank]:null;
+ const plateMark=(x,y,s=1)=>{if(!platePalette)return;g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle=platePalette[1];g.fillStyle=platePalette[1];g.lineWidth=.85;g.beginPath();if(cls==='paladin'){g.arc(0,0,1.8,0,Math.PI*2);g.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*2.4,Math.sin(a)*2.4);g.lineTo(Math.cos(a)*3.5,Math.sin(a)*3.5);g.stroke()}}else{g.moveTo(-2.8,-3);g.lineTo(0,1);g.lineTo(2.8,-3);g.lineTo(1.7,2);g.lineTo(0,3.4);g.lineTo(-1.7,2);g.closePath();g.fill()}g.restore()};
+ const ac=lk.dy&&!so?lk.dy:so?so.a:lk.a==='Klädnad'?c.col:lk.a?(platePalette?platePalette[0]:ACOL[lk.a]):'#5e4b3c',acS=shadeC(ac,-.32),acH=shadeC(ac,.22),robe=lk.a==='Klädnad'&&!so;
  const pants=robe?shadeC(ac,-.45):shadeC(ac,-.55),bootc=so?so.h:lk.b!=null?(lk.b>=2?RAR[lk.b].c:lk.b===1?'#3b4a7a':'#5a2a1a'):'#4a2418';
  const skin=rc.skin,skinS=shadeC(skin,-.22),hcol=HC[ap[1]],hs=ap[0],hcolS=shadeC(hcol,-.35),hcolH=shadeC(hcol,.35);
  const glove=lk.hd?(so?stc:lk.hdr>=1?RAR[lk.hdr].c:'#6a3a22'):so?stc:skin;
@@ -504,7 +509,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const xt=lk.x||(lk.a==='Pansar'?'Axelskydd':so?(lk.set==='r'||lk.set==='l'?'Kristallaxlar':lk.set==='g'?'Skallaxlar':'Pälskrage'):null),xcol=stc||(lk.x?(lk.xr>=1?RAR[lk.xr].c:'#8d949c'):(lk.ar>=1?RAR[lk.ar].c:'#9aa0a6')),PD=(x,y)=>{
   if(tier){h2tierPauld(tier,x,y,Math.sign(x),gearFlash,tm);return}
   if(!xt)return;
-  g.save();GW(4);h2pauld(xt,xcol,x,y,sv,gearFlash,tm,lk.xr>=4);g.restore();
+  g.save();GW(4);h2pauld(xt,platePalette&&lk.x?platePalette[0]:xcol,x,y,sv,gearFlash,tm,lk.xr>=4);if(platePalette&&lk.x&&!gearFlash){g.strokeStyle=platePalette[1];g.lineWidth=1;g.beginPath();g.moveTo(x-3,y+1);g.lineTo(x,y-2-plateRank);g.lineTo(x+3,y+1);g.stroke();if(plateRank===2&&cls==='warrior'){g.fillStyle=platePalette[1];g.beginPath();g.moveTo(x-2,y-2);g.lineTo(x,y-7);g.lineTo(x+2,y-2);g.fill()}}g.restore();
  };
  const cyl=(c0,x0,x1)=>{if(!CHIBI_GRAD)return c0;const q=g.createLinearGradient(x0,0,x1,0);q.addColorStop(0,shadeC(c0,-.4));q.addColorStop(.42,c0);q.addColorStop(.7,shadeC(c0,.3));q.addColorStop(1,shadeC(c0,-.18));return q};
  if(RL){g.translate(0,-13);g.rotate(RL);g.translate(0,13)}
@@ -566,7 +571,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    const [x,y,kx,ky]=leg;
    const cuff=[x+(kx-x)*.55,y+(ky-y)*.55];
    GW(32);h2cap(cuff,[x,y],4.6,far?shadeC(bootc,-.25):bootc,gearFlash);
-   g.fillStyle=gearFlash||shadeC(bootc,.3);g.save();g.translate(cuff[0],cuff[1]);g.rotate(Math.atan2(y-ky,x-kx)-Math.PI/2);g.fillRect(-2.3,-.75,4.6,1.5);g.restore();
+   g.fillStyle=gearFlash||shadeC(bootc,.3);g.save();g.translate(cuff[0],cuff[1]);g.rotate(Math.atan2(y-ky,x-kx)-Math.PI/2);g.fillRect(-2.3,-.75,4.6,1.5);if(platePalette){g.fillStyle=platePalette[1];g.fillRect(-2.3,-.4,4.6,.8);}g.restore();
   }
   g.save();g.translate(leg[0],leg[1]);g.rotate(angle);g.scale(1-fz*.32,1);
   drawEquipmentFoot(bare?skin:far?shadeC(bootc,-.25):bootc,skin,bare,gearFlash);
@@ -682,7 +687,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
   g.save();g.translate(x,y);g.rotate(Math.atan2(y-ey,x-ex));
   g.beginPath();g.ellipse(lk.hd?.65:0,0,lk.hd?3.65:3.55,lk.hd?3.05:2.85,0,0,7);fs(gearFlash||color,1.1);
-  g.restore();
+  if(platePalette&&lk.hd&&!gearFlash){g.strokeStyle=platePalette[1];g.lineWidth=.7;g.beginPath();g.moveTo(-1,-2);g.lineTo(1,0);g.lineTo(-1,2);g.stroke();}g.restore();
  };
  const shieldHeld=lk.sh&&stow<.5&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming;
  // Sköldens normal pekar snett framåt från vänster underarm.
@@ -775,6 +780,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   for(const i of [-1,0,1]){g.save();g.translate(i*4.4,-13.5);g.rotate(mv?Math.sin(ph+i)*.12:i*.06);g.beginPath();g.moveTo(-2.3,0);g.lineTo(2.3,0);g.lineTo(2,5);g.quadraticCurveTo(0,6,-2,5);g.closePath();fs(cyl(shadeC(ac,-.08),-2.3,2.3),.8);g.restore()}g.fillStyle='#2a1a10';g.fillRect(-7,-16,14,3);g.fillStyle='#4a2e1a';g.beginPath();g.roundRect(4.2,-15.5,3.4,4,1);fs('#4a2e1a',.7);g.fillStyle=stc||'#d9a441';g.fillRect(-1.5,-16.5,3.5,4);g.fillStyle='#fff6';g.fillRect(-1,-16,1,3)}
  
  if(!back&&!gearFlash){
+  if(platePalette&&!tier){plateMark(0,-27,.8+plateRank*.2);g.strokeStyle=platePalette[1];g.lineWidth=.8;g.beginPath();g.moveTo(-5,-19);g.lineTo(0,-17);g.lineTo(5,-19);g.stroke();}
   if(tier)h2emblem(tier,0,-24,.72+.28*fz,null,tm);
   else if(lk.a==='Brynja'){
    g.beginPath();g.moveTo(-4.5,-33);g.lineTo(4.5,-33);g.lineTo(4,-16);g.lineTo(-4,-16);g.closePath();fs(c.col,1);
