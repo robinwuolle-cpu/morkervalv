@@ -45,6 +45,22 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v444 · 2026-12-12 · Muse · Lindbyn polish: levande by
+
+**Kategorier:** Lindbyn, Grafik, Byliv
+
+**Ändringar:**
+- Hängande skyltar på alla 8 hus (Bageri, Smedja, Värdshus Linden, Örtstuga, Jägarstuga, Majas hus, Borgmästare, Övergivet) som svajar i vinden, marknadsstånd med frukt/bröd och lykta vid brunnen, tvättlina vid bageriet, vimpelgirlander över vägarna, vedstaplar, tunnor, kärra med hö, odlingsbäddar.
+- Djur: 5 höns som pickar runt byn, orange katt som strövar mellan brunnen och värdshuset, fjärilar över blommorna.
+- Byborna möts och småpratar: var ~21:a sekund går två bybor till varandra och utbyter vardagsrepliker i pratbubblor, sen går de hem. Pausar under dialogscener/questfönster.
+- Rikare interiörer: extra möbler och smådetaljer per hus (brödlimpor, böcker/karta, glödande ässja, flaskor, båge, leksaker/nalle, spindelväv) + varma fönsterljusfläckar på golven.
+- Fågelkvitter i Lindbyn (respekterar ljudinställningen).
+- Inga quest-/spawn-/portal-/balansändringar. Polishen byggdes mot v439 och rebaserades ovanpå v443 (ChatGPT:s stridseffekter v440-v443 orörda).
+
+**Att veta:** Probe-verifierat headless: Lindbyn laddar, polish syns, questdialog/dörrar fungerar, combatFx intakt, inga sidfel.
+
+**Filer:** js/11-start.js, js/10-v11.js, index.html, test.html, version.json
+
 ### v443 · 2026-12-12 · ChatGPT · Helig sköld och skadevisning
 
 Buff, bubbla och återstående skydd använder samma värde och sluttid. Immune vid helt skyddad träff, faktisk HP-förlust vid genomslag. PvP-svar via fx vid sköld. Testat i test.html med paladin, simulerad PvP och node --check.
