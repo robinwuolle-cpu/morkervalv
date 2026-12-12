@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=476;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=477;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2989,17 +2989,21 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // Primary V2: upward slash in world space; old armP retained as fallback.
  const primaryV2=att&&wkind==='melee'&&!mounted&&!dead&&!CC&&!SW&&!spell&&!pk&&tq<0&&!spin&&!GX&&!em&&RL==null;
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- const swingV2=primaryV2?(p<.25?-.65*smooth(p/.25):p<.52?-.65+1.65*smooth((p-.25)/.27):1-smooth((p-.52)/.48)):0;
- const turnV2=swingV2*.27;
- const PV2=(x,z,h)=>PR(x*Math.cos(turnV2)+z*Math.sin(turnV2),z*Math.cos(turnV2)-x*Math.sin(turnV2),h);
  const arms=[armP(-1),armP(1)];
  const carryV3=!att&&wkind==='melee'&&!mounted&&!dead&&!CC&&!SW&&!spell&&!pk&&tq<0&&!spin&&!GX&&!em&&!sit&&!SK&&!pb&&RL==null;
- if(carryV3){const a=arms[0],az=-.48,k=run?1:0,step=tm*8,hh=46-1.1*k*Math.sin(step),zz=9+3*Math.sin(az),pitch=-1.02+.08*k*Math.sin(step);a.el=PR(-15,3,45);a.ha=PR(-19,zz,hh);const tip=PR(-19+25*Math.cos(pitch)*Math.sin(az),zz+25*Math.cos(pitch)*Math.cos(az),hh-25*Math.sin(pitch));a.v2wa=Math.atan2(tip[1]-a.ha[1],tip[0]-a.ha[0]);a.D=(a.sh[2]+a.ha[2])*.5;}
- if(primaryV2){const a=arms[0],s=swingV2,az=.25+1.05*s;
- a.sh=PV2(-10.2,0,50);a.el=PV2(-15+2*s,5+3*s,54+3*s);
- a.ha=PV2(-13+16*Math.max(0,s),11+3*s+3*Math.sin(az),56+8*s);
- const pitch=-.65-.45*s,tip=PV2(-13+16*Math.max(0,s)+25*Math.cos(pitch)*Math.sin(az),11+3*s+3*Math.sin(az)+25*Math.cos(pitch)*Math.cos(az),56+8*s-25*Math.sin(pitch));
- a.v2wa=Math.atan2(tip[1]-a.ha[1],tip[0]-a.ha[0]);a.D=(a.sh[2]+a.ha[2])*.5;
+ if(primaryV2||carryV3){
+  const a=arms[0],phase=Math.max(0,Math.min(1,p)),keys=[
+   [0,-15,3,45,-19,8,46,-.48,1.02],
+   [.24,-15,2,49,-18,6,55,-.85,1.12],
+   [.53,-8,8,49,5,15,58,.95,.85],
+   [.72,-9,9,47,2,17,51,.65,.65],
+   [1,-15,3,45,-19,8,46,-.48,1.02]];
+  let k=0,t=primaryV2?phase:0;while(k<keys.length-2&&t>keys[k+1][0])k++;
+  const A=keys[k],B=keys[k+1],q=smooth((t-A[0])/(B[0]-A[0])),v=A.map((x,n)=>x+(B[n]-x)*q);
+  const bob=run&&!primaryV2?Math.sin(tm*8)*.6:0;
+  a.sh=PR(-10.2,0,50);a.el=PR(v[1],v[2],v[3]+bob);a.ha=PR(v[4],v[5],v[6]+bob);
+  const tip=PR(v[4]+25*Math.cos(v[8])*Math.sin(v[7]),v[5]+25*Math.cos(v[8])*Math.cos(v[7]),v[6]+bob+25*Math.sin(v[8]));
+  a.v2wa=Math.atan2(Math.min(-2,tip[1]-a.ha[1]),tip[0]-a.ha[0]);a.D=(a.sh[2]+a.ha[2])*.5;
  }
  const weaponDraw=(a)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
   const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1,kF=Math.max(-1,Math.min(1,sT+oSide*.6*Math.abs(cP)));if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):(idleUp&&wkind!=='quick'||run&&Math.abs(cP)>.35&&!mounted&&!sit&&!dead&&!SK&&!em&&!GX)?-Math.PI/2+.42*sT+.42*(a.ha[0]>=0?1:-1)*Math.abs(cP)+(run?Math.sin(tm*12)*.06:0):wa-.85*kF;if(tq>=0&&!att)wa=-Math.PI/2+.12*sT;if(pk==='kon'&&pq>=.35)wa=Math.PI/2-.15*sT;else if(pk==='kon')wa=-Math.PI/2+.2*sT;if(pk==='hl')wa=Math.PI/2-.35*sT;if(pk==='hj')wa=Math.atan2(dy,dx);if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+(run?.28:.08)*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;

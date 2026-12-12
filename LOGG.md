@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Primary attack: gemensam gång/attack-pose | js/10-v11.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,9 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+- **v477 · ChatGPT:** Primary attack: gemensamma 3D-nyckelposer för gång och hugg, uppåtriktad klinga och mjuk återgång. Syntaxkontrollerad, visuellt test återstår.
+
 ### v476 · 2026-12-12 · Muse · Portrait-chatt steg 1: online-lista + snabbviska, kanalflikar, större text/tidsstämplar
 
 **Kategorier:** UI
