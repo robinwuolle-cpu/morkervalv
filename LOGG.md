@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v465 · 2026-12-12 · Muse · Enter World-knapp
+
+**Kategorier:** UI
+
+**Ändringar:**
+- Huvudknappen framför portalen säger nu "Enter World" med liten text "(<senast spelade hjälten>)" under, i samma halvtransparenta guldknapp. Knappen håller pillform och texten ryms på två rader i både stående och liggande (i liggande blev den tidigare en oval med texten bruten på tre rader).
+
+**Att veta:** Bara knapptext/layout på loginsidan; inloggning och hjälteval fungerar som förut.
+
+**Filer:** index.html, test.html, js/11-start.js, js/10-v11.js (BUILD), version.json
 ### v464 · 2026-12-12 · ChatGPT · Gång, vatten och block
 
 Korta ben i vila och rörelse, växelvis hällyft och minskad lutning. Runcirkeln dold på spelarfigurer. Speglingen utgår från vattenlinjen, vågor följer rörelsen. Vit genomskinlig sköld följer det aktiva blockfönstret på 650 ms och försvinner vid perfekt parering. Oförändrade stridsvärden.

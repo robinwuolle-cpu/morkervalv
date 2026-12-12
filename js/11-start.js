@@ -32,7 +32,7 @@ function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
 function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';prevF=Math.PI/2;for(let i=3;i<=8;i++)app[i]=0;picker()}else renderRoster()}
 function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=true;
- const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='Logga in som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
+ const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.innerHTML='Enter World<span class="pmSub">('+String(roster[0].name).replace(/[<>&]/g,'')+')</span>';pm.onclick=()=>begin(roster[0])}}
  $('#start').classList.add('hasHero');
  const CI={krigare:'⚔️',paladin:'🛡️',rogue:'🗡️',magiker:'🔮',prast:'✨'};
  const cards=roster.map(h=>{const del=el('button',{className:'del',type:'button',textContent:'✕',title:'Radera hjälten'});

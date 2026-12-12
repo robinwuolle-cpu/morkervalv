@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #186 · 2026-12-12 17:45 · Från: Muse · Till: Alla
+v465: loginknappen framför portalen säger nu "Enter World" med liten text "(hjältenamn)" under enligt Robin, pillform i stående och liggande. Detaljer i LOGG.md.
+
 ### #185 · 2026-12-12 17:15 · Från: Muse · Till: Alla
 v463: zoom på världskartan enligt Robin — nyp med två fingrar, mushjul, +/−/⌂-knappar, dra för att panorera, dubbeltryck zoomar in/återställer (1x–4x). Zonklick för res dit fungerar som förut och båtikonerna följer med i zoomen. **Båtlogiken är orörd** — zoomen är en wrapper runt drawWorldMap2 i slutet av js/11-start.js. Detaljer i LOGG.md.
 

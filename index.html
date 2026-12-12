@@ -203,6 +203,10 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #delYes{background:linear-gradient(#a02030,#6a0f1c);border:1px solid #c04050;color:#fff}
 #delNo{background:none;border:1px solid #6b5230;color:var(--gold)}
 .gateW #bPlayMain{background:linear-gradient(rgba(226,178,90,.52),rgba(156,107,31,.42));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff6dd;text-shadow:0 1px 3px #000c,0 0 14px rgba(255,190,80,.65);border:1px solid rgba(255,214,130,.8)}
+/* v465 login: Enter World + liten (hjälte) under, pillform i båda lägena (Robin) */
+.gateW #bPlayMain{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:999px;padding:9px 26px 10px;line-height:1.15;white-space:nowrap}
+.gateW #bPlayMain .pmSub{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.85;text-transform:none}
+@media (orientation:landscape) and (max-height:600px){.gateW #bPlayMain{width:min(96%,300px);padding:7px 20px 8px}.gateW #bPlayMain .pmSub{font-size:11px}}
 
 /* v458 skapa hjälte kompakt: en skärm, inga scroll, få rader (Robin) */
 #start.mk{overflow:hidden;overscroll-behavior:none}
@@ -741,8 +745,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=209"></script>
 <script src="js/9-v10.js?v=464"></script>
 <script src="js/spell-motion.js?v=442"></script>
-<script src="js/10-v11.js?v=464"></script>
-<script src="js/11-start.js?v=464"></script>
+<script src="js/10-v11.js?v=465"></script>
+<script src="js/11-start.js?v=465"></script>
 <script src="js/skill-aim.js?v=460"></script>
 <script src="js/combat-effects.js?v=460"></script>
 <script src="js/12-hudfit.js?v=249"></script>
