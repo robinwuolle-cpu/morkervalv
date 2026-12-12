@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Vatten, gång, runa och block | js/10-v11.js, js/9-v10.js, js/11-start.js, js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v464 · 2026-12-12 · ChatGPT · Gång, vatten och block
+
+Korta ben i vila och rörelse, växelvis hällyft och minskad lutning. Runcirkeln dold på spelarfigurer. Speglingen utgår från vattenlinjen, vågor följer rörelsen. Vit genomskinlig sköld följer det aktiva blockfönstret på 650 ms och försvinner vid perfekt parering. Oförändrade stridsvärden.
+
+Kontrollerat i test.html med Chromium, bildrutor för vila, gång, simning och block samt prov av perfekt parering, vanlig blockering och utgången tid.
+
 ### v463 · 2026-12-12 · Muse · Zoom på världskartan
 
 **Kategorier:** UI, Grafik 2D

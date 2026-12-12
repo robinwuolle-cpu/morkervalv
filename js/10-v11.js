@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=463;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=464;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3391,6 +3391,40 @@ function gDrawP(tm){if(!GFX.wp.length)return;g.save();
  g.restore()}
 
 /* ---------- golvet: pölar, snö, fotspår, lik, vatten, lava, telegrafer ---------- */
+// Spegla bara det som är ovanför ytan. Klipp varje våg mot vattnets rutor.
+let waterMirror,waterWaves;
+function drawWaterReflection(tm,q){
+ const look=worldHeroLook(LKF),swim=look.sw&&!look.mo&&!look.gx&&look.rl==null&&!look.em&&!look.fo;
+ if(look.mo||look.fo||look.ins||(!swim&&q<2))return;
+ const x=P.x,y=P.y,line=y-(swim?14*(RC[hero.race]?.sh||1):0);
+ const tx=Math.floor(x/T),ty=Math.floor(line/T);
+ if(!swim&&Z.M[Math.floor((y+T*.55)/T)*Z.N+tx]!==3)return;
+ if(!waterMirror){
+  const canvas=document.createElement('canvas');canvas.width=160;canvas.height=112;
+  waterMirror=canvas.getContext('2d');
+  waterWaves=canvas.cloneNode().getContext('2d');
+ }
+ const screen=g;
+ try{
+  g=waterMirror;g.clearRect(0,0,160,112);g.save();
+  g.translate(80,0);g.scale(1,-1);
+  drawPhonePoseHero(0,y-line,hero.cls,hero.race,{...look,au:null,reflection:1},P._baseFacing??P.face,P.walk,P.swing,P.spin,0,false,tm,null);
+ }finally{waterMirror.restore();g=screen}
+ g.save();g.beginPath();
+ for(let row=ty;row<=Math.floor((line+112)/T);row++)for(let col=tx-2;col<=tx+2;col++){
+  if(col>=0&&col<Z.N&&Z.M[row*Z.N+col]===3)g.rect(col*T,row*T,T,T);
+ }
+ g.clip();
+ const step=q>1?2:4;
+ waterWaves.clearRect(0,0,160,112);
+ for(let v=0;v<108;v+=step){
+  const wave=Math.sin(v*.34-tm*4)+.48*Math.sin(v*.72+tm*3);
+  waterWaves.globalAlpha=.48*(1-v/110);
+  waterWaves.drawImage(waterMirror.canvas,0,v,160,step,wave*Math.min(1.6,v*.05),v,160,step);
+ }
+ g.drawImage(waterWaves.canvas,x-80,line,160,104);
+ g.restore();
+}
 function gfxFloor(x0,x1,y0,y1,tm){const q=GQ();if(!q||!Z||!Z.M)return;const N=Z.N,M=Z.M,th=gTheme(),w=weather();
  // lik, blod, fotspår, sprickor
  for(const d of GFX.dec){const a=Math.min(1,d.t/Math.min(2.5,d.m));g.globalAlpha=a;
@@ -3416,9 +3450,7 @@ function gfxFloor(x0,x1,y0,y1,tm){const q=GQ();if(!q||!Z||!Z.M)return;const N=Z.
   if(tx>0&&land(-1,0)){g.beginPath();g.moveTo(sx+3+wv(6),sy);g.quadraticCurveTo(sx+6+wv(7),sy+T/2,sx+3+wv(8),sy+T);g.stroke()}
   if(tx<N-1&&land(1,0)){g.beginPath();g.moveTo(sx+T-3+wv(9),sy);g.quadraticCurveTo(sx+T-6+wv(1),sy+T/2,sx+T-3+wv(2),sy+T);g.stroke()}
   if(Math.random()<.01*q)gP({x:sx+Math.random()*T,y:sy+Math.random()*T,t:.5,m:.5,c:'#ffffff',k:'star',s:2})}
- // spegling i vattnet under hjälten
- if(q>=2&&!lava&&!P.dead){const tx=Math.floor(P.x/T),ty=Math.floor((P.y+T*.55)/T);if(M[ty*N+tx]===3){g.save();g.beginPath();for(let yy=ty;yy<=ty+1;yy++)for(let xx=tx-1;xx<=tx+1;xx++)if(M[yy*N+xx]===3)g.rect(xx*T,yy*T,T,T);g.clip();g.globalAlpha=.3;g.translate(0,(P.y+6)*2);g.scale(1,-1);
-  try{drawHero(P.x,P.y,hero.cls,hero.race,LKF,P.face,P.walk,P.swing,0,0,false,tm,null)}catch(e){}g.restore()}}
+ if(!lava&&!P.dead&&!P.boat&&!P.lh)drawWaterReflection(tm,q);
  // telegrafer fylls upp
  try{const now=performance.now();if(Z.z==='drake'&&typeof DEV!=='undefined')for(const e of DEV.values()){if(now>=e.at)continue;const tot=(e.k==='ring'?1.8:e.k==='ice'?2:0);if(!tot)continue;const p=Math.max(0,Math.min(1,1-(e.at-now)/1000/tot));g.fillStyle=e.k==='ice'?'rgba(160,220,255,.22)':'rgba(255,60,30,.25)';g.beginPath();g.ellipse(e.x,e.y,e.r*p,e.r*.6*p,0,0,7);g.fill()}
   if(Z.z==='raid'&&typeof raAoe!=='undefined')for(const a of raAoe.values()){if(a.done||a.bz||now>=a.at)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.strokeStyle=a.c||'#ff3a2a';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78,47,0,0,7);g.stroke();g.fillStyle=(a.c||'#ff3a2a')+'44';g.beginPath();g.ellipse(a.x,a.y,78*p,47*p,0,0,7);g.fill()}}catch(e){}}
@@ -3597,9 +3629,9 @@ function gRunes(x,y,set,tm){const so=SETC[set];if(!so)return;const c=so.t||so.a;
  if(!ref||!q||dead||(lk&&(lk._ghost||lk.fo))){GFX_EX='';return _dh.apply(this,arguments)}
  if(ref._gt!==tm){const dx=x-(ref._gx??x),dy=y-(ref._gy??y),dtm=Math.max(.001,tm-(ref._gt??tm));ref._gv=Math.min(600,Math.hypot(dx,dy)/dtm)||0;ref._gdx=dx;ref._gx=x;ref._gy=y;ref._gt=tm}
  const mov=(ref._gv||0)>30,mtd=!!(lk&&lk.mo);GFX_EX=gfxExpr(ref);
- if(lk&&lk.set&&q>=1)gRunes(x,y,lk.set,tm);
- g.save();const lean=mov&&!mtd?Math.max(-.11,Math.min(.11,(ref._gdx||0)*.025)):0;let sx=1,sy=1,by=0;
- if(!mov&&!mtd&&!(sw>0))sy=1+Math.sin(tm*2.4+(x%7))*.018;if(sw>0&&!mtd){const k=Math.min(1,sw/.27);sx=1+.06*k;sy=1-.05*k}if(mtd&&mov&&!(MOUNTS[lk.mo]&&MOUNTS[lk.mo].fly))by=-Math.abs(Math.sin(tm*11))*3;
+ if(lk&&lk.set&&q>=1&&ref!==P&&peers.get(ref.id)!==ref)gRunes(x,y,lk.set,tm);
+ g.save();const lean=mov&&!mtd&&!lk?.sw?Math.max(-.03,Math.min(.03,(ref._gdx||0)*.008)):0;let sx=1,sy=1,by=0;
+ if(!mov&&!mtd&&!lk?.sw&&!(sw>0))sy=1+Math.sin(tm*2.4+(x%7))*.018;if(sw>0&&!mtd){const k=Math.min(1,sw/.27);sx=1+.06*k;sy=1-.05*k}if(mtd&&mov&&!(MOUNTS[lk.mo]&&MOUNTS[lk.mo].fly))by=-Math.abs(Math.sin(tm*11))*3;
  const jit=ref===P&&GFX.hurtT>0?(Math.random()-.5)*4*GFX.hurtT/.25:0;g.translate(x+jit,y+by);g.rotate(lean);g.scale(sx,sy);g.translate(-x,-y);
  try{_dh.apply(this,arguments)}finally{g.restore();GFX_EX=''}
  if(!lk||!q)return;const side=Math.cos(f)>=0?1:-1,R=Math.random;

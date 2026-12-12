@@ -362,31 +362,33 @@ function drawChatPhone(x,y,typing,tm,arm,glove){
  g.save();g.lineCap='round';g.strokeStyle=glove;g.lineWidth=1.8;
  g.beginPath();g.moveTo(wristX,wristY);g.lineTo(wristX+4,wristY-3);g.stroke();g.restore();
 }
-// Kontakt, stöd, frånskjut och återföring för ett helt löpsteg.
-const HERO_RUN_KEYS=[
- [0,.82,.22,-.16],
- [.14,.39,.24,.02],
- [.29,-.29,-.18,.15],
- [.43,-.97,-.78,.6],
- [.57,-.62,-2.16,-.5],
- [.72,.39,-1.69,-.36],
- [.86,1.14,-.48,-.17],
- [1,.82,.22,-.16]
-];
+// Korta steg med växelvis hällyft. Samma två benlängder i vila och rörelse.
 function heroRunStep(phase){
- const t=((phase%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(2*Math.PI);
- let i=1;
- while(i<HERO_RUN_KEYS.length-1&&t>HERO_RUN_KEYS[i][0])i++;
- const from=HERO_RUN_KEYS[i-1],to=HERO_RUN_KEYS[i],u=(t-from[0])/(to[0]-from[0]);
- return [from[1]+(to[1]-from[1])*u,from[2]+(to[2]-from[2])*u,from[3]+(to[3]-from[3])*u];
+ const swing=Math.cos(phase),lift=Math.max(0,-Math.sin(phase));
+ return [.55*swing+.46*lift,.45*swing-.82*lift,-.14*swing-.14*lift];
+}
+function swimRipples(tm,moving,face){
+ g.save();g.translate(0,-14);g.lineWidth=1;
+ for(let i=0;i<3;i++){
+  const t=(tm*(moving?.92:.52)+i/3)%1;
+  const r=15+t*(moving?27:18),trail=moving?t*19:0;
+  g.save();g.translate(-Math.cos(face)*trail,-Math.sin(face)*trail*.5);
+  g.globalAlpha*=.62*(1-t)*(1-t);
+  g.strokeStyle='#c0f5ff';
+  g.beginPath();g.ellipse(0,0,r,r*.23,0,.08,Math.PI-.07);g.stroke();
+  g.strokeStyle='#78cbdc';
+  g.beginPath();g.ellipse(0,0,r,r*.23,0,Math.PI+.18,6.12);g.stroke();
+  g.restore();
+ }
+ g.restore();
 }
 function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]||CL.krigare,rc=RC[race]||RC.human;lk=lk||{};const ap=lk.ap||defAp(race),fem=(ap[9]|0)===1;g.save();g.translate(x,y);const GX0=lk.gx&&g.getTransform?g.getTransform():null;
  if(lk.ins&&!dead){
   g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.6+.25*Math.sin(tm*6);
   g.drawImage(spr('#ff2a2a'),-80,-180,160,200);g.restore();g.scale(2,2);
  }
- if(lk.au&&!dead)drawAura(lk.au,tm);
- const fly=!!(lk.mo&&MOUNTS[lk.mo]&&MOUNTS[lk.mo].fly&&!dead);g.fillStyle='rgba(0,0,0,'+(fly?.25:.42)+')';g.beginPath();g.ellipse(0,2,lk.mo||lk.fo?24:12,4.5,0,0,7);g.fill();
+ if(lk.au&&!dead&&!lk.sw&&lk.au!=='runor')drawAura(lk.au,tm);
+ const fly=!!(lk.mo&&MOUNTS[lk.mo]&&MOUNTS[lk.mo].fly&&!dead);g.fillStyle='rgba(0,0,0,'+(fly?.25:.42)+')';g.beginPath();g.ellipse(0,2,lk.mo||lk.fo?24:12,4.5,0,0,7);if(!lk.sw&&!lk.reflection)g.fill();
  if(lk.st)g.globalAlpha=.3;if(dead){g.globalAlpha=.6;g.rotate(1.4)}if(lk.em==='sova'&&!dead&&!lk.mo){g.translate(0,-3);g.rotate(1.45)}
  if(ref&&!lk.phone&&!dead){
   const dt=tm-(ref._baseFacingAt??tm);
@@ -427,7 +429,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  const spell=ref&&!dead&&!phone&&!swimming&&lk.sm?.[0]===cls?SpellMotion.sample(ref,lk.sm,tm):null;
  if(spell)SpellMotion.canvas(g,spell,Math.PI/2-f,14,SETG.lowfx);
- const mounted=!!(lk.mo&&!dead),sit=(em==='sitt'||(lk.gx==='herb'&&!dead))&&!mounted,sk=!!lk.sk&&!mounted&&!dead,run=mv&&!phone&&!rolling&&!swimming&&!spell&&!special&&!lk.pb&&!cc&&!sk&&!mounted&&!sit&&!(sw>0)&&!(spin>0)&&!em&&!dead,RL=run?.27*Math.min(1,Math.abs(Math.cos(f))*1.4):sk?-.65*Math.min(1,Math.abs(Math.cos(f))*1.4):0;
+ const mounted=!!(lk.mo&&!dead),sit=(em==='sitt'||(lk.gx==='herb'&&!dead))&&!mounted,sk=!!lk.sk&&!mounted&&!dead,run=mv&&!phone&&!rolling&&!swimming&&!spell&&!special&&!lk.pb&&!cc&&!sk&&!mounted&&!sit&&!(sw>0)&&!(spin>0)&&!em&&!dead,RL=run?.065*Math.min(1,Math.abs(Math.cos(f))*1.4):sk?-.65*Math.min(1,Math.abs(Math.cos(f))*1.4):0;
  let mountFront=null,mountTransform=null;
  if(mounted){
   if(fly)g.translate(0,-30+Math.sin(tm*3)*4);
@@ -444,11 +446,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const depth=Math.sin(f),back=depth<-.55&&!mounted,fa=Math.atan2(depth,Math.abs(Math.cos(f))+.0001);
  const sv=Math.abs(Math.cos(f)),front=depth>.55&&!mounted,fz=mounted?0:Math.abs(depth),ka=.3+.7*(1-fz);
  if(swimming){
-  g.strokeStyle='#a7e4ff88';g.lineWidth=1.2;
-  for(let i=0;i<2;i++){
-   const phase=(tm*1.9+i*.5)%1;
-   g.beginPath();g.ellipse(0,-14,12+phase*12,2+phase*3,0,0,7);g.stroke();
-  }
+  if(!lk.reflection)swimRipples(tm,mv,f);
   g.beginPath();g.rect(-100,-160,200,146);g.clip();
   g.translate(0,12+Math.sin(tm*5)*1.5);
  }
@@ -460,13 +458,9 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const p=sw>0?Math.max(0,Math.min(1,1-sw/.27)):-1,att=p>=0;
  const ph=wk,armBeat=Math.cos(ph);
  const runNear=run?heroRunStep(ph):null,runFar=run?heroRunStep(ph+Math.PI):null;
- const thigh=7.6,shin=7.7;
- const reach=step=>Math.cos(step[0]*ka)*thigh+Math.cos(step[1]*ka)*shin;
- const support=run?Math.max(0,Math.max(reach(runNear),reach(runFar))-10):0;
- const halfStep=((ph%Math.PI)+Math.PI)%Math.PI/Math.PI;
- const flight=Math.sin(Math.PI*Math.max(0,Math.min(1,(halfStep-.69)/.31)));
- const bob=resting?6*resting:run?-support-flight*(2.25+.8*sv):mv?-Math.abs(Math.sin(ph))*1.8:Math.sin(tm*2.2)*.55;
- const lean=run?.045+armBeat*.014:mv?.08:0,lunge=att&&melee?Math.sin(Math.min(1,p*1.6)*Math.PI)*3:0;
+ const thigh=4.4,shin=4.6;
+ const bob=resting?6*resting:run?-.85*armBeat*armBeat:mv?-Math.abs(Math.sin(ph))*1.8:Math.sin(tm*2.2)*.55;
+ const lean=run?.02+armBeat*.012:mv?.08:0,lunge=att&&melee?Math.sin(Math.min(1,p*1.6)*Math.PI)*3:0;
  g.translate(lunge,cc==='freeze'?0:bob);
  if(sk)g.translate(0,8);
  if(rolling){
@@ -580,14 +574,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   for(const [sd,o,col,step] of [[-1,Math.PI,shadeC(pants,-.25),runFar],[1,0,pants,runNear]]){
    const a1=step?step[0]:sk?(sd>0?1.35:.6):legA(o)+(sd>0?atkS:-atkS*.6)+tuck*.8;
    const a2=step?step[1]:sk?(sd>0?1.5:-1.5):a1-kneeB(o)-tuck*1.3;
-   const r=limb(sd*(2.6+fz*4.1),hipY,a1*ka,step?thigh:4.4,a2*ka,step?shin:4.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
+   const r=limb(sd*(2.6+fz*4.1),hipY-(step?fz*2.4*Math.max(0,-Math.sin(ph+o)):0),a1*ka,thigh,a2*ka,step?shin:shin*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
    drawFoot(r,step?step[2]*ka:-a2*ka*.6,sd<0);if(sd>0)rl=r;else ll=r}}
  g.restore();
  if(relaxed){g.translate(0,hipY);g.rotate(-.37*resting);g.translate(0,-hipY)}
  g.translate(0,5);g.scale(1.08,.9);g.translate(0,-3.4);
  // ---------- back arm ----------
  const shY=-31,armSw=mv?Math.sin(ph)*.6:Math.sin(tm*2.2)*.05;
- let backA1=sk?-.95:run?.43+armBeat*.72:-armSw+.15,backA2=sk?-.95:run?backA1+.95:backA1-.35;
+ let backA1=sk?-.95:run?.32+armBeat*.43:-armSw+.15,backA2=sk?-.95:run?backA1+.95:backA1-.35;
  if(att&&ranged){backA1=-Math.PI/2-fa+(p<.2?0:-.5*Math.min(1,(p-.2)*4));backA2=backA1+.2}
  if(att&&staff&&p<.6){backA1=-Math.PI/2-fa+.3;backA2=backA1}
  if(spin>0){backA1=-1.6;backA2=-1.6}if(em==='jubla'){backA1=Math.PI-.5+Math.sin(tm*10)*.15;backA2=backA1}
@@ -729,7 +723,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  PD(farX,-29.5);
  if(bh&&rightNear&&!shieldBehind)drawHeldShield(bh);
  // ---------- torso ----------
- g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(1,breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
+ g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(1,breathe);g.translate(0,22);
  if(back){
   const edge=robe?11:7,hem=robe?-4:-13;
   g.beginPath();g.moveTo(-7.5,-33);g.quadraticCurveTo(0,-36,7.5,-33);
@@ -764,7 +758,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  drawCape(capeOverBody);
  // ---------- head ----------
  const hy=-44+(resting?0:mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3);
- const headTurn=run?sv:0,hx=1+2.4*headTurn;
+ const headTurn=run?sv*.35:0,hx=1+2.4*headTurn;
  g.save();g.translate(hx,hy-1);
  if(resting)g.rotate(-.07*resting);
  if(mapStow!=null)g.rotate(.15*mapReach);

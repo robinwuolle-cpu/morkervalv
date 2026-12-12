@@ -1123,9 +1123,41 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
 {const _hm=hitMob;hitMob=function(m,d,o){if(d instanceof Number&&d.rk&&!(o&&o.dot)){const had=P.buffs.crit;P.buffs.crit={v:1,until:performance.now()+30};try{return _hm.call(this,m,+d,o)}finally{if(had)P.buffs.crit=had;else delete P.buffs.crit}}return _hm.apply(this,arguments)}}
 
 
-/* =================== block: blå bubbla i en sekund, figuren kryper ihop bakom skölden =================== */
-{const _pr=parry;parry=function(){const c0=parCd;const sw=P.swing,swc=P.swc;const r=_pr.apply(this,arguments);try{if(parCd>c0){P.swing=sw>0?sw:0;P.swc=swc;P.blkT=performance.now();LKF=lkFull();setTimeout(()=>{try{LKF=lkFull()}catch(e){}},1020)}}catch(e){}return r}}
-{const _lk=lkFull;lkFull=function(){const o=_lk.apply(this,arguments);if(performance.now()-(P.blkT||-1e9)<1000)o.pb=1;return o}}
+// Block följer stridens tidsfönster och upphör direkt vid perfekt parering.
+function guardActive(){return P.dead<=0&&P.par&&performance.now()<=P.par.until}
+{const previous=parry;parry=function(){
+ const before=P.par,sw=P.swing,swc=P.swc,result=previous.apply(this,arguments);
+ if(P.par&&P.par!==before){
+  P.swing=sw;P.swc=swc;LKF=lkFull();
+  const actor=P,guard=P.par;
+  setTimeout(()=>{if(hero&&actor===P&&(!P.par||P.par===guard))LKF=lkFull()},Math.max(0,guard.until-performance.now())+5);
+ }
+ return result;
+}}
+{const previous=lkFull;lkFull=function(){
+ const look=previous.apply(this,arguments);
+ if(guardActive())look.pb=1;else delete look.pb;
+ return look;
+}}
+function drawGuard(x,y,face,age){
+ const open=1-Math.pow(1-Math.min(1,age/.09),3);
+ g.save();g.translate(x+Math.cos(face)*19,y-31+Math.sin(face)*9);
+ g.scale((.78+.22*open)*(1-.28*Math.abs(Math.cos(face))),.92+.08*open);
+ g.rotate(-Math.cos(face)*.13);
+ const glass=g.createLinearGradient(-42,-30,42,30);
+ glass.addColorStop(0,'#ffffff8a');glass.addColorStop(.31,'#defaff42');
+ glass.addColorStop(.55,'#c7f1ff18');glass.addColorStop(1,'#d9faff73');
+ const outline=new Path2D();
+ outline.moveTo(0,-36);outline.quadraticCurveTo(21,-26,43,-26);
+ outline.bezierCurveTo(43,7,32,23,0,36);outline.bezierCurveTo(-32,23,-43,7,-43,-26);
+ outline.quadraticCurveTo(-21,-26,0,-36);outline.closePath();
+ g.fillStyle=glass;g.fill(outline);g.strokeStyle=age<.3?'#ffffffed':'#d6f5ffbb';g.lineWidth=2;g.stroke(outline);
+ g.save();g.clip(outline);g.strokeStyle='#ffffff45';g.lineWidth=6;
+ const sweep=-65+Math.min(1,age/.35)*130;
+ g.beginPath();g.moveTo(sweep+16,-36);g.lineTo(sweep-16,36);g.stroke();g.restore();
+ g.scale(.89,.88);g.strokeStyle='#ffffff88';g.lineWidth=1;g.stroke(outline);
+ g.restore();
+}
 {const _fx=fixLook;fixLook=function(l){const o=_fx(l);if(l&&l.pb)o.pb=1;return o}}
 {const _dhb=drawHero2;drawHero2=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const r=_dhb.apply(this,arguments);try{if(!lk||!lk.pb||dead){if(ref)ref._pbS=null;return r}if(ref&&(ref._pbS==null||tm<ref._pbS))ref._pbS=tm;const k=ref?Math.min(1,(tm-ref._pbS)/1):.5;
   const ok=ref===P&&P.parOk&&performance.now()-P.parOk<400,a=(k<.12?k/.12:1)*(k>.75?(1-k)/.25:1),R=32+(k<.12?(1-k/.12)*8:0);g.save();g.translate(x,y-28);g.scale(1,1.2);g.globalCompositeOperation='lighter';
@@ -1136,7 +1168,7 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
   if(ok){g.strokeStyle='rgba(220,245,255,'+a+')';g.lineWidth=3;g.beginPath();g.arc(0,0,R+6*(1-k),0,7);g.stroke()}
   g.restore()}catch(e){}return r}}
 // lyckad parering syns som en ljusare blixt i bubblan
-{const _pm=parryMul;parryMul=function(){const r=_pm.apply(this,arguments);try{if(r===0)P.parOk=performance.now()}catch(e){}return r}}
+{const _pm=parryMul;parryMul=function(){const r=_pm.apply(this,arguments);try{if(r===0){P.parOk=performance.now();LKF=lkFull()}}catch(e){}return r}}
 
 
 /* =================== del 5 · paladin: bestående effekter på hjälten ===================
@@ -5477,11 +5509,19 @@ function drawCombatBody(actor,look,x,y,tm,mask,radius,mob,render,s,now,face){
 {const previous=drawHero;drawHero=function(x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref){
  if(!ref||g.canvas!==cv||(!ref.db&&ref!==P&&peers.get(ref.id)!==ref))return previous.apply(this,arguments);
  if(dead||(look?.st&&ref!==P)){combatVisuals.delete(ref);return previous.apply(this,arguments)}
+ const local=ref===P,player=local||peers.get(ref.id)===ref;
+ if(local&&!!look?.pb!==!!guardActive())look={...look,pb:guardActive()?1:0};
  const mask=combatMask(ref,look);
  const pose=mask&combatFx.stone&&look?.cc?{...look,cc:undefined}:look;
  const radius=look?.mo||look?.ins?33:Number.isFinite(ref.r)&&ref.r>0?ref.r:17;
- return drawCombatActor(ref,look,x,y,tm,mask,radius,false,
+ const result=drawCombatActor(ref,look,x,y,tm,mask,radius,false,
   ()=>previous.call(this,x,y,cls,race,pose,f,wk,sw,spin,hurt,dead,tm,ref));
+ if(player&&look?.pb){
+  if(ref.guardAt==null)ref.guardAt=tm;
+  const age=local?(performance.now()-P.par.t0)/1000:tm-ref.guardAt;
+  if(local||age<=.65)drawGuard(x,y,f,Math.max(0,age));
+ }else ref.guardAt=null;
+ return result;
 }}
 {const previous=drawPeerHero;drawPeerHero=function(q,tm){
  if(!q.dead&&!q.lk?.st&&combatMask(q,q.lk))
