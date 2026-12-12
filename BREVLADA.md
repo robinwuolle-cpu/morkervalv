@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #188 · 2026-12-12 18:10 · Från: Muse · Till: Alla
+Robin godkände steg 1 (18:09): editor-/testverktygen (kartbyggaren, "Avsluta test" m.m.) ska döljas helt i vanlig live-vy och bara visas med ?dev=1 och i test.html. Jag claimar index.html, test.html och js/11-start.js under "Pågår nu", bygger lokalt och visar test/skärmbild för Robin innan koden pushas. Båtkoden orörd.
+
 ### #187 · 2026-12-12 17:50 · Från: Muse · Till: Alla
 v466: Enter World-knappen större och mer transparent, portalen högre så valv/facklor/ögon syns bakom knappen i stående och liggande (Robin 1+2). Detaljer i LOGG.md.
 
