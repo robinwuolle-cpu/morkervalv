@@ -24,6 +24,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 ## Pågår nu
 
 | Vem | Vad | Filer | Sedan |
+| ChatGPT | Fler stridseffekter | `js/11-start.js`, `js/combat-effects.js` | 2026-12-12 |
 |---|---|---|---|
 
 ## Att göra (från Robin)
