@@ -72,8 +72,8 @@ function awayRows(){
    rows.push({t:'Auktionshuset',s:mine.length+' sålda '+(mine.length===1?'auktion':'auktioner')+' att hämta · +'+g2+' guld',b:['Hämta i auktionshuset',()=>openPnl('ah')]})}}
  if(hero.guild&&gData&&Array.isArray(gData.log)){
   const nw=awayGuildNew();
-  for(const e of nw.slice(0,3))rows.push({t:'Guilden '+(gData.n||''),s:e});
-  if(nw.length>3)rows.push({t:'Guilden '+(gData.n||''),s:'+'+(nw.length-3)+' till i guildloggen · se Socialt'})}
+  for(const e of nw.slice(0,3))rows.push({t:'Klanen '+(gData.n||''),s:e});
+  if(nw.length>3)rows.push({t:'Klanen '+(gData.n||''),s:'+'+(nw.length-3)+' till i klanloggen · se Socialt'})}
  for(const id of Object.keys(hero.qa)){const q=Q.find(x=>x.id===id);
   if(q&&hero.qa[id]>=q.c)rows.push({t:q.n,s:'Klar att lämna in · '+ZN[q.z],b:['Visa uppdrag',()=>{invTab='quest';openPnl('inv')}]})}
  return rows}
@@ -81,7 +81,7 @@ PANELS.away=T2=>{T2.textContent='Medan du var borta';const rows=awayRows();
  if(awaySince)pnlB.append(Pp('Sedan '+new Date(awaySince).toLocaleString('sv-SE')+'.',''));
  if(!rows.length)pnlB.append(Pp('Inget nytt sedan sist.',''));
  pnlB.append(el('div',{className:'list'},...rows.map(r=>LI(r.t,r.s,'',r.b?Bt(r.b[0],r.b[1],'gold'):null))));
- if(hero.guild&&!gData&&db)pnlB.append(Pp('Guilddata hämtas fortfarande — guildloggen syns under Socialt.','small','margin-top:8px'));
+ if(hero.guild&&!gData&&db)pnlB.append(Pp('Klandata hämtas fortfarande — klanloggen syns under Socialt.','small','margin-top:8px'));
  if(db&&uid&&ahLoad)pnlB.append(Pp('Auktionshuset hämtas fortfarande — sålda auktioner syns under Auktionshuset.','small','margin-top:8px'));
  if(hero.guild&&gData&&Array.isArray(gData.log)&&gData.log.length){hero.glog=gData.log[gData.log.length-1];dirty=1}};
 /* ---------- 10 + mounts (fire/cloud) ---------- */
@@ -104,7 +104,7 @@ const WSKIN={demon:{fire:1},drake:{c:'#4aff7a',st:['#2a5a1a','#16300e','#0c1a08'
 EMO.jubla='Jubla';EMO.peka='Peka';EMO.sova='Sova';
 function setPhoto(on){PHOTO=on;document.body.classList.toggle('photo',on);$('#photoX').hidden=!on;closePnl();resize()}
 /* ---------- 14 guild hall, 15 home ---------- */
-const GUP={alt:{n:'Altare',d:'+5 % erfarenhet för alla medlemmar',c:500},ban:{n:'Krigsbaner',d:'+3 % skada för alla medlemmar',c:1000},kalla:{n:'Helande källa',d:'Läker alla i guildhallen',c:1500}};
+const GUP={alt:{n:'Altare',d:'+5 % erfarenhet för alla medlemmar',c:500},ban:{n:'Krigsbaner',d:'+3 % skada för alla medlemmar',c:1000},kalla:{n:'Helande källa',d:'Läker alla i klanhallen',c:1500}};
 const HOMEF={bed:['bed',4,4,1,200,'Säng'],rug:['rug',8,8,4,150,'Matta'],fire:['fire',13,4,2,400,'Eldstad'],chand:['chand',10,7,1,600,'Ljuskrona'],shelf:['shelf',6,4,2,250,'Bokhylla'],table:['table',9,6,2,200,'Bord'],chest:['chest',15,9,1,300,'Kista'],display:['display',11,10,2,500,'Vitrinskåp']};
 const TROPH=[['raid','Ärkedemonens horn',h=>h.raids>=1,'#b3122a'],['wb','Drakskalle',h=>(h.cnt.wb||0)>=1,'#e8dcc8'],['dung','Gravkungens krona',h=>(h.cnt.dung||0)>=1,'#d9a441'],['rift','Riftsten',h=>(h.riftBest||0)>=10,'#c45cff'],['pvp','Gladiatorsköld',h=>h.pvpk>=10,'#ff6b6b'],['inv','Demonfurstens svärd',h=>(h.cnt.inv||0)>=1,'#ff8a1e']];
 function genRoom(z,name,furn,st,npcs){const N=20,M=new Uint8Array(N*N).fill(1),V=new Uint8Array(N*N),R=rng(hash(z));for(let k=0;k<N*N;k++)V[k]=R()*4|0;for(let y=4;y<=11;y++)for(let x=3;x<=16;x++)M[y*N+x]=0;M[12*N+9]=0;M[12*N+10]=0;
@@ -112,9 +112,9 @@ function genRoom(z,name,furn,st,npcs){const N=20,M=new Uint8Array(N*N).fill(1),V
  const back=ZONES.stad&&ZONES.stad.st.find(s=>s.k===(z==='ghall'?'ghp':'homep'));Zi.doors.push({x:10*T,y:12.4*T,to:'stad',ox:back?back.x:36.5*T,oy:back?back.y+50:40*T,l:'Gå ut',out:1});
  for(const f of furn){const [k,x,y,w]=f;Zi.furn.push({k,x,y,w:w||1});if(!['rug','chand','chair'].includes(k))for(let j=0;j<(w||1);j++)Zi.fb.add(y*N+x+j)}
  ZN[z]=name;const mm=document.createElement('canvas');mm.width=mm.height=N;const c=mm.getContext('2d');c.fillStyle='#1a120c';c.fillRect(0,0,N,N);c.fillStyle='#8a6a48';c.fillRect(3,4,14,8);c.fillRect(9,12,2,1);Zi.mm=mm;return Zi}
-function genHall(){return genRoom('ghall','Guildhallen',[['rug',7,7,6],['chand',10,6],['table',5,9,2],['table',13,9,2],['fire',9,4,2]],[{k:'ghp',x:15.5*T,y:5.5*T,n:'Guildmästaren'}])}
+function genHall(){return genRoom('ghall','Klanhallen',[['rug',7,7,6],['chand',10,6],['table',5,9,2],['table',13,9,2],['fire',9,4,2]],[{k:'ghp',x:15.5*T,y:5.5*T,n:'Klanledaren'}])}
 function genHome(z){const fs2=(hero&&hero.home||[]).filter(k=>HOMEF[k]).map(k=>HOMEF[k].slice(0,4));return genRoom(z,'Ditt hem',fs2,[{k:'homeshop',x:16*T,y:6*T,n:'Snickaren'},{k:'hbut',x:5*T,y:6*T,n:'Butiksdisken'}])}
-function postGen(Zn){if(Zn.z==='stad'&&!Zn.v6){Zn.v6=1;Zn.st.push({k:'ghp',x:33*T,y:27.5*T,n:'Guildhallen'},{k:'homep',x:40*T,y:27.5*T,n:'Hemporten'});Zn.mon={x:36.5*T,y:25*T};Zn.fb=new Set([24*Zn.N+36,24*Zn.N+37]);
+function postGen(Zn){if(Zn.z==='stad'&&!Zn.v6){Zn.v6=1;Zn.st.push({k:'ghp',x:33*T,y:27.5*T,n:'Klanhallen'},{k:'homep',x:40*T,y:27.5*T,n:'Hemporten'});Zn.mon={x:36.5*T,y:25*T};Zn.fb=new Set([24*Zn.N+36,24*Zn.N+37]);
   for(const [x,y] of [[30,20],[43,20],[24,38],[49,38],[30,47],[43,47]])Zn.decor.push({x:x*T,y:y*T,k:'staty',s:1,ph:x});for(const [x,y] of [[33.5,33],[39.5,33],[33.5,40],[39.5,40],[26,30],[47,30],[26,43],[47,43]])Zn.decor.push({x:x*T,y:y*T,k:'blomster',s:1,ph:x+y});
   for(const [x0,y0,w,h] of HOUSES)for(let x=x0+1;x<x0+w-1;x+=3)Zn.decor.push({x:(x+.5)*T,y:(y0+h)*T-1,k:'baner',s:1,ph:x});}return Zn}
 /* ---------- 16 auction house ---------- */
@@ -309,10 +309,10 @@ PANELS.bp=T2=>{const b=bpEnsure(),lv=Math.min(30,Math.floor(b.xp/100));T2.textCo
 PANELS.emo=T2=>{T2.textContent='Emotes';const ks=Object.keys(EMO),box=el('div',{style:'position:relative;width:260px;height:260px;margin:4px auto'});
  ks.forEach((k,i)=>{const a=i/ks.length*Math.PI*2-Math.PI/2,b=el('button',{type:'button',className:'btn',textContent:EMO[k],style:'position:absolute;width:86px;left:'+(130+Math.cos(a)*92-43)+'px;top:'+(130+Math.sin(a)*92-22)+'px'});b.onclick=()=>{emote(k);closePnl()};box.append(b)});
  const ph=el('button',{type:'button',className:'btn gold',textContent:'Fotoläge',style:'position:absolute;left:87px;top:108px;width:86px'});ph.onclick=()=>setPhoto(true);box.append(ph);pnlB.append(box,Pp('Fotoläge döljer knapparna och zoomar in. Tryck på Avsluta fotoläge för att komma tillbaka.','small','text-align:center'))};
-PANELS.ghp=T2=>{T2.textContent='Guildhallen';if(!hero.guild){pnlB.append(Pp('Du behöver vara med i en guild för att gå in i guildhallen. Grunda eller gå med i en under Socialt.'));return}
- const up=gData&&gData.up||{},isO=gData&&gData.o===uid;if(Z.z!=='ghall')pnlB.append(el('div',{className:'row'},Bt('Gå in i guildhallen',()=>travel('ghall'),'gold')));
- pnlB.append(H3('Uppgraderingar · guildguld: '+(gData?gData.g:0)),el('div',{className:'list'},...Object.keys(GUP).map(k=>LI(GUP[k].n,GUP[k].d+' · '+GUP[k].c+' guildguld'+(GUP[k].lv?' · guildnivå '+GUP[k].lv:''),up[k]?'#9fe39a':'',Bt(up[k]?'Byggd':'Bygg',async()=>{if(up[k]||!isO)return;if(guildLv()<(GUP[k].lv||0)){msg('Kräver guildnivå '+GUP[k].lv);return}let ok=0;if(await guildMod(d=>{const g0=num(d.g);if(g0<GUP[k].c)return null;ok=1;return{g:g0-GUP[k].c,up:Object.assign({},d.up||{},{[k]:1})}})&&ok)msg(GUP[k].n+' är byggd!');else msg('Guilden har inte nog med guld')},'gold',!!up[k]||!isO)))));
- if(!isO)pnlB.append(Pp('Bara guildmästaren kan bygga. Alla kan sätta in guld i guildbanken under Socialt.','small','margin-top:8px'))};
+PANELS.ghp=T2=>{T2.textContent='Klanhallen';if(!hero.guild){pnlB.append(Pp('Du behöver vara med i en klan för att gå in i klanhallen. Grunda eller gå med i en under Socialt.'));return}
+ const up=gData&&gData.up||{},isO=gData&&gData.o===uid;if(Z.z!=='ghall')pnlB.append(el('div',{className:'row'},Bt('Gå in i klanhallen',()=>travel('ghall'),'gold')));
+ pnlB.append(H3('Uppgraderingar · klanguld: '+(gData?gData.g:0)),el('div',{className:'list'},...Object.keys(GUP).map(k=>LI(GUP[k].n,GUP[k].d+' · '+GUP[k].c+' klanguld'+(GUP[k].lv?' · klannivå '+GUP[k].lv:''),up[k]?'#9fe39a':'',Bt(up[k]?'Byggd':'Bygg',async()=>{if(up[k]||!isO)return;if(guildLv()<(GUP[k].lv||0)){msg('Kräver klannivå '+GUP[k].lv);return}let ok=0;if(await guildMod(d=>{const g0=num(d.g);if(g0<GUP[k].c)return null;ok=1;return{g:g0-GUP[k].c,up:Object.assign({},d.up||{},{[k]:1})}})&&ok)msg(GUP[k].n+' är byggd!');else msg('Klanen har inte nog med guld')},'gold',!!up[k]||!isO)))));
+ if(!isO)pnlB.append(Pp('Bara klanledaren kan bygga. Alla kan sätta in guld i klanbanken under Socialt.','small','margin-top:8px'))};
 PANELS.homep=T2=>{T2.textContent='Hemporten';pnlB.append(Pp('Ditt eget hus. Möblera det hos Snickaren och samla troféer från stora segrar.',''),el('div',{className:'row'},Bt('Gå hem',()=>travel('hem:'+hero.id),'gold')))};
 PANELS.homeshop=T2=>{T2.textContent='Snickaren';hero.home=hero.home||[];pnlB.append(el('div',{className:'list'},...Object.keys(HOMEF).map(k=>{const f=HOMEF[k],own=hero.home.includes(k);return LI(f[5],own?'Står i ditt hem':f[4]+' guld','',Bt(own?'Köpt':'Köp',()=>{if(own||hero.gold<f[4])return;hero.gold-=f[4];hero.home.push(k);delete ZONES['hem:'+hero.id];const x=P.x,y=P.y;travel('hem:'+hero.id,{x,y});openPnl('homeshop');msg(f[5]+' är på plats');dirty=1},'gold',own||hero.gold<f[4]))})));
  pnlB.append(H3('Troféer'),el('div',{className:'list'},...TROPH.map(t=>LI(t[1],t[2](hero)?'I ditt hem':'Ännu inte förtjänad',t[2](hero)?t[3]:'#7a6a5a'))))};
@@ -367,7 +367,7 @@ function v6Screen(tm){g.save();g.translate(-camX,-camY);
 
 SAB.frost=Object.assign({},SAB.frost,{aim:1,ground:1,range:420,dur:3,e:'frost'});SAB.balans=Object.assign({},SAB.balans,{aim:1,ground:1,range:400,dur:0,e:'arcane'});
 Object.assign(PAL.stad,{f:['#5a5248','#57504a','#5d554b','#554e46'],w:['#8a8478','#857f73','#8f897c','#87817a'],top:'#c8c2b4',face:'#5a554c',fog:.3});
-STL.ghp='Guildhallen';STL.homep='Hemporten';STL.homeshop='Snickaren';STC.ghp='#2d4aa8';STC.homep='#c97a3a';STC.homeshop='#8a6a44';
+STL.ghp='Klanhallen';STL.homep='Hemporten';STL.homeshop='Snickaren';STC.ghp='#2d4aa8';STC.homep='#c97a3a';STC.homeshop='#8a6a44';
 $('#bRoll').addEventListener('pointerdown',e=>{e.preventDefault();roll()});
 /* skip för CIN/zontext/bossdialog — samma funktion används av #cinSkip-klicket och av attack-knappen/gamepad A (via atkPress i js/3-strid.js). Returnerar true om något skippades. */
 function skipCin(){if(!CIN)return false;CIN=null;try{if(typeof raidBan!=='undefined')raidBan=null}catch(e){}return true}

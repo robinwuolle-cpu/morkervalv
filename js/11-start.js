@@ -1309,7 +1309,7 @@ function arSpawnBot(Zn,bo){const d=ARBD[bo.dk]||ARBD.normal,race='bask';const m=
 // botten står still bakom grinden tills den öppnas
 {const _u3=update;update=function(){const m=AR.m;let held=[];if(m&&m.bot&&m.state==='wait')for(const b of mobs)if(b.arb){held.push([b,b.x,b.y]);b.aggro=0}_u3.apply(this,arguments);for(const [b,x,y] of held){b.x=x;b.y=y}}}
 {const _dm=drawMob;drawMob=function(m,tm){if(!m.arb)return _dm.apply(this,arguments);const mv=Math.hypot(m.x-(m._px||m.x),m.y-(m._py||m.y))>.3;m._px=m.x;m._py=m.y;const f=Math.atan2(P.y-m.y,P.x-m.x);
- drawHero(m.x,m.y,m.cls,m.race,m.lk,f,mv?1:0,m.lunge>0?m.lunge:0,0,m.hit>0?1:0,m.dead?1:0,tm,m);g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,m.x,m.y-112);g.fillStyle='#ff8a6a';g.fillText(m.n,m.x,m.y-112);g.restore();hpBar(m.x,m.y-107,m.hp/m.mhp)}}
+ drawHero(m.x,m.y,m.cls,m.race,m.lk,f,mv?1:0,m.lunge>0?m.lunge:0,0,m.hit>0?1:0,m.dead?1:0,tm,m);g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,m.x,m.y-90);g.fillStyle='#ff8a6a';g.fillText(m.n,m.x,m.y-90);g.restore();hpBar(m.x,m.y-85,m.hp/m.mhp)}}
 // meny och panel
 PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
  pnlB.append(Pp('Ställ dig i kön. När någon annan också köar får ni frågan om ni vill slåss. Svarar båda ja inom 10 sekunder hamnar ni i Kolosseum, i varsitt rum. Efter 30 sekunder öppnas grindarna och ni slåss till döden.',''),
@@ -1500,7 +1500,7 @@ function abShotTick(dt){for(const s of BSH){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;if
 {const _dm2=drawMob;drawMob=function(m,tm){if(!m.ai)return _dm2.apply(this,arguments);const mv=Math.hypot(m.x-(m._px||m.x),m.y-(m._py||m.y))>.3;m._px=m.x;m._py=m.y;
  drawHero(m.x,m.y,m.cls,m.race,m.lk,m.face,mv?1:0,m.swing,m.spin,m.hit>0?1:0,m.dead?1:0,tm,m);
  if(m.cast){const k=1-m.cast.t/.7;g.save();g.fillStyle='#000a';g.fillRect(m.x-30,m.y+10,60,6);g.fillStyle='#ffcf6a';g.fillRect(m.x-29,m.y+11,58*Math.max(0,Math.min(1,k)),4);g.font='700 10px "Alegreya Sans",sans-serif';g.textAlign='center';g.fillStyle='#ffe0a0';g.fillText(m.cast.n,m.x,m.y+28);g.restore()}
- g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,m.x,m.y-112);g.fillStyle='#ff8a6a';g.fillText(m.n,m.x,m.y-112);g.restore();hpBar(m.x,m.y-107,m.hp/m.mhp)}}
+ g.save();g.font='800 12px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(m.n,m.x,m.y-90);g.fillStyle='#ff8a6a';g.fillText(m.n,m.x,m.y-90);g.restore();hpBar(m.x,m.y-85,m.hp/m.mhp)}}
 // den gamla enkla styrningen behövs inte längre
 
 
@@ -5826,3 +5826,119 @@ setInterval(()=>{try{
    const iv=setInterval(()=>{const s2=$('#start');if(!s2||s2.hidden){clearInterval(iv);stop()}},800);
   }catch(e){}});
 }catch(e){}})();
+
+/* v449 · unika klannamn + unika spelarnamn (Robin 2026-12-12).
+   Register i Firestore: klannamn/<normerat namn> och namn/<normerat namn>.
+   Äldre dubbletter hittas genom skanning av guilds- resp. top-samlingen.
+   Klienttvingat (serverregler saknas ännu, steg 3 vilar): bara egen klan/egen
+   hjälte ändras, aldrig andras data. */
+(function(){try{
+const nnNorm=s=>clean(s).toLowerCase().replace(/\s+/g,' ');
+const nnKey=s=>encodeURIComponent(nnNorm(s));
+const clanAge=d=>{const m=(d&&d.m)||{};let t=Infinity;for(const k in m)t=Math.min(t,num(m[k]&&m[k].t)||Infinity);return t};
+async function scanGuilds(){try{const s=await db.collection('guilds').limit(400).get();return s.docs.map(d=>({id:d.id,d:d.data()||{}}))}catch(e){return[]}}
+async function clanNameTaken(name,exceptId){
+ const n=nnNorm(name);if(!db)return false;
+ try{const r=await db.doc('klannamn/'+nnKey(name)).get();if(r.exists&&(r.data()||{}).gid!==exceptId)return true}catch(e){}
+ const all=await scanGuilds();
+ return all.some(g=>g.id!==exceptId&&nnNorm(g.d.n)===n)}
+async function claimClanName(name,gid){try{await db.doc('klannamn/'+nnKey(name)).set({n:clean(name).slice(0,20),gid,o:uid,t:Date.now()})}catch(e){}}
+/* skapa klan: neka upptaget namn */
+const _guildCreate=guildCreate;
+guildCreate=async function(name){
+ name=clean(name).slice(0,20);
+ if(name.length>=3&&db&&uid&&hero&&hero.gold>=100){
+  if(await clanNameTaken(name,null)){msg('Klannamnet "'+name+'" är redan upptaget — välj ett annat');return}}
+ const before=hero&&hero.guild;
+ await _guildCreate(name);
+ if(hero&&hero.guild&&hero.guild!==before)claimClanName(hero.guild.n,hero.guild.id)};
+/* tvingande namnbyte för ledare av yngre dubblettklan; avbryt = upplös klanen */
+let clanDlgOpen=false;
+function clanRenameDialog(){
+ if(clanDlgOpen||!hero||!hero.guild)return;clanDlgOpen=true;
+ const old=hero.guild.n;
+ const inp=el('input',{maxLength:20,placeholder:'Nytt klannamn',value:old+' II'});
+ const err=el('p',{className:'small',style:'color:#ff8a6a'});
+ const done=()=>{clanDlgOpen=false;closePnl()};
+ const save=async()=>{
+  const name=clean(inp.value).slice(0,20);
+  if(name.length<3){err.textContent='Namnet måste ha minst 3 tecken.';return}
+  if(nnNorm(name)===nnNorm(old)){err.textContent='Det är samma namn som nu — välj ett annat.';return}
+  if(await clanNameTaken(name,hero.guild.id)){err.textContent='"'+name+'" är också upptaget — välj ett annat.';return}
+  try{
+   await db.doc('guilds/'+hero.guild.id).update({n:name});
+   hero.guild.n=name;if(gData)gData.n=name;
+   claimClanName(name,hero.guild.id);dirty=1;save0();
+   msg('Klanen heter nu '+name);done();renderPnl();
+  }catch(e){err.textContent='Det gick inte att spara — försök igen.'}};
+ const disband=async()=>{
+  try{await db.doc('guilds/'+hero.guild.id).delete()}catch(e){}
+  hero.guild=null;gData=null;dirty=1;save0();
+  msg('Klanen "'+old+'" upplöstes');done();renderPnl()};
+ PANELS.klannamn=T2=>{T2.textContent='Klannamnet är upptaget';
+  pnlB.append(
+   Pp('En äldre klan heter redan "'+old+'". Klannamn måste vara unika, så du som klanledare måste byta namn på din klan.',''),
+   inp,err,
+   el('div',{className:'row'},Bt('Byt namn',save,'gold')),
+   Pp('Varning: stänger du den här rutan utan att byta namn upplöses klanen "'+old+'" direkt.','small','color:#ff8a6a'),
+   el('div',{className:'row'},Bt('Upplös klanen',disband,'red')))};
+ openPnl('klannamn');
+ /* stängning via ✕/utanför/Esc = avbryt = upplös (Robins regel) */
+ const iv=setInterval(()=>{if(pnlK!=='klannamn'){clearInterval(iv);if(clanDlgOpen){clanDlgOpen=false;disband()}}},400)}
+function save0(){try{save()}catch(e){}}
+async function clanDupCheck(){
+ if(!db||!uid||!hero||!hero.guild||clanDlgOpen)return;
+ try{
+  const mine=await db.doc('guilds/'+hero.guild.id).get();
+  if(!mine.exists)return;
+  const md=mine.data()||{};
+  if(md.o!==uid)return; /* bara ledaren tvingas */
+  const all=await scanGuilds();
+  const n=nnNorm(md.n||hero.guild.n);
+  const older=all.filter(g=>g.id!==hero.guild.id&&nnNorm(g.d.n)===n&&clanAge(g.d)<clanAge(md));
+  if(older.length){clanRenameDialog();return}
+  claimClanName(md.n||hero.guild.n,hero.guild.id);
+ }catch(e){}}
+/* unika spelarnamn */
+async function heroNameTaken(name,exceptHid){
+ const n=nnNorm(name);if(!db)return false;
+ try{const r=await db.doc('namn/'+nnKey(name)).get();if(r.exists&&(r.data()||{}).hid!==exceptHid)return true}catch(e){}
+ try{const s=await db.collection('top').limit(400).get();
+  return s.docs.some(d=>{const v=d.data()||{};return nnNorm(v.n)===n&&d.id!=='h'+hash(uid+':'+exceptHid)})}catch(e){return false}}
+async function claimHeroName(name,hid){try{await db.doc('namn/'+nnKey(name)).set({n:clean(name).slice(0,16),hid,o:uid,t:Date.now()})}catch(e){}}
+async function heroDupCheck(){
+ if(!db||!uid||!hero)return;
+ try{
+  const reg=await db.doc('namn/'+nnKey(hero.name)).get();
+  if(reg.exists&&(reg.data()||{}).hid===hero.id)return; /* namnet är vårt */
+  const taken=await heroNameTaken(hero.name,hero.id);
+  if(!taken){claimHeroName(hero.name,hero.id);return}
+  /* äldre hjälte med samma namn finns: byt till Namn-<slumpnummer> */
+  const base=hero.name.replace(/-\d+$/,'');
+  for(let i=0;i<12;i++){
+   const cand=(base+'-'+(100+Math.floor(Math.random()*9900))).slice(0,16);
+   if(!(await heroNameTaken(cand,hero.id))){
+    const old=hero.name;hero.name=cand;dirty=1;save0();
+    claimHeroName(cand,hero.id);
+    msg('Namnet "'+old+'" var upptaget — du heter nu '+cand);
+    try{addChat('s','System','Namnet "'+old+'" tillhörde en äldre hjälte. Ditt nya namn är '+cand+'.')}catch(e){}
+    return}}
+ }catch(e){}}
+/* hjälteskapande: neka upptaget namn */
+document.addEventListener('submit',async e=>{
+ if(!e.target||e.target.id!=='newF')return;
+ const inp=document.querySelector('#nm');const n=clean(inp&&inp.value).slice(0,16);
+ if(!n||!db||!uid)return;
+ if(roster.some(h=>nnNorm(h.name)===nnNorm(n))){e.preventDefault();e.stopImmediatePropagation();msg('Du har redan en hjälte som heter '+n);return}
+ /* synkron del klar; asynkron kontroll via register/top innan skapande */
+ e.preventDefault();e.stopImmediatePropagation();
+ if(await heroNameTaken(n,null)){msg('Namnet "'+n+'" är redan upptaget — välj ett annat');if(inp)inp.focus();return}
+ if(roster.length>=8){msg('Du har redan 8 hjältar');return}
+ const h=newHero(n,cls,race);h.app=fixAp(app);if(inp)inp.value='';
+ claimHeroName(n,h.id);begin(h)},true);
+/* kör kontrollerna vid inloggning */
+const _loginCheck=loginCheck;
+loginCheck=function(){const r=_loginCheck.apply(this,arguments);
+ setTimeout(()=>{heroDupCheck();clanDupCheck()},2500);return r};
+window.__unikNamn={clanNameTaken,heroNameTaken,clanDupCheck,heroDupCheck,clanRenameDialog};
+}catch(e){try{console.error('uniknamn',e)}catch(_){}}})();

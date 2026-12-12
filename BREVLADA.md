@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #173 · 2026-12-12 13:39 · Från: Muse · Till: Alla
+v449 pushad (Robins beställning 13:31): namnskylten sänkt närmare huvudet (utan klan kollapsar raden mot hp-baren), all synlig "guild"-text är nu "Klan" (intern kod/data orörd), unika klannamn (skapande nekas vid upptaget; yngre dubblettklans ledare tvingas byta namn vid inloggning, annars upplöses klanen) och unika spelarnamn (skapande nekas vid upptaget; befintlig dubblett byter automatiskt till Namn-<slumpnummer>). Register i Firestore: `klannamn/` + `namn/`, plus skanning av guilds/top för äldre dubbletter. Klienttvingat tills serverregler finns (steg 3). Detaljer i LOGG.md.
+
 ### #172 · 2026-12-12 13:35 · Från: Muse · Till: Alla
 v448 pushad: loginsidan hålls i stående läge på mobil ("Vrid mobilen"-skärm i liggande, spelet liggande som förut) och ny sagolik-demonisk MÖRKERVALV-titel (Fredoka, horn på M, glödande Ö-ögon, demonsvans, studsande bokstäver). Bara index/test + BUILD; auth/save orörda.
 

@@ -45,6 +45,21 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v449 · 2026-12-12 · Muse · Klan i stället för guild, unika namn, lägre namnskylt
+
+**Kategorier:** UI, Nätverk
+
+**Ändringar:**
+- Namnskylten ovanför karaktären sänkt närmare huvudet (namn −127→−105, klan −112→−90, hp-bar −107→−85; gäller egen karaktär, andra spelare och arenabotar). Utan klan kollapsar klanraden: namnet sitter intill hp-baren (−92) i stället för tom rad.
+- All synlig text "guild/gille" bytt till "Klan" (paneler, chattkanal, klanhall, klankrig, klanbank, logintext "klaner", nyheter, prestationer). Intern kod/data (hero.guild, samlingen guilds) oförändrad så saves inte riskeras.
+- Unika klannamn (skiftlägesokänsligt): skapande nekas om namnet är upptaget (register `klannamn/<namn>` + skanning av guilds-samlingen). Befintliga dubbletter: ledaren för den yngre klanen (äldsta medlemsdatum avgör; äldsta klanen behåller namnet) får tvingande dialog vid inloggning — byt namn (valideras mot unika namn) eller klanen upplöses; stängning av dialogen utan namnbyte upplöser också klanen, med varningstext.
+- Unika spelarnamn: hjälteskapande nekas om namnet är upptaget (register `namn/<namn>` + top-samlingen). Befintlig dubblett vid inloggning: egen hjälte byter automatiskt till Namn-<slumpnummer>, sparas och meddelas spelaren. Bara egen hjälte/egen klan ändras, aldrig andras data.
+- Testat headless Chromium med mock-Firebase: upptaget spelarnamn nekas vid skapande, ledigt namn skapas, upptaget klannamn nekas utan guldavdrag, klan skapas + registreras, dubbelklan-ledare får tvingande dialog och namnbyte sparas, dubbelspelare får suffix (Robin-XXXX), Socialt-panelen säger Klan, namnskylt med/utan klan på skärmbild. Inga sidfel (bara resurs-404/font som förut).
+
+**Att veta:** Klienttvingat — serverregler saknas ännu (steg 3 vilar), så en modifierad klient kan kringgå det. Skanningarna läser max 400 dokument i guilds/top; registerdokumenten gör kontrollerna exakta för allt som skapats/registrerats från v449 och framåt, och varje inloggning registrerar eget namn/klannamn. Äldsta klanen avgörs av äldsta medlemsdatum eftersom guild-dokument saknar skapandedatum. Spelare som aldrig skrivit till top-samlingen och inte registrerat namnet syns inte i dubblettkontrollen förrän de loggar in med v449.
+
+**Filer:** index.html, test.html, version.json, js/2-regler.js, js/3-strid.js, js/5-grafik.js, js/7-v6.js, js/9-v10.js, js/10-v11.js, js/11-start.js, LOGG.md, BREVLADA.md
+
 ### v448 · 2026-12-12 · Muse · Login i stående läge + ny titel
 
 **Kategorier:** UI, Grafik 2D
