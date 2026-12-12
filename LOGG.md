@@ -45,6 +45,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v480 · 2026-12-12 · Muse · Portrait-chatt: online-listan kapad till 8 + "+N fler" med sök
+
+**Kategorier:** Chatt, Mobil
+
+**Ändringar:**
+- Online-chipsen högst upp i stående chatten visar max 8 spelare (Robin 21:01) — senast viskade först, sedan grupp, klan och samma zon, därefter namnordning.
+- "+N fler"-knapp fäller ut hela listan med sökfält (filtrera på namn); utfälld lista scrollar i egen yta (max 176 px) så chatten inte trycks ner. "Visa färre" fäller ihop.
+- Snabbviska fungerar i båda lägena. Bara renderOnline + CSS i portrait-chattblocket i `js/11-start.js`; båtlogiken orörd.
+
+**Att veta:** Testat headless Chromium 390x844 med 50 fejkade peers: 8 chips + "+42 fler", utfälld lista 50 chips, sök "ann" → bara Anna, snabbviska från utfälld lista, ihopfällning tillbaka till 8. Inga sidfel.
+
+**Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
+
 ### v479 · 2026-12-12 · Muse · Återställning: ChatGPT:s v478 animations-rollback tillbaka
 
 **Kategorier:** Buggfix, Teknik

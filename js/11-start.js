@@ -6628,6 +6628,10 @@ window.__updates={UPD_PATCHES,updNew};
  #pcOnline .pcNone{color:#7a6a5a;font-size:13px}
  #pcOnline button{flex:none;min-height:36px;border-radius:999px;border:1px solid var(--line);background:#1d2b1a;color:#c8f0c0;font:600 14px inherit;padding:0 12px;cursor:pointer}
  #pcOnline button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:6px}
+ #pcOnline{flex-wrap:wrap;overflow-x:visible}
+ #pcOnline .pcMore{background:#2a2118;color:#ffe9b0;border-color:#c9a86a}
+ #pcOnline .pcAll{display:flex;flex-wrap:wrap;gap:6px;width:100%;max-height:176px;overflow-y:auto;padding:2px 0}
+ #pcOnline input{flex:1 1 140px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:#171310;color:var(--ink);font:600 14px inherit;padding:0 14px}
  #portraitChat #clog{font-size:17px;line-height:1.4}
  #portraitChat #clog>div{padding:8px 11px;margin:5px 0}
  #portraitChat .pcTime{float:right;color:#8a7a5f;font-size:11px;margin:2px 0 0 8px}
@@ -6662,26 +6666,56 @@ window.__updates={UPD_PATCHES,updNew};
   const b=el('button',{type:'button',textContent:label,on:()=>PCH.selectTab(k)});
   tabBtns[k]=b;tabsEl.append(b);
  }
- /* online-lista + snabbviska (punkt 1) */
- let onlineSig='';
+ /* online-lista + snabbviska (punkt 1); kapad till 8 + "+N fler" med sök
+    (Robin 2026-12-12 21:01) så 50 online inte trycker ner chatten */
+ let onlineSig='',onlineOpen=false,onlineQ='';
+ function onlineScore(k,q){
+  let s=0;
+  try{
+   if(typeof whisperName!=='undefined'&&whisperName&&q.n===whisperName)s+=100;
+   if(typeof P!=='undefined'&&P.party&&P.party.mem&&P.party.mem.some(m=>String(m.p)===String(k)||m.n===q.n))s+=80;
+   if(typeof hero!=='undefined'&&hero&&hero.guild&&hero.guild.n&&q.gn&&q.gn===hero.guild.n)s+=60;
+   if(typeof Z!=='undefined'&&Z&&q.z===Z.z)s+=20;
+  }catch(e){}
+  return s;
+ }
  function renderOnline(){
   if(view.hidden)return;
   const list=[];
   try{for(const [k,q] of peers){if(q&&q.n&&!q.bot&&!q.dummy&&!String(k).startsWith('bot:'))list.push([k,q])}}catch(e){}
-  const sig=list.map(([k,q])=>k+':'+q.n+':'+q.z).join('|');
+  list.sort((a,b)=>onlineScore(b[0],b[1])-onlineScore(a[0],a[1])||String(a[1].n).localeCompare(String(b[1].n),'sv'));
+  const sig=(onlineOpen?'1':'0')+'|'+(typeof whisperName!=='undefined'?whisperName||'':'')+'|'+list.map(([k,q])=>k+':'+q.n+':'+q.z).join('|');
   if(sig===onlineSig)return;onlineSig=sig;
-  onlineEl.replaceChildren(el('span',{className:'pcLbl',textContent:'Online:'}));
-  if(!list.length){onlineEl.append(el('span',{className:'pcNone',textContent:'Inga andra online just nu'}));return}
-  for(const [k,q] of list){
+  const wasFocus=document.activeElement&&document.activeElement.id==='pcSearch';
+  const chip=(k,q)=>{
    const b=el('button',{type:'button',on:()=>{
     try{chatCh='w';whisperTo=q.id||k;whisperName=q.n;if(sel)sel.value='w'}catch(e){}
     PCH.selectTab('w',true);
    }});
    b.append(el('i'),document.createTextNode(q.n+(q.z&&typeof Z!=='undefined'&&Z&&q.z!==Z.z?' · '+(ZN[q.z]||q.z):'')));
    b.title='Viska till '+q.n;
-   onlineEl.append(b);
+   return b;
+  };
+  onlineEl.replaceChildren(el('span',{className:'pcLbl',textContent:'Online:'}));
+  if(!list.length){onlineEl.append(el('span',{className:'pcNone',textContent:'Inga andra online just nu'}));return}
+  if(!onlineOpen){
+   for(const [k,q] of list.slice(0,8))onlineEl.append(chip(k,q));
+   if(list.length>8)onlineEl.append(el('button',{type:'button',className:'pcMore',textContent:'+'+(list.length-8)+' fler',on:()=>{onlineOpen=true;renderOnline()}}));
+   return;
   }
+  const inp2=el('input',{type:'search',id:'pcSearch',placeholder:'Sök spelare…',value:onlineQ});
+  inp2.addEventListener('input',()=>{
+   onlineQ=inp2.value;
+   const f=onlineQ.trim().toLowerCase();
+   for(const b of wrap.children)b.style.display=(!f||b.textContent.toLowerCase().includes(f))?'':'none';
+  });
+  const wrap=el('div',{className:'pcAll'});
+  for(const [k,q] of list)wrap.append(chip(k,q));
+  if(onlineQ){const f=onlineQ.trim().toLowerCase();for(const b of wrap.children)b.style.display=b.textContent.toLowerCase().includes(f)?'':'none'}
+  onlineEl.append(inp2,wrap,el('button',{type:'button',className:'pcMore',textContent:'Visa färre',on:()=>{onlineOpen=false;onlineQ='';renderOnline()}}));
+  if(wasFocus){inp2.focus();try{inp2.setSelectionRange(inp2.value.length,inp2.value.length)}catch(e){}}
  }
+ PCH.onlineState=()=>({open:onlineOpen,count:onlineEl.querySelectorAll('button:not(.pcMore)').length,more:(onlineEl.querySelector('.pcMore')||{}).textContent||null});
  setInterval(()=>{try{renderOnline()}catch(e){}},2000);
  /* tidsstämplar + flikfilter (punkterna 2+6) */
  function fmtT(l){const d=new Date(Date.now()-(performance.now()-l.at));
