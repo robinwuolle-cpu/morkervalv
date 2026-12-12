@@ -60,20 +60,53 @@ async function boot(){
  caps.db={doc:p=>docRef(String(p)),collection:p=>query(String(p),[])};
  /* ---------- room ---------- */
  const rd=F.rd,ROOM='rooms/main',PEER='p'+Math.random().toString(36).slice(2,10),JOIN=Date.now();
+ /* Synk steg 2 (v497): rum per zon. Snabba presence-paket (33 ms vid rörelse)
+    går till zonrummet rooms/z-<zon> — klienten prenumererar bara på sin egen
+    zon och slipper positionstrafik från alla andra zoner. I rooms/main ligger
+    en långsam global beacon (fullt paket 1 ggr/s + smalt var 500:e ms) så att
+    online-lista, grupp/klan, chatt/viska (events stannar globalt) och äldre
+    klienter som bara läser rooms/main fortfarande ser alla — ingen försvinner
+    för någon, äldre klienter ser bara nya spelare röra sig ryckigare.
+    Zonrummets namn passar befintliga RTDB-regler (rooms/$room/peers/$peer). */
  const peersRef=rd.ref(rdb,ROOM+'/peers'),meRef=rd.ref(rdb,ROOM+'/peers/'+PEER);
- const peerMap=new Map();let peerCbs=[],peerT=0,lastPres={};
- const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true},...[...peerMap.entries()].filter(([k])=>k!==PEER).map(([k,v])=>({peer:k,by:v.by||null,kind:'viewer',presence:v.p?dec({p:v.p}).p:{},sameTab:false}))];
+ const mainMap=new Map(),zoneMap=new Map();let peerCbs=[],peerT=0,lastPres={};
+ let curZone=null,zoneMeRef=null,zoneUnsubs=[],lastMainT=0,lastMainZone=undefined;
+ const zoneRoom=z=>'rooms/z-'+String(z).replace(/[^A-Za-z0-9_-]/g,'_');
+ const decPres=v=>v&&v.p?dec({p:v.p}).p:{};
+ /* Slå ihop global beacon + zonpaket. Nyare paket läggs ovanpå äldre, så ett
+    zonbyte (beacon skrivs direkt) vinner över ett gammalt zonpaket. Zonpost
+    med annan ägare (by) än beacon ignoreras — annars kunde någon skapa en
+    zonpost med andras peer-id och kapa identiteten i idOk nedan. */
+ const mergedPeer=k=>{const a=mainMap.get(k);let b=zoneMap.get(k);if(a&&b&&a.by&&b.by&&a.by!==b.by)b=null;if(!a&&!b)return null;
+  const pres=!a?decPres(b):!b?decPres(a):(b._rx||0)>=(a._rx||0)?Object.assign({},decPres(a),decPres(b)):Object.assign({},decPres(b),decPres(a));
+  return{peer:k,by:(a&&a.by)||(b&&b.by)||null,kind:'viewer',presence:pres,sameTab:false}};
+ const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true},
+  ...[...new Set([...mainMap.keys(),...zoneMap.keys()])].filter(k=>k!==PEER).map(mergedPeer).filter(Boolean)];
  const firePeers=()=>{if(peerT)return;peerT=setTimeout(()=>{peerT=0;const ch={peers:peerList()};for(const f of peerCbs)try{f(ch)}catch(e){console.error(e)}},16)}; /* v494: mindre mottagarfördröjning (var 60 ms) */
+ const subPeers=(ref,map)=>[rd.onChildAdded(ref,s=>{map.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()}),
+  rd.onChildChanged(ref,s=>{map.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()}),
+  rd.onChildRemoved(ref,s=>{map.delete(s.key);firePeers()})].filter(f=>typeof f==='function');
  const meFull=()=>({by:UID,p:enc({p:lastPres}).p,t:rd.serverTimestamp()});
- const meWrite=()=>rd.set(meRef,meFull()).catch(()=>{});
+ const meWrite=()=>{rd.set(meRef,meFull()).catch(()=>{});lastMainT=performance.now();lastMainZone=lastPres.z;
+  if(zoneMeRef)rd.set(zoneMeRef,meFull()).catch(()=>{})};
+ function setZone(z){if(z===curZone)return;
+  for(const u of zoneUnsubs)try{u()}catch(e){}zoneUnsubs=[];zoneMap.clear();
+  if(zoneMeRef)rd.remove(zoneMeRef).catch(()=>{});
+  curZone=z||null;zoneMeRef=null;
+  if(curZone){const zr=rd.ref(rdb,zoneRoom(curZone)+'/peers');zoneMeRef=rd.ref(rdb,zoneRoom(curZone)+'/peers/'+PEER);
+   try{rd.onDisconnect(zoneMeRef).remove()}catch(e){}
+   zoneUnsubs=subPeers(zr,zoneMap);
+   rd.set(zoneMeRef,meFull()).catch(()=>{})}
+  firePeers()}
  await meWrite();rd.onDisconnect(meRef).remove();
+ subPeers(peersRef,mainMap);
  // Vid återanslutning publiceras den färska närvaron innan andra ser spelaren igen.
  const reconnectCbs=new Set();
  let wasConnected=false,connected=false;
  if(rd.onValue)rd.onValue(rd.ref(rdb,'.info/connected'),s=>{
   const online=s.val()===true;
   if(online&&!connected){
-   try{rd.onDisconnect(meRef).remove()}catch(e){}
+   try{rd.onDisconnect(meRef).remove();if(zoneMeRef)rd.onDisconnect(zoneMeRef).remove()}catch(e){}
    if(wasConnected)for(const cb of reconnectCbs)try{cb()}catch(e){console.error(e)}
    wasConnected=true;
    meWrite();
@@ -81,29 +114,39 @@ async function boot(){
   connected=online;
  });
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')meWrite()});
- rd.onChildAdded(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildChanged(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildRemoved(peersRef,s=>{peerMap.delete(s.key);firePeers()});
- let presQ=null,presT=0,presL=0;const PRES_MS=66; /* v494: matcha sändtakten vid rörelse */
- const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;rd.update(meRef,{by:UID,p:enc({p}).p,t:rd.serverTimestamp()}).catch(()=>{})};
+ let presQ=null,presT=0,presL=0;
+ /* 33 ms vid rörelse i zonen; är det trångt (>12 i zonen) 66 ms så mottagarna
+    inte dränks — datamängden per spelare är då som i v494. */
+ const presMs=()=>zoneMap.size>12?66:33;
+ const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;
+  const z=p&&p.z?p.z:null;if(z!==curZone)setZone(z);
+  const node={by:UID,p:enc({p}).p,t:rd.serverTimestamp()};
+  if(zoneMeRef)rd.update(zoneMeRef,node).catch(()=>{});
+  const now=performance.now();
+  if(!z||z!==lastMainZone||p.n!==undefined||now-lastMainT>=500){lastMainT=now;lastMainZone=z;rd.update(meRef,node).catch(()=>{})}};
  const topicSubs={};
  function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
   /* H-R2: t är avsändarens klocka. Framtidsdaterade händelser avvisas (rimlig
      klockskew tillåts), annars återuppspelas de för varje ny spelare tills t passerats. */
   /* Steg 3 (H-R1): p sätts av avsändaren, men by tvingas av reglerna till avsändarens auth.uid.
      En händelse godtas bara om peer-noden p (som bara dess ägare kan skriva) har samma by.
-     Okänd peer (join-race) får en ny chans efter 1,5 s, sedan kastas händelsen. */
-  const idOk=v=>{if(!v||typeof v.p!=='string'||typeof v.by!=='string')return false;if(v.p===PEER)return v.by===UID;const pe=peerMap.get(v.p);return !!pe&&pe.by===v.by};
+     Okänd peer (join-race) får en ny chans efter 1,5 s, sedan kastas händelsen.
+     Beacon-noden i rooms/main är facit för by; zonposten används bara om beacon saknas. */
+  const idOk=v=>{if(!v||typeof v.p!=='string'||typeof v.by!=='string')return false;if(v.p===PEER)return v.by===UID;const pe=mainMap.get(v.p)||zoneMap.get(v.p);return !!pe&&pe.by===v.by};
   rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000||v.t>Date.now()+5*60000)return;
    const deliver=()=>{let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}};
-   if(idOk(v))deliver();else if(v.p!==PEER&&!peerMap.has(v.p))setTimeout(()=>{if(idOk(v))deliver()},1500)})}
+   if(idOk(v))deliver();else if(v.p!==PEER&&!mainMap.has(v.p)&&!zoneMap.has(v.p))setTimeout(()=>{if(idOk(v))deliver()},1500)})}
  caps.room={
   emit:async(topic,data)=>{const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
-  presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,Math.max(0,PRES_MS-(performance.now()-presL)))},
+  presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   onReconnect:fn=>{reconnectCbs.add(fn);return()=>reconnectCbs.delete(fn)},
-  leave:()=>rd.remove(meRef)};
+  leave:()=>{rd.remove(meRef);if(zoneMeRef)rd.remove(zoneMeRef)}};
  /* städa bort gamla händelser och spöken då och då */
- setInterval(()=>{const now=Date.now();for(const [k,v] of peerMap)if(k!==PEER&&now-(v._rx||now)>150000){peerMap.delete(k);rd.remove(rd.ref(rdb,ROOM+'/peers/'+k)).catch(()=>{})}firePeers();meWrite()},30000);
+ setInterval(()=>{const now=Date.now();for(const [k,v] of mainMap)if(k!==PEER&&now-(v._rx||now)>150000){mainMap.delete(k);rd.remove(rd.ref(rdb,ROOM+'/peers/'+k)).catch(()=>{})}
+  for(const [k,v] of zoneMap)if(k!==PEER&&now-(v._rx||now)>150000)zoneMap.delete(k);
+  firePeers();meWrite()},30000);
  ok(caps)}
 /* uppdateringsruta: version.json på servern jämförs med spelets BUILD */
 function verCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{try{if(j&&typeof BUILD!=='undefined'&&(+j.v|0)>BUILD&&typeof showUpd==='function')showUpd(+j.v|0,String(j.note||'').slice(0,200))}catch(e){}}).catch(()=>{})}

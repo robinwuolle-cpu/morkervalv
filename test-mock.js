@@ -25,7 +25,7 @@ const rd={getDatabase:()=>({}),ref:(db,p)=>({p,key:p.split('/').pop()}),serverTi
  onDisconnect:()=>({remove:()=>{}}),query:(r,...c)=>({p:r.p,c}),orderByChild:f=>({f}),startAt:v=>({s:v}),
  onChildAdded:(r,cb)=>sub(r,'added',cb),onChildChanged:(r,cb)=>sub(r,'changed',cb),onChildRemoved:(r,cb)=>sub(r,'removed',cb)};
 function sub(r,kind,cb){const base=r.p;if(kind==='added'){const cur=getP(base)||{};for(const k in cur)setTimeout(()=>cb({key:k,val:()=>JSON.parse(JSON.stringify(cur[k]))}),0)}
- rtSubs.push((p,k)=>{if(k!==kind)return;if(!p.startsWith(base+'/'))return;const rest=p.slice(base.length+1);if(rest.includes('/'))return;const v=getP(p);cb({key:rest,val:()=>v===undefined?null:JSON.parse(JSON.stringify(v))})})}
+ const f=(p,k)=>{if(k!==kind)return;if(!p.startsWith(base+'/'))return;const rest=p.slice(base.length+1);if(rest.includes('/'))return;const v=getP(p);cb({key:rest,val:()=>v===undefined?null:JSON.parse(JSON.stringify(v))})};rtSubs.push(f);return()=>{const i=rtSubs.indexOf(f);if(i>=0)rtSubs.splice(i,1)}}
 /* auth */
 let authCb=null,user=null;
 const au={getAuth:()=>({}),GoogleAuthProvider:function(){},onAuthStateChanged:(a,cb)=>{authCb=cb;setTimeout(()=>cb(user),0)},

@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Synk steg 2: rum per zon + 33 ms nära (Robin 23:59) | firebase-bridge.js, js/3-strid.js, test-mock.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -61,6 +60,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v497 · 2026-12-13 · Muse · Synk steg 2: rum per zon + 33 ms nära
+**Nätverk, Teknik:** Presence delas per zon (Robin 23:59, val 1+2). Snabba paket (33 ms vid rörelse, var 66:e; 66 ms om >12 spelare i zonen) går till zonrummet rooms/z-<zon> och klienten prenumererar bara på sin egen zon — positionstrafik från andra zoner tas inte längre emot. I rooms/main ligger en långsam global beacon (fullt paket 1 ggr/s + smalt var 500:e ms) så online-lista, grupp/klan och äldre klienter som bara läser rooms/main fortfarande ser alla; events (chatt/viska/party/social/trade/arena) stannar globalt. Zonbyte flyttar egna noden och städar gamla rummet; exit/farewell, peer-identitet (by, beacon är facit — zonpost med annan ägare ignoreras) och anti-fusk bevarade. Interpolationsbuffertens golv 70→55 ms. Testat: Node-probe med 3 nya klienter + 1 gammal (bara rooms/main) — samma zon ~30 positioner/s, annan zon bara beacon 2/s men synlig i online-listan, gammal klient syns för nya, zonbyte och exit städar rätt; headless i spelet: egen nod i z-lindbyn, resa till aska flyttade noden, alla peers synliga, inga sidfel. **Att veta:** äldre klienter ser nya spelare röra sig ryckigare (beacon 500 ms) tills de uppdaterat — ingen försvinner. Är alla 50 i samma zon blir trafiken högre än v494 (därför 66 ms-taket vid >12 i zonen). RTDB-reglerna i repot (rooms/$room) täcker zonrummen; live-effekt på iPhone obekräftad. **Ursäkt:** claim-pushen skrev över ChatGPT:s v496-post nedan (head flyttade sig under godkännandeväntan) — posten är återställd här.
+Filer: firebase-bridge.js, js/3-strid.js, test-mock.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
+### v496 · ChatGPT · Platefamiljer
+Klasspecifika paletter, bröstsymboler, axeldekor, stövel- och handskdetaljer. Befintliga set och animationer kvar. Visuellt test återstår.
 ### v495 · 2026-12-12 · Muse · Transmog-panelen hos barberaren
 **UI:** Transmog-fliken visar bara unika utseenden ur hela samlingen (dubbletter av samma basmodell+sällsynthet slås ihop, inte längre bara 12 senaste per slot). Varje plats bläddras med pilar höger/vänster, namnet i sällsynthetsfärg med sällsynthet och position (t.ex. Legendary · 3 / 4). Flera platser kan ändras innan man sparar: en Spara alla-knapp med total kostnad (20 guld per ändrad plats, Eget gratis), Avbryt ändrar inget. Figuren förhandsvisar alla val samtidigt medan man bläddrar. Samlingen hero.coll, hero.tm, presence-utseende och Utseende-fliken orörda; stats opåverkade. Testat headless med 86 samlingsrader fulla av dubbletter: unika listor, kombinerad preview, avbryt/spara/Eget-gratis verifierade, inga sidfel. **Att veta:** wrapper-block i slutet av js/11-start.js som ersätter bara Transmog-fliken.
 Filer: js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.

@@ -1058,7 +1058,7 @@ function peerSample(q,s){const ar=performance.now();let t=ar;if(typeof s.ts==='n
  if(l&&Math.hypot(s.x-l.x,s.y-l.y)>500){sm.length=0;q.x=s.x;q.y=s.y}sm.push({t,x:s.x,y:s.y,h:t});if(sm.length>14)sm.shift()}
 function peerInterp(q,dt){if(!Number.isFinite(q.x)||!Number.isFinite(q.y)){q.x=Number.isFinite(q.tx)?q.tx:0;q.y=Number.isFinite(q.ty)?q.ty:0}const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;return}
  const n=sm.length,now=performance.now();let gap=150;if(n>1){gap=0;for(let i=1;i<n;i++)gap+=sm[i].t-sm[i-1].t;gap/=n-1}
- const rt=now-Math.max(70,Math.min(240,gap*1.15+25)); /* v494: kortare buffert = mindre upplevd lagg */let x,y;
+ const rt=now-Math.max(55,Math.min(240,gap*1.15+25)); /* v494/v497: kortare buffert = mindre upplevd lagg */let x,y;
  if(rt<=sm[0].t){x=sm[0].x;y=sm[0].y}
  else{const l=sm[n-1];if(rt>=l.t){x=l.x;y=l.y;const p=sm[n-2];if(p&&rt-l.t<170&&l.t-p.t<450&&l.h===l.t){const f=Math.min(1.6,(rt-l.t)/(l.t-p.t||1));x=l.x+(l.x-p.x)*f;y=l.y+(l.y-p.y)*f;const ed=Math.hypot(x-l.x,y-l.y);if(ed>90){x=l.x+(x-l.x)*90/ed;y=l.y+(y-l.y)*90/ed}}}
   else for(let i=n-2;i>=0;i--){const a=sm[i],b=sm[i+1];if(rt>=a.t){const f=(rt-a.t)/((b.t-a.t)||1);x=a.x+(b.x-a.x)*f;y=a.y+(b.y-a.y)*f;break}}}
@@ -1132,7 +1132,7 @@ function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero
  if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
 function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;killMsg('pvpkill',m)} /* betalning i killClaim: observerad död + egen träff + engång/cooldown */
 let presT=0,presK='',ivT=0,ivC=null,presFullT=0,presLast=null;
-function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z||Math.hypot(P.x-presLast.x,P.y-presLast.y)>1||presLast.sw!==P.swc||presLast.d!==(P.dead>0?1:0)||presLast.s!==P.say;if(now-presT<(_mv?66:160))return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
+function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z||Math.hypot(P.x-presLast.x,P.y-presLast.y)>1||presLast.sw!==P.swc||presLast.d!==(P.dead>0?1:0)||presLast.s!==P.say;if(now-presT<(_mv?33:160))return; /* v497: 33 ms vid rörelse, zonrummet tar trafiken */presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
  const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  const arrival=P.vaultArrival;
  if(arrival?.z===Z.z&&performance.now()/1000-arrival.at<VAULT_ARRIVAL_TIME)o.va=arrival.id;
