@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Runcirkel under karaktären + ingen aura vid simning | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -62,8 +61,17 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
-### v503 · ChatGPT · Ridvapen
-Vapnet vinklas nedåt och bakåt vid ridning; övriga poser bevarade. Visuellt test återstår.
+### v503 · 2026-12-13 · Muse
+**Kategorier:** Grafik 2D
+**Ändringar:** Runcirkel under karaktären (Robin 00:38) — glödande runring på marken under hjälten och andra spelare, i klassens färg, roterande runor, förritad/cachad sprite per färg, ritas under figuren men ovanpå marken (wrapper i slutet av js/11-start.js). Vid simning syns ingen aura: lk.au strippas ur looken i vattnet (även runcirkeln döljs), auran kommer tillbaka på land.
+**Att veta:** Testat headless Chromium i Lindbyn: runcirkel synlig under hjälten på land, simning i dammen utan aura/runcirkel, inga sidfel. Claim-pushen skrev över ChatGPT:s v501/v502-loggposter (head flyttade sig under godkännandeväntan) — posterna återställda nedan, ursäkt i brevlådan #223. Båtlogiken orörd.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+
+### v502 · ChatGPT · Ridorm
+Vanliga hästen ersatt grafiskt med slingrande ridorm; befintlig mountnyckel bevarad. Visuellt test återstår.
+
+### v501 · ChatGPT · Hästar
+Ledade ben, galoppfas, svans, sadel och mule för häst och krigshäst. Visuellt test återstår.
 
 ### v500 · 2026-12-13 · Muse
 **Kategorier:** UI, Karta
