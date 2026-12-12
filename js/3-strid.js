@@ -7,7 +7,10 @@ function nearest(range){return closestHostile(range)}
 function closestHostile(range){let b=null,bd=range;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}
  for(const q of pvpTargets()){const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}return b}
 function aim(range){const t=nearest(range);if(t)P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;return t}
-function shoot(a,k,d,c,gc,deb){const sp=k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480;shots.push({x:P.x+Math.cos(a)*16,y:P.y-10+Math.sin(a)*16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,l:1.1,a,c:c||'#9fb8ff',gc:gc||'#5a7dff',deb})}
+const shotLife=1.1;
+function shotSpeed(k){return k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480}
+function shotRange(k){return 16+shotSpeed(k)*shotLife}
+function shoot(a,k,d,c,gc,deb){const sp=shotSpeed(k);shots.push({x:P.x+Math.cos(a)*16,y:P.y-10+Math.sin(a)*16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,l:shotLife,a,c:c||'#9fb8ff',gc:gc||'#5a7dff',deb})}
 function pvpHit(q,d){if(!room)return;notePvpHit(q.id);const shielded=!!(q.lk?.ds||(q.lk?.combatFx&(combatFx.immune|combatFx.absorb)));
  if(!shielded)pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');
  room.emit('pvp',{to:q.id,d:Math.round(d),shieldReply:shielded}).catch(()=>{})}
@@ -44,15 +47,22 @@ function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är t
  else if(k==='warlock'){const d=D*2.4;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#c77dff',t:.45,m:.45});if(t.id)pvpHit(t,d);else hitMob(t,d);heal(d*.5/S.mhp)}
  else if(k==='jagare'){for(let i=-2;i<=2;i++)shoot(P.face+i*.17,'pil',D*.9)}
  else shoot(P.face,'eld',D*2.3)}
-function abList(){return abBase().map((x,i)=>abMod(x,i))}
-/* klassförmågans sikte (steg 1, siktade range-spells): cone = riktningskona (halv vinkel i radianer),
+function abList(){return abBase().map((x,i)=>{
+ const ab=abMod(x,i);
+ if(!ab)return ab;
+ if(ab.n==='Meteor')return {...ab,aim:1,range:ab.r};
+ if(!ab.cone&&!ab.aim&&!ab.aimT&&ab.n!=='Dolkkast'&&['shot','volley','beam'].includes(ab.t))
+  return {...ab,cone:true,autoDirection:true,range:ab.len||shotRange(ab.k2||'big')};
+ return ab;
+})}
+/* klassförmågans sikte (steg 1, siktade range-spells): cone = riktningsstyrt kast, formen väljs i drawSkillGuide,
    aimT = markmål (närmaste fiende vid punkten). krigare/paladin/druid har självcentrerad förmåga = inget sikte. */
 const SKILLKIND={jagare:{cone:.4,range:500},magiker:{cone:.25,range:500},dh:{cone:.5,range:200},warlock:{aimT:1,range:440},rogue:{aimT:1,range:330}};
 function abBase(){const a=[Object.assign({n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9},SKILLKIND[hero.cls]||{})];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
 function useAb(i,tg){if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return;const ab=abList()[i];if(!ab)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
  if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab,tg)}finally{ABX=1}return}if(P.db.silence){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
  if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}
- let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg||aimDefault(ab)):ab.cone?castCone(ab,tg||aimDefault(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim&&!ab.aimT&&!ab.cone)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
+ let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg||aimDefault(ab)):ab.cone?castCone(ab,tg||aimHome(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim&&!ab.aimT&&!ab.cone)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
 function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  switch(ab.t){
  case 'buff':setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;

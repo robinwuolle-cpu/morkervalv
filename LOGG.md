@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v451 · 2026-12-12 · ChatGPT · Sikten för projektiler och förmågor
+
+Parallella linjer, puls, pilspets, hinder och första beräknade träff för enkelskott. Eldklot visar explosionsradien. Salvor visar spridning, Storma får slutmarkör, Meteor visar befintlig yta runt spelaren. Basattackens automatiska målval är kvar. Testat i test.html med simulerad touch och handkontroll, hinder, målval och projektilriktning.
+
 ### v450 · 2026-12-12 · Muse · Interaktionsknapp döljs över paneler, login utan stående-tvång
 
 **Kategorier:** UI, Buggfix

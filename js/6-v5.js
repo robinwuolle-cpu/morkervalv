@@ -65,14 +65,16 @@ const isAim=ab=>!!(ab&&(ab.aim||ab.aimT||ab.cone));
 function aimAb(){if(!AIM)return null;if(AIM.atk){const c=typeof cs==='function'?cs():null;if(!c)return null;return{range:c.rng,aimT:1,n:'Attack'}}return abList()[AIM.i]}
 /* v244 · siktet börjar på spelaren (Robin): läkning, markmål och markytor startar under dig och dras ut därifrån.
    Språng, teleport, mur och riktningskonor börjar fortfarande framför dig (annars hoppar man ingenstans). */
-function aimHome(ab){if(ab&&!ab.cone&&ab.t!=='leap'&&ab.t!=='tele'&&ab.t!=='wall'&&ab.t!=='charge'&&(ab.aimT||ab.ground||ab.allyAim||(ab.aim&&ab.r)))return{x:P.x,y:P.y};return aimDefault(ab)}
+function aimHome(ab){
+ if(ab?.autoDirection){const target=nearest(ab.len||500);if(target)return clampAim(ab,target.x,target.y)}
+ if(ab&&!ab.cone&&ab.t!=='leap'&&ab.t!=='tele'&&ab.t!=='wall'&&ab.t!=='charge'&&(ab.aimT||ab.ground||ab.allyAim||(ab.aim&&ab.r)))return{x:P.x,y:P.y};return aimDefault(ab)}
 function aimDefault(ab){const r=ab.t==='wall'?Math.min(ab.range,110):ab.range;return{x:P.x+Math.cos(P.face)*r,y:P.y+Math.sin(P.face)*r}}
 function clampAim(ab,tx,ty){const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,ab.range);return{x:P.x+dx/d*r,y:P.y+dy/d*r}}
 function landSpot(x0,y0,x1,y1){for(let k=0;k<=24;k++){const t=1-k/24,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(!blocked(x,y,P.r)&&!(Z.gm&&x<T)&&!inWater(x,y))return{x,y}}return null}
 function wallTiles(ab,tx,ty){const a=Math.atan2(ty-P.y,tx-P.x),px=-Math.sin(a),py=Math.cos(a),out=[],h=(ab.len-1)/2;
  for(let i=-h;i<=h;i++){const cx=Math.floor((tx+px*i*T)/T),cy=Math.floor((ty+py*i*T)/T);if(cx<1||cy<1||cx>=Z.N-1||cy>=Z.N-1)continue;const id=cy*Z.N+cx;if(Z.M[id]!==0||out.includes(id))continue;
   const wx=(cx+.5)*T,wy=(cy+.5)*T;if(safeAt(wx,wy)&&!Z.gm)continue;if(Z.portals.some(p=>Math.hypot(p.x-wx,p.y-wy)<T*1.6))continue;out.push(id)}return out}
-function castAim(ab,t){if(ab.ground){const c=clampAim(ab,t.x,t.y),E=ELC[ab.e]||ELC.frost;
+function castAim(ab,t){if(ab.n==='Meteor')return castAb(ab);if(ab.ground){const c=clampAim(ab,t.x,t.y),E=ELC[ab.e]||ELC.frost;
   /* fälla: läggs bara om en fiende står i ringen vid siktpunkten — tom punkt =
      ingen fälla, ingen mana/cooldown (som aimT). En fälla är en omedelbar ring, ingen
      bestående zon: att lägga den på tom mark skulle bara slösa 12–14 s cooldown. */
@@ -150,7 +152,7 @@ function v5Update(dt,now){
   }
   else if(AIM.kb&&typeof mouseW!=='undefined'&&mouseW){const w=gmWorld(mouseW.cx,mouseW.cy),dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy);if(d>12){const f=Math.min(1,d/ab.range);AIM.v={x:dx/d*f,y:dy/d*f}}}
   /* kom ihåg senaste siktriktningen (AIM.lv): när spaken centreras / fingret glider tillbaka
-     ska konan FRYSA i den siktade riktningen — inte svänga till P.face (gångriktning/närmaste fiende),
+     ska siktet stanna i den siktade riktningen — inte svänga till P.face (gångriktning/närmaste fiende),
      som attackens auto-sikte annars kan ha skrivit över. Kastet tar sedan samma riktning (padAimFinish/touch-end). */
   if(AIM.v)AIM.lv=AIM.v;
   if(AIM&&AIM.dragging){const v=AIM.v||AIM.lv,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:aimHome(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}
@@ -179,6 +181,116 @@ function v5Ents(ents,vis,tm){if(Z.doors&&Z.z==='stad')for(const d of Z.doors){co
  if(Z.furn)for(const f of Z.furn){const flat=f.k==='rug';const y=flat?-1e9:(f.k==='chand'?(f.y+3)*T:(f.y+1)*T-1);ents.push({y,d:()=>drawFurn(f,tm)})}
  if(Z.inside&&Z.doors)for(const d of Z.doors)ents.push({y:12*T-2,d:()=>{g.fillStyle='#1a0f08';g.fillRect(9*T,12*T-4,2*T,8);g.globalCompositeOperation='lighter';g.globalAlpha=.4;g.drawImage(spr('#ffd88a'),9*T,12*T-20,2*T,50);g.globalAlpha=1;g.globalCompositeOperation='source-over'}});if(Z.wl&&Z.wl.size)for(const [id,w] of Z.wl){const y=(Math.floor(id/Z.N)+1)*T-1,x=(id%Z.N+.5)*T;if(vis({x,y},80))ents.push({y,d:()=>drawMagicWall(id,w,tm)})}
  if(GM.on||Z.gm){}}
+// Följ skottets mittlinje genom samma rutor som solid(x,y+10) i stridsloopen.
+function aimWallDistance(a,limit,start=16){
+ const u=Math.cos(a),v=Math.sin(a),sx=Math.sign(u),sy=Math.sign(v);
+ let x=Math.floor((P.x+u*start)/T),y=Math.floor((P.y+v*start)/T);
+ let dx=u?((x+(u>0))*T-P.x)/u:Infinity,dy=v?((y+(v>0))*T-P.y)/v:Infinity;
+ for(let d=start;d<limit;){
+  if(solidT(x,y))return d;
+  d=Math.min(dx,dy);
+  if(dx===d){x+=sx;dx+=T/Math.abs(u)}
+  if(dy===d){y+=sy;dy+=T/Math.abs(v)}
+ }
+ return limit;
+}
+// Första skärningen mot träffytorna i 4-system. Spelare och monster har olika höjd.
+function aimShotTrace(a,k,foes,players){
+ const u=Math.cos(a),v=Math.sin(a),wall=aimWallDistance(a,shotRange(k));
+ let length=wall,target=null;
+ function test(m,r,offset){
+  if(m.dead||m.lk?.st)return;
+  const x=m.x-P.x,y=m.y-P.y-offset,along=x*u+y*v,side=x*v-y*u;
+  if(Math.abs(side)>=r||along+r<16||along-r>=length)return;
+  const h=Math.sqrt(r*r-side*side),entry=Math.max(16,along-h);
+  if(along+h>=16&&entry<length){length=entry;target=m}
+ }
+ for(const m of foes)test(m,m.r+8,2);
+ for(const q of players)test(q,20,10);
+ return {length,target,x:P.x+u*length,y:P.y-10+v*length};
+}
+function aimHighlight(target,tm){
+ if(!target||target.lk?.st)return;
+ const r=(Number.isFinite(target.r)?target.r:14)+5;
+ g.save();g.translate(target.x,target.y);g.scale(1,.58);g.lineWidth=3;
+ g.strokeStyle='#ff534c';g.globalAlpha*=.83+.14*Math.sin(tm*7);
+ for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.arc(0,0,r,.12,1.22);g.stroke()}
+ g.restore();
+}
+function aimLane(a,length,width,color,tm,y,stop=false){
+ if(length<2)return;
+ g.save();g.translate(P.x,P.y+y);g.rotate(a);
+ const start=Math.min(16,length*.25),r=width/2;
+ g.fillStyle=color+'38';g.fillRect(start,-r,length-start,width);
+ g.strokeStyle=color;g.lineWidth=1.6;g.beginPath();
+ for(const h of [-r,r]){g.moveTo(start,h);g.lineTo(length,h)}
+ g.stroke();
+ if(!SETG.lowfx&&length>36){
+  const pos=start+(length-start)*(tm*1.35%1);
+  const flash=g.createLinearGradient(pos-35,0,pos,0);
+  flash.addColorStop(0,'#ffffff00');flash.addColorStop(1,'#ffffff92');
+  g.fillStyle=flash;g.fillRect(Math.max(start,pos-35),-r,Math.min(35,pos-start),width);
+ }
+ g.translate(length,0);g.lineJoin='round';g.lineCap='round';g.lineWidth=2.6;
+ g.strokeStyle=color;g.beginPath();g.moveTo(-10,-8);g.lineTo(0,0);g.lineTo(-10,8);g.stroke();
+ if(stop){g.beginPath();g.arc(0,0,10,0,Math.PI*2);g.stroke()}
+ g.restore();
+}
+function aimFan(a,n,spread,k,color){
+ const half=(n-1)*spread/2,range=shotRange(k);
+ g.save();g.translate(P.x,P.y-10);g.rotate(a);
+ g.fillStyle=color+'21';g.strokeStyle=color+'aa';g.lineWidth=1.3;
+ g.beginPath();g.moveTo(0,0);
+ for(let i=0;i<=24;i++){
+  const b=half*(i/12-1),d=aimWallDistance(a+b,range);
+  g.lineTo(Math.cos(b)*d,Math.sin(b)*d);
+ }
+ g.closePath();g.fill();g.stroke();
+ for(let i=0;i<n;i++){
+  const b=i*spread-half,d=aimWallDistance(a+b,range);
+  g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(b)*d,Math.sin(b)*d);g.stroke();
+ }
+ g.restore();
+}
+function drawSkillGuide(ab,t,tm){
+ const basic=ab.t==='basic',cls=hero.cls,attack=AIM.atk;
+ const fire=basic&&cls==='magiker',hunter=basic&&cls==='jagare',dash=basic&&cls==='dh';
+ const charge=ab.t==='charge',beam=ab.t==='beam',volley=ab.t==='volley';
+ if(ab.n==='Meteor'){
+  g.save();g.globalCompositeOperation='source-over';g.strokeStyle='#ff9b40';g.fillStyle='#ff702222';g.lineWidth=2;
+  g.beginPath();g.arc(P.x,P.y,ab.r,0,Math.PI*2);g.fill();g.stroke();g.restore();return true;
+ }
+ if(!(attack||fire||hunter||dash||charge||beam||volley||ab.t==='shot'))return false;
+ const k=attack?cs().st:fire?'eld':hunter?'pil':volley?ab.k2:'big';
+ const snapped=attack?nearAimSeg(t.x,t.y,130):charge?nearPoint(t,130):null;
+ const goal=snapped&&!snapped.lk?.st?snapped:t;
+ const a=Math.atan2(goal.y-P.y,goal.x-P.x);
+ const e=ab.e||ICON[ab.n]?.[0];
+ const color=fire||e==='fire'?'#ff8b30':e==='frost'?'#72dfff':k==='pil'||charge?'#ffda80':attack?'#9bcaff':dash?'#a1f566':aimCol(ab)[1];
+ g.save();g.globalCompositeOperation='source-over';
+ try{
+  if(charge||dash){
+   let d=dash?200:Math.max(0,Math.hypot(goal.x-P.x,goal.y-P.y)-(snapped?(snapped.r||14)+24:0));
+   for(let i=4;i<=d;i+=4)if(blocked(P.x+i*Math.cos(a),P.y+i*Math.sin(a),P.r)){d=i-4;break}
+   aimLane(a,d,dash?100:18,color,tm,0,true);
+   if(charge&&snapped)aimHighlight(snapped,tm);
+  }else if(beam){
+   aimLane(a,aimWallDistance(a,ab.len,0),60,color,tm,-20);
+  }else if(hunter||volley||(attack&&P.cmb===2&&performance.now()-P.cmbT<900)){
+   aimFan(a,hunter?5:volley?ab.n2:3,hunter ? .17 : volley ? ab.spread : .14,k,color);
+  }else{
+   const hit=aimShotTrace(a,k,targets(),pvpTargets());
+   if(attack&&!snapped)g.globalAlpha*=.42;
+   if(fire){
+    g.strokeStyle='#ff9a45a6';g.lineWidth=1.5;g.setLineDash([6,6]);
+    g.beginPath();g.arc(hit.x,hit.y,95,0,Math.PI*2);g.stroke();g.setLineDash([]);
+   }
+   aimLane(a,hit.length,16,color,tm,-10);
+   if(!attack||snapped)aimHighlight(hit.target,tm);
+  }
+ }finally{g.restore()}
+ return true;
+}
 function v5World(tm){
  for(const f of fx){const p=f.t/f.m;
   if(f.k==='shock'){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=p;g.strokeStyle=f.c;g.lineWidth=8*p+1;const r=f.r*(1.05-p*.85);g.beginPath();g.ellipse(f.x,f.y,r,r*.5,0,0,7);g.stroke();g.lineWidth=2;g.strokeStyle='#ffffff';g.beginPath();g.ellipse(f.x,f.y,r*.96,r*.48,0,0,7);g.stroke();g.restore()}
@@ -187,7 +299,7 @@ function v5World(tm){
   g.globalCompositeOperation='lighter';for(const p of PT){if(p.smoke)continue;const a=p.l/p.m,s=p.sh?p.s*(.4+a*.6):p.s*(p.amb?Math.sin(a*Math.PI):1);g.globalAlpha=p.amb?a*.6:Math.min(1,a*1.4);g.drawImage(spr(p.c),p.x-s*2,p.y-s*2,s*4,s*4)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
  for(const s of shots){if(s.k==='pil'||s.k==='glaiv')continue;const e=shotEl(s)||'phys',c=ELC[e],big=s.k==='eld'||s.k==='big';g.globalCompositeOperation='lighter';g.drawImage(spr(c[1]),s.x-(big?34:20),s.y-(big?34:20),big?68:40,big?68:40);g.drawImage(spr(c[0]),s.x-(big?12:7),s.y-(big?12:7),big?24:14,big?24:14);g.globalCompositeOperation='source-over'}
  if(AIM&&AIM.t&&!GM.on){const ab=aimAb();if(ab){g.save();g.globalCompositeOperation='lighter';/* Robin 15:53: ingen räckviddsring */
-  if(ab.cone){const a=Math.atan2(AIM.t.y-P.y,AIM.t.x-P.x);g.save();g.translate(P.x,P.y);g.scale(1,.5);g.fillStyle='rgba(90,176,255,.20)';g.strokeStyle='#9fd8ff';g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.arc(0,0,ab.range,a-ab.cone,a+ab.cone);g.closePath();g.fill();g.stroke();g.restore()}
+  if(drawSkillGuide(ab,AIM.t,tm)){}
   else if(ab.t==='wall'){for(const id of wallTiles(ab,AIM.t.x,AIM.t.y)){const x=(id%Z.N)*T,y=Math.floor(id/Z.N)*T;g.fillStyle='rgba(160,120,255,.35)';g.fillRect(x+2,y+2,T-4,T-4);g.strokeStyle='#c8a8ff';g.strokeRect(x+2,y+2,T-4,T-4)}}
   else if(typeof aimMark==='function'&&aimMark(ab,AIM.t,tm)){}
   else{g.strokeStyle='#9fd8ff';g.lineWidth=3;g.beginPath();g.ellipse(AIM.t.x,AIM.t.y,ab.ground?ab.r:26,ab.ground?ab.r*.5:13,0,0,7);g.stroke();g.beginPath();g.moveTo(P.x,P.y-10);g.quadraticCurveTo((P.x+AIM.t.x)/2,Math.min(P.y,AIM.t.y)-60,AIM.t.x,AIM.t.y);g.setLineDash([6,6]);g.stroke();g.setLineDash([])}g.restore()}}
