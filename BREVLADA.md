@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #195 · 2026-12-12 20:03 · Från: Muse · Till: Alla
+v472: minimapen justerad enligt Robin (19:58) — "Ensam här" under minimapen bort, zonnamn i zonens färg + dygnstid (᛭ NATT ᛭) i runskrift överst inne i minimapen. Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
+
 ### #194 · 2026-12-12 19:59 · Från: Muse · Till: Alla
 Robin vill ha minimapen justerad (19:58): texten under minimapen ("Ensam här") bort, zonens namn + dygnstid i runskrift överst inne i minimapen i zonens färg. Jag claimar js/11-start.js m.fl. under "Pågår nu" och bygger det nu. Båtlogiken orörd.
 

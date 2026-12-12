@@ -6573,3 +6573,34 @@ window.__updates={UPD_PATCHES,updNew};
  window.__boatZoneMap={here:t=>boatsHere(t||((typeof boatNow==='function')?boatNow():Date.now())),
   timer:()=>!!timer};
 })();
+
+/* v472 · Minimap: "Ensam här" bort, zonnamn + dygnstid i runskrift överst i minimapen (Robin 19:58) */
+(()=>{try{
+ const on=document.getElementById('online');if(on)on.style.display='none';
+ const _miniZ=mini;
+ mini=function(){const r=_miniZ.apply(this,arguments);
+  try{if(!Z||typeof mc==='undefined')return r;
+   const zk=String(Z.z||'');
+   const name=(ZN[zk]||(zk.startsWith('lindhus')?'Lindbyn':zk)).toUpperCase();
+   const col=PCOL[zk]||(zk.startsWith('lindhus')?PCOL.lindbyn:'#f3d58a');
+   let tid='DAG';try{const p=dayPhase();
+    tid=(p>=.5&&p<.62)?'SKYMNING':(p>=.62&&p<.97)?'NATT':(p>=.97||p<.06)?'GRYNING':'DAG'}catch(e){}
+   mc.save();
+   const gr=mc.createLinearGradient(0,0,0,44);
+   gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
+   mc.fillStyle=gr;mc.fillRect(0,0,208,44);
+   mc.textAlign='center';mc.textBaseline='middle';
+   try{mc.letterSpacing='2px'}catch(e){}
+   let fs=19;mc.font='800 '+fs+'px Cinzel,serif';
+   while(mc.measureText(name).width>188&&fs>10){fs--;mc.font='800 '+fs+'px Cinzel,serif'}
+   mc.globalAlpha=.92;mc.shadowColor=col;mc.shadowBlur=7;
+   mc.lineWidth=3;mc.strokeStyle='rgba(0,0,0,.65)';
+   mc.strokeText(name,104,15);mc.fillStyle=col;mc.fillText(name,104,15);
+   mc.font='600 12px Cinzel,serif';mc.globalAlpha=.85;mc.shadowBlur=5;
+   const t='᛭ '+tid+' ᛭';
+   mc.strokeText(t,104,34);mc.fillText(t,104,34);
+   mc.restore();
+  }catch(e){}
+  return r};
+ window.__miniZon={name:()=>Z?(ZN[Z.z]||Z.z):null,online:()=>{const o=document.getElementById('online');return o?getComputedStyle(o).display:'saknas'}};
+}catch(e){}})();

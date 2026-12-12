@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Minimap: ta bort "Ensam här", zonnamn + tid i runskrift överst i minimapen (Robin 19:58) | js/11-start.js, index.html, test.html | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v472 · 2026-12-12 · Muse · Minimap: zonnamn + dygnstid i runskrift
+
+**Kategorier:** UI, Grafik 2D
+
+**Ändringar:**
+- Texten under minimapen ("Ensam här" / antal spelare i zonen) är borttagen (Robin 19:58).
+- Överst inne i minimapen står nu zonens namn i zonens färg (PCOL) — tjock Cinzel i versaler med letterspacing och glow, lite transparent, runskrift-stil som login-undertexten. Under namnet dygnstiden mindre: ᛭ GRYNING/DAG/SKYMNING/NATT ᛭ (från dayPhase, samma gränser som dygnsbelysningen). Uppdateras varje minimap-ritning, så zon- och tidsbyte slår igenom direkt. Mjuk mörk gradient bakom texten så den läses utan att skymma båtikoner/prickar. Isolerat wrapper-block i slutet av js/11-start.js; båtlogiken orörd.
+
+**Att veta:** testat headless Chromium liggande i Isborgen (isbllå text) och Lindbyn (grön), "Ensam här" dold, inga sidfel. Live-effekt på iPhone obekräftad tills Pages publicerat.
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 ### v471 · 2026-12-12 · ChatGPT · Primary Attack V2
 
 **Kategorier:** Grafik 2D, Strid
