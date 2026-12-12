@@ -218,8 +218,8 @@ function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
   const used=Math.min(shield,dd);
   P.buffs.absorb.v-=used;dd-=used;
   if(P.buffs.absorb.v<=0)delete P.buffs.absorb;
-  if(dd===0){pop(P.x,P.y-54,'Immune','#ffe9a0');return 0}
-  pop(P.x,P.y-54,'Absorberat '+Math.ceil(used),'#ffe9a0');
+  pop(P.x,P.y-54,'Absorberat '+Math.ceil(used),'#ffe9a0'); /* Robin 2026-12-12: alltid Absorberat X, aldrig Immune vid sköld */
+  if(dd===0)return 0;
  }
  if(P.duel&&pvp&&src===P.duel.with&&P.hp-dd<=1){P.hp=1;duelLost();return 0}
  P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+(dd>0?Math.max(1,Math.round(dd)):0)+' HP','#ff3a3a');snd('hurt');
@@ -1126,7 +1126,7 @@ function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero
  if(d.shieldReply===true&&room&&num(d.d)>0){
   const loss=Math.max(0,beforeHP-P.hp);
   if(loss>0||wasImmune||beforeShield>buffV('absorb'))
-   room.emit('fx',{to:m.peer,z:Z.z,shieldLoss:loss>0?Math.max(1,Math.round(loss)):0}).catch(()=>{});
+   room.emit('fx',{to:m.peer,z:Z.z,shieldLoss:loss>0?Math.max(1,Math.round(loss)):0,shieldAbs:Math.max(0,Math.round(beforeShield-buffV('absorb')))}).catch(()=>{});
  }
  if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
 function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;killMsg('pvpkill',m)} /* betalning i killClaim: observerad död + egen träff + engång/cooldown */

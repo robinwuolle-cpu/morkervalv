@@ -113,9 +113,9 @@ function netFx(o){if(!room||NETQ.length>14)return;o.z=Z.z;NETQ.push(o)}
 const okC=c=>typeof c==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(c)?c:'#ffffff';
 function onFx(m){const d=m.data||{};if(m.sameTab||!Z||!hero)return;
  if(d.shieldLoss!=null){
-  const q=peers.get(m.peer),loss=d.shieldLoss;
+  const q=peers.get(m.peer),loss=d.shieldLoss,abs=Number.isSafeInteger(d.shieldAbs)&&d.shieldAbs>0&&d.shieldAbs<=100000?d.shieldAbs:0;
   if(d.to===myLab&&d.z===Z.z&&q&&q.z===Z.z&&Number.isSafeInteger(loss)&&loss>=0&&loss<=100000)
-   pop(q.x,q.y-60,loss?String(loss):'Immune',loss?'#ffb0f0':'#ffe9a0');
+   pop(q.x,q.y-60,loss?String(loss):abs?'Absorberat '+abs:'Immune',loss?'#ffb0f0':'#ffe9a0');
   return;
  }
  if(Array.isArray(d.w)){if(d.z!==Z.z)return;const ts=d.w.slice(0,7).map(v=>v|0).filter(v=>v>0&&v<Z.N*Z.N&&Z.M[v]===0);if(ts.length)addWalls(ts,['arc','thorn','holy'].includes(d.wk)?d.wk:'arc',num(d.d,10000),0);return}

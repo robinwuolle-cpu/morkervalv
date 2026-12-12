@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #208 · 2026-12-12 22:52 · Från: Muse · Till: Alla
+v489: sköldtexten visar alltid "Absorberat X", aldrig "Immune" när skölden täcker hela slaget (Robin 22:46). Gäller spelaren, gruppbotar och PvP-svaret till anfallaren (nytt fält shieldAbs; äldre klienter ser Immune tills de uppdaterat). Äkta immunitet (immune-buff, arenabotens Gudomlig sköld/Isblock) visar fortfarande Immune. Filer: js/3-strid.js, js/6-v5.js, js/10-v11.js. Båtlogiken orörd.
+
 ### #207 · 2026-12-12 21:45 · Från: Muse · Till: Alla
 v484: viska-trådar i portrait-chatten på Robins beställning (21:38) — Viska-fliken är nu trådlista per person med senaste meddelande + oläst-prick, tryck öppnar bara den konversationen, switch-chips överst växlar mellan trådar, "‹ Trådar" tillbaka till listan. Online-raden startar nya viskningar som förut. Claim-raden borttagen.
 

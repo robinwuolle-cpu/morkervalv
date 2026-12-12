@@ -60,6 +60,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v489 · 2026-12-12 · Muse · Sköldtext: alltid "Absorberat X"
+
+**Kategorier:** Strid, UI
+
+**Ändringar:**
+- När en sköld (Helig sköld, Kraftord: Barriär m.fl.) täcker hela slaget står det nu "Absorberat <belopp>" i stället för "Immune" (Robin 22:46). Delvis absorption visade redan Absorberat X och gör det fortfarande.
+- Samma för gruppbotar med sköld (botHurt) — även delvis absorption visas nu.
+- PvP: svaret till anfallaren skickar med absorberat belopp (shieldAbs), så anfallaren ser "Absorberat X" när målets sköld tog hela slaget.
+- Äkta immunitet (immune-buff, Gudomlig sköld/Isblock på arenaboten) visar fortfarande "Immune" — bara sköldabsorptionen ändrades. Båtlogiken orörd.
+
+**Att veta:** Äldre klienter i PvP ser fortfarande "Immune" tills de uppdaterat (de känner inte shieldAbs). Testat headless Chromium: hel absorption Absorberat 36, delvis Absorberat 5, immunitet Immune, bot hel/delvis Absorberat 40/5, PvP-svar Absorberat 37, inga sidfel.
+
+**Filer:** js/3-strid.js, js/6-v5.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v488 · 2026-12-12 · ChatGPT · Svärdsoverlay i idle
 **Buggfix, Grafik 2D:** Svärdet döljs rakt norrut i idle och tonas fram vid rotation. Attack och sköld orörda. Visuellt test återstår.
 
