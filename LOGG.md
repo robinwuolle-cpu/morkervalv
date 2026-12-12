@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Helig sköld, aktiv läkning och kontroll av sikten | js/10-v11.js, js/11-start.js, js/skill-aim.js, js/combat-effects.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
