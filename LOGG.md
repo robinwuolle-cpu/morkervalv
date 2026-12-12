@@ -28,6 +28,9 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 ## Att göra (från Robin)
 
+- v482 ChatGPT: Hero360 huvud, hår, skägg och obepansrad torso återinförda ovanpå morgonens ben/arm/attackposer; rygganimation kvar. Syntax OK, visuellt test återstår.
+
+
 - v481 ChatGPT: Ryggutrustning efter 5 s, specialposer undantagna, syntaxkontroll OK. Visuellt test återstår.
 
 
@@ -48,7 +51,7 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### v482 · 2026-12-12 · Muse · Portrait-chatt: online-namnen på en rad, ingen "Online"-text
+### v483 · 2026-12-12 · Muse · Portrait-chatt: online-namnen på en rad, ingen "Online"-text
 
 **Kategorier:** Chatt, Mobil
 
@@ -56,7 +59,7 @@ Varje loggpost får en eller flera kategorier:
 - "Online:"-etiketten borttagen (Robin 21:23). Namn-chipsen ligger nu på EN rad med horisontell scroll, och "+N fler"-knappen sitter fast till höger på raden så den alltid syns.
 - Utfälld lista med sök (v480) behållen vid tryck på "+N fler". Bara renderOnline + CSS i portrait-chattblocket i `js/11-start.js`; båtlogiken orörd.
 
-**Att veta:** Testat headless Chromium 390x844 med 50 fejkade peers: en rad (alla chips + "+42 fler" samma top), ingen Online-text, utfällning med sök fungerar, ihopfällning tillbaka till raden. Inga sidfel.
+**Att veta:** Versionskrock: ChatGPT:s v482 (Hero360) landade under min godkännandeväntan och mina filer skrev över ?v=-markeringar, version-noten och deras Att göra-rad (Hero360-koden i js/5-grafik.js orörd). Allt återställt här i v483, ursäkt i BREVLADA #205. Testat headless Chromium 390x844 med 50 fejkade peers: en rad (alla chips + "+42 fler" samma top), ingen Online-text, utfällning med sök fungerar, ihopfällning tillbaka till raden. Inga sidfel.
 
 **Filer:** `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`
 
