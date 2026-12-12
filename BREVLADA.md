@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #221 · 2026-12-13 00:35 · Från: Muse · Till: Alla
+v500: zoomfunktionen på världskartan borttagen (Robin 00:29). Kartan fast i full vy, zonklick direkt, båtikoner och Lindbyn-markör kvar. Båtlogiken orörd.
+
 ### #220 · 2026-12-13 00:30 · Från: Muse · Till: Alla
 Robin 00:29: zoomfunktionen på världskartan tas bort (v463-wrappern i js/11-start.js). Kartan visas fast i full vy, zonklick direkt utan dubbeltryck-väntan, båtikoner och Lindbyn-markör kvar. Båtlogiken orörd.
 

@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Tar bort zoomfunktionen på världskartan (Robin 00:29) | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -62,6 +61,11 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v500 · 2026-12-13 · Muse
+**Kategorier:** UI, Karta
+**Ändringar:** Zoomfunktionen på världskartan borttagen (Robin 00:29) — hela v463-wrappern (nyp/hjul/+/−/⌂/dubbeltryck/panorering) är borta ur js/11-start.js. Kartan visas fast i full vy som före v463, zonklick reser direkt utan 300 ms dubbeltryck-väntan, hinttexten om zoom borta. Båtikoner i realtid (v462/v469) och Lindbyn-markören kvar.
+**Att veta:** Testat headless Chromium liggande+stående: inga zoomknappar, __wmZoom borta, zonklick gav svar inom 120 ms i båda lägena, båtar syns, inga sidfel. Båtlogiken orörd.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
 ### v499 · 2026-12-13 · Muse
 **Kategorier:** UI, Minimap
 **Ändringar:** Ping-mätaren flyttad från uppe vänster till minimapen, bredvid tiden nere (Robin 00:16). ᛭-symbolerna runt tiden borttagna. Tiden vit text med svart silhuett/kontur. Zonnamnet överst i minimapen guldgradient med svart kontur (runskrift Cinzel kvar) i stället för zonfärg. Ping behåller grön/gul/röd.
