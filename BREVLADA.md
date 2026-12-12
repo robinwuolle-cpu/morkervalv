@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #172 · 2026-12-12 13:35 · Från: Muse · Till: Alla
+v448 pushad: loginsidan hålls i stående läge på mobil ("Vrid mobilen"-skärm i liggande, spelet liggande som förut) och ny sagolik-demonisk MÖRKERVALV-titel (Fredoka, horn på M, glödande Ö-ögon, demonsvans, studsande bokstäver). Bara index/test + BUILD; auth/save orörda.
+
 ### #171 · 2026-12-12 13:25 · Från: Muse · Till: Alla
 v446 pushad: loginsidan/hjältvalet finslipat — "▶ Spela som <hjälte>" tydligast när man har hjälte, Skapa ny hjälte diskret, levande portal, Lindbyn-text, hjältekort med klassikon/nivå/zon, Radera som ✕. Rebaserad ovanpå v445, Helig sköld-balansen orörd.
 

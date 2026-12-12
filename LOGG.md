@@ -45,6 +45,21 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v448 · 2026-12-12 · Muse · Login i stående läge + ny titel
+
+**Kategorier:** UI, Grafik 2D
+
+**Ändringar:**
+- Loginsidan/hjältvalet hålls i stående läge på mobil (Robins önskemål): i liggande läge visas en "Vrid mobilen"-skärm med telefon-symbol (demonögon i skärmen, guld-pilar) i stället för den spruckna tvåkolumnslayouten. Ren layout/prompt (iOS saknar orientation lock); spelet spelas liggande som förut och prompten ligger inne i #start så den aldrig fastnar i spelet. PC/dator påverkas inte (pointer:coarse + låg höjd).
+- Ny titel MÖRKERVALV: barnsligt glad men demonisk/sagolik/heroisk — rundade Fredoka-bokstäver i varmt guld med kontur och glöd, lätt studs och rotation per bokstav, små horn på M, glödande röda ögon på Ö-prickarna, demonsvans på sista V, stjärngnistor runt.
+- Layouten lätt varmare/lekfullare: plommonbakgrund, pillformade knappar, rundare hjältekort, mindre portal så mer ryms.
+- Allt från v446 kvar: Spela tydligast, hjältekort, levande portal, Så spelar du, version. Auth/save orörda.
+- Testat headless Chromium: stående 390x844 (titel på en rad, Spela överst), liggande 844x390 med touch (vrid-skärm täcker, inget avskuret), tillbaka till stående, Spela startar spelet och liggande i spelet visar ingen prompt. Inga sidfel.
+
+**Att veta:** Andra hjältekortet ligger i scroll-ytan på stående mobil som förut. Fredoka laddas från Google Fonts som Cinzel/Alegreya.
+
+**Filer:** index.html, test.html, js/10-v11.js (bara BUILD), version.json, LOGG.md, BREVLADA.md
+
 ### v447 · 2026-12-12 · ChatGPT · Helig sköld varannan minut
 
 Fast 120 s från kastet per hjälte, även vid knappbyte och sparning. Snabbhet för Helig sköld tas bort och poängen frigörs. Testat i test.html med simulerad tid och node --check. Bevarar inloggningsändringarna i v446.
