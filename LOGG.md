@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v463 · 2026-12-12 · Muse · Zoom på världskartan
+
+**Kategorier:** UI, Grafik 2D
+
+**Ändringar:**
+- Världskartan (Karta → Världen) går nu att zooma in och ut: nyp med två fingrar på mobil, mushjul på PC, +/−-knappar på kartan, dra för att panorera när inzoomad och dubbeltryck för att zooma in eller återställa (⌂-knapp finns också). Zoom 1x–4x mot fingrarnas mitt/muspekaren, panoreringen kläms så kartan aldrig försvinner.
+- Klick på zon för res dit fungerar som förut (tryck skiljs från drag; enkelt tryck väntar kort så dubbeltryck hinner zooma). Båtikonerna i realtid (v462) och Lindbyn-markören följer med i zoom/panorering eftersom zoomen är yttersta wrapper runt drawWorldMap2. Zoomen återställs varje gång kartan öppnas. Båtlogiken orörd.
+
+**Att veta:** Testat headless Chromium: +/+-knappar till 2,25x, panorering, hjul ut, nyp-simulation till 4x, dubbeltryck återställer och zoomar in till 2,5x, ⌂ återställer, zonklick träffar rätt cell (Glödängarna) med rätt meddelande, båtarna kvar, inga sidfel. Skärmbilder karta-zoom-in.png + karta-zoom-ut.png i ~/workspace/morkervalv-kartzoom/shots/.
+
+**Filer:** js/11-start.js (zoomblock), js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v462 · 2026-12-12 · Muse · Båtarna i realtid på världskartan
 
 **Kategorier:** Grafik 2D, Innehåll

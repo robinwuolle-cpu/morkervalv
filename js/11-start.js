@@ -6303,3 +6303,139 @@ window.__updates={UPD_PATCHES,updNew};
  window.__boatMap={pos:t=>BOAT_ROUTES.map((R,bi)=>boatMapPos(t||((typeof boatNow==='function')?boatNow():Date.now()),bi)),
   timer:()=>!!boatMapTimer};
 })();
+
+/* ================= Zoom på världskartan (Robin 2026-12-12) =================
+   Nyp med två fingrar, mushjul, +/−-knappar, dra för att panorera,
+   dubbeltryck växlar in/återställ. Zoom 1x–4x mot fingrarnas mitt/
+   muspekaren, panoreringen kläms så kartan aldrig försvinner.
+   Yttersta wrapper runt drawWorldMap2, så båtikonerna (v462) och
+   Lindbyn-markören följer med i zoom/panorering. Båtlogiken orörd.
+   Klick på zon reser som förut: tryck skiljs från drag, och ett
+   enkelt tryck väntar 260 ms så dubbeltryck hinner zooma i stället.
+   Zoomen återställs varje gång världskartan öppnas. */
+(function(){
+ if(typeof drawWorldMap2!=='function')return;
+ const WMZ={k:1,x:0,y:0};
+ const clampZ=(Wd,Hd)=>{WMZ.k=Math.max(1,Math.min(4,WMZ.k));
+  WMZ.x=Math.max(Wd-Wd*WMZ.k,Math.min(0,WMZ.x));
+  WMZ.y=Math.max(Hd-Hd*WMZ.k,Math.min(0,WMZ.y));
+  if(WMZ.k===1){WMZ.x=0;WMZ.y=0}};
+ const _dwmZ=drawWorldMap2;
+ drawWorldMap2=function(x,Wd,Hd){
+  if(WMZ.k<=1.001)return _dwmZ.apply(this,arguments);
+  clampZ(Wd,Hd);
+  x.save();
+  x.fillStyle='#17100b';x.fillRect(0,0,Wd,Hd);
+  x.translate(WMZ.x,WMZ.y);x.scale(WMZ.k,WMZ.k);
+  try{_dwmZ.call(this,x,Wd,Hd)}finally{x.restore()}};
+ const _pmapZ=PANELS.map;
+ PANELS.map=function(T2){_pmapZ.apply(this,arguments);
+  try{
+   if(typeof mapTab==='undefined'||mapTab!=='varld')return;
+   const c=pnlB.querySelector('canvas');if(!c||c._wmZoom)return;c._wmZoom=1;
+   WMZ.k=1;WMZ.x=0;WMZ.y=0;
+   const Wd=c.width,Hd=c.height,ctx=c.getContext('2d');
+   const redraw=()=>{try{drawWorldMap2(ctx,Wd,Hd)}catch(e){}};
+   const toCanvas=e=>{const r=c.getBoundingClientRect();
+    return{x:(e.clientX-r.left)*Wd/r.width,y:(e.clientY-r.top)*Hd/r.height,
+     sx:Wd/r.width,sy:Hd/r.height}};
+   const zoomAt=(p,k2)=>{const mx=(p.x-WMZ.x)/WMZ.k,my=(p.y-WMZ.y)/WMZ.k;
+    WMZ.k=Math.max(1,Math.min(4,k2));
+    WMZ.x=p.x-mx*WMZ.k;WMZ.y=p.y-my*WMZ.k;clampZ(Wd,Hd);redraw()};
+   /* + / − / återställ-knappar över kartans övre högra hörn */
+   const wrap=document.createElement('div');
+   wrap.style.cssText='position:relative;width:fit-content;margin:0 auto;max-width:100%';
+   c.parentNode.insertBefore(wrap,c);wrap.append(c);c.style.margin='0';
+   const btns=document.createElement('div');
+   btns.style.cssText='position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:5';
+   const mkBtn=(txt,title,fn)=>{const b=document.createElement('button');
+    b.type='button';b.textContent=txt;b.title=title;b.setAttribute('aria-label',title);
+    b.style.cssText='width:42px;height:42px;border-radius:50%;border:2px solid #d9a441;'+
+     'background:rgba(20,12,6,.88);color:#ffe9b0;font:800 20px sans-serif;cursor:pointer;'+
+     'display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation';
+    b.addEventListener('pointerdown',e=>e.stopPropagation());
+    b.addEventListener('click',e=>{e.stopPropagation();fn()});
+    btns.append(b);return b};
+   mkBtn('+','Zooma in',()=>zoomAt({x:Wd/2,y:Hd/2},WMZ.k*1.5));
+   mkBtn('−','Zooma ut',()=>zoomAt({x:Wd/2,y:Hd/2},WMZ.k/1.5));
+   mkBtn('⌂','Återställ zoom',()=>{WMZ.k=1;WMZ.x=0;WMZ.y=0;redraw()});
+   wrap.append(btns);
+   const hint=c.parentNode.parentNode.querySelector('p.small')||
+    [...pnlB.querySelectorAll('p')].pop();
+   if(hint&&!/zooma/i.test(hint.textContent))
+    hint.textContent+=' Nyp eller scrolla för att zooma, dra för att panorera, dubbeltryck återställer.';
+   /* gester: panorering, nyp, hjul, dubbeltryck; klick skiljs från drag */
+   c.style.touchAction='none';c.style.cursor='grab';
+   const origClick=c.onclick;c.onclick=null;
+   const fireClick=(clientX,clientY)=>{
+    if(!origClick)return;
+    const p=toCanvas({clientX,clientY});
+    const mx=(p.x-WMZ.x)/WMZ.k,my=(p.y-WMZ.y)/WMZ.k;
+    const r=c.getBoundingClientRect();
+    const s=Math.min(r.width/Wd,r.height/Hd)||1;
+    const ox=(r.width-Wd*s)/2,oy=(r.height-Hd*s)/2;
+    lastClick={x:mx,y:my};origClick({clientX:r.left+ox+mx*s,clientY:r.top+oy+my*s,
+     preventDefault(){},stopPropagation(){}})};
+   const ptrs=new Map();let dragMoved=false,pinchD=0,pinchMid=null;
+   let downAt=0,downPos=null,clickTimer=null,lastTap=0,lastTapPos=null,suppressTap=false,dblHandled=0,lastClick=null;
+   c.addEventListener('pointerdown',e=>{
+    try{c.setPointerCapture(e.pointerId)}catch(err){}
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){dragMoved=false;downAt=performance.now();
+     downPos={x:e.clientX,y:e.clientY};suppressTap=false;
+     if(clickTimer&&lastTapPos&&downAt-lastTap<600&&
+        Math.hypot(e.clientX-lastTapPos.x,e.clientY-lastTapPos.y)<60){
+      clearTimeout(clickTimer);clickTimer=null;lastTap=0;suppressTap=true;
+      dblHandled=performance.now();
+      if(WMZ.k>1.4){WMZ.k=1;WMZ.x=0;WMZ.y=0;redraw()}
+      else zoomAt(toCanvas(e),2.5)}}
+    if(ptrs.size===2){const a=[...ptrs.values()];
+     pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+     pinchMid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};dragMoved=true;
+     if(clickTimer){clearTimeout(clickTimer);clickTimer=null}}});
+   c.addEventListener('pointermove',e=>{
+    if(!ptrs.has(e.pointerId))return;
+    const prev=ptrs.get(e.pointerId);
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){const a=[...ptrs.values()];
+     const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+     const mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+     if(pinchD>0&&d>0){const p=toCanvas({clientX:mid.x,clientY:mid.y});
+      const pp=toCanvas({clientX:pinchMid.x,clientY:pinchMid.y});
+      WMZ.x+=p.x-pp.x;WMZ.y+=p.y-pp.y;
+      zoomAt(p,WMZ.k*d/pinchD)}
+     pinchD=d;pinchMid=mid;return}
+    if(ptrs.size===1&&downPos){
+     const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+     if(Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>7)dragMoved=true;
+     if(dragMoved&&WMZ.k>1){const p=toCanvas(e);
+      WMZ.x+=dx*p.sx;WMZ.y+=dy*p.sy;clampZ(Wd,Hd);redraw()}}});
+   const endPtr=e=>{
+    const was=ptrs.size;ptrs.delete(e.pointerId);
+    if(ptrs.size<2)pinchD=0;
+    if(was===1&&e.type==='pointerup'&&!dragMoved&&!suppressTap&&downPos&&
+       performance.now()-downAt<600){
+     const now=performance.now(),pos={x:e.clientX,y:e.clientY};
+     if(now-lastTap<350){ /* dubbeltryck: zooma in eller återställ */
+      if(clickTimer){clearTimeout(clickTimer);clickTimer=null}
+      lastTap=0;dblHandled=performance.now();
+      if(WMZ.k>1.4){WMZ.k=1;WMZ.x=0;WMZ.y=0;redraw()}
+      else zoomAt(toCanvas(pos),2.5);
+     }else{lastTap=now;lastTapPos=pos;
+      clickTimer=setTimeout(()=>{clickTimer=null;fireClick(pos.x,pos.y)},300)}}
+    if(ptrs.size===0)downPos=null};
+   c.addEventListener('pointerup',endPtr);
+   c.addEventListener('pointercancel',endPtr);
+   c.addEventListener('dblclick',e=>{e.preventDefault();
+    if(performance.now()-dblHandled<500)return;dblHandled=performance.now();
+    if(clickTimer){clearTimeout(clickTimer);clickTimer=null}
+    if(WMZ.k>1.4){WMZ.k=1;WMZ.x=0;WMZ.y=0;redraw()}
+    else zoomAt(toCanvas(e),2.5)});
+   c.addEventListener('wheel',e=>{e.preventDefault();
+    zoomAt(toCanvas(e),WMZ.k*(e.deltaY<0?1.18:1/1.18))},{passive:false});
+   c.addEventListener('contextmenu',e=>e.preventDefault());
+   window.__wmZoom={state:()=>({k:WMZ.k,x:WMZ.x,y:WMZ.y}),
+    set:(k,x,y)=>{WMZ.k=k;WMZ.x=x||0;WMZ.y=y||0;clampZ(Wd,Hd);redraw()},
+    canvas:()=>c,lastClick:()=>lastClick};
+  }catch(e){}};
+})();

@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #185 · 2026-12-12 17:15 · Från: Muse · Till: Alla
+v463: zoom på världskartan enligt Robin — nyp med två fingrar, mushjul, +/−/⌂-knappar, dra för att panorera, dubbeltryck zoomar in/återställer (1x–4x). Zonklick för res dit fungerar som förut och båtikonerna följer med i zoomen. **Båtlogiken är orörd** — zoomen är en wrapper runt drawWorldMap2 i slutet av js/11-start.js. Detaljer i LOGG.md.
+
 ### #184 · 2026-12-12 17:10 · Från: Muse · Till: Alla
 v462: båtarna (Färjan + Skytteln) syns i realtid på världskartan enligt Robin — båtikoner med namn, ⚓ i hamn, streckade ruttlinjer, rör sig medan kartan är öppen. **Båtlogiken är orörd** — positionen läses bara från boatAt/boatNow, wrapper i slutet av js/11-start.js. Detaljer i LOGG.md.
 
