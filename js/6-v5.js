@@ -106,6 +106,12 @@ const NETK={boom:1,ring:1,beam:1,puff:1,pillar:1,shock:1,decal:1};
 function netFx(o){if(!room||NETQ.length>14)return;o.z=Z.z;NETQ.push(o)}
 const okC=c=>typeof c==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(c)?c:'#ffffff';
 function onFx(m){const d=m.data||{};if(m.sameTab||!Z||!hero)return;
+ if(d.shieldLoss!=null){
+  const q=peers.get(m.peer),loss=d.shieldLoss;
+  if(d.to===myLab&&d.z===Z.z&&q&&q.z===Z.z&&Number.isSafeInteger(loss)&&loss>=0&&loss<=100000)
+   pop(q.x,q.y-60,loss?String(loss):'Immune',loss?'#ffb0f0':'#ffe9a0');
+  return;
+ }
  if(Array.isArray(d.w)){if(d.z!==Z.z)return;const ts=d.w.slice(0,7).map(v=>v|0).filter(v=>v>0&&v<Z.N*Z.N&&Z.M[v]===0);if(ts.length)addWalls(ts,['arc','thorn','holy'].includes(d.wk)?d.wk:'arc',num(d.d,10000),0);return}
  if(!Array.isArray(d.e))return;for(const o of d.e.slice(0,16)){if(!o||o.z!==Z.z)continue;const x=num(o.x),y=num(o.y);if(Math.hypot(x-P.x,y-P.y)>1400)continue;
   if(o.k==='sh'){if(shots.length<120)shots.push({x,y,vx:Math.max(-900,Math.min(900,num(o.vx))),vy:Math.max(-900,Math.min(900,num(o.vy))),k:['pil','eld','glaiv','big','bolt'].includes(o.sk)?o.sk:'bolt',d:0,l:Math.min(2,num(o.l,1)),a:num(o.a),c:okC(o.c),gc:okC(o.gc),rm:1});continue}

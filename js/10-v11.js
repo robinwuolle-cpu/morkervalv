@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=442;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=443;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1791,7 +1791,13 @@ function spAlly(range,self){let best=self?{self:1,hp:P.hp/S.mhp}:null,bh=self?P.
 function spSend(q,o){if(room&&q&&q.id)room.emit('spx',Object.assign({to:q.id},o)).catch(()=>{})}
 function spAbsorbAmt(ab){return Math.round(S.mhp*.2*(ab.v||1)*S.healm)}
 function spHotAmt(ab){return Math.round(S.mhp*.05*(ab.v||1)*S.healm)}
-function spGiveAbsorb(v){P.absorb=Math.max(P.absorb||0,v);P.absT=performance.now()+15000;pop(P.x,P.y-90,'Sköld '+v,'#ffe9a0')}
+function spGiveAbsorb(v,name){
+ if(!(v>0)||P.dead>0)return;
+ const old=buffV('absorb'),amount=Math.max(old,v);
+ const label=['Helig sköld','Kraftord: Barriär','Manasköld','Själssköld'].includes(name)?name:'Absorptionssköld';
+ P.buffs.absorb={v:amount,until:performance.now()+15000,_m:15,name:old>v?P.buffs.absorb.name:label};
+ pop(P.x,P.y-90,'Sköld '+amount,'#ffe9a0');
+}
 function spGiveHot(v,dur){P.hot={t:dur,f:v/S.mhp};pop(P.x,P.y-90,'+'+v+'/s','#7dff9a')}
 {const _caSP=castAb;castAb=function(ab){const D=dmgNow()*S.abm*(P.stealth?2:1);
  switch(ab.t){
@@ -1805,22 +1811,21 @@ function spGiveHot(v,dur){P.hot={t:dur,f:v/S.mhp};pop(P.x,P.y-90,'+'+v+'/s','#7d
    if(cur.self)heal(f);else{room&&room.emit('heal',{to:cur.id,f:Math.min(.8,f)}).catch(()=>{});pop(cx,cy-70,'+','#7dff9a')}done.add(cur.self?'me':cur.id);px=cx;py=cy;f=ab.fseq?(ab.fseq[j+1]||0)*S.healm:f*.7;if(ab.fseq&&!f)break;
    let nx=null,bd=240;const cand=[...peers.values()].filter(q=>q.z===Z.z&&!q.dead&&!enemyPeer(q)&&!done.has(q.id));if(!done.has('me'))cand.push({self:1,x:P.x,y:P.y});for(const q of cand){const d=Math.hypot(q.x-cx,q.y-cy);if(d<bd){bd=d;nx=q}}cur=nx}
   cntAdd('heals');thrHeal&&thrHeal(S.mhp*ab.f*S.healm);return}
- case 'absorb':{const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v);else{spSend(q,{k:'abs',v});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}
+ case 'absorb':{const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v,ab.n);else{spSend(q,{k:'abs',v,name:ab.n});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}
  case 'hotally':{const q=spAlly(450,true),v=spHotAmt(ab);if(!q||q.self)spGiveHot(v,ab.dur);else{spSend(q,{k:'hot',v,d:ab.dur});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'+'+v+'/s','#7dff9a')}return}
  case 'nova':area(ab.r,ab.m*S.abm,'#fff3b0');heal(ab.f*S.healm);healParty(ab.f*S.healm,1);return;
  case 'stealth':if(P.stealth){P.stealth=false;pop(P.x,P.y-72,'Synlig','#d6d6e6');return}P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});pop(P.x,P.y-72,'Osynlig','#d6d6e6');return}
  const r=_caSP(ab);if(r!==false&&ab.heal&&ab.t==='target')heal(ab.heal*S.healm);if(r!==false&&ab.fade)for(const m of mobs)if(m.lth)m.lth*=.3;return r}}
 // osynlighet: rogues smyger inte längre av sig själva
 AB.rogue[1]=Object.assign({},AB.rogue[1],{n:'Osynlighet',cd:2,mp:5});if(ICON['Försvinna'])ICON['Osynlighet']=ICON['Försvinna'];
-// absorbering
-{const _hpSP=hurtP;hurtP=function(d,pvp,src){if(!(P.absorb>0)||P.dead>0)return _hpSP(d,pvp,src);if(performance.now()>(P.absT||0)){P.absorb=0;return _hpSP(d,pvp,src)}
- const H=P.hp,A=P.absorb;P.hp=H+A;const r=_hpSP(d,pvp,src);if(P.dead>0){P.absorb=0;return r}const L=H+A-P.hp,used=Math.min(A,L);P.absorb=A-used;P.hp=Math.min(S.mhp,P.hp-P.absorb);if(used>0)pop(P.x,P.y-54,'Absorberat '+Math.round(used),'#ffe9a0');return r}}
+// Skölden räknas av i hurtP efter försvar och före HP, duell och skadetext.
+{const prev=die;die=function(){delete P.buffs.absorb;delete P.buffs.immune;return prev.apply(this,arguments)}}
 let spOn=0;function spTick(){if(!spOn&&room&&room.on){spOn=1;try{room.on('spx',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=healSenderOk(m);if(!q)return;
  /* steg 2 (c) D-R5: clamp relativt mottagarens maxliv i stället för absoluta tal.
     Ärlig absorb = kastarens mhp*0,2*v(≤1,4)*healm(≤~2) ≈ ≤0,57 kastar-mhp → tak
     60 % av mottagarens mhp. Ärlig HoT = kastar-mhp*0,05*healm ≈ ≤0,10/s i 4 s →
     tak 15 % av mottagarens mhp/s och max 6 s. */
- if(d.k==='abs'){spGiveAbsorb(Math.max(0,Math.min(Math.round(S.mhp*.6),num(d.v)|0)));msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(Math.round(S.mhp*.15),num(d.v)|0)),Math.max(1,Math.min(6,num(d.d)||4)))}},()=>{})}catch(e){}}}
+ if(d.k==='abs'){spGiveAbsorb(Math.max(0,Math.min(Math.round(S.mhp*.6),num(d.v)|0)),d.name);msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(Math.round(S.mhp*.15),num(d.v)|0)),Math.max(1,Math.min(6,num(d.d)||4)))}},()=>{})}catch(e){}}}
 {const _uSP=update;update=function(dt,now){_uSP(dt,now);spTick()}}
 /* spellboken */
 const mpCost=ab=>ab&&ab.mpFix?ab.mp:!ab||!ab.mp||ab.t==='basic'||!S?(ab&&ab.mp||0):Math.round(Math.max(ab.mp,ab.mp*S.mmp/220));

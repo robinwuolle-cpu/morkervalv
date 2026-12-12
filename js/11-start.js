@@ -1030,7 +1030,7 @@ function mnApply(){const on=MINIP.has(pnlK)&&!pnl.hidden;pnl.classList.toggle('m
 
 /* =================== buffs och debuffs som ikoner ovanför livet (HUD, över huvudet och på fiender) =================== */
 const BFI={dmg:['svard','#ff9a5a',1,'Mer skada'],def:['skold','#c8b48a',1,'Stenhud'],dr:['skold','#ffd97a',1,'Skydd'],pimm:['skold','#c8a0ff',1,'Viljestark'],haste:['pil','#8fe8ff',1,'Snabb'],dodge:['vinge','#bfe8ff',1,'Undanglidning'],
- immune:['sfar','#ffe08a',1,'Gudomlig sköld'],crit:['stjarna','#ffd34d',1,'Kritisk'],hot:['kors','#7dff9a',1,'Föryngring'],mat:['mat','#e8c46a',1,'Mätt'],nid:['drake','#ff8a4a',1,'Drakdräparens rop'],gift:['droppe','#9aff6a',1,'Giftblod'],
+ absorb:['skold','#ffe9a0',1,'Absorptionssköld'],immune:['sfar','#ffe08a',1,'Gudomlig sköld'],crit:['stjarna','#ffd34d',1,'Kritisk'],hot:['kors','#7dff9a',1,'Föryngring'],mat:['mat','#e8c46a',1,'Mätt'],nid:['drake','#ff8a4a',1,'Drakdräparens rop'],gift:['droppe','#9aff6a',1,'Giftblod'],
  poison:['droppe',DEBC.poison,0,'Förgiftad'],burn:['eld','#ff8a2e',0,'Brinner'],slow:['flinga','#8fd0ff',0,'Långsam'],freeze:['flinga','#bfe8ff',0,'Frusen'],silence:['tyst','#c45cff',0,'Tystad'],stun:['stjarnor','#ffd34d',0,'Bedövad'],fear:['skalle','#d6d6e6',0,'Rädd'],
  smitta:['droppe','#ff6a7a',0,'Smittat blod'],vansinne:['oga','#d08aff',0,'Vansinne']};
 function bfGlyph(c,k,s,col){c.save();c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(1.2,s*.12);c.lineCap='round';c.lineJoin='round';const h=s/2;c.beginPath();
@@ -1070,13 +1070,13 @@ let bfRow=null;
 function bfHud(l){if(!bfRow){bfRow=el('div',{id:'bfRow'});const hb=document.querySelector('#hud .bars .xp');if(!hb)return;hb.after(bfRow);const st=document.createElement('style');st.textContent='#bfRow{display:flex;gap:3px;height:22px;margin:4px 0 0;flex-wrap:nowrap;overflow:hidden}#bfRow .bi{position:relative;width:22px;height:22px}#bfRow canvas{width:22px;height:22px;display:block}#bfRow b{position:absolute;right:-2px;bottom:-3px;font:800 9px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}#dbuf{display:none!important}';document.head.append(st)}
  const kids=[...bfRow.children];l=l.slice(0,10);while(kids.length>l.length)kids.pop().remove();
  l.forEach((it,i)=>{let d=bfRow.children[i];if(!d){d=el('div',{className:'bi'});const cv=el('canvas',{width:44,height:44});d.append(cv,el('b'));bfRow.append(d)}const cv=d.firstChild,c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,22,22);bfDraw(c,11,11,20,it);
-  d.title=BFI[it.k][3];const tt=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+'h':it.t>=60?Math.floor(it.t/60)+'m':Math.ceil(it.t)+'';d.lastChild.textContent=tt})}
+  d.title=it.k==='absorb'?P.buffs.absorb?.name||BFI[it.k][3]:BFI[it.k][3];const tt=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+'h':it.t>=60?Math.floor(it.t/60)+'m':Math.ceil(it.t)+'';d.lastChild.textContent=tt})}
 // över huvudet: ikoner ovanför livmätaren
 {const _hb=hpBar;hpBar=function(x,y,f){_hb.apply(this,arguments);try{let l=null,gu=false;if(hero&&x===P.x){l=bfMine().map(i=>Object.assign({own:1},i));gu=!!hero.guild}else{for(const q of peers.values())if(q.x===x&&q.lk&&q.lk.bf){l=q.lk.bf.map(k=>({k}));gu=!!q.gn;break}}
   if(!l||!l.length)return;const row=(L,s,y0)=>{L=L.slice(0,6);const w=L.length*(s+2)-2;L.forEach((it,i)=>bfDraw(g,x-w/2+s/2+i*(s+2),y0,s,it))};const de=l.filter(i=>BFI[i.k]&&!BFI[i.k][2]),bu=l.filter(i=>BFI[i.k]&&BFI[i.k][2]);if(de.length)row(de,13,y-(gu?38:24));if(bu.length)row(bu,9,y+12)}catch(e){}}}
 
 /* =================== tooltip för buffs och debuffs: hovra med musen eller tryck =================== */
-const BFD={dmg:b=>'+'+Math.round(((b&&b.v)||1.3)*100-100)+' % skada.',def:()=>'Mer försvar, du tar mindre skada av slag.',dr:b=>'Du tar '+Math.round(100-((b&&b.v)||.85)*100)+' % mindre skada.',pimm:()=>'Du kan inte få debuffs.',
+const BFD={absorb:b=>b?'Kan ta upp '+Math.ceil(b.v)+' skada till.':'Tar upp skada tills skölden bryts.',dmg:b=>'+'+Math.round(((b&&b.v)||1.3)*100-100)+' % skada.',def:()=>'Mer försvar, du tar mindre skada av slag.',dr:b=>'Du tar '+Math.round(100-((b&&b.v)||.85)*100)+' % mindre skada.',pimm:()=>'Du kan inte få debuffs.',
  haste:b=>'+'+Math.round(((b&&b.v)||1.3)*100-100)+' % fart på attacker och förmågor.',dodge:()=>'Du undviker alla attacker.',immune:()=>'Du tar ingen skada och kan inte få debuffs.',crit:()=>'Alla dina träffar blir kritiska.',
  hot:()=>'Läker dig en bit varje sekund.',mat:()=>'Du har ätit och får bonus från maten.',nid:()=>'+5 % kritisk träff. Nidhöggs huvud hänger i Kronstad.',gift:()=>'Lite naturskada var 3:e sekund, men skyddar dig mot Själaslukarens Blodsugning.',
  poison:()=>'Tar giftskada varje sekund.',burn:()=>'Tar brandskada varje sekund.',slow:()=>'Rör dig långsammare.',freeze:()=>'Frusen: kan inte röra dig.',silence:()=>'Kan inte använda förmågor.',stun:()=>'Kan inte röra sig, slå eller använda förmågor.',fear:()=>'Springer iväg i panik.',
@@ -1084,7 +1084,7 @@ const BFD={dmg:b=>'+'+Math.round(((b&&b.v)||1.3)*100-100)+' % skada.',def:()=>'M
 let bfTip=null,bfTipT=0;const BFHIT=[];
 function bfTipShow(it,x,y){if(!bfTip){bfTip=el('div',{id:'bfTip'});document.body.append(bfTip);const st=document.createElement('style');st.textContent='#bfTip{position:fixed;z-index:60;pointer-events:none;max-width:220px;background:rgba(16,10,8,.95);border:1px solid #8a6a3a;border-radius:8px;padding:6px 8px;font:600 12px "Alegreya Sans",sans-serif;color:#f1e6cf;box-shadow:0 6px 18px #000a}#bfTip b{display:block;font:800 13px Cinzel,serif;margin-bottom:2px}#bfTip i{display:block;font-style:normal;color:#bfae90;margin-top:3px;font-size:11px}';document.head.append(st)}
  const d=BFI[it.k];if(!d)return;let b=null;try{b=P.buffs[it.k]}catch(e){}const tl=it.t==null?'':it.t>=3600?Math.floor(it.t/3600)+' h '+Math.floor(it.t%3600/60)+' min kvar':it.t>=60?Math.floor(it.t/60)+' min '+Math.floor(it.t%60)+' s kvar':Math.ceil(it.t)+' s kvar';
- bfTip.replaceChildren(el('b',{textContent:d[3]}),document.createTextNode((BFD[it.k]?BFD[it.k](it.own?b:null):'')),...(tl?[el('i',{textContent:(d[2]?'Buff · ':'Debuff · ')+tl})]:[el('i',{textContent:d[2]?'Buff':'Debuff'})]));
+ bfTip.replaceChildren(el('b',{textContent:it.own&&it.k==='absorb'?b?.name||d[3]:d[3]}),document.createTextNode((BFD[it.k]?BFD[it.k](it.own?b:null):'')),...(tl?[el('i',{textContent:(d[2]?'Buff · ':'Debuff · ')+tl})]:[el('i',{textContent:d[2]?'Buff':'Debuff'})]));
  bfTip.querySelector('b').style.color=d[2]?'#9fe39a':'#ff8a8a';bfTip.hidden=false;const w=bfTip.offsetWidth,h=bfTip.offsetHeight;bfTip.style.left=Math.max(4,Math.min(innerWidth-w-4,x-w/2))+'px';bfTip.style.top=Math.max(4,y-h-12<4?y+18:y-h-12)+'px';bfTipT=performance.now()}
 function bfTipHide(){if(bfTip)bfTip.hidden=true}
 // ikonerna i HUD
@@ -1477,7 +1477,7 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
 {const _ai=mobAI;mobAI=function(m,dt){if(m&&m.ai)return arBotAI(m,dt);return _ai.apply(this,arguments)}}
 // spelarens träffar: botten kan parera, blockera och undvika med rullning
 {const _hb=hitMob;hitMob=function(m,d,o){if(!m||!m.ai||m.dead||(o&&(o.dot||o.ub)))return _hb.apply(this,arguments);
- if(m.shield>0){pop(m.x,m.y-60,'Immun','#ffe08a');return}if(m.rollImm>0){fxMark(m,'dodge');pop(m.x,m.y-60,'Undvek','#bfe8ff');return}
+ if(m.shield>0){pop(m.x,m.y-60,'Immune','#ffe08a');return}if(m.rollImm>0){fxMark(m,'dodge');pop(m.x,m.y-60,'Undvek','#bfe8ff');return}
  if(m.par){if(m.par.t<.3){m.par=null;m.parCd=Math.min(m.parCd,.8);fxMark(m,'parry');pop(m.x,m.y-80,'Parerat!','#ffe38a');addShake(4);if(m.D.sm>=1){applyPDeb('stun');abHitP(m,m.base*1.2)}return}fxMark(m,'block');pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.3,o)}
  if(Math.random()<(S.dodge||0)){fxMark(m,'dodge');pop(m.x,m.y-60,'Undvek','#bfe8ff');return}if(m.C.sh&&Math.random()<(S.block||0)){fxMark(m,'block');pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.5,o)}
  return _hb.apply(this,arguments)}}
@@ -5223,13 +5223,16 @@ setInterval(()=>{try{
 const combatFx={stone:1,immune:2,absorb:4,poison:8,bleed:16,slow:32,root:64,poisonTick:128,bleedTick:256,silence:512};
 const combatVisuals=new WeakMap();
 function combatAbsorb(actor){
- if(actor!==P&&actor.sh>0)return actor.sh;
+ if(actor===P)return P.dead>0?0:buffV('absorb');
+ if(actor.sh>0)return actor.sh;
  return actor.absorb>0&&(actor.absT==null||actor.absT>performance.now())?actor.absorb:0;
 }
 function combatMask(actor,look){
  const db=actor.db||{},F=combatFx;
  let mask=(look?.combatFx||0)|(look?.ds?F.immune:0)|
   (look?.cc==='stun'?F.stone:look?.cc==='freeze'?F.root:0);
+ // Den egna figuren får aldrig ärva sköldar från en äldre nätverksbild.
+ if(actor===P)mask&=~(F.absorb|F.immune);
  if(db.silence)mask|=F.silence;
  if(db.stun)mask|=F.stone;
  if(db.freeze||db.root)mask|=F.root;
@@ -5237,7 +5240,7 @@ function combatMask(actor,look){
  const poison=fxDot(db,"poison"),bleed=fxDot(db,"bleed");
  if(poison)mask|=F.poison|((poison.dps>0&&poison.tk>.35)?F.poisonTick:0);
  if(bleed)mask|=F.bleed|((bleed.dps>0&&bleed.tk>.35)?F.bleedTick:0);
- if((actor===P&&(buffV('immune')||P.god))||actor.shield>0)mask|=F.immune;
+ if(actor===P?P.dead<=0&&buffV('immune'):actor.shield>0)mask|=F.immune;
  if(combatAbsorb(actor))mask|=F.absorb;
  return mask|fxStatus(actor);
 }
@@ -5268,7 +5271,7 @@ function combatVisual(actor){
  return clean;
 }}
 {const previous=hurtP;hurtP=function(d){
- const alive=P.dead<=0,absorb=combatAbsorb(P),immune=buffV('immune')||P.god;
+ const alive=P.dead<=0,absorb=combatAbsorb(P),immune=buffV('immune');
  if(absorb)fxCapacity(P);
  const result=previous.apply(this,arguments);
  if(alive&&d>0&&!CIN&&(immune||absorb>combatAbsorb(P)))combatVisual(P).hit=performance.now()/1000;
@@ -5396,7 +5399,7 @@ function drawCombatBody(actor,look,x,y,tm,mask,radius,mob,render,s,now,face){
  if(!mask&&!state&&!trail)return render();
  const visual=state||combatVisual(actor);
  if(look?.combatHit&&look.combatHit!==visual.sawHit){visual.hit=tm;visual.sawHit=look.combatHit}
- if((visual.mask&F.absorb)&&!(mask&F.absorb))visual.shieldEnded=tm;
+ if((visual.mask&F.absorb)&&!(mask&(F.absorb|F.immune)))visual.shieldEnded=tm;
  const stone=!!(mask&F.stone),colors=mask&(F.poison|F.bleed|F.silence);
  if(!stone&&visual.stone){visual.stone=null;visual.stoneEnded=tm}
  visual.mask=mask;

@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v443 · 2026-12-12 · ChatGPT · Helig sköld och skadevisning
+
+Buff, bubbla och återstående skydd använder samma värde och sluttid. Immune vid helt skyddad träff, faktisk HP-förlust vid genomslag. PvP-svar via fx vid sköld. Testat i test.html med paladin, simulerad PvP och node --check.
+
 ### v442 · 2026-12-12 · ChatGPT · Mörkgrönt gift
 
 Giftets kontur, bubblor, symbol och besvärjelser har mörkgrön färg (#00843D). Läkning oförändrad. Testat i test.html på mörk och ljus bakgrund och med node --check.
