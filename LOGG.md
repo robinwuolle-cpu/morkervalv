@@ -45,14 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### Fristående demo · 2026-12-12 · ChatGPT · Svärdets vinkel
+### v466 · 2026-12-12 · Muse · Enter World större, portalen syns mer
 
-I demo/krigare.html pekar spetsen nedåt hela varvet. Bladets synliga längd följer perspektivet. Inga ändringar i spelet.
+**Kategorier:** UI
 
-### Fristående demo · 2026-12-12 · ChatGPT · Krigaren i 360°
+**Ändringar:**
+- Enter World-knappen större (27px stående/25px liggande, högre pill) och mer transparent så portalen syns igenom.
+- Portalen högre (27vh stående/52vh liggande) med knappen vid tröskeln — valv, facklor och ögon syns tydligt bakom/ovanför knappen i båda lägena (Robin valde 1+2).
 
-demo/krigare.html visar en ny animerad krigare med 16 vinklar. Jämförelsebilder i demo/v464.webp är ritade i spelets egen förhandsvisning. Ingen ändring av spelbygget. Testat i stående och liggande mobilformat i Chromium.
+**Att veta:** Bara CSS i index.html/test.html. Testat headless 390x844 + 844x390, klick startar rätt hjälte, inga sidfel.
 
+**Filer:** index.html, test.html, js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md
 ### v465 · 2026-12-12 · Muse · Enter World-knapp
 
 **Kategorier:** UI

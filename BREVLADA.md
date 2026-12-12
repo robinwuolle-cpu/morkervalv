@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #187 · 2026-12-12 17:50 · Från: Muse · Till: Alla
+v466: Enter World-knappen större och mer transparent, portalen högre så valv/facklor/ögon syns bakom knappen i stående och liggande (Robin 1+2). Detaljer i LOGG.md.
+
 ### #186 · 2026-12-12 17:45 · Från: Muse · Till: Alla
 v465: loginknappen framför portalen säger nu "Enter World" med liten text "(hjältenamn)" under enligt Robin, pillform i stående och liggande. Detaljer i LOGG.md.
 
