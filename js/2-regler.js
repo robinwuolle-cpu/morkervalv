@@ -121,10 +121,10 @@ const ACH=[
 const MOUNTS={hast:{n:'Häst',c:'#7a4a2a',m:'#2a1a10',d:'Gratis från nivå 5'},skelett:{n:'Skeletthäst',c:'#e8e1cf',m:'#8a8a7a',d:'800 guld',cost:800},raptor:{n:'Raptor',c:'#3f8f4f',m:'#d9a441',d:'800 guld',cost:800},varg:{n:'Demonvarg',c:'#5a0e18',m:'#ff5a1e',d:'Fäll Ärkedemonen eller köp för 300 ära'},
  krigshast:{n:'Krigshäst',c:'#8d949c',m:'#b3122a',d:'Upphöjd hos Kronstads vakt'},snoleopard:{n:'Snöleopard',c:'#e8eef5',m:'#5a6a7a',d:'Upphöjd hos Frostjägarna',cat:1},askodla:{n:'Asködla',c:'#8a2a1a',m:'#ffb347',d:'Upphöjd hos Askväktarna'},
  grip:{n:'Gripen',c:'#c9a26a',m:'#f3ead8',d:'3 000 guld · nivå 40 · flyger',cost:3000,lvl:40,fly:1},manta:{n:'Djuphavsrocka',c:'#2a6a8a',m:'#8fd0ff',d:'Upphöjd hos Djupets väktare · flyger',fly:1}};
-const QMI={vakt:[{lv:2,n:'Väktarens axlar',it:()=>Object.assign(mkItem(30,.99,null,'axlar'),{n:'Väktarens axlar',r:4})},{lv:3,n:'Kronstads fana (mantel)',it:()=>Object.assign(mkItem(40,.99,null,'mantel'),{n:'Kronstads fana',r:4})},{lv:4,n:'Krigshäst',m:'krigshast'}],
- aska:[{lv:2,n:'Askans handskar',it:()=>Object.assign(mkItem(30,.99,null,'handskar'),{n:'Askans handskar',r:4})},{lv:3,n:'Glödens ring',it:()=>Object.assign(mkItem(40,.99,null,'ring'),{n:'Glödens ring',r:4})},{lv:4,n:'Asködla',m:'askodla'}],
- jagare:[{lv:2,n:'Jägarens stövlar',it:()=>Object.assign(mkItem(30,.99,null,'stovlar'),{n:'Jägarens stövlar',r:4})},{lv:3,n:'Frostens huva',it:()=>Object.assign(mkItem(40,.99,null,'hjalm'),{n:'Frostens huva',b:'Huva',r:4})},{lv:4,n:'Snöleopard',m:'snoleopard'}],
- djup:[{lv:2,n:'Djupets bröstplåt',it:()=>Object.assign(mkItem(40,.99,null,'rustning'),{n:'Djupets bröstplåt',r:4})},{lv:3,n:'Tidvattnets vapen',it:()=>Object.assign(mkItem(50,.99,hero.cls,'vapen'),{n:'Tidvattnets klinga',r:4})},{lv:4,n:'Djuphavsrocka',m:'manta'}]};
+const QMI={vakt:[{lv:2,n:'Väktarens axlar',it:()=>Object.assign(mkItem(30,.99,null,'axlar'),{n:'Väktarens axlar',r:3})},{lv:3,n:'Kronstads fana (mantel)',it:()=>Object.assign(mkItem(40,.99,null,'mantel'),{n:'Kronstads fana',r:3})},{lv:4,n:'Krigshäst',m:'krigshast'}],
+ aska:[{lv:2,n:'Askans handskar',it:()=>Object.assign(mkItem(30,.99,null,'handskar'),{n:'Askans handskar',r:3})},{lv:3,n:'Glödens ring',it:()=>Object.assign(mkItem(40,.99,null,'ring'),{n:'Glödens ring',r:3})},{lv:4,n:'Asködla',m:'askodla'}],
+ jagare:[{lv:2,n:'Jägarens stövlar',it:()=>Object.assign(mkItem(30,.99,null,'stovlar'),{n:'Jägarens stövlar',r:3})},{lv:3,n:'Frostens huva',it:()=>Object.assign(mkItem(40,.99,null,'hjalm'),{n:'Frostens huva',b:'Huva',r:3})},{lv:4,n:'Snöleopard',m:'snoleopard'}],
+ djup:[{lv:2,n:'Djupets bröstplåt',it:()=>Object.assign(mkItem(40,.99,null,'rustning'),{n:'Djupets bröstplåt',r:3})},{lv:3,n:'Tidvattnets vapen',it:()=>Object.assign(mkItem(50,.99,hero.cls,'vapen'),{n:'Tidvattnets klinga',r:3})},{lv:4,n:'Djuphavsrocka',m:'manta'}]};
 const SLOTS=['vapen','hjalm','axlar','rustning','handskar','stovlar','mantel','ring'];
 const SETSLOTS=['hjalm','axlar','rustning','handskar','stovlar'];
 const SLN={vapen:'Vapen',hjalm:'Huvud',axlar:'Axlar',rustning:'Rustning',handskar:'Händer',stovlar:'Stövlar',mantel:'Mantel',ring:'Smycke',pet:'Husdjur'};
@@ -153,8 +153,8 @@ function baseStats(it,q){const lv=it.lv;
  else if(it.s==='skold'){it.def=Math.round((3+lv*2)*q);it.hp=Math.round(lv*1.2*q)}
  else{it.hp=Math.round((4+lv*3)*q*.6);it.mp=Math.round((3+lv*2)*q*.6)}}
 function value(it){return Math.max(1,Math.round((it.dmg*3+it.def*2+it.hp+it.mp+it.res*2+(it.crit||0)*10+(it.block||0)*10+(it.hit||0)*8+(it.dodge||0)*8)*(1+it.r*.6)/2))}
-function mkItem(lv,boost,cls,slot){
- const x=Math.random()-boost,r=x<.012?4:x<.08?3:x<.18?2:x<.40?1:0,rr=RAR[r];
+function mkItem(lv,boost,cls,slot,bossLoot=false){
+ const x=Math.random()-boost,r=bossLoot&&x<.012?4:x<.08?3:x<.18?2:x<.40?1:0,rr=RAR[r];
  const s=slot||SLOTS[Math.random()*SLOTS.length|0];
  const b=s==='vapen'&&cls&&Math.random()<.7?CLW[cls][Math.random()*CLW[cls].length|0]:SL[s][Math.random()*SL[s].length|0];
  const it={id:nid(),s,b,r,lv:Math.max(1,Math.round(lv)),dmg:0,def:0,hp:0,mp:0,res:0,crit:0,block:0,hit:0,dodge:0,n:b,v:0};
@@ -389,7 +389,7 @@ function raidUpdate(dt,now){
  for(const [i,a] of aoeSeen){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Z.z==='raid'&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)aoeSeen.delete(i)}}
 function hitBoss(d){if(BM.dead)return;BM.hit=.12;if(leaderNow){B.hp-=d}else if(room){room.emit('rdmg',{d:Math.round(d)}).catch(()=>{});BM.hp-=d}}
 function raidReward(s){const st=s.st||0,df=s.df||0,ilv=Math.max(26,hero.lvl)+DIFF[df].ilv;cntAdd('rboss');const rb=RB[st];msg(rb.n+' har fallit!');bossFx(BM.x,BM.y,true);const orbs=(st===3?2:1)+df;gainMat('orb',orbs);bpXp(40);pop(P.x,P.y-90,'+'+orbs+' legendarisk orb','#ff8a1e');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});setTimeout(()=>msg('+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb')+' · smid i smedjan'),1400);
- const drops=[mkItem(ilv,.35+df*.1,hero.cls)];if(Math.random()<.5)drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));
+ const drops=[mkItem(ilv,.35+df*.1,hero.cls,undefined,true)];if(Math.random()<.5)drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));
  if(st===3){hero.raids++;cntAdd('raids');if(df===1)cntAdd('raidH');if(df===2)cntAdd('raidM');hero.gold+=250*(1+df);pop(P.x,P.y-60,'+'+250*(1+df)+' guld','#f2d04a');
   if(s.pt){const t=s.k-s.pt;if(t>0&&(!hero.cnt.rt||t<hero.cnt.rt))hero.cnt.rt=t}
   drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));if(Math.random()<.3)drops.push(mkPet(['drake','spokkatt','kraka'][Math.random()*3|0]));if(Math.random()<.25+df*.1){drops.push(mkImmortal());setTimeout(()=>msg('Odödlighetens mantel föll!'),2700)}storyProg('raid')}
