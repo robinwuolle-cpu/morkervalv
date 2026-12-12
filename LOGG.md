@@ -45,6 +45,21 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v457 · 2026-12-12 · Muse · Login: tre karaktärsfält + radera-dialog
+
+**Kategorier:** UI, Mobil
+
+**Ändringar:**
+- Alltid minst 3 karaktärsfält under Dina hjältar. Tomma fält visar "Tom plats" med "Skapa karaktär"-knapp som öppnar skapa-hjälte-flödet. Fler än 3 hjältar visas alla som förut.
+- "+ Ny hjälte" uppe i högra hörnet borttagen (ersätts av tomma skapa-fält). Logga ut kvar uppe till vänster.
+- Radera hjälte (✕) visar nu bekräftelseruta "Är du säker?" med Ja/Nej i stället för Säkert?-tvåsteget.
+- "Så spelar du" utan grå bakgrundsremsa och extra höjd — bara liten diskret textlänk längst ner.
+- Portalen något lägre så tre fält ryms på stående mobil utan scroll.
+
+**Att veta:** Byggd ovanpå ChatGPT:s v456, inga krockar. Testat headless Chromium 390×844 med 0/2/4 fejkade hjältar: 3 fält syns, tomt fält öppnar skapa-flödet, ingen +Ny hjälte, Så spelar du transparent, radera-dialog Nej behåller och Ja tar bort, inga sidfel. Skärmbilder login-3falt.png + login-radera.png.
+
+**Filer:** index.html, test.html, js/11-start.js (renderRoster), js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md
+
 ### v456 · 2026-12-12 · ChatGPT · Sikten för alla nio klasser
 
 110 av 135 platser visar sikte eller förhandsvisning, 25 går direkt. Målmarkering och kast delar fiendeval, även genom kastkedjan. Markering för Hån, läkningar, kedjor, landning och självcentrerade områden. Meteor, Eldsregn och Orkan kan placeras inom 420 med samma skada och radie som förut. Snabbtryck utan riktning lägger dessa vid fötterna. Läkande ljus och Välsignelse behåller automatiskt målval.
