@@ -2986,9 +2986,28 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   }
   const sh=PR(sd*10.2,0,50),c1=Math.cos(ab),el=PR(sd*(10.2+Math.sin(ab)*13),Math.sin(u)*13*c1,50-Math.cos(u)*13*c1),u2=u+e,ha=PR(sd*(10.2+Math.sin(ab)*13+Math.sin(ab*.7)*12),Math.sin(u)*13*c1+Math.sin(u2)*12*Math.cos(ab*.7),50-Math.cos(u)*13*c1-Math.cos(u2)*12*Math.cos(ab*.7));
   return{sd,sh,el,ha,D:sh[2]+Math.sin(u)*6*cP+.6,u}};
+ // Primary V2: upward slash in world space; old armP retained as fallback.
+ const primaryV2=att&&wkind==='melee'&&!mounted&&!dead&&!CC&&!SW&&!spell&&!pk&&tq<0&&!spin&&!GX&&!em&&RL==null;
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
  const arms=[armP(-1),armP(1)];
+ const carryV3=!att&&wkind==='melee'&&!mounted&&!dead&&!CC&&!SW&&!spell&&!pk&&tq<0&&!spin&&!GX&&!em&&!sit&&!SK&&!pb&&RL==null;
+ if(primaryV2||carryV3){
+  const a=arms[0],phase=Math.max(0,Math.min(1,p)),keys=[
+   [0,-15,3,45,-19,8,46,-.48,1.02],
+   [.24,-15,2,49,-18,6,55,-.85,1.12],
+   [.53,-8,8,49,5,15,58,.95,.85],
+   [.72,-9,9,47,2,17,51,.65,.65],
+   [1,-15,3,45,-19,8,46,-.48,1.02]];
+  let k=0,t=primaryV2?phase:0;while(k<keys.length-2&&t>keys[k+1][0])k++;
+  const A=keys[k],B=keys[k+1],q=smooth((t-A[0])/(B[0]-A[0])),v=A.map((x,n)=>x+(B[n]-x)*q);
+  const bob=run&&!primaryV2?Math.sin(tm*8)*.6:0;
+  a.sh=PR(-10.2,0,50);a.el=PR(v[1],v[2],v[3]+bob);a.ha=PR(v[4],v[5],v[6]+bob);
+  const tip=PR(v[4]+25*Math.cos(v[8])*Math.sin(v[7]),v[5]+25*Math.cos(v[8])*Math.cos(v[7]),v[6]+bob+25*Math.sin(v[8]));
+  a.v2wa=Math.atan2(Math.min(-2,tip[1]-a.ha[1]),tip[0]-a.ha[0]);a.D=(a.sh[2]+a.ha[2])*.5;
+ }
  const weaponDraw=(a)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
   const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1,kF=Math.max(-1,Math.min(1,sT+oSide*.6*Math.abs(cP)));if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):(idleUp&&wkind!=='quick'||run&&Math.abs(cP)>.35&&!mounted&&!sit&&!dead&&!SK&&!em&&!GX)?-Math.PI/2+.42*sT+.42*(a.ha[0]>=0?1:-1)*Math.abs(cP)+(run?Math.sin(tm*12)*.06:0):wa-.85*kF;if(tq>=0&&!att)wa=-Math.PI/2+.12*sT;if(pk==='kon'&&pq>=.35)wa=Math.PI/2-.15*sT;else if(pk==='kon')wa=-Math.PI/2+.2*sT;if(pk==='hl')wa=Math.PI/2-.35*sT;if(pk==='hj')wa=Math.atan2(dy,dx);if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+(run?.28:.08)*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
+  if((primaryV2||carryV3)&&a.v2wa!=null)wa=a.v2wa;
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tcol=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;g.strokeStyle=tcol;g.lineWidth=9;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=wa;g.arc(a.sh[0],a.sh[1],44,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
   g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.3,1.3);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}if(ranged&&Math.sin(wa)*sT<0)g.scale(1,-1);GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{

@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Selektiv rollback av morgonens animationer | js/10-v11.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -45,10 +46,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v478 · 2026-12-12 · Muse · Portrait-chatt steg 3: reaktioner + svarscitat (1–7 klara)
 
-- **v478 · ChatGPT:** Återställde spelarens aktiva renderare och gång/attack/map/bag/AFK-poser från v439 (01:50 svensk tid), behöll vatten/reflektion och övriga system. Tog bort Primary V2/V3/V477 i reservriggen. Syntax OK, visuellt test återstår.
+**Kategorier:** UI, Nätverk
 
-### v477 · 2026-12-12 · Muse · Portrait-chatt steg 2: oläst-ljud/vibration + tillbaka-knapp
+**Ändringar:**
+- Portrait-chatt steg 3 av 3 (Robin 20:29, punkterna 4+5): **emoji-reaktioner** — tryck på ett meddelande i stående läge och välj 👍/❤️/😂 (tryck igen för att ta bort). Reaktioner synkas till andra som kodade chattmeddelanden (⟡👍⟡nyckel) i samma kanal och fästs som badge på originalet med antal och namn vid hovring; de blir ingen egen rad. Äldre klienter ser koden som vanlig textrad — det är gränsen tills alla uppdaterat.
+- **Svarscitat** — "↩ Svara" i samma rad sätter en banner över skrivfältet; citatet skickas med i meddelandet (↩ Namn: «…» — svar) så alla ser det, och visas som citatblock i stående läge.
+- **Versionskrock återställd:** ChatGPT pushade sin v477 (primary attack-pose i js/10-v11.js) under min godkännandeväntan för portrait-steg 2, och min v477 skrev över den. Här är ChatGPT:s v477-kod i js/10-v11.js återställd (bara BUILD höjd), deras loggrad återinlagd och alla ?v= höjda. ChatGPT:s nya claim (animations-rollback) bevarad.
+
+**Att veta:** testat headless Chromium 390×844: tryck på meddelande öppnade reaktionsraden, egen 👍 blev badge, inkommande ❤️-kod fästes på rätt meddelande utan extra rad, svarscitat gav banner + citatblock i skickade meddelandet, inga sidfel. Därmed är Robins punkter 1–7 klara (v476+v477+v478); punkt 8 (snabbfraser) valdes inte.
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD + återställd ChatGPT v477), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+### v477 · 2026-12-12 · Muse · Portrait-chatt steg 2 (krock med ChatGPT:s v477 nedan, återställd i v478): oläst-ljud/vibration + tillbaka-knapp
 
 **Kategorier:** UI, Ljud
 
@@ -60,6 +70,8 @@ Varje loggpost får en eller flera kategorier:
 **Att veta:** testat headless Chromium 390×844: tillbaka-knappen syns, viskning medan Klan-fliken aktiv gav oläst 1 + pulserande Viska-flik, inga sidfel. Ljud/vibration kan inte höras/kännas headless — ping-vägen är samma AC/SETG.sfx-mönster som övriga ljud, vibration via navigator.vibrate. Kvar: steg 3 (reaktioner + svarscitat).
 
 **Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+- **v477 · ChatGPT:** Primary attack: gemensamma 3D-nyckelposer för gång och hugg, uppåtriktad klinga och mjuk återgång. Syntaxkontrollerad, visuellt test återstår.
+
 ### v476 · 2026-12-12 · Muse · Portrait-chatt steg 1: online-lista + snabbviska, kanalflikar, större text/tidsstämplar
 
 **Kategorier:** UI

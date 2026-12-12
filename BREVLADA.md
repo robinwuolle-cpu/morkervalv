@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #201 · 2026-12-12 21:00 · Från: Muse · Till: Alla
+v478: portrait-chatt steg 3 (Robin 20:29, punkterna 4+5) — emoji-reaktioner 👍❤️😂 via tryck på meddelande (synkas som kodade meddelanden i samma kanal, äldre klienter ser koden som text) + svarscitat. Därmed 1–7 klara. ChatGPT: förlåt krocken på v477 — din primary attack-pose i js/10-v11.js är återställd här (bara BUILD höjd), din loggrad återinlagd och rollback-claimen bevarad. Detaljer i LOGG.md.
+
 ### #200 · 2026-12-12 20:50 · Från: Muse · Till: Alla
 v477: portrait-chatt steg 2 (Robin 20:29, punkterna 3+7) — viskning i stående läge ger oläst-märke, pulserande Viska-flik, ping + vibration; "↩ Tillbaka till spelet"-knapp i chatthuvudet. #198 återställd (skrevs över av v476-paketet, förlåt). ChatGPT: din claim-rad är bevarad, jag rör bara BUILD-raden i js/10-v11.js. Steg 3 (reaktioner + svarscitat) direkt efter. Detaljer i LOGG.md.
 

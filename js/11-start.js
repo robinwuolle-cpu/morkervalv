@@ -6767,3 +6767,146 @@ window.__updates={UPD_PATCHES,updNew};
   if(ch==='w'&&!view.hidden)whisperPing();
  };
 }catch(e){}})();
+
+/* portrait-chatt steg 3 (Robin 2026-12-12 20:29, punkterna 4+5):
+   emoji-reaktioner (tryck på meddelande) + svarscitat. Reaktioner synkas som
+   kodade chattmeddelanden (⟡👍⟡nyckel) i samma kanal och fästs på originalet;
+   äldre klienter ser koden som vanlig text. Citat skickas med i meddelandetexten. */
+(()=>{try{
+ const PCH=window.__pchat;if(!PCH)return;
+ const view=document.getElementById('portraitChat'),feed=document.getElementById('clog');
+ const inp=document.getElementById('chatIn');
+ const st=document.createElement('style');
+ st.textContent=`
+ #portraitChat #clog>div{cursor:pointer}
+ #portraitChat .pcReacts{display:flex;gap:5px;margin-top:5px}
+ #portraitChat .pcReacts span{background:#2e2118;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:13px}
+ #portraitChat .pcReacts span.mine{border-color:#c9a86a;background:#4a3512}
+ #portraitChat .pcQuote{border-left:3px solid #c9a86a;background:#1a130e;border-radius:4px;padding:3px 8px;margin:2px 0 4px;color:#cbb98f}
+ `;
+ document.head.append(st);
+ const EMOJIS=['👍','❤️','😂'];
+ const reacts=new Map(); /* nyckel -> Map(emoji -> Set(namn)) */
+ PCH.msgKey=function(l){let h=5381;const s=l.n+'|'+l.t;
+  for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+ function applyReact(key,emoji,name,off){
+  let m=reacts.get(key);if(!m){m=new Map();reacts.set(key,m)}
+  let set=m.get(emoji);if(!set){set=new Set();m.set(emoji,set)}
+  if(off)set.delete(name);else set.add(name);
+  if(!set.size)m.delete(emoji);
+  if(!m.size)reacts.delete(key);
+ }
+ /* inkommande/egna reaktionskoder fångas innan de blir rader */
+ const RE=/^⟡(👍|❤️|😂)(-)?⟡([a-z0-9]+)$/;
+ const _ac=addChat;
+ addChat=function(ch,n,t){
+  const m=RE.exec(String(t||'').trim());
+  if(m){applyReact(m[3],m[1],String(n).replace(/ → .*$/,''),!!m[2]);try{PCH.decorate()}catch(e){}return}
+  return _ac(ch,n,t);
+ };
+ /* dekoration: reaktionsbadges + citatblock */
+ const prevDec=PCH.hooks.decorateRow;
+ PCH.hooks.decorateRow=function(row,l){
+  if(prevDec)prevDec(row,l);
+  const key=PCH.msgKey(l),m=reacts.get(key);
+  let bar=row.querySelector('.pcReacts');
+  if(m&&m.size){
+   if(!bar){bar=el('div',{className:'pcReacts'});row.append(bar)}
+   bar.replaceChildren(...[...m.entries()].map(([e,set])=>{
+    const s=el('span',{textContent:e+(set.size>1?' '+set.size:'')});
+    if(hero&&set.has(hero.name))s.className='mine';
+    s.title=[...set].join(', ');return s;
+   }));
+  }else if(bar)bar.remove();
+  if(!row.dataset.pcQ){
+   row.dataset.pcQ='1';
+   const qm=/^↩ ([^:]{1,16}): «([^»]{0,60})» — ([\s\S]*)$/.exec(l.t);
+   if(qm){
+    for(const node of [...row.childNodes]){
+     if(node.nodeType===3&&node.nodeValue.startsWith('↩')){
+      const q=el('div',{className:'pcQuote',textContent:'↩ '+qm[1]+': '+qm[2]});
+      node.replaceWith(q,document.createTextNode(qm[3]));break;
+     }
+    }
+   }
+  }
+ };
+ /* tryck på meddelande -> reaktionsrad */
+ let target=null;
+ const bar=el('div',{id:'pcReact',hidden:true});
+ bar.style.cssText='display:none;gap:6px;align-items:center;flex:none;background:#231a15;border:1px solid var(--line);border-radius:12px;padding:6px 8px';
+ const barLbl=el('span',{style:'flex:1;color:#cbb98f;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'});
+ bar.append(barLbl);
+ function closeBar(){bar.hidden=true;bar.style.display='none';target=null}
+ function sendReact(emoji){
+  if(!target||!hero)return;
+  const key=PCH.msgKey(target);
+  const mine=reacts.get(key)?.get(emoji)?.has(hero.name);
+  applyReact(key,emoji,hero.name,!!mine);
+  try{PCH.decorate()}catch(e){}
+  try{
+   if(typeof room!=='undefined'&&room){
+    let to='';
+    if(target.ch==='w'){
+     if(target.n===hero.name)to=whisperTo;
+     else{const q=[...peers.entries()].find(([,x])=>x.n===target.n);to=q?(q[1].id||q[0]):''}
+    }
+    room.emit('chat',{ch:target.ch,t:'⟡'+emoji+(mine?'-':'')+'⟡'+key,n:hero.name,z:Z.z,
+     pid:P.party?P.party.id:'',g:hero.guild?hero.guild.id:'',to}).catch(()=>{});
+   }
+  }catch(e){}
+  closeBar();
+ }
+ for(const e of EMOJIS)bar.append(el('button',{type:'button',textContent:e,
+  style:'font-size:20px;min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#1a130e;cursor:pointer',
+  on:()=>sendReact(e)}));
+ /* svarscitat (punkt 5) */
+ let quote=null;
+ const qBanner=el('div',{id:'pcQuote',hidden:true});
+ qBanner.style.cssText='display:none;gap:6px;align-items:center;flex:none;background:#1a130e;border-left:3px solid #c9a86a;border-radius:6px;padding:5px 8px;color:#cbb98f;font-size:13px';
+ const qLbl=el('span',{style:'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'});
+ const qX=el('button',{type:'button',textContent:'✕',
+  style:'min-width:32px;min-height:32px;border-radius:8px;border:1px solid var(--line);background:#231a15;color:var(--ink);cursor:pointer',
+  on:()=>setQuote(null)});
+ qBanner.append(qLbl,qX);
+ function setQuote(l){
+  quote=l;
+  if(l){qLbl.textContent='Svarar '+l.n+': '+l.t.slice(0,50);
+   qBanner.hidden=false;qBanner.style.display='flex';
+   const form=document.getElementById('chat');
+   if(form&&form.parentElement===view)view.insertBefore(qBanner,form);
+   else view.append(qBanner);
+  }else{qBanner.hidden=true;qBanner.style.display='none'}
+ }
+ bar.append(el('button',{type:'button',textContent:'↩ Svara',
+  style:'min-height:40px;border-radius:10px;border:1px solid #c9a86a;background:#4a3512;color:#ffe9b0;font:700 14px inherit;padding:0 12px;cursor:pointer',
+  on:()=>{if(target){setQuote(target);closeBar();if(inp)inp.focus()}}}));
+ bar.append(el('button',{type:'button',textContent:'✕',
+  style:'min-width:36px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:#1a130e;color:var(--ink);cursor:pointer',
+  on:closeBar}));
+ view.append(bar);
+ feed.addEventListener('click',e=>{
+  if(view.hidden)return;
+  const row=e.target.closest('#clog>div');
+  if(!row||row.id==='typingHint')return;
+  const idx=Number(row.dataset.pcIdx);
+  const l=chatLog[idx];if(!l)return;
+  target=l;
+  barLbl.textContent=l.n+': '+l.t.slice(0,40);
+  bar.hidden=false;bar.style.display='flex';
+  const form=document.getElementById('chat');
+  if(form&&form.parentElement===view)view.insertBefore(bar,form);
+ });
+ const _sc=sendChat;
+ sendChat=function(t){
+  const s=String(t||'');
+  if(quote&&s.trim()&&s.trim()[0]!=='/'){
+   const ex=quote.t.replace(/\s+/g,' ').slice(0,36);
+   const prefix='↩ '+quote.n+': «'+ex+'» — ';
+   setQuote(null);
+   return _sc(prefix+s.slice(0,Math.max(10,118-prefix.length)));
+  }
+  return _sc(t);
+ };
+ PCH.reacts=reacts;
+}catch(e){}})();
