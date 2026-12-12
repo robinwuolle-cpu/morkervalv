@@ -646,10 +646,17 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  const carry=!resting&&!dead&&!att&&!(spin>0)&&!phone&&!swimming&&!rolling&&!sk&&!em&&!GX&&!spell&&!special&&!cc&&!lk.pb;
  const carryAngle=depth*1.1-(run?.92:.36)*sv;
+ const playerRef=ref&&(ref===P||(typeof peers!=='undefined'&&peers.get(ref.id)===ref));
+ const busy=att||spin>0||hurt>0||spell||special||lk.pb||cc||(playerRef&&ref===P&&typeof inFight==='function'&&inFight()===2);
+ const eligible=playerRef&&carry&&!mounted&&!sit&&!juggle&&!bagPose&&mapStow==null&&!lk.vault&&!lk.nw&&!lk.reflection;
+ let stow=0;if(playerRef&&!lk.reflection){if(ref._backAt==null||tm<ref._backAt||busy)ref._backAt=tm;const dt=Math.max(0,Math.min(.1,tm-(ref._backTick??tm)));ref._backTick=tm;const goal=eligible&&tm-ref._backAt>=5?1:0;ref._backBlend=busy||!eligible?0:Math.max(0,Math.min(1,(ref._backBlend||0)+Math.sign(goal-(ref._backBlend||0))*Math.min(Math.abs(goal-(ref._backBlend||0)),dt/.8)));stow=ref._backBlend;}
+ const reachBack=poseEase(Math.min(1,stow*2)),freeBack=poseEase(Math.max(0,stow*2-1));
+
  if(carry){
   a1-=depth*.25;a2-=depth*.38;
   if(melee)wa=carryAngle+(run?Math.sin(ph)*.09:0);
  }
+ if(stow>0){const mix=(a,b,t)=>a+(b-a)*t;const reach=reachBack*(1-freeBack);a1=mix(mix(a1,run?-.35-armBeat*.45:0,freeBack),2.6,reach);a2=mix(mix(a2,run?.45-armBeat*.45:.12,freeBack),3.1,reach);backA1=mix(backA1,run?.35+armBeat*.45:0,freeBack);backA2=mix(backA2,run?.65+armBeat*.45:.12,freeBack);}
  // Projektera höger och vänster axel separat från figurens spegling.
  const fixedPose=phone||resting||juggle||bagPose||mapStow!=null||em==='vinka';
  const rightNear=fixedPose||L>0;
@@ -676,7 +683,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.beginPath();g.ellipse(lk.hd?1.2:0,0,3.55,2.85,0,0,7);fs(gearFlash||color,1.1);
   g.restore();
  };
- const shieldHeld=lk.sh&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming;
+ const shieldHeld=lk.sh&&stow<.5&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming;
  // Sköldens normal pekar snett framåt från vänster underarm.
  // Beräkna i skärmkoordinater så speglingen inte vänder motivet eller lutningen.
  const shieldBehind=depth<-.55;
@@ -711,7 +718,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  // trail for melee
  if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=22,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;
   const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+14,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-4,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
- if(!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
+ if(stow<.5&&!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
   g.save();g.translate(hx2,hy2);GW(16);
   if(ranged)g.rotate((att?fa:carry?carryAngle:.95*(1-fz)+.15*fz)+Math.PI/2);
   else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.15+depth*.5:-.15)-Math.PI/2);
@@ -722,6 +729,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
+ const backEquipment=()=>{if(stow<.5)return;const bx=-L*sv*9,dx=L*depth*17,dy=30;g.save();g.translate(bx-dx*.5,-35);g.rotate(Math.atan2(dy,dx));g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-24);g.scale(.78*Math.max(.12,Math.abs(depth)),.78);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ if(depth>=0)backEquipment();
  // Använd samma armgeometri för sköldfästet före armen i bakåtvända vinklar.
  if(shieldHeld&&shieldBehind)drawHeldShield(drawArm(rightNear?farX:nearX,!rightNear,false));
  const bh=phone?null:drawArm(farX,false);
@@ -773,6 +782,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  g.restore();
  drawCape(capeOverBody);
+ if(depth<0)backEquipment();
  // ---------- head ----------
  const hy=-44+(resting?0:mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3);
  const headTurn=run?sv:0,hx=1+2.4*headTurn;
