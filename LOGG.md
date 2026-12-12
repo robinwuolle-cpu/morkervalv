@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Mindre lagg mellan karaktärer (multiplayer-synk, Robin 23:35) | js/3-strid.js, firebase-bridge.js, js/10-v11.js, index.html, test.html | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -60,9 +61,6 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-
-### v493 · ChatGPT · Equipment passform
-Stövelkanter följer ben, handskar justerade, bröstplåt projiceras efter vinkel, hjälmskal och mantel justerade. Speltest återstår.
 ### v492 · 2026-12-12 · ChatGPT · Bossloot
 Legendary begränsad i mkItem, ryktesgear Epic, legendariskt smide borttaget, bossbelöningar och setdrop uppdaterade. Fullständig lootgranskning och speltest återstår.
 
