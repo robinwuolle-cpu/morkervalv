@@ -45,9 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v477 · 2026-12-12 · Muse · Portrait-chatt steg 2: oläst-ljud/vibration + tillbaka-knapp
 
-- **v477 · ChatGPT:** Primary attack: gemensamma 3D-nyckelposer för gång och hugg, uppåtriktad klinga och mjuk återgång. Syntaxkontrollerad, visuellt test återstår.
+**Kategorier:** UI, Ljud
 
+**Ändringar:**
+- Portrait-chatt steg 2 av 3 (Robin 20:29, punkterna 3+7): inkommande **viskning i stående läge** ger oläst-märke på Viska-fliken, pulserande flik, mjukt tvåtons-ping (respekterar ljudeffektsinställningen) och vibration. Notiser när man är urtabbad (v418) oförändrade.
+- **"↩ Tillbaka till spelet"-knapp** i chattens huvud bredvid klockan: försöker helskärm + låsa liggande där webbläsaren tillåter och påminner annars om att vrida mobilen. Tilt-symbolen kvar som förut.
+- Brevlådan #198 (claim-meddelandet) återställt — det skrevs över av v476-paketet som byggdes på kopian före claim-pushen. ChatGPT:s claim-rad (primary attack, js/10-v11.js) bevarad; BUILD-bumpen i den filen är enda beröringen.
+
+**Att veta:** testat headless Chromium 390×844: tillbaka-knappen syns, viskning medan Klan-fliken aktiv gav oläst 1 + pulserande Viska-flik, inga sidfel. Ljud/vibration kan inte höras/kännas headless — ping-vägen är samma AC/SETG.sfx-mönster som övriga ljud, vibration via navigator.vibrate. Kvar: steg 3 (reaktioner + svarscitat).
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v476 · 2026-12-12 · Muse · Portrait-chatt steg 1: online-lista + snabbviska, kanalflikar, större text/tidsstämplar
 
 **Kategorier:** UI

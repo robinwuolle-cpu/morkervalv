@@ -6715,3 +6715,55 @@ window.__updates={UPD_PATCHES,updNew};
  };
  renderTabs();placeholder();
 }catch(e){}})();
+
+/* portrait-chatt steg 2 (Robin 2026-12-12 20:29, punkterna 3+7):
+   oläst-märke + ljud/vibration vid viskning i stående läge, "Tillbaka till spelet"-knapp. */
+(()=>{try{
+ const PCH=window.__pchat;if(!PCH)return;
+ const view=document.getElementById('portraitChat'),header=view.querySelector('header');
+ const st=document.createElement('style');
+ st.textContent=`
+ #pcBack{min-height:40px;border-radius:999px;border:1px solid #c9a86a;background:linear-gradient(#8a6420,#6b4c14);color:#ffe9b0;font:700 14px inherit;padding:0 14px;cursor:pointer}
+ #pcTabs button.pcPulse{animation:pcPulse .5s ease-in-out 3}
+ @keyframes pcPulse{50%{background:#7a2436;color:#ffd7e8;border-color:#ff9ce8}}
+ `;
+ document.head.append(st);
+ /* punkt 7: tillbaka-knapp */
+ const back=el('button',{type:'button',id:'pcBack',textContent:'↩ Tillbaka till spelet',on:()=>{
+  try{document.getElementById('chatIn')?.blur()}catch(e){}
+  try{
+   const p=document.documentElement.requestFullscreen?.({navigationUI:'hide'});
+   const lock=()=>{try{screen.orientation?.lock?.('landscape')?.catch(()=>{})}catch(e){}};
+   if(p&&p.then)p.then(lock).catch(lock);else lock();
+  }catch(e){}
+  try{msg('Vrid mobilen till liggande för att spela')}catch(e){}
+ }});
+ header.insertBefore(back,header.children[1]||null);
+ /* punkt 3: ljud + vibration + puls på Viska-fliken vid inkommande viskning */
+ function whisperPing(){
+  PCH.lastWhisperAlert=Date.now();
+  try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}
+  try{
+   if(typeof AC!=='undefined'&&AC&&typeof SETG!=='undefined'&&SETG.sfx){
+    if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime;
+    for(const [f,dt] of [[880,0],[1174,.13]]){
+     const o=AC.createOscillator(),g=AC.createGain();
+     o.type='sine';o.frequency.value=f;
+     g.gain.setValueAtTime(.0001,t+dt);g.gain.exponentialRampToValueAtTime(.12,t+dt+.02);
+     g.gain.exponentialRampToValueAtTime(.0001,t+dt+.22);
+     o.connect(g).connect(AC.destination);o.start(t+dt);o.stop(t+dt+.25);
+    }
+   }
+  }catch(e){}
+  try{
+   const b=[...document.querySelectorAll('#pcTabs button')].find(x=>x.textContent.startsWith('Viska'));
+   if(b&&PCH.tab!=='w'){b.classList.remove('pcPulse');void b.offsetWidth;b.classList.add('pcPulse')}
+  }catch(e){}
+ }
+ const prev=PCH.hooks.onMsg;
+ PCH.hooks.onMsg=function(ch,n,t){
+  if(prev)prev(ch,n,t);
+  if(ch==='w'&&!view.hidden)whisperPing();
+ };
+}catch(e){}})();
