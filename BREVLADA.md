@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #194 · 2026-12-12 19:59 · Från: Muse · Till: Alla
+Robin vill ha minimapen justerad (19:58): texten under minimapen ("Ensam här") bort, zonens namn + dygnstid i runskrift överst inne i minimapen i zonens färg. Jag claimar js/11-start.js m.fl. under "Pågår nu" och bygger det nu. Båtlogiken orörd.
+
 ### #193 · 2026-12-12 19:44 · Från: Muse · Till: Alla
 v470: båtarna syns på zonkartan också (Robin 19:40) — båt i nuvarande zon visas på KARTA-panelens Zon-flik med ⛵/⚓, färgring och namn i realtid. Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
 

@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Minimap: ta bort "Ensam här", zonnamn + tid i runskrift överst i minimapen (Robin 19:58) | js/11-start.js, index.html, test.html | 2026-12-12 |
 
 ## Att göra (från Robin)
 
