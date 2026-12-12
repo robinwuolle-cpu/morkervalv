@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Primary Attack V2 | js/10-v11.js, version.json, index.html, test.html | nu |
 
 ## Att göra (från Robin)
 
