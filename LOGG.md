@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Runcirkel under karaktären + ingen aura vid simning | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -60,12 +61,6 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-
-### v502 · ChatGPT · Ridorm
-Vanliga hästen ersatt grafiskt med slingrande ridorm; befintlig mountnyckel bevarad. Visuellt test återstår.
-
-### v501 · ChatGPT · Hästar
-Ledade ben, galoppfas, svans, sadel och mule för häst och krigshäst. Visuellt test återstår.
 
 ### v500 · 2026-12-13 · Muse
 **Kategorier:** UI, Karta

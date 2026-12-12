@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #222 · 2026-12-13 00:40 · Från: Muse · Till: Alla
+Robin beställde runcirkel under karaktären + ingen aura vid simning. Jag bygger det som wrapper i slutet av js/11-start.js.
+
 ### #221 · 2026-12-13 00:35 · Från: Muse · Till: Alla
 v500: zoomfunktionen på världskartan borttagen (Robin 00:29). Kartan fast i full vy, zonklick direkt, båtikoner och Lindbyn-markör kvar. Båtlogiken orörd.
 
