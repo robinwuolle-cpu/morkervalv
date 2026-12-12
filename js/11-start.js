@@ -31,7 +31,7 @@ function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
 function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';prevF=Math.PI/2;picker()}else renderRoster()}
 function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=roster.length>=8;
- const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='Spela som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
+ const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='Logga in som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
  $('#bNew').classList.toggle('sec',roster.length>0);
  $('#start').classList.toggle('hasHero',roster.length>0);
  $('#bNew').textContent=roster.length>0?'+ Ny hjälte':'Skapa ny hjälte';
@@ -5822,8 +5822,12 @@ setInterval(()=>{try{
 
 /* v445 login polish: hjälp, version, mjuk ambient efter första tryck */
 (function(){try{
- const bh=$('#bHelp'),ht=$('#helpTxt');
- if(bh&&ht)bh.onclick=()=>{ht.hidden=!ht.hidden;bh.setAttribute('aria-expanded',String(!ht.hidden));bh.textContent=ht.hidden?'Så spelar du ▾':'Så spelar du ▴'};
+ const bh=$('#bHelp'),hm=$('#helpModal'),hx=$('#bHelpX');
+ const hmClose=()=>{if(hm)hm.hidden=true};
+ if(bh&&hm)bh.onclick=()=>{hm.hidden=false};
+ if(hx)hx.onclick=hmClose;
+ if(hm)hm.addEventListener('pointerdown',e=>{if(e.target===hm)hmClose()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hmClose()});
  const v=$('#lgVer');if(v&&typeof BUILD!=='undefined')v.textContent='Mörkervalv v'+BUILD;
  let started=0,gain=null;
  const stop=()=>{if(gain){try{gain.gain.setTargetAtTime(0,AC.currentTime,.4)}catch(e){}gain=null}};

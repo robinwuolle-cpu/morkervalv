@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v453 · 2026-12-12 · Muse · Logga in-knapp + Så spelar du-modal
+
+**Kategorier:** UI
+
+**Ändringar:**
+- Huvudknappen framför portalen heter nu "Logga in som <senast spelade hjälten>" i stället för "Spela som ..." (Robins önskemål 14:23).
+- "Så spelar du" är en liten diskret länk; tryck öppnar en modalruta med kontrollhjälpen som kryssas ner med ✕ uppe till höger, tryck utanför eller Esc. Ersätter den utfällbara texten.
+- Testat headless Chromium 390×844 med fejkad roster: knapptexten "Logga in som Merling", liten länk, modalen öppnas och stängs med ✕ och tryck utanför, inga sidfel. Skärmbilder login-logga-in.png + login-saspelardu.png.
+
+**Att veta:** Bara index.html/test.html (CSS + modal), js/11-start.js (knapptext + modal-logik) och versionsbump. Auth/save orörda.
+
 ### v452 · 2026-12-12 · Muse · Spela-knappen framför portalen
 
 **Kategorier:** UI

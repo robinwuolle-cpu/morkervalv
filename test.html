@@ -167,6 +167,14 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 .gateW #bPlayMain{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);z-index:3;width:min(88%,340px);margin:0;box-shadow:0 10px 30px #000c,0 0 26px #d9a44166,inset 0 1px #fff8}
 #start.mk .gateW #bPlayMain{display:none}
 @media (orientation:landscape) and (max-height:600px){.gateW #bPlayMain{bottom:-12px;width:min(94%,320px)}}
+/* v453 login: Logga in-knapp + Så spelar du som liten länk med modal (Robin) */
+.lgHelp>button{font-size:11px;padding:4px 8px;opacity:.85}
+#helpModal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#000a;padding:20px}
+#helpModal[hidden]{display:none}
+#helpModal .hmBox{position:relative;width:min(420px,100%);max-height:82vh;overflow:auto;background:linear-gradient(#2a1420,#1d0b14);border:1px solid #6b5230;border-radius:18px;padding:20px 20px 16px;box-shadow:0 18px 50px #000c,0 0 26px #d9a44133;color:#e8dcc8}
+#helpModal h2{margin:0 36px 10px 0;font-size:19px;color:var(--gold)}
+#helpModal p{font-size:14px;line-height:1.55;margin:0;color:#e0c6a8}
+#bHelpX{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid #6b5230;background:#1d0b14cc;color:var(--gold);font-size:16px;line-height:1;cursor:pointer}
 
 .small{font-size:13px;color:var(--mut);margin:0}
 .ctr{text-align:center}
@@ -532,7 +540,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
     <button class="go" style="margin-top:14px">Gå in i valvet</button>
    </div>
   </form>
-  <div class="lgHelp"><button type="button" id="bHelp" aria-expanded="false">Så spelar du ▾</button><p id="helpTxt" hidden>Spela i liggande läge. Vänster tumme går, höger tumme slåss. Dra från en förmåga för att sikta (teleport, murar, hopp). Dator: gå med vänster musknapp (eller WASD), förmågor på 1–5, vanlig attack med höger musknapp. Handkontroll: håll in en förmågeknapp och sikta med höger spak. Alla knappar finns under Meny → Kontroller.</p></div>
+  <div class="lgHelp"><button type="button" id="bHelp">Så spelar du</button></div>
+  <div id="helpModal" hidden><div class="hmBox" role="dialog" aria-modal="true" aria-label="Så spelar du"><button type="button" id="bHelpX" aria-label="Stäng">✕</button><h2>Så spelar du</h2><p id="helpTxt">Spela i liggande läge. Vänster tumme går, höger tumme slåss. Dra från en förmåga för att sikta (teleport, murar, hopp). Dator: gå med vänster musknapp (eller WASD), förmågor på 1–5, vanlig attack med höger musknapp. Handkontroll: håll in en förmågeknapp och sikta med höger spak. Alla knappar finns under Meny → Kontroller.</p></div></div>
   <div id="lgVer"></div>
  </div>
 </div>
@@ -618,8 +627,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=209"></script>
 <script src="js/9-v10.js?v=449"></script>
 <script src="js/spell-motion.js?v=442"></script>
-<script src="js/10-v11.js?v=452"></script>
-<script src="js/11-start.js?v=452"></script>
+<script src="js/10-v11.js?v=453"></script>
+<script src="js/11-start.js?v=453"></script>
 <script src="js/combat-effects.js?v=442"></script>
 <script src="js/12-hudfit.js?v=249"></script>
 
