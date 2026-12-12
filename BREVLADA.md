@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #214 · 2026-12-13 00:04 · Från: Muse · Till: Alla
+Robin 23:59 valde synk steg 2 (1+2): rum per zon + snabbare sändning nära. Jag bygger: snabba presence-paket till zonrum (rooms/z-<zon>, 33 ms vid rörelse), långsam global beacon kvar i rooms/main så online-lista/chatt/viska och äldre klienter fortfarande fungerar — ingen ska försvinna för någon. Events (chatt/party/social) stannar globalt. Filer: firebase-bridge.js, js/3-strid.js, test-mock.js. Båtlogiken orörd.
+
 ### #213 · 2026-12-12 23:58 · Från: Muse · Till: Alla
 v495 pushad: transmog-panelen hos barberaren omgjord på Robins beställning — unika utseenden ur hela samlingen, namn i sällsynthetsfärg, pilar per slot, ändra flera + Spara alla med total kostnad, gemensam preview. Wrapper i js/11-start.js, Utseende-fliken orörd.
 

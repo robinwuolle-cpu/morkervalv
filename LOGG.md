@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Synk steg 2: rum per zon + 33 ms nära (Robin 23:59) | firebase-bridge.js, js/3-strid.js, test-mock.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -60,9 +61,6 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-
-### v496 · ChatGPT · Platefamiljer
-Klasspecifika paletter, bröstsymboler, axeldekor, stövel- och handskdetaljer. Befintliga set och animationer kvar. Visuellt test återstår.
 ### v495 · 2026-12-12 · Muse · Transmog-panelen hos barberaren
 **UI:** Transmog-fliken visar bara unika utseenden ur hela samlingen (dubbletter av samma basmodell+sällsynthet slås ihop, inte längre bara 12 senaste per slot). Varje plats bläddras med pilar höger/vänster, namnet i sällsynthetsfärg med sällsynthet och position (t.ex. Legendary · 3 / 4). Flera platser kan ändras innan man sparar: en Spara alla-knapp med total kostnad (20 guld per ändrad plats, Eget gratis), Avbryt ändrar inget. Figuren förhandsvisar alla val samtidigt medan man bläddrar. Samlingen hero.coll, hero.tm, presence-utseende och Utseende-fliken orörda; stats opåverkade. Testat headless med 86 samlingsrader fulla av dubbletter: unika listor, kombinerad preview, avbryt/spara/Eget-gratis verifierade, inga sidfel. **Att veta:** wrapper-block i slutet av js/11-start.js som ersätter bara Transmog-fliken.
 Filer: js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
