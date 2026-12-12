@@ -53,19 +53,9 @@ const ZN_N=210,ZS=ZN_N/150,ZA=ZS*ZS,ZLD=68*ZS;
    ut från centrum har dw=8 — båten stannar bara vid varje zons centrum
    (de gröna cirklarna på kartan) och vid Dammen i Kronstad. */
 const BOAT_EPOCH=Date.UTC(2026,11,9),BOAT_SPEED=220;
-const BOAT_ROUTES=[
- {n:'Färjan',legs:[
-  {z:'himmel',pts:[[105,209],[105,105]],dw:0},
-  {z:'himmel',pts:[[105,105],[209,105]],dw:8},
-  {z:'sjunken',pts:[[0,105],[105,105]],dw:0},
-  {z:'sjunken',pts:[[105,105],[209,105]],dw:8},
-  {z:'oken',pts:[[0,105],[105,105]],dw:0},
-  {z:'oken',pts:[[105,105],[105,209]],dw:8},
-  {z:'trask',pts:[[105,0],[105,105]],dw:0},
-  {z:'trask',pts:[[105,105],[105,209]],dw:8},
-  {z:'helv',pts:[[105,0],[105,105]],dw:0},
-  {z:'helv',pts:[[105,105],[0,105]],dw:8},
-  {z:'aska',pts:[[209,105],[105,105]],dw:0},
+const BOAT_LEGS=[
+  {z:'stad',pts:[[51,64],[51,69],[36,69],[36,71]],dw:8},
+  {z:'aska',pts:[[105,1],[105,105]],dw:0},
   {z:'aska',pts:[[105,105],[0,105]],dw:8},
   {z:'frost',pts:[[209,105],[105,105]],dw:0},
   {z:'frost',pts:[[105,105],[105,0]],dw:8},
@@ -74,19 +64,7 @@ const BOAT_ROUTES=[
   {z:'borg',pts:[[209,105],[105,105]],dw:0},
   {z:'borg',pts:[[105,105],[209,105]],dw:8},
   {z:'vulkan',pts:[[0,105],[105,105]],dw:0},
-  {z:'vulkan',pts:[[105,105],[105,0]],dw:0}]},
- /* v241 · Skytteln går medurs runt hela världen (Robin #70): Dammen → Glödängarna → Rimdalen →
-    Eldfjället → Molntopparna → Djupviken → Sandhavet → Dimmyren → Brandgapet → Glödängarna → Dammen.
-    Stannar vid Dammen och vid varje zons centrum (Isborgen hoppas över). Kronstads södra kant x=36
-    motsvarar Glödängarnas x=105 (wOpenEdges-öppningen), så båten korsar kanten utan hopp. */
- {n:'Skytteln',legs:[
-  {z:'stad',pts:[[51,64],[51,69],[36,69],[36,71]],dw:8},
-  {z:'aska',pts:[[105,1],[105,105]],dw:0},
-  {z:'aska',pts:[[105,105],[0,105]],dw:8},
-  {z:'frost',pts:[[209,105],[105,105]],dw:0},
-  {z:'frost',pts:[[105,105],[105,0]],dw:8},
-  {z:'vulkan',pts:[[105,209],[105,105]],dw:0},
-  {z:'vulkan',pts:[[105,105],[105,0]],dw:8},
+  {z:'vulkan',pts:[[105,105],[105,0]],dw:0},
   {z:'himmel',pts:[[105,209],[105,105]],dw:0},
   {z:'himmel',pts:[[105,105],[209,105]],dw:8},
   {z:'sjunken',pts:[[0,105],[105,105]],dw:0},
@@ -99,10 +77,22 @@ const BOAT_ROUTES=[
   {z:'helv',pts:[[105,105],[0,105]],dw:8},
   {z:'aska',pts:[[209,105],[105,105]],dw:0},
   {z:'aska',pts:[[105,105],[105,1]],dw:8},
-  {z:'stad',pts:[[36,71],[36,69],[51,69],[51,64]],dw:0}]}];
+  {z:'stad',pts:[[36,71],[36,69],[51,69],[51,64]],dw:0}];
+/* v469 · Tre båtar (Robin): alla tre går SAMMA världsrutt (Skyttelns loop
+   Dammen → Glödängarna → Rimdalen → Eldfjället → Isborgen → Molntopparna →
+   Djupviken → Sandhavet → Dimmyren → Brandgapet → Glödängarna → Dammen,
+   med Isborgen-detouren från gamla Färjan så alla stopp behålls) men är
+   förskjutna exakt en tredjedels varv var (off 0, 1/3, 2/3 av cycle).
+   Samma fart + fast fasförskjutning = lika avstånd längs rutten för
+   alltid, och de kan aldrig vara på samma ställe. Deterministiskt från
+   väggklockan som förut, samma för alla klienter. */
+const BOAT_ROUTES=[
+ {n:'Färjan',off:0,legs:BOAT_LEGS},
+ {n:'Skytteln',off:1/3,legs:BOAT_LEGS},
+ {n:'Måsungen',off:2/3,legs:BOAT_LEGS}];
 /* kanalen per zon (polyline i rutor) + kantband mot kanalen (z|riktning) */
 const BOAT_CANAL={},BOAT_EDGE={};
-for(const R of BOAT_ROUTES){R.cycle=0;for(const l of R.legs){(BOAT_CANAL[l.z]=BOAT_CANAL[l.z]||[]).push(l.pts);
+for(const R of BOAT_ROUTES){R.cycle=0;for(const l of R.legs){if(R===BOAT_ROUTES[0])(BOAT_CANAL[l.z]=BOAT_CANAL[l.z]||[]).push(l.pts);
  l.len=0;for(let s=0;s<l.pts.length-1;s++)l.len+=Math.hypot(l.pts[s+1][0]-l.pts[s][0],l.pts[s+1][1]-l.pts[s][1])*T;
  R.cycle+=l.dw+l.len/BOAT_SPEED;
  const edge=p=>p[1]<=2?'n':p[1]>=208?'s':p[0]<=2?'w':p[0]>=208?'e':null;
@@ -115,7 +105,7 @@ function canalTiles(pts,N){const out=new Set();for(let s=0;s<pts.length-1;s++){c
   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(dx*dx+dy*dy<=4.5){const x=cx+dx,y=cy+dy;if(x>0&&y>0&&x<N-1&&y<N-1)out.add(y*N+x)}}}
  return out}
 /* båtens läge vid tid t (ms, väggklocka): {z,x,y,hd,dwell} — ren funktion, testbar */
-function boatAt(t,bi){const R=BOAT_ROUTES[bi||0];let tt=((t-BOAT_EPOCH)/1000)%R.cycle;if(tt<0)tt+=R.cycle;
+function boatAt(t,bi){const R=BOAT_ROUTES[bi||0];let tt=((t-BOAT_EPOCH)/1000+(R.off||0)*R.cycle)%R.cycle;if(tt<0)tt+=R.cycle;
  for(const l of R.legs){if(tt<l.dw)return{z:l.z,x:(l.pts[0][0]+.5)*T,y:(l.pts[0][1]+.5)*T,hd:Math.atan2(l.pts[1][1]-l.pts[0][1],l.pts[1][0]-l.pts[0][0]),dwell:true};
   tt-=l.dw;const d=tt*BOAT_SPEED;if(d<l.len){let rem=d;
    for(let s=0;s<l.pts.length-1;s++){const[a,b]=[l.pts[s],l.pts[s+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1])*T;
@@ -126,7 +116,9 @@ function boatAt(t,bi){const R=BOAT_ROUTES[bi||0];let tt=((t-BOAT_EPOCH)/1000)%R.
 /* v241 · två filer i kanalen: Färjan håller sig 1,2 rutor upp/vänster om mitten, Skytteln 1,2 rutor ner/höger.
    Samma förskjutning åt alla håll → inga hopp i kurvorna, och båtarna kan aldrig ligga ovanpå varandra
    (kanalen är 5 rutor bred, skrovet ±0,7). */
-{const _ba=boatAt,BL=[-1.2,1.2];boatAt=function(t,bi){const s=_ba(t,bi),o=BL[bi||0]*T;s.x+=o;s.y+=o;return s}}
+/* tre filer i kanalen: Färjan -1,2 rutor, Skytteln +1,2, Måsungen i mitten.
+   Båtarna möts aldrig (fast fasförskjutning) så filerna krockar inte. */
+{const _ba=boatAt,BL=[-1.2,1.2,0];boatAt=function(t,bi){const s=_ba(t,bi),o=(BL[bi||0]||0)*T;s.x+=o;s.y+=o;return s}}
 function genZone(z){
  const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,bg:1111,raid:1212,raid2:1717,drake:2121,gmo:3131,torn:1818,larena:1919}[z]||1;
  const R=rng(seed);

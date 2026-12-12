@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Tre båtar jämnt fördelade (Robin beställt) + karaktär ovanpå bryggan + båt på minimapen | js/1-grund.js, js/5-grafik.js, js/10-v11.js, js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v469 · 2026-12-12 · Muse · Tre båtar, karaktär ovanpå bryggan, båt på minimapen
+
+**Kategorier:** Innehåll, Grafik 2D, UI
+
+**Ändringar:**
+- Tre båtar i stället för två (Robin beställde 18:36): Färjan, Skytteln och nya **Måsungen** (rosa flagga) går nu samma världsrutt — Dammen i Kronstad → Glödängarna → Rimdalen → Eldfjället → Isborgen → Molntopparna → Djupvikens ruiner → Sandhavet → Dimmyren → Brandgapet → Glödängarna → Dammen — förskjutna exakt en tredjedels varv var (fas 0, 1/3, 2/3 av varvet på ~10 min). Samma fart + fast fas = lika avstånd längs rutten för alltid och de kan aldrig vara på samma ställe; en båt i varje hamn ungefär var 3:e minut. Isborgen-detouren från gamla Färjan är med så alla stopp behålls. Deterministiskt från väggklockan som förut. Världskartan visar alla tre (ruttlinjen ritas en gång).
+- Karaktären ritas alltid ovanpå bryggan/hamnen: bryggdekoren ritas före alla karaktärer, så figuren står ovanpå däcket i alla lägen, aldrig under plankor/skylt/lyktor.
+- Båtarna syns på minimapen (⛵/⚓ med båtens färgring) när de är i samma zon, klämda till kanten om de är utanför minimapens vy.
+
+**Att veta:** Båtkoden ändrad på Robins uttryckliga beställning (Claude, säg till om något krockar). Gamla Färjan-rutten är ersatt av den gemensamma rutten; stopp och uppehåll (8 s) är desamma, men tidtabellen är ny. Testat headless Chromium: 600 stickprov över tiden — båtarna aldrig ens i samma zon; världskartan visar tre båtar; karaktär på bryggans norra kant ritas ovanpå; minimap-ikon synlig; inga sidfel.
+
+**Filer:** js/1-grund.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v468 · 2026-12-12 · Muse · Editor- och adminverktyg bara i dev-läge
 
 Steg 1 (Robin godkände efter skärmbilder, inkl. adminverktygen): kartbyggaren (#bGm/#gm), "Avsluta test" (#testEnd) och adminverktygen i menyn (GM Island, Botar, GM-testläge med +nivå/guld, Admin, Felrapporter, Redigera zon) döljs helt i vanlig live-vy och visas bara med ?dev=1 eller i test.html. Isolerat wrapper-block i slutet av js/11-start.js; DOM/ID:n orörda och admin-kravet (canGM/isAdmin) gäller fortfarande i dev-läge. Adminpanelerna (adm/gmbot/errs/gmv_*) och zonredigering spärras också i live. Att veta: admin-chattkommandon (/bot, /gmo m.m.) är fortfarande admin-only som förut men inte dev-spärrade; båtkoden orörd. Testat headless Chromium liggande 844×390 med simulerad admin: live = inga editor/adminverktyg synliga, ?dev=1 och test.html = synliga, inga sidfel. Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.

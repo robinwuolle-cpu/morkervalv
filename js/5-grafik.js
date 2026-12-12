@@ -141,7 +141,7 @@ function drawBoat(b,tm){g.save();g.translate(b.x,b.y);g.rotate(b.hd||0);
  g.strokeStyle='#4a3018';g.lineWidth=2;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(-58+k*22,-22+Math.abs(k)*3);g.lineTo(-58+k*22,22-Math.abs(k)*3);g.stroke()}
  g.fillStyle='#8a6a44';g.fillRect(-34,-22,10,44);g.fillRect(-6,-24,10,48);g.fillRect(22,-22,10,44);
  g.strokeStyle='#3a2412';g.lineWidth=3;g.beginPath();g.moveTo(-62,0);g.quadraticCurveTo(-30,-34,30,-30);g.lineTo(62,0);g.lineTo(30,30);g.quadraticCurveTo(-30,34,-62,0);g.closePath();g.stroke();
- g.fillStyle='#3a2a1a';g.fillRect(-56,-1,2,22);g.fillStyle='#d9a441';g.beginPath();g.moveTo(-54,-22);g.lineTo(-40,-18+Math.sin(tm*3)*2);g.lineTo(-54,-14);g.closePath();g.fill();
+ g.fillStyle='#3a2a1a';g.fillRect(-56,-1,2,22);g.fillStyle=['#d9a441','#4fd0d0','#ff8ab0'][b.i||0]||'#d9a441';g.beginPath();g.moveTo(-54,-22);g.lineTo(-40,-18+Math.sin(tm*3)*2);g.lineTo(-54,-14);g.closePath();g.fill();
  g.restore()}
 function drawDock(d,tm){g.save();g.translate(d.x,d.y);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,4,34,12,0,0,7);g.fill();
@@ -1261,7 +1261,9 @@ function draw(now){const tm=now/1000;
   if(q.z===Z.z&&vis(q,80))ents.push({y:q.y,d:()=>{try{drawLostPeer(q,age,tm)}catch(e){lostPeers.delete(id);throw e}}});
  }
  if(typeof BOATS!=='undefined')for(const b of BOATS)if(b.z===Z.z&&vis(b,140))ents.push({y:b.y-40,d:()=>drawBoat(b,tm)});
- if(Z.docks)for(const d of Z.docks)if(vis(d,140))ents.push({y:d.y,d:()=>drawDock(d,tm)});
+ /* v469 · bryggan/hamnen ritas ALLTID före karaktärerna (Robin): figuren
+   ska stå ovanpå däcket i alla lägen, aldrig under plankor/skylt/lyktor */
+ if(Z.docks)for(const d of Z.docks)if(vis(d,300))ents.push({y:-1e9,d:()=>drawDock(d,tm)});
  if(!GM.on)ents.push({y:P.y,d:()=>{
   const look=worldHeroLook(LKF);
   const ready=!(P.dead>0||P.hurt>0||P.swing>0||P.spin>0||P.lh||look.rl!=null||look.pb||look.fo||look.mo||look.sw||look.phone||look.map||look.gx||look.cc||look.sm);
@@ -1386,7 +1388,15 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
  mc.drawImage(Z.mm,tx-span/2,ty-span/2,span,span,0,0,s,s);
  const dot=(x,y,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc((x/T-tx)*k+s/2,(y/T-ty)*k+s/2,r,0,7);mc.fill()};trackMini(dot);if(Z.doors)for(const d of Z.doors)dot(d.x,d.y,'#f2d04a',4);
  for(const p of Z.portals)dot(p.x,p.y,PCOL[p.to]||'#fff',8);for(const st2 of Z.st)dot(st2.x,st2.y,'#f2d04a',5);for(const w of Z.wps)dot(w.x,w.y,'#5ab0ff',5);
- for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z)dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(mp.x,mp.y,'#ffffff',6)}
+ for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);
+ /* v469 · båtarna på minimapen (Robin): ikon i samma zon, klämd till kanten
+    om båten är utanför minimapens vy så man ser åt vilket håll den är */
+ if(typeof BOATS!=='undefined')for(const b of BOATS){if(b.z!==Z.z)continue;
+  const bx=Math.max(12,Math.min(s-12,(b.x/T-tx)*k+s/2)),by=Math.max(12,Math.min(s-12,(b.y/T-ty)*k+s/2));
+  mc.beginPath();mc.arc(bx,by,11,0,7);mc.fillStyle='rgba(253,246,224,.92)';mc.fill();
+  mc.strokeStyle=['#d9a441','#2a8a9a','#d05a8a'][b.i||0]||'#5a3a1a';mc.lineWidth=2.5;mc.stroke();
+  mc.font='13px sans-serif';mc.textAlign='center';mc.textBaseline='middle';
+  mc.fillText(b.dwell?'⚓':'⛵',bx,by+1);mc.textBaseline='alphabetic'}if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z)dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(mp.x,mp.y,'#ffffff',6)}
 let hudK='',hudT=0;
 function hud(force){const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
  const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;const tot=[...peers.values()].filter(q=>!q.dummy&&!q.bot).length;

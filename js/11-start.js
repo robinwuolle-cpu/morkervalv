@@ -6299,7 +6299,8 @@ window.__updates={UPD_PATCHES,updNew};
  const drawBoats=(x,Wd,Hd)=>{const t=(typeof boatNow==='function')?boatNow():Date.now();
   x.save();
   /* streckade ruttlinjer längs kanalerna */
-  BOAT_ROUTES.forEach((R,bi)=>{x.strokeStyle=bi?'rgba(42,90,106,.75)':'rgba(90,55,20,.7)';
+  BOAT_ROUTES.forEach((R,bi)=>{if(bi>0&&R.legs===BOAT_ROUTES[0].legs)return; /* v469: gemensam rutt ritas en gång */
+   x.strokeStyle=bi?'rgba(42,90,106,.75)':'rgba(90,55,20,.7)';
    x.lineWidth=2.5;x.setLineDash([7,6]);x.lineCap='round';
    for(const l of R.legs){if(!WGP[l.z])continue;x.beginPath();
     l.pts.forEach((p,i)=>{const [px,py]=wmFromWorld(l.z,(p[0]+.5)*T,(p[1]+.5)*T);
@@ -6311,7 +6312,7 @@ window.__updates={UPD_PATCHES,updNew};
    x.beginPath();x.arc(b.px,b.py,17*pulse,0,7);
    x.fillStyle='rgba(42,90,106,.35)';x.fill();
    x.beginPath();x.arc(b.px,b.py,14,0,7);
-   x.fillStyle='#fdf6e0';x.fill();x.strokeStyle='#5a3a1a';x.lineWidth=2.5;x.stroke();
+   x.fillStyle='#fdf6e0';x.fill();x.strokeStyle=['#b8860b','#2a8a9a','#d05a8a'][bi]||'#5a3a1a';x.lineWidth=2.5;x.stroke();
    x.font='17px sans-serif';x.textAlign='center';x.textBaseline='middle';
    x.fillText(b.dwell?'⚓':'⛵',b.px,b.py+1);
    x.textBaseline='alphabetic';
