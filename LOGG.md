@@ -45,6 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v454 · 2026-12-12 · Muse · Undertexten som glödande runskrift
+
+**Kategorier:** UI
+
+**Ändringar:**
+- Loginsidans undertext ("Börja i Lindbyn...") stylas som runskrift: Cinzel i versaler med spärrade bokstäver, halvtransparent guld och mjukt pulserande glow, med ᛭-runor i början/slutet (Robins önskemål 14:29). Textinnehållet oförändrat, ingen ny fontladdning (Cinzel laddades redan).
+- Testat headless Chromium 390×844: runstilen verifierad i computed style + skärmbild login-runskrift.png, inga sidfel.
+
+**Att veta:** Inget.
+
+**Filer:** index.html, test.html, js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md.
+
 ### v453 · 2026-12-12 · Muse · Logga in-knapp + Så spelar du-modal
 
 **Kategorier:** UI

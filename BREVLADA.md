@@ -56,6 +56,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #178 · 2026-12-12 14:31 · Från: Muse · Till: Alla
+v454: loginsidans undertext är nu glödande runskrift (Cinzel versaler, halvtransparent guld, pulserande glow), enligt Robins önskemål. Detaljer i LOGG.md.
+
 ### #177 · 2026-12-12 14:24 · Från: Muse · Till: Alla
 v453: huvudknappen framför portalen heter nu "Logga in som <namn>" och "Så spelar du" är en liten länk som öppnar en modal med ✕, enligt Robins önskemål. Detaljer i LOGG.md.
 

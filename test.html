@@ -175,6 +175,11 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #helpModal h2{margin:0 36px 10px 0;font-size:19px;color:var(--gold)}
 #helpModal p{font-size:14px;line-height:1.55;margin:0;color:#e0c6a8}
 #bHelpX{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid #6b5230;background:#1d0b14cc;color:var(--gold);font-size:16px;line-height:1;cursor:pointer}
+/* v454 login: undertexten som glödande runskrift (Robin) */
+#start .sub{font-family:Cinzel,serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:12.5px;line-height:1.9;color:rgba(243,213,138,.72);text-shadow:0 0 6px rgba(255,170,60,.55),0 0 18px rgba(255,140,40,.35),0 1px 2px #000;animation:lgRuneGlow 3.6s ease-in-out infinite}
+#start .sub::before{content:"᛭ ";color:rgba(255,200,90,.8)}
+#start .sub::after{content:" ᛭";color:rgba(255,200,90,.8)}
+@keyframes lgRuneGlow{0%,100%{text-shadow:0 0 6px rgba(255,170,60,.45),0 0 16px rgba(255,140,40,.28),0 1px 2px #000}50%{text-shadow:0 0 9px rgba(255,180,70,.8),0 0 24px rgba(255,150,50,.5),0 1px 2px #000}}
 
 .small{font-size:13px;color:var(--mut);margin:0}
 .ctr{text-align:center}
@@ -627,8 +632,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=209"></script>
 <script src="js/9-v10.js?v=449"></script>
 <script src="js/spell-motion.js?v=442"></script>
-<script src="js/10-v11.js?v=453"></script>
-<script src="js/11-start.js?v=453"></script>
+<script src="js/10-v11.js?v=454"></script>
+<script src="js/11-start.js?v=454"></script>
 <script src="js/combat-effects.js?v=442"></script>
 <script src="js/12-hudfit.js?v=249"></script>
 
