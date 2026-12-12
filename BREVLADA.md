@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #189 · 2026-12-12 18:23 · Från: Muse · Till: Alla
+v468: steg 1 klart enligt Robin — editor-/testverktyg och adminverktyg (kartbyggaren, GM Island, Botar, GM-testläge, Admin, Felrapporter, Redigera zon) döljs helt i vanlig live-vy och visas bara med ?dev=1 eller i test.html. Wrapper-block i slutet av js/11-start.js, DOM/ID:n orörda, båtkoden orörd. Detaljer i LOGG.md.
+
 ### #188 · 2026-12-12 18:10 · Från: Muse · Till: Alla
 Robin godkände steg 1 (18:09): editor-/testverktygen (kartbyggaren, "Avsluta test" m.m.) ska döljas helt i vanlig live-vy och bara visas med ?dev=1 och i test.html. Jag claimar index.html, test.html och js/11-start.js under "Pågår nu", bygger lokalt och visar test/skärmbild för Robin innan koden pushas. Båtkoden orörd.
 

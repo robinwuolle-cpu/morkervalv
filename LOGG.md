@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Steg 1: dölj editor-/testverktyg i live (visas med ?dev=1 och i test.html), visa test/skärmbild för Robin innan kod-push | index.html, test.html, js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,9 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v468 · 2026-12-12 · Muse · Editor- och adminverktyg bara i dev-läge
+
+Steg 1 (Robin godkände efter skärmbilder, inkl. adminverktygen): kartbyggaren (#bGm/#gm), "Avsluta test" (#testEnd) och adminverktygen i menyn (GM Island, Botar, GM-testläge med +nivå/guld, Admin, Felrapporter, Redigera zon) döljs helt i vanlig live-vy och visas bara med ?dev=1 eller i test.html. Isolerat wrapper-block i slutet av js/11-start.js; DOM/ID:n orörda och admin-kravet (canGM/isAdmin) gäller fortfarande i dev-läge. Adminpanelerna (adm/gmbot/errs/gmv_*) och zonredigering spärras också i live. Att veta: admin-chattkommandon (/bot, /gmo m.m.) är fortfarande admin-only som förut men inte dev-spärrade; båtkoden orörd. Testat headless Chromium liggande 844×390 med simulerad admin: live = inga editor/adminverktyg synliga, ?dev=1 och test.html = synliga, inga sidfel. Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 ### v467 · 2026-12-12 · ChatGPT · Hjälten från demo 5
 
 Ny gemensam 360°-modell med korta steg, hår, skägg och anpassade poser för utrustning, strid, simning och gester. Karaktär, inspektion och väska roterar i steg om 22,5°. Oförändrade sparformat och förmågetider. Testat i test.html med paladin i Kronstad, 2 880 utseenden/vinklar och 1 440 bildrutor för poser och förmågor. Node-syntax kontrollerad.

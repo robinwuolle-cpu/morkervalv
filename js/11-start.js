@@ -6479,3 +6479,32 @@ window.__updates={UPD_PATCHES,updNew};
     canvas:()=>c,lastClick:()=>lastClick};
   }catch(e){}};
 })();
+
+/* Editor-/test- och adminverktyg bara i dev-läge (Robin 2026-12-12, steg 1):
+   kartbyggaren (#bGm/#gm), "Avsluta test" (#testEnd) och adminverktygen
+   i menyn (GM Island, Botar, GM-testläge, Admin, Felrapporter, zonredigering)
+   döljs helt i vanlig live-vy och visas bara med ?dev=1 eller i test.html.
+   DOM/ID:n orörda; admin-kravet (canGM/isAdmin) gäller fortfarande i dev-läge. */
+(()=>{try{
+ const DEV=/[?&]dev=1\b/.test(location.search)||/test\.html$/.test(location.pathname);
+ window.__mvDev=DEV;
+ if(DEV)return;
+ const st=document.createElement('style');
+ st.textContent='#bGm,#gm,#testEnd{display:none!important}';
+ document.head.appendChild(st);
+ const BTN=['Öppna kartbyggaren','Redigera zon','GM Island','Botar','Admin…'];
+ const hide=()=>{for(const id of['bGm','gm','testEnd']){const e=document.getElementById(id);if(e&&!e.hidden)e.hidden=true}
+  document.querySelectorAll('#pnlB button').forEach(b=>{const t=(b.textContent||'').replace(/[^\p{L}…]/gu,'').trim();
+   if(BTN.some(x=>t===x.replace(/[^\p{L}…]/gu,'')))b.style.display='none'});
+  document.querySelectorAll('#pnlB h3,#pnlB .h3').forEach(h=>{if((h.textContent||'').trim()==='GM-testläge'){h.style.display='none';
+   if(h.nextElementSibling)h.nextElementSibling.style.display='none'}});
+  document.querySelectorAll('#pnlB p').forEach(p=>{if(/^Admin:/.test((p.textContent||'').trim()))p.style.display='none'})};
+ hide();setInterval(hide,500);
+ try{new MutationObserver(()=>hide()).observe(document.getElementById('pnlB'),{childList:true,subtree:true})}catch(e){}
+ const devMsg=()=>{try{msg('Verktyget finns bara i dev-läge (?dev=1)')}catch(e){}};
+ if(typeof gmOpen==='function'){gmOpen=function(){devMsg()}}
+ if(typeof zeToggle==='function'){const _ze=zeToggle;zeToggle=function(on){if(on){devMsg();return}return _ze(on)}}
+ if(typeof openPnl==='function'){const _op=openPnl;openPnl=function(k){
+  if(k==='adm'||k==='gmbot'||k==='errs'||String(k).startsWith('gmv_')){devMsg();return}
+  return _op.apply(this,arguments)}}
+}catch(e){}})();
