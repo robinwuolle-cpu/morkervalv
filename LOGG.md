@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v442 · 2026-12-12 · ChatGPT · Mörkgrönt gift
+
+Giftets kontur, bubblor, symbol och besvärjelser har mörkgrön färg (#00843D). Läkning oförändrad. Testat i test.html på mörk och ljus bakgrund och med node --check.
+
 ### v441 · 2026-12-12 · ChatGPT · Stridseffekter och dynamiska sköldar
 
 Ny js/combat-effects.js för statusar, läkning, rörelse, träffar, avbrott, raseri och låg hälsa. Absorptionssköldar spricker i steg, immunitet är hel. Rötter, Garrott, Förbannelse och Åskvåg särskiljs grafiskt utan ändrade stridsvärden. Hjältar använder look och lägermonster befintlig mhp-synk. Testat i test.html med Chromium, simulerad medspelare, paladin i Kronstad och node --check. Inte testat mellan två riktiga konton.

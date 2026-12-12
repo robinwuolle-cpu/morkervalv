@@ -150,7 +150,7 @@ function fxDecor(mask,s,x,y,r,tm,now,face,mob){
  for(const key of fxNames){
   const p=fxAge(s,key,now);if(p<0||p>=1||key==='dodge')continue;
   g.save();g.globalAlpha*=1-p*p;
-  const c=({heal:'#7effac',clean:'#b2ffff',block:'#ffc459',parry:'#fff',crit:'#ffb435',interrupt:'#d0aaff',poison:'#61ff55',bleed:'#e81f43'})[key];
+  const c=({heal:'#7effac',clean:'#b2ffff',block:'#ffc459',parry:'#fff',crit:'#ffb435',interrupt:'#d0aaff',poison:DEBC.poison,bleed:'#e81f43'})[key];
   const cx=key==='block'||key==='parry'?Math.cos(face)*21:0,cy=-h*.49;
   if(key==='clean'){g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.arc(0,cy,12+p*48,0,tau);g.stroke()}
   if(key==='parry'||key==='crit')for(let i=0;i<4;i++){

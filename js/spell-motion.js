@@ -11,7 +11,7 @@ const SpellMotion = (() => {
  };
  const palettes = {
   steel:'#ffab68', earth:'#e2a36a', rage:'#ff5349', guard:'#f5d992',
-  shadow:'#b778fa', poison:'#8ceb56', cut:'#ff6378',
+  shadow:'#b778fa', poison:'#00843d', cut:'#ff6378',
   holy:'#ffe193', heal:'#a1fbd1', frost:'#8be5ff', fire:'#ff753e', arcane:'#b1a0ff'
  };
  // One recipe per spell, including specializations and the ultimate.

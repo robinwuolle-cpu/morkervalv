@@ -1031,7 +1031,7 @@ function mnApply(){const on=MINIP.has(pnlK)&&!pnl.hidden;pnl.classList.toggle('m
 /* =================== buffs och debuffs som ikoner ovanför livet (HUD, över huvudet och på fiender) =================== */
 const BFI={dmg:['svard','#ff9a5a',1,'Mer skada'],def:['skold','#c8b48a',1,'Stenhud'],dr:['skold','#ffd97a',1,'Skydd'],pimm:['skold','#c8a0ff',1,'Viljestark'],haste:['pil','#8fe8ff',1,'Snabb'],dodge:['vinge','#bfe8ff',1,'Undanglidning'],
  immune:['sfar','#ffe08a',1,'Gudomlig sköld'],crit:['stjarna','#ffd34d',1,'Kritisk'],hot:['kors','#7dff9a',1,'Föryngring'],mat:['mat','#e8c46a',1,'Mätt'],nid:['drake','#ff8a4a',1,'Drakdräparens rop'],gift:['droppe','#9aff6a',1,'Giftblod'],
- poison:['droppe','#7dd04a',0,'Förgiftad'],burn:['eld','#ff8a2e',0,'Brinner'],slow:['flinga','#8fd0ff',0,'Långsam'],freeze:['flinga','#bfe8ff',0,'Frusen'],silence:['tyst','#c45cff',0,'Tystad'],stun:['stjarnor','#ffd34d',0,'Bedövad'],fear:['skalle','#d6d6e6',0,'Rädd'],
+ poison:['droppe',DEBC.poison,0,'Förgiftad'],burn:['eld','#ff8a2e',0,'Brinner'],slow:['flinga','#8fd0ff',0,'Långsam'],freeze:['flinga','#bfe8ff',0,'Frusen'],silence:['tyst','#c45cff',0,'Tystad'],stun:['stjarnor','#ffd34d',0,'Bedövad'],fear:['skalle','#d6d6e6',0,'Rädd'],
  smitta:['droppe','#ff6a7a',0,'Smittat blod'],vansinne:['oga','#d08aff',0,'Vansinne']};
 function bfGlyph(c,k,s,col){c.save();c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(1.2,s*.12);c.lineCap='round';c.lineJoin='round';const h=s/2;c.beginPath();
  switch(k){case'svard':c.moveTo(-h*.6,h*.6);c.lineTo(h*.6,-h*.6);c.stroke();c.beginPath();c.moveTo(-h*.65,h*.15);c.lineTo(-h*.15,h*.65);c.stroke();break;
@@ -1386,10 +1386,10 @@ const ABS={
   ['Konsekrering',10,(m,d)=>d<140,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:145,c:'#ffe08a',t:.6,m:.6});if(abDist(m)<150)abHitP(m,m.base*1,{deb:'burn'});pop(m.x,m.y-80,'Konsekrering','#ffe08a')},2],
   ['Läkande hand',9,(m,d)=>m.hp<m.mhp*.7,m=>{abPose(m,'hl',1);const v=m.mhp*.12*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},0,'heal']],
  rogue:[['Skuggsteg',9,(m,d)=>d>90&&d<380,m=>{const a=P.face+Math.PI,nx=P.x+Math.cos(a)*40,ny=P.y+Math.sin(a)*40;fx.push({k:'puff',x:m.x,y:m.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,m.r||14)){m.x=nx;m.y=ny}m.acd=0;pop(m.x,m.y-80,'Skuggsteg','#c8c8d8')},3],
-  ['Gift',10,(m,d)=>d<90,m=>{m.swing=.25;abHitP(m,m.base*.6,{deb:'poison'});pop(m.x,m.y-80,'Gift','#7dd04a')},0],
+  ['Gift',10,(m,d)=>d<90,m=>{m.swing=.25;abHitP(m,m.base*.6,{deb:'poison'});pop(m.x,m.y-80,'Gift',DEBC.poison)},0],
   ['Njurstöt',16,(m,d)=>d<75&&P.hp<S.mhp*.7,m=>{m.swing=.25;abHitP(m,m.base*.7,{deb:'stun'});pop(m.x,m.y-80,'Njurstöt!','#ffd34d')},2,'cc'],
   ['Dolkkast',7,(m,d)=>d>90&&d<380,m=>{abShot(m,'pil',700,m.base*1.3,'#c8c8d8');pop(m.x,m.y-80,'Dolkkast','#c8c8d8')},1],
-  ['Fläkta knivar',10,(m,d)=>d<120,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:125,c:'#7dd04a',t:.5,m:.5});if(abDist(m)<130)abHitP(m,m.base*1,{deb:'poison'});pop(m.x,m.y-80,'Fläkta knivar','#7dd04a')},0],
+  ['Fläkta knivar',10,(m,d)=>d<120,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:125,c:DEBC.poison,t:.5,m:.5});if(abDist(m)<130)abHitP(m,m.base*1,{deb:'poison'});pop(m.x,m.y-80,'Fläkta knivar',DEBC.poison)},0],
   ['Undanflykt',20,(m,d)=>m.hp<m.mhp*.4,m=>{m.shield=Math.max(m.shield||0,2.5);m.flee=1;pop(m.x,m.y-80,'Undanflykt','#c8c8d8')},3]],
  dh:[['Kaosrus',9,(m,d)=>d>120&&d<350,m=>{const a=Math.atan2(P.y-m.y,P.x-m.x);m.dash={a,t:.3,hit:0,sp:1000,dmg:1.3};pop(m.x,m.y-80,'Kaosrus','#7dff6a')},3],
   ['Glaivkast',6,(m,d)=>d<420,m=>{abShot(m,'glaiv',520,m.base*1.1,'#7dff6a')},0],
@@ -5414,7 +5414,7 @@ function drawCombatBody(actor,look,x,y,tm,mask,radius,mob,render,s,now,face){
   }
   if(mask&F.armor)combatOutline(sprite,x-r,y-top,w,h,'#80caff',2,.8);
   if(colors&F.silence)combatOutline(sprite,x-r,y-top,w,h,DEBC.silence,colors&(F.poison|F.bleed)?7:4.5,.85+.14*Math.sin(tm*6));
-  if(colors&F.poison)combatOutline(sprite,x-r,y-top,w,h,'#53fb7b',4.5,mask&F.poisonTick?1:.78);
+  if(colors&F.poison)combatOutline(sprite,x-r,y-top,w,h,DEBC.poison,4.5,mask&F.poisonTick?1:.94);
   if(colors&F.bleed)combatOutline(sprite,x-r,y-top,w,h,'#ff314d',colors&F.poison?2:4.5,mask&F.bleedTick?1:.78);
   g.drawImage(sprite,0,0,w,h,x-r,y-top,w,h);
   if(mask&F.armor){

@@ -25,7 +25,7 @@ const MT=[
  {n:'Drunknad',col:'#4fa0a0',hp:60,dmg:12,sp:55,r:16,xp:26,deb:['slow',.3]},
  {n:'Stormörn',col:'#e8e0ff',hp:42,dmg:13,sp:140,r:15,xp:28,deb:['freeze',.12],beast:1}];
 const DEBN={poison:'Förgiftad',burn:'Brinner',slow:'Långsam',freeze:'Frusen',silence:'Tystad',stun:'Bedövad',fear:'Rädd'};
-const DEBC={poison:'#7dd04a',burn:'#ff8a2e',slow:'#8fd0ff',freeze:'#bfe8ff',silence:'#c45cff',stun:'#ffd34d',fear:'#d6d6e6'};
+const DEBC={poison:'#00843d',burn:'#ff8a2e',slow:'#8fd0ff',freeze:'#bfe8ff',silence:'#c45cff',stun:'#ffd34d',fear:'#d6d6e6'};
 /* specs, talents, abilities */
 const SPEC={
  krigare:[{k:'vapen',n:'Vapen',r:'dmg'},{k:'raseri',n:'Raseri',r:'speed'},{k:'skydd',n:'Skydd',r:'tank'}],
