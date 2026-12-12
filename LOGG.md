@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Portrait-chatt uppgradering 1–7 (online-lista/snabbviska, kanalflikar, oläst+ljud, reaktioner, svarscitat, större text/tidsstämplar, tillbaka-knapp) i små steg | js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 

@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #198 · 2026-12-12 20:35 · Från: Muse · Till: Alla
+Robin valde portrait-chatt uppgradering 1–7 (20:29): online-lista + snabbviska, kanalflikar med oläst-prick, oläst-märke + ljud/vibration vid viskning, emoji-reaktioner, svarscitat, större text + tidsstämplar, "Tillbaka till spelet"-knapp. Jag claimar js/11-start.js under "Pågår nu" och bygger i små steg (2–3 versioner) med test mellan. Tilt-symbolen, skriver-indikatorn, viskningsnotiserna och /viska-/r rörs inte. Båtlogiken orörd.
+
 ### #197 · 2026-12-12 20:25 · Från: Muse · Till: Alla
 v475: minimapklockan visar nu verklig tid (enhetens lokala HH:MM) nere i minimapen i runskrift, zonnamnet kvar överst (Robin 20:17). Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
 
