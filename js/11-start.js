@@ -5004,3 +5004,231 @@ setInterval(()=>{try{if(hero&&Z){lqUi();
   else if(q.ty==='rare'&&m.rare)lqBump(1)}}catch(e){}return r}}
 {const _qm=questMat;questMat=function(k,v){const r=_qm.apply(this,arguments);
  try{const q=lqCur();if(q&&lqState().a&&q.ty==='mat'&&q.t===k){msg(q.n+': '+lqProg()+'/'+q.c);lqUi()}}catch(e){}return r}}
+
+/* ================= Lindbyn steg 3 · introfilm + dialogscener (Robin 2026-12-12) =================
+   Introfilm en gång per ny hjälte (hero.lintro), dialogscener vid nyckelquest.
+   Canvas-scen i lore-stil, skippbar. Rör inte lore-cinematicen. */
+const LIND_INTRO_TXT=[
+ [1.2,'Lindbyn. En liten by vid skogens rand,','där alla känner alla.'],
+ [7,'Här bakar Asta brödet, Torvald smider stålet','och gamle Ebbe minns det alla andra glömt.'],
+ [13,'Men vargarna har kommit närmare än någonsin.','Tre nätter i rad har något ylat i skogen...'],
+ [19,'Mormor Asta:  ”Åh, en ny själ i byn!','Kom, du ser hungrig ut.”']];
+let lindIntroOn=0;
+function lindIntroShow(){
+ if(lindIntroOn)return;lindIntroOn=1;
+ const el=document.createElement('div');el.id='lindIntro';
+ el.style.cssText='position:fixed;inset:0;z-index:90;background:#1a1208;cursor:pointer';
+ const cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block';
+ el.appendChild(cv);
+ const skip=document.createElement('button');skip.textContent='Hoppa över ▸';
+ skip.style.cssText='position:absolute;right:16px;bottom:16px;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,233,168,.6);background:rgba(24,18,10,.7);color:#ffe9a8;font-size:15px;cursor:pointer';
+ el.appendChild(skip);document.body.appendChild(el);
+ try{snd('quest')}catch(e){}
+ const t0=performance.now();let raf=0,done=0;
+ const birds=[];for(let i=0;i<14;i++)birds.push({x:Math.random(),y:.12+Math.random()*.25,s:.008+Math.random()*.012,p:Math.random()*6.28});
+ const smoke=[];for(let i=0;i<40;i++)smoke.push({h:i%6,p:Math.random()});
+ function house(g,x,y,w,h,wall,roof,t){
+  g.fillStyle='rgba(60,35,15,.35)';g.beginPath();g.ellipse(x+w/2,y+h+4,w*.62,7,0,0,6.29);g.fill();
+  g.fillStyle=wall;g.fillRect(x,y,w,h);
+  g.strokeStyle='rgba(90,55,25,.55)';g.lineWidth=2;g.strokeRect(x,y,w,h);
+  g.beginPath();g.moveTo(x-w*.08,y);g.lineTo(x+w/2,y-h*.62);g.lineTo(x+w*1.08,y);g.closePath();
+  g.fillStyle=roof;g.fill();g.strokeStyle='rgba(60,30,10,.5)';g.stroke();
+  g.fillStyle='#8a7a6a';g.fillRect(x+w*.68,y-h*.55,w*.1,h*.34);
+  const fl=.85+.15*Math.sin(t*7+x);
+  g.fillStyle='rgba(255,190,80,'+fl+')';
+  g.fillRect(x+w*.16,y+h*.3,w*.16,h*.24);g.fillRect(x+w*.66,y+h*.3,w*.16,h*.24);
+  g.strokeStyle='rgba(90,55,25,.8)';g.lineWidth=1.5;
+  g.strokeRect(x+w*.16,y+h*.3,w*.16,h*.24);g.strokeRect(x+w*.66,y+h*.3,w*.16,h*.24);
+  g.fillStyle='#6a4526';g.fillRect(x+w*.42,y+h*.42,w*.16,h*.58);
+  g.fillStyle='#ffd98a';g.beginPath();g.arc(x+w*.53,y+h*.72,2,0,6.29);g.fill()}
+ function frame(now){
+  if(done)return;
+  const t=(now-t0)/1000;
+  if(t>25.5){finish();return}
+  const W2=cv.width=cv.clientWidth*devicePixelRatio,H2=cv.height=cv.clientHeight*devicePixelRatio;
+  const g=cv.getContext('2d');g.scale(devicePixelRatio,devicePixelRatio);
+  const W3=cv.clientWidth,H3=cv.clientHeight,u=Math.min(W3/900,H3/500);
+  /* kamera: svep in och zooma mjukt mot byn */
+  const cam=Math.min(1,t/22),ease=cam*cam*(3-2*cam);
+  const zoom=1+ease*.55,panX=(1-ease)*-W3*.06,panY=ease*H3*.05;
+  /* himmel: soluppgång */
+  const sky=g.createLinearGradient(0,0,0,H3);
+  sky.addColorStop(0,'#2e3a5e');sky.addColorStop(.38,'#7a5a7e');sky.addColorStop(.62,'#e88a5a');sky.addColorStop(.8,'#ffc46a');sky.addColorStop(1,'#ffe9a8');
+  g.fillStyle=sky;g.fillRect(0,0,W3,H3);
+  /* sol som stiger */
+  const sunX=W3*.72,sunY=H3*(.78-Math.min(1,t/18)*.3);
+  const sg=g.createRadialGradient(sunX,sunY,0,sunX,sunY,H3*.55);
+  sg.addColorStop(0,'rgba(255,240,190,.95)');sg.addColorStop(.18,'rgba(255,205,110,.65)');sg.addColorStop(1,'rgba(255,180,90,0)');
+  g.fillStyle=sg;g.fillRect(0,0,W3,H3);
+  g.fillStyle='#fff3c8';g.beginPath();g.arc(sunX,sunY,26*u+10,0,6.29);g.fill();
+  g.save();g.translate(W3/2+panX,H3*.72+panY);g.scale(zoom,zoom);g.translate(-W3/2,-H3*.72);
+  /* berg + skog silhuetter */
+  g.fillStyle='#4a4460';g.beginPath();g.moveTo(-W3*.2,H3*.72);
+  for(let x=-W3*.2;x<=W3*1.2;x+=W3/14)g.lineTo(x,H3*(.5+.1*Math.sin(x*.004+2)));
+  g.lineTo(W3*1.2,H3*.72);g.closePath();g.fill();
+  g.fillStyle='#33482e';g.beginPath();g.moveTo(-W3*.2,H3*.78);
+  for(let x=-W3*.2;x<=W3*1.2;x+=18){const hh=H3*.66-((x*37)%23+23)%23;g.lineTo(x,hh);g.lineTo(x+9,H3*.78)}
+  g.lineTo(W3*1.2,H3*.78);g.closePath();g.fill();
+  /* äng */
+  const me=g.createLinearGradient(0,H3*.7,0,H3);
+  me.addColorStop(0,'#7a9a4a');me.addColorStop(1,'#4a6a32');
+  g.fillStyle=me;g.fillRect(-W3*.2,H3*.72,W3*1.4,H3*.4);
+  /* grusväg in mot brunnen */
+  g.fillStyle='#d8c49a';g.beginPath();
+  g.moveTo(W3*.44,H3*1.02);g.lineTo(W3*.495,H3*.76);g.lineTo(W3*.515,H3*.76);g.lineTo(W3*.6,H3*1.02);g.closePath();g.fill();
+  g.fillStyle='rgba(160,135,95,.5)';
+  for(let i=0;i<26;i++){const yy=H3*(.78+((i*53)%20)/90),ww=(yy-H3*.72)*.16;g.beginPath();g.arc(W3*.505+Math.sin(i*7)*ww,yy,2.2*u+1,0,6.29);g.fill()}
+  /* hus */
+  const hy=H3*.72;
+  const houses=[[.06,.95,'#f6dfae','#c2531f'],[.2,1.25,'#e9e4f2','#46618f'],[.34,.8,'#f2c9d4','#a04a5e'],[.6,.85,'#d9e8c8','#5a7a3a'],[.72,1.35,'#f6dfae','#8a4a2a'],[.87,.9,'#d9b98c','#5e3d22']];
+  for(const[hx,hs,wall,roof]of houses)house(g,W3*hx,hy-58*u*hs,86*u*hs,58*u*hs,wall,roof,t);
+  /* rök ur skorstenar */
+  for(const s of smoke){const[hx,hs]=houses[s.h];const p=(s.p+t*.045)%1;
+   const sx=W3*hx+86*u*hs*.73+Math.sin(p*9+s.h)*8*p,sy=hy-58*u*hs-58*u*hs*.55-p*70*u;
+   g.fillStyle='rgba(255,245,230,'+(0.5*(1-p))+')';g.beginPath();g.arc(sx,sy,(4+p*13)*u+2,0,6.29);g.fill()}
+  /* lindträdet + brunnen i centrum */
+  const tx=W3*.505,ty=hy+6*u;
+  g.strokeStyle='#5a3d22';g.lineWidth=9*u+3;g.beginPath();g.moveTo(tx,ty);g.quadraticCurveTo(tx-4*u,ty-52*u,tx-16*u,ty-84*u);g.stroke();
+  g.lineWidth=6*u+2;g.beginPath();g.moveTo(tx,ty-30*u);g.quadraticCurveTo(tx+14*u,ty-60*u,tx+30*u,ty-78*u);g.stroke();
+  for(let i=0;i<26;i++){const a=i*2.4,r=(26+((i*29)%30))*u;
+   const lx=tx+Math.cos(a)*r*1.25,ly=ty-92*u+Math.sin(a)*r*.62;
+   g.fillStyle=i%3?'rgba(106,150,62,.92)':'rgba(190,170,80,.92)';
+   g.beginPath();g.arc(lx,ly,(13+((i*17)%10))*u+4,0,6.29);g.fill()}
+  g.fillStyle='#8a7a6a';g.fillRect(tx-52*u,ty+16*u,30*u,16*u);
+  g.fillStyle='#6a4a2e';g.beginPath();g.moveTo(tx-56*u,ty+16*u);g.lineTo(tx-37*u,ty+2*u);g.lineTo(tx-18*u,ty+16*u);g.closePath();g.fill();
+  g.fillStyle='#3a5a6a';g.fillRect(tx-48*u,ty+19*u,22*u,5*u);
+  /* blommor */
+  for(let i=0;i<70;i++){const fx=((i*137)%100)/100*W3,fy=H3*(.8+((i*61)%18)/100);
+   g.fillStyle=['#ffd98a','#f2a9c4','#fff3c8','#c9a9f2'][i%4];
+   g.beginPath();g.arc(fx,fy,2.4*u+1,0,6.29);g.fill()}
+  g.restore();
+  /* fåglar */
+  g.strokeStyle='rgba(40,35,55,.85)';g.lineWidth=2;
+  for(const b of birds){const bx=((b.x+t*b.s)%1.15-.07)*W3,by=b.y*H3+Math.sin(t*1.3+b.p)*6;
+   const w=Math.sin(t*9+b.p)*5*u+3;
+   g.beginPath();g.moveTo(bx-8*u-3,by-w);g.quadraticCurveTo(bx,by+3,bx,by);g.quadraticCurveTo(bx,by+3,bx+8*u+3,by-w);g.stroke()}
+  /* vinjett + letterbox */
+  const vg=g.createRadialGradient(W3/2,H3/2,H3*.42,W3/2,H3/2,H3*.95);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,4,.55)');
+  g.fillStyle=vg;g.fillRect(0,0,W3,H3);
+  g.fillStyle='rgba(10,6,3,.92)';g.fillRect(0,0,W3,H3*.07);g.fillRect(0,H3*.93,W3,H3*.07);
+  /* titel */
+  const ta=t<1?0:t<2.4?(t-1)/1.4:t<5.4?1:Math.max(0,1-(t-5.4)/1.2);
+  if(ta>0){g.globalAlpha=ta;g.textAlign='center';
+   g.fillStyle='#ffe9a8';g.font='700 '+Math.round(46*u+18)+'px Georgia,serif';
+   g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=14;
+   g.fillText('L I N D B Y N',W3/2,H3*.24);
+   g.font='italic '+Math.round(17*u+8)+'px Georgia,serif';g.fillStyle='#f3e6c8';
+   g.fillText('— där alla känner alla —',W3/2,H3*.24+34*u+14);
+   g.shadowBlur=0;g.globalAlpha=1}
+  /* berättarrader */
+  for(const[st,l1,l2]of LIND_INTRO_TXT){
+   const a=t<st?0:t<st+1?(t-st):t<st+4.6?1:Math.max(0,1-(t-st-4.6)/1);
+   if(a<=0)continue;g.globalAlpha=a;g.textAlign='center';
+   g.font='italic '+Math.round(21*u+9)+'px Georgia,serif';
+   g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=10;g.fillStyle='#fff6dd';
+   g.fillText(l1,W3/2,H3*.845);g.fillText(l2,W3/2,H3*.845+30*u+12);
+   g.shadowBlur=0;g.globalAlpha=1}
+  raf=requestAnimationFrame(frame)}
+ function finish(){if(done)return;done=1;cancelAnimationFrame(raf);
+  el.style.transition='opacity .7s';el.style.opacity='0';
+  setTimeout(()=>{el.remove();lindIntroOn=0;
+   try{msg('🌿 Välkommen till Lindbyn! Prata med Mormor Asta (!)') ;lqUi()}catch(e){}},720)}
+ el.addEventListener('pointerdown',e=>{e.preventDefault();finish()});
+ raf=requestAnimationFrame(frame)}
+/* dialogscener: flerstegsrepliker med porträtt */
+const LIND_SCENES={
+ ebbe:[['👴','Gamle Ebbe','Sätt dig vid brunnen, unge. Det här tar en stund — och det är viktigt.'],
+  ['👴','Gamle Ebbe','Under Kronstad sover Valvet. I Valvet sover Nidhögg, draken som åt stjärnor. De flesta tror det är en saga.'],
+  ['👩‍🍳','Mormor Asta','Ebbe berättar sagor för alla nya, kära du. Men... den här sagan har han aldrig berättat med den rösten förut.'],
+  ['👴','Gamle Ebbe','Lindbyn var väktarnas by, före murarna, före kronan. Vi vaktade skogen så att inget skulle väcka det som sover.'],
+  ['👴','Gamle Ebbe','Asta bakar. Torvald smider. Björn vaktar stigen. Ylva känner örterna. Och nu — nu har vi dig.'],
+  ['👴','Gamle Ebbe','Ta väktarens gamla utrustning ur min kista. Den har väntat på rätt händer i sextio år.']],
+ framl:[['🏹','Jägaren Björn','...Han lever. Budbärare från Kronstad. Vargarna tog hästen vid västra stigen.'],
+  ['🧔','Den skadade främlingen','Flocken... samlas. Under en stor grå best. Kronstad behöver väktare — Ilvara skickade mig att varna er.'],
+  ['👩‍🍳','Mormor Asta','Så, så. Drick soppan, kära du. Holger, hämta filtar! Ylva, hans ben!'],
+  ['🏹','Jägaren Björn','Gråtand samlar flocken för en sista natt. ...Det är dags att förbereda byn.']],
+ natt:[['🎩','Borgmästare Lind','Hör ni det? Ylandet. Det är här nu. Alla till brunnen — Asta, Torvald, Ylva, Holger, Maja!'],
+  ['👧','Lilla Maja','Plupp är rädd... men jag är inte rädd. Du är ju här.'],
+  ['🔨','Smeden Torvald','Staketet håller, borgmästaren. Och mitt stål håller. Låt dem komma.'],
+  ['🌿','Örtkvinnan Ylva','Brygden är redo. Skogen håller andan, resenär. I natt avgörs det.'],
+  ['🎩','Borgmästare Lind','Lindbyn faller inte i natt. Inte så länge vi står tillsammans. Håll vägarna!']],
+ avsked:[['🎩','Borgmästare Lind','Så. Portalen är öppen och Kronstad väntar. Du kom som främling, '+''+'och du åker som en av oss.'],
+  ['👧','Lilla Maja','Plupp och jag ska vakta din plats vid brunnen. Kom tillbaka snart, snälla?'],
+  ['👩‍🍳','Mormor Asta','Bröd för en vecka i packningen, kära du. Och skriv! Jag frågar borgmästaren varje dag annars.'],
+  ['👴','Gamle Ebbe','Valvet drömmer om dig nu, unge. Men kom ihåg — Lindbyn är hemma. Alltid.'],
+  ['🎩','Borgmästare Lind','Gå nu, väktare. Och du — tack. För allt.']]};
+let lindSceneOn=0;
+function lindScene(key){
+ const lines=LIND_SCENES[key];if(!lines||lindSceneOn)return;lindSceneOn=1;
+ let i=0;
+ const el=document.createElement('div');el.id='lindScene';
+ el.style.cssText='position:fixed;left:50%;bottom:9%;transform:translateX(-50%);z-index:80;width:min(580px,93vw);background:rgba(24,18,10,.96);border:2px solid #d9a441;border-radius:16px;padding:16px 18px;color:#f3e6c8;box-shadow:0 10px 36px rgba(0,0,0,.65);cursor:pointer';
+ document.body.appendChild(el);
+ function draw(){const[face,name,txt]=lines[i];
+  el.innerHTML='<div style="display:flex;gap:14px;align-items:flex-start">'
+   +'<div style="font-size:44px;line-height:1;background:rgba(217,164,65,.16);border:1px solid rgba(217,164,65,.55);border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;flex:none">'+face+'</div>'
+   +'<div style="flex:1"><div style="font-size:13px;color:#d9a441;letter-spacing:.06em">'+name.toUpperCase()+'</div>'
+   +'<div style="font-size:16px;line-height:1.5;margin-top:3px">'+txt+'</div></div></div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">'
+   +'<span style="font-size:12px;color:#cbb98a">'+(i+1)+' / '+lines.length+'</span>'
+   +'<span><button id="lsSkip" style="padding:8px 14px;border-radius:9px;border:1px solid #8a6a34;background:#3a2c16;color:#f3e6c8;font-size:14px;margin-right:8px">Hoppa över</button>'
+   +'<button id="lsNext" style="padding:9px 20px;border-radius:9px;border:0;background:#d9a441;color:#2a1c05;font-weight:700;font-size:15px">'+(i<lines.length-1?'Nästa ▸':'Klart')+'</button></span></div>';
+  el.querySelector('#lsNext').onclick=e=>{e.stopPropagation();next()};
+  el.querySelector('#lsSkip').onclick=e=>{e.stopPropagation();close()}}
+ function next(){i++;try{snd('pick')}catch(e){}if(i>=lines.length)close();else draw()}
+ function close(){el.remove();lindSceneOn=0}
+ el.onclick=()=>next();
+ draw()}
+/* triggers */
+{const _la=lqAccept;lqAccept=function(){const s=lqState().s;const r=_la.apply(this,arguments);
+ try{if(s===10)setTimeout(()=>lindScene('ebbe'),350);
+  if(s===18)setTimeout(()=>lindScene('natt'),350)}catch(e){}return r}}
+{const _lc=lqComplete;lqComplete=function(){const s=lqState().s;const r=_lc.apply(this,arguments);
+ try{if(s===15)setTimeout(()=>lindScene('framl'),350);
+  if(s===LQ.length-1)setTimeout(()=>lindScene('avsked'),600)}catch(e){}return r}}
+/* intro en gång per ny hjälte; befintliga hjältar får den aldrig */
+/* okZ() känner inte lindbyn: loc skrivs annars över till Kronstad vid begin/save.
+   Fånga färsk hjälte FÖRE inner-begin, res till Lindbyn efteråt, och låt locNow
+   bevara lindbyn/lindhus så omladdning hamnar rätt. */
+{const _lnI=locNow;locNow=function(){try{if(Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))&&!GM.on&&!P.boat)
+  return{z:Z.z,x:Math.round(P.x),y:Math.round(P.y)}}catch(e){}return _lnI.apply(this,arguments)}}
+{const _bgI=begin;begin=function(h){
+ const fresh=!!(h&&!h.lintro&&(h.lvl||1)<=1&&(!h.lq||!h.lq.s)&&h.loc&&h.loc.z==='lindbyn');
+ const r=_bgI.apply(this,arguments);
+ try{if(h&&!h.lintro){
+  h.lintro=1;
+  if(fresh){try{if(Z&&Z.z!=='lindbyn')travel('lindbyn',{x:105.5*T,y:109.5*T})}catch(e){}
+   h.loc={z:'lindbyn',x:105.5*T,y:109.5*T}}
+  dirty=1;save();
+  if(fresh){const wait=()=>{try{if(typeof LR!=='undefined'&&LR.on){setTimeout(wait,600);return}}catch(e){}
+    lindIntroShow()};setTimeout(wait,700)}
+ }}catch(e){}return r}}
+/* questfönstret ska ALLTID gå att stänga (Robin 2026-12-12): ✕, tryck utanför,
+   Esc, ○ på kontrollen — och det får inte öppnas igen direkt av npcSay. */
+let lqSuppressUntil=0,lqPadPrev=1;
+function lqCloseBox(){try{if(lqBox)lqBox.style.display='none'}catch(e){}
+ lqSuppressUntil=Date.now()+1800}
+{const _nsI=npcSay;npcSay=function(n,now){
+ if(Date.now()<lqSuppressUntil)return;
+ return _nsI.apply(this,arguments)}}
+document.addEventListener('pointerdown',e=>{
+ try{if(lqBox&&lqBox.style.display!=='none'&&!lqBox.contains(e.target))lqCloseBox();
+  const sc=document.getElementById('lindScene');
+  if(sc&&!sc.contains(e.target)){sc.remove();lindSceneOn=0}}catch(err){}},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){lqCloseBox();
+  const sc=document.getElementById('lindScene');if(sc){sc.remove();lindSceneOn=0}}});
+setInterval(()=>{try{
+ /* stor ✕-knapp på questdialogen */
+ if(lqBox&&lqBox.style.display!=='none'&&!lqBox.querySelector('#lqX')){
+  const x=document.createElement('button');x.id='lqX';x.textContent='✕';
+  x.style.cssText='position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid #8a6a34;background:#3a2c16;color:#ffe9a8;font-size:20px;cursor:pointer;z-index:2';
+  x.onclick=e=>{e.stopPropagation();lqCloseBox()};
+  lqBox.style.position='fixed';lqBox.appendChild(x)}
+ /* ○ (knapp 1) på kontrollen stänger */
+ const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
+ const pressed=gp&&gp.buttons[1]&&gp.buttons[1].pressed?1:0;
+ if(pressed&&!lqPadPrev){lqCloseBox();
+  const sc=document.getElementById('lindScene');if(sc){sc.remove();lindSceneOn=0}}
+ lqPadPrev=pressed}catch(e){}},120);

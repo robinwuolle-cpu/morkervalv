@@ -45,6 +45,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v439 · 2026-12-12 · Muse · Lindbyn steg 3: introfilm + dialogscener + questfönster-fix
+
+**Kategorier:** Lindbyn, Nybörjare, Buggfix
+
+**Ändringar:**
+- Introfilm för nya hjältar (ca 25 s, skippbar med tryck/knapp): soluppgång över Lindbyn, kamera sveper in över hus/brunn/lindträd, rök ur skorstenar, fåglar, berättarrader och Asta välkomnar. Visas en gång per hjälte (hero.lintro, fixHero bevarar); befintliga hjältar får den aldrig.
+- Dialogscener med porträtt och flerstegsrepliker vid Ebbes berättelse (quest 11), den skadade främlingen (16), före Vargarnas natt (19) och avskedet till Kronstad (21).
+- Buggfix: okZ() känner inte lindbyn, så nya hjältars loc skrevs över till Kronstad vid begin/save och de hamnade i Kronstad i stället för Lindbyn. Nu fångas färsk hjälte före begin, reser till Lindbyn, locNow bevarar lindbyn/lindhus och fixHero accepterar dem.
+- Buggfix (Robin): questfönstret gick inte att stänga. Nu stor ✕-knapp, tryck utanför, Esc på PC och ○ på kontrollen stänger alltid, och fönstret öppnas inte igen direkt av npcSay (1,8 s spärr). Questet ligger kvar i trackern.
+
+**Att veta:** Probe-verifierat: ny hjälte får intro i Lindbyn och kan skippa, befintlig hjälte får ingen, alla fyra dialogscener triggar, questfönstret stängs med ✕/Esc/utanför/○, inga sidfel.
+
+**Filer:** js/11-start.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json
 ### v438 · 2026-12-11 · Muse · Lindbyn steg 2: questkedja 1-20
 
 **Kategorier:** Quest, Lindbyn, Nybörjare
