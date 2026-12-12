@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Transmog-panelen hos barberaren: unika utseenden, namn i färg, pilar per slot, spara alla + gemensam preview | js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
