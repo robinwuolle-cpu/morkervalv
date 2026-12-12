@@ -24,7 +24,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 ## Pågår nu
 
 | Vem | Vad | Filer | Sedan |
-| ChatGPT | Fler stridseffekter | `js/11-start.js`, `js/combat-effects.js` | 2026-12-12 |
 |---|---|---|---|
 
 ## Att göra (från Robin)
@@ -46,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v441 · 2026-12-12 · ChatGPT · Stridseffekter och dynamiska sköldar
+
+Ny js/combat-effects.js för statusar, läkning, rörelse, träffar, avbrott, raseri och låg hälsa. Absorptionssköldar spricker i steg, immunitet är hel. Rötter, Garrott, Förbannelse och Åskvåg särskiljs grafiskt utan ändrade stridsvärden. Hjältar använder look och lägermonster befintlig mhp-synk. Testat i test.html med Chromium, simulerad medspelare, paladin i Kronstad och node --check. Inte testat mellan två riktiga konton.
+
 ### v440 · 2026-12-12 · ChatGPT · Stridseffekter från v413
 
 Återställt stenstaty, gyllene bubbla, gift, blödning och iseffekter ovanpå v439. Tystnad ger en pulserande lila kontur. Kontrollerat med node --check och visuell rendering i test.html med paladin och skelett.

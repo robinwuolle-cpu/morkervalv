@@ -1003,7 +1003,7 @@ function drawHjRings(m,tm){const left=(m.hjU-performance.now())/1000;if(left<=0)
 {const _vw=v5World;v5World=function(tm){_vw.apply(this,arguments);try{hjPeers();for(const h of HJ)drawHammer(h,tm);for(const m of mobs)if(!m.dead&&m.hjU)drawHjRings(m,tm)}catch(e){}}}
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{for(const h of HJ)h.t+=dt||0;for(let i=HJ.length-1;i>=0;i--)if(HJ[i].t>1)HJ.splice(i,1);
  // lamslagen: kan inte röra sig eller slå, och slutar kasta besvärjelser
- for(const m of mobs)if(m.hjU&&!m.dead&&performance.now()<m.hjU){m.db=m.db||{};if(!m.db.stun||m.db.stun.t<.2)m.db.stun={t:.3,dps:0,tk:.5};m.cast=null;m.casting=0}}catch(e){}}}
+ for(const m of mobs)if(m.hjU&&!m.dead&&performance.now()<m.hjU){m.db=m.db||{};if(!m.db.stun||m.db.stun.t<.2)m.db.stun={t:.3,dps:0,tk:.5};if(m.cast||m.casting)fxMark(m,"interrupt");m.cast=null;m.casting=0}}catch(e){}}}
 if(typeof SFX!=='undefined'){SFX.hammer=(t,o)=>{const v=o?o.v:1;[0,7,12].forEach((s,i)=>aTone(t,523*2**(s/12),.35,{v:.03*v,a:.08,rv:.4}));aNoise(t+.28,.3,{ft:'lowpass',f:1400,v:.4*v,pan:o&&o.pan});aTone(t+.28,150,.35,{v:.2*v,f2:50});aTone(t+.3,1568,.9,{v:.05*v,rv:.6});aTone(t+.3,2093,.7,{v:.035*v,rv:.6})};GAP.hammer=300}
 
 /* =================== raid-analysen som liten flyttbar ruta så man kan chatta samtidigt =================== */
@@ -1369,7 +1369,7 @@ arSpawnBot=function(Zn,bo){const D=bo.pve?arPveD(bo.pve):(ABD[bo.dk]||ABD.normal
 // klassens förmågor: [namn, nedkylning, villkor, utförande, talentrad] — talentrad 0-3:
 // boten måste ha minst 1 poäng i den raden (arBotBuild) för att använda förmågan
 function abDist(m){return Math.hypot(P.x-m.x,P.y-m.y)}
-function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(!losClear(m.x,m.y,P.x,P.y))return 0;if(o.ab!==0&&d>m.base*1.05)d*=(S.abm||1);if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
+function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(!losClear(m.x,m.y,P.x,P.y))return 0;if(o.ab!==0&&d>m.base*1.05)d*=(S.abm||1);if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;fxMark(P,'crit');if(!SETG.lowfx)addShake(3);pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
 function abShot(m,k,spd,dmg,col,o){let tx=P.x,ty=P.y-12;if(m.D&&m.D.sm>=2){const t=Math.hypot(P.x-m.x,P.y-m.y)/spd;tx+=(m._pvx||0)*t*.85;ty+=(m._pvy||0)*t*.85}const a=Math.atan2(ty-(m.y-30),tx-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
 function abPose(m,k,dur){m.lk.pa=k;m.paT=performance.now()+dur*1000;m._paK=null;m._paS=null}
 const ABS={
@@ -1414,7 +1414,7 @@ const ABS={
   ['Själsdränering',12,(m,d)=>d<300&&m.hp<m.mhp*.8,m=>{fx.push({k:'beam',x1:m.x,y1:m.y-30,x2:P.x,y2:P.y-20,c:'#c77dff',t:.6,m:.6});abHitP(m,m.base*1.2);const v=m.base*1.2;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},3,'heal'],
   ['Kaosbult',9,(m,d)=>d<420,m=>{m.cast={n:'Kaosbult',t:.7,go:m2=>abShot(m2,'big',480,m2.base*2.1,'#7dff4a',{big:1})};pop(m.x,m.y-80,'Kaosbult','#7dff4a')},2,'burst'],
   ['Tystnad',18,(m,d)=>d<300&&m.D.sm>=1,m=>{applyPDeb('silence');pop(P.x,P.y-90,'Tystad','#c45cff')},1,'cc']],
- druid:[['Rötter',12,(m,d)=>d<300,m=>{applyPDeb('freeze');fx.push({k:'ring',x:P.x,y:P.y,r:40,c:'#9be07a',t:.6,m:.6});pop(P.x,P.y-90,'Rötter','#9be07a');m.flee=1},1,'cc'],
+ druid:[['Rötter',12,(m,d)=>d<300,m=>{fxTaggedDebuff('freeze','root');fx.push({k:'ring',x:P.x,y:P.y,r:40,c:'#9be07a',t:.6,m:.6});pop(P.x,P.y-90,'Rötter','#9be07a');m.flee=1},1,'cc'],
   ['Föryngring',10,(m,d)=>m.hp<m.mhp*.7&&!m.hot,m=>{m.hot=6;pop(m.x,m.y-80,'Föryngring','#7dff9a')},3,'heal'],
   ['Stjärnfall',10,(m,d)=>d<380,m=>{m.cast={n:'Stjärnfall',t:.5,go:m2=>{const x=P.x,y=P.y;fx.push({k:'ring',x,y,r:90,c:'#c8b8ff',t:.6,m:.6});setTimeout(()=>{fx.push({k:'boom',x,y,r:90,t:.45,m:.45});if(Math.hypot(P.x-x,P.y-y)<90)abHitP(m2,m2.base*1.8)},500)}};pop(m.x,m.y-80,'Stjärnfall','#c8b8ff')},2,'burst']]};
 // rulla och parera
@@ -1477,9 +1477,9 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
 {const _ai=mobAI;mobAI=function(m,dt){if(m&&m.ai)return arBotAI(m,dt);return _ai.apply(this,arguments)}}
 // spelarens träffar: botten kan parera, blockera och undvika med rullning
 {const _hb=hitMob;hitMob=function(m,d,o){if(!m||!m.ai||m.dead||(o&&(o.dot||o.ub)))return _hb.apply(this,arguments);
- if(m.shield>0){pop(m.x,m.y-60,'Immun','#ffe08a');return}if(m.rollImm>0){pop(m.x,m.y-60,'Undvek','#bfe8ff');return}
- if(m.par){if(m.par.t<.3){m.par=null;m.parCd=Math.min(m.parCd,.8);pop(m.x,m.y-80,'Parerat!','#ffe38a');addShake(4);if(m.D.sm>=1){applyPDeb('stun');abHitP(m,m.base*1.2)}return}pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.3,o)}
- if(Math.random()<(S.dodge||0)){pop(m.x,m.y-60,'Undvek','#bfe8ff');return}if(m.C.sh&&Math.random()<(S.block||0)){pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.5,o)}
+ if(m.shield>0){pop(m.x,m.y-60,'Immun','#ffe08a');return}if(m.rollImm>0){fxMark(m,'dodge');pop(m.x,m.y-60,'Undvek','#bfe8ff');return}
+ if(m.par){if(m.par.t<.3){m.par=null;m.parCd=Math.min(m.parCd,.8);fxMark(m,'parry');pop(m.x,m.y-80,'Parerat!','#ffe38a');addShake(4);if(m.D.sm>=1){applyPDeb('stun');abHitP(m,m.base*1.2)}return}fxMark(m,'block');pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.3,o)}
+ if(Math.random()<(S.dodge||0)){fxMark(m,'dodge');pop(m.x,m.y-60,'Undvek','#bfe8ff');return}if(m.C.sh&&Math.random()<(S.block||0)){fxMark(m,'block');pop(m.x,m.y-70,'Blockerat','#d9d9d9');return _hb.call(this,m,(+d)*.5,o)}
  return _hb.apply(this,arguments)}}
 // botten skjuter: undvik genom att röra dig eller rulla
 function abShotTick(dt){for(const s of BSH){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;if(solid(s.x,s.y+10)){s.l=0;if(s.big)fx.push({k:'boom',x:s.x,y:s.y,r:80,t:.4,m:.4})}
@@ -1669,7 +1669,7 @@ const UTG=[];
 function urTel(o){UTG.push(Object.assign({t:o.m||1.4},o))}
 function urInside(o,x,y){if(o.k==='circle')return Math.hypot(x-o.x,(y-o.y)/.62)<o.r;if(o.k==='ring')return Math.hypot(x-o.x,(y-o.y)/.62)<o.r;if(o.k==='line'){const dx=Math.cos(o.a),dy=Math.sin(o.a),rx=x-o.x,ry=y-o.y,al=rx*dx+ry*dy,pe=Math.abs(-rx*dy+ry*dx);return al>0&&al<o.len&&pe<o.w}
  if(o.k==='cone'){const d=Math.hypot(x-o.x,y-o.y);if(d>o.r)return false;let da=Math.atan2(y-o.y,x-o.x)-o.a;da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<o.sp}return false}
-function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(P.dead<=0&&urInside(o,P.x,P.y)&&(!o.dmg||losClear(o.x,o.y,P.x,P.y))){hurtP(o.dmg);if(o.deb)applyPDeb(o.deb)}fx.push({k:'boom',x:o.k==='line'?o.x+Math.cos(o.a)*o.len/2:o.x,y:o.k==='line'?o.y+Math.sin(o.a)*o.len/2:o.y,r:o.r||60,t:.35,m:.35});if(o.cb)try{o.cb()}catch(e){}}}
+function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(P.dead<=0&&urInside(o,P.x,P.y)&&(!o.dmg||losClear(o.x,o.y,P.x,P.y))){hurtP(o.dmg);if(o.deb)fxTaggedDebuff(o.deb,o.fxTag)}fx.push({k:'boom',x:o.k==='line'?o.x+Math.cos(o.a)*o.len/2:o.x,y:o.k==='line'?o.y+Math.sin(o.a)*o.len/2:o.y,r:o.r||60,t:.35,m:.35});if(o.cb)try{o.cb()}catch(e){}}}
  for(let i=UTG.length-1;i>=0;i--)if(UTG[i].done)UTG.splice(i,1)}
 {const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!Z||!vdz(Z.z))return;try{for(const o of UTG){const k=1-o.t/(o.m||1.4);g.save();g.fillStyle='rgba(255,60,30,'+(.14+.16*k)+')';g.strokeStyle='rgba(255,90,50,.85)';g.lineWidth=2;
   if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.fill()}
@@ -1712,7 +1712,7 @@ function urBoss(m,dt,d){for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Mat
  else if(m.ub===4){// Mossbrand: trampstorm framåt, fallande träd, rötter
   if(urCD(m,'tr',7,3)){say('Trampstorm!');urTel({k:'cone',x:m.x,y:m.y,a,r:230,sp:.75,m:1.2,dmg:m.dmg*2})}
   if(urCD(m,'ft',12,7)){say('Fallande träd!');for(let i=0;i<4;i++)urTel({k:'circle',x:P.x+(Math.random()-.5)*220,y:P.y+(Math.random()-.5)*140,r:58,m:1.6,dmg:m.dmg*2.2})}
-  if(f<.5&&urCD(m,'ro',14,0)){say('Rötter!','#9be07a');applyPDeb('freeze')}}
+  if(f<.5&&urCD(m,'ro',14,0)){say('Rötter!','#9be07a');fxTaggedDebuff('freeze','root')}}
  else if(m.ub===5){// Svartvinge: fjäderstorm, dykattack, korpar, flyger upp vid halva livet
   if(urCD(m,'fs',8,4)){say('Fjäderstorm!');for(let i=0;i<6;i++){const aa=i/6*6.28;urTel({k:'circle',x:P.x+Math.cos(aa)*110,y:P.y+Math.sin(aa)*70,r:50,m:1.4,dmg:m.dmg*1.4})}urTel({k:'circle',x:P.x,y:P.y,r:50,m:1.6,dmg:m.dmg*1.4})}
   if(urCD(m,'dy',16,9)){say('Dykattack!');urTel({k:'line',x:m.x,y:m.y,a,len:480,w:32,m:1.4,dmg:m.dmg*2.4})}
@@ -1732,7 +1732,7 @@ function urQuad(m,tm,o){const L=faceX(m)<m.x?-1:1,mv=Math.hypot(m.x-(m._ux||m.x)
  const hx=bx*.95,hy=ly-o.bh*.75-o.nh;g.strokeStyle=F(o.c);g.lineWidth=o.nw||8;g.beginPath();g.moveTo(bx*.6,ly-o.bh*.5);g.lineTo(hx,hy);g.stroke();
  g.fillStyle=F(o.c);g.beginPath();g.ellipse(hx+3,hy,o.hs,o.hs*.8,.2,0,7);g.fill();g.beginPath();g.ellipse(hx+o.hs+o.sn*.4,hy+2,o.sn*.6,o.hs*.45,.15,0,7);g.fill();
  g.fillStyle=F(o.nose||'#1a1210');g.beginPath();g.arc(hx+o.hs+o.sn,hy+2,1.8,0,7);g.fill();
- g.fillStyle=m.ub?'#ff3a2a':'#1a1210';g.beginPath();g.arc(hx+o.hs*.6,hy-o.hs*.25,1.6,0,7);g.fill();if(m.ub){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,80,40,.6)';g.beginPath();g.arc(hx+o.hs*.6,hy-o.hs*.25,4,0,7);g.fill();g.restore()}
+ g.fillStyle=(m.ub||fxGear?.rage)?'#ff3a2a':'#1a1210';g.beginPath();g.arc(hx+o.hs*.6,hy-o.hs*.25,1.6,0,7);g.fill();if(m.ub||fxGear?.rage){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,80,40,.6)';g.beginPath();g.arc(hx+o.hs*.6,hy-o.hs*.25,4,0,7);g.fill();g.restore()}
  if(o.ears){g.fillStyle=F(o.c);for(const ex of [-1,1]){g.beginPath();g.moveTo(hx+ex*2-1,hy-o.hs*.7);g.lineTo(hx+ex*2+(o.ears==='round'?2:1),hy-o.hs*.7-(o.ears==='round'?4:8));g.lineTo(hx+ex*2+4,hy-o.hs*.6);g.closePath();g.fill()}}
  if(o.antl){g.strokeStyle=F(o.antlc||'#d8c8a0');g.lineWidth=2.2;for(const ex of [0,3]){const bx2=hx-1+ex,by2=hy-o.hs*.7;if(o.antl==='palm'){g.fillStyle=F(o.antlc||'#c8b088');g.beginPath();g.moveTo(bx2,by2);g.quadraticCurveTo(bx2-14,by2-6,bx2-20,by2-16);g.lineTo(bx2-14,by2-14);g.lineTo(bx2-12,by2-20);g.lineTo(bx2-7,by2-14);g.lineTo(bx2-4,by2-20);g.lineTo(bx2-1,by2-12);g.quadraticCurveTo(bx2+2,by2-6,bx2,by2);g.fill()}
    else{g.beginPath();g.moveTo(bx2,by2);g.lineTo(bx2-4,by2-10);g.lineTo(bx2-2,by2-18);g.moveTo(bx2-4,by2-10);g.lineTo(bx2-10,by2-14);g.moveTo(bx2-3,by2-15);g.lineTo(bx2+3,by2-20);g.stroke()}}}
@@ -1743,7 +1743,7 @@ function urBird(m,tm){const L=faceX(m)<m.x?-1:1,fl=m.hit>0,F=c=>fl?'#ffffff':c,s
  g.save();g.translate(m.x,m.y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,2,10*sc,3*sc,0,0,7);g.fill();g.translate(0,y0*sc);g.scale(L*sc,sc);
  g.fillStyle=F(m.vbird?m.vbird.bc:m.ub?'#1a1424':'#24242e');for(const sd of [-1,1]){g.save();g.scale(1,sd);g.beginPath();g.moveTo(-2,-2);g.quadraticCurveTo(-10,-14-wf*8,-24,-10-wf*12);g.lineTo(-18,-6-wf*6);g.lineTo(-20,-2-wf*4);g.quadraticCurveTo(-8,0,-2,2);g.fill();g.restore()}
  g.beginPath();g.ellipse(0,0,10,6,0,0,7);g.fill();g.beginPath();g.moveTo(-9,0);g.lineTo(-17,-4);g.lineTo(-17,4);g.closePath();g.fill();g.beginPath();g.arc(9,-3,4.5,0,7);g.fill();
- g.fillStyle=F('#d8b040');g.beginPath();g.moveTo(13,-3);g.lineTo(19,-1);g.lineTo(13,0);g.fill();g.fillStyle=m.vbird?m.vbird.be:m.ub?'#c45cff':'#ff3a2a';g.beginPath();g.arc(10.5,-4,1.2,0,7);g.fill();
+ g.fillStyle=F('#d8b040');g.beginPath();g.moveTo(13,-3);g.lineTo(19,-1);g.lineTo(13,0);g.fill();g.fillStyle=fxGear?.rage?'#ff1600':m.vbird?m.vbird.be:m.ub?'#c45cff':'#ff3a2a';g.beginPath();g.arc(10.5,-4,1.2,0,7);g.fill();
  if(m.ub){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,2,0,0,30);gl.addColorStop(0,'rgba(180,90,255,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(-30,-30,60,60);g.restore();g.fillStyle='#d9a441';g.beginPath();g.moveTo(6,-7);g.lineTo(7,-11);g.lineTo(9,-8);g.lineTo(11,-12);g.lineTo(12,-7);g.fill()}
  g.restore()}
 const URD={[UW]:{c:'#6f6e72',belly:'#a8a6aa',bl:30,bh:14,lh:13,nh:3,hs:6,sn:6,ears:'pt',tl:16,tw:5,tail:'#5a5a60',lw:3.5},
@@ -1927,7 +1927,7 @@ function vdInit(m){m.vm=1;m.urInit=1;const D=VD[Z.z];const c=Z.camps.find(x=>x.i
 function vdAdd(t,x,y,lv){const m=mkMobFrom(t,lv,x,y,{});m.urAdd=1;m.urInit=1;m.vm=1;m.aggro=1;m.el=1;m.mhp*=2;m.hp=m.mhp;m.dmg=vdDmg(lv,t);m.xp=0;m.rewarded=1;if(MT[t].rng){m.ranged=1;m.cast=1.5}mobs.push(m);return m}
 // bossarnas mekaniker byggs av byggklossar
 function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.hp/m.mhp,a=Math.atan2(P.y-m.y,P.x-m.x),say=(t,c)=>{try{faSay(t)}catch(e){}return pop(m.x,m.y-m.r*2-40,t,c||'#ff8a5a')},z=Z.z;
- if(m.vchan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){m.vchan=0;m.sp=m.sp0||m.sp;pop(m.x,m.y-m.r*2-40,'Avbruten!','#ffd34d')}else{m.vchan-=dt;m.acd=Math.max(m.acd,.3);m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.3;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.4,c:'#ffe27a',t:.3,m:.3})}if(m.vchan<=0){m.sp=m.sp0||m.sp;if(m.vdrain){m.vdrain=0;hurtP(m.dmg*(m.vdx||1.8));m.hp=Math.min(m.mhp,m.hp+m.mhp*.02);say('Själsdräneringen lyckades!','#ff3a5a')}else{m.dmg*=m.vbuf||1.3;m.hard=(m.hard||0)+1;say('Härdad! ('+m.hard+')','#ff5a3a')}}}return}
+ if(m.vchan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){fxMark(m,'interrupt');m.vchan=0;m.sp=m.sp0||m.sp;pop(m.x,m.y-m.r*2-40,'Avbruten!','#ffd34d')}else{m.vchan-=dt;m.acd=Math.max(m.acd,.3);m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.3;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.4,c:'#ffe27a',t:.3,m:.3})}if(m.vchan<=0){m.sp=m.sp0||m.sp;if(m.vdrain){m.vdrain=0;hurtP(m.dmg*(m.vdx||1.8));m.hp=Math.min(m.mhp,m.hp+m.mhp*.02);say('Själsdräneringen lyckades!','#ff3a5a')}else{m.dmg*=m.vbuf||1.3;m.hard=(m.hard||0)+1;say('Härdad! ('+m.hard+')','#ff5a3a')}}}return}
  B.me.forEach((e,i)=>{const id='e'+i;if(e.hpMax!=null&&f>e.hpMax)return;if(e.hpMin!=null&&f<e.hpMin)return;
   const cnt=e.cn===1?Math.max(2,vdGroupN()-1):e.cn===2?Math.max(2,Math.ceil(vdGroupN()/2)):(e.c||2);
   if(e.once){if(m.mt['o'+i])return;m.mt['o'+i]=1;if(e.k==='adds'){say(e.n);for(let j=0;j<cnt;j++){const aa=Math.random()*6.28;vdAdd(VDM[e.t],m.x+Math.cos(aa)*130,m.y+Math.sin(aa)*85,m.lv)}}return}
@@ -1938,7 +1938,7 @@ function vdBoss(m,dt,d){const B=m.vbc;for(const k in m.mt)m.mt[k]-=dt;const f=m.
   if(!urCD(m,id,e.cd,e.f))return;
   if(typeof avMech==='function'&&avMech(m,e,id,d,a,say))return;
   if(e.k==='adds'){say(e.n);for(let j=0;j<(e.c||2);j++){const aa=Math.random()*6.28;vdAdd(VDM[e.t],m.x+Math.cos(aa)*130,m.y+Math.sin(aa)*85,m.lv)}}
-  else if(e.k==='ring'){say(e.n+'!');urTel({k:'ring',x:m.x,y:m.y,r:e.r||170,m:1.6,dmg:m.dmg*(e.x||2),deb:e.deb})}
+  else if(e.k==='ring'){say(e.n+'!');urTel({k:'ring',x:m.x,y:m.y,r:e.r||170,m:1.6,dmg:m.dmg*(e.x||2),deb:e.deb,fxTag:e.n==="Åskvåg"?"shock":null})}
   else if(e.k==='charge'){say(e.n+'!');const ln=Math.min(420,d+120),aa=a;urTel({k:'line',x:m.x,y:m.y,a:aa,len:ln,w:30,m:1.2,dmg:m.dmg*(e.x||1.8),cb:()=>{const nx=m.x+Math.cos(aa)*ln*.9,ny=m.y+Math.sin(aa)*ln*.9;if(!blocked(nx,ny,m.r))Object.assign(m,{x:nx,y:ny})}})}
   else if(e.k==='line'){say(e.n+'!');urTel({k:'line',x:m.x,y:m.y,a,len:460,w:28,m:1.3,dmg:m.dmg*(e.x||2)})}
   else if(e.k==='cone'){say(e.n+'!');urTel({k:'cone',x:m.x,y:m.y,a,r:230,sp:.75,m:1.2,dmg:m.dmg*(e.x||2)})}
@@ -2089,7 +2089,7 @@ function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Mat
 {const _ai=mobAI;mobAI=function(m,dt){const isP=pveMob(m),prev=PVE_SRC;PVE_SRC=isP?m:null;
  try{if(isP&&m.lvd>=3&&!m.dead){
    // pågående Återhämtning: står still, avbryts av bedövning, frysning, rädsla eller tystnad
-   if(m.chan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){m.chan=0;pop(m.x,m.y-m.r*2-30,'Avbruten!','#ffd34d')}else{m.chan-=dt;m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.35;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.2,c:'#7dff9a',t:.35,m:.35})}if(m.chan<=0){const h=m.mhp*.15;m.hp=Math.min(m.mhp,m.hp+h);pop(m.x,m.y-m.r*2-30,'+'+Math.round(h)+' Återhämtning','#7dff9a')}for(const k in db){db[k].t-=dt;if(db[k].t<=0)delete db[k]}return}}
+   if(m.chan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){fxMark(m,'interrupt');m.chan=0;pop(m.x,m.y-m.r*2-30,'Avbruten!','#ffd34d')}else{m.chan-=dt;m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.35;fx.push({k:'ring',x:m.x,y:m.y,r:m.r*2.2,c:'#7dff9a',t:.35,m:.35})}if(m.chan<=0){const h=m.mhp*.15;m.hp=Math.min(m.mhp,m.hp+h);pop(m.x,m.y-m.r*2-30,'+'+Math.round(h)+' Återhämtning','#7dff9a')}for(const k in db){db[k].t-=dt;if(db[k].t<=0)delete db[k]}return}}
    if(m.wind>0){m.wind-=dt;m.hit-=dt;return}
    if(m.lvd>=4&&!m.healed&&m.hp<m.mhp*.5&&P.dead<=0){m.healed=1;m.chan=2.0;pop(m.x,m.y-m.r*2-30,'Återhämtning…','#7dff9a');msg('Fienden läker sig – avbryt den!')}
    if(m.lvd>=5&&!m.rage&&m.hp<m.mhp*.25){m.rage=1;m.dmg*=1.25;m.sp*=1.25;pop(m.x,m.y-m.r*2-30,'Raseri!','#ff3a3a')}
@@ -3482,7 +3482,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
   if((P.rch|0)<1){P.rchBad=performance.now();return}
   let mx=0,my=0;if(joy){mx=joy.dx;my=joy.dy}if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
   const a=Math.hypot(mx,my)>.1?Math.atan2(my,mx):P.face,now=performance.now();P.skid=null;P.roll={t:0,m:.28,a,sp:600};P.rollCd=.3;P.rch--;if(P.rchT<=0)P.rchT=GL_T;
-  P.face=a;P.rollImm=now+250;P.rollSpd=now+500;delete P.db.slow;delete P.db.freeze;P.lastAct=now;P.stealth=false;if(P.em&&P.em.k==='sitt')P.em=null;snd('swing');
+  P.face=a;P.rollImm=now+250;P.rollSpd=now+500;if(P.db.slow||P.db.freeze)fxMark(P,'clean');delete P.db.slow;delete P.db.freeze;P.lastAct=now;P.stealth=false;if(P.em&&P.em.k==='sitt')P.em=null;snd('swing');
   emit(P.x,P.y-6,6,{e:'earth',sp:70,life:.35,size:6,smoke:1,add:false,flat:1})};
  const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(hero&&(P.rch|0)<GL_N){P.rchT-=dt||0;if(P.rchT<=0){P.rch=(P.rch|0)+1;P.rchT=P.rch<GL_N?GL_T:0}}}catch(e){}return r};
  // efterbilder och blått skimmer runt den som glider (alla figurer med lk.rl)
@@ -3536,9 +3536,9 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
 // ===== Monstrens liv stämmer överens (Robin 15:31) =====
 // var 0,4 s skickas livet för skadade lägermonster nära en; mottagaren tar det lägsta, så alla ser samma liv
 {let on=0,t=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(!hero||!Z||typeof room==='undefined'||!room)return r;
- if(!on&&room.on){on=1;try{room.on('mhp',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z||!Array.isArray(d.a))return;for(const e of d.a.slice(0,24)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),h=num(e[1]);const mob=mobs.find(o=>o.cid===cid&&!o.dead);if(mob&&h>0&&h<mob.hp-.5)mob.hp=h}},()=>{})}catch(e){}}
+ if(!on&&room.on){on=1;try{room.on('mhp',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z||!Array.isArray(d.a))return;for(const e of d.a.slice(0,24)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),h=num(e[1]);const mob=mobs.find(o=>o.cid===cid&&!o.dead);if(mob){fxMobRead(mob,e);if(h>0&&h<mob.hp-.5)mob.hp=h}}},()=>{})}catch(e){}}
  t-=dt||0;if(t>0)return r;t=.4;if(![...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))return r;
- const a=[];for(const m of mobs){if(!m.cid||m.dead||m.hp>=m.mhp||Math.hypot(m.x-P.x,m.y-P.y)>1000)continue;a.push([m.cid,Math.round(m.hp)]);if(a.length>=24)break}
+ const a=[];for(const m of mobs){if(!m.cid||m.dead||(m.hp>=m.mhp&&!combatMask(m)&&!fxPacket(m))||Math.hypot(m.x-P.x,m.y-P.y)>1000)continue;a.push(fxMobSend(m));if(a.length>=24)break}
  if(a.length)room.emit('mhp',{z:Z.z,a}).catch(()=>{})}catch(e){}return r}}
 
 // ===== Andras läkning-över-tid syns (Robin 15:32): grön cirkel med stigande plustecken runt den som läks =====
@@ -5234,11 +5234,12 @@ function combatMask(actor,look){
  if(db.stun)mask|=F.stone;
  if(db.freeze||db.root)mask|=F.root;
  else if(db.slow)mask|=F.slow;
- if(db.poison)mask|=F.poison|((db.poison.dps>0&&db.poison.tk>.35)?F.poisonTick:0);
- if(db.bleed)mask|=F.bleed|((db.bleed.dps>0&&db.bleed.tk>.35)?F.bleedTick:0);
+ const poison=fxDot(db,"poison"),bleed=fxDot(db,"bleed");
+ if(poison)mask|=F.poison|((poison.dps>0&&poison.tk>.35)?F.poisonTick:0);
+ if(bleed)mask|=F.bleed|((bleed.dps>0&&bleed.tk>.35)?F.bleedTick:0);
  if((actor===P&&(buffV('immune')||P.god))||actor.shield>0)mask|=F.immune;
  if(combatAbsorb(actor))mask|=F.absorb;
- return mask;
+ return mask|fxStatus(actor);
 }
 function combatVisual(actor){
  let state=combatVisuals.get(actor);
@@ -5248,6 +5249,11 @@ function combatVisual(actor){
 {const previous=lkFull;lkFull=function(){
  const look=previous.apply(this,arguments),mask=P.dead>0?0:combatMask(P);
  if(mask)look.combatFx=mask;
+ if(P.dead<=0){
+  fxObserve(P);
+  if(mask&combatFx.absorb)look.cracks=fxCapacity(P);
+  const events=fxPacket(P);if(events)look.pulses=events;
+ }
  const hit=combatVisuals.get(P)?.hit;
  if(hit!=null&&performance.now()/1000-hit<.36&&(mask&(combatFx.immune|combatFx.absorb)))
   look.combatHit=Math.floor(hit*1000)%65535+1;
@@ -5255,12 +5261,15 @@ function combatVisual(actor){
 }}
 {const previous=fixLook;fixLook=function(look){
  const clean=previous.apply(this,arguments);
- if(Number.isInteger(look?.combatFx)&&look.combatFx>0&&look.combatFx<=1023)clean.combatFx=look.combatFx;
+ if(Number.isInteger(look?.combatFx)&&look.combatFx>0&&look.combatFx<=fxLimit)clean.combatFx=look.combatFx;
+ if(Number.isInteger(look?.cracks)&&look.cracks>=0&&look.cracks<=3)clean.cracks=look.cracks;
+ if(Array.isArray(look?.pulses))clean.pulses=look.pulses.slice(0,fxNames.length).filter(v=>Number.isInteger(v)&&v>=0&&v<1048576);
  if(Number.isInteger(look?.combatHit)&&look.combatHit>0&&look.combatHit<=65535)clean.combatHit=look.combatHit;
  return clean;
 }}
 {const previous=hurtP;hurtP=function(d){
  const alive=P.dead<=0,absorb=combatAbsorb(P),immune=buffV('immune')||P.god;
+ if(absorb)fxCapacity(P);
  const result=previous.apply(this,arguments);
  if(alive&&d>0&&!CIN&&(immune||absorb>combatAbsorb(P)))combatVisual(P).hit=performance.now()/1000;
  return result;
@@ -5268,6 +5277,7 @@ function combatVisual(actor){
 {const previous=hitMob;hitMob=function(m,d){
  const alive=m&&!m.dead;
  const absorb=alive?combatAbsorb(m):0,immune=alive&&m.ai&&m.shield>0;
+ if(absorb)fxCapacity(m);
  const result=previous.apply(this,arguments);
  if(alive&&d>0&&(immune||absorb>combatAbsorb(m)))combatVisual(m).hit=performance.now()/1000;
  return result;
@@ -5325,7 +5335,7 @@ function combatIce(x,y,r,root,tm){
  }
  g.restore();
 }
-function combatBubble(x,y,r,ry,immune,hit,tm){
+function combatBubble(x,y,r,ry,immune,hit,tm,level){
  g.save();g.translate(x,y-ry*.77);g.scale(1,ry/r);
  const shine=Math.max(0,Math.min(1,1-(tm-(hit??-1))/.34));
  const glass=g.createRadialGradient(-r*.25,-r*.28,r*.18,0,0,r);
@@ -5340,7 +5350,7 @@ function combatBubble(x,y,r,ry,immune,hit,tm){
  if(shine>0){
   g.globalAlpha*=shine;g.strokeStyle='#fff7ce';g.lineWidth=immune?3:2;
   g.beginPath();g.ellipse(0,r*(.75-shine),r*(.78+shine*.15),r*.21,.12,0,7);g.stroke();
-  if(!immune){g.beginPath();g.moveTo(r*.83,-r*.28);g.lineTo(r*.61,-r*.13);g.lineTo(r*.7,r*.06);g.lineTo(r*.49,r*.2);g.stroke()}
+  if(!immune&&level){g.beginPath();g.moveTo(r*.83,-r*.28);g.lineTo(r*.61,-r*.13);g.lineTo(r*.7,r*.06);g.lineTo(r*.49,r*.2);g.stroke()}
  }
  g.restore();
 }
@@ -5355,32 +5365,81 @@ function combatFragments(x,y,r,age,color){
  g.restore();
 }
 function drawCombatActor(actor,look,x,y,tm,mask,radius,mob,render){
+ const now=performance.now(),s=fxState(actor),F=combatFx;
+ if(actor!==P){
+  if(mob||actor.ai||actor.arb)fxObserve(actor);
+  else fxReceive(actor,look?.pulses);
+ }
+ if(mob&&now<s.exp)mask|=s.net;
+ const active=mask||fxNames.some(k=>now-s.at[k]<500);
+ if(!active&&!combatVisuals.has(actor))return render();
+ const face=actor.face??actor.f??0;
+ const old=fxGear,block=fxAge(s,'block',now);
+ fxGear={rage:mask&F.rage,power:mask&F.power,recoil:block<.48?7*Math.sin(block*6.54):0};
+ g.save();
+ try{
+  if(mask&(F.fear|F.tired|F.rage)&&!(mask&F.stone)){
+   g.translate(x,y);
+   if(mask&F.fear)g.translate(Math.sin(tm*44)*1.8,0);
+   if(mask&F.tired){g.rotate(.09*Math.cos(face));g.scale(1,.92+.035*Math.sin(tm*6))}
+   if(mask&F.rage)g.scale(1.13,1.13);
+   g.translate(-x,-y);
+  }
+  drawCombatBody(actor,look,x,y,tm,mask,radius,mob,render,s,now,face);
+  if(active)fxDecor(mask,s,x,y,radius,tm,now,face,mob);
+ }finally{g.restore();fxGear=old}
+}
+function drawCombatBody(actor,look,x,y,tm,mask,radius,mob,render,s,now,face){
  const F=combatFx,state=combatVisuals.get(actor);
- if(!mask&&!state)return render();
+ const dodge=fxAge(s,'dodge',now);
+ const trail=!SETG.lowfx&&(dodge<.76||((mask&F.speed)&&(actor.walk||actor.wk||actor.roll||look?.rl!=null)));
+ if(!mask&&!state&&!trail)return render();
  const visual=state||combatVisual(actor);
  if(look?.combatHit&&look.combatHit!==visual.sawHit){visual.hit=tm;visual.sawHit=look.combatHit}
  if((visual.mask&F.absorb)&&!(mask&F.absorb))visual.shieldEnded=tm;
  const stone=!!(mask&F.stone),colors=mask&(F.poison|F.bleed|F.silence);
  if(!stone&&visual.stone){visual.stone=null;visual.stoneEnded=tm}
  visual.mask=mask;
- if(stone||colors){
+ if(stone||colors||trail||(mask&F.armor)){
   const r=Math.ceil(Math.max(110,radius*5)),top=Math.ceil(Math.max(165,radius*6)),w=r*2,h=top+44;
   const sprite=stone&&visual.stone?visual.stone.normal:combatCapture(render,x,y,r,top,w,h);
   if(stone&&!visual.stone){visual.stone=combatStone(sprite,r,top,w,h);visual.stoneSince=tm}
+  if(trail){
+   g.save();g.globalAlpha*=dodge<.76?.36*(1-dodge/.76):.18;
+   for(let j=1;j<=2;j++){
+    const L=j*(dodge<.76?10+19*dodge:10);
+    g.drawImage(sprite,0,0,w,h,x-r-L*Math.cos(face),y-top-L*Math.sin(face),w,h);g.globalAlpha*=.5;
+   }
+   g.restore();
+  }
+  if(mask&F.armor)combatOutline(sprite,x-r,y-top,w,h,'#80caff',2,.8);
   if(colors&F.silence)combatOutline(sprite,x-r,y-top,w,h,DEBC.silence,colors&(F.poison|F.bleed)?7:4.5,.85+.14*Math.sin(tm*6));
   if(colors&F.poison)combatOutline(sprite,x-r,y-top,w,h,'#53fb7b',4.5,mask&F.poisonTick?1:.78);
   if(colors&F.bleed)combatOutline(sprite,x-r,y-top,w,h,'#ff314d',colors&F.poison?2:4.5,mask&F.bleedTick?1:.78);
   g.drawImage(sprite,0,0,w,h,x-r,y-top,w,h);
+  if(mask&F.armor){
+   combatClear(combatTint,w,h);combatTint.drawImage(sprite,0,0,w,h,0,0,w,h);
+   combatTint.globalCompositeOperation='source-in';
+   const v=top-(tm*50)%95,glint=combatTint.createLinearGradient(r-10,v-12,r,v+12);
+   glint.addColorStop(0,'#468fff30');glint.addColorStop(.5,'#c7fcffad');glint.addColorStop(1,'#468fff30');
+   combatTint.fillStyle=glint;combatTint.fillRect(r-18,top-44,36,39);
+   combatTint.globalCompositeOperation='source-over';g.drawImage(combatTint.canvas,0,0,w,h,x-r,y-top,w,h);
+  }
   if(stone){
    const reach=Math.min(1,Math.max(0,(tm-visual.stoneSince)/.23));
    g.save();g.beginPath();g.rect(x-r,y+44-h*reach,w,h*reach);g.clip();
    g.drawImage(visual.stone.gray,x-r,y-top);g.restore();
   }
  }else render();
- if(mask&(F.slow|F.root))combatIce(x,y,radius,!!(mask&F.root),tm);
+ if(!(mask&F.chain)&&mask&(F.slow|F.root))combatIce(x,y,radius,!!(mask&F.root),tm);
  const bubbleR=mob?Math.max(28,radius*1.35):look?.mo?49:35;
  const bubbleY=mob?Math.max(37,radius*1.65):look?.mo?55:48;
- if(mask&(F.immune|F.absorb))combatBubble(x,y,bubbleR,bubbleY,!!(mask&F.immune),visual.hit,tm);
+ if(mask&(F.immune|F.absorb)){
+  const level=mask&F.immune?0:combatAbsorb(actor)?fxCapacity(actor):look?.cracks??s.cracks??0;
+  g.save();if(level===3)g.globalAlpha*=.79+.2*Math.sin(tm*11);
+  combatBubble(x,y,bubbleR,bubbleY,!!(mask&F.immune),visual.hit,tm,level);
+  fxCracks(x,y,bubbleR,bubbleY,level,tm);g.restore();
+ }
  combatFragments(x,y-radius,Math.max(23,radius),tm-(visual.stoneEnded??-1),'#a6abb2');
  combatFragments(x,y-bubbleY*.77,bubbleR,tm-(visual.shieldEnded??-1),'#ffdf84');
  if(!mask&&tm-(visual.stoneEnded??-1)>=.38&&tm-(visual.shieldEnded??-1)>=.38)combatVisuals.delete(actor);
