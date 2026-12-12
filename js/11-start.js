@@ -31,7 +31,7 @@ function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
 function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';prevF=Math.PI/2;picker()}else renderRoster()}
 function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=roster.length>=8;
- const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='▶ Spela som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
+ const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='Spela som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
  $('#bNew').classList.toggle('sec',roster.length>0);
  $('#start').classList.toggle('hasHero',roster.length>0);
  $('#bNew').textContent=roster.length>0?'+ Ny hjälte':'Skapa ny hjälte';

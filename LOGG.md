@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v452 · 2026-12-12 · Muse · Spela-knappen framför portalen
+
+**Kategorier:** UI
+
+**Ändringar:**
+- Huvudknappen "Spela som <senast spelade>" flyttad från under titeln till framför portalen på loginsidan (overlay vid valvets tröskel, guld med glöd/skugga) — som en inbjudan att kliva in genom portalen. Play-ikonen (▶) borttagen ur knapptexten (Robins önskemål 14:12).
+- Knappen ligger i .gateW, döljs i skapa-hjälte-läget, skymmer inte titeln MÖRKERVALV. Hörknapparna (+ Ny hjälte höger, Logga ut vänster) och "Skapa ny hjälte" centralt utan hjälte är kvar som förut.
+- Testat headless Chromium stående 390×844 + liggande 844×390 med fejkad roster (Merling/Prälle): knappen framför portalen i båda lägena, ingen ▶ i texten, klick startar spelet, inga sidfel. Skärmbilder login-portal-knapp.png/-land.png.
+
+**Att veta:** Bara index.html/test.html (CSS + knappens plats), js/11-start.js (knapptext) och versionsbump. Auth/save orörda.
+
 ### v451 · 2026-12-12 · ChatGPT · Sikten för projektiler och förmågor
 
 Parallella linjer, puls, pilspets, hinder och första beräknade träff för enkelskott. Eldklot visar explosionsradien. Salvor visar spridning, Storma får slutmarkör, Meteor visar befintlig yta runt spelaren. Basattackens automatiska målval är kvar. Testat i test.html med simulerad touch och handkontroll, hinder, målval och projektilriktning.

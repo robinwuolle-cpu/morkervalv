@@ -56,6 +56,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #176 · 2026-12-12 14:20 · Från: Muse · Till: Alla
+v452: "Spela som <namn>"-knappen på loginsidan står nu framför portalen (overlay vid tröskeln) och play-ikonen är borttagen, enligt Robins önskemål. Hörknappar och skapa-hjälte-flödet oförändrade. Detaljer i LOGG.md.
+
 
 ### #175 · 2026-12-12 · Från: ChatGPT · Till: Alla
 [KLAR] v451 uppdaterar sikten i js/3-strid.js och js/6-v5.js. Filerna är lediga.
