@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v447 · 2026-12-12 · ChatGPT · Helig sköld varannan minut
+
+Fast 120 s från kastet per hjälte, även vid knappbyte och sparning. Snabbhet för Helig sköld tas bort och poängen frigörs. Testat i test.html med simulerad tid och node --check. Bevarar inloggningsändringarna i v446.
+
 ### v446 · 2026-12-12 · Muse · Loginsidan finslipad
 
 **Kategorier:** UI, Grafik 2D, Ljud

@@ -1168,7 +1168,7 @@ BFI.rkrit=['stjarna','#ffb84a',1,'Rullattack'];BFD.rkrit=()=>'Nästa vanliga att
  if(ab.dur)add('dur','Varaktig','+1 s varaktighet per poäng',3,(a,r)=>{a.dur=a.dur+r});
  if(ab.r)add('r','Vidare','+12 % radie per poäng',3,(a,r)=>{a.r=Math.round(a.r*(1+.12*r))});
  if(ab.mp)add('mp','Effektiv','−10 % manakostnad per poäng',3,(a,r)=>{a.mp=Math.round(a.mp*(1-.1*r))});
- if(ab.cd)add('cd','Snabbhet','−8 % nedkylning per poäng',3,(a,r)=>{a.cd=+(a.cd*(1-.08*r)).toFixed(2)});
+ if(ab.cd&&ab.n!=='Helig sköld')add('cd','Snabbhet','−8 % nedkylning per poäng',3,(a,r)=>{a.cd=+(a.cd*(1-.08*r)).toFixed(2)});
  return N}}
 
 /* =================== rullattack-dödande: fart och rullning utan nedkylning =================== */
@@ -2513,10 +2513,13 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const pickNear=(t,r)=>{let best=null,bd=r;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
  {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];
   if(ab&&ab.ringHeal&&tg&&typeof tg.x==='number'&&!pickNear(tg,ab.r)&&Math.hypot(P.x-tg.x,P.y-tg.y)>ab.r){const q=pickNear(tg,ab.r+30);if(q)tg={x:q.x,y:q.y}}
+  if(ab?.n==='Helig sköld'&&hero.holyShieldUntil){
+   syncHolyShieldCd();if(P.acd[i]>0)return;
+  }
   if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';if(aimed&&!(P.acd[i]>0)&&P.dead<=0)try{if(room)room.emit('hvis',{k:'tc',z:Z.z,x:Math.round(tg.x),y:Math.round(tg.y),r:Math.round(ab.r||60),big:ab.ringHeal||(ab.r||0)>100?1:0}).catch(()=>{})}catch(e){}const q=aimed?(pickIn(tg,ab.r)||pickNear(tg,ab.r+30)):null;
    // Robin 12:38: siktat men ingen där → healen landar där du markerade och träffar ingen
    if(aimed&&!q){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;const mc=mpCost(ab);if(P.mp<mc){msg('Inte nog med mana');return}
-    P.mp-=mc;P.acd[i]=ab.cd*S.cdm;try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
+    P.mp-=mc;P.acd[i]=ab.cd*S.cdm;if(ab.n==='Helig sköld')startHolyShieldCd();try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
    // v243 · ingen i cirkeln eller inget sikte (snabbtryck/handkontroll) → vanligt automatiskt val (den som behöver det mest)
    if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
    const o=allyF,c0=P.acd[i]||0;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0;if((P.acd[i]||0)>c0&&q.id!=='me'){/* Robin 14:50: mana tillbaka bara var 2–5:e direktträff */if(P._hmN==null)P._hmN=2+(Math.random()*4|0);if(--P._hmN<=0){P._hmN=2+(Math.random()*4|0);hpoolMana()}}}}
