@@ -61,6 +61,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v501 · ChatGPT · Hästar
+Ledade ben, galoppfas, svans, sadel och mule för häst och krigshäst. Visuellt test återstår.
+
 ### v500 · 2026-12-13 · Muse
 **Kategorier:** UI, Karta
 **Ändringar:** Zoomfunktionen på världskartan borttagen (Robin 00:29) — hela v463-wrappern (nyp/hjul/+/−/⌂/dubbeltryck/panorering) är borta ur js/11-start.js. Kartan visas fast i full vy som före v463, zonklick reser direkt utan 300 ms dubbeltryck-väntan, hinttexten om zoom borta. Båtikoner i realtid (v462/v469) och Lindbyn-markören kvar.
