@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Godkänd svärdsvinkel V4 | js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
