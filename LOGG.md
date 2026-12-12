@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Sikten för stridsförmågor | `js/3-strid.js`, `js/6-v5.js` | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v450 · 2026-12-12 · Muse · Interaktionsknapp döljs över paneler, login utan stående-tvång
+
+**Kategorier:** UI, Buggfix
+
+**Ändringar:**
+- Interaktionsknappen (#bInteract, "Laga mat hos kocken" m.fl.) låg över panelen när man pratade med handlare/kocken (z-index 60 mot panelens 35). Nu z-index 34 och den döljs helt medan panel/dialog är öppen (pnlK, questdialog, nyhetsruta, askBox); tryck och kontrollens pil upp ignoreras då också. Knappen kommer tillbaka direkt när panelen stängs och man står kvar vid stationen/fiskeplatsen.
+- Lindbyns quest-tracker och !/?-markörer döljs likadant över öppna paneler/dialoger (z-index 40/39 → 34 + villkor i lqUi).
+- Login: stående-tvånget från v448 borttaget (Robins beslut 13:52) — loginsidan fungerar i både stående och liggande, med kompakt tvåkolumnslayout i liggande så inget skärs av. Med hjälte flyttar "+ Ny hjälte" till övre högra hörnet och "Logga ut" till övre vänstra; utan hjälte är "Skapa ny hjälte" fortfarande huvudknapp centralt. Spela-knappen tydligast som förut.
+- Testat headless Chromium: återskapat före fix (knappen överst över Kocken-panelen, tracker synlig), efter fix döljs båda över panelen och knappen/trackern är tillbaka efter stängning; login stående 390×844 och liggande 844×390 med hörnknappar på skärmbild. Inga sidfel.
+
+**Att veta:** Bara presentation/overlay — auth, saves, quest och balans orörda.
+
 ### v449 · 2026-12-12 · Muse · Klan i stället för guild, unika namn, lägre namnskylt
 
 **Kategorier:** UI, Nätverk

@@ -33,6 +33,8 @@ function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!o
 function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=roster.length>=8;
  const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='▶ Spela som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
  $('#bNew').classList.toggle('sec',roster.length>0);
+ $('#start').classList.toggle('hasHero',roster.length>0);
+ $('#bNew').textContent=roster.length>0?'+ Ny hjälte':'Skapa ny hjälte';
  if(!roster.length){c.append(el('p',{className:'small ctr',textContent:rReady?'Du har inga hjältar än. Skapa din första!':'Hämtar dina hjältar …'}));return}
  const CI={krigare:'⚔️',paladin:'🛡️',rogue:'🗡️',magiker:'🔮',prast:'✨'};
  c.append(el('h3',{className:'small',textContent:'Dina hjältar',style:'margin-bottom:6px'}),el('div',{className:'roster'},...roster.map(h=>{const del=el('button',{className:'del',type:'button',textContent:'✕',title:'Radera hjälten'});
@@ -4383,10 +4385,17 @@ setInterval(()=>{try{
 /* egen interaktionsknapp ovanför attack (Robin 20:21, alternativ 1):
    attack ersätts aldrig; PC=Mellanslag (finns), kontroll=pil upp */
 {const btn=document.createElement('button');btn.id='bInteract';btn.type='button';
- btn.style.cssText='position:fixed;z-index:60;width:76px;height:76px;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 45% 35%,#5a3d16,#241503);color:#ffe9b0;font-size:26px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 0 0 2px #000,0 6px 16px #000c;touch-action:none';
+ btn.style.cssText='position:fixed;z-index:34;width:76px;height:76px;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 45% 35%,#5a3d16,#241503);color:#ffe9b0;font-size:26px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 0 0 2px #000,0 6px 16px #000c;touch-action:none';
  btn.innerHTML='<span id="biIco"></span><span id="biLab" style="font-size:10px;line-height:1.1;max-width:68px"></span>';
  document.body.append(btn);
+ const uiOpen=()=>{try{
+   if(typeof pnlK!=='undefined'&&pnlK)return true;
+   const q=document.querySelector('#lqBox');if(q&&q.style.display&&q.style.display!=='none')return true;
+   const u=document.querySelector('#updBox');if(u&&!u.hidden&&getComputedStyle(u).display!=='none')return true;
+   const a=document.querySelector('#askBox');if(a&&!a.hidden)return true;
+  }catch(e){}return false};
  btn.addEventListener('pointerdown',e=>{e.preventDefault();
+  if(uiOpen())return;
   if(typeof FG!=='undefined'&&FG){reelHeld=true;return}
   if(typeof ACT!=='undefined'&&ACT)doAct()});
  for(const ev of ['pointerup','pointercancel','pointerleave'])
@@ -4399,7 +4408,7 @@ setInterval(()=>{try{
    if(ba){ba.classList.remove('iact');if(typeof atkSVG!=='undefined')ba.innerHTML=atkSVG}}
   const a=(typeof ACT!=='undefined')?ACT:null;
   const ba=document.querySelector('#bAtk');
-  if(a&&hero&&ba&&document.body.classList.contains('playing')){
+  if(a&&hero&&ba&&document.body.classList.contains('playing')&&!uiOpen()){
    const r=ba.getBoundingClientRect();
    btn.style.left=(r.left+r.width/2-38)+'px';
    btn.style.top=(r.top-86)+'px';
@@ -4413,7 +4422,7 @@ setInterval(()=>{try{
   const gps=navigator.getGamepads?navigator.getGamepads():[];
   let up=false;
   for(const gp of gps)if(gp&&gp.buttons[12]&&gp.buttons[12].pressed)up=true;
-  if(up&&!prevUp){if(typeof FG!=='undefined'&&FG)reelHeld=true;
+  if(up&&!prevUp&&!uiOpen()){if(typeof FG!=='undefined'&&FG)reelHeld=true;
    else if(typeof ACT!=='undefined'&&ACT)doAct()}
   if(!up&&prevUp&&typeof reelHeld!=='undefined')reelHeld=false;
   prevUp=up;
@@ -4964,13 +4973,14 @@ function lqDialog(npcName){const q=lqCur(),s=lqState();if(!q)return false;
 let lqTrack=null,lqMarks=[];
 function lqUi(){if(!hero)return;const q=lqCur(),s=lqState();
  if(!lqTrack){lqTrack=document.createElement('div');lqTrack.id='lqTrack';
-  lqTrack.style.cssText='position:fixed;left:10px;top:205px;z-index:40;max-width:230px;background:rgba(24,18,10,.72);border:1px solid rgba(217,164,65,.6);border-radius:10px;padding:8px 10px;color:#f3e6c8;font-size:13px;pointer-events:none';
+  lqTrack.style.cssText='position:fixed;left:10px;top:205px;z-index:34;max-width:230px;background:rgba(24,18,10,.72);border:1px solid rgba(217,164,65,.6);border-radius:10px;padding:8px 10px;color:#f3e6c8;font-size:13px;pointer-events:none';
   document.body.appendChild(lqTrack)}
- if(!q||!Z||!(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))){lqTrack.style.display='none'}
+ const uiOpen=(typeof pnlK!=='undefined'&&pnlK)||(lqBox&&lqBox.style.display&&lqBox.style.display!=='none');
+ if(!q||!Z||uiOpen||!(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))){lqTrack.style.display='none'}
  else{lqTrack.style.display='block';
   lqTrack.innerHTML='<b style="color:#d9a441">🌿 Lindbyn '+(s.s+1)+'/'+LQ.length+'</b><br>'+q.n+'<br><span style="color:#ffe9a8">'+(s.a?q.obj+' · '+lqProg()+'/'+q.c:'Prata med '+q.g+' (!)')+'</span>'}
  for(const m of lqMarks)m.remove();lqMarks=[];
- if(!q||!Z||Z.z!=='lindbyn')return;
+ if(!q||!Z||uiOpen||Z.z!=='lindbyn')return;
  const cv=document.querySelector('canvas');if(!cv)return;const r=cv.getBoundingClientRect();
  for(const npc of Z.npcs){let mark=null;
   if(!s.a&&npc.n===q.g)mark='!';
@@ -4981,7 +4991,7 @@ function lqUi(){if(!hero)return;const q=lqCur(),s=lqState();
   const sx=r.left+(npc.x-camX)/W*r.width,sy=r.top+(npc.y-70-camY)/H*r.height;
   if(sx<r.left||sx>r.right||sy<r.top||sy>r.bottom)continue;
   const d=document.createElement('div');d.textContent=mark;
-  d.style.cssText='position:fixed;z-index:39;pointer-events:none;font-size:30px;font-weight:900;color:'+(mark==='!'?'#ffe14d':'#7ad06a')+';text-shadow:0 2px 4px #000;transform:translate(-50%,-100%);left:'+sx+'px;top:'+sy+'px';
+  d.style.cssText='position:fixed;z-index:34;pointer-events:none;font-size:30px;font-weight:900;color:'+(mark==='!'?'#ffe14d':'#7ad06a')+';text-shadow:0 2px 4px #000;transform:translate(-50%,-100%);left:'+sx+'px;top:'+sy+'px';
   document.body.appendChild(d);lqMarks.push(d)}}
 setInterval(()=>{try{if(hero&&Z){lqUi();
  const q=lqCur(),s=lqState();

@@ -148,12 +148,19 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 @keyframes lgSpark{0%,100%{opacity:.25;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
 #start:not(.mk) .gateW{height:min(24vh,210px)}
 #start:not(.mk) #cont{max-height:42vh}
-#lgRot{display:none}
-@media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
- #start .wrap{visibility:hidden}
- #lgRot{display:grid;position:absolute;inset:0;z-index:6;place-items:center;align-content:center;gap:6px;text-align:center;padding:20px;background:radial-gradient(90% 90% at 50% 38%,#4a1020 0,#1d0b14 55%,#0b0809 100%)}
- #lgRot h2{font-family:Fredoka,'Alegreya Sans',sans-serif;font-weight:700;font-size:30px;color:#ffd66a;text-shadow:0 3px 0 #4a1408,0 0 16px #ff9a3c66;margin:0}
- #lgRot p{color:#e0c6a8;margin:0;font-size:15px}
+#lgRot{display:none!important}
+/* v450 login: ingen stående-tvång, hörnknappar (Robin) */
+#start.hasHero #bNew.sec{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:7;margin:0!important;min-height:40px;padding:0 16px;font-size:14px;background:#1d0b14cc;border:1px solid #6b5230;border-radius:999px;color:var(--gold)}
+#start.hasHero #bOut{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:7;min-height:40px;padding:0 16px;font-size:14px;background:#1d0b14cc;border:1px solid #6b5230;border-radius:999px;color:var(--gold)}
+@media (orientation:landscape) and (max-height:600px){
+ #start:not(.mk) .gateW{grid-column:1;grid-row:1;height:min(44vh,200px)}
+ #start:not(.mk) .lgDiv{grid-column:1;grid-row:2}
+ #start:not(.mk) h1.lgTitle{grid-column:1;grid-row:3;font-size:clamp(26px,6.5vh,40px)}
+ #start:not(.mk) .sub{grid-column:1;grid-row:4}
+ #start:not(.mk) #selP{grid-column:2;grid-row:1/5;align-self:center}
+ #start:not(.mk) .lgHelp{grid-column:2;grid-row:5}
+ #start:not(.mk) #lgVer{grid-column:1;grid-row:5;align-self:end}
+ #bPlayMain{min-height:52px;font-size:19px}
 }
 
 .small{font-size:13px;color:var(--mut);margin:0}
@@ -478,7 +485,7 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
  <div class="lgStars" aria-hidden="true"></div><div class="lgMoon" aria-hidden="true"></div>
  <svg class="lgSil" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V78l70-34 60 26 55-44 70 40 60-24 75 36 65-30 70 34 60-22 75 32 70-26v54z" fill="#0a0608"/><g fill="#0a0608"><path d="M90 120v-26h34v26zM82 96l25-18 25 18z"/><path d="M640 120v-30h40v30zM630 92l30-20 30 20z"/><path d="M380 120v-22h30v22zM373 100l22-15 22 15z"/></g><g fill="#ffcf7a" opacity=".85"><rect x="102" y="104" width="6" height="8"/><rect x="654" y="102" width="6" height="8"/><rect x="390" y="106" width="5" height="7"/></g></svg>
  <div class="lgFog" aria-hidden="true"></div>
- <div id="lgRot" aria-live="polite"><svg viewBox="0 0 140 118" width="150" height="126" aria-hidden="true"><path d="M28 84a44 44 0 0 1-8-34" fill="none" stroke="#e8a83c" stroke-width="4" stroke-linecap="round"/><path d="M14 44l7 12 9-8z" fill="#e8a83c"/><path d="M112 34a44 44 0 0 1 8 34" fill="none" stroke="#e8a83c" stroke-width="4" stroke-linecap="round"/><path d="M126 74l-7-12-9 8z" fill="#e8a83c"/><rect x="48" y="10" width="44" height="92" rx="11" fill="#1d0b14" stroke="#ffd66a" stroke-width="4"/><rect x="56" y="22" width="28" height="58" rx="5" fill="#2a0518"/><ellipse cx="70" cy="52" rx="9" ry="13" fill="none" stroke="#c45cff" stroke-width="2.5"/><circle cx="66" cy="55" r="2.2" fill="#ff4545"/><circle cx="74" cy="55" r="2.2" fill="#ff4545"/><circle cx="70" cy="92" r="3.4" fill="#ffd66a"/></svg><h2>Vrid mobilen</h2><p>Loginsidan hålls i stående läge.<br>Spelet spelas liggande som vanligt.</p></div>
+
  <div class="wrap">
   <div class="gateW"><svg class="gate" viewBox="0 0 400 230" aria-hidden="true">
    <defs>
@@ -607,8 +614,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=209"></script>
 <script src="js/9-v10.js?v=449"></script>
 <script src="js/spell-motion.js?v=442"></script>
-<script src="js/10-v11.js?v=449"></script>
-<script src="js/11-start.js?v=449"></script>
+<script src="js/10-v11.js?v=450"></script>
+<script src="js/11-start.js?v=450"></script>
 <script src="js/combat-effects.js?v=442"></script>
 <script src="js/12-hudfit.js?v=249"></script>
 

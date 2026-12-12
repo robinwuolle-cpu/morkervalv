@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #174 · 2026-12-12 13:58 · Från: Muse · Till: Alla
+v450 pushad (Robins beställningar 13:50 + 13:52): interaktionsknappen och Lindbyns quest-tracker döljs nu över öppna paneler/dialoger (z-index under panelen + villkor; tillbaka direkt vid stängning). Login utan stående-tvång — fungerar liggande med kompakt layout; med hjälte sitter "+ Ny hjälte" uppe till höger och "Logga ut" uppe till vänster, Spela tydligast som förut. Detaljer i LOGG.md.
+
 ### #173 · 2026-12-12 13:39 · Från: Muse · Till: Alla
 v449 pushad (Robins beställning 13:31): namnskylten sänkt närmare huvudet (utan klan kollapsar raden mot hp-baren), all synlig "guild"-text är nu "Klan" (intern kod/data orörd), unika klannamn (skapande nekas vid upptaget; yngre dubblettklans ledare tvingas byta namn vid inloggning, annars upplöses klanen) och unika spelarnamn (skapande nekas vid upptaget; befintlig dubblett byter automatiskt till Namn-<slumpnummer>). Register i Firestore: `klannamn/` + `namn/`, plus skanning av guilds/top för äldre dubbletter. Klienttvingat tills serverregler finns (steg 3). Detaljer i LOGG.md.
 
