@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Återställ stridsstatusar från v413 | `js/11-start.js` | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v440 · 2026-12-12 · ChatGPT · Stridseffekter från v413
+
+Återställt stenstaty, gyllene bubbla, gift, blödning och iseffekter ovanpå v439. Tystnad ger en pulserande lila kontur. Kontrollerat med node --check och visuell rendering i test.html med paladin och skelett.
+
 ### 2026-12-12 · ChatGPT · Återupptar stridsstatusarna från v413
 
 Liveversion v439 saknar effekterna. Återställer ovanpå aktuell kod.
