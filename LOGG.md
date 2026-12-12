@@ -25,9 +25,11 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Hero360 utseende med gamla poser | js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
+
+- v482 ChatGPT: Hero360 huvud, hår, skägg och obepansrad torso återinförda ovanpå morgonens ben/arm/attackposer; rygganimation kvar. Syntax OK, visuellt test återstår.
+
 
 - v481 ChatGPT: Ryggutrustning efter 5 s, specialposer undantagna, syntaxkontroll OK. Visuellt test återstår.
 
