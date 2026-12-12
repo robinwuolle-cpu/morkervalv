@@ -45,6 +45,9 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v473 · 2026-12-12 · ChatGPT · Primary Attack V3
+**Grafik 2D:** Godkänd demo V3, överförd vapenhållning för gång och idle till befintlig rigg; speciallägen undantagna. Syntax kontrollerad, visuellt livetest återstår.
+
 ### v472 · 2026-12-12 · Muse · Minimap: zonnamn + dygnstid i runskrift
 
 **Kategorier:** UI, Grafik 2D
