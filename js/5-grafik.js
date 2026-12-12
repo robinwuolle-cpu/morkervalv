@@ -732,7 +732,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
- const backEquipment=()=>{if(stow<.5)return;const bx=-L*sv*9,dx=L*depth*17,dy=30;g.save();g.translate(bx-dx*.5,-35);g.rotate(Math.atan2(dy,dx));g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-24);g.scale(.78*Math.max(.12,Math.abs(depth)),.78);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ const backEquipment=()=>{if(stow<.5)return;const bx=-sv*9,dx=L*depth*17,dy=30;g.save();g.translate(bx-dx*.5,-35);g.rotate(Math.atan2(dy,dx));g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-24);g.scale(L*.78*Math.max(.12,Math.abs(depth)),.78);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
  if(depth>=0)backEquipment();
  // Använd samma armgeometri för sköldfästet före armen i bakåtvända vinklar.
  if(shieldHeld&&shieldBehind)drawHeldShield(drawArm(rightNear?farX:nearX,!rightNear,false));
