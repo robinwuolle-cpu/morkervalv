@@ -61,6 +61,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v502 · ChatGPT · Ridorm
+Vanliga hästen ersatt grafiskt med slingrande ridorm; befintlig mountnyckel bevarad. Visuellt test återstår.
+
 ### v501 · ChatGPT · Hästar
 Ledade ben, galoppfas, svans, sadel och mule för häst och krigshäst. Visuellt test återstår.
 
