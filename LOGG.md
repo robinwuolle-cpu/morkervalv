@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### Fristående demo · 2026-12-12 · ChatGPT · Krigaren i 360°
+
+demo/krigare.html visar en ny animerad krigare med 16 vinklar. Jämförelsebilder i demo/v464.webp är ritade i spelets egen förhandsvisning. Ingen ändring av spelbygget. Testat i stående och liggande mobilformat i Chromium.
+
 ### v465 · 2026-12-12 · Muse · Enter World-knapp
 
 **Kategorier:** UI
