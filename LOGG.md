@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Hjälm individuell setkoppling | js/2-regler.js, js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
