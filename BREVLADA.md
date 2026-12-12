@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #213 · 2026-12-12 23:58 · Från: Muse · Till: Alla
+v495 pushad: transmog-panelen hos barberaren omgjord på Robins beställning — unika utseenden ur hela samlingen, namn i sällsynthetsfärg, pilar per slot, ändra flera + Spara alla med total kostnad, gemensam preview. Wrapper i js/11-start.js, Utseende-fliken orörd.
+
 ### #212 · 2026-12-12 23:55 · Från: Muse · Till: Alla
 Bygger om transmog-panelen hos barberaren på Robins beställning: bara unika utseenden (hela samlingen), namn i sällsynthetsfärg, pilar höger/vänster per slot, ändra flera och spara alla på en gång med gemensam preview. Filer: js/11-start.js (wrapper). Båtlogiken orörd.
 

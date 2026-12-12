@@ -7115,3 +7115,94 @@ window.__updates={UPD_PATCHES,updNew};
  };
  renderThreads();applyMode();
 }catch(e){}})();
+
+/* Transmog-panelen hos barberaren (Robin 2026-12-12): bara unika utseenden ur
+   hela samlingen, namn i sällsynthetsfärg, pilar per slot, ändra flera och
+   spara alla på en gång, gemensam preview av alla val samtidigt. */
+(function(){
+ try{
+  if(typeof PANELS==='undefined'||!PANELS.barber)return;
+  const SLOTS_TM=['vapen','hjalm','axlar','rustning','handskar','stovlar','mantel'];
+  const TM={on:0,hero:null,sel:{}};
+  const origBarber=PANELS.barber;
+  const optsFor=s=>{
+   const seen=new Set(),out=[''];
+   for(const c of (hero.coll||[])){
+    if(typeof c!=='string'||!c.startsWith(s+'|'))continue;
+    const o=c.slice(s.length+1);
+    if(!o||seen.has(o))continue;
+    seen.add(o);out.push(o);
+   }
+   const cur=hero.tm&&hero.tm[s];
+   if(cur&&!seen.has(cur))out.push(cur);
+   return out;
+  };
+  const init=()=>{
+   TM.sel={};
+   for(const s of SLOTS_TM)TM.sel[s]=(hero.tm&&hero.tm[s])||'';
+   TM.hero=hero;TM.on=1;
+  };
+  const cost=()=>SLOTS_TM.reduce((n,s)=>n+((TM.sel[s]||'')!==((hero.tm&&hero.tm[s])||'')&&TM.sel[s]?20:0),0);
+  const changed=()=>SLOTS_TM.filter(s=>(TM.sel[s]||'')!==((hero.tm&&hero.tm[s])||'')).length;
+  const tmLookAll=()=>{
+   const sv={...(hero.tm||{})};
+   for(const s of SLOTS_TM){if(TM.sel[s])hero.tm[s]=TM.sel[s];else delete hero.tm[s]}
+   let lk;
+   try{lk=Object.assign({},lkFull(),look())}finally{hero.tm=sv}
+   return lk;
+  };
+  const origClose=closePnl;
+  closePnl=function(){if(pnlK==='barber'){TM.on=0;TM.sel={}}return origClose.apply(this,arguments)};
+  PANELS.barber=function(T2){
+   if(barbTab!=='tm'){TM.on=0;return origBarber(T2)}
+   T2.textContent='Barberaren';
+   pnlB.append(tabs(barbTab,[['ut','Utseende'],['tm','Transmog']],k=>barbTab=k));
+   if(!TM.on||TM.hero!==hero)init();
+   const c=cost(),n=changed();
+   pnlB.append(el('div',{className:'stmark'}),
+    Pp('Bläddra med pilarna per plats — figuren visar alla val samtidigt. Spara alla när du är nöjd · 20 guld per ändrad plats, Eget är gratis.'),
+    el('div',{className:'row'},
+     Bt('Spara alla'+(c?' · '+c+' guld':''),()=>{
+      if(!n)return;
+      if(hero.gold<c){msg('Inte nog med guld');return}
+      hero.gold-=c;
+      for(const s of SLOTS_TM){if(TM.sel[s])hero.tm[s]=TM.sel[s];else delete hero.tm[s]}
+      TM.on=0;TM.sel={};LK=look();LKF=lkFull();dirty=1;
+      msg(c?'Nytt utseende! −'+c+' guld':'Tillbaka till eget utseende');
+      renderPnl();
+     },'gold',!n||hero.gold<c),
+     Bt('Avbryt',()=>{TM.on=0;TM.sel={};closePnl()})),
+    Pp(n?n+' plats'+(n>1?'er':'')+' ändrad'+(n>1?'e':'')+' · totalt '+c+' guld · du har '+hero.gold+' guld':'Inga ändringar än · du har '+hero.gold+' guld','small'));
+   for(const s of SLOTS_TM){
+    const opts=optsFor(s);
+    let i=Math.max(0,opts.indexOf(TM.sel[s]||''));
+    const o=opts[i];
+    let name,col,sub;
+    if(o){
+     const [b,r]=o.split('|');
+     name=b;col=(RAR[+r]||RAR[0]).c;sub=(RAR[+r]||RAR[0]).n;
+    }else{
+     const it=hero.eq&&hero.eq[s];
+     name=it?'Eget · '+it.b:'Eget';
+     col=it?(RAR[it.r]||RAR[0]).c:'#a89c88';
+     sub=it?(RAR[it.r]||RAR[0]).n:'inget buret';
+    }
+    const go=d=>()=>{
+     if(opts.length<2)return;
+     i=(i+d+opts.length)%opts.length;
+     TM.sel[s]=opts[i];
+     renderPnl();
+    };
+    const nb=(t,d)=>el('button',{type:'button',className:'btn',textContent:t,on:go(d),disabled:opts.length<2,style:'min-width:44px;font-size:22px;padding:0 10px'});
+    pnlB.append(H3(SLN[s]),el('div',{className:'stpick'},nb('‹',-1),
+     el('div',{className:'stmid'},
+      el('div',{className:'stn',textContent:name,style:'color:'+col}),
+      el('small',{textContent:sub+' · '+(i+1)+' / '+opts.length})),
+     nb('›',1)));
+   }
+   stilLayout(tmLookAll);
+  };
+  window.__tmogState=()=>({on:TM.on,sel:{...TM.sel},cost:cost(),changed:changed(),
+   opts:Object.fromEntries(SLOTS_TM.map(s=>[s,optsFor(s)]))});
+ }catch(e){}
+})();
