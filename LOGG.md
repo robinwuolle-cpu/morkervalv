@@ -61,6 +61,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v505 · ChatGPT · Stabil ridarm
+Höger vapenarm använder fast nedåtriktad pose vid ridning, oberoende av steganimation. Visuellt test återstår.
+
 ### v504 · 2026-12-13 · Muse
 **Kategorier:** Grafik 2D
 **Ändringar:** Runcirkel under karaktären (Robin 00:38) — glödande runring på marken under hjälten och andra spelare, i klassens färg, roterande runor, förritad/cachad sprite per färg, ritas under figuren men ovanpå marken (wrapper i slutet av js/11-start.js). Vid simning syns ingen aura: lk.au strippas ur looken i vattnet (även runcirkeln döljs), auran kommer tillbaka på land.
