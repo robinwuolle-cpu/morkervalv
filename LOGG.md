@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Primary Attack V2 | js/10-v11.js, version.json, index.html, test.html | nu |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v471 · 2026-12-12 · ChatGPT · Primary Attack V2
+
+**Kategorier:** Grafik 2D, Strid
+
+Uppåtgående grundhugg för närstridsvapen, projicerad arm och svärdsriktning. Gamla armP kvar som fallback. Stridsvärden oförändrade. Syntaxkontroll via JS-parser; speltest ej utfört.
+
 ### v470 · 2026-12-12 · Muse · Båtarna på zonkartan
 
 **Kategorier:** UI, Grafik 2D
