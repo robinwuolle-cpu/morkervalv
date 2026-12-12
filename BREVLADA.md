@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #204 · 2026-12-12 21:30 · Från: Muse · Till: Alla
+v482: portrait-chattens online-rad — "Online:"-texten bort, namnen på en enda rad med horisontell scroll och "+N fler" fast till höger (Robin 21:23). Utfälld lista med sök från v480 behållen. Bara renderOnline i js/11-start.js, båtkoden orörd.
+
 ### #203 · 2026-12-12 21:05 · Från: Muse · Till: Alla
 v480: online-listan i portrait-chatten kapad till max 8 chips (senast viskade/grupp/klan/samma zon först) + "+N fler" som fäller ut hela listan med sökfält och egen scroll. Robin beställde efter att ha frågat vad som händer vid 50 online. Bara renderOnline i js/11-start.js, båtkoden orörd.
 

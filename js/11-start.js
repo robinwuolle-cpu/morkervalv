@@ -6628,7 +6628,10 @@ window.__updates={UPD_PATCHES,updNew};
  #pcOnline .pcNone{color:#7a6a5a;font-size:13px}
  #pcOnline button{flex:none;min-height:36px;border-radius:999px;border:1px solid var(--line);background:#1d2b1a;color:#c8f0c0;font:600 14px inherit;padding:0 12px;cursor:pointer}
  #pcOnline button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:6px}
- #pcOnline{flex-wrap:wrap;overflow-x:visible}
+ #pcOnline{flex-wrap:nowrap;overflow:visible}
+ #pcOnline .pcRow{display:flex;gap:6px;align-items:center;flex:1 1 auto;min-width:0;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+ #pcOnline .pcRow::-webkit-scrollbar{display:none}
+ #pcOnline.pcOpen{flex-wrap:wrap}
  #pcOnline .pcMore{background:#2a2118;color:#ffe9b0;border-color:#c9a86a}
  #pcOnline .pcAll{display:flex;flex-wrap:wrap;gap:6px;width:100%;max-height:176px;overflow-y:auto;padding:2px 0}
  #pcOnline input{flex:1 1 140px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:#171310;color:var(--ink);font:600 14px inherit;padding:0 14px}
@@ -6696,10 +6699,13 @@ window.__updates={UPD_PATCHES,updNew};
    b.title='Viska till '+q.n;
    return b;
   };
-  onlineEl.replaceChildren(el('span',{className:'pcLbl',textContent:'Online:'}));
+  onlineEl.classList.toggle('pcOpen',onlineOpen);
+  onlineEl.replaceChildren();
   if(!list.length){onlineEl.append(el('span',{className:'pcNone',textContent:'Inga andra online just nu'}));return}
   if(!onlineOpen){
-   for(const [k,q] of list.slice(0,8))onlineEl.append(chip(k,q));
+   const row=el('div',{className:'pcRow'});
+   for(const [k,q] of list.slice(0,8))row.append(chip(k,q));
+   onlineEl.append(row);
    if(list.length>8)onlineEl.append(el('button',{type:'button',className:'pcMore',textContent:'+'+(list.length-8)+' fler',on:()=>{onlineOpen=true;renderOnline()}}));
    return;
   }
