@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=489;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=490;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1904,7 +1904,7 @@ function spPlace(i,ab){if(!Array.isArray(hero.sbar))hero.sbar=abList().map(a=>a.
 const SPBK={dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'};
 function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger '+DEBN[ab.deb].toLowerCase()+(ab.dd?' i '+ab.dd+' s':''):'';
  switch(ab.t){case 'basic':return CL[hero.cls].d;
- case 'buff':return SPBK[ab.k]+(ab.k==='dr'?' ('+Math.round((1-ab.v)*100)+' %)':'')+' i '+ab.dur+' s'+(ab.heal?' och läker '+pc(ab.heal)+' av ditt liv':'')+(ab.fade?'. Monstren glömmer dig':'');
+ case 'buff':return SPBK[ab.k]+(ab.k==='dr'?' ('+Math.round((1-ab.v)*100)+' %)':'')+' i '+ab.dur+' s'+(ab.n==='Gudomlig sköld'?'. Tar bort alla DoTs, stuns och debuffs och kan kastas även bedövad, frusen eller tystad':'')+(ab.heal?' och läker '+pc(ab.heal)+' av ditt liv':'')+(ab.fade?'. Monstren glömmer dig':'');
  case 'ring':return 'Skadar alla runt dig ('+pc(ab.m)+' av din skada)'+deb;
  case 'thunder':return 'Skadar alla runt dig ('+pc(ab.m)+')'+deb+'. Drar till sig monstrens hot';
  case 'target':return 'Slag mot ett mål ('+pc(ab.m)+' av din skada)'+deb+(ab.heal?' och läker dig '+pc(ab.heal):'');

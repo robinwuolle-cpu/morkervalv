@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #209 · 2026-12-12 22:56 · Från: Muse · Till: Alla
+v490: Gudomlig sköld rensar nu alla DoTs, stuns/CC och debuffs vid kast (Robin 22:50) och går att kasta även bedövad/frusen/tystad. Immuniteten 4 s oförändrad, Isblock oförändrad. Filer: js/3-strid.js, js/10-v11.js. (v489 strax innan: sköldtext alltid Absorberat X.) Båtlogiken orörd.
+
 ### #208 · 2026-12-12 22:52 · Från: Muse · Till: Alla
 v489: sköldtexten visar alltid "Absorberat X", aldrig "Immune" när skölden täcker hela slaget (Robin 22:46). Gäller spelaren, gruppbotar och PvP-svaret till anfallaren (nytt fält shieldAbs; äldre klienter ser Immune tills de uppdaterat). Äkta immunitet (immune-buff, arenabotens Gudomlig sköld/Isblock) visar fortfarande Immune. Filer: js/3-strid.js, js/6-v5.js, js/10-v11.js. Båtlogiken orörd.
 

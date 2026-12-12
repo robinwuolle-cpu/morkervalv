@@ -60,6 +60,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v490 · 2026-12-12 · Muse · Gudomlig sköld rensar allt
+
+**Kategorier:** Strid, Paladin
+
+**Ändringar:**
+- Gudomlig sköld tar nu bort alla befintliga DoTs, stuns/CC och debuffs vid kast (Robin 22:50: "Den tar bort allt, alltså dots, stunns, debuffs") — gift, brand, långsam, frusen, tystad, bedövad, rädd, plus Frostdrottningens isblock och Själaslukarens vansinne.
+- Den går att kasta även medan man är bedövad, frusen eller tystad (annars kunde den aldrig ta bort en stun). Andra förmågor blockeras fortfarande av CC som förut.
+- Immuniteten i 4 s är oförändrad och blockerar nya debuffs/skada under tiden. Beskrivningen i spellboken uppdaterad. Bara Gudomlig sköld rensar — Isblock oförändrad. Båtlogiken orörd.
+
+**Att veta:** Testat headless Chromium med paladin nivå 25: alla 7 debuffs på samtidigt, kast mitt i stun+frys+tystnad rensade allt, immun-buff aktiv, nya debuffs blockerade, skada gav Immune utan HP-förlust, annan förmåga fortfarande CC-blockerad, inga sidfel.
+
+**Filer:** js/3-strid.js, js/10-v11.js (BUILD + beskrivning), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v489 · 2026-12-12 · Muse · Sköldtext: alltid "Absorberat X"
 
 **Kategorier:** Strid, UI
