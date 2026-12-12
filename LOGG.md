@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v475 · 2026-12-12 · Muse · Minimap: verklig tid nere i minimapen
+
+**Kategorier:** UI
+
+**Ändringar:**
+- Klockan i minimapen visar nu verklig tid (enhetens lokala tid HH:MM) i stället för spelets dygnstid, och står nere i minimapen i samma runskrift-stil ᛭ HH:MM ᛭ med mjuk mörk gradient bakom (Robin 20:17: "Vill ha realtid i verkligheten. Sedan vill jag att tiden står nere på minimap"). Zonnamnet kvar överst. Uppdateras varje minimap-ritning, alltså varje minut. Samma isolerade wrapper-block i js/11-start.js som v472/v474; båtlogiken orörd.
+
+**Att veta:** testat headless Chromium liggande i Lindbyn: ᛭ 19:18 ᛭ (testmaskinens lokala tid) nere i minimapen, LINDBYN överst, inga sidfel. På Robins iPhone visar den hans lokala tid. Live-effekt obekräftad tills Pages publicerat.
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v474 · 2026-12-12 · Muse · Minimap: klockslag i runskrift
 
 **Kategorier:** UI

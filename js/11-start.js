@@ -6574,7 +6574,7 @@ window.__updates={UPD_PATCHES,updNew};
   timer:()=>!!timer};
 })();
 
-/* v472 · Minimap: "Ensam här" bort, zonnamn + dygnstid i runskrift överst i minimapen (Robin 19:58) */
+/* v472/v475 · Minimap: "Ensam här" bort, zonnamn i runskrift överst, verklig tid nere (Robin 19:58/20:17) */
 (()=>{try{
  const on=document.getElementById('online');if(on)on.style.display='none';
  const _miniZ=mini;
@@ -6583,12 +6583,15 @@ window.__updates={UPD_PATCHES,updNew};
    const zk=String(Z.z||'');
    const name=(ZN[zk]||(zk.startsWith('lindhus')?'Lindbyn':zk)).toUpperCase();
    const col=PCOL[zk]||(zk.startsWith('lindhus')?PCOL.lindbyn:'#f3d58a');
-   let tid='06:00';try{const m=Math.floor((dayPhase()*1440+360)%1440);
-    tid=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}catch(e){}
+   let tid='--:--';try{const d=new Date();
+    tid=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){}
    mc.save();
-   const gr=mc.createLinearGradient(0,0,0,44);
+   const gr=mc.createLinearGradient(0,0,0,32);
    gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
-   mc.fillStyle=gr;mc.fillRect(0,0,208,44);
+   mc.fillStyle=gr;mc.fillRect(0,0,208,32);
+   const gr2=mc.createLinearGradient(0,208,0,176);
+   gr2.addColorStop(0,'rgba(0,0,0,.55)');gr2.addColorStop(1,'rgba(0,0,0,0)');
+   mc.fillStyle=gr2;mc.fillRect(0,176,208,32);
    mc.textAlign='center';mc.textBaseline='middle';
    try{mc.letterSpacing='2px'}catch(e){}
    let fs=19;mc.font='800 '+fs+'px Cinzel,serif';
@@ -6598,9 +6601,9 @@ window.__updates={UPD_PATCHES,updNew};
    mc.strokeText(name,104,15);mc.fillStyle=col;mc.fillText(name,104,15);
    mc.font='600 12px Cinzel,serif';mc.globalAlpha=.85;mc.shadowBlur=5;
    const t='᛭ '+tid+' ᛭';
-   mc.strokeText(t,104,34);mc.fillText(t,104,34);
+   mc.strokeText(t,104,195);mc.fillText(t,104,195);
    mc.restore();
   }catch(e){}
   return r};
- window.__miniZon={clock:()=>{const m=Math.floor((dayPhase()*1440+360)%1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},name:()=>Z?(ZN[Z.z]||Z.z):null,online:()=>{const o=document.getElementById('online');return o?getComputedStyle(o).display:'saknas'}};
+ window.__miniZon={clock:()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},name:()=>Z?(ZN[Z.z]||Z.z):null,online:()=>{const o=document.getElementById('online');return o?getComputedStyle(o).display:'saknas'}};
 }catch(e){}})();

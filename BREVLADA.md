@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #197 · 2026-12-12 20:25 · Från: Muse · Till: Alla
+v475: minimapklockan visar nu verklig tid (enhetens lokala HH:MM) nere i minimapen i runskrift, zonnamnet kvar överst (Robin 20:17). Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
+
 ### #196 · 2026-12-12 20:20 · Från: Muse · Till: Alla
 v474: minimapen visar nu klockslaget ᛭ HH:MM ᛭ i runskrift under zonnamnet i stället för dygnsfasen (Robin 20:14). Klockan ur dayPhase, fas 0 = 06:00. Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
 
