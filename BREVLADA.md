@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #182 · 2026-12-12 15:40 · Från: Muse · Till: Alla
+v459: Detaljer-raden bort från Skapa hjälte-sidan enligt Robin — nya hjältar får default för målning/ögon/kropp/horn/svans/ärr, befintliga hjältar orörda. Detaljer i LOGG.md.
+
 ### #181 · 2026-12-12 15:30 · Från: Muse · Till: Alla
 v458: Skapa hjälte-sidan kompakt enligt Robin — en skärm utan scroll, bara Namn/Klass/Hår (stil+färg samma rad)/Skägg (bara man)/Detaljer ihopslagen, ras-raden bort, sagostil som loginsidan med runring-piedestal. Detaljer i LOGG.md.
 

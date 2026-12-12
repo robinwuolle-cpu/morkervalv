@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v459 · 2026-12-12 · Muse · Skapa hjälte: Detaljer-raden bort
+
+**Kategorier:** UI, Mobil
+
+**Ändringar:**
+- Detaljer-raden (Krigsmålning/Ögon/Kropp/Horn/Svans/Ärr) borttagen helt från Skapa hjälte-sidan enligt Robin. Nya hjältar får defaultvärden för de fälten (nollställs när formuläret öppnas); befintliga hjältars sparade utseende påverkas inte.
+- Kvar: Namn, Klass, Hår (stil+färg samma rad), Skägg bara man, piedestal med runring, Skapa-knapp. Sidan ryms fortfarande utan scroll.
+
+**Att veta:** Testat headless Chromium 390×844: ingen Detaljer-rad, ingen scroll, skapa hjälte fungerar, inga sidfel. Skärmbild skapa-utan-detaljer.png i ~/workspace/morkervalv-detaljer/shots/.
+
+**Filer:** index.html, test.html, js/11-start.js (picker/showMk), js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md
 ### v458 · 2026-12-12 · Muse · Skapa hjälte kompakt: en skärm, få rader
 
 **Kategorier:** UI, Mobil

@@ -10,7 +10,7 @@ function drawPrev(){drawPrevOn($('#prev'),cls,race,{w:CL[cls].w,ap:app},prevF)}
  const rl=$('#rotL'),rr=$('#rotR'),rf=$('#rotF');if(rl)rl.onclick=()=>{prevF+=Math.PI/4;drawPrev()};if(rr)rr.onclick=()=>{prevF-=Math.PI/4;drawPrev()};if(rf)rf.onclick=()=>{prevF=Math.PI/2;drawPrev()}}
 let mkOpen='';
 function picker(){const cats=$('#mkCats');if(!cats)return;const C=Object.keys(CL).filter(c=>!CL[c].hidden),fem=(app[9]|0)===1;
- /* v458 kompakt skapa hjälte (Robin): Namn, Klass, Hår (stil+färg samma rad), Skägg bara man, Detaljer ihopslagen. Ras-raden bort (bara Baskaraktär synlig, default kvar). */
+ /* v458 kompakt skapa hjälte (Robin): Namn, Klass, Hår (stil+färg samma rad), Skägg bara man. Ras-raden bort. v459: Detaljer-raden bort helt (Robin) — målning/ögon/kropp/horn/svans/ärr får default för nya hjältar. */
  const CI={krigare:'⚔️',paladin:'🛡️',rogue:'🗡️',magiker:'🔮',prast:'✨'};
  const gen=$('#mkGen');if(gen)gen.replaceChildren(...GEN.map((v,j)=>{const b=el('button',{type:'button',textContent:v,on:()=>{setGen(app,j);picker()}});b.setAttribute('aria-pressed',String((app[9]|0)===j));return b}));
  const ar=(t,f)=>{const b=el('button',{type:'button',className:'ar',textContent:t,on:f});return b};
@@ -20,20 +20,17 @@ function picker(){const cats=$('#mkCats');if(!cats)return;const C=Object.keys(CL
   const box=el('div',{className:'cat'+(open?' open':'')},el('div',{className:'catH'},cl,ar('‹',()=>stepFn(-1)),ar('›',()=>stepFn(1))));
   if(open)box.append(el('div',{className:'catB'},bodyFn()));return box};
  const clsBody=()=>{const d=el('div',{className:'cls',role:'radiogroup'});d.append(...C.map(k=>{const b=el('button',{type:'button',on:()=>{cls=k;mkOpen='';picker()}},el('span',{textContent:CI[k]||'★',style:'font-size:20px'}),el('b',{textContent:CL[k].n,style:'color:'+CL[k].col}),el('small',{textContent:CL[k].d}));b.setAttribute('aria-pressed',String(k===cls));return b}));return d};
- const detBody=()=>{const d=el('div',null);for(const [n,L,i,isC] of [['Krigsmålning',TP,3],['Ögon',EC,4,1],['Kropp',BOD,5],['Horn',HRN,6],['Svans',TAIL,7],['Ärr',SCAR,8]]){
-   d.append(el('div',{className:'mkSub'},el('b',{textContent:n}),el('div',{className:'tabs'},...L.map((v,j)=>{const b=el('button',{type:'button',on:()=>{app[i]=j;picker()}});b.setAttribute('aria-pressed',String((app[i]|0)===j));if(isC){b.style.cssText='width:34px;min-height:34px;padding:0;border-radius:50%;background:'+v;b.setAttribute('aria-label',n+' '+(j+1))}else b.textContent=v;return b}))))}return d};
  const dots=el('span',{className:'mkDots'},...HC.map((c,j)=>{const b=el('button',{type:'button',style:'background:'+c,on:()=>{app[1]=j;picker()}});b.setAttribute('aria-pressed',String((app[1]|0)===j));b.setAttribute('aria-label','Hårfärg '+(j+1));return b}));
  const rows=[
   catRow('cls','Klass',document.createTextNode((CI[cls]||'★')+' '+CL[cls].n),d=>{cls=C[(C.indexOf(cls)+d+C.length)%C.length];picker()},clsBody),
   el('div',{className:'mkRow'},el('b',{textContent:'Hår'}),stepper('Frisyr',HS,0),dots)];
  if(!fem)rows.push(el('div',{className:'mkRow'},el('b',{textContent:'Skägg'}),stepper('Skägg',BD,2)));
- rows.push(catRow('det','Detaljer',document.createTextNode('Målning · ögon · mer'),()=>{},detBody));
  cats.replaceChildren(...rows);
  $('#mkSum').textContent=GEN[app[9]|0]+' · '+CL[cls].n;drawPrev()}
 (function prevLoop(){if(!$('#newF').hidden&&!$('#start').hidden)drawPrev();setTimeout(()=>requestAnimationFrame(prevLoop),40)})();
 function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get(h.id);if(!o||h.t>o.t)m.set(h.id,h)}return[...m.values()]}
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
-function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';prevF=Math.PI/2;picker()}else renderRoster()}
+function showMk(on){$('#start').classList.toggle('mk',!!on);$('#newF').hidden=!on;$('#selP').hidden=!!on;$('#start').scrollTop=0;if(on){$('#nm').value='';mkOpen='';prevF=Math.PI/2;for(let i=3;i<=8;i++)app[i]=0;picker()}else renderRoster()}
 function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden=roster.length<8;$('#bNew').hidden=true;
  const pm=$('#bPlayMain');if(pm){pm.hidden=!roster.length;if(roster.length){pm.textContent='Logga in som '+roster[0].name;pm.onclick=()=>begin(roster[0])}}
  $('#start').classList.add('hasHero');
