@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Selektiv rollback av morgonens animationer | js/10-v11.js, js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,9 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+- **v478 · ChatGPT:** Återställde spelarens aktiva renderare och gång/attack/map/bag/AFK-poser från v439 (01:50 svensk tid), behöll vatten/reflektion och övriga system. Tog bort Primary V2/V3/V477 i reservriggen. Syntax OK, visuellt test återstår.
+
 ### v477 · 2026-12-12 · Muse · Portrait-chatt steg 2: oläst-ljud/vibration + tillbaka-knapp
 
 **Kategorier:** UI, Ljud
