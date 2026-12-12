@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=459;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=460;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1685,7 +1685,29 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
  pnlB.append(Pp(isAdmin()?'Admin: klicka var som helst på kartan för att teleportera exakt dit.':'Tryck på en zon för att resa till en upplåst waypoint där. Blå prickar är dina waypoints, romber är ingångar till dungeons och raider.','small','margin-top:6px;text-align:center'))}}
 
 /* =================== spellbok: 15 förmågor per klass, välj 5 till knapparna =================== */
-const HOLY_SHIELD_CD=120;
+const HOLY_SHIELD_CD=120,HOLY_SHIELD_RADIUS=140;
+function holyShieldGroup(){
+ const group=[P],inside=q=>!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<=HOLY_SHIELD_RADIUS;
+ for(const member of P.party?.mem||[]){
+  const q=peers.get(member.p);
+  if(member.p!==myLab&&q&&!q.bot&&!q.dummy&&q.z===Z.z&&inside(q)&&!enemyPeer(q)&&!group.includes(q))group.push(q);
+ }
+ for(const bot of BOTS)if(inside(bot))group.push(bot);
+ return group;
+}
+function castHolyShield(ab){
+ if(holyShieldLeft()>0)return false;
+ const v=spAbsorbAmt(ab);
+ startHolyShieldCd();
+ for(const q of holyShieldGroup()){
+  if(q===P)spGiveAbsorb(v,ab.n);
+  else if(q.bot){
+   q.absorb=Math.max(combatAbsorb(q),v);
+   q.absT=performance.now()+spShieldSeconds(ab.n)*1000;
+  }else spSend(q,{k:'abs',v,name:ab.n});
+  fx.push({k:'ring',x:q.x,y:q.y,r:36,c:'#ffe9a0',t:.5,m:.5});
+ }
+}
 function holyShieldLeft(){return Math.max(0,((hero?.holyShieldUntil||0)-Date.now())/1000)}
 function startHolyShieldCd(){
  hero.holyShieldUntil=Date.now()+HOLY_SHIELD_CD*1000;
@@ -1712,7 +1734,7 @@ const SPN={
   {n:'Hån',lvl:4,mp:5,cd:8,t:'taunt',e:'holy',g:'shout'},
   {n:'Läkande hand',lvl:6,mp:14,cd:5,t:'allyheal',f:.3,e:'holy',g:'cross'},
   {n:'Konsekrering',lvl:8,mp:14,cd:10,t:'thunder',r:130,m:1,deb:'burn',dd:5,e:'holy',g:'sun'},
-  {n:'Helig sköld',lvl:12,mp:16,cd:HOLY_SHIELD_CD,t:'absorb',v:.9,e:'holy',g:'shield'},
+  {n:'Helig sköld',lvl:12,mp:16,cd:HOLY_SHIELD_CD,t:'absorb',fixedArea:true,partyShield:true,aim:1,r:HOLY_SHIELD_RADIUS,range:HOLY_SHIELD_RADIUS,v:.9,e:'holy',g:'shield'},
   {n:'Domens slag',lvl:15,mp:12,cd:8,t:'target',range:120,m:3,e:'holy',g:'hammer'},
   {n:'Välsignelse',lvl:18,mp:12,cd:8,t:'hotally',v:1,dur:4,e:'holy',g:'sun'},
   {n:'Försoning',lvl:30,mp:24,cd:20,t:'grpheal',f:.2,e:'holy',g:'cross'},
@@ -1838,10 +1860,7 @@ function nextHealJump(done,cx,cy){
    cur=nextHealJump(done,cx,cy)}
   cntAdd('heals');thrHeal&&thrHeal(S.mhp*ab.f*S.healm);return}
  case 'absorb':{
-  if(ab.n==='Helig sköld'){
-   if(holyShieldLeft()>0)return false;
-   startHolyShieldCd();
-  }
+  if(ab.partyShield)return castHolyShield(ab);
   const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v,ab.n);else{spSend(q,{k:'abs',v,name:ab.n});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}
  case 'hotally':{const q=spAlly(450,true),v=spHotAmt(ab);if(!q||q.self)spGiveHot(v,ab.dur);else{spSend(q,{k:'hot',v,d:ab.dur});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'+'+v+'/s','#7dff9a')}return}
  case 'nova':area(ab.r,ab.m*S.abm,'#fff3b0');heal(ab.f*S.healm);healParty(ab.f*S.healm,1);return;
@@ -1856,7 +1875,9 @@ let spOn=0;function spTick(){if(!spOn&&room&&room.on){spOn=1;try{room.on('spx',m
     Ärlig absorb = kastarens mhp*0,2*v(≤1,4)*healm(≤~2) ≈ ≤0,57 kastar-mhp → tak
     60 % av mottagarens mhp. Ärlig HoT = kastar-mhp*0,05*healm ≈ ≤0,10/s i 4 s →
     tak 15 % av mottagarens mhp/s och max 6 s. */
- if(d.k==='abs'){spGiveAbsorb(Math.max(0,Math.min(Math.round(S.mhp*.6),num(d.v)|0)),d.name);msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(Math.round(S.mhp*.15),num(d.v)|0)),Math.max(1,Math.min(6,num(d.d)||4)))}},()=>{})}catch(e){}}}
+ if(d.k==='abs'){
+  if(d.name==='Helig sköld'&&(!P.party?.mem.some(x=>x.p===m.peer)||enemyPeer(q)))return;
+  spGiveAbsorb(Math.max(0,Math.min(Math.round(S.mhp*.6),num(d.v)|0)),d.name);msg(q.n+' skyddar dig')}else if(d.k==='hot'){spGiveHot(Math.max(0,Math.min(Math.round(S.mhp*.15),num(d.v)|0)),Math.max(1,Math.min(6,num(d.d)||4)))}},()=>{})}catch(e){}}}
 {const _uSP=update;update=function(dt,now){_uSP(dt,now);syncHolyShieldCd();spTick()}}
 /* spellboken */
 const mpCost=ab=>ab&&ab.mpFix?ab.mp:!ab||!ab.mp||ab.t==='basic'||!S?(ab&&ab.mp||0):Math.round(Math.max(ab.mp,ab.mp*S.mmp/220));
@@ -1900,7 +1921,7 @@ function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger
  case 'charge':return 'Stormar fram till närmaste fiende, slår och bedövar 1 s';
  case 'execute':return 'Kraftigt slag ('+pc(ab.m)+'), dubbel skada mot mål under 35 % liv';
  case 'chainheal':return 'Läker den som behöver det mest och studsar vidare till '+((ab.jumps||4)-1)+' till i närheten, 30 % svagare för varje studs';
- case 'absorb':return 'Sköld som tar upp '+(hero?spAbsorbAmt(ab):'')+' skada på '+(ab.self?'dig':'den i gruppen som behöver det mest')+' ('+spShieldSeconds(ab.n)+' s)'+(ab.n==='Helig sköld'?'. Fast nedkylning 120 s från kastet. Grundskydd 18 % av ditt maxliv, högst 24 % med läkningsbonus.':'');
+ case 'absorb':return 'Sköld som tar upp '+(hero?spAbsorbAmt(ab):'')+' skada på '+(ab.partyShield?'dig och alla gruppmedlemmar i cirkeln runt dig':ab.self?'dig':'den i gruppen som behöver det mest')+' ('+spShieldSeconds(ab.n)+' s)'+(ab.n==='Helig sköld'?'. Fast nedkylning 120 s från kastet. Grundskydd 18 % av ditt maxliv, högst 24 % med läkningsbonus.':'');
  case 'hotally':return 'Läker +'+(hero?spHotAmt(ab):'')+' liv per sekund i '+ab.dur+' s på den som behöver det mest';
  case 'nova':return 'Skadar alla runt dig och läker dig och gruppen '+pc(ab.f);
  case 'hz':return ab.dur?'Lägger en ring av ljus på marken där du siktar. Alla i ringen läks '+pc(ab.f)+' varje sekund i '+ab.dur+' s':'Läker alla i en stor ring där du siktar ('+pc(ab.f)+' av deras liv)';
@@ -2218,10 +2239,16 @@ function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');retu
 function botStats(){for(const b of BOTS){let m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);if(b.role==='tank')m*=1+.04*botTalR(b,1); /* Uthållighet: +4 % liv per rank */ const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr;b.mmp=S.mmp;if(!b.mp)b.mp=b.mmp}}
 function botClear(){BOTS.length=0;for(const k of [...peers.keys()])if(String(k).startsWith('bot:'))peers.delete(k);msg('Botarna har lämnat gruppen');pfLast=''}
 function botsArrive(){for(const [i,b] of BOTS.entries()){const s=openSpot(Z,P.x+((i%2)?50:-50),P.y+40+i*10)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y}}
-function botPeer(b){return{id:b.id,bot:1,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',mt:b.mt&&performance.now()-b.mt.last<60000?[Math.round(b.mt.d),Math.round(b.mt.h),Math.round(b.mt.th),Math.round((b.mt.last-b.mt.t0)/100)]:null}}
+function botPeer(b){return{id:b.id,bot:1,absorb:combatAbsorb(b),absT:b.absT,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',mt:b.mt&&performance.now()-b.mt.last<60000?[Math.round(b.mt.d),Math.round(b.mt.h),Math.round(b.mt.th),Math.round((b.mt.last-b.mt.t0)/100)]:null}}
 function botHurt(b,d){if(b.dead)return;
  if(b.role==='tank'){const r3=botTalR(b,3);if(r3>0&&Math.random()<.02*r3){pop(b.x,b.y-70,'Undvek!','#bfe8ff');return}if(r3>0)d*=1-.06*r3} /* Bastion: +2 % undvika och +6 % försvar per rank */
  if(b.buff&&b.buff.k==='dr'&&b.buff.t>0)d*=b.buff.v; /* Sköldvägg: tar mindre skada */
+ const shield=combatAbsorb(b);
+ if(shield>0&&d>0){
+  const absorbed=Math.min(shield,d);
+  b.absorb-=absorbed;d-=absorbed;
+  if(d<=0){pop(b.x,b.y-70,'Immune','#ffe9a0');return}
+ }
  b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
 function botHeal(b,f,src){if(b.dead)return;const v=b.mhp*f,h0=b.hp;b.hp=Math.min(b.mhp,b.hp+v);if(src)botMtAdd(src,'h',b.hp-h0);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
 function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
@@ -3559,9 +3586,7 @@ function gParallax(){const q=GQ();if(q<2||!Z||Z.pal.sky||GM.on)return;const th=g
  for(let i=n0;i<txt.length;i++){const t=txt[i];if(!/^\d+!?$/.test(t.s))continue;const cr=t.s.endsWith('!');if(el&&ELC[el]&&!cr)t.c=ELC[el][0];t.x+=(Math.random()-.5)*14;if(cr&&+t.s.slice(0,-1)>S.dmg*3){hitStop=Math.max(hitStop,.07);addShake(6,m.x,m.y)}}
  if(el&&ELC[el])gElFx(m.x,m.y-(m.r||14),el,q>=2?7:4);else if(Math.random()<.3){gElFx(m.x,m.y-(m.r||14),'phys',3);if(Math.random()<.4)gDec({k:'blood',x:m.x+(Math.random()-.5)*20,y:m.y+3,r:5+Math.random()*7,t:8,m:8,c:/Skelett|Spöke|Ande/.test((MT[m.t]||{}).n||'')?'rgba(200,200,180,.35)':'rgba(90,8,12,.55)'})}}}catch(e){}return r}}
 {const _h=hurtP;hurtP=function(d,pvp,src){const hp0=P.hp,r=_h.apply(this,arguments);try{const lost=hp0-P.hp;if(lost>0){GFX.hurtT=.25;if(S&&lost>S.mhp*.12)addShake(Math.min(9,3+lost/S.mhp*18))}}catch(e){}return r}}
-function gHealFx(x,y){const q=GQ();if(!q)return;gP({x,y:y+2,t:.6,m:.6,k:'ring',s:34,c:'#7dff9a'});for(let i=0;i<(q>=2?8:4);i++)gP({x:x+(Math.random()-.5)*30,y:y-10-Math.random()*30,vy:-50-Math.random()*30,t:.9,c:i%2?'#7dff9a':'#fff3b0',k:i%3?'plus':'dot',s:2.5,glow:i%3?0:1});GFX.lights.push({x,y:y-20,r:80,c:'#7dff9a',a:.35})}
-{const _he=heal;heal=function(f){const h0=P.hp;_he.apply(this,arguments);if(P.hp>h0)gHealFx(P.x,P.y)}}
-if(typeof botHeal==='function'){const _bh=botHeal;botHeal=function(b,f){_bh.apply(this,arguments);try{gHealFx(b.x,b.y)}catch(e){}}}
+// Aktiv läkning markeras i combat-effects.js och delas med andra spelare.
 if(typeof drFire==='function'){const _df=drFire;drFire=function(e){_df(e);try{if(Math.hypot(P.x-e.x,P.y-e.y)<500){const k={ring:4,ice:3,cone:6,penta:4,adds:2}[e.k];if(k)addShake(k,e.x,e.y)}}catch(er){}}}
 // figurer: lutning i fart, andning, träffreaktion, galopp, uttryck, glimtar, legendariska vapen, setrunor
 function gfxExpr(ref){if(ref===P){if(GFX.lvlT>0)return'glad';if(P.dead<=0&&performance.now()-(P.lastAct||-1e9)<2500)return'arg';return(LKF&&(LKF.em==='skratta'||LKF.em==='jubla'||LKF.em==='dans'))?'glad':''}

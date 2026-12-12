@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Helig sköld, aktiv läkning och kontroll av sikten | js/10-v11.js, js/11-start.js, js/skill-aim.js, js/combat-effects.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v460 · 2026-12-12 · ChatGPT · Helig sköld för gruppen och diskret läkning
+
+Helig sköld följer paladinen under siktning och skyddar vid kastet paladinen och levande gruppmedlemmar inom 140, inklusive egna gruppbotar. Samma styrka, 6 s och 120 s fast nedkylning. Aktiv läkning ger stigande partiklar. Passiv återhämtning ger ingen puls.
+
+Testat i test.html med 75 platser för de fem aktiva klasserna, riktat kast av Frostnova, simulerad grupp, radiegräns, skada på bot, nedkylning och läkning.
+
 ### v459 · 2026-12-12 · Muse · Skapa hjälte: Detaljer-raden bort
 
 **Kategorier:** UI, Mobil

@@ -953,7 +953,7 @@ function justiceHammerFx(target){
    Heligt ljus / Läkande hand (allyheal): den siktade versionen (v243) visar bara en tunn grön
    stråle — den gamla pelareffekten (paSet 'hl') når aldrig fram, eftersom grundförmågan numera
    är allyheal och inte basic. Målet får här en gyllene pelare + ring + ljuspartiklar.
-   Helig sköld / Välsignelse: ring vid kamraten som får effekten (på sig själv finns redan ring).
+   Välsignelse: ring vid kamraten som får effekten (på sig själv finns redan ring).
    Domens slag: RÖRS INTE här — det har redan en egen flygande hammare (djFly/drawDj/djImpact,
    11-start.js:855) med fördröjd träff + dom-debuff; den wrappern (rad 861) ligger UTANFÖR denna
    och returnerar utan att anropa kedjan, så ett hjFx-anrop här skulle aldrig nå fram.
@@ -968,14 +968,12 @@ function hlBurst5(x,y,rem){if(!rem)try{if(typeof room!=='undefined'&&room&&Z)roo
    if(allyF)tgt=spAlly(450,true)||P;
    else{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}tgt=(best&&room&&(P.hp/S.mhp>bh))?best:P}
   }
-  else if(ab&&ab.n==='Helig sköld')tgt=ab.self?P:(spAlly(450,true)||P);
   else if(ab&&ab.n==='Välsignelse')tgt=spAlly(450,true)||P;
  }catch(e){}
  const r=_ca5.apply(this,arguments);
  try{
   if(r===false||!ab||!hero||hero.cls!=='paladin')return r;
   if(ab.t==='allyheal'&&tgt){const tx=tgt.self?P.x:tgt.x,ty=tgt.self?P.y:tgt.y;hlBurst5(tx,ty)}
-  else if(ab.n==='Helig sköld'&&tgt&&!tgt.self){fx.push({k:'ring',x:tgt.x,y:tgt.y,r:56,c:'#ffe9a0',t:.5,m:.5});try{emit(tgt.x,tgt.y-24,8,{e:'holy',sp:70,life:.6,size:5,up:70,jit:24})}catch(e){}}
   else if(ab.n==='Välsignelse'&&tgt&&!tgt.self){fx.push({k:'ring',x:tgt.x,y:tgt.y,r:52,c:'#7dff9a',t:.5,m:.5});try{emit(tgt.x,tgt.y-24,8,{e:'holy',sp:60,life:.6,size:5,up:70,jit:24})}catch(e){}}
  }catch(e){}
  return r}}
@@ -2496,7 +2494,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(!z.rem&&t>=z.nx&&t-z.t0<10000)(typeof RLB!=='undefined'&&RLB.cast++,(()=>{try{return fszTick(z)}finally{if(typeof RLB!=='undefined')RLB.cast--}})())}}catch(e){}}}
  {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const t=performance.now();for(const z of FSZ){const k=Math.max(0,1-(t-z.t0)/10000);g.save();g.globalAlpha=.18+.15*k;g.fillStyle='#fff3b0';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,0,7);g.fill();g.globalAlpha=.85;g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,-1.5708,-1.5708+6.283*k);g.stroke();g.restore()}}catch(e){}return r}}
  /* v243 · vän-förmågor: sikta en cirkel på en vän (som Heligt ljus). Fiende-förmågor: markmål (aimT) eller riktning (cone). */
- const HS_ALLY={'Läkande blom':1,'Läkande beröring':1,'Livsblom':1,'Helande ström':1,'Förnyelse':1,'Kraftord: Barriär':1,'Kedjeläkning':1,'Läkande hand':1,'Välsignelse':1,'Helig sköld':1,'Läkande ljus':1};
+ const HS_ALLY={'Läkande blom':1,'Läkande beröring':1,'Livsblom':1,'Helande ström':1,'Förnyelse':1,'Kraftord: Barriär':1,'Kedjeläkning':1,'Läkande hand':1,'Välsignelse':1,'Läkande ljus':1};
  const HS_FOE={'Storma':{aimT:1},'Exekvera':{aimT:1},'Sköldslag':{aimT:1},'Blind':{aimT:1},'Njurstöt':{aimT:1},'Garrott':{aimT:1},'Ryggstöt':{aimT:1},'Smygattack':{aimT:1},'Dolkkast':{cone:.15,range:500},'Sinnesplåga':{aimT:1},'Smärta':{aimT:1},'Domens slag':{aimT:1}};
  const TF=a=>{if(!a)return a;
   if(a.n==='Heligt ljus')return Object.assign({},a,HL,{d:'Håll in och sikta en cirkel på dig eller en vän, släpp för att läka den med minst liv i cirkeln (9 % av livet)'},NOAIM?{aimT:0}:{});
@@ -2530,7 +2528,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   if(ab&&ab.allyAim){const aimed=tg&&typeof tg.x==='number';if(aimed&&!(P.acd[i]>0)&&P.dead<=0)try{if(room)room.emit('hvis',{k:'tc',z:Z.z,x:Math.round(tg.x),y:Math.round(tg.y),r:Math.round(ab.r||60),big:ab.ringHeal||(ab.r||0)>100?1:0}).catch(()=>{})}catch(e){}const q=aimed?aimFriend(ab,tg):null;
    // Robin 12:38: siktat men ingen där → healen landar där du markerade och träffar ingen
    if(aimed&&!q){if(!hero||P.dead>0||P.db.stun||P.db.freeze||P.db.silence||P.acd[i]>0)return;const mc=mpCost(ab);if(P.mp<mc){msg('Inte nog med mana');return}
-    P.mp-=mc;P.acd[i]=ab.cd*S.cdm;if(ab.n==='Helig sköld')startHolyShieldCd();try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
+    P.mp-=mc;P.acd[i]=ab.cd*S.cdm;try{hpoolDrop(tg.x,tg.y,Math.min(.8,(ab.f||.2)*S.healm))}catch(e){}try{snd('cast')}catch(e){}return}
    // v243 · ingen i cirkeln eller inget sikte (snabbtryck/handkontroll) → vanligt automatiskt val (den som behöver det mest)
    if(!q){NOAIM=1;try{return _ua.call(this,i)}finally{NOAIM=0}}
    const o=allyF,c0=P.acd[i]||0;allyF=q.id==='me'?'me':q.id;NOAIM=1;try{return _ua.call(this,i)}finally{allyF=o;NOAIM=0;if((P.acd[i]||0)>c0&&q.id!=='me'){/* Robin 14:50: mana tillbaka bara var 2–5:e direktträff */if(P._hmN==null)P._hmN=2+(Math.random()*4|0);if(--P._hmN<=0){P._hmN=2+(Math.random()*4|0);hpoolMana()}}}}
@@ -2639,7 +2637,7 @@ function aimMark(ab,t,tm){const c=aimCol(ab),r=ab.ground?ab.r:26;
  g.restore();return true}
 /* kastad läkning på marken: grönt sken med plustecken som tonar ut */
 const HGL=[];
-{const _uaH=useAb;useAb=function(i,tg){const ab=abList()[i],a0=ab?P.acd[i]:0;const r=_uaH.apply(this,arguments);try{if(ab&&tg&&typeof tg.x==='number'&&!ab.autoHeal&&ab.t!=='grpheal'&&aimIsHeal(ab)&&P.acd[i]>a0+.05){const c=clampAim?clampAim(ab,tg.x,tg.y):tg;HGL.push({x:c.x,y:c.y,r:Math.max(40,ab.r||60),s:performance.now()});if(HGL.length>6)HGL.shift()}}catch(e){}return r}}
+{const _uaH=useAb;useAb=function(i,tg){const ab=abList()[i],a0=ab?P.acd[i]:0;const r=_uaH.apply(this,arguments);try{if(ab&&tg&&typeof tg.x==='number'&&!ab.autoHeal&&ab.t!=='grpheal'&&!ab.partyShield&&aimIsHeal(ab)&&P.acd[i]>a0+.05){const c=clampAim?clampAim(ab,tg.x,tg.y):tg;HGL.push({x:c.x,y:c.y,r:Math.max(40,ab.r||60),s:performance.now()});if(HGL.length>6)HGL.shift()}}catch(e){}return r}}
 {const _vwH=v5World;v5World=function(tm){const r=_vwH.apply(this,arguments);try{for(let i=HGL.length-1;i>=0;i--){const h=HGL[i],k=1-(performance.now()-h.s)/1100;if(k<=0){HGL.splice(i,1);continue}drawPlusRing(h.x,h.y,h.r,tm,Math.min(1,k*1.6),12)}}catch(e){}return r}}
 /* ===================== v245 · Threat, roller, ryggbonus och bottarnas positioner (Robin 02:06–02:08) =====================
    - Tank 3× threat (spelare) / 4× (bot), DPS 1×, healer 0,6× på skada. Läkning på andra ger också threat (0,5 × läkt).

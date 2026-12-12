@@ -55,7 +55,10 @@ function drawAreaGuide(ab,t,tm){
  }
  g.save();g.globalCompositeOperation='source-over';
  try{
-  if(ab.autoHeal){
+  if(ab.partyShield){
+   circle(P,ab.r,gold);
+   for(const q of holyShieldGroup())circle(q,18,gold);
+  }else if(ab.autoHeal){
    const q=spAlly(450,true);
    recipients(q);if(q&&!q.self)drawPlusRing(q.x,q.y,36,tm,1,4);
   }else if(ab.fixedArea){

@@ -44,10 +44,25 @@ function fxDot(db,key){
  if(key==='bleed')return db?.bleed||(tag==='bleed'?db.poison:null);
  return tag?null:db?.poison;
 }
+// Passiv regenerering ändrar HP direkt. Bara verkliga läkningskast ger ljus.
+{const applyHeal=heal;heal=function(){
+ const hp=P.hp,result=applyHeal.apply(this,arguments);
+ if(P.hp>hp)fxMark(P,'heal');
+ return result;
+}}
+// Botens nätverksvy återskapas varje bildruta, behåll effekternas starttid.
+{const view=botPeer;botPeer=function(b){
+ const q=view(b);
+ fxMemory.set(q,fxState(b));
+ return q;
+}}
+{const applyHeal=botHeal;botHeal=function(b){
+ const hp=b.hp,result=applyHeal.apply(this,arguments);
+ if(b.hp>hp)fxMark(b,'heal');
+ return result;
+}}
 function fxObserve(a){
- const s=fxState(a),now=performance.now();
- if(a.hp>s.hp&&a.hp>0&&s.hp>0&&now-s.sample<600&&now-(s.at.heal??-999)>420)fxMark(a,'heal');
- s.hp=a.hp;s.sample=now;
+ const s=fxState(a);
  for(const k of ['poison','bleed']){
   const e=fxDot(a.db,k);
   if(e?.dps>0&&e.tk>s[k]&&s[k]!=null)fxMark(a,k);
@@ -157,8 +172,12 @@ function fxDecor(mask,s,x,y,r,tm,now,face,mob){
    const a=i*Math.PI/4,L=(1-p)*(i%2?17:31);line(cx-L*Math.cos(a),cy-L*Math.sin(a),cx+L*Math.cos(a),cy+L*Math.sin(a),'#fff',3)
   }
   for(let i=0;i<n;i++){
-   const a=i*2.4,L=key==='heal'?42*(1-p):9+34*p,u=cx+Math.cos(a)*L,v=cy+Math.sin(a)*L;
-   if(key==='heal')dot(u,v,2,4,c,a);
+   const a=i*2.4,L=9+34*p,u=cx+Math.cos(a)*L,v=cy+Math.sin(a)*L;
+   if(key==='heal'){
+    const dx=Math.cos(a)*13+Math.sin(a+p*4)*3,dy=-8-(i%3)*8-p*(32+i*2);
+    dot(dx,dy,1.8,2.5,c);
+    dot(dx,dy-1,.8,1.2,'#deffec');
+   }
    else if(key==='poison'){g.strokeStyle=c;g.lineWidth=1.6;g.beginPath();g.arc(u,cy+10-i*2-p*30,2+i%3,0,tau);g.stroke()}
    else if(key==='bleed')dot(u,v+p*p*28,2,3.8,c,a);
    else if(key==='interrupt'||key==='clean'){g.fillStyle=c;g.beginPath();g.moveTo(u,v);g.lineTo(u+5,v-6);g.lineTo(u+7,v+4);g.fill()}
