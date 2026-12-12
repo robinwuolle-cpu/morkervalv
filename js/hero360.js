@@ -185,7 +185,7 @@ function head(a,t){
 }
 return {
  behind(t){
-  if((!lk.h||lk.h==='Hjälm')&&(cos(a)>=0||style===1))locks(a,t);
+  if(!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')&&(cos(a)>=0||style===1))locks(a,t);
  },
  face(t){
   oval(0,13,4.1,4.8,dark,ink,1);
@@ -208,5 +208,21 @@ function torso(a,step,blend){
   g.restore()
 
 }
-return {model,torso};
+function dawnHelm(a){const s=sin(a),c=cos(a),gold=grad(-19,-24,19,10,'#fff2a1','#e8b83f','#9a6317');
+g.save();g.translate(s*1.1,0);
+const faces=[];const P=(x,y,z)=>[x*c+z*s,y+(z*c-x*s)*.08,z*c-x*s];
+function poly(v,fill,w=1.2){const p=v.map(v=>P(...v));faces.push({d:p.reduce((n,v)=>n+v[2],0)/p.length,draw:()=>{g.beginPath();p.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();paint(fill,ink,w)}})}
+for(let side of [-1,1]){for(let n=0;n<3;n++){const h=n*4;poly([[side*15,-11,0],[side*(27+n*2),-31+h,-3],[side*(24+n*2),-17+h,-2],[side*16,-7,0]],gold)}}
+faces.filter(f=>f.d<0).sort((a,b)=>a.d-b.d).forEach(f=>f.draw());
+g.beginPath();g.moveTo(-18,-3);g.bezierCurveTo(-19,-22,-9,-26,0,-29);g.bezierCurveTo(9,-26,19,-22,18,-3);g.quadraticCurveTo(0,-10,-18,-3);g.closePath();paint(gold,ink,1.7);
+if(c<.95){const back=Math.max(0,Math.min(1,(1-c)/1.2)),edge=-18+36*back;g.save();if(s<0)g.scale(-1,1);g.beginPath();g.moveTo(-18,-7);g.quadraticCurveTo(-8,-11,edge,-7);g.lineTo(edge,12);g.quadraticCurveTo((edge-18)/2,17,-16,11);g.closePath();paint(gold,ink,1.4);g.restore()}
+faces.length=0;
+for(let side of [-1,1]){if(-side*s+c*.3<-.15)continue;poly([[side*15,-7,7],[side*12,-7,13],[side*12,10,13],[side*15,15,9],[side*17,8,5]],gold)}
+if(c>0){for(let n=0;n<12;n++){const b=-1.05+n*2.1/12,e=b+2.1/12;poly([[17*sin(b),-10,15*cos(b)],[17*sin(e),-10,15*cos(e)],[17*sin(e),-4,15*cos(e)],[17*sin(b),-4,15*cos(b)]],gold,.35)}poly([[-1.8,-5,16],[1.8,-5,16],[1,7,17],[-1,7,17]],gold);poly([[0,-15,16],[3,-9,16],[0,-5,16],[-3,-9,16]],'#d42c36',1)}
+faces.sort((a,b)=>a.d-b.d).forEach(f=>f.draw());
+for(let side of [-1,1]){if(-side*s<-.05)continue;for(let n=0;n<3;n++){const h=n*4;poly([[side*15,-11,0],[side*(27+n*2),-31+h,-3],[side*(24+n*2),-17+h,-2],[side*16,-7,0]],gold);faces[faces.length-1].draw()}}
+for(let n=-2;n<=2;n++)line(n*2,-30,n*3,-35+Math.abs(n)*2,'#ffe19a',.9);
+g.restore()}
+
+return {model,torso,dawnHelm};
 })();

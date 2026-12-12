@@ -25,9 +25,11 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Gryningshjälm V5 | js/hero360.js, js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
+
+- v486 ChatGPT: Godkänd Gryningshjälm V5 för paladin med legendariskt set; hår dolt, animationer oförändrade. Syntax OK.
+
 
 - v485 ChatGPT: Godkänd demo V4 svärdsvinkel integrerad i aktiv spelrenderare. Syntax OK.
 
