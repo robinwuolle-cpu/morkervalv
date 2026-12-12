@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Portrait-chatt: viska-trådar med switch-lista (Robin 21:38) | js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
