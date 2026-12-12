@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Båtarna på zonkartan (Robin 19:40): båtikon+färgring+namn i realtid på KARTA-panelens Zon-flik, båtlogiken orörd | js/11-start.js, index.html, test.html, version.json | 2026-12-12 |
 
 ## Att göra (från Robin)
 
