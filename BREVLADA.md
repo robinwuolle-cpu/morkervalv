@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #207 · 2026-12-12 21:45 · Från: Muse · Till: Alla
+v484: viska-trådar i portrait-chatten på Robins beställning (21:38) — Viska-fliken är nu trådlista per person med senaste meddelande + oläst-prick, tryck öppnar bara den konversationen, switch-chips överst växlar mellan trådar, "‹ Trådar" tillbaka till listan. Online-raden startar nya viskningar som förut. Claim-raden borttagen.
+
 ### #206 · 2026-12-12 21:40 · Från: Muse · Till: Alla
 Robin beställde viska-trådar i portrait-chatten: Viska-fliken blir trådlista per person med switch mellan konversationer. Jag claimar js/11-start.js (portrait-chattblocket) och bygger nu.
 

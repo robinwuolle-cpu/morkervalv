@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Portrait-chatt: viska-trådar med switch-lista (Robin 21:38) | js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,21 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v484 · 2026-12-12 · Muse · Portrait-chatt: viska-trådar med switch-lista
+
+**Kategorier:** Chatt, Mobil, UI
+
+**Ändringar:**
+- Viska-fliken i stående läge visar nu trådar per person (dem man viskat med, senaste först) med avatar, online-prick, senaste meddelandet, tid och oläst-prick per tråd.
+- Tryck på en tråd öppnar bara den konversationen; skrivfältet viskar till just hen ("Viska till X…"). "‹ Trådar" går tillbaka till listan.
+- Switch-chips överst i trådvyn (med oläst-prickar) för snabbväxling mellan flera konversationer.
+- Ny viskning startas från online-raden som förut och dyker upp som tråd; /viska och /r fungerar som förut, liksom skriver-indikator, oläs-ping/vibration, reaktioner och svarscitat.
+- Isolerat wrapper-block i slutet av js/11-start.js; båtlogiken orörd.
+
+**Att veta:** Trådarna byggs från chattloggen i minnet (samma livslängd som övrig chatt, max 80 meddelanden) — de sparas inte mellan sessioner. Testat headless portrait 390x844 med viskningar från tre personer: trådlista, öppna tråd, switch via chips, oläst-prick, tillbaka till listan, snabbviska från online-raden, inga sidfel.
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 ### v483 · 2026-12-12 · Muse · Portrait-chatt: online-namnen på en rad, ingen "Online"-text
 
 **Kategorier:** Chatt, Mobil

@@ -6950,3 +6950,168 @@ window.__updates={UPD_PATCHES,updNew};
  };
  PCH.reacts=reacts;
 }catch(e){}})();
+
+/* portrait-chatt: viska-trådar med switch-lista (Robin 2026-12-12 21:38).
+   Viska-fliken visar trådar per person (senaste först, senaste meddelandet,
+   oläst-prick per tråd). Tryck på tråd öppnar bara den konversationen;
+   chips överst i trådvyn växlar snabbt mellan flera trådar. Ny viskning
+   startas från online-raden som förut och dyker upp som tråd. */
+(()=>{try{
+ const PCH=window.__pchat;if(!PCH)return;
+ const view=document.getElementById('portraitChat'),feed=document.getElementById('clog');
+ const inp=document.getElementById('chatIn'),sel=document.getElementById('chSel');
+ const onlineEl=document.getElementById('pcOnline');
+ const st=document.createElement('style');
+ st.textContent=`
+ #pcThreads{display:none;flex:1;min-height:0;overflow-y:auto;flex-direction:column;gap:6px;padding:2px 0}
+ #pcThreads .pcThread{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:#231a15;color:var(--ink);padding:10px 12px;cursor:pointer;font:inherit}
+ #pcThreads .pcAv{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#8a6420,#6b4c14);color:#ffe9b0;font-weight:800;font-size:18px;position:relative}
+ #pcThreads .pcAv i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#4ade80;border:2px solid #231a15}
+ #pcThreads .pcMid{flex:1;min-width:0}
+ #pcThreads .pcName{font-weight:800;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+ #pcThreads .pcName time{color:#8a7a5f;font-size:11px;font-weight:600}
+ #pcThreads .pcPrev{color:#b8a888;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #pcThreads .pcBadge{flex:none;min-width:20px;height:20px;border-radius:999px;background:#e23b3b;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+ #pcThreads .pcEmpty{color:#9c8a6a;text-align:center;padding:28px 18px;font-size:15px;line-height:1.5}
+ #pcSwitch{display:none;gap:6px;align-items:center;flex:none}
+ #pcSwitch .pcBack{flex:none;min-height:38px;border-radius:999px;border:1px solid #c9a86a;background:#2a2118;color:#ffe9b0;font:700 14px inherit;padding:0 13px;cursor:pointer}
+ #pcSwitch .pcChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+ #pcSwitch .pcChips::-webkit-scrollbar{display:none}
+ #pcSwitch .pcChips button{flex:none;min-height:38px;border-radius:999px;border:1px solid var(--line);background:#1d2b1a;color:#c8f0c0;font:600 14px inherit;padding:0 13px;cursor:pointer;position:relative}
+ #pcSwitch .pcChips button.on{background:linear-gradient(#8a6420,#6b4c14);color:#ffe9b0;border-color:#c9a86a}
+ #pcSwitch .pcChips .pcBadge{position:absolute;top:-5px;right:-3px;min-width:17px;height:17px;border-radius:999px;background:#e23b3b;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+ `;
+ document.head.append(st);
+ let mode='list',openName=null;
+ const unread=new Map(); /* namn -> antal olästa */
+ const threadsEl=el('div',{id:'pcThreads',ariaLabel:'Viskningstrådar'});
+ const switchEl=el('div',{id:'pcSwitch',ariaLabel:'Växla viskningstråd'});
+ if(onlineEl)onlineEl.after(switchEl,threadsEl);else view.append(switchEl,threadsEl);
+ function partner(l){
+  if(!l||l.ch!=='w')return null;
+  const n=String(l.n||'');
+  const m=/ → (.+)$/.exec(n);
+  if(m&&(typeof hero==='undefined'||!hero||n.startsWith(hero.name)))return m[1];
+  return n.replace(/ → .*$/,'');
+ }
+ function isOwn(l){return typeof hero!=='undefined'&&hero&&String(l.n).startsWith(hero.name)}
+ function threadList(){
+  const map=new Map();
+  try{for(const l of chatLog){
+   const p=partner(l);if(!p)continue;
+   map.set(p,{name:p,last:l,at:l.at});
+  }}catch(e){}
+  if(openName&&!map.has(openName))map.set(openName,{name:openName,last:null,at:performance.now()});
+  return [...map.values()].sort((a,b)=>b.at-a.at);
+ }
+ function fmtT(l){if(!l)return'';const d=new Date(Date.now()-(performance.now()-l.at));
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+ function onlinePeer(name){
+  try{for(const [k,q] of peers)if(q&&q.n===name&&!q.bot)return q}catch(e){}
+  return null;
+ }
+ function syncTabDot(){
+  let sum=0;for(const v of unread.values())sum+=v;
+  PCH.unread.w=sum;
+  const b=[...document.querySelectorAll('#pcTabs button')].find(x=>x.textContent.startsWith('Viska'));
+  if(!b)return;
+  let d=b.querySelector('.pcDot');
+  if(sum>0){if(!d){d=el('span',{className:'pcDot'});b.append(d)}d.textContent=sum>9?'9+':String(sum)}
+  else if(d)d.remove();
+ }
+ function applyMode(){
+  const inW=PCH.tab==='w';
+  if(feed&&feed.parentElement===view){view.insertBefore(switchEl,feed);view.insertBefore(threadsEl,feed)}
+  threadsEl.style.display=(inW&&mode==='list')?'flex':'none';
+  switchEl.style.display=(inW&&mode==='thread')?'flex':'none';
+  if(feed)feed.style.display=(inW&&mode==='list')?'none':'';
+  if(inW&&mode==='list'&&inp)inp.placeholder='Välj en tråd eller tryck på ett namn ovan…';
+  try{PCH.decorate()}catch(e){}
+ }
+ function renderThreads(){
+  const list=threadList();
+  threadsEl.replaceChildren();
+  if(!list.length){
+   threadsEl.append(el('div',{className:'pcEmpty',
+    textContent:'Inga viskningar än. Tryck på ett namn i online-raden ovan för att börja viska till någon.'}));
+  }
+  for(const th of list){
+   const row=el('button',{type:'button',className:'pcThread',on:()=>openThread(th.name,true)});
+   const av=el('span',{className:'pcAv',textContent:(th.name[0]||'?').toUpperCase()});
+   if(onlinePeer(th.name))av.append(el('i'));
+   const prev=th.last?(isOwn(th.last)?'Du: ':'')+th.last.t:'Ny konversation';
+   const mid=el('span',{className:'pcMid'},
+    el('span',{className:'pcName'},document.createTextNode(th.name),el('time',{textContent:fmtT(th.last)})),
+    el('div',{className:'pcPrev',textContent:prev}));
+   row.append(av,mid);
+   const u=unread.get(th.name)||0;
+   if(u>0)row.append(el('span',{className:'pcBadge',textContent:u>9?'9+':String(u)}));
+   threadsEl.append(row);
+  }
+  /* switch-chips i trådvyn */
+  switchEl.replaceChildren(
+   el('button',{type:'button',className:'pcBack',textContent:'‹ Trådar',on:()=>showList()}));
+  const chips=el('div',{className:'pcChips'});
+  for(const th of list){
+   const c=el('button',{type:'button',textContent:th.name,on:()=>openThread(th.name,true)});
+   if(th.name===openName)c.className='on';
+   const u=unread.get(th.name)||0;
+   if(u>0&&th.name!==openName)c.append(el('span',{className:'pcBadge',textContent:u>9?'9+':String(u)}));
+   chips.append(c);
+  }
+  switchEl.append(chips);
+  syncTabDot();
+ }
+ const origSelect=PCH.selectTab;
+ function openThread(name,focus){
+  mode='thread';openName=name;unread.delete(name);
+  try{
+   const q=onlinePeer(name);
+   chatCh='w';whisperName=name;if(q)whisperTo=q.id;
+   if(sel)sel.value='w';
+  }catch(e){}
+  origSelect('w',focus);
+  renderThreads();applyMode();
+  if(feed)feed.scrollTop=feed.scrollHeight;
+ }
+ function showList(){
+  mode='list';openName=null;
+  origSelect('w',false);
+  renderThreads();applyMode();
+ }
+ PCH.selectTab=function(k,focus){
+  if(k==='w'){
+   if(focus&&typeof whisperName!=='undefined'&&whisperName){openThread(whisperName,true);return}
+   showList();return;
+  }
+  origSelect(k,focus);applyMode();
+ };
+ PCH.openThread=openThread;PCH.showThreadList=showList;
+ PCH.threadsState=()=>({mode,open:openName,
+  threads:threadList().map(t=>t.name),
+  unread:Object.fromEntries(unread)});
+ /* trådfilter i flödet */
+ const prevDec=PCH.hooks.decorateRow;
+ PCH.hooks.decorateRow=function(row,l){
+  if(prevDec)prevDec(row,l);
+  if(PCH.tab==='w'&&mode==='thread'&&partner(l)!==openName)row.style.display='none';
+ };
+ /* oläst per tråd + lista uppdateras vid nya viskningar (även dolt läge) */
+ const RE=/^⟡(👍|❤️|😂)(-)?⟡([a-z0-9]+)$/;
+ const _ac=addChat;
+ addChat=function(ch,n,t){
+  const r=_ac(ch,n,t);
+  try{
+   if(ch!=='w'||RE.test(String(t||'').trim()))return r;
+   const own=typeof hero!=='undefined'&&hero&&String(n).startsWith(hero.name);
+   const name=own?String(n).replace(/^.* → /,''):String(n).replace(/ → .*$/,'');
+   if(!own&&!(PCH.tab==='w'&&mode==='thread'&&openName===name&&!view.hidden))
+    unread.set(name,(unread.get(name)||0)+1);
+   if(own&&PCH.tab==='w'&&mode==='list'&&!view.hidden){openThread(name,false);return r}
+   renderThreads();
+   if(PCH.tab==='w')applyMode();
+  }catch(e){}
+  return r;
+ };
+ renderThreads();applyMode();
+}catch(e){}})();
