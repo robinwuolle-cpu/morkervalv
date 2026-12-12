@@ -203,6 +203,59 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:10p
 #delNo{background:none;border:1px solid #6b5230;color:var(--gold)}
 .gateW #bPlayMain{background:linear-gradient(rgba(226,178,90,.52),rgba(156,107,31,.42));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff6dd;text-shadow:0 1px 3px #000c,0 0 14px rgba(255,190,80,.65);border:1px solid rgba(255,214,130,.8)}
 
+/* v458 skapa hjälte kompakt: en skärm, inga scroll, få rader (Robin) */
+#start.mk{overflow:hidden;overscroll-behavior:none}
+#start.mk .wrap{height:100%;max-width:520px;gap:0}
+#newF:not([hidden]){display:flex;flex-direction:column;height:100%;min-height:0;gap:6px}
+.mkL{position:static;margin:0;padding:0;background:none;border:0;box-shadow:none;display:grid;gap:3px;justify-items:center}
+.mkh{width:100%;display:flex;align-items:center;gap:10px;margin:0}
+.mkh h2{font-family:Fredoka,'Alegreya Sans',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(24px,7vw,34px);color:#ffc84d;-webkit-text-stroke:1px #6a2c08;text-shadow:0 3px 0 #4a1408,0 0 18px #ff9a3c88}
+#bBack{min-height:38px;padding:0 16px;border-radius:999px;background:#1d0b14cc;border:1px solid #6b5230;color:var(--gold);font-size:14px}
+.mkStage{position:relative;display:grid;place-items:center;padding:2px 0 18px}
+#start.mk .lgDiv{display:none}
+.mkStage::before{content:"";position:absolute;inset:-6% -30%;background:radial-gradient(50% 60% at 50% 55%,#ff9a3c33,transparent 70%);pointer-events:none}
+.mkStage::after{content:"ᚱ ᚦ ᛟ ᛗ ᚱ";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;color:rgba(255,200,90,.75);font-size:13px;letter-spacing:.5em;text-shadow:0 0 10px #ffb347;padding:2px 26px 4px;border:1px solid rgba(217,164,65,.45);border-radius:50%;background:radial-gradient(50% 100% at 50% 50%,#d9a44126,transparent 75%)}
+#prev{position:relative;width:min(64vw,258px);height:auto;aspect-ratio:6/5}
+.mkCtl{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.rotB .btn{min-height:34px;padding:0 12px;font-size:14px;border-radius:999px}
+#mkGen{display:flex;gap:6px}
+#mkGen button{min-height:34px;padding:0 16px;border-radius:999px;border:1px solid #6b5230;background:#1d0b14cc;color:var(--mut);font-weight:700}
+#mkGen button[aria-pressed=true]{background:linear-gradient(#e2b25a,#9c6b1f);color:#1a0f08;border-color:#e8c070}
+#mkSum{font-size:13px}
+.mkR{display:grid;gap:6px;align-content:start}
+.mkName{display:flex;gap:6px}
+.mkName input{flex:1;padding:10px 14px;border-radius:999px;background:#140d0dcc;border-color:#6b5230}
+#bDice{flex:none;width:46px;border-radius:999px;background:#1d0b14cc;border:1px solid #6b5230;font-size:19px;padding:0}
+#mkCats{display:grid;gap:6px}
+.cat{margin-top:0;border-radius:999px;overflow:visible;position:relative}
+.catH{min-height:46px;padding:3px 6px 3px 16px}
+.catH .ar{width:36px;min-height:36px}
+.cat.open{border-radius:24px}
+.cat.open .catB{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:6;background:linear-gradient(#2a1420,#1d0b14);border:1px solid #6b5230;border-radius:18px;padding:10px;box-shadow:0 18px 44px #000d;max-height:44vh;overflow-y:auto}
+.mkRow{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:#140d0dcc;min-height:46px;padding:3px 12px 3px 16px}
+.mkRow>b{font-family:Cinzel,serif;font-size:14px;min-width:44px}
+.mkStep{display:flex;align-items:center;gap:3px}
+.mkStep .ar{width:32px;min-height:32px;border-radius:50%;border:1px solid var(--line);background:#0f0a0a;font-size:17px;font-weight:800;padding:0}
+.mkStep span{color:var(--gold);font-weight:700;min-width:62px;text-align:center;font-size:14px}
+.mkDots{display:flex;gap:4px;margin-left:auto}
+.mkDots button{width:19px;height:19px;border-radius:50%;border:1px solid #fff5;padding:0}
+.mkDots button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:1px;transform:scale(1.18)}
+.mkSub{display:grid;gap:4px;margin-bottom:8px}.mkSub:last-child{margin-bottom:0}
+.mkSub>b{font-family:Cinzel,serif;font-size:13px;color:var(--mut)}
+.mkSub .tabs{display:flex;flex-wrap:wrap;gap:5px}
+.mkSub .tabs button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#140d0d}
+.mkSub .tabs button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#newF .go{min-height:54px;background:linear-gradient(#e2b25a,#9c6b1f);color:#1a0f08;box-shadow:0 8px 26px #d9a44144,inset 0 1px #fff8;font-size:19px}
+@media (orientation:landscape) and (max-height:600px){
+ #start.mk .wrap{max-width:920px}
+ #newF:not([hidden]){display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);gap:16px;align-items:center}
+ #prev{width:min(30vw,176px)}
+ .mkStage{padding-bottom:10px}
+ .catH,.mkRow{min-height:42px}
+ #newF .go{min-height:48px}
+ .mkR{gap:5px}#mkCats{gap:5px}
+}
+
 .small{font-size:13px;color:var(--mut);margin:0}
 .ctr{text-align:center}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
@@ -555,16 +608,14 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
   <form id="newF" autocomplete="off" hidden>
    <div class="mkL">
     <div class="mkh"><button type="button" class="btn" id="bBack">← Tillbaka</button><h2>Skapa hjälte</h2></div>
-    <canvas id="prev" width="480" height="400"></canvas>
-    <div class="rotB"><button type="button" class="btn" id="rotL" aria-label="Vrid åt vänster">⟲</button><button type="button" class="btn" id="rotF">Framifrån</button><button type="button" class="btn" id="rotR" aria-label="Vrid åt höger">⟳</button></div>
-    <p class="small ctr" style="margin:0;color:var(--mut)">Dra i figuren för att vrida den</p>
+    <div class="mkStage"><canvas id="prev" width="480" height="400"></canvas></div>
+    <div class="mkCtl"><div class="rotB"><button type="button" class="btn" id="rotL" aria-label="Vrid åt vänster">⟲</button><button type="button" class="btn" id="rotF">Framifrån</button><button type="button" class="btn" id="rotR" aria-label="Vrid åt höger">⟳</button></div><div id="mkGen" role="radiogroup" aria-label="Kön"></div></div>
     <div id="mkSum" class="small ctr"></div>
    </div>
    <div class="mkR">
+    <div class="mkName"><input id="nm" maxlength="16" placeholder="Hjältens namn" aria-label="Namn" required><button type="button" class="btn" id="bDice" aria-label="Slumpa namn" title="Slumpa namn">🎲</button></div>
     <div id="mkCats"></div>
-    <label for="nm" style="display:block;margin-top:14px">Namn</label>
-    <input id="nm" maxlength="16" placeholder="Hjältens namn" required>
-    <button class="go" style="margin-top:14px">Gå in i valvet</button>
+    <button class="go">Skapa hjälte</button>
    </div>
   </form>
   <div class="lgHelp"><button type="button" id="bHelp">Så spelar du</button></div>
@@ -655,8 +706,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=209"></script>
 <script src="js/9-v10.js?v=449"></script>
 <script src="js/spell-motion.js?v=442"></script>
-<script src="js/10-v11.js?v=457"></script>
-<script src="js/11-start.js?v=457"></script>
+<script src="js/10-v11.js?v=458"></script>
+<script src="js/11-start.js?v=458"></script>
 <script src="js/skill-aim.js?v=456"></script>
 <script src="js/combat-effects.js?v=442"></script>
 <script src="js/12-hudfit.js?v=249"></script>

@@ -9,23 +9,27 @@ function drawPrev(){drawPrevOn($('#prev'),cls,race,{w:CL[cls].w,ap:app},prevF)}
  const up=()=>{prevDrag=null;pv.style.cursor='grab'};pv.addEventListener('pointerup',up);pv.addEventListener('pointercancel',up)}
  const rl=$('#rotL'),rr=$('#rotR'),rf=$('#rotF');if(rl)rl.onclick=()=>{prevF+=Math.PI/4;drawPrev()};if(rr)rr.onclick=()=>{prevF-=Math.PI/4;drawPrev()};if(rf)rf.onclick=()=>{prevF=Math.PI/2;drawPrev()}}
 let mkOpen='';
-function picker(){const cats=$('#mkCats');if(!cats)return;const K=Object.keys(RC).filter(k=>!RC[k].hidden),C=Object.keys(CL).filter(c=>!CL[c].hidden),fem=(app[9]|0)===1;
- const sw=c=>el('i',{className:'sw',style:'background:'+c});
- const AP=[['Frisyr',HS,0],['Hårfärg',HC,1,1],['Skägg',BD,2],['Krigsmålning',TP,3],['Ögon',EC,4,1],['Kropp',BOD,5],['Horn',HRN,6],['Svans',TAIL,7],['Ärr',SCAR,8]].filter(r=>!(fem&&r[2]===2));
- const rows=[{k:'gen',n:'Kön',len:2,cur:app[9]|0,set:j=>setGen(app,j),val:()=>GEN[app[9]|0],body:()=>genButtons(app,picker)},
-  {k:'race',n:'Ras',len:K.length,cur:K.indexOf(race),set:j=>{const gx=app[9]|0;race=K[j];app=fixAp(defAp(race));setGen(app,gx)},val:()=>RC[race].n,
-   body:()=>{const d=el('div',{className:'cls',role:'radiogroup'});d.append(...K.map(k=>{const b=el('button',{type:'button',on:()=>{const gx=app[9]|0;race=k;app=fixAp(defAp(k));setGen(app,gx);picker()}},el('b',{textContent:RC[k].n}),el('small',{textContent:RC[k].d}));b.setAttribute('aria-pressed',String(k===race));return b}));return d}},
-  {k:'cls',n:'Klass',len:C.length,cur:C.indexOf(cls),set:j=>{cls=C[j]},val:()=>CL[cls].n,
-   body:()=>{const d=el('div',{className:'cls',role:'radiogroup'});d.append(...C.map(k=>{const b=el('button',{type:'button',on:()=>{cls=k;picker()}},el('i',{style:'background:'+CL[k].col}),el('b',{textContent:CL[k].n}),el('small',{textContent:CL[k].d+' Klassbonus: '+CLP[k].d+'.'}));b.setAttribute('aria-pressed',String(k===cls));return b}));return d}},
-  ...AP.map(([n,L,i,isC])=>({k:'a'+i,n,len:L.length,cur:app[i]|0,set:j=>{app[i]=j},val:()=>isC?sw(L[app[i]|0]):L[app[i]|0],
-   body:()=>el('div',{className:'tabs'},...L.map((v,j)=>{const b=el('button',{type:'button',on:()=>{app[i]=j;picker()}});b.setAttribute('aria-pressed',String((app[i]|0)===j));if(isC){b.style.cssText='width:40px;min-height:40px;padding:0;background:'+v;b.setAttribute('aria-label',n+' '+(j+1))}else b.textContent=v;return b}))}))];
- cats.replaceChildren(...rows.map(r=>{const open=mkOpen===r.k,v=r.val();
-  const step=d=>{r.set((r.cur+d+r.len)%r.len);picker()};
-  const cl=el('button',{type:'button',className:'cl',on:()=>{mkOpen=open?'':r.k;picker()}},el('b',{textContent:r.n}),el('span',null,typeof v==='string'?document.createTextNode(v):v,document.createTextNode(open?' ▴':' ▾')));cl.setAttribute('aria-expanded',String(open));
-  const box=el('div',{className:'cat'+(open?' open':'')},el('div',{className:'catH'},cl,el('button',{type:'button',className:'ar',textContent:'‹',on:()=>step(-1)}),el('button',{type:'button',className:'ar',textContent:'›',on:()=>step(1)})));
-  box.querySelectorAll('.ar').forEach((b,i)=>b.setAttribute('aria-label',(i?'Nästa ':'Föregående ')+r.n.toLowerCase()));
-  if(open)box.append(el('div',{className:'catB'},r.body()));return box}));
- $('#mkSum').textContent=GEN[app[9]|0]+' · '+RC[race].n+' · '+CL[cls].n;drawPrev()}
+function picker(){const cats=$('#mkCats');if(!cats)return;const C=Object.keys(CL).filter(c=>!CL[c].hidden),fem=(app[9]|0)===1;
+ /* v458 kompakt skapa hjälte (Robin): Namn, Klass, Hår (stil+färg samma rad), Skägg bara man, Detaljer ihopslagen. Ras-raden bort (bara Baskaraktär synlig, default kvar). */
+ const CI={krigare:'⚔️',paladin:'🛡️',rogue:'🗡️',magiker:'🔮',prast:'✨'};
+ const gen=$('#mkGen');if(gen)gen.replaceChildren(...GEN.map((v,j)=>{const b=el('button',{type:'button',textContent:v,on:()=>{setGen(app,j);picker()}});b.setAttribute('aria-pressed',String((app[9]|0)===j));return b}));
+ const ar=(t,f)=>{const b=el('button',{type:'button',className:'ar',textContent:t,on:f});return b};
+ const stepper=(label,list,i)=>el('span',{className:'mkStep'},ar('‹',()=>{app[i]=(app[i]-1+list.length)%list.length;picker()}),el('span',{textContent:list[app[i]|0]}),ar('›',()=>{app[i]=(app[i]+1)%list.length;picker()}));
+ const catRow=(k,label,valNode,stepFn,bodyFn)=>{const open=mkOpen===k;
+  const cl=el('button',{type:'button',className:'cl',on:()=>{mkOpen=open?'':k;picker()}},el('b',{textContent:label}),el('span',null,valNode,document.createTextNode(open?' ▴':' ▾')));cl.setAttribute('aria-expanded',String(open));
+  const box=el('div',{className:'cat'+(open?' open':'')},el('div',{className:'catH'},cl,ar('‹',()=>stepFn(-1)),ar('›',()=>stepFn(1))));
+  if(open)box.append(el('div',{className:'catB'},bodyFn()));return box};
+ const clsBody=()=>{const d=el('div',{className:'cls',role:'radiogroup'});d.append(...C.map(k=>{const b=el('button',{type:'button',on:()=>{cls=k;mkOpen='';picker()}},el('span',{textContent:CI[k]||'★',style:'font-size:20px'}),el('b',{textContent:CL[k].n,style:'color:'+CL[k].col}),el('small',{textContent:CL[k].d}));b.setAttribute('aria-pressed',String(k===cls));return b}));return d};
+ const detBody=()=>{const d=el('div',null);for(const [n,L,i,isC] of [['Krigsmålning',TP,3],['Ögon',EC,4,1],['Kropp',BOD,5],['Horn',HRN,6],['Svans',TAIL,7],['Ärr',SCAR,8]]){
+   d.append(el('div',{className:'mkSub'},el('b',{textContent:n}),el('div',{className:'tabs'},...L.map((v,j)=>{const b=el('button',{type:'button',on:()=>{app[i]=j;picker()}});b.setAttribute('aria-pressed',String((app[i]|0)===j));if(isC){b.style.cssText='width:34px;min-height:34px;padding:0;border-radius:50%;background:'+v;b.setAttribute('aria-label',n+' '+(j+1))}else b.textContent=v;return b}))))}return d};
+ const dots=el('span',{className:'mkDots'},...HC.map((c,j)=>{const b=el('button',{type:'button',style:'background:'+c,on:()=>{app[1]=j;picker()}});b.setAttribute('aria-pressed',String((app[1]|0)===j));b.setAttribute('aria-label','Hårfärg '+(j+1));return b}));
+ const rows=[
+  catRow('cls','Klass',document.createTextNode((CI[cls]||'★')+' '+CL[cls].n),d=>{cls=C[(C.indexOf(cls)+d+C.length)%C.length];picker()},clsBody),
+  el('div',{className:'mkRow'},el('b',{textContent:'Hår'}),stepper('Frisyr',HS,0),dots)];
+ if(!fem)rows.push(el('div',{className:'mkRow'},el('b',{textContent:'Skägg'}),stepper('Skägg',BD,2)));
+ rows.push(catRow('det','Detaljer',document.createTextNode('Målning · ögon · mer'),()=>{},detBody));
+ cats.replaceChildren(...rows);
+ $('#mkSum').textContent=GEN[app[9]|0]+' · '+CL[cls].n;drawPrev()}
 (function prevLoop(){if(!$('#newF').hidden&&!$('#start').hidden)drawPrev();setTimeout(()=>requestAnimationFrame(prevLoop),40)})();
 function mergeR(a,b){const m=new Map();for(const h of [...a,...b]){const o=m.get(h.id);if(!o||h.t>o.t)m.set(h.id,h)}return[...m.values()]}
 function setRoster(list,del){rosterDel=[...new Set([...rosterDel,...del])];roster=list.filter(h=>!rosterDel.includes(h.id)).sort((x,y)=>y.t-x.t).slice(0,8)}
@@ -47,6 +51,7 @@ function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden
 {let c=[],del=[];try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');if(r){c=(Array.isArray(r.c)?r.c:[]).map(fixHero).filter(Boolean);del=Array.isArray(r.del)?r.del.map(String):[];if(Array.isArray(r.stash))stash=fixList(r.stash,24)}}catch(e){}
  try{const old=fixHero(JSON.parse(localStorage.getItem(KEY)||'null'));if(old){old.id='gammal';c.push(old)}}catch(e){}setRoster(mergeR(c,[]),del)}
 picker();renderRoster();
+{const bd=$('#bDice');if(bd)bd.onclick=()=>{const N=['Asta','Björn','Ebbe','Freja','Grim','Hilda','Ivar','Liv','Maja','Rune','Saga','Tor','Ulf','Ylva','Åsa','Örjan','Sigrid','Varg','Eira','Nils'];$('#nm').value=N[Math.floor(Math.random()*N.length)];$('#nm').focus()}}
 $('#bNew').onclick=()=>{if(roster.length>=8){msg('Du har redan 8 hjältar');return}showMk(1)};$('#bBack').onclick=()=>showMk(0);
 $('#bOut').hidden=!window.MV_FIREBASE;$('#bOut').onclick=async()=>{try{const u=await window.claude.use('user');if(u&&u.signOut)await u.signOut();else location.reload()}catch(e){location.reload()}};
 cloud().then(r=>{rReady=1;if(r)setRoster(mergeR(roster,r.list),r.del);if(!hero&&!$('#start').classList.contains('mk')){renderRoster()}},()=>{rReady=1;if(!hero&&!$('#start').classList.contains('mk'))renderRoster()});

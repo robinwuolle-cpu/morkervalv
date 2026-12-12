@@ -45,6 +45,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v458 · 2026-12-12 · Muse · Skapa hjälte kompakt: en skärm, få rader
+
+**Kategorier:** UI, Mobil
+
+**Ändringar:**
+- Skapa hjälte-sidan ryms nu på en skärm stående mobil utan scroll åt något håll (overflow hidden); liggande är kompakt tvåkolumn utan scroll.
+- Färre rader enligt Robin: Namn (med 🎲 slumpnamn), Klass (ikon/färg/beskrivning i utfällbar ruta), Hår med frisyr och hårfärg (färgprickar) på samma rad, Skägg-rad bara om man, och Krigsmålning/Ögon/Kropp/Horn/Svans/Ärr ihopslagna till en utfällbar Detaljer-rad. Kön som Man/Kvinna-knappar vid figuren. Ras-raden borttagen (bara Baskaraktär synlig; intern default kvar, sparade val orörda).
+- Samma sagostil som loginsidan: studsig guld-titel, figuren större på piedestal med glödande runring, Tillbaka diskret uppe vänster, stor guldknapp "Skapa hjälte" synlig längst ner. Dra för att vrida kvar.
+- Skapande oförändrat: samma hero-data, namn-unikhet, start i Lindbyn + intro.
+
+**Att veta:** Testat headless Chromium 390×844 + 844×390: scrollHeight=clientHeight i båda lägena, skägg försvinner för kvinna, klass-rutan visar 5 klasser, dice ger namn, skapad hjälte hamnar i Lindbyn, inga sidfel. Skärmbilder skapa-hjalte.png + skapa-hjalte-land.png i ~/workspace/morkervalv-skapahjalte/shots/.
+
+**Filer:** index.html, test.html, js/11-start.js (picker), js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md
 ### v457 · 2026-12-12 · Muse · Login: tre karaktärsfält + radera-dialog
 
 **Kategorier:** UI, Mobil
