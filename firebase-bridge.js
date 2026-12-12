@@ -142,6 +142,14 @@ async function boot(){
   presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   onReconnect:fn=>{reconnectCbs.add(fn);return()=>reconnectCbs.delete(fn)},
+  /* Ping (v498): verklig rundtur mot RTDB. En liten skrivning på den egna
+     peer-noden (pg = servertid) vars promise löses när servern kvitterat —
+     det är en äkta round-trip, inte en gissning. Liten payload, anropas
+     varannan sekund av ping-mätaren. null om RTDB inte är ansluten. */
+  ping:async()=>{if(!connected)return null;const t0=performance.now();
+   try{await Promise.race([rd.update(meRef,{pg:rd.serverTimestamp()}),
+     new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),4000))]);
+    return performance.now()-t0}catch(e){return null}},
   leave:()=>{rd.remove(meRef);if(zoneMeRef)rd.remove(zoneMeRef)}};
  /* städa bort gamla händelser och spöken då och då */
  setInterval(()=>{const now=Date.now();for(const [k,v] of mainMap)if(k!==PEER&&now-(v._rx||now)>150000){mainMap.delete(k);rd.remove(rd.ref(rdb,ROOM+'/peers/'+k)).catch(()=>{})}

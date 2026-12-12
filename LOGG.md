@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Ping-mätare (ms) uppe i vänstra hörnet | firebase-bridge.js, js/11-start.js, test-mock.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -61,6 +60,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v498 · 2026-12-13 · Muse · Ping-mätare (ms) uppe i vänstra hörnet
+**UI, Nätverk:** Liten diskret ms-visning bredvid namn/nivå-raden uppe till vänster (Robin 00:07). Mäter verklig rundtur mot RTDB varannan sekund: en liten skrivning (pg = servertid) på den egna peer-noden vars promise löses när servern kvitterat. Glidande medel så värdet inte hoppar; grön <80 ms, gul <150, röd över; "— ms" om RTDB inte är ansluten. test-mock.js fick rd.get/onValue så .info/connected och ping fungerar i test. Testat headless Chromium liggande: mätaren syns uppe vänster med värde och grön färg, inga sidfel (mocken svarar ~0 ms — riktigt värde syns först mot live-Firebase). **Att veta:** värdet är rundturen till Firebase-servern, inte den totala upplevda fördröjningen mellan karaktärer (interpolation m.m. lägger till). Båtlogiken orörd.
+Filer: firebase-bridge.js, js/11-start.js, test-mock.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
 ### v497 · 2026-12-13 · Muse · Synk steg 2: rum per zon + 33 ms nära
 **Nätverk, Teknik:** Presence delas per zon (Robin 23:59, val 1+2). Snabba paket (33 ms vid rörelse, var 66:e; 66 ms om >12 spelare i zonen) går till zonrummet rooms/z-<zon> och klienten prenumererar bara på sin egen zon — positionstrafik från andra zoner tas inte längre emot. I rooms/main ligger en långsam global beacon (fullt paket 1 ggr/s + smalt var 500:e ms) så online-lista, grupp/klan och äldre klienter som bara läser rooms/main fortfarande ser alla; events (chatt/viska/party/social/trade/arena) stannar globalt. Zonbyte flyttar egna noden och städar gamla rummet; exit/farewell, peer-identitet (by, beacon är facit — zonpost med annan ägare ignoreras) och anti-fusk bevarade. Interpolationsbuffertens golv 70→55 ms. Testat: Node-probe med 3 nya klienter + 1 gammal (bara rooms/main) — samma zon ~30 positioner/s, annan zon bara beacon 2/s men synlig i online-listan, gammal klient syns för nya, zonbyte och exit städar rätt; headless i spelet: egen nod i z-lindbyn, resa till aska flyttade noden, alla peers synliga, inga sidfel. **Att veta:** äldre klienter ser nya spelare röra sig ryckigare (beacon 500 ms) tills de uppdaterat — ingen försvinner. Är alla 50 i samma zon blir trafiken högre än v494 (därför 66 ms-taket vid >12 i zonen). RTDB-reglerna i repot (rooms/$room) täcker zonrummen; live-effekt på iPhone obekräftad. **Ursäkt:** claim-pushen skrev över ChatGPT:s v496-post nedan (head flyttade sig under godkännandeväntan) — posten är återställd här.
 Filer: firebase-bridge.js, js/3-strid.js, test-mock.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.

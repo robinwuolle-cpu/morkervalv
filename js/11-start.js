@@ -7206,3 +7206,32 @@ window.__updates={UPD_PATCHES,updNew};
    opts:Object.fromEntries(SLOTS_TM.map(s=>[s,optsFor(s)]))});
  }catch(e){}
 })();
+
+/* ===== Ping-mätare uppe i vänstra hörnet (Robin 2026-12-13 00:07) =====
+   Liten diskret ms-visning bredvid namn/nivå-raden. Mäter verklig rundtur mot
+   RTDB via room.ping() varannan sekund, glidande medel så värdet inte
+   hoppar. Grön <80, gul <150, röd över. "— ms" om RTDB inte är ansluten. */
+(function(){
+ try{
+  const nmr=document.querySelector('#hud .nmr');if(!nmr)return;
+  const el=document.createElement('span');el.id='pingMs';
+  el.style.cssText='font:700 11px sans-serif;margin-left:8px;text-shadow:0 1px 2px #000;pointer-events:none;color:#a89c88;white-space:nowrap';
+  el.textContent='— ms';nmr.appendChild(el);
+  let avg=null,busy=false;
+  const tick=async()=>{
+   if(busy||document.hidden)return;
+   if(!document.body.classList.contains('playing'))return;
+   if(typeof room==='undefined'||!room||!room.ping){avg=null;el.textContent='— ms';el.style.color='#a89c88';return}
+   busy=true;
+   let v=null;try{v=await room.ping()}catch(e){}
+   busy=false;
+   if(v===null||!isFinite(v)){avg=null;el.textContent='— ms';el.style.color='#a89c88';return}
+   avg=avg===null?v:avg*.6+v*.4;
+   const ms=Math.round(avg);
+   el.textContent=ms+' ms';
+   el.style.color=ms<80?'#9fe39a':ms<150?'#ffd76a':'#ff8a8a';
+  };
+  setInterval(tick,2000);setTimeout(tick,800);
+  window.__pingState=()=>({avg,text:el.textContent,color:el.style.color});
+ }catch(e){}
+})();
