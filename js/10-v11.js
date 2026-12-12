@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=501;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=502;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -605,6 +605,17 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
 /* =================== riddjur som kan vridas runt 360 grader =================== */
 /* tw: 0 = mot kameran, ±π/2 = profil, ±π = bort. Delar placeras med (framåt, sida, höjd) och sorteras efter djup. */
 function drawMount3(k,tw,wk,tm,mv){const m=MOUNTS[k];if(!m)return null;
+ if(k==='hast'){
+ const st=Math.sin(tw),ct=Math.cos(tw),phase=mv?wk*1.7:tm*.8,amp=mv?5:1.1;
+ const P=(f,s,h)=>[f*st-s*ct,-h+(f*ct+s*st)*.45,f*ct+s*st];
+ const pts=Array.from({length:35},(_,i)=>{const t=i/34,f=27-79*t,s=Math.sin(t*9-phase)*amp*Math.min(1,Math.abs(t-.34)*5),h=5+23*Math.exp(-t*t*85)+12*Math.exp(-Math.pow((t-.34)*5,2));return {p:P(f,s,h),r:(6.5-4.9*t)*Math.min(1,(1-t)*12+.15)}});
+ const parts=[];const line=(a,b,w,col)=>{g.lineCap='round';g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+ for(let i=0;i<34;i++){const a=pts[i],b=pts[i+1];parts.push({z:(a.p[2]+b.p[2])/2,fn:()=>{line(a.p,b.p,a.r*2+2,'#142d25');line(a.p,b.p,a.r*2,'#28734e');line([a.p[0],a.p[1]-a.r*.35],[b.p[0],b.p[1]-b.r*.35],a.r*.8,'#55986a');if(i%2===0){g.fillStyle='#174c39';g.beginPath();g.ellipse(a.p[0],a.p[1]-a.r*.4,1.4,1,0,0,7);g.fill()}}})}
+ const head=pts[0].p,muzzle=P(33,Math.sin(-phase)*amp,24);parts.push({z:head[2]+1,fn:()=>{line(head,muzzle,15,'#142d25');line(head,muzzle,12,'#39875b');line(head,muzzle,5,'#72a879');for(const sd of [-1,1]){if(sd*st<-.2&&ct<.3)continue;const e=P(28,sd*4+Math.sin(-phase)*amp,29);g.fillStyle='#eac34b';g.beginPath();g.ellipse(e[0],e[1],2.1,1.6,0,0,7);g.fill();g.fillStyle='#111';g.fillRect(e[0]-.45,e[1]-1.3,.9,2.6)} }});
+ const seat=P(0,0,19);parts.push({z:0,fn:()=>{cbRR(seat[0]-7,seat[1]-3,14,6,2);cbF('#69452e',1.4)}});
+ parts.sort((a,b)=>a.z-b.z);g.save();g.scale(1.55,1.55);for(const p of parts)if(p.z<4)p.fn();g.restore();return ()=>{g.scale(1.55,1.55);for(const p of parts)if(p.z>=4)p.fn()};
+ }
+
  const sT=Math.sin(tw),cT=Math.cos(tw),Q=.45;
  const P=(fw,sd,h)=>{const X=fw*sT-sd*cT,D=fw*cT+sd*sT;return[X,-h+D*Q,D]};// framåt, höger sida, höjd över marken
  const parts=[],add=(z,fn)=>parts.push({z,fn});
