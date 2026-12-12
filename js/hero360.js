@@ -1,0 +1,212 @@
+// Hjälten från 360°-demon. Vinkel noll är framifrån, positiv åt höger.
+// Återanvänd konturer och färgskalor även när flera spelare syns samtidigt.
+const Hero360=(()=>{
+const {sin,cos,PI:pi}=Math,tau=2*pi,ink='#231713',ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const contours=new Map(),palettes=new Map();
+function colors(base){
+ if(!palettes.has(base))palettes.set(base,base==='#5a3a22'?['#895833','#613a23','#392119']: [shadeC(base,.27),base,shadeC(base,-.42)]);
+ return palettes.get(base);
+}
+function paint(fill,stroke=ink,w=1.6){
+ if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
+}
+function oval(x,y,w,h,col,edge=null,l=1.6){g.beginPath();g.ellipse(x,y,w,h,0,0,tau);paint(col,edge,l)}
+function line(x,y,X,Y,col,w){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);paint(null,col,w)}
+function path(d,col,edge=ink,w=1.6){
+ let p=contours.get(d);if(!p){p=new Path2D(d);contours.set(d,p)}if(col){g.fillStyle=col;g.fill(p)}if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke(p)}
+}
+function grad(x,y,X,Y,...colors){const f=g.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>f.addColorStop(i/(colors.length-1),v));return f}
+
+function model(ap,skin,lk,a,step,blend,closed,hurt,attacking){
+ const style=ap[0]|0,hue=HC[ap[1]]||HC[1],tones=colors(hue);
+ const eye=EC[ap[4]]||EC[0],natural=skin==='#e0b896';
+ const dark=natural?'#c98e69':shadeC(skin,-.19),light=natural?'#ffdbb3':shadeC(skin,.22);
+// Längre hår ritas bakom ansiktet eller framför ryggen efter huvudets vinkel.
+function locks(a,t){
+ const s=sin(a),c=cos(a),style=ap[0]|0;
+ if(style!==1&&style!==2)return;
+ g.save();g.translate(-s*(style===1?4:14),-49);
+ g.rotate(.05*sin(t*2)+blend*.13*sin(step-.6)+s*.18);
+ const brown=grad(-15,0,13,22,...tones);
+ if(style===1){
+  g.scale(.8+.12*Math.abs(c),.9);
+  path('M-15 -4 Q-16 14 -21 25 L-16 23 L-12 30 L-8 24 Q-4 29 1 31 L4 25 L11 29 L12 23 L20 26 Q15 14 15 -4 Q0 -15 -15 -4Z',brown);
+  for(let i=-2;i<=2;i++){
+   g.save();g.translate(i*5,0);
+   path('M0 5 Q3 19 -1 25',null,'#3b2119aa',1.1);
+   path('M-1 6 Q1 13 0 17',null,'#be815248',1);g.restore()
+  }
+ }else{
+  g.translate(0,-5);
+  g.scale(s<0?-1:1,1);
+  g.rotate(.53*Math.abs(s));
+  path('M-3 -1 Q-12 5 -8 19 Q-7 26 -11 29 Q-2 30 2 23 L2 27 Q11 15 4 0Z',brown);
+  path('M-3 5 Q-7 10 -5 19 M1 5 Q5 14 0 21',null,'#a4673c88',1.2);
+  oval(0,0,5,3.8,'#d7a24c',ink,1.3);line(-3,-1,2,-1,'#ffe7a7',1)
+ }
+ g.restore()
+}
+function beard(s,c,t){
+ const style=ap[9]===1?0:ap[2]|0;
+ if(!style||c<=-.34)return;
+ const sway=.035*sin(t*2)+blend*.095*sin(step-.55);
+ // Käkens närmaste sida förblir synlig när den bortre kinden vrids undan.
+ const profile=Math.abs(s),turn=profile*profile,dir=s<0?-1:1;
+ const cheek=-12+12.6*turn,chin=8.5*profile,far=12+3.45*profile;
+ const mouth=13.7*profile,width=1-.43*turn;
+ g.save();
+ g.globalAlpha*=ease((c+.32)/.37);
+ g.scale(dir,1);
+ const shade=grad(dir>0?cheek:far,6,dir>0?far:cheek,18,...tones);
+ if(style===3){
+  for(const side of [-1,1]){
+   g.save();g.translate(chin+side*5.2*width,12);g.scale(1-.17*turn,1);
+   g.rotate(sway*dir+side*.09);
+   for(let j=0;j<4;j++){
+    g.save();g.translate(0,j*2.35);g.scale(j%2?-1:1,1);
+    path('M-2 -1 Q-3 1 1 3 Q3 2 2 0 L0 -1Z',j%2?tones[0]:tones[1],ink,.8);
+    line(-1,0,.4,1,'#a46a40',.65);g.restore();
+   }
+   path('M-1.6 9 L-2 13 L0 12 L1 13 L1.7 9Z',tones[1],ink,.8);
+   path('M-2.4 8 H2.4 V10.3 H-2.4Z','#e7b45b',ink,.75);
+   line(-1.3,8.7,.2,8.7,'#ffe9a4',.6);g.restore();
+  }
+ }
+ // Endast spetsen svajar. Fästena mot kinden och underläppen ligger still.
+ const tip=chin+dir*sway*8;
+ g.beginPath();g.moveTo(cheek,4.7);
+ g.bezierCurveTo(cheek+2,8,chin-4,9.5,mouth,9.5);
+ g.quadraticCurveTo(mouth+(far-mouth)*.62,9.5,far,4.7+turn*2.7);
+ if(style===2){
+  g.bezierCurveTo(far,14,tip+7*width,20,tip+3*width,23);
+  g.lineTo(tip+3*width,21);g.lineTo(tip,25);g.lineTo(tip-3*width,22);
+  g.lineTo(tip-5*width,23);g.quadraticCurveTo(cheek,15,cheek,4.7);
+ }else{
+  g.quadraticCurveTo(far,14,chin+4*width,15);
+  g.lineTo(chin+2*width,16);g.lineTo(chin,15.5);g.lineTo(chin-2*width,16);
+  g.quadraticCurveTo(cheek,15,cheek,4.7);
+ }
+ g.closePath();paint(shade,ink,1.05);
+ if(style===2){
+  g.save();g.translate(chin,8);g.transform(width,0,(tip-chin)/17,1,0,0);
+  path('M-7 4 Q-6 8 -3 11 M6 4 Q6 7 2 11 M-1 6 L0 14',null,'#3b2119aa',.9);
+  path('M-5 5 L-3 8 M2 6 L1 9',null,'#b17b51',.7);g.restore();
+ }
+ // Mustaschen följer näsan men smalnar av på den bortre sidan.
+ const start=mouth-7+turn,stop=Math.min(far+.15,mouth+7);
+ g.beginPath();g.moveTo(start,9);g.quadraticCurveTo(start+2,5,mouth,6.7);
+ g.quadraticCurveTo(stop,5.7,stop,9);g.quadraticCurveTo((stop+mouth)/2,9,mouth,7.8);
+ g.quadraticCurveTo(mouth-2,9,start,9);g.closePath();paint(tones[1],tones[2],.65);
+
+ g.restore()
+}
+function head(a,t){
+ const style=lk.h?4:ap[0]|0,bare=style>=3;
+ const s=sin(a),c=cos(a);
+ g.save();g.translate(s*1.1,0);g.rotate(s*.025+sin(step)*blend*.019);
+ const hair=grad(-17,-18,14,9,...tones);
+ // Bakre hårmassan och öronen har samma mittpunkt vid hela varvet.
+ if(bare){
+  g.beginPath();g.roundRect(-16,-17,32,30,[15,15,10,10]);
+  paint(grad(-14,-4,12,10,dark,skin,light));
+  oval(-6,-12,4,1.6,'#ffffff50');
+ }else path('M-16 5 Q-21 -10 -10 -17 Q-5 -21 3 -19 Q16 -19 17 -6 Q19 2 15 10 L14 7 Q8 13 0 12 Q-8 13 -15 8 L-17 10Z',hair);
+ for(let side of [-1,1]){
+  const x=side*15*c+s*1.7;
+  if(side*s>.18||c<-.55)continue;
+  oval(x,3,2.9,3.8,skin,ink,1.3);oval(x,3,1.4,1.9,'#c38365')
+ }
+ // Ansiktsytan blir smalare när kinden vrids bort.
+ const f=ease((c+.54)/1.36),left=-16+32*(1-f)*Math.max(0,s),right=16+32*(1-f)*Math.min(0,s);
+ if(bare||c>-.54){
+  g.save();g.beginPath();g.roundRect(-16,bare?-17:-14,32,bare?30:27,[13,13,10,10]);g.clip();
+  if(!bare){g.beginPath();g.rect(left,-15,right-left,30);g.clip();
+  g.fillStyle=grad(-14,-4,12,10,dark,skin,light);g.fillRect(-18,-16,36,32)}
+  const nose=s*15.25;
+  if(ap[3]===3)oval(s*8,6,12,6,'#efe6d3');
+  if(ap[3]===1)for(const y of [-1,3])line(nose-8,y,nose+8,y,'#b3122a',1.8);
+  if(ap[3]===2)line(nose,-12,nose,2,'#5ab0ff',2.2);
+  if(ap[8]===1)line(14*sin(a+.35)-2,-5,14*sin(a+.35)+2,6,'#a8505a',1.3);
+  for(let side of [-1,1]){
+   const ang=a+side*.39,vis=ease((cos(ang)+.07)/.48);if(!vis)continue;
+   const ex=sin(ang)*14.4;
+   g.save();g.translate(ex,1);g.scale(vis*(.73+.27*cos(ang)),1);
+   oval(0,4.2,3,1.35,'#eb816844');
+   line(-2.2,-4.4,2.2,-4.4+side*.4,tones[2],1.25);
+   const blink=closed?0:1-.96*Math.pow(Math.max(0,cos(t*1.55+1.6)),140);
+   if(blink<.14)line(-2,0,2,0,ink,.95);
+   oval(0,0,2.54,3.35*blink,'#25151c');
+   if(blink>.5){oval(.3,1.6,1.45,.95,ap[4]?eye:'#54312a');if(ap[9])line(side*2,-1.7,side*3,-2.5,ink,.8);oval(-.64,-1.23,.94,.98,'#fff');oval(.95,.55,.39,.39,'#ffecdb')}
+   g.restore();
+  }
+  g.save();g.globalAlpha*=ease((c+.15)/.45);g.translate(nose,0);g.scale(.6+.4*Math.max(c,0),1);
+  oval(0,5.1,2.5,1.6,'#cf926c');
+  if(attacking||lk.em==='skratta')oval(0,8,2.1,1.4,'#7f3830',ink,.65);
+  else path('M-2.1 7.8 Q0 9 2.1 7.6',null,'#814a35',1.05);g.restore();g.restore();
+  g.save();g.beginPath();g.roundRect(-16,bare?-17:-14,32,bare?30:27,[13,13,10,10]);g.clip();
+  g.strokeStyle=ink;g.lineWidth=2.7;g.beginPath();if(!bare){g.roundRect(-16,-14,32,27,[13,13,10,10]);g.stroke()}g.restore()
+ }
+ beard(s,c,t);
+ if(bare){
+  if(style===3){
+   // Kam längs hjässan, med en smalare profil framifrån.
+   g.save();g.scale(.34+.66*Math.abs(s),1);
+   path('M-14 -10 L-18 -18 L-11 -16 L-12 -23 L-5 -19 L-2 -26 L3 -20 L9 -24 L10 -17 L16 -19 L14 -9 Q0 -15 -14 -10Z',hair);
+   path('M-10 -14 L-9 -18 M-3 -15 L-2 -21 M6 -14 L8 -19',null,'#b17143',1.4);
+   g.restore();
+   if(c<0){g.save();g.globalAlpha*=ease(-c*2);g.translate(-s*12,0);
+    path('M-5 -15 Q-4 -1 -2 8 L0 11 L3 7 L5 -15',hair,null);g.restore()}
+  }
+  g.restore();return
+ }
+ // Pannluggen följer huvudets rundning och övergår i korta nacklockar.
+ g.beginPath();g.moveTo(-17.4,2);g.bezierCurveTo(-20,-14,-9,-20,0,-19.7);g.bezierCurveTo(13,-20,19,-9,17.4,2);
+ for(let i=72;i>=-72;i-=SETG.lowfx?4:2){
+  const u=i*pi/144,longitude=u-a,v=cos(longitude),x=17.36*sin(u);
+  const front=ease((v-.055)/.53);
+  const fringe=-5.3+2.55*Math.cos(longitude*13+.2)+.55*sin(longitude*7);
+  const long=style===1?ease((.35-v)/.72):0;
+  const fall=long*(15+2.6*cos(10*u)+1.2*sin(17*u));
+  const sway=long*(sin(t*2)*.7+blend*2*sin(step-.6)-s*3);
+  const back=10.4-3.8*Math.abs(sin(u))+.85*sin(12*longitude)+fall;
+  g.lineTo(x+sway,back*(1-front)+fringe*front);
+ }
+ g.closePath();paint(hair,ink,1.55);g.save();g.clip();
+ for(let i=-9;i<10;i++){
+  const u=i*.46+a;if(cos(u)<0)continue;
+  const x=17*sin(u);
+  g.beginPath();g.moveTo(.4*x,-18);g.quadraticCurveTo(x-3,-11,x+1,style===1?26:11);paint(null,'#2f181655',.94);
+  g.beginPath();g.moveTo(.37*x,-18);g.quadraticCurveTo(x-4,-11,x-.5,8);paint(null,'#e0924d24',.86);
+ }
+ path('M-14 -9 Q-7 -20 6 -17 Q-4 -17 -14 -9','#ffdb9c52',null);g.restore();
+ const tuft=-7*c+3*s;g.save();g.translate(tuft,-18);g.scale(c,1);
+ path('M-1 1 Q-4 -1 -7 -4 Q-1 -4 4 0',tones[1],null);path('M-1 1 L-7 -4 Q-1 -4 4 0',null,ink,1.3);g.restore();
+ g.restore()
+}
+return {
+ behind(t){
+  if((!lk.h||lk.h==='Hjälm')&&(cos(a)>=0||style===1))locks(a,t);
+ },
+ face(t){
+  oval(0,13,4.1,4.8,dark,ink,1);
+  head(a,t);
+  if(hurt>0){g.save();g.globalAlpha*=.28;oval(0,-2,16,15,'#fff');g.restore()}
+  if(cos(a)<0&&style===2&&!lk.h){g.save();g.translate(0,46);locks(a,t);g.restore()}
+ }
+};
+}
+function torso(a,step,blend){
+ const c=cos(a),s=sin(a);
+ g.save();g.rotate(s*blend*.042+sin(step)*blend*.023);g.scale(.83+.17*Math.abs(c),1);
+  path('M-10 -29 Q-9 -34 0 -33 Q9 -34 10 -29 L8.3 -10 Q0 -7 -8.3 -10 Z',grad(-10,0,10,0,'#47342a','#8e7764','#675245','#432f29'));
+  path('M-8 -29 Q0 -22 8 -29 L7 -26 Q0 -20 -7 -26 Z','#37241e77',null);
+  path('M-8 -18 Q0 -16 8 -18 L8 -14 Q0 -12 -8 -14 Z','#38261e',ink,1);
+  const b=s*8;
+  if(c>0){g.save();g.translate(b,-15.5);g.scale(c,1);path('M-3 -2H3V2H-3Z','#e7b45b',ink,1);g.restore()}
+  else line(0,-25,0,-18,'#37261f70',.9);
+  for(let j=-1;j<=1;j++)line(5*j,-12,5*j,-10,'#3f2a22',1);
+  g.restore()
+
+}
+return {model,torso};
+})();

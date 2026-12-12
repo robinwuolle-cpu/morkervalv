@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=466;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=467;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -865,7 +865,7 @@ PANELS.char=T2=>{const sp=specOf();T2.textContent=hero.name+' · nivå '+hero.lv
   cv.addEventListener('pointerdown',e=>{e.preventDefault();charDrag={x:e.clientX,f:charF};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('pointermove',e=>{if(!charDrag)return;charF=charDrag.f-(e.clientX-charDrag.x)*.025;charDraw()});
   const up=()=>{charDrag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  const mid=el('div',{className:'cmid'},cv,el('div',{className:'rotB'},Bt('⟲',()=>{charF+=Math.PI/4;charDraw()}),Bt('Framifrån',()=>{charF=Math.PI/2;charDraw()}),Bt('⟳',()=>{charF-=Math.PI/4;charDraw()})));
+  const mid=el('div',{className:'cmid'},cv,el('div',{className:'rotB'},Bt('⟲',()=>{charF+=Math.PI/8;charDraw()}),Bt('Framifrån',()=>{charF=Math.PI/2;charDraw()}),Bt('⟳',()=>{charF-=Math.PI/8;charDraw()})));
   const L=el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),R=el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen',...(hero.cls==='krigare'||hero.cls==='paladin'||hero.eq.skold?['skold']:[])].map(slot));
   const st=hero.st||{},row=(a,b,c)=>el('div',{className:'crow2'},el('span',{textContent:a}),el('b',{textContent:b,style:c?'color:'+c:''}));
   const box=(t,...rows)=>el('div',{className:'cbox'},el('div',{className:'cbh',textContent:t}),...rows);
@@ -925,7 +925,7 @@ PANELS.pinsp=T2=>{const q=peers.get(inspSel);if(!q){T2.textContent='Inspektera';
  cvs.addEventListener('pointerdown',e=>{e.preventDefault();inspDrag={x:e.clientX,f:inspF};try{cvs.setPointerCapture(e.pointerId)}catch(_){}});cvs.addEventListener('pointermove',e=>{if(!inspDrag)return;inspF=inspDrag.f-(e.clientX-inspDrag.x)*.025;inspDraw()});const up=()=>{inspDrag=null};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
  const row=(a,b,c)=>el('div',{className:'crow2'},el('span',{textContent:a}),el('b',{textContent:String(b),style:c?'color:'+c:''})),box=(t,...r)=>el('div',{className:'cbox'},el('div',{className:'cbh',textContent:t}),...r);
  const stats=el('div',{className:'cstats'},box('Gearscore',el('div',{className:'cil',textContent:String(iv.gs||0)})),box('Om spelaren',row('Ras',RC[q.r]?RC[q.r].n:''),row('Klass',CL[q.c]?CL[q.c].n:''),row('Inriktning',iv.sp||'Ingen'),row('Roll',ROLN[peerRole(q)]),row('Fraktion',FAN[q.fa]||''),row('Klan',iv.gu||'Ingen'),row('Arenarating',iv.ar||1500),row('Prestationspoäng',iv.ac||0)));
- pnlB.append(el('div',{className:'cwin'},el('div',{className:'cpaper'},el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),el('div',{className:'cmid'},cvs,el('div',{className:'rotB'},Bt('⟲',()=>{inspF+=Math.PI/4;inspDraw()}),Bt('Framifrån',()=>{inspF=Math.PI/2;inspDraw()}),Bt('⟳',()=>{inspF-=Math.PI/4;inspDraw()}))),el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen'].map(slot))),stats));
+ pnlB.append(el('div',{className:'cwin'},el('div',{className:'cpaper'},el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),el('div',{className:'cmid'},cvs,el('div',{className:'rotB'},Bt('⟲',()=>{inspF+=Math.PI/8;inspDraw()}),Bt('Framifrån',()=>{inspF=Math.PI/2;inspDraw()}),Bt('⟳',()=>{inspF-=Math.PI/8;inspDraw()}))),el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen'].map(slot))),stats));
  pnlB.append(el('div',{className:'row'},Bt('Bjud in i grupp',()=>partyInvite(q)),...(isFrGu(q)?[Bt('Gå med i grupp',()=>partyJoinReq(q),'gold')]:[]),...(q.z!==Z.z?[Bt('Res dit',()=>peerTravel(q),'gold')]:[]),Bt('Duell',()=>{if(duelChallenge(q))msg('Utmanade '+q.n)}),Bt('Viska',()=>{chatCh='w';whisperTo=q.id;whisperName=q.n;$('#chSel').value='w';closePnl();openChat()}),Bt('Handla',()=>{closePnl();tradeReq(q)})));
  requestAnimationFrame(inspDraw)};
 /* =================== admins och /kommandon =================== */

@@ -451,7 +451,7 @@ PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl+(h
   const bup=()=>{bagDrag=null};bcv.addEventListener('pointerup',bup);bcv.addEventListener('pointercancel',bup);
   const stats=el('dl',{className:'charStats',ariaLabel:'Karaktärens värden'},...values.map(([label,value])=>
    el('div',null,el('dt',{textContent:label}),el('dd',{textContent:value}))));
-  const mid=el('div',{className:'cmid'},bcv,stats,el('div',{className:'rotB'},Bt('⟲',()=>{bagF+=Math.PI/4;bagDraw()}),Bt('Framifrån',()=>{bagF=Math.PI/2;bagDraw()}),Bt('⟳',()=>{bagF-=Math.PI/4;bagDraw()})));
+  const mid=el('div',{className:'cmid'},bcv,stats,el('div',{className:'rotB'},Bt('⟲',()=>{bagF+=Math.PI/8;bagDraw()}),Bt('Framifrån',()=>{bagF=Math.PI/2;bagDraw()}),Bt('⟳',()=>{bagF-=Math.PI/8;bagDraw()})));
   const L=el('div',{className:'ccol'},...['hjalm','axlar','mantel','rustning'].map(slot)),R=el('div',{className:'ccol'},...['handskar','stovlar','ring','vapen',...(hero.cls==='krigare'||hero.cls==='paladin'||hero.eq.skold?['skold']:[])].map(slot));
   const bagL=el('div',{className:'bagL'},H3('Karaktär'),el('div',{className:'cpaper'},L,mid,R));
   const bagR=el('div',{className:'bagR'},H3('Väska '+hero.bag.length+'/'+BAG),bagSearch(),bagGrid(),el('div',{className:'row',style:'margin-top:6px'},Bt('Sortera: Rarity',()=>bagSort('r')),Bt('Plats',()=>bagSort('s')),Bt('Uppgraderingar först',()=>bagSort('u'))));
