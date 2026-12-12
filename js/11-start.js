@@ -6102,3 +6102,147 @@ PANELS.meny=T2=>{_menyUpd(T2);
 updBadge();setInterval(updBadge,4000);
 window.__updates={UPD_PATCHES,updNew};
 }catch(e){try{console.error('updates',e)}catch(_){}}})();
+
+/* v461 · Hamnbryggor vid båtstoppen (Robin: bryggor där båten stannar, längs
+   strandkanten). BÅTLOGIKEN ÄR ORÖRD: rutter/tider/boatAt/BOAT_ROUTES ändras
+   inte — bara visuell bryggdekor vid de befintliga stoppen (Zn.docks från
+   boatCarve, dvs. ben med dw>0 i BOAT_ROUTES). Bryggan läggs längs stranden
+   på den sida av stoppet som terrängen passar bäst, med plankor på pålar,
+   repstaket med öppning mot båten, lyktor, tunnor, skylt med zonnamn och en
+   liten roddbåt. Däckrutor som var vatten görs torra (M=0) så man kan stå
+   på bryggan utan att simma; kanalen/båtens väg blockeras inte. */
+(function(){
+ const PIER_LEN=7.5*T,PIER_WID=1.55*T;
+ function pierStops(){const out=[],seen=new Set();
+  try{for(const R of BOAT_ROUTES)for(const l of R.legs){if(!l.dw)continue;
+   const k=l.z+'|'+l.pts[0][0]+','+l.pts[0][1];if(seen.has(k))continue;seen.add(k);
+   out.push({z:l.z,x:(l.pts[0][0]+.5)*T,y:(l.pts[0][1]+.5)*T})}}catch(e){}
+  return out}
+ function pierGeom(Zn,stop){
+  const N=Zn.N,M=Zn.M;let best=null;
+  for(const [sx,sy] of [[0,-1],[1,0],[0,1],[-1,0]])for(const dist of [1.9,2.2,2.5,2.8]){
+   const cx=stop.x+sx*dist*T,cy=stop.y+sy*dist*T,ax=sy!==0?1:0,ay=sx!==0?1:0;
+   let water=0,floor=0,wall=0,tot=0;
+   for(let u=-PIER_LEN/2;u<=PIER_LEN/2;u+=T/2)for(let v=-PIER_WID/2;v<=PIER_WID/2;v+=T/2){
+    const px=cx+ax*u+sx*v,py=cy+ay*u+sy*v,tx=Math.floor(px/T),ty=Math.floor(py/T);
+    if(tx<1||ty<1||tx>=N-1||ty>=N-1){wall++;tot++;continue}
+    const m=M[ty*N+tx];tot++;if(m===3)water++;else if(m===0)floor++;else wall++}
+   let score=-Math.abs(water/tot-.45)*3-wall/tot*6;
+   const busy=[...(Zn.portals||[]),...(Zn.st||[]),...(Zn.wps||[]),...(Zn.npcs||[])];
+   for(const o of busy){const du=(o.x-cx)*ax+(o.y-cy)*ay,dv=(o.x-cx)*sx+(o.y-cy)*sy;
+    if(Math.abs(du)<PIER_LEN/2&&Math.abs(dv)<PIER_WID/2+18)score-=2.5}
+   if(sy===-1)score+=.15; /* norra stranden föredras vid lika */
+   if(!best||score>best.score)best={score,x:cx,y:cy,sx,sy,ax,ay}}
+  return best}
+ function pierSetup(Zn){
+  if(!Zn||!Zn.M||Zn.__pier461)return;Zn.__pier461=1;
+  const stops=pierStops().filter(s=>s.z===Zn.z);if(!stops.length||!Zn.docks)return;
+  for(const d of Zn.docks){
+   const stop=stops.reduce((a,s)=>Math.hypot(s.x-d.x,s.y-d.y)<Math.hypot(a.x-d.x,a.y-d.y)?s:a,stops[0]);
+   const gm=pierGeom(Zn,stop);if(!gm)continue;
+   const name=ZN[Zn.z]||Zn.z;
+   d.pier={x:gm.x,y:gm.y,ax:gm.ax,ay:gm.ay,wx:-gm.sx,wy:-gm.sy,len:PIER_LEN,wid:PIER_WID,name};
+   d.x=gm.x;d.y=gm.y;
+   /* torrt däck: vattenrutor under bryggan blir gångbara plankor */
+   const N=Zn.N;
+   for(let ty=1;ty<N-1;ty++)for(let tx=1;tx<N-1;tx++){
+    const px=(tx+.5)*T-gm.x,py=(ty+.5)*T-gm.y;
+    const du=px*gm.ax+py*gm.ay,dv=px*gm.sx+py*gm.sy;
+    if(Math.abs(du)<=PIER_LEN/2&&Math.abs(dv)<=PIER_WID/2&&Zn.M[ty*N+tx]===3)Zn.M[ty*N+tx]=0}
+   /* rensa dekor/facklor som hamnat på däcket */
+   const onDeck=o=>{const du=(o.x-gm.x)*gm.ax+(o.y-gm.y)*gm.ay,dv=(o.x-gm.x)*gm.sx+(o.y-gm.y)*gm.sy;
+    return Math.abs(du)<PIER_LEN/2+8&&Math.abs(dv)<PIER_WID/2+8};
+   if(Array.isArray(Zn.decor))Zn.decor=Zn.decor.filter(o=>!onDeck(o));
+   if(Array.isArray(Zn.torches))Zn.torches=Zn.torches.filter(o=>o.ze||!onDeck(o));
+   if(d.lb){Zn.labels=Zn.labels.filter(l=>l!==d.lb);d.lb=null} /* skylten på bryggan räcker */
+  }}
+ {const _pgPier=postGen;postGen=function(Zn){const r=_pgPier.apply(this,arguments);
+   try{pierSetup(r&&r.M?r:Zn)}catch(e){}return r}}
+ function pierLantern(x,y,tm,ph){const fl=.85+Math.sin(tm*7+ph)*.15;
+  const gr=g.createRadialGradient(x,y-30,2,x,y-30,44*fl);
+  gr.addColorStop(0,'rgba(255,190,90,.5)');gr.addColorStop(1,'rgba(255,160,60,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,y-30,44*fl,0,7);g.fill();
+  g.fillStyle='#3a2a1a';g.fillRect(x-2,y-30,4,32);
+  g.fillStyle='#2a1c10';g.fillRect(x-7,y-42,14,15);
+  g.fillStyle='#ffcf7a';g.fillRect(x-4.5,y-39.5,9,10);
+  g.fillStyle='#4a3018';g.beginPath();g.moveTo(x-9,y-42);g.lineTo(x+9,y-42);g.lineTo(x,y-50);g.closePath();g.fill()}
+ function pierBarrel(x,y,s){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+3,13*s,5*s,0,0,7);g.fill();
+  g.fillStyle='#7a5230';g.beginPath();g.ellipse(x,y-9*s,11*s,12*s,0,0,7);g.fill();
+  g.fillStyle='#8f6238';g.beginPath();g.ellipse(x,y-19*s,9*s,4*s,0,0,7);g.fill();
+  g.strokeStyle='#4a3018';g.lineWidth=2;
+  for(const dy of [-16,-9,-2]){g.beginPath();g.ellipse(x,y+dy*s,11*s,4.5*s,0,0,Math.PI);g.stroke()}}
+ function pierCrate(x,y,s){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+3,15*s,5*s,0,0,7);g.fill();
+  g.fillStyle='#8a653c';g.fillRect(x-14*s,y-24*s,28*s,24*s);
+  g.strokeStyle='#5a3d20';g.lineWidth=2;g.strokeRect(x-14*s,y-24*s,28*s,24*s);
+  g.beginPath();g.moveTo(x-14*s,y-24*s);g.lineTo(x+14*s,y);g.moveTo(x+14*s,y-24*s);g.lineTo(x-14*s,y);g.stroke()}
+ if(typeof drawDock==='function'){
+  const _drawDockOld=drawDock;
+  drawDock=function(d,tm){
+   const p=d&&d.pier;if(!p)return _drawDockOld(d,tm);
+   const L=p.len,W=p.wid,ang=Math.atan2(p.wx,-p.wy);
+   g.save();g.translate(p.x,p.y);g.rotate(ang);
+   /* skugga i vattnet + pålar */
+   g.fillStyle='rgba(0,0,0,.30)';g.beginPath();g.roundRect(-L/2+6,-W/2+14,L,W,12);g.fill();
+   for(let x=-L/2+22;x<L/2;x+=54)for(const y of [W/2-4,-W/2+10]){
+    g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.ellipse(x,y+9,11,4.5,0,0,7);g.fill();
+    g.fillStyle='#4a3018';g.beginPath();g.arc(x,y+6,7,0,7);g.fill();
+    g.fillStyle='#6b4a2a';g.beginPath();g.arc(x,y+4,6,0,7);g.fill()}
+   /* landgång mot båten (mitten) */
+   g.fillStyle='#8a653c';g.beginPath();g.roundRect(-23,W/2-4,46,44,5);g.fill();
+   g.strokeStyle='#5a3d20';g.lineWidth=2;
+   for(let y=W/2+6;y<W/2+38;y+=11){g.beginPath();g.moveTo(-23,y);g.lineTo(23,y);g.stroke()}
+   /* däck: plankor tvärs över */
+   g.fillStyle='#7a5a34';g.beginPath();g.roundRect(-L/2,-W/2,L,W,10);g.fill();
+   for(let x=-L/2,i=0;x<L/2;x+=26,i++){g.fillStyle=i%2?'rgba(255,220,170,.07)':'rgba(40,22,8,.10)';
+    g.fillRect(x,-W/2+3,13,W-6)}
+   g.strokeStyle='rgba(58,38,18,.65)';g.lineWidth=1.6;
+   for(let x=-L/2+26;x<L/2;x+=26){g.beginPath();g.moveTo(x,-W/2+3);g.lineTo(x,W/2-3);g.stroke()}
+   g.strokeStyle='#4a3018';g.lineWidth=5;
+   g.beginPath();g.moveTo(-L/2+4,-W/2+4);g.lineTo(L/2-4,-W/2+4);g.stroke();
+   g.beginPath();g.moveTo(-L/2+4,W/2-4);g.lineTo(L/2-4,W/2-4);g.stroke();
+   g.fillStyle='rgba(30,18,8,.8)';
+   for(let x=-L/2+20;x<L/2;x+=52)for(const y of [-W/2+11,W/2-11]){g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}
+   /* repstaket längs vattenkanten, öppning i mitten mot båten */
+   const posts=[];for(let x=-L/2+16;x<=L/2-10;x+=72)posts.push(x);
+   g.strokeStyle='#c9a86a';g.lineWidth=2.4;
+   for(let i=0;i<posts.length-1;i++){const x0=posts[i],x1=posts[i+1];
+    if(x0<-52&&x1>52)continue;
+    g.beginPath();g.moveTo(x0,W/2-8-24);g.quadraticCurveTo((x0+x1)/2,W/2-8-15,x1,W/2-8-24);g.stroke()}
+   for(const x of posts){g.fillStyle='#4a3018';g.fillRect(x-3,W/2-8-27,6,29);
+    g.fillStyle='#6b4a2a';g.beginPath();g.arc(x,W/2-8-27,4.5,0,7);g.fill()}
+   /* repupprullning + nät på däcket */
+   g.strokeStyle='#b3925a';g.lineWidth=3;
+   for(const r of [13,9,5]){g.beginPath();g.ellipse(-L/2+64,W/2-24,r,r*.55,0,0,7);g.stroke()}
+   g.strokeStyle='rgba(190,170,130,.55)';g.lineWidth=1.2;
+   for(let i=0;i<5;i++){g.beginPath();g.moveTo(L/2-118+i*13,-W/2+8);g.lineTo(L/2-104+i*13,W/2-26);g.stroke();
+    g.beginPath();g.moveTo(L/2-118+i*13,W/2-26);g.lineTo(L/2-104+i*13,-W/2+8);g.stroke()}
+   g.restore();
+   /* tunnor/lådor + lyktor (världskoordinater, upprätt) */
+   const at=(u,v)=>({x:p.x+p.ax*u-p.wx*v,y:p.y+p.ay*u-p.wy*v});
+   let q=at(L/2-42,W/2-20);pierBarrel(q.x,q.y,1);q=at(L/2-70,W/2-14);pierBarrel(q.x,q.y,.8);
+   q=at(L/2-108,W/2-18);pierCrate(q.x,q.y,1);
+   q=at(-L/2+18,W/2-14);pierLantern(q.x,q.y,tm,p.x);
+   q=at(L/2-18,W/2-14);pierLantern(q.x,q.y,tm,p.y);
+   /* liten roddbåt förtöjd vid bryggänden */
+   const rb=at(L/2-58,-(W/2+36)),bob=Math.sin(tm*1.7+p.x)*2.5;
+   g.save();g.translate(rb.x,rb.y+bob);g.rotate(Math.atan2(p.ay,p.ax)+.16*Math.sin(tm*.9));
+   g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.ellipse(0,5,52,15,0,0,7);g.fill();
+   g.fillStyle='#5a3d24';g.beginPath();g.moveTo(-46,0);g.quadraticCurveTo(-20,-17,22,-15);g.lineTo(46,0);
+   g.quadraticCurveTo(22,15,-20,17);g.quadraticCurveTo(-38,10,-46,0);g.fill();
+   g.fillStyle='#7a5a34';g.beginPath();g.moveTo(-40,0);g.quadraticCurveTo(-16,-12,20,-11);g.lineTo(39,0);
+   g.quadraticCurveTo(20,11,-16,12);g.quadraticCurveTo(-32,7,-40,0);g.fill();
+   g.fillStyle='#8a6a44';g.fillRect(-16,-11,8,22);g.fillRect(10,-10,8,20);
+   g.strokeStyle='#3a2412';g.lineWidth=2.4;g.beginPath();g.moveTo(-46,0);
+   g.quadraticCurveTo(-20,-17,22,-15);g.lineTo(46,0);g.quadraticCurveTo(22,15,-20,17);
+   g.quadraticCurveTo(-38,10,-46,0);g.stroke();g.restore();
+   /* skylt med zonnamn vid landänden */
+   const sp=at(-L/2+46,W/2-16);
+   g.fillStyle='#3a2a1a';g.fillRect(sp.x-3,sp.y-58,6,60);
+   g.font='800 16px Cinzel,serif';const txt='⚓ '+p.name,tw=g.measureText(txt).width+30;
+   g.fillStyle='#5a3d20';g.beginPath();g.roundRect(sp.x-tw/2,sp.y-92,tw,34,7);g.fill();
+   g.strokeStyle='#d9a441';g.lineWidth=2;g.beginPath();g.roundRect(sp.x-tw/2,sp.y-92,tw,34,7);g.stroke();
+   g.fillStyle='#ffe9b0';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,sp.x,sp.y-74);
+   g.textBaseline='alphabetic';
+  }}
+ window.__pier={stops:pierStops,setup:pierSetup};
+})();

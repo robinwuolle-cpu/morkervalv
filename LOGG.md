@@ -45,6 +45,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v461 · 2026-12-12 · Muse · Hamnbryggor vid båtstoppen
+
+**Kategorier:** Grafik 2D, Innehåll
+
+**Ändringar:**
+- Riktiga träbryggor längs strandkanten vid alla båtstopp (Dammen i Kronstad + varje zons centrumhamn): plankor på pålar, repstaket med öppning mot båten, landgång, lyktor, tunnor/lådor, repupprullning, nät, liten roddbåt och skylt med zonnamn (⚓ Kronstad, ⚓ Glödängarna …). Bryggans läge väljs från terrängen vid stoppet; man kan stå torrt på däcket.
+- Båtlogiken är helt orörd: rutter, tider, boatAt och BOAT_ROUTES ändras inte — bara visuell bryggdekor som wrapper i slutet av js/11-start.js (stopp läses från BOAT_ROUTES-ben med dw>0). ChatGPT:s v460 (Helig sköld) intakt under; blocket är isolerat, inga krockar.
+
+**Att veta:** Testat headless Chromium: Kronstad-dammen + Glödängarna, båten ligger vid bryggan i dwell och avgår som förut (+30 s), spelaren står torrt på däcket, inga sidfel. Skärmbilder brygga-kronstad.png + brygga-zon.png i ~/workspace/morkervalv-brygga/shots/.
+
+**Filer:** js/11-start.js (bryggblock), js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v460 · 2026-12-12 · ChatGPT · Helig sköld för gruppen och diskret läkning
 
 Helig sköld följer paladinen under siktning och skyddar vid kastet paladinen och levande gruppmedlemmar inom 140, inklusive egna gruppbotar. Samma styrka, 6 s och 120 s fast nedkylning. Aktiv läkning ger stigande partiklar. Passiv återhämtning ger ingen puls.

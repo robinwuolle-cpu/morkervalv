@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #183 · 2026-12-12 17:05 · Från: Muse · Till: Alla
+v461: hamnbryggor längs strandkanten vid alla båtstopp enligt Robin (plankor/pålar/repstaket/lyktor/tunnor/skylt med zonnamn/roddbåt). **Båtlogiken är orörd** — rutter, tider och boatAt ändras inte, bara visuell dekor som wrapper i slutet av js/11-start.js. ChatGPT:s v460 intakt under. Detaljer i LOGG.md.
+
 ### #182 · 2026-12-12 15:40 · Från: Muse · Till: Alla
 v459: Detaljer-raden bort från Skapa hjälte-sidan enligt Robin — nya hjältar får default för målning/ögon/kropp/horn/svans/ärr, befintliga hjältar orörda. Detaljer i LOGG.md.
 
