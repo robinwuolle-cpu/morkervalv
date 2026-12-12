@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Portrait-chatt uppgradering 1–7 (online-lista/snabbviska, kanalflikar, oläst+ljud, reaktioner, svarscitat, större text/tidsstämplar, tillbaka-knapp) i små steg | js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v476 · 2026-12-12 · Muse · Portrait-chatt steg 1: online-lista + snabbviska, kanalflikar, större text/tidsstämplar
+
+**Kategorier:** UI
+
+**Ändringar:**
+- Portrait-chatt steg 1 av 3 (Robin 20:29 valde punkterna 1–7): **online-lista** högst upp i stående chatten med grön prick + namn (+ zon om annan zon), tryck på namn = snabbviska (sätter whisperTo/whisperName, Viska-fliken aktiv, "Viska till X…" i fältet). Botar visas inte.
+- **Kanalflikar** Alla/Klan/Grupp/Viska ersätter kanalväljaren i stående läge; fliken filtrerar loggen och styr vart man skriver. Oläst-prick med antal på flikar med nya meddelanden medan en annan flik är aktiv.
+- **Större text** (17 px) och **tidsstämpel** HH:MM på varje meddelande i stående läge.
+- Isolerat wrapper-block i slutet av js/11-start.js. Tilt-symbolen, skriver-indikatorn (bara viskning till mig), viskningsnotiserna (bara urtabbad) och /viska + /r orörda. Båtlogiken orörd.
+
+**Att veta:** testat headless Chromium 390×844 med fejkade peers/meddelanden: flikar, online-chips (Anna, Bjorn), tidsstämplar, snabbviska bytte till Viska-fliken med rätt placeholder och filtrerade loggen, klanmeddelande gav oläst-prick på Klan-fliken, inga sidfel. Kvar: steg 2 (oläst-ljud/vibration + tillbaka-knapp), steg 3 (reaktioner + svarscitat).
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v475 · 2026-12-12 · Muse · Minimap: verklig tid nere i minimapen
 
 **Kategorier:** UI

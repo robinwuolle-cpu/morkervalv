@@ -6607,3 +6607,111 @@ window.__updates={UPD_PATCHES,updNew};
   return r};
  window.__miniZon={clock:()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},name:()=>Z?(ZN[Z.z]||Z.z):null,online:()=>{const o=document.getElementById('online');return o?getComputedStyle(o).display:'saknas'}};
 }catch(e){}})();
+
+/* portrait-chatt uppgradering steg 1 (Robin 2026-12-12 20:29, punkterna 1+2+6):
+   online-lista med snabbviska, kanalflikar Alla/Klan/Grupp/Viska med oläst-prick,
+   större text + tidsstämplar i stående läge. Isolerat block, befintliga system orörda. */
+(()=>{try{
+ const view=document.getElementById('portraitChat');if(!view)return;
+ const feed=document.getElementById('clog'),header=view.querySelector('header');
+ const sel=document.getElementById('chSel'),inp=document.getElementById('chatIn');
+ const st=document.createElement('style');
+ st.textContent=`
+ #portraitChat header button[aria-label="Byt chattkanal"]{display:none!important}
+ #pcTabs{display:flex;gap:6px;flex:none}
+ #pcTabs button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line);background:#231a15;color:var(--ink);font:700 15px inherit;position:relative;cursor:pointer}
+ #pcTabs button.on{background:linear-gradient(#8a6420,#6b4c14);color:#ffe9b0;border-color:#c9a86a}
+ #pcTabs .pcDot{position:absolute;top:5px;right:10px;min-width:17px;height:17px;border-radius:999px;background:#e23b3b;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+ #pcOnline{display:flex;gap:6px;align-items:center;flex:none;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+ #pcOnline::-webkit-scrollbar{display:none}
+ #pcOnline .pcLbl{color:#9c8a6a;font-size:13px;font-weight:700;flex:none}
+ #pcOnline .pcNone{color:#7a6a5a;font-size:13px}
+ #pcOnline button{flex:none;min-height:36px;border-radius:999px;border:1px solid var(--line);background:#1d2b1a;color:#c8f0c0;font:600 14px inherit;padding:0 12px;cursor:pointer}
+ #pcOnline button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:6px}
+ #portraitChat #clog{font-size:17px;line-height:1.4}
+ #portraitChat #clog>div{padding:8px 11px;margin:5px 0}
+ #portraitChat .pcTime{float:right;color:#8a7a5f;font-size:11px;margin:2px 0 0 8px}
+ `;
+ document.head.append(st);
+ const PCH=window.__pchat={tab:'alla',unread:{alla:0,g:0,p:0,w:0},hooks:{}};
+ const tabsEl=el('div',{id:'pcTabs',ariaLabel:'Kanalflikar'});
+ const onlineEl=el('div',{id:'pcOnline',ariaLabel:'Online spelare'});
+ header.after(tabsEl,onlineEl);
+ const TABS=[['alla','Alla'],['g','Klan'],['p','Grupp'],['w','Viska']];
+ const tabBtns={};
+ function renderTabs(){
+  for(const [k] of TABS){
+   const b=tabBtns[k];if(!b)continue;
+   b.classList.toggle('on',PCH.tab===k);
+   let d=b.querySelector('.pcDot');
+   if(PCH.unread[k]>0){if(!d){d=el('span',{className:'pcDot'});b.append(d)}d.textContent=PCH.unread[k]>9?'9+':String(PCH.unread[k])}
+   else if(d)d.remove();
+  }
+ }
+ function placeholder(){
+  if(!inp)return;
+  inp.placeholder=(PCH.tab==='w'&&typeof whisperName!=='undefined'&&whisperName)?'Viska till '+whisperName+'…':'Skriv…';
+ }
+ PCH.selectTab=function(k,focus){
+  PCH.tab=k;PCH.unread[k]=0;
+  try{chatCh=(k==='alla'?'a':k);if(sel)sel.value=chatCh}catch(e){}
+  renderTabs();placeholder();decorate();
+  if(focus&&inp)inp.focus();
+ };
+ for(const [k,label] of TABS){
+  const b=el('button',{type:'button',textContent:label,on:()=>PCH.selectTab(k)});
+  tabBtns[k]=b;tabsEl.append(b);
+ }
+ /* online-lista + snabbviska (punkt 1) */
+ let onlineSig='';
+ function renderOnline(){
+  if(view.hidden)return;
+  const list=[];
+  try{for(const [k,q] of peers){if(q&&q.n&&!q.bot&&!q.dummy&&!String(k).startsWith('bot:'))list.push([k,q])}}catch(e){}
+  const sig=list.map(([k,q])=>k+':'+q.n+':'+q.z).join('|');
+  if(sig===onlineSig)return;onlineSig=sig;
+  onlineEl.replaceChildren(el('span',{className:'pcLbl',textContent:'Online:'}));
+  if(!list.length){onlineEl.append(el('span',{className:'pcNone',textContent:'Inga andra online just nu'}));return}
+  for(const [k,q] of list){
+   const b=el('button',{type:'button',on:()=>{
+    try{chatCh='w';whisperTo=q.id||k;whisperName=q.n;if(sel)sel.value='w'}catch(e){}
+    PCH.selectTab('w',true);
+   }});
+   b.append(el('i'),document.createTextNode(q.n+(q.z&&typeof Z!=='undefined'&&Z&&q.z!==Z.z?' · '+(ZN[q.z]||q.z):'')));
+   b.title='Viska till '+q.n;
+   onlineEl.append(b);
+  }
+ }
+ setInterval(()=>{try{renderOnline()}catch(e){}},2000);
+ /* tidsstämplar + flikfilter (punkterna 2+6) */
+ function fmtT(l){const d=new Date(Date.now()-(performance.now()-l.at));
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+ function decorate(){
+  if(view.hidden||!feed)return;
+  const open=!chatF.hidden,L=chatLog.slice(open?-30:-12);
+  const rows=[...feed.children].filter(d=>d.tagName==='DIV'&&d.id!=='typingHint');
+  rows.forEach((row,i)=>{
+   const l=L[i];if(!l)return;
+   row.dataset.pcIdx=String(chatLog.length-L.length+i);
+   if(!row.querySelector('.pcTime'))row.prepend(el('span',{className:'pcTime',textContent:fmtT(l)}));
+   row.style.display=(PCH.tab==='alla'||l.ch===PCH.tab)?'':'none';
+   if(PCH.hooks.decorateRow)PCH.hooks.decorateRow(row,l);
+  });
+ }
+ PCH.decorate=decorate;
+ const _rcl=renderChatLog;
+ renderChatLog=function(){const r=_rcl.apply(this,arguments);try{decorate()}catch(e){}return r};
+ /* oläst-prickar (punkt 2) */
+ const _ac=addChat;
+ addChat=function(ch,n,t){
+  _ac(ch,n,t);
+  try{
+   if(view.hidden)return;
+   if(hero&&String(n).startsWith(hero.name))return;
+   const key=(ch==='g'||ch==='p'||ch==='w')?ch:'alla';
+   if(PCH.tab!==key&&!(PCH.tab==='alla')){PCH.unread[key]++;renderTabs()}
+   if(PCH.hooks.onMsg)PCH.hooks.onMsg(ch,n,t);
+  }catch(e){}
+ };
+ renderTabs();placeholder();
+}catch(e){}})();
