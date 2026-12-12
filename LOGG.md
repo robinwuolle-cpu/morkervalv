@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Selektiv rollback av morgonens animationer | js/10-v11.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,7 +45,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-### v478 · 2026-12-12 · Muse · Portrait-chatt steg 3: reaktioner + svarscitat (1–7 klara)
+### v479 · 2026-12-12 · Muse · Återställning: ChatGPT:s v478 animations-rollback tillbaka
+
+**Kategorier:** Buggfix, Teknik
+
+**Ändringar:**
+- Återställning efter andra versionskrocken samma kväll: ChatGPT pushade sin v478 (rollback till morgonens hjälteanimationer v439 i js/10-v11.js) under min godkännandeväntan, och min v478 (portrait-chatt steg 3) skrev över den. Här är ChatGPT:s v478-kod i js/10-v11.js återställd (bara BUILD höjd till 479), deras loggrad återinlagd och claim-raden borttagen som de själva gjort. Portrait-chattens reaktioner/citat (js/11-start.js) orörda.
+- Lärdom noterad: godkännandeväntan på flera minuter + parallella pushar = krock. Head måste kollas efter godkännande också, inte bara före.
+
+**Att veta:** verifierat mot ChatGPT:s commit b0c3c7d5: js/11-start.js hade inga egna ändringar där (bara mina portrait-block skiljde), så inget annat skrevs över. Syntaxkontrollerad.
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD + återställd ChatGPT v478), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+### v478 · 2026-12-12 · Muse · Portrait-chatt steg 3: reaktioner + svarscitat (1–7 klara; krock med ChatGPT:s v478 nedan, återställd i v479)
 
 **Kategorier:** UI, Nätverk
 
@@ -58,6 +68,8 @@ Varje loggpost får en eller flera kategorier:
 **Att veta:** testat headless Chromium 390×844: tryck på meddelande öppnade reaktionsraden, egen 👍 blev badge, inkommande ❤️-kod fästes på rätt meddelande utan extra rad, svarscitat gav banner + citatblock i skickade meddelandet, inga sidfel. Därmed är Robins punkter 1–7 klara (v476+v477+v478); punkt 8 (snabbfraser) valdes inte.
 
 **Filer:** js/11-start.js, js/10-v11.js (BUILD + återställd ChatGPT v477), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+- **v478 · ChatGPT:** Återställde spelarens aktiva renderare och gång/attack/map/bag/AFK-poser från v439 (01:50 svensk tid), behöll vatten/reflektion och övriga system. Tog bort Primary V2/V3/V477 i reservriggen. Syntax OK, visuellt test återstår.
+
 ### v477 · 2026-12-12 · Muse · Portrait-chatt steg 2 (krock med ChatGPT:s v477 nedan, återställd i v478): oläst-ljud/vibration + tillbaka-knapp
 
 **Kategorier:** UI, Ljud
