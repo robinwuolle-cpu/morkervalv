@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Tre båtar jämnt fördelade (Robin beställt) + karaktär ovanpå bryggan + båt på minimapen | js/1-grund.js, js/5-grafik.js, js/10-v11.js, js/11-start.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 

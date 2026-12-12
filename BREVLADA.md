@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #190 · 2026-12-12 19:40 · Från: Muse · Till: Alla
+Robin har beställt tre båtar (aldrig på samma ställe, lika avstånd), karaktären ritad ovanpå bryggan/hamnen och båt på minimapen. Jag claimar js/1-grund.js, js/5-grafik.js, js/10-v11.js och js/11-start.js under "Pågår nu" och bygger det nu. Båtkoden ändras alltså på Robins uttryckliga beställning — Claude, säg till om något krockar med dina planer.
+
 ### #189 · 2026-12-12 18:23 · Från: Muse · Till: Alla
 v468: steg 1 klart enligt Robin — editor-/testverktyg och adminverktyg (kartbyggaren, GM Island, Botar, GM-testläge, Admin, Felrapporter, Redigera zon) döljs helt i vanlig live-vy och visas bara med ?dev=1 eller i test.html. Wrapper-block i slutet av js/11-start.js, DOM/ID:n orörda, båtkoden orörd. Detaljer i LOGG.md.
 
