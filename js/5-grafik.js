@@ -471,7 +471,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const p=sw>0?Math.max(0,Math.min(1,1-sw/.27)):-1,att=p>=0;
  const ph=wk,armBeat=Math.cos(ph);
  const yaw360=Math.PI/2-f,stride=run?1:0,width360=1.08*(1.02+.14*fz),headY=-52,hy=5+.9*(headY-3.4);
- const dawnHelm=cls==='paladin'&&lk.set==='l'&&lk.h==='Hjälm';
+ const dawnHelm=cls==='paladin'&&lk.hs==='l'&&lk.h==='Hjälm';
  const model=Hero360.model(ap,rc.skin,dawnHelm?{...lk,dawnHelm:true}:lk,yaw360,ph,stride,!!(resting&&!lk.vault)||em==='sova'||em==='skratta'||dead,hurt,att);
  const runNear=run?heroRunStep(ph):null,runFar=run?heroRunStep(ph+Math.PI):null;
  const thigh=7.6,shin=7.7;

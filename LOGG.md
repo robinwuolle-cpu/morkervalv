@@ -25,9 +25,11 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Hjälm individuell setkoppling | js/2-regler.js, js/5-grafik.js | 2026-12-12 |
 
 ## Att göra (från Robin)
+
+- v487 ChatGPT: Gryningshjälmens grafik använder individuell setmarkör hs i look/fixLook istället för aktiv fyrdelarsbonus. Syntax OK.
+
 
 - v486 ChatGPT: Godkänd Gryningshjälm V5 för paladin med legendariskt set; hår dolt, animationer oförändrade. Syntax OK.
 
