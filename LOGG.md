@@ -60,6 +60,9 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v488 · 2026-12-12 · ChatGPT · Svärdsoverlay i idle
+**Buggfix, Grafik 2D:** Svärdet döljs rakt norrut i idle och tonas fram vid rotation. Attack och sköld orörda. Visuellt test återstår.
+
 ### v484 · 2026-12-12 · Muse · Portrait-chatt: viska-trådar med switch-lista
 
 **Kategorier:** Chatt, Mobil, UI
