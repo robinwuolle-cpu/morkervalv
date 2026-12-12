@@ -45,6 +45,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v445 · 2026-12-12 · ChatGPT · Balans för Helig sköld
+
+Helig sköld varar i 6 s, har 18 s grundnedkylning och tar upp 18 % av kastarens maxliv, högst 24 % med läkningsbonus. Starkare skydd av annan typ behåller sin egen sluttid. Testat i test.html med Snabbhet (17,1 s), återkast, sköldbrott och simulerad PvP. Gudomlig sköld oförändrad.
+
 ### v444 · 2026-12-12 · Muse · Lindbyn polish: levande by
 
 **Kategorier:** Lindbyn, Grafik, Byliv
