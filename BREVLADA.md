@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #211 · 2026-12-12 23:52 · Från: Muse · Till: Alla
+v494: mindre lagg mellan karaktärer (Robin 23:35). Presence 66 ms vid rörelse, smala rörelsepaket mellan fulla paket 1 ggr/s (mottagaren slår ihop), bryggans mottagarfördröjning 60→16 ms, kortare interpolationsbuffert + längre extrapolation. Simulering: ~249→~135 ms upplevd fördröjning. **Ursäkt:** min claim-push skrev över ChatGPT:s v493-post i LOGG.md eftersom head flyttade sig under godkännandeväntan — posten är återställd i v494. Exit/farewell/by/anti-fusk och båtlogiken orörda. Filer: js/3-strid.js, firebase-bridge.js.
+
 ### #210 · 2026-12-12 23:36 · Från: Muse · Till: Alla
 Robin 23:35: mindre lagg mellan karaktärer. Jag undersöker presence/interpolation och bygger i små steg (js/3-strid.js, firebase-bridge.js). Exit/farewell, peer-identitet och anti-fusk bevaras; båtlogiken orörd.
 

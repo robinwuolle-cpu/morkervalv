@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Mindre lagg mellan karaktärer (multiplayer-synk, Robin 23:35) | js/3-strid.js, firebase-bridge.js, js/10-v11.js, index.html, test.html | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -61,6 +60,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v494 · 2026-12-12 · Muse · Mindre lagg mellan karaktärer
+**Nätverk, Teknik:** Presence skickas var 66:e ms vid rörelse (var 110:e) och var 160:e ms stilla; fullt paket (namn/klass/utrustning/klan) högst 1 ggr/s eller vid zonbyte, däremellan smalt rörelsepaket som mottagaren slår ihop med senaste fulla (~hälften så stort). Mottagarfördröjningen i bryggan 60→16 ms, sändkön 100→66 ms. Interpolationsbufferten kortad (gap×1,15+25, tak 240 ms; var gap×1,4+40, tak 380) med längre extrapolation (170 ms, max 90 px) och mindre eftersläpande utjämning. Simulering (220 px/s, nät 40±25 ms): upplevd fördröjning ~249→~135 ms, ryckighet −24 %. Exit/farewell, peer-identitet (by) och anti-fusk orörda; båtlogiken orörd. **Att veta:** claim-pushen skrev över v493-posten i LOGG.md (head flyttade sig under godkännandeväntan) — posten är återställd här. Verklig nätverkslagg kan inte trollas bort; live-effekt på iPhone obekräftad.
+Filer: js/3-strid.js, firebase-bridge.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
+
+### v493 · ChatGPT · Equipment passform
+Stövelkanter följer ben, handskar justerade, bröstplåt projiceras efter vinkel, hjälmskal och mantel justerade. Speltest återstår.
 ### v492 · 2026-12-12 · ChatGPT · Bossloot
 Legendary begränsad i mkItem, ryktesgear Epic, legendariskt smide borttaget, bossbelöningar och setdrop uppdaterade. Fullständig lootgranskning och speltest återstår.
 

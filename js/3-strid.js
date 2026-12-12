@@ -1055,14 +1055,14 @@ async function cloud(){
 /* mjuk rörelse för andra spelare: tidsstämplade punkter som spelas upp med en liten fördröjning */
 function peerSample(q,s){const ar=performance.now();let t=ar;if(typeof s.ts==='number'&&Number.isFinite(s.ts)){const off=ar-s.ts;q.off=q.off==null?off:Math.min(off,q.off+(ar-(q.offT||ar))*.02);q.offT=ar;t=s.ts+q.off;if(!Number.isFinite(t))t=ar}
  const sm=q.sm||(q.sm=[]),l=sm[sm.length-1];if(l&&l.x===s.x&&l.y===s.y){l.h=t;return}if(l&&t<=l.t)return;
- if(l&&Math.hypot(s.x-l.x,s.y-l.y)>500){sm.length=0;q.x=s.x;q.y=s.y}sm.push({t,x:s.x,y:s.y,h:t});if(sm.length>10)sm.shift()}
+ if(l&&Math.hypot(s.x-l.x,s.y-l.y)>500){sm.length=0;q.x=s.x;q.y=s.y}sm.push({t,x:s.x,y:s.y,h:t});if(sm.length>14)sm.shift()}
 function peerInterp(q,dt){if(!Number.isFinite(q.x)||!Number.isFinite(q.y)){q.x=Number.isFinite(q.tx)?q.tx:0;q.y=Number.isFinite(q.ty)?q.ty:0}const sm=q.sm;if(!sm||!sm.length){const k=Math.min(1,dt*10);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;return}
  const n=sm.length,now=performance.now();let gap=150;if(n>1){gap=0;for(let i=1;i<n;i++)gap+=sm[i].t-sm[i-1].t;gap/=n-1}
- const rt=now-Math.max(90,Math.min(380,gap*1.4+40));let x,y;
+ const rt=now-Math.max(70,Math.min(240,gap*1.15+25)); /* v494: kortare buffert = mindre upplevd lagg */let x,y;
  if(rt<=sm[0].t){x=sm[0].x;y=sm[0].y}
- else{const l=sm[n-1];if(rt>=l.t){x=l.x;y=l.y;const p=sm[n-2];if(p&&rt-l.t<110&&l.t-p.t<450&&l.h===l.t){const f=(rt-l.t)/(l.t-p.t||1);x=l.x+(l.x-p.x)*f;y=l.y+(l.y-p.y)*f}}
+ else{const l=sm[n-1];if(rt>=l.t){x=l.x;y=l.y;const p=sm[n-2];if(p&&rt-l.t<170&&l.t-p.t<450&&l.h===l.t){const f=Math.min(1.6,(rt-l.t)/(l.t-p.t||1));x=l.x+(l.x-p.x)*f;y=l.y+(l.y-p.y)*f;const ed=Math.hypot(x-l.x,y-l.y);if(ed>90){x=l.x+(x-l.x)*90/ed;y=l.y+(y-l.y)*90/ed}}}
   else for(let i=n-2;i>=0;i--){const a=sm[i],b=sm[i+1];if(rt>=a.t){const f=(rt-a.t)/((b.t-a.t)||1);x=a.x+(b.x-a.x)*f;y=a.y+(b.y-a.y)*f;break}}}
- if(Math.hypot(x-q.x,y-q.y)>500){q.x=x;q.y=y}else{const k=Math.min(1,dt*30);q.x+=(x-q.x)*k;q.y+=(y-q.y)*k}}
+ if(Math.hypot(x-q.x,y-q.y)>500){q.x=x;q.y=y}else{const k=Math.min(1,dt*45);q.x+=(x-q.x)*k;q.y+=(y-q.y)*k}}
 /* v221 · peer-bubbla med bildminiatyr: si = första bild-URL:en i avsändarens bubbeltext.
    Valideras med chatImgs (samma regler som i loggen) så en ful presence inte kan
    plantera vilken URL som helst. Bildlös text nollställer miniatyren. */
@@ -1077,7 +1077,7 @@ function startVaultArrival(){
 function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Set();
  // Ett ordnat spelavslut använder samma avskedsanimation som bruten kontakt.
  for(const peer of ch.peers)if(peer.presence?.exit!==1)connected.add(peer.peer);
- for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const s=p.presence||{};
+ for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const _old0=peers.get(p.peer);const s=Object.assign({},_old0&&_old0._pres,p.presence||{}); /* v494: smala rörelsepaket slås ihop med senaste fulla presence */
   /* steg 2 (e) D-R1: Number.isFinite på x/y (typeof släpper igenom NaN/Infinity, som
      förgiftar interpolationen). En känd peer med trasig position/zon behåller senast
      goda läge i stället för att kastas bort (och därmed sparkas ur gruppen av ledaren);
@@ -1089,7 +1089,7 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   seen.add(p.peer);
   const cx=posOk?Math.max(-2000,Math.min(14000,s.x)):old.x,cy=posOk?Math.max(-2000,Math.min(14000,s.y)):old.y;
   const wasDead=old&&old.z===s.z?old.dead:null;let q=old;if(!q||q.z!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:cx,y:cy,px:cx,py:cy,wk:0,swing:0,lsw:Number.isFinite(s.sw)?s.sw:0,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
-  q.seenAt=now;q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=cx;q.ty=cy;if(posOk)peerSample(q,Object.assign({},s,{x:cx,y:cy}));q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Number.isFinite(s.l)?Math.max(1,Math.min(60,s.l|0)):(q.l||1);if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  q._pres=s;q.seenAt=now;q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=cx;q.ty=cy;if(posOk)peerSample(q,Object.assign({},s,{x:cx,y:cy}));q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Number.isFinite(s.l)?Math.max(1,Math.min(60,s.l|0)):(q.l||1);if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=Number.isFinite(s.f)?s.f:(q.f||0);q.hp=Number.isFinite(s.hp)?Math.max(0,Math.min(1,s.hp)):(q.hp!=null?q.hp:1);q.dead=!!s.d;peerDeathSeen(q);if(wasDead===false&&q.dead&&q.by&&typeof bNoteDeath==='function')bNoteDeath(q.by);q.pv=!!s.pv;const wasAway=q.lk?.away;q.lk=fixLook(s.lk);
   if(q.lk.away&&!wasAway){q.awayAt=now/1000;q.backAt=null;}
   const returned=lostPeers.delete(p.peer);
@@ -1131,14 +1131,20 @@ function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero
  }
  if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
 function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;killMsg('pvpkill',m)} /* betalning i killClaim: observerad död + egen träff + engång/cooldown */
-let presT=0,presK='',ivT=0,ivC=null;
-function pushPresence(now){if(!room||now-presT<110)return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
+let presT=0,presK='',ivT=0,ivC=null,presFullT=0,presLast=null;
+function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z||Math.hypot(P.x-presLast.x,P.y-presLast.y)>1||presLast.sw!==P.swc||presLast.d!==(P.dead>0?1:0)||presLast.s!==P.say;if(now-presT<(_mv?66:160))return;presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
  const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  const arrival=P.vaultArrival;
  if(arrival?.z===Z.z&&performance.now()/1000-arrival.at<VAULT_ARRIVAL_TIME)o.va=arrival.id;
  if(MTR.last&&performance.now()-MTR.last<60000)o.mt=[Math.round(MTR.d),Math.round(MTR.h),Math.round(MTR.th),Math.round((MTR.last-MTR.t0)/100)];if(Z.z==='raid'){const _rs=raState();if(_rs)o.ra=_rs}if(Z.z==='drake'){const _ds=drState();if(_ds)o.dr=_ds;if(P.db.stun&&P.db.stun.dr)o.drs=1}if(isDung(Z.z)&&P.dm)o.dm={l:P.dm.lvl|0,a:String(P.dm.aff||'').slice(0,20),t:Math.round(P.dm.t0)||0,lim:Math.round(P.dm.lim)||0};if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
  if(Z.z==='bg'){o.bt=bgTeam();if(bgL)o.bgs=bgS}
- const k=JSON.stringify(o);if(k===presK&&now-(pushPresence._hb||0)<5000)return;presK=k;pushPresence._hb=now;o.ts=Math.round(now);room.presence(o).catch(()=>{})}
+ const k=JSON.stringify(o);if(k===presK&&now-(pushPresence._hb||0)<5000)return;presK=k;pushPresence._hb=now;o.ts=Math.round(now);
+ /* v494: fullt paket (namn/klass/utrustning/klan) högst 1 ggr/s eller vid zonbyte;
+    däremellan smalt rörelsepaket — mottagaren slår ihop med senaste fulla.
+    Samma sändtakt vid rörelse men ~1/3 mindre data per paket. */
+ const _full=!presLast||presLast.z!==o.z||now-presFullT>1000;presLast={x:P.x,y:P.y,z:o.z,sw:P.swc,d:o.d,s:P.say};
+ if(_full){presFullT=now;room.presence(o).catch(()=>{})}
+ else{const m={z:o.z,x:o.x,y:o.y,f:o.f,hp:o.hp,sw:o.sw,s:o.s,si:o.si,d:o.d,pv:o.pv,lk:o.lk,ts:o.ts};if(o.va)m.va=o.va;if(o.mt)m.mt=o.mt;if(o.ra)m.ra=o.ra;if(o.dr)m.dr=o.dr;if(o.drs)m.drs=o.drs;if(o.dm)m.dm=o.dm;if(o.b)m.b=o.b;if(o.bt)m.bt=o.bt;if(o.bgs)m.bgs=o.bgs;room.presence(m).catch(()=>{})}}
 const RKEY='morkervalv-hjaltar';let roster=[],rosterDel=[],pendingW=0,heroW={},rosterJ='';
 function persistRoster(){if(!hero)return;const i=roster.findIndex(h=>h.id===hero.id);if(i>=0)roster[i]=hero;else roster.unshift(hero)}
 const hdoc=id=>'h-'+String(id).replace(/[^A-Za-z0-9_.~:@+-]/g,'');

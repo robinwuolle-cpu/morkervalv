@@ -63,7 +63,7 @@ async function boot(){
  const peersRef=rd.ref(rdb,ROOM+'/peers'),meRef=rd.ref(rdb,ROOM+'/peers/'+PEER);
  const peerMap=new Map();let peerCbs=[],peerT=0,lastPres={};
  const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true},...[...peerMap.entries()].filter(([k])=>k!==PEER).map(([k,v])=>({peer:k,by:v.by||null,kind:'viewer',presence:v.p?dec({p:v.p}).p:{},sameTab:false}))];
- const firePeers=()=>{if(peerT)return;peerT=setTimeout(()=>{peerT=0;const ch={peers:peerList()};for(const f of peerCbs)try{f(ch)}catch(e){console.error(e)}},60)};
+ const firePeers=()=>{if(peerT)return;peerT=setTimeout(()=>{peerT=0;const ch={peers:peerList()};for(const f of peerCbs)try{f(ch)}catch(e){console.error(e)}},16)}; /* v494: mindre mottagarfördröjning (var 60 ms) */
  const meFull=()=>({by:UID,p:enc({p:lastPres}).p,t:rd.serverTimestamp()});
  const meWrite=()=>rd.set(meRef,meFull()).catch(()=>{});
  await meWrite();rd.onDisconnect(meRef).remove();
@@ -82,7 +82,7 @@ async function boot(){
  });
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')meWrite()});
  rd.onChildAdded(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildChanged(peersRef,s=>{peerMap.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()});rd.onChildRemoved(peersRef,s=>{peerMap.delete(s.key);firePeers()});
- let presQ=null,presT=0,presL=0;const PRES_MS=100;
+ let presQ=null,presT=0,presL=0;const PRES_MS=66; /* v494: matcha sändtakten vid rörelse */
  const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;rd.update(meRef,{by:UID,p:enc({p}).p,t:rd.serverTimestamp()}).catch(()=>{})};
  const topicSubs={};
  function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
