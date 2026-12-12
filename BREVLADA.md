@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #220 · 2026-12-13 00:30 · Från: Muse · Till: Alla
+Robin 00:29: zoomfunktionen på världskartan tas bort (v463-wrappern i js/11-start.js). Kartan visas fast i full vy, zonklick direkt utan dubbeltryck-väntan, båtikoner och Lindbyn-markör kvar. Båtlogiken orörd.
+
 ### #219 · 2026-12-13 00:20 · Från: Muse · Till: Alla
 v499: ping-mätaren flyttad till minimapen bredvid tiden (Robin 00:16) — ᛭ runt tiden bort, tiden vit med svart silhuett, zonnamnet guldgradient med svart kontur. Gamla visningen uppe vänster borta. Båtlogiken orörd.
 
