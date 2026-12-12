@@ -17,7 +17,7 @@ function pvpHit(q,d){if(!room)return;notePvpHit(q.id);const shielded=!!(q.lk?.ds
 function heal(f){const v=S.mhp*f;P.hp=Math.min(S.mhp,P.hp+v);pop(P.x,P.y-60,'+'+Math.round(v),'#7dff9a')}
 function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
 const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
-function area(r,mult,col,deb,dd){fx.push({k:'ring',x:P.x,y:P.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<r+m.r&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<r&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
+function area(r,mult,col,deb,dd,center=P){fx.push({k:'ring',x:center.x,y:center.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-center.x,m.y-center.y)<r+m.r&&losClear(center.x,center.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-center.x,q.y-center.y)<r&&losClear(center.x,center.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
 function cs(){const c=CL[hero.cls];if(hero.cls==='druid'&&P.form===1)return Object.assign({},c,{st:'m',rng:62,cd:.55});if(hero.cls==='druid'&&P.form===2)return Object.assign({},c,{st:'m',rng:54,cd:.3});return c}
 function actBreak(){P.lastAct=performance.now();P.stealth=false;if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
 function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();
@@ -34,8 +34,8 @@ function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=c
   for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fx.push({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3))}
  else{shoot(P.face,c.st,D,c.bc,c.gc);if(fin){shoot(P.face-.14,c.st,D*.6,c.bc,c.gc);shoot(P.face+.14,c.st,D*.6,c.bc,c.gc)}}}
 function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const c0=CL[hero.cls],k=hero.cls,c=ab?Object.assign({},c0,{sc:ab.mp}):c0;if(P.mp<c.sc){msg('Inte nog med mana');P.scd=.4;return}
- let t=null;if(k==='warlock'){if(ab&&ab.aimT){t=nearPoint(tg||aimDefault(ab),130);if(!t){msg('Inget mål där');P.scd=.3;return}}else{t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}}
- if(k==='rogue'&&ab&&ab.aimT){t=nearPoint(tg||aimDefault(ab),130);if(!t){msg('Inget mål där');P.scd=.3;return}}
+ let t=null;if(k==='warlock'){if(ab&&ab.aimT){t=aimedEnemy(ab,tg);if(!t){msg('Inget mål där');P.scd=.3;return}}else{t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}}
+ if(k==='rogue'&&ab&&ab.aimT){t=aimedEnemy(ab,tg);if(!t){msg('Inget mål där');P.scd=.3;return}}
  const mult=P.stealth?2:1;actBreak();P.mp-=c.sc;P.scd=(ab?ab.cd:.9)*S.cdm;if(ab&&ab.cone){const tp=tg||aimDefault(ab);P.face=Math.atan2(tp.y-P.y,tp.x-P.x);P.lock=.35}else aim(500);P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
  if(k==='krigare'){P.spin=.45;area(125,1.8*S.abm,'#ffb1a1')}
  else if(k==='paladin'){heal(.086*S.healm);area(115,1.4*S.abm,'#ffd97a')}
@@ -50,24 +50,30 @@ function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är t
 function abList(){return abBase().map((x,i)=>{
  const ab=abMod(x,i);
  if(!ab)return ab;
- if(ab.n==='Meteor')return {...ab,aim:1,range:ab.r};
+ if(['Meteor','Eldsregn','Orkan'].includes(ab.n))return {...ab,aim:1,ground:1,placedRing:true,range:420};
+ if(ab.t==='target'||ab.t==='dot'||ab.n==='Helig eld')return {...ab,aimT:1,range:ab.range||440};
+ if(ab.t==='blink')return {...ab,cone:true,range:220};
+ const radius=ab.taunt||ab.t==='taunt'?230:ab.t==='grpheal'?630:ab.t==='tame'?240:
+  ab.t==='basic'?({krigare:125,druid:140})[hero.cls]:
+  !ab.ground&&['ring','thunder','nova'].includes(ab.t)?ab.r:0;
+ if(radius)return {...ab,aim:1,fixedArea:true,r:radius,range:radius};
  if(!ab.cone&&!ab.aim&&!ab.aimT&&ab.n!=='Dolkkast'&&['shot','volley','beam'].includes(ab.t))
   return {...ab,cone:true,autoDirection:true,range:ab.len||shotRange(ab.k2||'big')};
  return ab;
 })}
 /* klassförmågans sikte (steg 1, siktade range-spells): cone = riktningsstyrt kast, formen väljs i drawSkillGuide,
-   aimT = markmål (närmaste fiende vid punkten). krigare/paladin/druid har självcentrerad förmåga = inget sikte. */
+   aimT = markmål (närmaste fiende vid punkten). självcentrerade ringar använder fixedArea. */
 const SKILLKIND={jagare:{cone:.4,range:500},magiker:{cone:.25,range:500},dh:{cone:.5,range:200},warlock:{aimT:1,range:440},rogue:{aimT:1,range:330}};
 function abBase(){const a=[Object.assign({n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9},SKILLKIND[hero.cls]||{})];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
 function useAb(i,tg){if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return;const ab=abList()[i];if(!ab)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
  if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab,tg)}finally{ABX=1}return}if(P.db.silence){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
  if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}
- let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg||aimDefault(ab)):ab.cone?castCone(ab,tg||aimHome(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim&&!ab.aimT&&!ab.cone)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
+ let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg):ab.cone?castCone(ab,tg||aimHome(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim&&!ab.aimT&&!ab.cone)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
 function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  switch(ab.t){
  case 'buff':setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;
  case 'ring':actBreak();area(ab.r,ab.m*S.abm*mult,(ELC[(ICON[ab.n]||['phys'])[0]]||ELC.phys)[1],ab.deb,ab.dd);return;
- case 'target':case 'dot':t=ab.hammer?closestHostile(ab.range):tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);
+ case 'target':case 'dot':t=tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);
   if(ab.hammer)justiceHammerFx(t);else fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
   if(t.id){pvpHit(t,D*ab.m);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead){
    const old=t.db?.[ab.deb];applyDeb(t,ab.deb,ab.dd,D*ab.m*(ab.t==='dot'?.6:.25));
@@ -86,15 +92,30 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  case 'allyheal':{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}
   if(best&&room&&(P.hp/S.mhp>bh)){room.emit('heal',{to:best.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:best.x,y2:best.y-20,c:'#7dff9a',t:.5,m:.5});pop(best.x,best.y-70,'Läkt','#7dff9a');cntAdd('heals')}
   else heal(ab.f*S.healm);return}
- case 'tame':{let best=null,bd=240;for(const m of mobs){if(m.dead||!MT[m.t].beast||m.rare||m.wb)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
+ case 'tame':{const best=tameCandidate();
   if(best){if(best.hp/best.mhp>.6){msg('Skada djuret under 60 % liv först');return false}best.dead=1;if(best.cid){(Z.cs[best.cid]=Z.cs[best.cid]||{}).dead=Date.now()+60000;if(room)room.emit('mob',{z:Z.z,c:best.cid,k:1,x:0}).catch(()=>{})}
    hero.beast=best.t;hero.tamed=1;hero.useTamed=1;P.cp={k:'beast',t:best.t,x:best.x,y:best.y,acd:0};msg('Du tämjde '+MT[best.t].n.toLowerCase()+'!');dirty=1;return}
   if(hero.tamed&&hero.beast>=0){hero.useTamed=1;P.cp={k:'beast',t:hero.beast,x:P.x,y:P.y,acd:0};msg('Ditt tämjda djur är här');return}msg('Inget vilddjur i närheten');return false}
  case 'summon':P.cp={k:'imp',t:0,x:P.x,y:P.y,acd:0};fx.push({k:'puff',x:P.x+30,y:P.y,c:'#c77dff',t:.6,m:.6});msg('En demon lyder dig');return}}
 /* siktade range-spells: närmaste fiende vid en siktpunkt (inom r), för aimT-förmågor */
-function nearPoint(t,r){let best=null,bd=r;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-t.x,m.y-t.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}for(const q of pvpTargets()){const d=Math.hypot(q.x-t.x,q.y-t.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;best=q}}return best}
+function nearPoint(t,r,range=Infinity){
+ let best=null,bd=r;
+ function consider(q,radius){
+  if(q.dead||q.lk?.st)return;
+  if(range!==Infinity&&Math.hypot(q.x-P.x,q.y-P.y)>=range+radius)return;
+  const d=Math.hypot(q.x-t.x,q.y-t.y)-radius;
+  if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;best=q}
+ }
+ for(const m of targets())consider(m,m.r);
+ for(const q of pvpTargets())consider(q,14);
+ return best;
+}
 /* aimT: markmål — förmågan träffar närmaste fiende vid siktpunkten; ingen där = misslyckat kast (ingen mana/cooldown) */
-function castAimTarget(ab,t){const c=clampAim(ab,t.x,t.y),best=nearPoint(c,130);if(!best){msg('Inget mål där');return false}return castAb(ab,best)}
+function aimedEnemy(ab,t){
+ const home=!t||t.x===P.x&&t.y===P.y;
+ return nearPoint(home?P:clampAim(ab,t.x,t.y),home?ab.range:130,ab.range);
+}
+function castAimTarget(ab,t){const best=aimedEnemy(ab,t);if(!best){msg('Inget mål där');return false}return castAb(ab,best)}
 /* siktad normalattack: närmaste fiende längs pilens bana P→siktpunkt (inom rad) —
    den som ligger närmast banan vinner, inte den som ligger närmast spelaren. En fiende
    rakt fram men närmare än siktpunkten räknas också (den ligger på sträckan), så
@@ -1132,3 +1153,5 @@ async function save(){if(!hero)return;hero.loc=locNow();const j=JSON.stringify(h
 setInterval(()=>{if(dirty||stashDirty){dirty=0;save()}},6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
+
+function tameCandidate(){let best=null,bd=240;for(const m of mobs){if(m.dead||!MT[m.t].beast||m.rare||m.wb)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}return best}

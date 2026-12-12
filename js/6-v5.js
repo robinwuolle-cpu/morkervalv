@@ -74,7 +74,11 @@ function landSpot(x0,y0,x1,y1){for(let k=0;k<=24;k++){const t=1-k/24,x=x0+(x1-x0
 function wallTiles(ab,tx,ty){const a=Math.atan2(ty-P.y,tx-P.x),px=-Math.sin(a),py=Math.cos(a),out=[],h=(ab.len-1)/2;
  for(let i=-h;i<=h;i++){const cx=Math.floor((tx+px*i*T)/T),cy=Math.floor((ty+py*i*T)/T);if(cx<1||cy<1||cx>=Z.N-1||cy>=Z.N-1)continue;const id=cy*Z.N+cx;if(Z.M[id]!==0||out.includes(id))continue;
   const wx=(cx+.5)*T,wy=(cy+.5)*T;if(safeAt(wx,wy)&&!Z.gm)continue;if(Z.portals.some(p=>Math.hypot(p.x-wx,p.y-wy)<T*1.6))continue;out.push(id)}return out}
-function castAim(ab,t){if(ab.n==='Meteor')return castAb(ab);if(ab.ground){const c=clampAim(ab,t.x,t.y),E=ELC[ab.e]||ELC.frost;
+function castAim(ab,t){if(ab.fixedArea||ab.autoHeal)return castAb(ab);if(ab.ground){const c=clampAim(ab,t.x,t.y),E=ELC[ab.e]||ELC.frost;
+  if(ab.placedRing){
+   const mult=P.stealth?2:1;
+   actBreak();area(ab.r,ab.m*S.abm*mult,E[1],ab.deb,ab.dd,c);return;
+  }
   /* fälla: läggs bara om en fiende står i ringen vid siktpunkten — tom punkt =
      ingen fälla, ingen mana/cooldown (som aimT). En fälla är en omedelbar ring, ingen
      bestående zon: att lägga den på tom mark skulle bara slösa 12–14 s cooldown. */
@@ -256,13 +260,9 @@ function drawSkillGuide(ab,t,tm){
  const basic=ab.t==='basic',cls=hero.cls,attack=AIM.atk;
  const fire=basic&&cls==='magiker',hunter=basic&&cls==='jagare',dash=basic&&cls==='dh';
  const charge=ab.t==='charge',beam=ab.t==='beam',volley=ab.t==='volley';
- if(ab.n==='Meteor'){
-  g.save();g.globalCompositeOperation='source-over';g.strokeStyle='#ff9b40';g.fillStyle='#ff702222';g.lineWidth=2;
-  g.beginPath();g.arc(P.x,P.y,ab.r,0,Math.PI*2);g.fill();g.stroke();g.restore();return true;
- }
  if(!(attack||fire||hunter||dash||charge||beam||volley||ab.t==='shot'))return false;
  const k=attack?cs().st:fire?'eld':hunter?'pil':volley?ab.k2:'big';
- const snapped=attack?nearAimSeg(t.x,t.y,130):charge?nearPoint(t,130):null;
+ const snapped=attack?nearAimSeg(t.x,t.y,130):charge?aimedEnemy(ab,t):null;
  const goal=snapped&&!snapped.lk?.st?snapped:t;
  const a=Math.atan2(goal.y-P.y,goal.x-P.x);
  const e=ab.e||ICON[ab.n]?.[0];
@@ -299,7 +299,7 @@ function v5World(tm){
   g.globalCompositeOperation='lighter';for(const p of PT){if(p.smoke)continue;const a=p.l/p.m,s=p.sh?p.s*(.4+a*.6):p.s*(p.amb?Math.sin(a*Math.PI):1);g.globalAlpha=p.amb?a*.6:Math.min(1,a*1.4);g.drawImage(spr(p.c),p.x-s*2,p.y-s*2,s*4,s*4)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
  for(const s of shots){if(s.k==='pil'||s.k==='glaiv')continue;const e=shotEl(s)||'phys',c=ELC[e],big=s.k==='eld'||s.k==='big';g.globalCompositeOperation='lighter';g.drawImage(spr(c[1]),s.x-(big?34:20),s.y-(big?34:20),big?68:40,big?68:40);g.drawImage(spr(c[0]),s.x-(big?12:7),s.y-(big?12:7),big?24:14,big?24:14);g.globalCompositeOperation='source-over'}
  if(AIM&&AIM.t&&!GM.on){const ab=aimAb();if(ab){g.save();g.globalCompositeOperation='lighter';/* Robin 15:53: ingen räckviddsring */
-  if(drawSkillGuide(ab,AIM.t,tm)){}
+  if(drawAreaGuide(ab,AIM.t,tm)||drawSkillGuide(ab,AIM.t,tm)){}
   else if(ab.t==='wall'){for(const id of wallTiles(ab,AIM.t.x,AIM.t.y)){const x=(id%Z.N)*T,y=Math.floor(id/Z.N)*T;g.fillStyle='rgba(160,120,255,.35)';g.fillRect(x+2,y+2,T-4,T-4);g.strokeStyle='#c8a8ff';g.strokeRect(x+2,y+2,T-4,T-4)}}
   else if(typeof aimMark==='function'&&aimMark(ab,AIM.t,tm)){}
   else{g.strokeStyle='#9fd8ff';g.lineWidth=3;g.beginPath();g.ellipse(AIM.t.x,AIM.t.y,ab.ground?ab.r:26,ab.ground?ab.r*.5:13,0,0,7);g.stroke();g.beginPath();g.moveTo(P.x,P.y-10);g.quadraticCurveTo((P.x+AIM.t.x)/2,Math.min(P.y,AIM.t.y)-60,AIM.t.x,AIM.t.y);g.setLineDash([6,6]);g.stroke();g.setLineDash([])}g.restore()}}
@@ -482,7 +482,7 @@ function gmBind(){gmPointer();
  $('#bGm').addEventListener('click',gmOpen)}
 gmBind();[0,1,2,3,4].forEach(bindAb);
 cv.addEventListener('pointermove',e=>{mouseW={cx:e.clientX,cy:e.clientY}});
-function aimMouse(i){const ab=abList()[i];if(!ab)return;if(!isAim(ab)){useAb(i);return}let t=aimDefault(ab);if(mouseW){const w=gmWorld(mouseW.cx,mouseW.cy);t=clampAim(ab,w.x,w.y)}useAb(i,t)}
+function aimMouse(i){const ab=abList()[i];if(!ab)return;if(!isAim(ab)){useAb(i);return}let t=aimHome(ab);if(mouseW){const w=gmWorld(mouseW.cx,mouseW.cy);t=clampAim(ab,w.x,w.y)}useAb(i,t)}
 function lockLandscape(){if(!matchMedia('(pointer:coarse)').matches)return;try{const de=document.documentElement;const p=de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):null;if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 
 /* ---------- hunter pets: wolf & bear ---------- */

@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Granskar alla nio klassers sikten | `js/skill-aim.js`, `js/6-v5.js`, berörda kast i `js/3-strid.js`, `js/10-v11.js`, `js/11-start.js` | 2026-12-12 |
 
 ## Att göra (från Robin)
 
@@ -46,6 +45,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v456 · 2026-12-12 · ChatGPT · Sikten för alla nio klasser
+
+110 av 135 platser visar sikte eller förhandsvisning, 25 går direkt. Målmarkering och kast delar fiendeval, även genom kastkedjan. Markering för Hån, läkningar, kedjor, landning och självcentrerade områden. Meteor, Eldsregn och Orkan kan placeras inom 420 med samma skada och radie som förut. Snabbtryck utan riktning lägger dessa vid fötterna. Läkande ljus och Välsignelse behåller automatiskt målval.
+
+Kontrollerat samtliga platser i test.html med Chromium. Simulerad touch, avbrott, handkontroll, mus och tangentbord samt provkast mot testfiender och gruppmedlemmar. Helig sköld 120 s. Syntaxkontroll på ändrade JS-filer.
+
+Versionskrock med Muse löst genom att behålla v455 och lägga siktena i v456.
+
 ### v455 · 2026-12-12 · Muse · Uppdateringar-flik: veckans patch + mäktigare login
 
 **Kategorier:** UI, Innehåll
