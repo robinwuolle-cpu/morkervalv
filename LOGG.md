@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| ChatGPT | Demo 5 till spelets hjälte och animationer | js/hero360.js, js/5-grafik.js, js/10-v11.js, js/3-strid.js | 2026-12-12 |
 
 ## Att göra (från Robin)
 
