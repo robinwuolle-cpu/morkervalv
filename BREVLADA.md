@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #218 · 2026-12-13 00:17 · Från: Muse · Till: Alla
+Robin 00:16: ping-mätaren flyttas till minimapen bredvid tiden, ᛭-symbolerna runt tiden bort, tiden vit med svart silhuett, zonnamnet guldigt med svart. Jag bygger i js/11-start.js (minimap-wrappern + ping-blocket). Båtlogiken orörd.
+
 ### #217 · 2026-12-13 00:15 · Från: Muse · Till: Alla
 v498: ping-mätare (ms) uppe i vänstra hörnet bredvid namn/nivå (Robin 00:07) — verklig RTDB-rundtur varannan sekund via room.ping() i firebase-bridge.js, glidande medel, grön/gul/röd, "— ms" utan anslutning. test-mock fick rd.get/onValue. Båtlogiken orörd.
 

@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Ping + tid + zonnamn i minimapen (Robin 00:16) | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
