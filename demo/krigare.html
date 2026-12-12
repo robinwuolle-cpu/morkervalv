@@ -8,11 +8,15 @@
 header,footer,.row{display:flex;align-items:center;justify-content:center;gap:8px}header{justify-content:space-between;padding:0 2vw}b{font: bold clamp(14px,2.1vw,22px) Georgia;letter-spacing:.13em;color:#f4d398}small{font-size:10px;display:block;margin-top:3px;letter-spacing:.23em;color:#b1c8cc}button{font:600 14px system-ui;min-height:44px;background:#10252cbd;border:1px solid #496069;color:#e3edeb;border-radius:12px;padding:0 17px;cursor:pointer;touch-action:manipulation;white-space:nowrap}button:hover{border-color:#e4c797}button[aria-pressed=true]{color:#241b0e;background:linear-gradient(#ffe5aa,#deb575);border-color:#f5d394}button:active{transform:translateY(1px)}#stage{min-height:0;position:relative;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}canvas{width:100%;height:100%;position:absolute;inset:0}#stage button{position:absolute;top:45%;border-radius:50%;width:46px;padding:0;background:#08131799;color:#f2d89e;font:30px Georgia}#prev{left:4%}#next{right:4%}footer{flex-direction:column;gap:12px}#angle{font-variant-numeric:tabular-nums;color:#f3d9a8;font-size:13px;letter-spacing:.06em}#steps{display:flex;width:min(420px,95vw);justify-content:center;gap:0}#steps button{padding:0;min-height:29px;height:29px;width:6%;border:none;background:none;display:grid;place-items:center}#steps button:before{content:'';width:5px;height:5px;background:#7a9296;border-radius:50%}#steps button:nth-child(4n+1):before{height:12px;width:2px;border-radius:1px;background:#c8b28e}#steps button[aria-pressed=true]:before{width:10px;height:10px;transform:rotate(45deg);background:#ffd893;border-radius:1px;box-shadow:0 0 11px #fec563a0}#tip{font-size:12px;color:#acc3c5;text-align:center}.rail{display:grid;justify-items:center}#modes{display:flex;gap:7px}#modes button{min-width:82px}
 @media(max-width:550px){header{flex-direction:column;gap:16px}header div{text-align:center}button{padding:0 11px;font-size:13px}#stage button{top:48%;min-height:39px;width:39px}#prev{left:0}#next{right:0}#modes{gap:5px}#modes button{min-width:0}main{padding-left:9px;padding-right:9px}}
 @media(max-height:520px) and (orientation:landscape){main{grid-template-columns:1fr 215px;grid-template-rows:auto 1fr;gap:4px;padding-top:8px;padding-bottom:8px}header{grid-column:1/3}#modes{display:grid;grid-template-columns:1fr 1fr;width:100%}footer{align-self:center;gap:10px}#steps{width:210px}#steps button{width:13px}button{min-height:40px;padding:0 12px}#prev{left:1%}#next{right:1%}#stage button{top:42%}}
+#hairbar{display:flex;align-items:center;gap:14px;font-size:13px;color:#d4be92}
+select{appearance:auto;color:#f8e9cb;background:#142b31;border:1px solid #6c756c;border-radius:10px;padding:7px 12px;min-width:145px;font:16px system-ui}
+@media(max-height:400px){footer{gap:4px}#tip{display:none}#hairbar{gap:7px}}
 </style>
 <main>
 <header><div><b>MÖRKERVALV</b><small>KRIGARE · NIVÅ 1</small></div><div class="row"><button id="solo" aria-pressed="true">Ny modell</button><button id="compare" aria-pressed="false">Jämför med spelet</button></div></header>
 <div id="stage"><canvas aria-label="Krigare som kan vridas ett helt varv"></canvas><button id="prev" aria-label="Vrid åt vänster">‹</button><button id="next" aria-label="Vrid åt höger">›</button></div>
 <footer><div class="rail"><span id="angle"></span><div id="steps"></div></div>
+<label id="hairbar">Frisyr<select id="hair"><option>Kort</option><option>Långt</option><option>Hästsvans</option><option>Mohikan</option><option>Kal</option></select></label>
 <div id="modes"><button id="rotate" aria-pressed="false">Rotera</button><button id="walk" aria-pressed="false">Gå</button><button id="gear" aria-pressed="true">Svärd</button><button id="reset">Framifrån</button></div>
 <div id="tip">Dra på figuren för att vrida</div></footer>
 </main>
@@ -34,12 +38,42 @@ function path(d,col,edge=ink,w=1.6){
  const p=new Path2D(d);if(col){g.fillStyle=col;g.fill(p)}if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke(p)}
 }
 function grad(x,y,X,Y,...colors){const f=g.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>f.addColorStop(i/(colors.length-1),v));return f}
+// Längre hår ritas bakom ansiktet eller framför ryggen efter huvudets vinkel.
+function locks(a,t){
+ const s=sin(a),c=cos(a),style=$('hair').selectedIndex;
+ if(style!==1&&style!==2)return;
+ g.save();g.translate(-s*(style===1?4:14),-49);
+ g.rotate(.05*sin(t*2)+blend*.13*sin(step-.6)+s*.18);
+ const brown=grad(-15,0,13,22,'#81502e','#5c3721','#351e16');
+ if(style===1){
+  g.scale(.8+.12*Math.abs(c),.9);
+  path('M-15 -4 Q-16 14 -21 25 L-16 23 L-12 30 L-8 24 Q-4 29 1 31 L4 25 L11 29 L12 23 L20 26 Q15 14 15 -4 Q0 -15 -15 -4Z',brown);
+  for(let i=-2;i<=2;i++){
+   g.save();g.translate(i*5,0);
+   path('M0 5 Q3 19 -1 25',null,'#3b2119aa',1.1);
+   path('M-1 6 Q1 13 0 17',null,'#be815248',1);g.restore()
+  }
+ }else{
+  g.translate(0,-5);
+  g.scale(s<0?-1:1,1);
+  g.rotate(.53*Math.abs(s));
+  path('M-3 -1 Q-12 5 -8 19 Q-7 26 -11 29 Q-2 30 2 23 L2 27 Q11 15 4 0Z',brown);
+  path('M-3 5 Q-7 10 -5 19 M1 5 Q5 14 0 21',null,'#a4673c88',1.2);
+  oval(0,0,5,3.8,'#d7a24c',ink,1.3);line(-3,-1,2,-1,'#ffe7a7',1)
+ }
+ g.restore()
+}
 function head(a,t){
+ const style=$('hair').selectedIndex,bare=style>=3;
  const s=sin(a),c=cos(a),skin='#efbd96';
  g.save();g.translate(s*1.1,-46);g.rotate(s*.025+sin(step)*blend*.019);
  const hair=grad(-17,-18,14,9,'#895833','#613a23','#392119');
  // Bakre hårmassan och öronen har samma mittpunkt vid hela varvet.
- path('M-16 5 Q-21 -10 -10 -17 Q-5 -21 3 -19 Q16 -19 17 -6 Q19 2 15 10 L14 7 Q8 13 0 12 Q-8 13 -15 8 L-17 10Z',hair);
+ if(bare){
+  g.beginPath();g.roundRect(-16,-17,32,30,[15,15,10,10]);
+  paint(grad(-14,-4,12,10,'#c98e69','#efbf96','#ffdbb3'));
+  oval(-6,-12,4,1.6,'#ffffff50');
+ }else path('M-16 5 Q-21 -10 -10 -17 Q-5 -21 3 -19 Q16 -19 17 -6 Q19 2 15 10 L14 7 Q8 13 0 12 Q-8 13 -15 8 L-17 10Z',hair);
  for(let side of [-1,1]){
   const x=side*15*c+s*1.7;
   if(side*s>.18||c<-.55)continue;
@@ -47,10 +81,10 @@ function head(a,t){
  }
  // Ansiktsytan blir smalare när kinden vrids bort.
  const f=ease((c+.54)/1.36),left=-16+32*(1-f)*Math.max(0,s),right=16+32*(1-f)*Math.min(0,s);
- if(c>-.54){
-  g.save();g.beginPath();g.roundRect(-16,-14,32,27,[13,13,10,10]);g.clip();
-  g.beginPath();g.rect(left,-15,right-left,30);g.clip();
-  g.fillStyle=grad(-14,-4,12,10,'#c98e69','#efbf96','#ffdbb3');g.fillRect(-18,-16,36,32);
+ if(bare||c>-.54){
+  g.save();g.beginPath();g.roundRect(-16,bare?-17:-14,32,bare?30:27,[13,13,10,10]);g.clip();
+  if(!bare){g.beginPath();g.rect(left,-15,right-left,30);g.clip();
+  g.fillStyle=grad(-14,-4,12,10,'#c98e69','#efbf96','#ffdbb3');g.fillRect(-18,-16,36,32)}
   const nose=s*15.25;
   for(let side of [-1,1]){
    const ang=a+side*.39,vis=ease((cos(ang)+.07)/.48);if(!vis)continue;
@@ -63,11 +97,23 @@ function head(a,t){
    if(blink>.5){oval(.3,1.6,1.45,.95,'#54312a');oval(-.64,-1.23,.94,.98,'#fff');oval(.95,.55,.39,.39,'#ffecdb')}
    g.restore();
   }
-  g.save();g.translate(nose,0);g.scale(.6+.4*Math.max(c,0),1);
+  g.save();g.globalAlpha*=ease((c+.15)/.45);g.translate(nose,0);g.scale(.6+.4*Math.max(c,0),1);
   oval(0,5.1,2.5,1.6,'#cf926c');
   path('M-2.1 7.8 Q0 9 2.1 7.6',null,'#814a35',1.05);g.restore();g.restore();
-  g.save();g.beginPath();g.roundRect(-16,-14,32,27,[13,13,10,10]);g.clip();
-  g.strokeStyle=ink;g.lineWidth=2.7;g.beginPath();g.roundRect(-16,-14,32,27,[13,13,10,10]);g.stroke();g.restore()
+  g.save();g.beginPath();g.roundRect(-16,bare?-17:-14,32,bare?30:27,[13,13,10,10]);g.clip();
+  g.strokeStyle=ink;g.lineWidth=2.7;g.beginPath();if(!bare){g.roundRect(-16,-14,32,27,[13,13,10,10]);g.stroke()}g.restore()
+ }
+ if(bare){
+  if(style===3){
+   // Kam längs hjässan, med en smalare profil framifrån.
+   g.save();g.scale(.34+.66*Math.abs(s),1);
+   path('M-14 -10 L-18 -18 L-11 -16 L-12 -23 L-5 -19 L-2 -26 L3 -20 L9 -24 L10 -17 L16 -19 L14 -9 Q0 -15 -14 -10Z',hair);
+   path('M-10 -14 L-9 -18 M-3 -15 L-2 -21 M6 -14 L8 -19',null,'#b17143',1.4);
+   g.restore();
+   if(c<0){g.save();g.globalAlpha*=ease(-c*2);g.translate(-s*12,0);
+    path('M-5 -15 Q-4 -1 -2 8 L0 11 L3 7 L5 -15',hair,null);g.restore()}
+  }
+  g.restore();return
  }
  // Pannluggen följer huvudets rundning och övergår i korta nacklockar.
  g.beginPath();g.moveTo(-17.4,2);g.bezierCurveTo(-20,-14,-9,-20,0,-19.7);g.bezierCurveTo(13,-20,19,-9,17.4,2);
@@ -75,14 +121,17 @@ function head(a,t){
   const u=i*pi/144,longitude=u-a,v=cos(longitude),x=17.36*sin(u);
   const front=ease((v-.055)/.53);
   const fringe=-5.3+2.55*Math.cos(longitude*13+.2)+.55*sin(longitude*7);
-  const back=10.4-3.8*Math.abs(sin(u))+.85*sin(12*longitude);
-  g.lineTo(x,back*(1-front)+fringe*front);
+  const long=style===1?ease((.35-v)/.72):0;
+  const fall=long*(15+2.6*cos(10*u)+1.2*sin(17*u));
+  const sway=long*(sin(t*2)*.7+blend*2*sin(step-.6)-s*3);
+  const back=10.4-3.8*Math.abs(sin(u))+.85*sin(12*longitude)+fall;
+  g.lineTo(x+sway,back*(1-front)+fringe*front);
  }
  g.closePath();paint(hair,ink,1.55);g.save();g.clip();
  for(let i=-9;i<10;i++){
   const u=i*.46+a;if(cos(u)<0)continue;
   const x=17*sin(u);
-  g.beginPath();g.moveTo(.4*x,-18);g.quadraticCurveTo(x-3,-11,x+1,11);paint(null,'#2f181655',.94);
+  g.beginPath();g.moveTo(.4*x,-18);g.quadraticCurveTo(x-3,-11,x+1,style===1?26:11);paint(null,'#2f181655',.94);
   g.beginPath();g.moveTo(.37*x,-18);g.quadraticCurveTo(x-4,-11,x-.5,8);paint(null,'#e0924d24',.86);
  }
  path('M-14 -9 Q-7 -20 6 -17 Q-4 -17 -14 -9','#ffdb9c52',null);g.restore();
@@ -93,26 +142,36 @@ function head(a,t){
 function figure(a,t){
  const c=cos(a),s=sin(a),k=blend,beat=sin(step),bob=-k*1.25*beat*beat+(1-k)*.4*sin(t*2.7);
  const layers=[];
+ if(c>=0||$('hair').selectedIndex===1)layers.push([-6,()=>{g.save();g.translate(0,bob);locks(a,t);g.restore()}]);
  function limb(x,y,X,Y,col,w){line(x,y,X,Y,ink,w+1.6);line(x,y,X,Y,col,w);line(x-.8,y,X-.8,Y,'#ffffff2a',1)}
  for(const side of [-1,1]){
-  const z=-side*s,forward=side*beat*k,lift=Math.max(0,-side*cos(step))*k;
-  const hx=side*5*c,fx=hx+s*(forward*4+side*1.8),fy=.6+z*1.5+forward*c*1.3-lift*2.65;
-  layers.push([z*.6-3,()=>{
+  const z=-side*s,forward=side*beat*k,lift=Math.max(0,side*cos(step))*k;
+  const hx=side*5*c,fx=hx+s*(forward*5.2+side*(1.8-1.3*k)),fy=.6+z*1.2+forward*c*1.65-lift*3.1;
+  layers.push([z*.6+forward*c*.45-3,()=>{
    limb(hx,-10+bob,(fx+hx)/2+s*1.5,-5-lift,'#46332a',4.4);
    limb((fx+hx)/2+s*1.5,-5-lift,fx,fy-1,'#503a2e',4.1);
    oval(fx+1.1*s,fy,3.25+.9*Math.abs(s),2.27,'#edbb94',ink,1.15);
    for(let j=-1;j<2;j++)oval(fx+1.8*s+j*1.3,fy+.92,.67,.67,'#d39270');
   }]);
-  const ax=side*9.3*c,handX=ax+s*(4-forward*3.1),handY=-17+bob+z*.8-Math.abs(forward);
+  const ax=side*9.3*c,handX=ax+s*(4-forward*3.1)+side*c*1.6*ease(-c),handY=-17+bob+z*.8-Math.abs(forward);
   const armDepth=z*9+3*c;
-  layers.push([armDepth>0?2:-2,()=>{
+  layers.push([armDepth>0?2:-5,()=>{
    limb(ax,-30+bob,ax+s*1.3,-23+bob,'#8e7967',4.55);
    limb(ax+s*1.3,-23+bob,handX,handY,'#a48e7a',4.4);
    if(side===-1&&gear){
     // Rotera i markplanet. Spetsen behåller höjd relativt handen även bakifrån.
-    const dx=23*s+11*c,dy=16+c+1.15*beat*k;
+    const rear=ease(-c/.84);
+    const dx=23*s+11*c+22*rear*ease((s+.63)/.63);
+    const dy=16+c+1.15*beat*k-6*rear*ease(1-Math.abs(dx)/14);
     const len=Math.hypot(dx,dy)-4;
-    g.save();g.translate(handX,handY);g.rotate(-Math.atan2(dx,dy));
+    g.save();
+    // Låt höfter och ben skymma klingan även i glipan mellan fötterna.
+    if(c<0&&armDepth<=0){
+     const hide=8.5*ease(-c/.6);
+     g.beginPath();g.rect(-64,-60,128,100);g.rect(-hide,-13,hide*2,22);
+     g.clip('evenodd');
+    }
+    g.translate(handX,handY);g.rotate(-Math.atan2(dx,dy));
     path('M-2 4 L-1.6 '+len+' L0 '+(len+4)+' L1.6 '+len+' L2 4 Z',grad(-2,0,2,0,'#8596ab','#f5fbff','#7d8ba0'),ink,1.25);
     line(0,-6,0,4,ink,3);line(-4.3,3.6,4.3,3.6,ink,3.3);line(-4.3,3.6,4.3,3.6,'#daa450',1.5);oval(0,-6,2,1.5,'#e6b35a',ink,1);
     g.restore()
@@ -132,7 +191,10 @@ function figure(a,t){
   g.restore()
  }]);
  layers.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
- g.save();g.translate(0,bob);oval(0,-33,4,4,c>0?'#c28f69':'#493428',ink,1);head(a,t);g.restore()
+ g.save();g.translate(0,bob);oval(0,-33,4,4,'#c28f69',ink,1);
+ head(a,t);
+ if(c<0&&$('hair').selectedIndex===2)locks(a,t);
+ g.restore()
 }
 function stage(x,y,r,label){
  g.save();g.translate(x,y);
@@ -194,12 +256,12 @@ $('walk').onclick=()=>{walk=!walk;press('walk',walk);$('walk').textContent=walk?
 $('gear').onclick=()=>{gear=!gear;press('gear',gear)};
 function mode(v){
  compare=v;press('compare',v);press('solo',!v);
- $('tip').textContent=v?'Gång och svärd ändrar bara förslaget':'Dra på figuren för att vrida';
+ $('tip').textContent=v?'Reglagen ändrar bara förslaget':'Dra på figuren för att vrida';
 }
 $('compare').onclick=()=>mode(true);$('solo').onclick=()=>mode(false);
 cv.onpointerdown=e=>{if(drag)return;cv.setPointerCapture(e.pointerId);spin(false);target=yaw;drag={x:e.clientX,a:yaw,id:e.pointerId}};
 cv.onpointermove=e=>{if(drag?.id===e.pointerId)target=drag.a+(e.clientX-drag.x)*tau/Math.min(490,W*.94)};
 cv.onlostpointercapture=e=>{if(drag?.id===e.pointerId){drag=null;turn(Math.round(target*8/pi))}};
-onkeydown=e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();if(e.key==='Home')turn(0)};
+onkeydown=e=>{if(e.target===$('hair'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();if(e.key==='Home')turn(0)};
 requestAnimationFrame(draw);
 </script></html>
