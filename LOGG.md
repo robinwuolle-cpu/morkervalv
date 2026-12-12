@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Ping-mätare (ms) uppe i vänstra hörnet | firebase-bridge.js, js/11-start.js, test-mock.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
