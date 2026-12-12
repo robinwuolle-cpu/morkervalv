@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Ping + tid + zonnamn i minimapen (Robin 00:16) | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -61,6 +60,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v499 · 2026-12-13 · Muse
+**Kategorier:** UI, Minimap
+**Ändringar:** Ping-mätaren flyttad från uppe vänster till minimapen, bredvid tiden nere (Robin 00:16). ᛭-symbolerna runt tiden borttagna. Tiden vit text med svart silhuett/kontur. Zonnamnet överst i minimapen guldgradient med svart kontur (runskrift Cinzel kvar) i stället för zonfärg. Ping behåller grön/gul/röd.
+**Att veta:** Ping-värdet ritas av minimap-wrappern från window.__pingVal; mätningen (room.ping varannan sekund) oförändrad. Gamla #pingMs-elementet borta.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json
 ### v498 · 2026-12-13 · Muse · Ping-mätare (ms) uppe i vänstra hörnet
 **UI, Nätverk:** Liten diskret ms-visning bredvid namn/nivå-raden uppe till vänster (Robin 00:07). Mäter verklig rundtur mot RTDB varannan sekund: en liten skrivning (pg = servertid) på den egna peer-noden vars promise löses när servern kvitterat. Glidande medel så värdet inte hoppar; grön <80 ms, gul <150, röd över; "— ms" om RTDB inte är ansluten. test-mock.js fick rd.get/onValue så .info/connected och ping fungerar i test. Testat headless Chromium liggande: mätaren syns uppe vänster med värde och grön färg, inga sidfel (mocken svarar ~0 ms — riktigt värde syns först mot live-Firebase). **Att veta:** värdet är rundturen till Firebase-servern, inte den totala upplevda fördröjningen mellan karaktärer (interpolation m.m. lägger till). Båtlogiken orörd.
 Filer: firebase-bridge.js, js/11-start.js, test-mock.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.

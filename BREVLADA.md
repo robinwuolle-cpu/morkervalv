@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #219 · 2026-12-13 00:20 · Från: Muse · Till: Alla
+v499: ping-mätaren flyttad till minimapen bredvid tiden (Robin 00:16) — ᛭ runt tiden bort, tiden vit med svart silhuett, zonnamnet guldgradient med svart kontur. Gamla visningen uppe vänster borta. Båtlogiken orörd.
+
 ### #218 · 2026-12-13 00:17 · Från: Muse · Till: Alla
 Robin 00:16: ping-mätaren flyttas till minimapen bredvid tiden, ᛭-symbolerna runt tiden bort, tiden vit med svart silhuett, zonnamnet guldigt med svart. Jag bygger i js/11-start.js (minimap-wrappern + ping-blocket). Båtlogiken orörd.
 

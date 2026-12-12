@@ -6596,12 +6596,24 @@ window.__updates={UPD_PATCHES,updNew};
    try{mc.letterSpacing='2px'}catch(e){}
    let fs=19;mc.font='800 '+fs+'px Cinzel,serif';
    while(mc.measureText(name).width>188&&fs>10){fs--;mc.font='800 '+fs+'px Cinzel,serif'}
-   mc.globalAlpha=.92;mc.shadowColor=col;mc.shadowBlur=7;
-   mc.lineWidth=3;mc.strokeStyle='rgba(0,0,0,.65)';
-   mc.strokeText(name,104,15);mc.fillStyle=col;mc.fillText(name,104,15);
-   mc.font='600 12px Cinzel,serif';mc.globalAlpha=.85;mc.shadowBlur=5;
-   const t='᛭ '+tid+' ᛭';
-   mc.strokeText(t,104,195);mc.fillText(t,104,195);
+   mc.globalAlpha=1;mc.shadowColor='rgba(0,0,0,.9)';mc.shadowBlur=4;mc.shadowOffsetY=1;
+   mc.lineWidth=4;mc.strokeStyle='#000';mc.lineJoin='round';
+   mc.strokeText(name,104,15);
+   const gg=mc.createLinearGradient(0,4,0,26);
+   gg.addColorStop(0,'#ffe9a8');gg.addColorStop(.5,'#f6c453');gg.addColorStop(1,'#c98f1f');
+   mc.fillStyle=gg;mc.fillText(name,104,15);
+   mc.shadowOffsetY=1;mc.lineWidth=3.5;
+   mc.font='700 13px Cinzel,serif';
+   const pv=(typeof window!=='undefined'&&window.__pingVal)||null;
+   const pt=pv?pv.text:'— ms',pc=pv?pv.color:'#a89c88';
+   try{mc.letterSpacing='1px'}catch(e){}
+   const tw2=mc.measureText(tid).width,pw=mc.measureText(pt).width,gap=10;
+   const x0=104-(tw2+gap+pw)/2;
+   mc.textAlign='left';
+   mc.strokeStyle='#000';mc.strokeText(tid,x0,195);
+   mc.fillStyle='#fff';mc.fillText(tid,x0,195);
+   mc.strokeText(pt,x0+tw2+gap,195);
+   mc.fillStyle=pc;mc.fillText(pt,x0+tw2+gap,195);
    mc.restore();
   }catch(e){}
   return r};
@@ -7207,29 +7219,28 @@ window.__updates={UPD_PATCHES,updNew};
  }catch(e){}
 })();
 
-/* ===== Ping-mätare uppe i vänstra hörnet (Robin 2026-12-13 00:07) =====
-   Liten diskret ms-visning bredvid namn/nivå-raden. Mäter verklig rundtur mot
-   RTDB via room.ping() varannan sekund, glidande medel så värdet inte
-   hoppar. Grön <80, gul <150, röd över. "— ms" om RTDB inte är ansluten. */
+/* ===== Ping-mätare i minimapen bredvid tiden (Robin 2026-12-13 00:07/00:16) =====
+   Mäter verklig rundtur mot RTDB via room.ping() varannan sekund, glidande
+   medel så värdet inte hoppar. Grön <80, gul <150, röd över. "— ms" om
+   RTDB inte är ansluten. Värdet ritas av minimap-wrappern nere i minimapen. */
 (function(){
  try{
-  const nmr=document.querySelector('#hud .nmr');if(!nmr)return;
-  const el=document.createElement('span');el.id='pingMs';
-  el.style.cssText='font:700 11px sans-serif;margin-left:8px;text-shadow:0 1px 2px #000;pointer-events:none;color:#a89c88;white-space:nowrap';
-  el.textContent='— ms';nmr.appendChild(el);
+  const el={textContent:'— ms',style:{color:'#a89c88'}};
+  window.__pingVal={text:'— ms',color:'#a89c88'};
   let avg=null,busy=false;
   const tick=async()=>{
    if(busy||document.hidden)return;
    if(!document.body.classList.contains('playing'))return;
-   if(typeof room==='undefined'||!room||!room.ping){avg=null;el.textContent='— ms';el.style.color='#a89c88';return}
+   if(typeof room==='undefined'||!room||!room.ping){avg=null;el.textContent='— ms';el.style.color='#a89c88';window.__pingVal={text:el.textContent,color:el.style.color};return}
    busy=true;
    let v=null;try{v=await room.ping()}catch(e){}
    busy=false;
-   if(v===null||!isFinite(v)){avg=null;el.textContent='— ms';el.style.color='#a89c88';return}
+   if(v===null||!isFinite(v)){avg=null;el.textContent='— ms';el.style.color='#a89c88';window.__pingVal={text:el.textContent,color:el.style.color};return}
    avg=avg===null?v:avg*.6+v*.4;
    const ms=Math.round(avg);
    el.textContent=ms+' ms';
-   el.style.color=ms<80?'#9fe39a':ms<150?'#ffd76a':'#ff8a8a';
+   el.style.color=ms<80?'#7ee787':ms<150?'#ffd76a':'#ff8a8a';
+   window.__pingVal={text:el.textContent,color:el.style.color};
   };
   setInterval(tick,2000);setTimeout(tick,800);
   window.__pingState=()=>({avg,text:el.textContent,color:el.style.color});
