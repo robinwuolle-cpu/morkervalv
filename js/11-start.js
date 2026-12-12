@@ -6583,8 +6583,8 @@ window.__updates={UPD_PATCHES,updNew};
    const zk=String(Z.z||'');
    const name=(ZN[zk]||(zk.startsWith('lindhus')?'Lindbyn':zk)).toUpperCase();
    const col=PCOL[zk]||(zk.startsWith('lindhus')?PCOL.lindbyn:'#f3d58a');
-   let tid='DAG';try{const p=dayPhase();
-    tid=(p>=.5&&p<.62)?'SKYMNING':(p>=.62&&p<.97)?'NATT':(p>=.97||p<.06)?'GRYNING':'DAG'}catch(e){}
+   let tid='06:00';try{const m=Math.floor((dayPhase()*1440+360)%1440);
+    tid=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}catch(e){}
    mc.save();
    const gr=mc.createLinearGradient(0,0,0,44);
    gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
@@ -6602,5 +6602,5 @@ window.__updates={UPD_PATCHES,updNew};
    mc.restore();
   }catch(e){}
   return r};
- window.__miniZon={name:()=>Z?(ZN[Z.z]||Z.z):null,online:()=>{const o=document.getElementById('online');return o?getComputedStyle(o).display:'saknas'}};
+ window.__miniZon={clock:()=>{const m=Math.floor((dayPhase()*1440+360)%1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},name:()=>Z?(ZN[Z.z]||Z.z):null,online:()=>{const o=document.getElementById('online');return o?getComputedStyle(o).display:'saknas'}};
 }catch(e){}})();

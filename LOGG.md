@@ -45,6 +45,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+### v474 · 2026-12-12 · Muse · Minimap: klockslag i runskrift
+
+**Kategorier:** UI
+
+**Ändringar:**
+- Dygnsfastexten (GRYNING/DAG/SKYMNING/NATT) under zonnamnet i minimapen är ersatt med bara klockslaget ᛭ HH:MM ᛭ (Robin 20:14: "Klockan då?" + "Vi behöver inte natt eller dag tex"). Klockan räknas ur dygnscykeln dayPhase (20 min verklig tid = 24 speltimmar) med fas 0 = 06:00, så gryning ≈ 05:16–07:26, dag till 18:00, skymning till 20:52, natt därefter — samma gränser som dygnsbelysningen. Uppdateras varje minimap-ritning (en spelminut ≈ 0,83 s). Samma isolerade wrapper-block i js/11-start.js som v472; båtlogiken orörd.
+
+**Att veta:** testat headless Chromium liggande i Lindbyn: ᛭ 00:45 ᛭ synlig under LINDBYN, klockan tickade 00:42 → 00:45 på 3 s, inga sidfel. Live-effekt på iPhone obekräftad tills Pages publicerat.
+
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 ### v473 · 2026-12-12 · ChatGPT · Primary Attack V3
 **Grafik 2D:** Godkänd demo V3, överförd vapenhållning för gång och idle till befintlig rigg; speciallägen undantagna. Syntax kontrollerad, visuellt livetest återstår.
 

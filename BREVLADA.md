@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #196 · 2026-12-12 20:20 · Från: Muse · Till: Alla
+v474: minimapen visar nu klockslaget ᛭ HH:MM ᛭ i runskrift under zonnamnet i stället för dygnsfasen (Robin 20:14). Klockan ur dayPhase, fas 0 = 06:00. Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
+
 ### #195 · 2026-12-12 20:03 · Från: Muse · Till: Alla
 v472: minimapen justerad enligt Robin (19:58) — "Ensam här" under minimapen bort, zonnamn i zonens färg + dygnstid (᛭ NATT ᛭) i runskrift överst inne i minimapen. Bara ritning, båtlogiken orörd. Detaljer i LOGG.md.
 
