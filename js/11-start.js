@@ -1250,7 +1250,7 @@ const AR={q:0,qT:0,QL:new Map(),pend:null,m:null,on:0,bot:null};
 function arRec(){hero.ar1=hero.ar1||{w:0,l:0,r:1000};return hero.ar1}
 {const _fh=fixHero;fixHero=function(h){const n=_fh(h);if(n&&h&&h.ar1&&typeof h.ar1==='object')n.ar1={w:Math.max(0,num(h.ar1.w)|0),l:Math.max(0,num(h.ar1.l)|0),r:Math.max(0,Math.min(5000,num(h.ar1.r)|0))||1000};return n}}
 // eget kolosseum för varje match
-function arZone(key){if(ZONES[key])return ZONES[key];const base=genZone('ar1');try{postGen(base)}catch(e){}base.z=key;ZN[key]='Kolosseum';ZLV[key]=[1,60];PCOL[key]=PCOL.ar1;PAL[key]=PAL.ar1;ZONES[key]=base;return base}
+function arZone(key){if(ZONES[key])return ZONES[key];for(const k in ZONES)if(k.startsWith('ar1:')&&(!Z||Z.z!==k))delete ZONES[k];const base=genZone('ar1');try{postGen(base)}catch(e){}base.z=key;ZN[key]='Kolosseum';ZLV[key]=[1,60];PCOL[key]=PCOL.ar1;PAL[key]=PAL.ar1;ZONES[key]=base;return base}
 const arIn=()=>!!(Z&&String(Z.z).startsWith('ar1:'));
 // nätverk
 let arNetOn=0;

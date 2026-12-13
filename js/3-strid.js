@@ -1164,7 +1164,7 @@ async function writeRoster(){const data={c:JSON.parse(JSON.stringify(roster.slic
 const okZ=z=>z==='stad'||WILD.includes(z)||/^hus:\d+$/.test(String(z));
 function locNow(){return Z&&!GM.on&&!GM.test&&!P.boat&&okZ(Z.z)?{z:Z.z,x:Math.round(P.x),y:Math.round(P.y)}:hero.loc||null}
 setInterval(()=>{if(!hero||!Z)return;const l=locNow();if(l&&(!hero.loc||hero.loc.z!==l.z||Math.hypot(l.x-hero.loc.x,l.y-hero.loc.y)>96)){hero.loc=l;dirty=1}},5000);
-async function save(){if(!hero)return;hero.loc=locNow();const j=JSON.stringify(hero);if(j===lastJ&&!stashDirty)return;stashDirty=0;lastJ=j;hero.t=Date.now();persistRoster();await writeRoster()}
+async function save(){if(!hero)return;hero.loc=locNow();const _t=hero.t;hero.t=0;const j=JSON.stringify(hero);hero.t=_t;if(j===lastJ&&!stashDirty)return;stashDirty=0;lastJ=j;hero.t=Date.now();persistRoster();await writeRoster()}
 setInterval(()=>{if(dirty||stashDirty){dirty=0;save()}},6000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 

@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=532;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=533;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1636,11 +1636,11 @@ Object.assign(ZN,{aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:
 const WGP={himmel:[1,0],sjunken:[2,0],oken:[3,0],borg:[0,1],vulkan:[1,1],stad:[2,1],trask:[3,1],frost:[1,2],aska:[2,2],helv:[3,2]},WCS=260,WCOLS=4,WROWS=3;
 const WINST={raid:'Ärkedemonens sal',dung1:'Valvets djup',raid2:'Isdrottningens palats',drake:'Nidhöggs näste',bg:'Slagfältet'};
 function wmCellAt(px,py){const c=Math.floor(px/WCS),r=Math.floor(py/WCS);for(const z in WGP)if(WGP[z][0]===c&&WGP[z][1]===r)return z;return null}
-function wmToWorld(z,px,py){const [c,r]=WGP[z],u=(px-c*WCS)/WCS,v=(py-r*WCS)/WCS;if(z==='stad'){const s=72/210,o=(1-s)/2;return{x:((u-o)/s)*72*T,y:((v-o)/s)*72*T}}const N=getZone(z).N;return{x:u*N*T,y:v*N*T}}
-function wmFromWorld(z,x,y){const [c,r]=WGP[z];if(z==='stad'){const s=72/210,o=(1-s)/2;return[c*WCS+(o+x/(72*T)*s)*WCS,r*WCS+(o+y/(72*T)*s)*WCS]}const N=getZone(z).N;return[c*WCS+x/(N*T)*WCS,r*WCS+y/(N*T)*WCS]}
+function wmToWorld(z,px,py){const [c,r]=WGP[z],u=(px-c*WCS)/WCS,v=(py-r*WCS)/WCS;if(z==='stad'){const s=72/210,o=(1-s)/2;return{x:((u-o)/s)*72*T,y:((v-o)/s)*72*T}}const N=210;return{x:u*N*T,y:v*N*T}}
+function wmFromWorld(z,x,y){const [c,r]=WGP[z];if(z==='stad'){const s=72/210,o=(1-s)/2;return[c*WCS+(o+x/(72*T)*s)*WCS,r*WCS+(o+y/(72*T)*s)*WCS]}const N=210;return[c*WCS+x/(N*T)*WCS,r*WCS+y/(N*T)*WCS]}
 // pergamentkarta i WoW-stil: guldgult land, kluddigt hav och brun kust
 let WMP=null;
-function wmParch(Wd,Hd){const now=performance.now();if(WMP&&WMP.k===Wd+'x'+Hd&&now-WMP.t<60000)return WMP.c;const mkC=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return c};
+function wmParch(Wd,Hd){const now=performance.now();if(WMP&&WMP.k===Wd+'x'+Hd)return WMP.c;const mkC=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return c};
  const src=mkC();{const x=src.getContext('2d');
  // land
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';

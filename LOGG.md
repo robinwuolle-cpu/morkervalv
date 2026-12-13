@@ -66,6 +66,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v533 · Muse · Steg 4 prestanda 3: spikar och läckor
+save()-dedupe lagad (hero.t exkluderas ur jämförelsen; förut träffade den aldrig och varje save skrev roster+Firestore). worldBoss cachas per timme och hud-bannern läser cs utan getZone — drakezonen genereras inte längre synkront i hud/campTick och hålls inte varm i zon-LRU:n. Världskartans parchment cachas utan 60 s-utgång (första genereringen mätt 3,3 s headless med alla zoner; andra anropet 0 ms) och wmFromWorld/wmToWorld använder N=210 i stället för getZone per punkt. Arena-läckan tätad: arZone raderar gamla ar1:-zoner (varje match läckte en 210x210-zon för alltid). Testat headless: save-dedupe träffar och sparar vid ändring, worldBoss-cache samma camp, bara senaste ar1:-zonen kvar, parchment-cache träffar, inga sidfel.
+Filer: js/3-strid.js, js/2-regler.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json.
+
 ### v532 · Muse · Steg 4 prestanda 2: figur-LOD
 Vid mobilkvalitet (GQ<=1, auto på telefon) hoppas högdager/skugg-strokes i lemmar (limb/h2cap) över — figurerna behåller kontur+färg, något plattare ljus på mobil, hi/ultra oförändrade. Humanoida monsters look-objekt återanvänds per monster i stället för Object.assign varje frame. Icke-humanoiders offscreen-ljuspass (clear+gradient+drawImage per monster/frame) körs bara vid hi/ultra, mobil ritar direkt. Mätt samma fasta scen: canvas-ops ~10 200 -> ~8 400/frame (-18 %; headless-CPU driftade under mätningen så ops är jämförelsen, inte fps). Skärmbild kontrollerad, inga sidfel. Demonbalans-claimen återställd under Pågår nu (tappades i v531-pushen under godkännandeväntan, ursäkt).
 Filer: js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json.
