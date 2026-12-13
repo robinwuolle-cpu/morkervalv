@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=517;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=518;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -613,7 +613,7 @@ function drawMount3(k,tw,wk,tm,mv){const m=MOUNTS[k];if(!m)return null;
  for(const sd of [-1,1])for(let i=0;i<4;i++){const f=12-i*8,ph=phase+i*Math.PI+ (sd>0?Math.PI:0),stride=mv?Math.cos(ph)*5:0,lift=mv?Math.max(0,Math.sin(ph))*3:0,a=P(f,sd*6,12),b=P(f+2,sd*17,15),e=P(f+stride-3,sd*24,2+lift);add(b[2],()=>{armor(a,b,6);armor(b,e,4.5);jewel(b,2.5)})}
  for(let i=0;i<5;i++){const f=-17+i*7,a=P(f-4,0,13),b=P(f+4,0,13);add(a[2],()=>{armor(a,b,20-i*.7);jewel(P(f,0,23),2.6)})}
  for(const sd of [-1,1]){const a=P(12,sd*7,12),b=P(22,sd*15,9),e=P(32,sd*17,8),q=mv?Math.sin(phase)*1.5:Math.sin(tm*2)*2;add(b[2],()=>{armor(a,b,7);armor(b,e,12);for(const j of [-1,1]){const tip=P(41,sd*17+j*(5+q),7);armor(e,tip,6);line(e,tip,2.5,'#a34cf0')}})}
- const tail=[P(-18,0,13),P(-28,0,20),P(-31,0,33),P(-26,Math.sin(tm*3)*2,45),P(-15,Math.sin(tm*3)*3,49),P(-7,Math.sin(tm*3)*3,42)];for(let i=0;i<tail.length-1;i++){const a=tail[i],b=tail[i+1];add((a[2]+b[2])/2,()=>{armor(a,b,9-i*.7);jewel(b,3)})}
+ const tail=[P(-18,0,13),P(-32,0,20),P(-39,0,33),P(-37,Math.sin(tm*3)*2,45),P(-29,Math.sin(tm*3)*3,49),P(-22,Math.sin(tm*3)*3,42)];for(let i=0;i<tail.length-1;i++){const a=tail[i],b=tail[i+1];add((a[2]+b[2])/2,()=>{armor(a,b,9-i*.7);jewel(b,3)})}
  const tip=tail[5];add(tip[2],()=>{line(tail[4],tip,7,'#a34cf0');jewel(tip,4)});
  const head=P(19,0,12);add(head[2],()=>{armor(P(11,0,13),head,15);for(const sd of [-1,1])jewel(P(22,sd*4,15),2.5)});
  const seat=P(0,0,23);add(0,()=>{cbRR(seat[0]-8,seat[1]-3,16,6,2);cbF('#b28b42',1.3);cbRR(seat[0]-6,seat[1]-3,12,4,2);cbF('#50345e',.7)});
