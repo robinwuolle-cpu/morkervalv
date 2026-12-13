@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v513 · ChatGPT · Ridorm
+Tog bort upphöjning under sadeln, begränsade halslyft till främre 22 procent och sänkte ryttaren. Syntax OK; visuellt test återstår.
+
 ### v512 · ChatGPT · Ridorm
 Sänkt buk och svans, skugga längs kroppen. Syntax OK; visuellt test återstår.
 
