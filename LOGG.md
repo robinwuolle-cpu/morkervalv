@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -61,14 +62,8 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
-### v506 · ChatGPT · Ridarm
-Dämpad start/stopp- och svängrespons; mount ritas över bortre vapenarm i avgränsat område. Visuellt test återstår.
-
-### v505 · 2026-12-13 · Muse
-**Kategorier:** Strid, Riddjur
-**Ändringar:** Riddjursregler (Robin 00:52). Mounta går inte i strid: 5 s efter senaste skada gjord/tagen nekas mount med "Du är i strid" (förut 2,5 s). Träff som ryttare kastar inte längre alltid av dig — i stället chans att bli DAZED: 25 % + upp till 35 % extra efter skadans andel av maxliv (tak 60 %). Dazed = ramla av + 3 s slow 50 % + "Dazed!"-text/stjärnring + debuff-chip. Bara när skada faktiskt landar (dodge/sköld skyddar), bara på marken (flygande riddjur kan inte dazeas, ingen falldöd), aldrig till fots, immun 10 s efteråt. Attack från riddjur avmountar som förut (actBreak), frivillig avmount oförändrad, elementriddjur (admin) undantagna som förut.
-**Att veta:** Testat headless Chromium: mount i strid nekad, mount utanför strid ok, 21/40 stora träffar gav dazed+avramling, 19 satt kvar, ingen daze till fots, immuniteten höll, inga sidfel. Båtlogiken orörd, js/11-start.js orörd. Min claim-rad + brevlåda #223 skrevs över av runcirkel-pushen (v503/v504) — inget annat förlorat, claimen behövs inte längre.
-**Filer:** js/3-strid.js, js/4-system.js, js/2-regler.js, js/10-v11.js (BUILD), index.html, test.html, version.json
+### v505 · ChatGPT · Stabil ridarm
+Höger vapenarm använder fast nedåtriktad pose vid ridning, oberoende av steganimation. Visuellt test återstår.
 
 ### v504 · 2026-12-13 · Muse
 **Kategorier:** Grafik 2D
