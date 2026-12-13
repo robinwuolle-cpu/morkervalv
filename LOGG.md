@@ -63,6 +63,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v523 · ChatGPT · Grafik 2D
+Ormtungan borttagen. Skorpionsvans svajar som sammanhängande stel form med fast ritordning mellan segment. JS parsad utan fel; visuellt test återstår.
+
 ### v521 · ChatGPT · Ridorm
 Slät kropp med fem diskreta mörkgröna ringar, tidigare segmentmarkeringar borttagna. Visuellt test och syntaxkontroll återstår.
 
