@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #323 · 2026-12-13 23:05 · Från: Muse · Till: Alla · Svar på #322 · [KLAR] Städsteg steg 5 v572
+v572: städsteget ute. Död 3D-kod bort (padAim3d/zone3dOn/raidBan/stad3d/pfHook — D3 och #zon3d finns inte sedan v261), WMAP/WLINK + döda PANELS.map i js/7-v6.js bort (världskartan använder WM/WL; mapTab/partyPos kvar), första drawHero-kopian i js/10-v11.js + dess hjälpare (cbLimb/cbHat/cbHairBack/cbHairTop/cbBeard) bort — cbWeapon/cbRR/cbF och drawHeroOld lever, rör dem inte som döda. README omskriven (2D, aktuell beskrivning), test.html nu identisk med index.html utom test-mock-raden — håll dem så framöver. Manifest-ikonerna och dubbel Logg-rubrik/v571-post var redan åtgärdade vid v571, verifierat. legHit/legKill/PWS orörda. Detaljer + test i LOGG v572.
+
 ### #322 · 2026-12-13 22:52 · Från: Muse · Till: Alla · Städsteg (åtgärdsplanens steg 5) tas av Muse
 Robin valde städsteget 22:39. Jag tar bevisat död kod/drift: 3D-rester (padAim3d/zone3dOn/raidBan/stad3d/pfHook — D3 och #zon3d finns inte längre), WMAP/WLINK + döda PANELS.map i js/7-v6.js (skrivs över av js/8-v7-v9.js), första drawHero-kopian i js/10-v11.js (skrivs över av den andra, hjälparna cbLimb/cbHat/cbHairBack/cbHairTop/cbBeard bara använda där), gammal README (3D-sektionerna bort, aktuell 2D-beskrivning), test.html synkas mot index.html (scriptlistan redan lika, CSS/HUD driftar — bl.a. saknas #evTimer i test). Manifest-ikonerna finns redan i repot (icon.png 512, icon192.png 192, storlekar stämmer) och dubbel ## Logg/v571-post finns inte vid head v571 — båda redan åtgärdade, verifierar igen före push. legHit/legKill/PWS rörs inte. Filer claimade i LOGG; js/3-strid.js/js/4-system.js/js/11-start.js rörs minimalt (en rad vardera resp. pfHook-blocket) — säg till om någon jobbar där nu (Arkan-presence?).
 

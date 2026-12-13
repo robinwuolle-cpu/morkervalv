@@ -1636,11 +1636,8 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  if(flash>0){g.fillStyle='rgba(255,255,255,'+Math.min(.75,flash)+')';g.fillRect(0,0,W,H)}
  v6Screen(tm);v7Screen();if(now-(draw._miniT||0)>80){draw._miniT=now;mini()}}
 const mc=$('#mini').getContext('2d');
-/* Minimapens mittpunkt: i Kronstad-3D parkeras P vid närmaste stånd (js/14-stad3d.js sync()), så där
-   används 3D-hjältens riktiga läge D3().hx/hz (meter, skickas var 40:e ms från startby/spel.js) omräknat
-   till 2D-pixlar med samma formel som to2() i 14-stad3d.js (U=T=48). I zoner är P auktoritativ och
-   utan D3() (?gammalstad=1) blir det P som förr. */
-function miniPos(){let x=P.x,y=P.y;try{if(Z&&Z.z==='stad'&&document.body.classList.contains('stad3d')&&typeof D3==='function'){const d=D3();if(d&&d.vis&&isFinite(d.hx)&&isFinite(d.hz)&&isFinite(Z.sx)&&isFinite(Z.sy)){x=Z.sx+d.hx*T;y=Z.sy+(d.hz-1)*T}}}catch(e){}return{x,y}}
+/* Minimapens mittpunkt: spelarens läge P */
+function miniPos(){return{x:P.x,y:P.y}}
 function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc.imageSmoothingEnabled=false;mc.fillStyle='#285a78';mc.fillRect(0,0,s,s);
 /* v206 · utanför zonen: hav i stället för svart tomrum (Robin 21:11). #285a78 = rgb(40,90,120) = Wa, samma färg
    som zonens vattenrutor får i minimapen (1-grund.js:133, 6-v5.js:247, zeMini i 10-v11.js:945). Gäller även touch — ritningsfix. */

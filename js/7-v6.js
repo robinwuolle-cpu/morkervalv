@@ -177,22 +177,8 @@ PANELS.sell=T2=>{T2.textContent='Sälj';const near=nearVendor();if(!near){pnlB.a
  pnlB.append(el('div',{className:'list'},...[0,1,2,3,4].map(r=>{const L=hero.bag.filter(x=>x.r===r&&x.s!=='pet'&&!x.imm&&!x.lk),sum=L.reduce((a,b)=>a+b.v,0),k='r'+r;return LI('Alla '+RAR[r].n.toLowerCase()+' ('+L.length+')',sum+' guld',RAR[r].c,Bt(sellAsk===k?'Säker?':'Sälj alla',()=>{if(r>=2&&sellAsk!==k){sellAsk=k;renderPnl();return}sellAsk='';hero.bag=hero.bag.filter(x=>!L.includes(x));hero.gold+=sum;msg('+'+sum+' guld');snd('coin');dirty=1;renderPnl()},sellAsk===k?'red':'',!L.length))})));
  pnlB.append(H3('Väska'),bagGrid(x=>{sellSel=x.id}))};
 /* ---------- maps ---------- */
-const WMAP={stad:[.5,.52],aska:[.28,.62],frost:[.72,.66],helv:[.26,.3],trask:[.1,.2],oken:[.18,.82],sjunken:[.5,.9],himmel:[.86,.86],vulkan:[.95,.64],borg:[.93,.42],raid:[.74,.3],bg:[.5,.15],dung1:[.32,.78]};
-const WLINK=[['stad','aska'],['stad','frost'],['stad','helv'],['stad','raid'],['aska','frost'],['frost','helv'],['helv','trask'],['trask','oken'],['oken','sjunken'],['sjunken','himmel'],['himmel','vulkan'],['vulkan','borg'],['aska','dung1'],['stad','bg']];
 let mapTab='zon';
 function partyPos(){const out=[];if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);out.push({n:x.n,q})}return out}
-PANELS.map=T2=>{T2.textContent='Karta';pnlB.append(tabs(mapTab,[['zon',ZN[Z.z]||'Zonen'],['varld','Världen'],['wp','Waypoints']],k=>mapTab=k));
- if(mapTab==='wp'){PANELS.wp(T2);T2.textContent='Karta';return}
- const c=el('canvas',{width:560,height:560,style:'width:100%;max-width:440px;aspect-ratio:1;display:block;margin:0 auto;border-radius:10px;border:1px solid #6b5230;background:#0b0809'}),x=c.getContext('2d');pnlB.append(c);const pp=partyPos();
- if(mapTab==='zon'){const N=Z.N,k=560/N;x.imageSmoothingEnabled=false;x.drawImage(Z.mm,0,0,560,560);const dot=(px,py,col,r,label)=>{x.fillStyle=col;x.beginPath();x.arc(px/T*k,py/T*k,r,0,7);x.fill();x.strokeStyle='#000';x.lineWidth=2;x.stroke();if(label){x.font='700 15px sans-serif';x.textAlign='center';x.lineWidth=4;x.strokeText(label,px/T*k,py/T*k-r-4);x.fillStyle=col;x.fillText(label,px/T*k,py/T*k-r-4)}};
-  for(const p of Z.portals)dot(p.x,p.y,PCOL[p.to]||'#fff',7,ZN[p.to]);for(const s2 of Z.st)dot(s2.x,s2.y,'#f2d04a',5);for(const w of Z.wps)dot(w.x,w.y,'#5ab0ff',5);if(Z.mon)dot(Z.mon.x,Z.mon.y,'#ffd34d',7,'Monumentet');
-  for(const m of pp)if(m.q&&m.q.z===Z.z)dot(m.q.x,m.q.y,'#8fd0ff',8,m.n);dot(P.x,P.y,'#ffffff',9,'Du');
-  pnlB.append(Pp(pp.length?'Gruppmedlemmar i andra zoner: '+(pp.filter(m=>!m.q||m.q.z!==Z.z).map(m=>m.n+' ('+(m.q?ZN[m.q.z]||'okänd':'offline')+')').join(', ')||'inga'):'Du är inte i en grupp. Gruppmedlemmar syns som blå prickar.','small','margin-top:6px'))}
- else{x.fillStyle='#1a1214';x.fillRect(0,0,560,560);x.strokeStyle='#6b5230';x.lineWidth=3;for(const [a,b] of WLINK){const A=WMAP[a],B=WMAP[b];x.beginPath();x.moveTo(A[0]*560,A[1]*560);x.lineTo(B[0]*560,B[1]*560);x.stroke()}
-  const here=isDung(Z.z)?'dung1':Z.z.startsWith('hus:')||Z.z==='ghall'||Z.z.startsWith('hem:')?'stad':Z.z;
-  for(const z in WMAP){const [u,v]=WMAP[z];x.fillStyle=PCOL[z]||'#c8a070';x.beginPath();x.arc(u*560,v*560,z===here?20:14,0,7);x.fill();x.strokeStyle=z===here?'#fff':'#000';x.lineWidth=z===here?4:2;x.stroke();x.font='800 16px Cinzel,serif';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';const nm=z==='dung1'?'Valvets djup':ZN[z];x.strokeText(nm,u*560,v*560+36);x.fillStyle='#f3ead8';x.fillText(nm,u*560,v*560+36)}
-  const byZ={};for(const m of pp){if(!m.q)continue;let z=m.q.z;if(isDung(z))z='dung1';if(z.startsWith('hus:')||z==='ghall'||String(z).startsWith('hem:'))z='stad';(byZ[z]=byZ[z]||[]).push(m.n)}byZ[here]=['Du',...(byZ[here]||[])];
-  for(const z in byZ){const w=WMAP[z];if(!w)continue;byZ[z].forEach((n,i)=>{x.font='700 14px sans-serif';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#000';const yy=w[1]*560-26-i*17;x.strokeText(n,w[0]*560,yy);x.fillStyle=n==='Du'?'#ffffff':'#8fd0ff';x.fillText(n,w[0]*560,yy)})}}};
 /* ---------- PvP monument ---------- */
 const pvpWeek=()=>hero&&hero.pvw&&hero.pvw.w===weekKey()?hero.pvw.k:0;
 function monLoad(){if(performance.now()-monT<60000&&MON)return;monT=performance.now();let best=null;const loc=[];if(hero)loc.push({n:hero.name,pw:pvpWeek(),l:hero.lvl});for(const q of peers.values())loc.push({n:q.n,pw:0,l:q.l});
@@ -273,9 +259,6 @@ function padClear(){if(typeof padAimCancel==='function')padAimCancel();if(padJoy
 let padAimVecV=null,padAimHeldV=false;
 function padAimVec(){return padAimVecV}
 function padAimHeld(){return padAimHeldV}
-/* siktets båge/cirkel ritas på 2D-canvasen som i 3D ligger under iframen och inte syns — i 3D kastas
-   siktbara förmågor som förut (direkt framåt) i stället för att hamna i ett osynligt siktläge */
-function padAim3d(){try{if(document.body&&document.body.classList.contains('stad3d'))return true;if(typeof zone3dOn==='function'&&zone3dOn())return true;if(typeof D3==='function'&&D3().vis)return true}catch(e){}return false}
 /* får den här förmågan siktas just nu? Samma villkor som useAb ger felmeddelande för — då ska trycket
    i stället gå direkt till useAb så spelaren får beskedet (inte nog med mana / fel nivå / tystad) */
 function padAimOk(i){if(typeof abList!=='function')return false;const ab=abList()[i];if(!ab||!(ab.aim||ab.aimT||ab.cone)||ab.lockMsg)return false;if(!hero||hero.lvl<ab.lvl)return false;
@@ -291,13 +274,11 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  if(!gp){padClear();return}if(!hero)return;
  /* vissa kontroller (t.ex. Backbone i Safari) saknar knappar/axlar som vanliga arrayer — normalisera så ett udda gamepad-objekt aldrig kastar och dödar update() */
  const BT=Array.isArray(gp.buttons)?gp.buttons:[],AX=Array.isArray(gp.axes)?gp.axes:[];
- /* Kronstad i 3D äger rörelse+anfall (js/14-stad3d.js): mata inte 2D-lagrets joy/atkHeld där, P parkeras om av sync() var 50:e ms */
- const stad3d=typeof D3==='function'&&D3().vis;
- const ax=AX[0]||0,ay=AX[1]||0,m=Math.hypot(ax,ay);if(m>.2){if(!stad3d){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}}else if(padJoy){joy=null;padJoy=false}
+ const ax=AX[0]||0,ay=AX[1]||0,m=Math.hypot(ax,ay);if(m>.2){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
  /* höger spak: spara siktvektorn till v5Update (AIM.v) — spaken sätter annars bara P.face (js/10-v11.js) */
  {const rx=AX[2]||0,ry=AX[3]||0,rm=Math.hypot(rx,ry);padAimVecV=rm>.35?{x:rx/rm*Math.min(1,rm),y:ry/rm*Math.min(1,rm)}:null}
- if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;padAtk=false}else if(typeof atkPress==='function'&&atkPress())padAtk=false;else if(typeof atkPadAimStart==='function'&&atkPadAimStart())padAtk=false;else{atkHeld=stad3d?0:1;padAtk=!stad3d}}else{atkHeld=0;padAtk=false;if(typeof reelHeld!=='undefined')reelHeld=false;if(AIM&&AIM.pad&&AIM.atk)padAimFinish()}}
+ if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;padAtk=false}else if(typeof atkPress==='function'&&atkPress())padAtk=false;else if(typeof atkPadAimStart==='function'&&atkPadAimStart())padAtk=false;else{atkHeld=1;padAtk=true}}else{atkHeld=0;padAtk=false;if(typeof reelHeld!=='undefined')reelHeld=false;if(AIM&&AIM.pad&&AIM.atk)padAimFinish()}}
  /* B avbryter ett pågående siktläge i stället för att rulla */
  if(edge(1)){if(AIM&&AIM.pad)padAimCancel();else roll()}
  /* andra diskreta knappar mitt i ett siktläge avbryter det utan att kasta (menyn/riddjur/dryck/rasförmåga);
@@ -307,7 +288,7 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  for(const [btn,slot] of [[2,0],[3,1],[4,2],[5,3],[7,4]]){
   if(edge(btn)){
    if(AIM&&AIM.pad&&AIM.i!==slot)padAimCancel();/* annan knapp mitt i siktet: avbryt utan att kasta */
-   if(padAimOk(slot)&&!padAim3d())padAimStart(slot,btn);else useAb(slot);
+   if(padAimOk(slot))padAimStart(slot,btn);else useAb(slot);
   }else if(!b(btn)&&padPrev[btn]&&AIM&&AIM.pad&&AIM.i===slot&&AIM.btn===btn){
    padAimFinish();
   }
@@ -391,7 +372,7 @@ Object.assign(PAL.stad,{f:['#5a5248','#57504a','#5d554b','#554e46'],w:['#8a8478'
 STL.ghp='Klanhallen';STL.homep='Hemporten';STL.homeshop='Snickaren';STC.ghp='#2d4aa8';STC.homep='#c97a3a';STC.homeshop='#8a6a44';
 $('#bRoll').addEventListener('pointerdown',e=>{e.preventDefault();roll()});
 /* skip för CIN/zontext/bossdialog — samma funktion används av #cinSkip-klicket och av attack-knappen/gamepad A (via atkPress i js/3-strid.js). Returnerar true om något skippades. */
-function skipCin(){if(!CIN)return false;CIN=null;try{if(typeof raidBan!=='undefined')raidBan=null}catch(e){}return true}
+function skipCin(){if(!CIN)return false;CIN=null;return true}
 $('#cinSkip').addEventListener('click',()=>{skipCin()});$('#bSea').addEventListener('click',()=>pnlK==='bp'?closePnl():openPnl('bp'));$('#bEmo').addEventListener('click',()=>pnlK==='emo'?closePnl():openPnl('emo'));
 $('#photoX').addEventListener('click',()=>setPhoto(false));$('#autoX').addEventListener('click',autoCancel);$('#tutX').addEventListener('click',()=>{if(hero){hero.tut=99;for(const id of ['#bAtk','#bBag'])$(id).classList.remove('pulse');dirty=1}});
 

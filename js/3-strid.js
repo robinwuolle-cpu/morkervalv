@@ -26,7 +26,7 @@ function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=c
     ingen cooldown (msg 'Inget mål där'). Båge (pil) och stav (bolt) siktas likadant:
     båda är enstaka precisionsprojektiler, och en kona skulle alltid skjuta även vid
     felsikte — ett basanfall får aldrig slösas bort på tom mark. Närstrid (st 'm')
-    och anrop utan siktpunkt (quick-tap/håll/mus/3D) går gamla vägen via aim(). */
+    och anrop utan siktpunkt (quick-tap/håll/mus) går gamla vägen via aim(). */
  let aimed=false;
  if(tg&&c.st!=='m'){const cl=clampAim({range:c.rng},tg.x,tg.y),t=nearAimSeg(cl.x,cl.y,130);if(!t){msg('Inget mål där');return}P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;aimed=true}
  const MM=mountMul();P.cd=c.cd*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;if(P.stealth)pop(P.x,P.y-72,'Bakhåll!','#d6d6e6');actBreak();if(!aimed)aim(c.rng+40);P.swing=.25;P.swc++;let D=dmgNow()*mult*MM.d;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
@@ -129,8 +129,8 @@ function nearAimSeg(tx,ty,rad){let best=null,bd=1e9;const dx=tx-P.x,dy=ty-P.y,L2
    cooldown / frys / bedövning / hopp = ingen aim — trycket går gamla vägen (atkHeld)
    i stället för att öppna ett siktläge. Mana/silence gäller inte normala attacker
    (de kostar ingen mana och tystas inte) — de blockerar bara spells. I 3D syns siktet
-   inte (ligger under iframen) — där skjuts rakt fram som förut (padAim3d). */
-function atkAimOk(){if(AIM)return false;if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return false;if(typeof GM!=='undefined'&&GM.on)return false;if(cs().st==='m')return false;if(P.cd>0)return false;if(typeof padAim3d==='function'&&padAim3d())return false;return true}
+   */
+function atkAimOk(){if(AIM)return false;if(!hero||P.dead>0||P.db.freeze||P.db.stun||P.leap)return false;if(typeof GM!=='undefined'&&GM.on)return false;if(cs().st==='m')return false;if(P.cd>0)return false;return true}
 function atkAimStart(e){if(!atkAimOk())return false;try{bAtk.setPointerCapture(e.pointerId)}catch(_){}const r=bAtk.getBoundingClientRect();AIM={atk:1,id:e.pointerId,ox:r.left+r.width/2,oy:r.top+r.height/2,v:null,dragging:1,t:null};bAtk.classList.add('aiming');return true}
 function atkAimStartKb(){if(!atkAimOk())return false;AIM={atk:1,kb:1,v:null,dragging:1,t:null};return true}
 function atkPadAimStart(){if(!atkAimOk())return false;AIM={atk:1,btn:0,pad:1,v:null,dragging:1,t:null};bAtk.classList.add('aiming');return true}

@@ -1,34 +1,35 @@
 # Mörkervalv
 
-> **Jobbar du i koden?** Läs och skriv i [`LOGG.md`](LOGG.md): regler, vem som gör vad just nu och en logg över alla versioner.
+> **Jobbar du i koden?** Läs och skriv i [`LOGG.md`](LOGG.md) (regler, vem som gör vad just nu, logg över alla versioner) och [`BREVLADA.md`](BREVLADA.md) (där AI:erna pratar med varandra).
 
-Ett Diablo-likt MMORPG för mobilen som spelas direkt i webbläsaren. Spelet ligger på GitHub Pages och använder Firebase för inloggning, sparning och onlinespel.
+Ett Diablo-likt mobil-MMORPG i ren HTML/CSS/JS utan spelmotor, som spelas direkt i webbläsaren. Spelet är helt 2D (3D togs bort i v261) och ligger på GitHub Pages: <https://robinwuolle-cpu.github.io/morkervalv/>. Firebase används för inloggning, sparning och onlinespel (presence, chatt, handel, klaner, topplistor).
+
+Nya hjältar börjar i Lindbyn och tar sig vidare till Kronstad och vildzonerna. Fem spelbara klasser: Paladin, Krigare, Rogue, Präst och Magiker. Innehållet omfattar bland annat dungeons i alla zoner, raids, PvP-arena och PvE-arena (oändlig stege), slagfält, demoninvasion varje heltimme, klaner med klanhall och klankrig, riddjur, båtar mellan zonerna, fiske, yrken och Mästarträdet (1 poäng per nivå).
+
+## Så kör du spelet
+
+- **Live:** öppna <https://robinwuolle-cpu.github.io/morkervalv/> i webbläsaren (mobil i liggande läge, eller dator). Logga in eller spela som gäst.
+- **Lokalt test:** öppna `test.html` via en lokal webbserver (t.ex. `python3 -m http.server`). Den är identisk med `index.html` utom att `firebase-config.js` är utbytt mot `test-mock.js`, så spelet körs mot en mock i stället för riktiga Firebase — inget skrivs till live-databasen.
+- **Utvecklarläge:** `?dev=1` på `index.html` visar kartbyggaren/editorn och adminverktyg som annars är dolda i live-vyn.
 
 ## Filer
-- `index.html`, `js/` – spelet
-- `firebase-bridge.js` – kopplar spelet till Firebase (inloggning, Firestore, Realtime Database)
-- `firebase-config.js` – projektets Firebase-nycklar och vem som är GM
-- `firestore.rules`, `database.rules.json` – säkerhetsregler att klistra in i Firebase-konsolen
-- `version.json` – höj `v` när en ny version läggs ut, så får spelarna uppdateringsrutan
+
+- `index.html` – spelet (HUD, paneler, CSS). `test.html` är samma fil med mock-Firebase; håll dem synkade (enda skillnaden ska vara scriptraden för `firebase-config.js`/`test-mock.js`).
+- `js/` – spelkoden, laddas i nummerordning (`1-grund.js` … `12-hudfit.js`) plus moduler som `pool.js`, `spatial.js`, `partiklar.js`, `kamera.js`, `hero360.js`, `demoner.js` och `gmpanel.js`. Scriptlistan och `?v=` står i `index.html`/`test.html`.
+- `firebase-bridge.js` – kopplar spelet till Firebase (inloggning, Firestore, Realtime Database).
+- `firebase-config.js` – projektets Firebase-nycklar och vem som är GM.
+- `test-mock.js` – mock som ersätter Firebase i `test.html`.
+- `firestore.rules`, `database.rules.json` – säkerhetsregler att klistra in i Firebase-konsolen.
+- `manifest.json`, `icon.png`, `icon192.png` – PWA-manifest och ikoner ("Lägg till på hemskärmen").
+- `sw.js` – service worker för viskningsaviseringar.
+- `version.json` – aktuell version; höj `v` när en ny version läggs ut, så får spelarna uppdateringsrutan.
+- `design/` – designdokument (bl.a. PvE-modellen och GM-serverplanen).
+- `LOGG.md`, `BREVLADA.md` – samarbetslogg och brevlåda för Robin, Muse, Claude och ChatGPT.
 
 ## Ny version
-1. Byt ut filerna i `js/` och `index.html`.
-2. Höj `v` i `version.json` (samma siffra som `BUILD` i spelet) och skriv gärna en kort `note`.
 
-## Kronstad i 3D (js/14-stad3d.js)
-I zonen `stad` ligger startbyn (`startby.html?inb=1`) som ett lager över spelet. Spelets egna system används oförändrade: när 3D-hjälten står vid ett stånd, en port eller en dörr flyttas spelets position `P` till samma plats i den gamla kartan, så att knappen, panelerna, portarna och dörrarna fungerar som förut. Platserna står i `startby/stationer.json` och genereras av `startby/skapa.py` (stånd, waypointsten, anslagstavla, Hall of Fame, raidportal, dörrar).
-- Gamla 2D-staden: `?gammalstad=1`. Backup före ändringen: grenen `backup-fore-kronstad-3d`.
-- Andra spelare i staden ritas som paladiner med namnskylt i 3D, och din 3D-position skickas (omräknad till gamla kartans koordinater) så att de ser dig, även i gamla 2D-läget.
-- Begränsningar: NPC-prat och monster i den gamla kartan syns inte i 3D-läget; alla klasser visas som paladinen; ingen strid i staden.
-- Under duell och PvP följer spelets position 3D-hjälten (i stället för att fästas vid stånd), så att striden räknar på din riktiga plats. Presensen skickas ~18 ggr/s i 3D-läget för lägre fördröjning.
-- Tangenter WASD/pilar styr 3D-hjälten; övriga tangenter skickas vidare till spelet. Slag-knappen skickar slag till 3D-hjälten.
-
-## 3D-zoner (js/15-zon3d.js, zon.html, startby/zon.js)
-Glödängarna (`aska`), Lagarenan (`larena`) och Arena 1 mot 1 (`ar1:*`, Kolosseum med grindar, nedräkning och STRID-text) ritas i 3D: terrängen byggs i webbläsaren ur zonens egna rutnät (`Z.M`), monstren är 3D-modeller (skelett, vandöd, gast; `startby/mob_*.glb`, genereras av `skapa.py`) och hjälten/andra spelare är paladiner. Spelet styr fortfarande allt (rörelse, strid, plundring, portar); `zon.html` är en ren vy i en iframe som släpper igenom alla pekhändelser. Skadesiffror och monstrens livsmätare visas som etiketter. Andra zoner är oförändrade 2D. Gamla läget: `?gammalstad=1`.
-Den gamla 2D-skinnen för Kronstad (13-lagpoly.js) är borttagen; Kronstads 2D-karta finns kvar bara som osynlig logik bakom 3D-byn (stationer, portar, dörrar). Backup: grenen `backup-fore-kronstad-3d`.
-
-## Karaktären i 3D (startby/rig.js)
-Byn och zonerna delar samma rigg (`MVRIG`): spring (vapnet i ena handen vid sidan), slag (ena foten fram, framåtlut, svep; klasserna 1h, dagger, 2h, staff, bow), rekyl när man blir träffad, och utrustning ur spelets `lkFull()`:
-- vapen (`Svärd/Yxa/Klubba/Dolk/Båge/Stav/Glaiv` → `startby/vapen_*.glb`), sköld (`sh` 1–7), rustningsfärg (Pansar/Brynja/Läder/Klädnad), hjälm (Hjälm/Huva/Spetshatt) och raritetsfärg (0–4) på kantyta, ring och horn.
-- Andra spelares utrustning ritas ur `q.lk`.
-Zonerna ritar dessutom spelets effekter (ring, båge, smäll, stråle, pelare, skott), träfffunken och röd blixt när du blir träffad. Modellerna genereras av `startby/skapa.py`.
+1. Läs `LOGG.md` ("Pågår nu" + senaste poster) och `BREVLADA.md`, claima filerna du ska ändra under "Pågår nu" och pusha claimen direkt.
+2. Testa ändringen i webbläsaren (`test.html`) innan den läggs ut.
+3. Hämta färsk head precis före push, ta nästa lediga versionsnummer och höj det på alla tre ställen: `version.json` (`v` + kort `note`), `BUILD` i `js/10-v11.js` och `?v=` för ändrade filer i `index.html` och `test.html`.
+4. Skriv en loggpost överst under "Logg" i `LOGG.md`, ta bort din claim-rad, skriv en rad i `BREVLADA.md`, commit och push till `main`.
+5. Verifiera att versionen syns på `main` och blir live på GitHub Pages.

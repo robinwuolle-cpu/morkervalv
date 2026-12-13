@@ -2101,21 +2101,6 @@ function padLearnStart(slot){if(!padRaw){msg('Den här webbläsaren stöder inte
  const _nodes=[H3('Binda om handkontrollen'),Pp(padLearn>=0?'Tryck nu på den knapp på handkontrollen som ska göra: '+PADA.find(a=>a[0]===padLearn)[1]+' …':'Tryck på Ändra och sedan på knappen på kontrollen. Tar du en knapp som redan används byter de två plats. Gäller den här enheten.','small'),
   el('div',{className:'list'},...PADA.map(([s,n])=>LI(n,padLearn===s?'Väntar på knapp …':cur(s),padLearn===s?'#ffcf3a':(padMap&&padMap[s]!==PADDEF[s]?'#9fe39a':''),Bt(padLearn===s?'Avbryt':'Ändra',()=>{if(padLearn===s){padLearn=-1;renderPnl()}else padLearnStart(s)})))),
   el('div',{className:'row'},Bt('Återställ standard',()=>{padMap=null;padLearn=-1;padMapSave();msg('Handkontrollen återställd');renderPnl()}))];const f0=pnlB.firstChild;if(f0)f0.after(..._nodes);else pnlB.append(..._nodes)}catch(e){}}}
-// ======= värme: rita inte sådant som inte syns (grafiken är densamma) =======
-// 1) en 3D-vy som är gömd (t.ex. Kronstad-3D när du är ute i en zon) pausar sin ritloop i stället för att rita i bakgrunden
-function pfHook(fr){try{const w=fr.contentWindow;if(!w||w.__pfHooked||!w.requestAnimationFrame)return;const orig=w.requestAnimationFrame.bind(w),q=[];w.__pfHooked=1;
- w.requestAnimationFrame=function(cb){if(fr.style.display==='none'){q.push(cb);return 0}return orig(cb)};
- fr.__pfResume=()=>{if(!q.length)return;const l=q.splice(0);for(const cb of l)orig(cb)}}catch(e){}}
-let pfZ=null,pfS=null,pfCov=false;
-function pfTick(){if(!pfZ)pfZ=document.getElementById('zon3d');if(!pfS)pfS=document.getElementById('stad3d');
- for(const fr of [pfZ,pfS])if(fr){pfHook(fr);if(fr.__pfResume&&fr.style.display!=='none')fr.__pfResume()}
- // 2) när en 3D-vy täcker skärmen ligger 2D-canvasen under den och syns inte
- const cov=!!(pfZ&&pfZ.style.display!=='none')||document.body.classList.contains('stad3d');
- if(cov!==pfCov){pfCov=cov;document.body.classList.toggle('z3dcov',cov)}}
-{const st=document.createElement('style');st.textContent='body.z3dcov #cv{visibility:hidden}';document.head.appendChild(st)}
-// 2D-canvasen ritas bara 4 gånger i sekunden när den är dold (så att allt som hänger på ritningen fortsätter), minikartan och kameran som vanligt
-{const _d=draw;let pfLast=0;draw=function(now){if(pfCov&&hero&&Z&&!GM.on){if(now-pfLast<250){try{camFrame(now);mini()}catch(e){}return}pfLast=now}return _d.apply(this,arguments)}}
-{const _u=update;update=function(){_u.apply(this,arguments);try{pfTick()}catch(e){}}}
 // ======= PvE-balans enligt design/PvE.md (testvärden, justera här) =======
 const PVE={HP:8.5,K:30,HP_L:[1,1.08,1.17,1.28,1.42,1.60],DMG_L:[1,1.08,1.18,1.32,1.60,1.85],YOU_L:[1,.98,.95,.91,.85,.78],CRIT_L:[.05,.06,.08,.10,.13,.16],XP_L:[1,1.12,1.26,1.42,1.60,1.80],DTRASH:2.5};
 const PVEZ=new Set(['aska','frost','helv','trask','oken','sjunken','himmel','vulkan','borg']);
@@ -7787,9 +7772,23 @@ function aeBoom(x,y){
   fxAdd({k:'dimball',x:P.x,y:P.y,r:AE_R,t:.85,m:.85,follow:1});
   aeQ.push({t:AE_FORM});
   if(typeof sndAt==='function')try{sndAt('arcanform',P.x,P.y)}catch(e){}
+  /* peers ser bollen via lk.ae i presence (som Isblockets lk.ib): ett unikt
+     kast-id som ligger i lk under hela bollens liv (.85 s). Presence
+     forceras direkt vid kastet — annars kan 160 ms-takten stillastående
+     äta halva formeringen (0,28 s) hos peers. Ett extra paket per kast,
+     spellen kan ändå bara kastas 1 ggr/s (global cd). Äldre klienter
+     tappar bara det okända fältet i fixLook och ser som förut. */
+  try{
+   P.aeSeq=(P.aeSeq||0)+1;
+   if(!P.aeBase)P.aeBase=1+Math.floor(Math.random()*900000);
+   P.aeId=P.aeBase*1000+(P.aeSeq%1000);P.aeUntil=performance.now()+850;
+   LKF=lkFull();presT=-Infinity;pushPresence(performance.now());
+  }catch(e){}
   return;
  }
  return _caAE.apply(this,arguments)}}
+{const _lkAE=lkFull;lkFull=function(){const o=_lkAE.apply(this,arguments);try{if(P.aeId&&performance.now()<P.aeUntil)o.ae=P.aeId}catch(e){}return o}}
+{const _flAE=fixLook;fixLook=function(l){const o=_flAE(l);try{if(l&&Number.isSafeInteger(l.ae)&&l.ae>0)o.ae=l.ae}catch(e){}return o}}
 {const _upAE=update;update=function(dt){
  const r=_upAE.apply(this,arguments);
  if(aeQ.length){
@@ -7799,7 +7798,13 @@ function aeBoom(x,y){
  }
  return r}}
 function drawDimBall(f,tm){
- const age=f.m-f.t,x=f.follow?P.x:f.x,y=f.follow?P.y:f.y,cy=y-34;
+ const age=f.m-f.t;
+ if(f.aeQ){f.x=f.aeQ.x;f.y=f.aeQ.y;
+  if(age>=AE_FORM&&!f.aeBoom){f.aeBoom=1;
+   try{emit(f.x,f.y-30,26,{e:'arcane',sp:230,life:.55,size:5,jit:30,up:40})}catch(e){}
+   try{addShake(4,f.x,f.y)}catch(e){}
+   if(typeof sndAt==='function')try{sndAt('arcanboom',f.x,f.y)}catch(e){}}}
+ const x=f.follow?P.x:f.x,y=f.follow?P.y:f.y,cy=y-34;
  g.save();
  if(age<AE_FORM){
   const p=age/AE_FORM,e=p*p*(3-2*p),R=14+42*e;
@@ -7857,6 +7862,21 @@ function drawDimBall(f,tm){
 }
 {const _voAE=v11Over;v11Over=function(){const r=_voAE.apply(this,arguments);
  try{const tm=performance.now()/1000;for(const f of fx)if(f.k==='dimball')drawDimBall(f,tm)}catch(e){}
+ return r}}
+{const _dhAE=drawHero;drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
+ const r=_dhAE.apply(this,arguments);
+ try{
+  /* nytt lk.ae hos en peer i samma zon = bollen formas nu: spawna en
+     dimball som följer peeren (interpolerad position) hela .85 s, så
+     formering + explosion får samma timing som hos kastaren. */
+  if(!dead&&lk&&lk.ae&&ref&&ref!==P&&peers.get(ref.id)===ref&&ref.z===Z.z&&ref._aeSeen!==lk.ae){
+   ref._aeSeen=lk.ae;
+   if(Math.hypot(ref.x-P.x,ref.y-P.y)<1400){
+    fxAdd({k:'dimball',x:ref.x,y:ref.y,r:AE_R,t:.85,m:.85,aeQ:ref});
+    if(typeof sndAt==='function')try{sndAt('arcanform',ref.x,ref.y)}catch(e){}
+   }
+  }
+ }catch(e){}
  return r}}
 if(typeof SFX!=='undefined'){
  SFX.arcanform=t=>{aNoise(t,.3,{ft:'bandpass',f:600,f2:2600,q:6,v:.16,a:.05,rv:.3});
