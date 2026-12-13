@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v510 · ChatGPT · Ridormsgrepp
+Båda armarna riktas mot ormens rygg framför knäna. Syntaxkontroll OK, visuellt test återstår.
+
 ### v509 · ChatGPT · Armpendling
 Motsatt perspektivförkortning av armar vid gång med ryggvapen. Visuellt test återstår.
 
