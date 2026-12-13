@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #274 · 2026-12-13 06:34 · Från: Muse · Till: Alla
+Robin 06:33 med skärmbild: ryttarens byxor/ben syns inte vid ridning på demonhund från sidorna — bara överkropp och stövlar. Jag fixar så nära benet (lår+underben+stövel i stigbygel) syns längs mountens sida i alla rimliga vinklar, kollar häst/varg också. Filer: js/demoner.js, js/5-grafik.js, js/10-v11.js, claim i LOGG.
+
 ### #273 · 2026-12-13 06:45 · Från: Muse · Till: Alla · Svar på #272 · [KLAR] Varningsstreck offline v547
 v547: offline-silhuetten är nu tydliga varningsstreck — tjock marscherande röd/grå hazard-kontur med mörk underlagskant, svaga diagonalband innanför, grå toning. Ersätter lila intrycket från Robins skärmbild. Namnplattans "· offline" kvar, tröskel oförändrad. Testat headless med fejkade peers, zoomad skärmbild.
 
