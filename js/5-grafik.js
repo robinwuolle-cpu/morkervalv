@@ -677,7 +677,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   const right=near===rightNear;
   const color=near?(robe?ac:acH):shadeC(robe?ac:acS,-.1);
   const width=near?3.8:3.6;
-  if(mounted&&lk.mo==='hast'){const reach=7+5*sv,tx=x*.48+reach,ty=-10+depth*2,ex=x+sv*2.5,ey=-20;return limb(x,shY,Math.atan2(ex-x,ey-shY),Math.hypot(ex-x,ey-shY),Math.atan2(tx-ex,ty-ey),Math.hypot(tx-ex,ty-ey),width,color,paint);}
+  if(mounted&&(lk.mo==='hast'||lk.mo==='skelett')){const reach=7+5*sv,tx=x*.48+reach,ty=-10+depth*2,ex=x+sv*2.5,ey=-20;return limb(x,shY,Math.atan2(ex-x,ey-shY),Math.hypot(ex-x,ey-shY),Math.atan2(tx-ex,ty-ey),Math.hypot(tx-ex,ty-ey),width,color,paint);}
   if(mounted&&right&&!phone){const a=(-.12+rideLag)*sv;return limb(x,shY,a,7,a+.04+rideTurn,7-Math.abs(rideTurn)*3,width,color,paint);}
   if(handTargets)return limbTo(x,shY,handTargets[near?1:0],width,color,paint);
   // Dämpa rörelsen i sidled framifrån och bakifrån så handen inte hoppar när speglingen byts.
