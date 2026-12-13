@@ -1503,11 +1503,13 @@
    Open world-invasionen v514/v525 (zon, portalplats, röda cirklar) är grunden. */
 (function(){
 'use strict';
-const DK={hund:{n:'Avgrundshund',hp:.55,dmg:.8,sp:150,r:17,sc:1},
- bodel:{n:'Valvets bödel',hp:1.5,dmg:1.35,sp:66,r:21,sc:1.15},
- sjal:{n:'Själsslukare',hp:.8,dmg:.9,sp:88,r:17,sc:1.05},
- spindel:{n:'Avgrundsspindel',hp:.9,dmg:1,sp:105,r:20,sc:1.1},
- vaktare:{n:'Portalväktare',hp:2.6,dmg:1.2,sp:48,r:26,sc:1.35},
+/* Balans 2026-12-13 (Robin speltest: väldigt svår): demon = stark vildmarksmob,
+   boss görbar ensam på nivå 60 med ansträngning. Multiplikatorer på basmoben. */
+const DK={hund:{n:'Avgrundshund',hp:.35,dmg:.45,sp:150,r:17,sc:1},
+ bodel:{n:'Valvets bödel',hp:.75,dmg:.65,sp:66,r:21,sc:1.15},
+ sjal:{n:'Själsslukare',hp:.5,dmg:.5,sp:88,r:17,sc:1.05},
+ spindel:{n:'Avgrundsspindel',hp:.55,dmg:.55,sp:105,r:20,sc:1.1},
+ vaktare:{n:'Portalväktare',hp:1.1,dmg:.6,sp:48,r:26,sc:1.35},
  malzareth:{n:"Mal'Zareth",hp:1,dmg:1,sp:74,r:34,sc:2.1}};
 const DKINDS=['hund','hund','spindel','bodel','sjal','hund','spindel','vaktare','bodel','sjal'];
 DEBN.bleed='Blöder';DEBC.bleed='#c2183a';DEBN.fear='Rädd';
@@ -1577,8 +1579,9 @@ function inv2Unlocks(){if(!hero)return;const hi=heroInv();
 function demonize(m,kind){const d=DK[kind];if(!d)return m;m.dk=kind;m.rare=d.n;m.tint=null;
  m.r=d.r*(m.boss?1.25:1);m.sp=d.sp;
  if(kind!=='malzareth'){const f=d.hp;m.mhp*=f;m.hp=m.mhp;m.dmg*=d.dmg;
-  if(kind==='vaktare')m.sh=m.mhp*.35}
- else{m.mhp*=2.2;m.hp=m.mhp;m.dmg*=1.35;m.enr=0;m.mechT=4;m.aoeI=0}
+  if(m.el){m.mhp*=.45;m.hp=m.mhp;m.dmg*=.75} /* elite-flaggan (x3 liv/x1,5 skada) staplas inte fullt på demoner */
+  if(kind==='vaktare')m.sh=m.mhp*.25}
+ else{m.mhp*=.35;m.hp=m.mhp;m.dmg*=.3;m.enr=0;m.mechT=4;m.aoeI=0}
  m.aggro=1;return m}
 const _dm0=drawMob;
 drawMob=function(m,tm){if(m.dk==='kristall'){const c=curCenter();drawDemonCrystal(g,m.x,m.y,1.4,tm,Math.max(0,m.hp/m.mhp));
@@ -1617,7 +1620,7 @@ mobAI=function(m,dt){if(m.dk==='kristall'){m.acd=9;return}
    else if(m.dk==='malzareth')bossMech(m,dt,d)}}
  return _mobAI0(m,dt)};
 function bossMech(m,dt,d){const c=curCenter();if(!c)return;const lv=hero?hero.lvl:10;
- if(!m.enr&&m.hp<m.mhp*.2){m.enr=1;m.dmg*=1.5;m.sp*=1.3;msg("Mal'Zareth rasar! (enrage)");snd('boss');
+ if(!m.enr&&m.hp<m.mhp*.2){m.enr=1;m.dmg*=1.3;m.sp*=1.3;msg("Mal'Zareth rasar! (enrage)");snd('boss');
   fx.push({k:'boom',x:m.x,y:m.y-40,r:160,t:.6,m:.6})}
  m.mechT-=0; /* mekanikerna styrs av abT i mobAI; här roteras de */
  const i=(m.aoeI=(m.aoeI||0)+1)%4;
@@ -1749,8 +1752,8 @@ function inv2OccCheck(){const d=I2.doc;if(!d||!db)return;
  if(d.occ||d.closed||d.k>=evKey())return;
  if(Date.now()>end+2*36e5)return;
  inv2Write(dd=>{if(!dd||dd.occ||dd.closed||dd.k>=evKey())return null;
-  dd.occ={k:dd.k,z:dd.z,until:end+2*36e5,cr:[6000,6000,6000],boss:dd.boss===2?2:1,closed:0};
-  if(dd.occ.boss===1){dd.occ.bmhp=dd.bmhp||20000;dd.occ.bhp=dd.bhp||dd.occ.bmhp}
+  dd.occ={k:dd.k,z:dd.z,until:end+2*36e5,cr:[4000,4000,4000],boss:dd.boss===2?2:1,closed:0};
+  if(dd.occ.boss===1){dd.occ.bmhp=dd.bmhp||70000;dd.occ.bhp=dd.bhp||dd.occ.bmhp}
   return dd})}
 function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
  /* kristaller */
@@ -1758,7 +1761,7 @@ function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
   for(let i=0;i<3;i++){if(o.cr[i]<=0)continue;const a=i*2.1+.6;
    const x=c.x+Math.cos(a)*210,y=c.y+Math.sin(a)*210;
    const m=mkMobFrom(5,Math.max(5,hero.lvl),x,y,{local:1});m.dk='kristall';m.crIdx=i;m.ev=1;
-   m.rare='Demonkristall';m.r=24;m.sp=0;m.dmg=0;m.mhp=6000;m.hp=o.cr[i];m.xp=0;mobs.push(m)}}
+   m.rare='Demonkristall';m.r=24;m.sp=0;m.dmg=0;m.mhp=4000;m.hp=o.cr[i];m.xp=0;mobs.push(m)}}
  for(const m of mobs)if(m.dk==='kristall'&&!m.dead&&o.cr[m.crIdx]<m.hp)m.hp=Math.max(1,o.cr[m.crIdx]);
  /* boss återkommer */
  if(o.boss===1&&!mobs.some(m=>m.evb&&!m.dead)&&P.dead<=0){
