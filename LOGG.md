@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
-| Muse | Versionsnummer under zonnamnet i minimapen (liten halvtransparent) | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -62,6 +61,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v516 · Muse · Versionsnummer i minimapen
+Robin: versionsnummer i liten halvtransparent text under zonnamnet i minimapen. Minimap-wrappern i js/11-start.js ritar nu "v<BUILD>" (9px Cinzel, 55% opacitet, svart kontur) under zonnamnet; övre gradienten förlängd 32→42px. Rebaserad på v515 (FPS i minimapen) — FPS-ändringen bevarad, samma wrapper. Testat headless i Lindbyn: "v514" synlig under LINDBYN (BUILD då 514), inga sidfel.
+Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v515 · Muse · FPS i minimapen
 Robin: flytta FPS från nere vänster till minimapen bredvid ms. Minimapens nedre rad visar nu "HH:MM · X ms · Y fps" (vit med svart kontur, fps röd under 38, respekterar SETG.fps). Allt i js/11-start.js: minimap-wrappern utökad + v7Screen-override stänger av den gamla ritningen nere vänster; perfTick()/fpsA i js/8-v7-v9.js orörd (invasionsjobbets fil). Testat headless i Lindbyn: "00:47 · 0 ms · 44 fps" i minimapen, ingen fps-text nere vänster, inga sidfel. Att veta: claim-pushen skrev över v514-posten/#228 under godkännandeväntan — återställt direkt efter, koden orörd.

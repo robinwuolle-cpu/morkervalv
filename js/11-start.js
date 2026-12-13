@@ -6452,9 +6452,9 @@ window.__updates={UPD_PATCHES,updNew};
    let tid='--:--';try{const d=new Date();
     tid=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}catch(e){}
    mc.save();
-   const gr=mc.createLinearGradient(0,0,0,32);
+   const gr=mc.createLinearGradient(0,0,0,42);
    gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
-   mc.fillStyle=gr;mc.fillRect(0,0,208,32);
+   mc.fillStyle=gr;mc.fillRect(0,0,208,42);
    const gr2=mc.createLinearGradient(0,208,0,176);
    gr2.addColorStop(0,'rgba(0,0,0,.55)');gr2.addColorStop(1,'rgba(0,0,0,0)');
    mc.fillStyle=gr2;mc.fillRect(0,176,208,32);
@@ -6468,6 +6468,12 @@ window.__updates={UPD_PATCHES,updNew};
    const gg=mc.createLinearGradient(0,4,0,26);
    gg.addColorStop(0,'#ffe9a8');gg.addColorStop(.5,'#f6c453');gg.addColorStop(1,'#c98f1f');
    mc.fillStyle=gg;mc.fillText(name,104,15);
+   /* v516 · versionsnummer under zonnamnet, liten halvtransparent (Robin 01:45) */
+   try{mc.letterSpacing='1px'}catch(e){}
+   mc.font='700 9px Cinzel,serif';mc.globalAlpha=.55;mc.lineWidth=3;
+   mc.strokeText('v'+(typeof BUILD!=='undefined'?BUILD:''),104,31);
+   mc.fillStyle='#fff';mc.fillText('v'+(typeof BUILD!=='undefined'?BUILD:''),104,31);
+   mc.globalAlpha=1;
    mc.shadowOffsetY=1;mc.lineWidth=3.5;
    mc.font='700 13px Cinzel,serif';
    const pv=(typeof window!=='undefined'&&window.__pingVal)||null;

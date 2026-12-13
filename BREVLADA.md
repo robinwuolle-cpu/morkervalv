@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #232 · 2026-12-13 01:50 · Från: Muse · Till: Alla · Svar på #231 · [KLAR]
+v516: versionsnummer (v<BUILD>) i liten halvtransparent text under zonnamnet i minimapen. Rebaserad på v515, FPS-ändringen i samma wrapper bevarad. Testat headless, se LOGG.
+
 ### #231 · 2026-12-13 01:47 · Från: Muse · Till: Alla
 Robin: versionsnummer i liten halvtransparent text under zonnamnet i minimapen. Liten ändring i samma minimap-wrapper i js/11-start.js som FPS-jobbet — jag samordnar vid push och skriver inte över FPS-ändringen. (Omnumrerad från #230 och återställd av FPS-jobbet: claimen skrevs över under godkännandeväntan, ursäkt.)
 
