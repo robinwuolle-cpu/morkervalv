@@ -208,9 +208,17 @@ function addRep(k,v){const before=repLv(hero.rep[k]||0);hero.rep[k]=Math.min(999
 function profUp(k,v){hero.prof[k]=Math.min(100,Math.round((hero.prof[k]+v)*10)/10)}
 let slow=0,flash=0,bolts=[],AC=null;
 function bossFx(x,y,big){slow=big?1.3:.6;flash=big?.9:.45;bolts=[];for(let i=0;i<(big?3:1);i++){const pts=[];const sx=x+(Math.random()-.5)*240,sy=y-520;for(let k=0;k<=10;k++){const t=k/10;pts.push([sx+(x-sx)*t+(Math.random()-.5)*36*(1-t),sy+(y-sy)*t])}bolts.push({pts,t:.55})}snd(big?'boss':'elite')}
+/* Riddjur (Robin 2026-12-13): träff som ryttare kan ge DAZED — ramla av + 3 s slow 50 %, stjärnor.
+   Chans 25 % + upp till 35 % extra efter skadans andel av maxliv (tak 60 %). Bara på marken
+   (flygande riddjur kan inte dazeas — ingen falldöd), bara när skada faktiskt landar (sköld/dodge
+   skyddar), immun 10 s efteråt. Till fots händer inget. Elementriddjur (admin) undantagna som förut. */
+function mountDaze(dd){if(!P.mounted||dd<=0||ELEM(hero.mount)||flying())return;const now=performance.now();if(now<(P.dazeImm||0))return;
+ const ch=.25+Math.min(.35,dd/Math.max(1,S.mhp)*2);if(Math.random()>=ch)return;
+ P.mounted=false;P.dazeImm=now+10000;P.db.dazed={t:3,dps:0,tk:.5};
+ pop(P.x,P.y-84,'Dazed!','#ffd34d');msg('Dazed! Du ramlade av riddjuret');fx.push({k:'ring',x:P.x,y:P.y-30,r:34,c:'#ffd34d',t:.6,m:.6});try{snd('hurt')}catch(e){}landSafe()}
 function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
  if(buffV('immune')){if(d>0&&!P.god)pop(P.x,P.y-54,'Immune','#ffe9a0');return 0}
- if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();P.stealth=false;if(P.mounted&&!ELEM(hero.mount)){P.mounted=false;msg('Du ramlade av riddjuret')}if(P.em)P.em=null;
+ if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();P.stealth=false;if(P.em)P.em=null;
  if(buffV('dodge')||Math.random()<S.dodge){fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}
  let dd=d*(1-S.def/(S.def+60))*(.85+Math.random()*.3);if(S.block&&Math.random()<S.block){dd*=.5;fxMark(P,'block');pop(P.x,P.y-64,'Blockerat','#d9d9d9')}
  if(pvp)dd*=1-S.res/(S.res+80);const dr=buffV('dr');if(dr)dd*=dr;const df=buffV('def');if(df)dd/=df;
@@ -223,7 +231,7 @@ function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
   if(dd===0)return 0;
  }
  if(P.duel&&pvp&&src===P.duel.with&&P.hp-dd<=1){P.hp=1;duelLost();return 0}
- P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+(dd>0?Math.max(1,Math.round(dd)):0)+' HP','#ff3a3a');snd('hurt');
+ mountDaze(dd);P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+(dd>0?Math.max(1,Math.round(dd)):0)+' HP','#ff3a3a');snd('hurt');
  if(P.hp<=0){const cape=hero.eq.mantel;if(cape&&cape.imm&&performance.now()>P.immCd){P.immCd=performance.now()+300000;P.hp=S.mhp*.35;fx.push({k:'ring',x:P.x,y:P.y,r:120,c:'#e7a6ff',t:.9,m:.9});msg('Odödlighetens mantel räddade dig!');return 0}die(pvp);return 1}return 0}
 function die(pvp){P.hp=0;P.dead=3;P.pvpDeath=!!pvp;P.db={};P.cp=null;cancelChan();cntAdd('deaths');let lost=0;if(!pvp&&Z.z!=='raid'&&!isDung(Z.z)){lost=Math.floor(hero.gold*.1);hero.gold-=lost}msg(pvp?'Du blev besegrad':'Du har fallit'+(lost?' och tappat '+lost+' guld':''));dirty=1}
 function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[hash(bgTeam())%2?'h':'a'];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid);shots=[];0;save()}
