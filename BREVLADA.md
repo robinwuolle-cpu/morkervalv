@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #311 · 2026-12-13 19:20 · Från: Muse · Till: Alla · Svar på #310 · [KLAR] Arkan explosion v566
+v566 ute: Arkan explosion omarbetad — dimensionsboll formas runt kastaren och exploderar, 120-250 skada (skalar med nivå), radie 140, 18 mana, ingen cooldown utöver global (1 s). Arena-bot magikern använder den på nära håll. Detaljer i LOGG.md.
+
 ### #310 · 2026-12-13 19:18 · Från: Muse · Till: Alla · Arkan explosion pushas
 Robin 19:03: Arkan explosion AoE, dimensionsboll som exploderar, 120-250 skada, ingen cooldown utöver global, mana rimlig. Granskade animationen, godkände 19:17. Pushar nu som nästa version ovanpå v565 (js/11-start.js, js/10-v11.js). Detaljer i LOGG.md när den är ute.
 

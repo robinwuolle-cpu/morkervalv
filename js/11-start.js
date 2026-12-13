@@ -1442,7 +1442,7 @@ const ABS={
  magiker:[['Eldklot',8,(m,d)=>d<420,m=>{m.cast={n:'Eldklot',t:.6,go:m2=>abShot(m2,'eld',420,m2.base*2,'#ff9a2e',{big:1})};pop(m.x,m.y-80,'Eldklot','#ff9a2e')},0,'burst'],
   ['Frostnova',14,(m,d)=>d<120,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:140,c:'#bfe8ff',t:.5,m:.5});if(abDist(m)<140){applyPDeb('freeze');abHitP(m,m.base*.6)}m.flee=1.3},1,'cc'],
   ['Teleport',12,(m,d)=>d<100&&m.flee<=0,m=>{const a=Math.atan2(m.y-P.y,m.x-P.x);for(let r=260;r>60;r-=40){const nx=m.x+Math.cos(a)*r,ny=m.y+Math.sin(a)*r;if(!blocked(nx,ny,m.r||14)){fx.push({k:'puff',x:m.x,y:m.y,c:'#9fb8ff',t:.4,m:.4});m.x=nx;m.y=ny;break}}},3],
-  ['Arkan explosion',9,(m,d)=>d<140,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:145,c:'#c45cff',t:.5,m:.5});if(abDist(m)<150)abHitP(m,m.base*1.2);pop(m.x,m.y-80,'Arkan explosion','#c45cff')},2],
+  ['Arkan explosion',4,(m,d)=>d<140,m=>{fx.push({k:'dimball',x:m.x,y:m.y,r:140,t:.85,m:.85});if(abDist(m)<150)abHitP(m,m.base*1.2);pop(m.x,m.y-80,'Arkan explosion','#c45cff')},2],
   ['Isspjut',10,(m,d)=>d<400,m=>{m.cast={n:'Isspjut',t:.5,go:m2=>abShot(m2,'bolt',640,m2.base*1.6,'#bfe8ff',{deb:'freeze'})};pop(m.x,m.y-80,'Isspjut','#bfe8ff')},2,'burst'],
   ['Isblock',60,(m,d)=>m.hp<m.mhp*(m.D.sm>=2?.35:.3),m=>{m.shield=4;m.ib=4;m.lk.ib=4;m.db={};m.cast=null;pop(m.x,m.y-90,'Isblock','#bfe8ff')},1],
   ['Meteor',20,(m,d)=>d<420,m=>{const tx=P.x,ty=P.y;m.cast={n:'Meteor',t:.9,go:m2=>{fx.push({k:'ring',x:tx,y:ty,r:170,c:'#ff9a2e',t:.6,m:.6});if(Math.hypot(P.x-tx,P.y-ty)<175)abHitP(m2,m2.base*2.4)}};pop(m.x,m.y-80,'Meteor!','#ff9a2e')},3,'burst']],
@@ -7759,4 +7759,110 @@ if(typeof SFX!=='undefined'){
  SFX.icemelt=t=>{[0,.12,.26].forEach((d,i)=>aNoise(t+d,.16,{ft:'highpass',f:3200+i*700,q:2,v:.13,rv:.4}));
   aTone(t+.3,1175,.4,{type:'sine',v:.04,a:.02,rv:.55});aTone(t+.42,1568,.5,{type:'sine',v:.035,a:.02,rv:.6})};
  Object.assign(GAP,{iceblock:600,icemelt:600});
+}
+
+/* =================== Arkan explosion (Robin 2026-12-13) ===================
+   Magiker, spellboken nivå 6 (fanns redan: 14 mana/cd 6/radie 120/m1,5).
+   Nu enligt Robin: självcentrerad AoE, dimensionsboll som formas runt
+   kastaren och exploderar, 120–250 skada, ingen cooldown utöver global.
+   Mana 18 (bas, skalas som andra spells): Frostbult kostar 10/cd 3 mot ett
+   mål, gamla AE 14/cd 6 — med bara global cd (1 s) måste manan bromsa
+   spammet. På nivå 60 ≈ 41 mana/kast mot ~22 mana/s regen, så ~25 kast
+   från full pool. Skadan 120–250 gäller nivå 60 och skalar nedåt med
+   nivån (25 % + 75 %·nivå/60) så den inte raderar allt på nivå 6. */
+const AE_R=140,AE_FORM=.28;
+let aeQ=[];
+function aeDmg(){const f=.25+.75*Math.min(1,(hero?hero.lvl:60)/60);return (120+Math.random()*130)*f*(S?S.abm:1)}
+function aeBoom(x,y){
+ fx.push({k:'ring',x,y,r:AE_R,c:'#c45cff',t:.45,m:.45});
+ try{emit(x,y-30,26,{e:'arcane',sp:230,life:.55,size:5,jit:30,up:40})}catch(e){}
+ try{addShake(4,x,y)}catch(e){}
+ if(typeof sndAt==='function')try{sndAt('arcanboom',x,y)}catch(e){}
+ for(const m of targets())if(!m.dead&&Math.hypot(m.x-x,m.y-y)<AE_R+m.r&&losClear(x,y,m.x,m.y))hitMob(m,aeDmg(),{nocrit:1});
+ for(const q of pvpTargets())if(Math.hypot(q.x-x,q.y-y)<AE_R&&losClear(x,y,q.x,q.y))pvpHit(q,aeDmg());
+}
+{const _caAE=castAb;castAb=function(ab){
+ if(ab&&ab.n==='Arkan explosion'&&hero&&hero.cls==='magiker'){
+  actBreak();
+  fx.push({k:'dimball',x:P.x,y:P.y,r:AE_R,t:.85,m:.85,follow:1});
+  aeQ.push({t:AE_FORM});
+  if(typeof sndAt==='function')try{sndAt('arcanform',P.x,P.y)}catch(e){}
+  return;
+ }
+ return _caAE.apply(this,arguments)}}
+{const _upAE=update;update=function(dt){
+ const r=_upAE.apply(this,arguments);
+ if(aeQ.length){
+  for(const q of aeQ)q.t-=dt;
+  const ready=aeQ.filter(q=>q.t<=0);aeQ=aeQ.filter(q=>q.t>0);
+  if(P.dead<=0)for(const q of ready)aeBoom(P.x,P.y);
+ }
+ return r}}
+function drawDimBall(f,tm){
+ const age=f.m-f.t,x=f.follow?P.x:f.x,y=f.follow?P.y:f.y,cy=y-34;
+ g.save();
+ if(age<AE_FORM){
+  const p=age/AE_FORM,e=p*p*(3-2*p),R=14+42*e;
+  // markring som drar ihop sig mot bollen
+  g.strokeStyle='rgba(196,92,255,'+(.25+.45*p)+')';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(x,y,AE_R*(1-p*.55),AE_R*.5*(1-p*.55),0,0,7);g.stroke();
+  // dimensionsbollen: genomskinlig sfär med virvlande skal
+  const gr=g.createRadialGradient(x-R*.35,cy-R*.4,R*.1,x,cy,R);
+  gr.addColorStop(0,'rgba(240,216,255,'+(.1+.25*e)+')');
+  gr.addColorStop(.65,'rgba(150,80,255,'+(.12+.3*e)+')');
+  gr.addColorStop(1,'rgba(90,40,200,'+(.05+.35*e)+')');
+  g.fillStyle=gr;g.beginPath();g.arc(x,cy,R,0,7);g.fill();
+  g.strokeStyle='rgba(220,170,255,'+(.35+.55*e)+')';g.lineWidth=2;
+  g.shadowColor='#b47cff';g.shadowBlur=16*e;
+  g.beginPath();g.arc(x,cy,R,0,7);g.stroke();g.shadowBlur=0;
+  // virvlande bågar (dimensionsskal som roterar)
+  for(let i=0;i<3;i++){
+   const a0=tm*(2.2+i*.7)+i*2.1,rr=R*(.55+.18*i);
+   g.strokeStyle='rgba(240,216,255,'+(.25+.5*e)+')';g.lineWidth=2.2-i*.4;
+   g.beginPath();g.ellipse(x,cy,rr,rr*(.42+.16*i),a0*.35,a0,a0+2.4);g.stroke();
+  }
+  // kärna som laddas
+  const cg=g.createRadialGradient(x,cy,0,x,cy,R*.42);
+  cg.addColorStop(0,'rgba(255,255,255,'+(.35+.6*e)+')');
+  cg.addColorStop(1,'rgba(196,92,255,0)');
+  g.fillStyle=cg;g.beginPath();g.arc(x,cy,R*.42,0,7);g.fill();
+  // gnistor som sugs in mot bollen
+  for(let i=0;i<10;i++){
+   const a=i*2.4+tm*3.2,d=R+26*(1-p)+((i*37)%17);
+   g.fillStyle='rgba(220,170,255,'+(.3+.6*p)+')';
+   g.beginPath();g.arc(x+Math.cos(a)*d,cy+Math.sin(a)*d*.72,1.8,0,7);g.fill();
+  }
+ }else{
+  const p=Math.min(1,(age-AE_FORM)/(.85-AE_FORM)),fade=1-p;
+  // blixtsfär som expanderar och tunnas ut
+  const R=56+(AE_R-56)*Math.sqrt(p);
+  const gr=g.createRadialGradient(x,cy,0,x,cy,R);
+  gr.addColorStop(0,'rgba(255,255,255,'+(.75*fade)+')');
+  gr.addColorStop(.45,'rgba(196,92,255,'+(.5*fade)+')');
+  gr.addColorStop(1,'rgba(106,58,255,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(x,cy,R,0,7);g.fill();
+  // chockring ut till skaderadien
+  g.strokeStyle='rgba(220,170,255,'+(.9*fade)+')';g.lineWidth=5*fade+1;
+  g.shadowColor='#b47cff';g.shadowBlur=18*fade;
+  g.beginPath();g.ellipse(x,y,AE_R*Math.sqrt(p),AE_R*.5*Math.sqrt(p),0,0,7);g.stroke();
+  g.shadowBlur=0;
+  // dimensionsskärvor utåt
+  for(let i=0;i<14;i++){
+   const a=i/14*Math.PI*2+.3,d=30+p*(AE_R-24),sx=x+Math.cos(a)*d,sy=cy+Math.sin(a)*d*.62;
+   g.strokeStyle='rgba(240,216,255,'+(.85*fade)+')';g.lineWidth=2;
+   g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+Math.cos(a)*13,sy+Math.sin(a)*8);g.stroke();
+  }
+ }
+ g.restore();
+}
+{const _voAE=v11Over;v11Over=function(){const r=_voAE.apply(this,arguments);
+ try{const tm=performance.now()/1000;for(const f of fx)if(f.k==='dimball')drawDimBall(f,tm)}catch(e){}
+ return r}}
+if(typeof SFX!=='undefined'){
+ SFX.arcanform=t=>{aNoise(t,.3,{ft:'bandpass',f:600,f2:2600,q:6,v:.16,a:.05,rv:.3});
+  aTone(t,220,.3,{type:'sine',v:.07,f2:660,a:.04,rv:.3})};
+ SFX.arcanboom=t=>{aNoise(t,.55,{ft:'lowpass',f:2600,f2:140,q:.8,v:.4,a:.01,rv:.35});
+  aTone(t,110,.6,{type:'triangle',v:.22,f2:38,rv:.3});
+  [0,7,12].forEach((s,i)=>aTone(t+i*.02,660*2**(s/12),.5,{type:'sawtooth',v:.03,lp:2400,a:.01,rv:.5}))};
+ Object.assign(GAP,{arcanform:250,arcanboom:300});
 }
