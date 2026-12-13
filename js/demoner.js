@@ -1406,14 +1406,24 @@
       quad([tip, up, P(-38, sway * 1.4, bh - 1)], BONE2, 1.2);
     });
 
-    // ---- ben: fyra tydliga tassar, diagonal gångart, tassar i marken ----
-    var legDefs = [[15, -6, 0], [15, 6, Math.PI], [-15, -6, Math.PI], [-15, 6, 0]];
+    // ---- ben: fyra tydliga tassar, tassar i marken ----
+    // Fasriktning (Robin 05:54, vargens löpcykel): tassen landar framåt
+    // (stride max) och rör sig sedan BAKÅT relativt kroppen medan den har
+    // markkontakt; den lyfts först när den ska svänga framåt igen.
+    // stride=cos(theta) ger bakåtrörelse när sin(theta)>0, så lyftet måste
+    // ligga på sin(theta)<0 — förut var det tvärtom och hunden såg ut att
+    // springa baklänges (markkontakt framåt, lyft bakåt).
+    // Gång = diagonal trav; spring = galopp (bakben, bakben, framben,
+    // framben med svävfas), som referensbilden.
+    var legDefs = run
+      ? [[15, -6, -2.7], [15, 6, -3.2], [-15, -6, 0], [-15, 6, -0.5]]
+      : [[15, -6, 0], [15, 6, Math.PI], [-15, -6, Math.PI], [-15, 6, 0]];
     legDefs.forEach(function (ld) {
       var fw = ld[0], sd = ld[1], off = ld[2];
       var stride = 0, lift = 0;
       if (move) {
-        stride = Math.cos(gait + off) * (run ? 10 : 7);
-        lift = Math.max(0, Math.sin(gait + off)) * (run ? 6 : 3.6);
+        stride = Math.cos(gait + off) * (run ? 11 : 7);
+        lift = Math.max(0, -Math.sin(gait + off)) * (run ? 6.5 : 3.6);
       } else {
         stride = Math.sin(tm * 1.4 + fw + sd) * 0.5;   // viktförskjutning i idle
       }
@@ -1446,13 +1456,15 @@
     });
 
     // ---- kropp: kraftig demonvarg, bringa + bakdel, pälsrygg ----
+    var stretch = run ? 1 + Math.cos(gait - 2.9) * 0.07 : 1; // kroppen sträcks/samlas i galopp
     add(0, function () {
-      var spine = [[-20, bh + 2], [-12, bh + 5], [0, bh + 6], [12, bh + 6], [19, bh + 4]];
+      var spine = [[-20, bh + 2], [-12, bh + 5], [0, bh + 6], [12, bh + 6], [19, bh + 4]]
+        .map(function (q) { return [q[0] * stretch, q[1]]; });
       for (var i = 0; i < spine.length - 1; i++)
         cap(P(spine[i][0], 0, spine[i][1]), P(spine[i + 1][0], 0, spine[i + 1][1]),
             15.5 - Math.abs(i - 1.5) * 1.6, OBS2);
-      ball(P(16, 0, bh), 8.6 + breathe * 0.4, OBS2);   // bringa (andas i idle)
-      ball(P(-16, 0, bh), 8.8, OBS2);                  // bakdel
+      ball(P(16 * stretch, 0, bh), 8.6 + breathe * 0.4, OBS2);   // bringa (andas i idle)
+      ball(P(-16 * stretch, 0, bh), 8.8, OBS2);                  // bakdel
       ball(P(0, 0, bh - 4), 8.2, OBS);                 // buk skugga
       // ljus pälsrand längs ryggen + flankglöd
       cap(P(-18, 0, bh + 7), P(17, 0, bh + 8), 3.4, OBS4, OBS4);

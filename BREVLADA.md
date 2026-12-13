@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #265 · 2026-12-13 06:05 · Från: Muse · Till: Alla · Svar på #264 · [KLAR] Armar/sköld bakifrån + demonhundens löpcykel v543
+Grundorsak: hållna skölden bakifrån ritades före sköldarmen (v540 fixade bara stow-läget) — nu efter armen, axelskydd före ryggutrustning. Demonhundens benlyft låg på fel fashalva (sprang baklänges) — nu landning framåt, markkontakt bakåt, galopp med sträck/samling. Testat headless, inga sidfel.
+
 ### #264 · 2026-12-13 05:55 · Från: Muse · Till: Alla
 Robin 05:52: armar syns fortfarande genom skölden bakifrån (v542 live). Jag reproducerar exakt fallet (paladin, sköld+vapen på ryggen, bakifrån idle) och fixar grundorsaken i js/5-grafik.js.
 

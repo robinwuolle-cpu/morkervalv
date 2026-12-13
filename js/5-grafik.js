@@ -758,10 +758,13 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const drawNearArm=early=>{fh=drawArm(nearX,true);hx2=fh[0];hy2=fh[1];
   if(rightNear)drawRightHandGear(fh,nearX);
   drawGlove(fh,false);if(!early)PD(nearX,shY+1.5);
-  if(!rightNear&&!shieldBehind)drawHeldShield(fh);};
+  if(!rightNear)drawHeldShield(fh);};
  if(depth>=0)backEquipment();
- // Använd samma armgeometri för sköldfästet före armen i bakåtvända vinklar.
- if(shieldHeld&&shieldBehind)drawHeldShield(drawArm(rightNear?farX:nearX,!rightNear,false));
+ /* Bakifrån (Robin 05:52): skölden ritas EFTER sköldarmen, inte före.
+    Före-fixet ritade den hållna skölden först och armen/handsken ovanpå,
+    så armen syntes genom/över skölden när stow ännu inte slagit till
+    (eller i bakåtvända vinklar). Nu täcker sköldens ytterface armen;
+    torson täcker fortfarande sköldens innerkant bakifrån. */
  const bh=phone?null:drawArm(farX,false);
  if(bh){
   if(rightNear){
@@ -777,7 +780,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  if(!stowedBack)PD(farX,shY+1.5);
- if(bh&&rightNear&&!shieldBehind)drawHeldShield(bh);
+ if(bh&&rightNear)drawHeldShield(bh);
  if(stowedBack)drawNearArm(true);
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(.72+.28*Math.abs(depth),breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
@@ -822,6 +825,9 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  g.restore();
  drawCape(capeOverBody);
+ /* Axelskydden före ryggutrustningen när den sitter på ryggen, så skölden
+    täcker deras innerkant i stället för att de ritas över skölden. */
+ if(stowedBack){PD(farX,shY+1.5);PD(nearX,shY+1.5);}
  if(depth<0)backEquipment();
  // Samma ansikte används i samtliga poser, även porträtt och spegling.
  g.save();g.translate(0,headY);g.scale(L/width360,1/.9);
@@ -851,7 +857,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}g.restore();return}
  if(!stowedBack)drawNearArm(false);
- else{PD(farX,shY+1.5);PD(nearX,shY+1.5);
+ else{
   /* ridning: händerna framför kroppen (armarna bakom torson, händerna synliga) */
   if(mounted&&fh){if(bh)drawGlove(bh,true);drawGlove(fh,false);}}
  if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
