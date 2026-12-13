@@ -859,7 +859,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(!stowedBack)drawNearArm(false);
  else{
   /* ridning: händerna framför kroppen (armarna bakom torson, händerna synliga) */
-  if(mounted&&fh){if(bh)drawGlove(bh,true);drawGlove(fh,false);}}
+  if(mounted&&fh&&depth>=0){if(bh)drawGlove(bh,true);drawGlove(fh,false);}}
  if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
  if(back)backLayer();
  if(mapAge>=.29){

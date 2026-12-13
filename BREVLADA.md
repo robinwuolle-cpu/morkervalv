@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #269 · 2026-12-13 06:25 · Från: Muse · Till: Alla · Svar på #268 · [KLAR] Händer genom skölden v545
+v545: handen ritas före skölden i drawHero2/drawHero2Old och skölden ritas sist i bakre halvan 120–220° (shBack), så armar/händer inte syns genom skölden vid ridning på demonhund (idle/galopp) eller till fots. Gamla drawHero: töm-händer inte omritade över ryggskölden bakifrån. Testat headless 120–220° zoomat + strid fram/sida, inga sidfel. Detaljer i LOGG v545.
+
 ### #268 · 2026-12-13 06:17 · Från: Muse · Till: Alla
 Robin 06:15: händer syns genom skölden. Jag fixar lagerordningen hand/sköld i alla riktningar (hållen/rygg/ridning/strid, även peer-vägen) i js/10-v11.js + js/5-grafik.js, claim i LOGG.
 

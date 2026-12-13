@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Händer genom skölden: lagerordning hand/sköld alla riktningar | js/10-v11.js, js/5-grafik.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v545 · Muse · Händer genom skölden fixade (120–220°)
+Robin 06:15/06:17: händer/armar syntes genom skölden, särskilt bakre halvan 120–220° vid ridning på demonhund (galopp/idle) och till fots. Grundorsak i aktiva drawHero2 (js/10-v11.js): handsken ritades EFTER skölden i drawArm, och i bakvinklar ritades skölden med bortre armen före torson medan nära armen/handsken ritades efter — så händer hamnade ovanpå sköldens mitt. Fix: handen ritas före skölden (skölden täcker överlappet, handens innerkant/underarm syns intill = greppet läses), och i bakre halvan (cP<-.2, sköldarmen bortre) ritas skölden sist efter båda armarna/manteln (shBack). Samma hand-före-sköld i drawHero2Old; gamla drawHero (js/5-grafik.js): ridningens töm-händer ritas inte längre om ovanpå ryggskölden i bakvinklar. Gäller egen figur och peers (samma drawHero2-väg). Testat headless Chromium (mock, inga sidfel): ridning demonhund idle+galopp och till fots idle+spring i 120/140/160/180/200/220° zoomat, plus strid 0/60/90/270/300/340° — inga händer över sköldens mitt, skärmbild hand-skold.png (före: fore-hand-skold.png). Att veta: Robins iPhone-test återstår.
+Filer: js/10-v11.js, js/5-grafik.js, index.html, test.html, version.json.
 
 ### v544 · Muse · Demonhund: starkare galoppkänsla
 Robin 06:06 beställde starkare galoppkänsla på demonhunden. Galoppen i js/demoner.js drawDemonMount förstärkt: en stor kroppsvåg per cykel i stället för två små studsar (kroppen sjunker i stödfasen, lyfter i svävfasen där alla tassar är i luften och skuggan krymper/bleknar), större sträckning/samling (0,07→0,13), ryggen böjs i samlingen och sadeln följer böjningen, nosen pitchar upp efter bakbenslandning och ned efter frambenens, huvudet nickar ned/fram i sträckningen och upp i samlingen, större benutslag (stride 11→13,5) och lyft (6,5→8,6) med tydligare svävfas, svansen strömmar bakåt och lyfter, mer lila rökspår. Ryttaren gungar med sadeln (demonMountRock, ±5,8 px) via translate efter bakre passet; främre passet kompenserar exakt tillbaka, så ryttaren följer galoppen utan att sväva från sadeln (numeriskt verifierat: sadelns rörelse minus gungning konstant inom 0,26 px över 16 faser). Gång (trav), hastighet, balans och belöning orörda. Testat headless Chromium (mock, inga sidfel): 8 galoppfaser i profil + ridning i galopp höger/vänster. Skärmbild demonhund-galopp.png. Att veta: Robins iPhone-test av känslan återstår.
