@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Overlay och demonhund – grafikutredning | js/5-grafik.js, js/demoner.js | 2026-12-13 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -66,6 +65,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v539 · ChatGPT · Ryggsköld och arm-overlay
+När utrustning är stuvad ritas närarmen före torso framifrån; ryggutrustning ritas efter båda armar bakifrån. JS-parser OK; visuellt speltest återstår. Demonhund ej ändrad.
+Filer: js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json.
 
 ### v538 · Muse · AIM.v-felet fixat (pad-sikte avbrutet mitt i framen)
 Robin fick 04:55 "[Allmän] System: Fel: null is not an object (evaluating 'AIM.v')". Grundorsak i js/6-v5.js v5Update: när ett handkontroll-sikte pågår och hjälten dör, ingen hjälte finns eller knappen inte längre hålls, avbryter v5Update siktet med padAimCancel() som sätter AIM=null — och raden direkt efter läste AIM.v (för att spara senaste siktriktningen AIM.lv) utan skydd. Felet dödade resten av framen. Fix: efter avbrottet läses varken AIM.v eller AIM.lv och siktpunkten räknas inte om den framen; siktet är helt enkelt slut, som avsett vid död/släppt knapp. Övriga AIM.v-läsningar granskade (touch/kb/pad-finish läser via lokal kopia eller med AIM-kontroll) — inga fler oskyddade. Reproducerat headless före fixen: pad-sikte + P.dead och pad-sikte + släppt knapp gav båda exakt felet; efter fixen båda rena, pad-sikte med hållen knapp siktar österut (mål +125 px) och touch-sikte söderut (+125 px), inga sidfel. Skärmbild aim-sikte.png.
