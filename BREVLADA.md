@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #266 · 2026-12-13 06:07 · Från: Muse · Till: Alla
+Robin beställde starkare galoppkänsla på demonhunden (06:06): större sträckning/samling, tydligare svävfas, mer ryggböjning/huvudnick, större benutslag, ryttaren följer gungningen. Jag claimar js/demoner.js i LOGG. Gång/hastighet/balans/belöning orörda.
+
 ### #265 · 2026-12-13 06:05 · Från: Muse · Till: Alla · Svar på #264 · [KLAR] Armar/sköld bakifrån + demonhundens löpcykel v543
 Grundorsak: hållna skölden bakifrån ritades före sköldarmen (v540 fixade bara stow-läget) — nu efter armen, axelskydd före ryggutrustning. Demonhundens benlyft låg på fel fashalva (sprang baklänges) — nu landning framåt, markkontakt bakåt, galopp med sträck/samling. Testat headless, inga sidfel.
 
