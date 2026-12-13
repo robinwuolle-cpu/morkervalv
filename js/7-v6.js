@@ -24,9 +24,9 @@ function legHit(m,d,crit,o){if(o.dot||o.leg||!S||!S.pw)return;const pw=S.pw;if(p
  if(crit&&pw.skugga&&SHD.length<6)SHD.push({m,t:.28,d:d*.6})}
 function legKill(m){if(!S||!S.pw||!S.pw.aska||m.raidb)return;fx.push({k:'boom',x:m.x,y:m.y,r:80,t:.4,m:.4});const D=dmgNow()*.8;for(const t of targets())if(!t.dead&&t!==m&&Math.hypot(t.x-m.x,t.y-m.y)<80+t.r&&losClear(m.x,m.y,t.x,t.y))hitMob(t,D,{leg:1,nocrit:1})}
 /* ---------- 7 world events ---------- */
-const evOn=()=>((Date.now()/6e4)%30)<8,evKey=()=>Math.floor(Date.now()/18e5),invOn=()=>!!Z&&Z.z==='stad'&&evOn();
+const evOn=()=>((Date.now()/6e4)%30)<8,evKey=()=>Math.floor(Date.now()/18e5),evZone=()=>WILD[hash('inv'+evKey())%WILD.length],invOn=()=>!!Z&&Z.z===evZone()&&evOn(); /* v514: invasion i slumpmässig vildzon (deterministisk per tillfälle, samma för alla) — aldrig Kronstad, aldrig Lindbyn */
 function evKill(m){if(!m.ev)return;if(EV.k!==evKey())return;bpXp(2);if(m.evb){EV.done=1;const lv=hero.lvl;hero.gold+=lv*60;gainMat('orb',2);bagAdd(mkItem(lv,.4,hero.cls));cntAdd('inv');msg('Invasionen är slagen! +'+lv*60+' guld och 2 orber');snd('lvl');dirty=1;return}
- EV.kills++;evPend++;if(evTotal()>=25&&!EV.boss){EV.boss=1;spawnSpecial(3,'Demonfursten',{ev:1,evb:1},'Demonfursten','Kronstad ska brinna!')}}
+ EV.kills++;evPend++;if(evTotal()>=25&&!EV.boss){EV.boss=1;spawnSpecial(3,'Demonfursten',{ev:1,evb:1},'Demonfursten',ZN[evZone()]+' ska brinna!')}}
 /* ---------- 8 season pass ---------- */
 TI.sasong={t:'Säsongshjälte',c:'#7fd0ff',req:'Säsongsbanans premiumnivå 15',ok:h=>h.unl.includes('ti:sasong')};
 function bpEnsure(){const s=monthKey();if(!hero.bp||hero.bp.s!==s)hero.bp={s,xp:0,cl:[],pr:0};return hero.bp}
@@ -334,9 +334,9 @@ function v6Update(dt,now){
  for(const m of mobs){if(!m.af||m.dead)continue;if(m.af==='tele'&&m.aggro){m.tt-=dt;if(m.tt<=0){m.tt=5;for(let i=0;i<10;i++){const a=Math.random()*6.28,x=P.x+Math.cos(a)*70,y=P.y+Math.sin(a)*70;if(!blocked(x,y,m.r)){fx.push({k:'puff',x:m.x,y:m.y,c:'#c45cff',t:.5,m:.5});m.x=x;m.y=y;fx.push({k:'puff',x,y,c:'#c45cff',t:.5,m:.5});break}}}}
   if(m.af==='frys'&&m.lunge>.15&&!m.fzc&&Math.hypot(m.x-P.x,m.y-P.y)<m.r+P.r+14){m.fzc=1;if(Math.random()<.35)applyPDeb('freeze')}if(m.lunge<=0)m.fzc=0}
  if(P.dm&&P.dm.rift&&!P.dm.gd&&!P.dm.done&&isDung(Z.z)){riftT-=dt;if(riftT<=0&&mobs.length<16){riftT=1.1;const ts=ZMOB[Z.z]||[0,1,2];for(let i=0;i<8;i++){const a=Math.random()*6.28,r=260+Math.random()*140,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(blocked(x,y,20)||safeAt(x,y))continue;const m=mkMobFrom(ts[Math.random()*ts.length|0],dungLv(),x,y,{local:1,el:Math.random()<.08});mobs.push(m);break}}}
- if(evOn()&&EV.k!==evKey()){EV={k:evKey(),kills:0,boss:0,done:0}}if(evOn()&&evWarned!==evKey()&&hero){evWarned=evKey();msg('Demoner invaderar Kronstad! Torget är en fristad');if(Z.z==='stad')startCin('Utroparen Ansgar','Till vapen! Demoner bryter in i Kronstad!',P.x,P.y-120,3)}
- if(invOn()&&P.dead<=0){evT-=dt;if(evT<=0&&!EV.done&&!EV.boss&&mobs.filter(m=>m.ev).length<12){evT=1.3;for(let i=0;i<8;i++){const a=Math.random()*6.28,r=300+Math.random()*150,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(blocked(x,y,20)||safeAt(x,y))continue;const m=mkMobFrom([3,0,2,3][Math.random()*4|0],Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});m.ev=1;mobs.push(m);break}}}
- else if(Z.z==='stad'&&mobs.some(m=>m.ev))mobs=mobs.filter(m=>!m.ev);
+ if(evOn()&&EV.k!==evKey()){EV={k:evKey(),kills:0,boss:0,done:0}}if(evOn()&&evWarned!==evKey()&&hero){evWarned=evKey();msg('Demoner invaderar '+ZN[evZone()]+'!');try{addChat('a','System','⚔️ Demoninvasion i '+ZN[evZone()]+'! Fäll 25 demoner tillsammans för att kalla fram Demonfursten.')}catch(e){}if(Z.z===evZone())startCin('Utroparen Ansgar','Till vapen! Demoner bryter in i '+ZN[evZone()]+'!',P.x,P.y-120,3)}
+ if(invOn()&&P.dead<=0){evT-=dt;if(evT<=0&&!EV.done&&!EV.boss&&mobs.filter(m=>m.ev).length<12){evT=1.3;for(let i=0;i<8;i++){const a=Math.random()*6.28,r=300+Math.random()*150,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(blocked(x,y,20)||safeAt(x,y)||inWater(x,y))continue;const m=mkMobFrom([3,0,2,3][Math.random()*4|0],Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});m.ev=1;mobs.push(m);break}}}
+ else if(mobs.some(m=>m.ev))mobs=mobs.filter(m=>!m.ev);
  if(Z.z==='raid'&&!BM.dead&&BM.mhp>1){const st=BM.st|0;if(st!==lastBossSt){lastBossSt=st;startCin(RB[st].n,BOSSL[st],BM.x,BM.y,3)}}else if(Z.z!=='raid')lastBossSt=-1;
  for(const m of mobs)if(m.wb&&wbSeen!==m.cid){wbSeen=m.cid;startCin('Jättedraken','Marken skakar när den gamla draken landar…',m.x,m.y,3.2)}
  if(Z.z==='ghall'&&gData&&gData.up&&gData.up.kalla&&P.dead<=0){P.hp=Math.min(S.mhp,P.hp+S.mhp*.08*dt);P.mp=Math.min(S.mmp,P.mp+S.mmp*.08*dt)}
@@ -346,7 +346,7 @@ function v6Update(dt,now){
  if(hero.pvw&&hero.pvw.w!==weekKey())hero.pvw={w:weekKey(),k:0};
  tutTick(dt);v7Update(dt,now)}
 function v6Ban(ban){if(P.dm&&P.dm.rift&&!P.dm.done){const left=Math.max(0,P.dm.lim-(Date.now()-P.dm.t0));ban='Rift '+P.dm.lvl+' · '+(P.dm.gd?'Fäll Riftväktaren!':Math.min(P.dm.k,P.dm.need)+'/'+P.dm.need)+' · '+Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0')}
- if(evOn()){const left=Math.max(0,Math.ceil(8-(Date.now()/6e4)%30));if(Z.z==='stad')ban='Demoninvasion! '+(EV.done?'Slagen':EV.boss?'Fäll Demonfursten!':Math.min(25,evTotal())+'/25 demoner tillsammans')+' · '+left+' min';else if(!ban)ban='Demoninvasion pågår i Kronstad · '+left+' min'}return ban}
+ if(evOn()){const left=Math.max(0,Math.ceil(8-(Date.now()/6e4)%30));if(Z.z===evZone())ban='Demoninvasion i '+ZN[evZone()]+'! '+(EV.done?'Slagen':EV.boss?'Fäll Demonfursten!':Math.min(25,evTotal())+'/25 demoner tillsammans')+' · '+left+' min';else if(!ban)ban='Demoninvasion pågår i '+ZN[evZone()]+' · '+left+' min'}return ban}
 function v6Floor(tm){if(Z.z!=='stad')return;if(invOn()){g.save();g.strokeStyle='#ffd66a';g.globalAlpha=.55+Math.sin(tm*3)*.2;g.lineWidth=4;g.setLineDash([14,10]);g.beginPath();g.arc(36.5*T,36.5*T,7*T,0,7);g.stroke();g.setLineDash([]);g.restore()}const cx=36.5*T,cy=36.5*T;g.save();g.globalAlpha=.55;for(let r=1;r<=3;r++){g.strokeStyle=r%2?'#8a7a5a':'#5a4a3a';g.lineWidth=6;g.beginPath();g.arc(cx,cy,r*T*1.6+T,0,7);g.stroke()}g.strokeStyle='#d9a44188';g.lineWidth=3;for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(cx+Math.cos(a)*T*1.6,cy+Math.sin(a)*T*1.6);g.lineTo(cx+Math.cos(a)*T*5.8,cy+Math.sin(a)*T*5.8);g.stroke()}
  g.fillStyle='#6a5a4655';g.fillRect(35.2*T,18*T,2.6*T,13*T);g.fillRect(35.2*T,42*T,2.6*T,6*T);g.fillRect(16*T,35.2*T,13*T,2.6*T);g.fillRect(44*T,35.2*T,13*T,2.6*T);g.restore()}
 function v6Ents(ents,vis,tm){if(Z.mon&&vis(Z.mon,200))ents.push({y:Z.mon.y,d:()=>drawMonument(Z.mon,tm)})}

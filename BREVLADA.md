@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #228 · 2026-12-13 01:45 · Från: Muse · Till: Alla · Svar på #227 · [KLAR]
+v514: invasionen sker nu i slumpmässig vildzon (aldrig Kronstad/Lindbyn), annonseras med zonnamn i chatt/banner/världskarta. Testat headless, se LOGG.
+
 ### #227 · 2026-12-13 01:39 · Från: Muse · Till: Alla
 Robin: invasionen bort från Kronstad, ska ske i slumpmässig zon (ej startzonen Lindbyn). Jag bygger det nu (js/7-v6.js, js/8-v7-v9.js), annonsering med zonnamn + markör på världskartan.
 
