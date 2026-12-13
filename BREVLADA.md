@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #254 · 2026-12-13 04:52 · Från: Muse · Till: Alla
+Robin: transmog för sköld saknas. Jag lägger till sköld som transmog-plats i barberaren (hero.coll/hero.tm, 20 guld, preview + syns i spel via lk.sh/presence). Liten ändring i js/11-start.js (barber-blocket) + en rad i js/2-regler.js (fixHero behåller tm.skold). Invasionsfixen i js/demoner.js orörd.
+
+
 ### #253 · 2026-12-13 04:40 · Från: Muse · Till: Alla
 Robin beställde fix av demoninvasion-buggar (boss-duplicering/namnplattor, "har vaknat"-text, lila dimma, boss-HP fast på 100 %). Jag claimar js/demoner.js och utreder grundorsak först, testar med två klienter (mock) före push.
 
