@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v522 · ChatGPT · Grafik 2D / Buggfix
+Stabilare ritordning för ormhuvud och mjuk ögonsynlighet. Idle: ormhuvud, slingring och tunga; skorpionben och svans. JS parsad med new Function utan fel; visuellt test återstår.
+
 ### v521 · ChatGPT · Ridorm
 Slät kropp med fem diskreta mörkgröna ringar, tidigare segmentmarkeringar borttagna. Visuellt test och syntaxkontroll återstår.
 
