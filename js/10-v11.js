@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=564;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=565;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2004,7 +2004,7 @@ const SPN={
   {n:'Flamstråle',lvl:12,mp:16,cd:10,t:'beam',len:320,m:2.5,e:'fire',g:'bolt'},
   {n:'Förvandla',lvl:15,mp:14,cd:25,t:'target',range:380,m:.05,deb:'fear',dd:6,e:'arcane',g:'eye'},
   {n:'Isspjut',lvl:18,mp:16,cd:8,t:'shot',m:3,deb:'freeze',dd:1.5,e:'frost',g:'bolt'},
-  {n:'Isblock',lvl:25,mp:15,cd:90,t:'buff',k:'immune',v:1,dur:4,e:'frost',g:'shield'},
+  {n:'Isblock',lvl:20,mp:20,cd:60,t:'buff',k:'immune',v:1,dur:4,e:'frost',g:'shield'},
   {n:'Manasköld',lvl:30,mp:20,cd:30,t:'absorb',v:1,self:1,e:'arcane',g:'shield'},
   {n:'Meteor',lvl:40,mp:30,cd:30,t:'ring',r:180,m:3,deb:'burn',dd:6,e:'fire',g:'sun'}],
  warlock:[
@@ -2123,7 +2123,7 @@ function spPlace(i,ab){if(!Array.isArray(hero.sbar))hero.sbar=abList().map(a=>a.
 const SPBK={dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'};
 function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger '+DEBN[ab.deb].toLowerCase()+(ab.dd?' i '+ab.dd+' s':''):'';
  switch(ab.t){case 'basic':return CL[hero.cls].d;
- case 'buff':return SPBK[ab.k]+(ab.k==='dr'?' ('+Math.round((1-ab.v)*100)+' %)':'')+' i '+ab.dur+' s'+(ab.n==='Gudomlig sköld'?'. Tar bort alla DoTs, stuns och debuffs och kan kastas även bedövad, frusen eller tystad':'')+(ab.heal?' och läker '+pc(ab.heal)+' av ditt liv':'')+(ab.fade?'. Monstren glömmer dig':'');
+ case 'buff':return SPBK[ab.k]+(ab.k==='dr'?' ('+Math.round((1-ab.v)*100)+' %)':'')+' i '+ab.dur+' s'+(ab.n==='Gudomlig sköld'?'. Tar bort alla DoTs, stuns och debuffs och kan kastas även bedövad, frusen eller tystad':ab.n==='Isblock'?'. Du fryser fast i ett isblock: kan inte röra dig eller kasta, men alla DoTs, stuns och debuffs försvinner':'')+(ab.heal?' och läker '+pc(ab.heal)+' av ditt liv':'')+(ab.fade?'. Monstren glömmer dig':'');
  case 'ring':return 'Skadar alla runt dig ('+pc(ab.m)+' av din skada)'+deb;
  case 'thunder':return 'Skadar alla runt dig ('+pc(ab.m)+')'+deb+'. Drar till sig monstrens hot';
  case 'target':return 'Slag mot ett mål ('+pc(ab.m)+' av din skada)'+deb+(ab.heal?' och läker dig '+pc(ab.heal):'');

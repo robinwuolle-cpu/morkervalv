@@ -65,7 +65,7 @@ function abList(){return abBase().map((x,i)=>{
    aimT = markmål (närmaste fiende vid punkten). självcentrerade ringar använder fixedArea. */
 const SKILLKIND={jagare:{cone:.4,range:500},magiker:{cone:.25,range:500},dh:{cone:.5,range:200},warlock:{aimT:1,range:440},rogue:{aimT:1,range:330}};
 function abBase(){const a=[Object.assign({n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9},SKILLKIND[hero.cls]||{})];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
-function useAb(i,tg){if(!hero||P.dead>0||P.leap)return;const ab=abList()[i];if(!ab)return;const gs=ab.n==='Gudomlig sköld'; /* Robin 2026-12-12: Gudomlig sköld kastas även stunnad/fryst/tystad och rensar allt */
+function useAb(i,tg){if(!hero||P.dead>0||P.leap)return;const ab=abList()[i];if(!ab)return;const gs=ab.n==='Gudomlig sköld'||ab.n==='Isblock'; /* Robin 2026-12-12: Gudomlig sköld kastas även stunnad/fryst/tystad och rensar allt; Isblock likadant (2026-12-13) */
  if((P.db.freeze||P.db.stun)&&!gs)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
  if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab,tg)}finally{ABX=1}return}if(P.db.silence&&!gs){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
  if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}

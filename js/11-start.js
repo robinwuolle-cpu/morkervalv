@@ -872,10 +872,10 @@ if(typeof SFX!=='undefined'){SFX.taunt=t=>{aNoise(t,.32,{f:420,f2:300,q:4,v:.35,
 /* =================== paladinens heliga effekter: Gudomlig sköld, Konsekrering, Heligt ljus och Hån =================== */
 const PAD={gs:.5,kon:.8,hl:1.3},PZ=[];
 function paSet(k){P.paK=k;P.paT=performance.now();try{LKF=lkFull()}catch(e){}setTimeout(()=>{try{LKF=lkFull()}catch(e){}},PAD[k]*1000+80)}
-{const _lp=lkFull;lkFull=function(){const o=_lp.apply(this,arguments);try{const n=performance.now();if(P.paK&&n-(P.paT||0)<PAD[P.paK]*1000)o.pa=P.paK;if(buffV('immune'))o.ds=1;const z=PZ.find(z=>z.me&&z.t>0);if(z)o.kz=[Math.round(z.x),Math.round(z.y),Math.round(z.r),Math.round(z.t*10)/10]}catch(e){}return o}}
+{const _lp=lkFull;lkFull=function(){const o=_lp.apply(this,arguments);try{const n=performance.now();if(P.paK&&n-(P.paT||0)<PAD[P.paK]*1000)o.pa=P.paK;if(buffV('immune')&&hero&&hero.cls==='paladin')o.ds=1;const z=PZ.find(z=>z.me&&z.t>0);if(z)o.kz=[Math.round(z.x),Math.round(z.y),Math.round(z.r),Math.round(z.t*10)/10]}catch(e){}return o}}
 {const _fp=fixLook;fixLook=function(l){const o=_fp(l);if(l){if(PAD[l.pa])o.pa=l.pa;if(l.ds)o.ds=1;if(Array.isArray(l.kz)&&l.kz.length===4&&l.kz.every(v=>Number.isFinite(+v)))o.kz=l.kz.map(Number)}return o}}
 // Gudomlig sköld
-{const _sb=setBuff;setBuff=function(k,v,dur){const r=_sb.apply(this,arguments);try{if(k==='immune'&&hero){if(hero.cls==='paladin')paSet('gs');setTimeout(()=>{try{LKF=lkFull()}catch(e){}},dur*1000+60);if(typeof sndAt==='function')sndAt('dshield')}}catch(e){}return r}}
+{const _sb=setBuff;setBuff=function(k,v,dur){const r=_sb.apply(this,arguments);try{if(k==='immune'&&hero){if(hero.cls==='paladin')paSet('gs');setTimeout(()=>{try{LKF=lkFull()}catch(e){}},dur*1000+60);if(typeof sndAt==='function'&&hero.cls==='paladin')sndAt('dshield')}}catch(e){}return r}}
 // Konsekrering
 {const _ca=castAb;castAb=function(ab){const r=_ca.apply(this,arguments);try{if(ab&&ab.n==='Konsekrering'&&r!==false){paSet('kon');for(const z of PZ)if(z.me)z.t=0;PZ.push({x:P.x,y:P.y,r:ab.r||130,t:6,m:6,tk:.35,me:1});if(typeof sndAt==='function')sndAt('consec')}}catch(e){}return r}}
 // Heligt ljus (paladinens grundförmåga)
@@ -1444,7 +1444,7 @@ const ABS={
   ['Teleport',12,(m,d)=>d<100&&m.flee<=0,m=>{const a=Math.atan2(m.y-P.y,m.x-P.x);for(let r=260;r>60;r-=40){const nx=m.x+Math.cos(a)*r,ny=m.y+Math.sin(a)*r;if(!blocked(nx,ny,m.r||14)){fx.push({k:'puff',x:m.x,y:m.y,c:'#9fb8ff',t:.4,m:.4});m.x=nx;m.y=ny;break}}},3],
   ['Arkan explosion',9,(m,d)=>d<140,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:145,c:'#c45cff',t:.5,m:.5});if(abDist(m)<150)abHitP(m,m.base*1.2);pop(m.x,m.y-80,'Arkan explosion','#c45cff')},2],
   ['Isspjut',10,(m,d)=>d<400,m=>{m.cast={n:'Isspjut',t:.5,go:m2=>abShot(m2,'bolt',640,m2.base*1.6,'#bfe8ff',{deb:'freeze'})};pop(m.x,m.y-80,'Isspjut','#bfe8ff')},2,'burst'],
-  ['Isblock',45,(m,d)=>m.hp<m.mhp*.3,m=>{m.shield=Math.max(m.shield||0,3.5);pop(m.x,m.y-90,'Isblock','#bfe8ff')},1],
+  ['Isblock',60,(m,d)=>m.hp<m.mhp*(m.D.sm>=2?.35:.3),m=>{m.shield=4;m.ib=4;m.lk.ib=4;m.db={};m.cast=null;pop(m.x,m.y-90,'Isblock','#bfe8ff')},1],
   ['Meteor',20,(m,d)=>d<420,m=>{const tx=P.x,ty=P.y;m.cast={n:'Meteor',t:.9,go:m2=>{fx.push({k:'ring',x:tx,y:ty,r:170,c:'#ff9a2e',t:.6,m:.6});if(Math.hypot(P.x-tx,P.y-ty)<175)abHitP(m2,m2.base*2.4)}};pop(m.x,m.y-80,'Meteor!','#ff9a2e')},3,'burst']],
  prast:[['Psykiskt skrik',16,(m,d)=>d<140,m=>{fx.push({k:'ring',x:m.x,y:m.y,r:150,c:'#c45cff',t:.5,m:.5});if(abDist(m)<160){applyPDeb('fear');abHitP(m,m.base*.5)}pop(m.x,m.y-80,'Psykiskt skrik','#c45cff')},1,'cc'],
   ['Smärta',8,(m,d)=>d<380,m=>{abPose(m,'hj',.4);abShot(m,'bolt',620,m.base*1.1,'#ffe9a8',{deb:'burn'});pop(m.x,m.y-80,'Smärta','#ffe9a8')},0,'burst'],
@@ -1484,6 +1484,7 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  // rullning och anfallsrus
  if(m.roll){const r=m.roll;r.t+=dt;const k=1-r.t/r.m,s=440*Math.max(.25,k)*dt,nx=m.x+Math.cos(r.a)*s,ny=m.y+Math.sin(r.a)*s;botStep(m,nx,ny);m.lk.rl=Math.min(1,r.t/r.m);if(r.t>=r.m){m.roll=null;m.lk.rl=undefined}return}
  if(m.dash){const q=m.dash;q.t-=dt;const s=q.sp*dt,nx=m.x+Math.cos(q.a)*s,ny=m.y+Math.sin(q.a)*s;if(!botStep(m,nx,ny))q.t=0;if(!q.hit&&abDist(m)<55){q.hit=1;abHitP(m,m.base*(q.dmg||1),{deb:q.dmg?null:'stun'})}if(q.t<=0)m.dash=null;return}
+ if(m.ib>0){m.ib-=dt;m.lk.ib=Math.max(0,m.ib);if(m.ib<=0)delete m.lk.ib;return}
  if(db.stun||db.freeze)return;
  const d=abDist(m),dx=P.x-m.x,dy=P.y-m.y,ang=Math.atan2(dy,dx);m.face=ang;
  // reagera på spelaren
@@ -5298,7 +5299,7 @@ function combatMask(actor,look){
  const poison=fxDot(db,"poison"),bleed=fxDot(db,"bleed");
  if(poison)mask|=F.poison|((poison.dps>0&&poison.tk>.35)?F.poisonTick:0);
  if(bleed)mask|=F.bleed|((bleed.dps>0&&bleed.tk>.35)?F.bleedTick:0);
- if(actor===P?P.dead<=0&&buffV('immune'):actor.shield>0)mask|=F.immune;
+ if(actor===P?P.dead<=0&&buffV('immune')&&!(typeof ibOn==='function'&&ibOn()):actor.shield>0&&!(actor.ib>0))mask|=F.immune;
  if(combatAbsorb(actor))mask|=F.absorb;
  return mask|fxStatus(actor);
 }
@@ -7598,3 +7599,164 @@ window.__updates={UPD_PATCHES,updNew};
   window.__rtc=()=>({opp,open:open(),evOpen:evOpen(),rtt,initiator,stats,ice:pc?pc.iceConnectionState:null,conn:pc?pc.connectionState:null});
  }catch(e){}
 })();
+
+/* =================== andedräkt i kyla + Isblock (Robin 2026-12-13) ===================
+   Andedräkt: ångpuffar framför ansiktet i frostzonen, i takt med idle-andningen,
+   alla riktningar (bakifrån driver puffen ut bredvid huvudet).
+   Isblock (magiker, spellboken nivå 20, 20 mana, cd 60 s): fryser kastaren i ett
+   transparent isblock i 4 s — immun mot allt, alla debuffs/DoTs/CC rensas vid kast,
+   kan inte röra sig eller kasta under blocket, avbryts inte av skada.
+   Andra spelare ser blocket via lk.ib (sekunder kvar) i presence. */
+function ibOn(){return typeof P!=='undefined'&&P.ibUntil&&performance.now()<P.ibUntil}
+function ibLeft(){return ibOn()?(P.ibUntil-performance.now())/1000:0}
+{const _caIB=castAb;castAb=function(ab){
+ if(ab&&ab.n==='Isblock'&&hero&&hero.cls==='magiker'){
+  if(Object.keys(P.db).length)fxMark(P,'clean');
+  P.db={};if(P.ice&&typeof iceEndP==='function')iceEndP(true);
+  if(typeof HK!=='undefined'&&HK.ins>0)HK.ins=0;
+  P.mounted=false;chan=null;P.stealth=false;P.roll=null;
+  setBuff('immune',1,4);P.ibUntil=performance.now()+4000;
+  pop(P.x,P.y-92,'Isblock','#bfe8ff');
+  try{emit(P.x,P.y-6,16,{e:'frost',sp:70,life:.8,size:5,up:60,jit:26})}catch(e){}
+  if(typeof sndAt==='function'){sndAt('iceblock');setTimeout(()=>{try{sndAt('icemelt')}catch(e){}},3450)}
+  try{LKF=lkFull()}catch(e){}
+  setTimeout(()=>{try{LKF=lkFull()}catch(e){}},4060);
+  return;
+ }
+ return _caIB.apply(this,arguments)}}
+{const _uaIB=useAb;useAb=function(i,tg){if(ibOn())return;return _uaIB.apply(this,arguments)}}
+{const _atIB=attack;attack=function(){if(ibOn())return;return _atIB.apply(this,arguments)}}
+{const _skIB=skill;skill=function(){if(ibOn())return;return _skIB.apply(this,arguments)}}
+{const _upIB=update;update=function(dt){
+ if(!ibOn())return _upIB.apply(this,arguments);
+ const x=P.x,y=P.y,f=P.face,w=P.walk;
+ const r=_upIB.apply(this,arguments);
+ P.x=x;P.y=y;P.face=f;P.walk=w;P.skid=null;
+ return r}}
+{const _lkIB=lkFull;lkFull=function(){const o=_lkIB.apply(this,arguments);try{if(ibOn())o.ib=Math.round(ibLeft()*20)/20}catch(e){}return o}}
+{const _flIB=fixLook;fixLook=function(l){const o=_flIB(l);try{if(l&&typeof l.ib==='number'&&l.ib>0)o.ib=Math.min(4,l.ib)}catch(e){}return o}}
+function drawBreath(x,y,f,tm){
+ const cyc=2.6,ph=(tm+((x*7+y*13)%97)*.011)%cyc;
+ if(ph>1.25)return;
+ const dx=Math.cos(f),dy=Math.sin(f)*.42,px=-Math.sin(f),py=Math.cos(f)*.35;
+ const back=Math.sin(f)<-.35,side=dx>=0?1:-1;
+ const mx=x+dx*8,my=y-44+Math.sin(f)*3;
+ g.save();
+ for(let i=0;i<4;i++){
+  const age=(ph-i*.15)/.95;if(age<0||age>1)continue;
+  const drift=6+age*16,sideOff=back?age*8*side:Math.sin(age*5+i)*1.6;
+  const cx=mx+dx*drift+px*sideOff,cy=my+dy*drift+py*sideOff-age*2;
+  const r=(2+age*6.4)*(back?.62:1),a=.44*Math.sin(Math.PI*Math.min(1,age*1.12))*(back?.38:1);
+  const gr=g.createRadialGradient(cx,cy,0,cx,cy,r);
+  gr.addColorStop(0,'rgba(240,250,255,'+a+')');
+  gr.addColorStop(.6,'rgba(145,195,232,'+(a*.85)+')');
+  gr.addColorStop(1,'rgba(190,225,250,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+ }
+ g.restore();
+}
+function drawIceBlock(x,y,left,tm){
+ const age=Math.max(0,4-left);
+ const grow=Math.min(1,age/.5),ge=grow*grow*(3-2*grow);
+ const melt=left<.55?Math.max(0,left/.55):1;
+ const H=86*ge*(.8+.2*melt),W=26*(.72+.28*ge)*(.88+.12*melt);
+ const crack=left<1.3?1-left/1.3:0;
+ g.save();g.translate(x,y);
+ // frost på marken + pöl vid upptining
+ g.fillStyle='rgba(190,230,255,'+(.28*ge)+')';
+ g.beginPath();g.ellipse(0,2,W*1.45,7,0,0,7);g.fill();
+ if(melt<1){g.fillStyle='rgba(130,200,245,'+(.4*(1-melt))+')';
+  g.beginPath();g.ellipse(0,3,W*(1.2+(1-melt)*.9),6+(1-melt)*3,0,0,7);g.fill()}
+ // isskärvor som växer upp runt fötterna
+ for(let i=0;i<7;i++){
+  const sx=(i-3)*7.5,sy=2-Math.abs(i-3)*1.2,sh=(10+((i*37)%13))*ge*(.7+.3*melt);
+  g.fillStyle=i%2?'rgba(170,225,255,.75)':'rgba(120,200,245,.7)';
+  g.beginPath();g.moveTo(sx-4,sy);g.lineTo(sx+(i%2?2:-2),sy-sh);g.lineTo(sx+4,sy);g.closePath();g.fill();
+ }
+ if(H>4){
+  const pts=[[-W,2],[-W*.92,-H*.45],[-W*.74,-H*.8],[-W*.48,-H],[-W*.16,-H*.9],[W*.14,-H*1.02],[W*.44,-H*.87],[W*.74,-H*.96],[W*.92,-H*.58],[W,2]];
+  const shape=()=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+   for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
+   g.quadraticCurveTo(0,6,-W,2);g.closePath()};
+  const gr=g.createLinearGradient(0,-H,0,2);
+  gr.addColorStop(0,'rgba(205,242,255,'+(.42*melt)+')');
+  gr.addColorStop(.55,'rgba(150,215,250,'+(.3*melt)+')');
+  gr.addColorStop(1,'rgba(95,175,235,'+(.38*melt)+')');
+  shape();g.fillStyle=gr;g.fill();
+  // mörkare högerfacett + ljus vänsterkant
+  g.save();shape();g.clip();
+  g.fillStyle='rgba(70,140,205,'+(.22*melt)+')';
+  g.beginPath();g.moveTo(W*.18,-H);g.lineTo(W,-H*.55);g.lineTo(W,2);g.lineTo(W*.3,2);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,'+(.2*melt)+')';
+  g.beginPath();g.moveTo(-W*.8,-H*.75);g.lineTo(-W*.45,-H*.92);g.lineTo(-W*.55,-H*.2);g.lineTo(-W*.85,-H*.1);g.closePath();g.fill();
+  // inre fasettlinjer
+  g.strokeStyle='rgba(235,250,255,'+(.4*melt)+')';g.lineWidth=1.1;
+  for(const [x1,y1,x2,y2] of [[-W*.48,-H,-W*.3,-H*.35],[W*.14,-H*1.02,W*.05,-H*.4],[W*.74,-H*.96,W*.5,-H*.3],[-W*.92,-H*.45,-W*.35,-H*.55],[W*.92,-H*.58,W*.4,-H*.62]]){
+   g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+  // frostfläckar
+  for(let i=0;i<6;i++){
+   const fx=((i*53)%37-18)/18*W*.8,fy=-H*(.18+((i*29)%60)/80),fr=4+((i*17)%6);
+   const fg=g.createRadialGradient(fx,fy,0,fx,fy,fr);
+   fg.addColorStop(0,'rgba(255,255,255,'+(.34*melt)+')');fg.addColorStop(1,'rgba(255,255,255,0)');
+   g.fillStyle=fg;g.beginPath();g.arc(fx,fy,fr,0,7);g.fill();
+  }
+  // sprickor mot slutet
+  if(crack>0){
+   g.strokeStyle='rgba(255,255,255,'+((.25+.65*crack)*(.2+.8*melt))+')';g.lineWidth=1.2;g.lineCap='round';
+   const branches=[
+    [[0,-H*.55],[-W*.3,-H*.68],[-W*.55,-H*.62],[-W*.8,-H*.74]],
+    [[0,-H*.55],[W*.28,-H*.7],[W*.52,-H*.66],[W*.78,-H*.8]],
+    [[0,-H*.55],[-W*.18,-H*.38],[-W*.4,-H*.3]],
+    [[0,-H*.55],[W*.2,-H*.36],[W*.45,-H*.42],[W*.7,-H*.34]],
+    [[-W*.3,-H*.68],[-W*.38,-H*.85]],
+    [[W*.28,-H*.7],[W*.36,-H*.88]],
+    [[0,-H*.55],[W*.04,-H*.78],[-W*.06,-H*.95]],
+    [[-W*.18,-H*.38],[-W*.12,-H*.18]]];
+   branches.forEach((b,bi)=>{
+    if(crack<bi*.11)return;
+    const k=Math.min(1,(crack-bi*.11)/.5);
+    g.beginPath();g.moveTo(b[0][0],b[0][1]);
+    const segs=b.length-1,upto=k*segs;
+    for(let s=1;s<b.length;s++){
+     if(upto>=s)g.lineTo(b[s][0],b[s][1]);
+     else{const t=upto-(s-1);g.lineTo(b[s-1][0]+(b[s][0]-b[s-1][0])*t,b[s-1][1]+(b[s][1]-b[s-1][1])*t);break}
+    }
+    g.stroke();
+   });
+  }
+  g.restore();
+  shape();g.strokeStyle='rgba(225,248,255,'+(.9*melt)+')';g.lineWidth=2;g.stroke();
+  // glittrande iskristaller
+  for(let i=0;i<7;i++){
+   const sx=((i*41)%31-15)/15*W*.85,sy=-H*(.15+((i*23)%70)/85);
+   const tw=.35+.65*Math.abs(Math.sin(tm*2.6+i*1.7));
+   g.strokeStyle='rgba(255,255,255,'+(.75*tw*melt)+')';g.lineWidth=1.1;
+   const r=2.6*tw+1;
+   g.beginPath();g.moveTo(sx-r,sy);g.lineTo(sx+r,sy);g.moveTo(sx,sy-r);g.lineTo(sx,sy+r);g.stroke();
+  }
+  // droppar vid upptining
+  if(melt<1)for(let i=0;i<5;i++){
+   const dx=(i-2)*W*.42,ph=((tm*1.4+i*.23)%1);
+   g.fillStyle='rgba(170,225,255,'+(.8*(1-ph))+')';
+   g.beginPath();g.ellipse(dx,-H*.35+ph*(H*.35),1.6,2.6,0,0,7);g.fill();
+  }
+ }
+ g.restore();
+}
+{const _dhIB=drawHero;drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
+ const r=_dhIB.apply(this,arguments);
+ try{
+  if(!dead&&lk){
+   if(lk.ib>0)drawIceBlock(x,y,lk.ib,tm);
+   else if(typeof Z!=='undefined'&&Z&&Z.z==='frost'&&!lk.mo&&!lk.sw&&!lk.st&&!lk.mon)drawBreath(x,y,f,tm);
+  }
+ }catch(e){}
+ return r}}
+if(typeof SFX!=='undefined'){
+ SFX.iceblock=t=>{aNoise(t,.55,{ft:'highpass',f:2400,f2:5200,q:1.2,v:.22,a:.02,rv:.35});
+  [0,.09,.2,.34].forEach((d,i)=>aTone(t+d,1560-i*260,.28,{type:'sine',v:.05,a:.01,rv:.5}));
+  aTone(t,196,.7,{type:'sine',v:.1,f2:98,rv:.4});aNoise(t+.4,.5,{ft:'lowpass',f:900,f2:300,v:.14,rv:.3})};
+ SFX.icemelt=t=>{[0,.12,.26].forEach((d,i)=>aNoise(t+d,.16,{ft:'highpass',f:3200+i*700,q:2,v:.13,rv:.4}));
+  aTone(t+.3,1175,.4,{type:'sine',v:.04,a:.02,rv:.55});aTone(t+.42,1568,.5,{type:'sine',v:.035,a:.02,rv:.6})};
+ Object.assign(GAP,{iceblock:600,icemelt:600});
+}

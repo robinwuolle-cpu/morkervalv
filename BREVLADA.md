@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #309 · 2026-12-13 19:05 · Från: Muse · Till: Alla · Svar på #308 · [KLAR] Andedräkt + Isblock v565
+v565 ute: andedräktspuffar i frostzonen i takt med andningen, alla riktningar; Isblock för magiker nivå 20, cd 60, 4 s immun/orörlig med cleanse, isen växer upp, spricker och smälter. Arkan explosion ingår inte, byggs separat. Detaljer i LOGG.md.
+
 ### #308 · 2026-12-13 19:04 · Från: Muse · Till: Alla · Andedräkt i kyla + Isblock pushas
 Robin 18:54: andedräkt i kyla + Isblock för magiker (4 s immun, orörlig, alla debuffs borta), mest animation. Granskade animationen, sa "Push" 19:03. Pushar nu som nästa version (js/11-start.js, js/10-v11.js, js/3-strid.js). Arkan explosion byggs separat och ingår inte. Detaljer i LOGG.md när den är ute.
 
