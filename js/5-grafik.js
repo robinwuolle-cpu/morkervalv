@@ -1273,7 +1273,7 @@ function drawPeerHeroInner(q,tm){
   drawJugglingHero(q.x,q.y,q.c,q.r,look,tm,q.awayAt??q.backAt,q.backAt);
   return;
  }
- drawHero(q.x,q.y,q.c,q.r,look,q.f,q.wk,q.swing,0,0,q.dead,tm,q);
+ drawHero(q.x,q.y,q.c,q.r,look,q.f,q.wk,q.swing,q.spin||0,0,q.dead,tm,q);
 }
 function drawPeerHero(q,tm){
  drawPeerHeroInner(q,tm);

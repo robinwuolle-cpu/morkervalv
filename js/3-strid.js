@@ -75,7 +75,7 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  case 'buff':if(ab.n==='Gudomlig sköld'){if(Object.keys(P.db).length)fxMark(P,'clean');P.db={};if(P.ice&&typeof iceEndP==='function')iceEndP(true);if(typeof HK!=='undefined'&&HK.ins>0)HK.ins=0}setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fxAdd({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;
  case 'ring':actBreak();area(ab.r,ab.m*S.abm*mult,(ELC[(ICON[ab.n]||['phys'])[0]]||ELC.phys)[1],ab.deb,ab.dd);return;
  case 'target':case 'dot':t=tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);
-  if(ab.hammer)justiceHammerFx(t);else fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
+  if(ab.hammer)justiceHammerFx(t);else fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:(typeof psBeamCol==='function'?psBeamCol(ab):ab.deb?DEBC[ab.deb]:'#ffffff'),t:.3,m:.3});
   if(t.id){pvpHit(t,D*ab.m);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead){
    const old=t.db?.[ab.deb];applyDeb(t,ab.deb,ab.dd,D*ab.m*(ab.t==='dot'?.6:.25));
    const deb=t.db?.[ab.deb];
@@ -84,7 +84,7 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
   }return;
  case 'shot':actBreak();if(!ab.cone)aim(500);shoot(P.face,'big',D*ab.m,CL[hero.cls].bc||'#ffd97a',CL[hero.cls].gc||'#ff8a2e',ab.deb?{k:ab.deb,dd:ab.dd,dps:D*.3}:null);return;
  case 'volley':actBreak();if(!ab.cone)aim(500);for(let i=0;i<ab.n2;i++)shoot(P.face+(i-(ab.n2-1)/2)*ab.spread,ab.k2,D*ab.m,CL[hero.cls].bc,CL[hero.cls].gc);return;
- case 'beam':{actBreak();if(!ab.cone)aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:'#7dff6a',t:.5,m:.5});
+ case 'beam':{actBreak();if(!ab.cone)aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:(typeof psBeamCol==='function'?psBeamCol(ab,'#7dff6a'):'#7dff6a'),t:.5,m:.5});
   const segD=(px,py)=>{const vx=x2-P.x,vy=y2-P.y,l2=vx*vx+vy*vy,tt=Math.max(0,Math.min(1,((px-P.x)*vx+(py-P.y)*vy)/l2));return Math.hypot(P.x+vx*tt-px,P.y+vy*tt-py)};
   const mx=(P.x+x2)/2,my=(P.y+y2)/2,qr=ab.len/2+30;for(const m of sphMobs(mx,my,qr))if(!m.dead&&segD(m.x,m.y)<30+m.r&&losClear(P.x,P.y,m.x,m.y))hitMob(m,D*ab.m);for(const q of sphPeers(mx,my,qr))if(enemyPeer(q)&&segD(q.x,q.y)<30&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*ab.m);return}
  case 'blink':fxAdd({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});for(let i=0;i<11;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20);fxAdd({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});return;

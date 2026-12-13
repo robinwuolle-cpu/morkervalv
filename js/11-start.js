@@ -5511,7 +5511,7 @@ function drawCombatBody(actor,look,x,y,tm,mask,radius,mob,render,s,now,face){
 }}
 {const previous=drawPeerHero;drawPeerHero=function(q,tm){
  if(!q.dead&&!q.lk?.st&&combatMask(q,q.lk))
-  return drawHero(q.x,q.y,q.c,q.r,worldHeroLook(q.lk),q.f,q.wk,q.swing,0,0,q.dead,tm,q);
+  return drawHero(q.x,q.y,q.c,q.r,worldHeroLook(q.lk),q.f,q.wk,q.swing,q.spin||0,0,q.dead,tm,q);
  return previous.apply(this,arguments);
 }}
 {const previous=drawMob;drawMob=function(m,tm){

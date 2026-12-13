@@ -124,6 +124,7 @@ function onFx(m){const d=m.data||{};if(m.sameTab||!Z||!hero)return;
   if(o.k==='tp'){tpFx(x,y,num(o.x2),num(o.y2),ELC[o.e]?o.e:'arcane',0);continue}
   if(o.k==='lp'){emit(x,y,14,{e:'earth',sp:80,life:.5,size:6,smoke:1,add:false});continue}
   if(o.k==='land'){landFx(x,y,ELC[o.e]?o.e:'earth',0);continue}
+  if(o.k==='sp'){if(typeof peerSpellFx==='function')peerSpellFx(o,m);continue} /* spell-event: namn+egen effekt hos peers (js/peer-spells.js); äldre klienter ignorerar okänd kind */
   if(!NETK[o.k])continue;const f={k:o.k,x,y,r:Math.min(300,num(o.r,60)),c:o.c==='frost'?'frost':okC(o.c),t:Math.min(1.2,num(o.t,.4)),m:Math.min(1.2,num(o.t,.4)),rm:1};
   if(o.k==='beam'||o.k==='streak'){f.x1=x;f.y1=y;f.x2=num(o.x2);f.y2=num(o.y2)}fxAdd(f)}}
 function landFx(x,y,e,local){emit(x,y,30,{e:e==='nature'?'nature':'earth',sp:200,life:.6,size:7,flat:1});emit(x,y,16,{e:'earth',sp:90,life:.9,size:12,smoke:1,add:false,flat:1});fxAdd({k:'shock',x,y,r:130,c:(ELC[e]||ELC.earth)[1],t:.5,m:.5,rm:!local},{k:'decal',x,y,r:70,c:'#2a1a10',t:1.6,m:1.6,crack:1,rm:!local});addShake(7,x,y);if(local)netFx({k:'land',x,y,e})}
