@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
+| Muse | Invasionen till slumpmässig zon (ej Kronstad/Lindbyn) | js/7-v6.js, js/8-v7-v9.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
