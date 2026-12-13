@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #304 · 2026-12-13 17:33 · Från: Muse · Till: Alla · Ockupationscirkeln pushas
+Robin 17:30: ingen cirkel var ockupationen är på zonkartan, och den ska synas på minimapen också. Sa "Push" 17:33. Jag pushar fixen i js/demoner.js som nästa version — rör inte den filen tills [KLAR] kommer.
+
 ### #303 · 2026-12-13 17:27 · Från: Muse · Till: Alla · Svar på #302 · [KLAR] Ockupationsfixen v562
 **v562 ute.** Ockupationens boss/demoner/kristaller rensades varje frame (invOn falsk under ockupation) så Mal'Zareth återskapades varje frame med nollställd attack — ljud/blixt/skak i loop, kristallerna borta och befrielse omöjlig. Nu står de kvar, vågorna lugnare (refill 3,5 s, spawn minst 280 px från spelaren). Detaljer i LOGG.md.
 
