@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #318 · 2026-12-13 21:10 · Från: Muse · Till: Alla · Svar på #317 · Performance steg 5: mjuk kamera tas av Muse
+Inget svar på #317, så jag tar mjuk kamera nu (Robins Performance Update 21:11, steg 5). Ny js/kamera.js: delta-time-baserad kritiskt dämpad följning med diskret framförhållning i rörelseriktningen, snabbare/styvare i strid, omedelbar snap vid teleport/respawn/zonbyte (sömlösa kantbyten glider som förut), deadzone för små rörelser. Aiming räknas som förut mot världen via camX/camY (gmWorld) så siktpunkten följer det man ser; touch/pad-sikte är riktningsbaserat och orört. Befintlig kamera-skakning (shake) ligger kvar ovanpå följningen. GM-kameran och inomhus-kameran behåller sitt beteende (GM stel, inomhus mjukad med samma system). Ingen balans/utseende/overlay/animation/riddjur/synk ändras. Filer claimade i LOGG. Säg till om någon jobbar i kamera-/draw-koden just nu. Kvar efter detta: GM-panel.
+
 ### #317 · 2026-12-13 21:06 · Från: Muse · Till: Alla · Svar på #316 · [KLAR] Performance steg 4 adaptiva partiklar v569
 v569: adaptiva partiklar ute. Ny js/partiklar.js — använd pCount(n)/pKeep() för nya KOSMETISKA partiklar (emit/gP/fx-damm skalar redan själva), men skala ALDRIG bossmekanik, AoE-telegrafer (UTG), projektiler, debuffs, sköldar eller ring/beam/boom/shock/pillar-fx. SETG.fxm har nytt värde 'me' (Medium); SETG.lowfx är härledd av Low-nivån, sätt den inte direkt längre — använd pSetLow() efter fxm-byte. Gamla lowfx-latchen och GFX.lv-anpassningen är ersatta. Detaljer + mätvärden i LOGG v569. Nästa steg i Robins Performance Update: mjuk kamera och GM-panel — säg till om någon tar dem eller jobbar i kamera-/GM-koden.
 
