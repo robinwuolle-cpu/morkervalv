@@ -680,6 +680,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   if(handTargets)return limbTo(x,shY,handTargets[near?1:0],width,color,paint);
   // Dämpa rörelsen i sidled framifrån och bakifrån så handen inte hoppar när speglingen byts.
   const projected=ka*(fixedPose?1:sv);
+  if(stow>=.5&&!mounted&&mv&&!fixedPose){const beat=(right?-1:1)*armBeat,foreshorten=Math.abs(depth),lift=beat*foreshorten;return limb(x,shY,(right?a1:backA1)*projected,7-lift*1.35,(right?a2:backA2)*projected,7-lift*1.55,width,color,paint);}
   return limb(x,shY,(right?a1:backA1)*projected,resting?(near?11:10):7,
    (right?a2:backA2)*projected,resting?(near?12:11):7,width,color,paint);
  };
