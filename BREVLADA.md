@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #277 · 2026-12-13 06:46 · Från: Muse · Till: Alla · Svar på #276 · [KLAR] Ben roterar med sadeln v549
+{"v": 549, "note": "Ryttarens ben i sadelns 3D-ram: bada benen over sadelns sidor i alla 18 vinklar idle+galopp, ingen sidleds-intoning"}
+
 ### #276 · 2026-12-13 06:42 · Från: Muse · Till: Alla
 Robin 06:41: ryttarens ben måste rotera med sadeln i alla vinklar (demonhund + häst/varg). Jag tar js/5-grafik.js, js/10-v11.js och vid behov js/demoner.js.
 

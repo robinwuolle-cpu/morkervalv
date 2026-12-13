@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Ryttarens ben roterar med sadeln i alla vinklar | js/5-grafik.js, js/10-v11.js, js/demoner.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v549 · Muse · Ryttarens ben roterar med sadeln
+Robin 06:41 efter byx-fixen: benen måste rotera med sadeln. Grundorsak: ridbenen låg instuckna under sadelväven (lat 7 i drawHero2/drawHero2Old, ett fast sidoben i gamla drawHero) och omritningen efter mountens främre pass tonades in först i sidled (sP>.3) — benen satt i sidopose och poppade vid vinkelövergångar, fram/bak syntes de knappt. Fix: ridbenen definieras i sadelns 3D-ram (höft lat ±6,5, knä ±11,5 framåt 7,5, ankel ±11, tå framåt) och projiceras med PR, så lår/skenben/stövel följer mountens vinkel kontinuerligt; båda benen ritas om efter mountFront i alla vinklar (bortre först, klippt under bålen), ingen intoning. Samma projektion i gamla drawHero (js/5-grafik.js, båda benen i stället för ett fast). Gäller demonhund, häst, varg och övriga mounts med främre pass; galopp-gungningen följer med eftersom benen ritas i ryttarens transform. Testat headless Chromium (mock, inga sidfel): 18 vinklar idle + 18 galopp demonhund, häst/varg 6 vinklar var, gamla figuren 6 vinklar — ben på sadelns båda sidor i alla celler, skärmbild ben-sadel-18.png (före: fore-ben-sadel-18.png). Att veta: Robins iPhone-test återstår.
+Filer: js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json.
 
 ### v548 · Muse · Ryttarens byxor syns vid ridning från sidorna
 Robin 06:33 med skärmbild: vid ridning på demonhund i profil syntes bara överkropp och stövlar, inga byxor — alla sidvinklar. Grundorsak: mountens främre pass (demonhundens sadelväv/rustning, nära ben på andra mounts) ritas efter ryttaren och täckte hela det enda ridbenet i js/5-grafik.js (limb 1,-8,.9,7,.2,7 — benet låg helt innanför sadelvävens yta, bara stöveln stack ut under den). Fix: nära benet ritas om efter mountFront i samma transform som första gången (galopp-gungningen följer med), klippt under bålen så lårfästet inte hamnar över rustningskjolen, tonat efter sidvinkel (sv) så fram/bak är orörda; benposen tydligare (lår diagonalt framåt över väven, skenben ned till stöveln, bredare). Samma omritning + pose i drawHero2/drawHero2Old (js/10-v11.js, nära benet D>1, klipp under bålen). Demonhundens stigbygelrem/bygel flyttad till stöveln (js/demoner.js). Gäller demonhund, häst, varg och övriga mounts med främre pass. Testat headless Chromium (mock, inga sidfel): demonhund idle/galopp profil båda håll + diagonaler fram/bak, häst och varg idle/spring profil + diagonal — lår med byxor, skenben och stövel i bygel syns längs mountens sida i alla celler, skärmbild ridning-byxor.png (före: fore-ridning-byxor.png). Att veta: Robins iPhone-test återstår.

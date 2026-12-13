@@ -590,7 +590,17 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
     (nedan), i samma transform som forsta gang (galopp-gungningen foljer
     med), klippt under balen sa larfasset inte hamnar over rustningskjolen. */
  let rideLegT=null;
- if(mounted){rideLegT=g.getTransform?g.getTransform():null;drawFoot(limb(0,hipY,1.0,9,.1,10,5.4,pants),0)}
+ /* Robin 06:41: ridbenen roterar med sadeln — bada benen projicerade ur
+    sadelns ram (lat/fwd/h som drawHero2) i stallet for ett fast sidoben.
+    Lokal x ar speglad med L, darfor delas skarm-X med L. */
+ const rideLegs=()=>{const cf=Math.cos(f),pts=[];
+  for(const sd of[-1,1]){const P3=(lat,fwd,h)=>{const D=fwd*depth-lat*cf;return[(lat*depth+fwd*cf)/L,(31-h)*.75-8+D*.2,D]};
+   pts.push({sd,hip:P3(sd*6.5,-1,31),kn:P3(sd*11.5,7.5,22),an:P3(sd*11,3.5,9),to:P3(sd*11,9,7.5)})}
+  return pts.sort((u,v)=>u.hip[2]-v.hip[2])};
+ const drawRideLeg=l=>{const cap=(a,b,w,col)=>{g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke()};
+  cap(l.hip,l.kn,5.4,pants);cap(l.kn,l.an,4.6,pants);
+  const bt=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];cap(bt,l.an,5.2,bootc);cap(l.an,l.to,4.4,bootc)};
+ if(mounted){rideLegT=g.getTransform?g.getTransform():null;for(const l of rideLegs())drawRideLeg(l)}
  else if(resting){
   for(const [x,a1,l1,a2,l2,col] of [[-2,relaxed?1.42:1.9,8,relaxed?1.52:.35,5,shadeC(pants,-.2)],[2,1.2,9,1.65,11,pants]]){
    const thigh=lk.vaultRise?4.4+(l1-4.4)*resting:l1;
@@ -892,9 +902,9 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}
- if(mounted&&rideLegT&&sv>.3){g.save();g.setTransform(rideLegT);g.globalAlpha*=Math.min(1,(sv-.3)/.35);
-  g.beginPath();g.rect(-40,-10,80,64);g.clip();
-  drawFoot(limb(0,hipY,1.0,9,.1,10,5.4,pants),0);g.restore()}
+ if(mounted&&rideLegT){g.save();g.setTransform(rideLegT);
+  g.beginPath();g.rect(-44,-10,88,68);g.clip();
+  for(const l of rideLegs())drawRideLeg(l);g.restore()}
  if(bagPose){
   g.save();g.setTransform(M0);
   drawBagProp(bagPose,tm);
