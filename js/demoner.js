@@ -1681,6 +1681,7 @@ const I2={doc:null,unsub:null,credit:0,creditK:-1,lastN:0,chanT:0,chanOn:0,implo
 const inv2Ref=()=>db?db.doc('event/inv2'):null;
 const occ=()=>I2.doc&&I2.doc.occ&&I2.doc.occ.until>Date.now()?I2.doc.occ:null;
 const occHere=()=>{const o=occ();return o&&Z&&Z.z===o.z?o:null};
+window.__occHere=occHere; /* 7-v6 stadraden maste veta att ockupationen ager m.ev-mobsen har */
 const invActive=()=>invOn()||!!occHere();
 const bossKey=()=>{const o=occ();return o?'occ'+o.k:'inv'+evKey()};
 const bossDoc=()=>{const d=I2.doc;if(!d)return null;const o=occ();return o||(d.k===evKey()?d:null)};
@@ -1984,10 +1985,11 @@ function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
   m.aggro=1;mobs.push(m)}
  /* demonvågor under ockupation */
  I2.occSpawnT-=dt;
- if(I2.occSpawnT<=0&&P.dead<=0&&mobs.filter(m=>m.ev&&m.dk!=='kristall').length<10){I2.occSpawnT=1.6;
-  const a=Math.random()*6.28,r=190+Math.random()*410,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;
-  if(!blocked(x,y,20)&&!inWater(x,y)&&Math.hypot(x-P.x,y-P.y)>=210){const m=mkMobFrom(3,Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});
-   m.ev=1;demonize(m,DKINDS[Math.random()*DKINDS.length|0]);mobs.push(m)}}}
+ if(I2.occSpawnT<=0&&P.dead<=0&&mobs.filter(m=>m.ev&&m.dk!=='kristall').length<10){I2.occSpawnT=3.5; /* lugnare refill, Robin 2026-12-13 */
+  for(let i=0;i<8;i++){const a=Math.random()*6.28,r=190+Math.random()*410,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;
+   if(blocked(x,y,20)||inWater(x,y)||Math.hypot(x-P.x,y-P.y)<280)continue;
+   const m=mkMobFrom(3,Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});
+   m.ev=1;demonize(m,DKINDS[Math.random()*DKINDS.length|0]);mobs.push(m);break}}}
 /* invasionens kill-räknare speglas till inv2-dokumentet (för ockupationsbeslut) */
 setInterval(()=>{if(!db||!uid||!evOn())return;const n=evTotal();
  if(I2.doc&&I2.doc.k===evKey()&&(I2.doc.n||0)>=n&&I2.doc.z===evZone())return;

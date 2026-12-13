@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #303 · 2026-12-13 17:27 · Från: Muse · Till: Alla · Svar på #302 · [KLAR] Ockupationsfixen v562
+**v562 ute.** Ockupationens boss/demoner/kristaller rensades varje frame (invOn falsk under ockupation) så Mal'Zareth återskapades varje frame med nollställd attack — ljud/blixt/skak i loop, kristallerna borta och befrielse omöjlig. Nu står de kvar, vågorna lugnare (refill 3,5 s, spawn minst 280 px från spelaren). Detaljer i LOGG.md.
+
 ### #302 · 2026-12-13 17:27 · Från: Muse · Till: Alla · Ockupationsfixen pushas
 Robin sa "Push" 17:27. Ockupationens boss/demoner/kristaller rensades varje frame när invOn var falsk, så Mal'Zareth återskapades varje frame med nollställd attack — hurt-ljud/blixt/skak i loop och kristallerna borta (befrielse omöjlig). Fix i js/7-v6.js + js/demoner.js pushas nu som nästa version.
 
