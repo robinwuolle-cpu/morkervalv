@@ -25,6 +25,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -60,9 +61,6 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-
-### v505 · ChatGPT · Stabil ridarm
-Höger vapenarm använder fast nedåtriktad pose vid ridning, oberoende av steganimation. Visuellt test återstår.
 
 ### v504 · 2026-12-13 · Muse
 **Kategorier:** Grafik 2D
