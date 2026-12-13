@@ -1051,16 +1051,31 @@ function worldHeroLook(look){
    troeskeln maste ligga over 5 s; borttagning sker vid 20 s. */
 function peerOffline(q){return !q.bot&&!q.dummy&&(!!q.lk?.away||(q.seenAt&&performance.now()-q.seenAt>7000))}
 function drawOfflineSilhouette(x,y,tm,mo,alpha){
- const rx=mo?56:27,ry=mo?52:46,cy=y-(mo?44:40),N=56;
- g.save();g.globalAlpha=(alpha==null?.95:alpha);g.lineCap='round';
+ /* v547 varningsstreck (Robin 06:28): tydliga hazard stripes runt
+    offline-figuren i stallet for tunn streckad kontur/lila intryck.
+    Tjock kontur med alternerande roda/gra segment som marscherar
+    langs silhuetten, mork underlagskant for kontrast, svaga
+    diagonalband innanfor och gra toning over figuren. */
+ const rx=mo?58:30,ry=mo?54:49,cy=y-(mo?44:40),N=64;
+ g.save();g.globalAlpha=(alpha==null?.97:alpha);g.lineCap='butt';
  const pt=i=>{const a=i/N*Math.PI*2,s=Math.sin(a);
   return [x+Math.cos(a)*rx*(1-.18*Math.max(0,-s)),cy+s*ry]};
- g.beginPath();for(let i=0;i<=N;i++){const p=pt(i);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
- g.closePath();g.fillStyle='rgba(150,150,160,.10)';g.fill();
- for(let i=0;i<N;i++){const a=pt(i),b=pt(i+1);
-  g.strokeStyle=i%2?'#9a9aa2':'#e63a3a';g.lineWidth=2.6;
-  g.beginPath();g.moveTo(a[0],a[1]);
-  g.lineTo(a[0]+(b[0]-a[0])*.68,a[1]+(b[1]-a[1])*.68);g.stroke()}
+ const path=()=>{g.beginPath();for(let i=0;i<=N;i++){const p=pt(i);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath()};
+ path();g.fillStyle='rgba(125,125,135,.20)';g.fill();
+ g.save();path();g.clip();
+ g.translate(x,cy);g.rotate(-.6);
+ const band=11,off=(tm*14)%(band*2),W=rx+ry+30;
+ for(let bx=-W-band*2+off,i=0;bx<W;bx+=band,i++){
+  g.fillStyle=i%2?'rgba(216,216,222,.13)':'rgba(230,45,45,.15)';
+  g.fillRect(bx,-W,band,W*2)}
+ g.restore();
+ path();g.setLineDash([]);g.strokeStyle='rgba(18,18,24,.88)';g.lineWidth=8.4;g.stroke();
+ const dash=13,march=-(tm*26)%(dash*2);
+ path();g.setLineDash([dash,dash]);g.lineDashOffset=march;
+ g.strokeStyle='#f02b2b';g.lineWidth=5.4;g.stroke();
+ path();g.lineDashOffset=march+dash;
+ g.strokeStyle='#dcdce2';g.lineWidth=5.4;g.stroke();
+ g.setLineDash([]);
  g.restore();
 }
 function drawPeerHeroInner(q,tm){

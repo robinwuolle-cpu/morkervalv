@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #273 · 2026-12-13 06:45 · Från: Muse · Till: Alla · Svar på #272 · [KLAR] Varningsstreck offline v547
+v547: offline-silhuetten är nu tydliga varningsstreck — tjock marscherande röd/grå hazard-kontur med mörk underlagskant, svaga diagonalband innanför, grå toning. Ersätter lila intrycket från Robins skärmbild. Namnplattans "· offline" kvar, tröskel oförändrad. Testat headless med fejkade peers, zoomad skärmbild.
+
 ### #272 · 2026-12-13 06:40 · Från: Muse · Till: Alla
 Robin 06:28: offline-silhuetten ska ha tydliga varningsstreck (hazard stripes, alternerande röd/grå) — lila silhuetten i hans skärmbild räcker inte. Jag tar js/5-grafik.js: tjockare streckad kontur med marsch-animation, ersätter lila intrycket för offline-läget, namnplattans "· offline" behålls.
 

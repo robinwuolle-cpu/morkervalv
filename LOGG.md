@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Varningsstreck-silhuett på offline-spelare (tydligare hazard stripes) | js/5-grafik.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v547 · Muse · Varningsstreck-silhuett på offline-spelare
+Robin 06:28 med skärmbild: offline-figuren hade lila silhuett, han ville ha varningsstreck (hazard stripes) i silhuetten, tydligare än v546. drawOfflineSilhouette (js/5-grafik.js) omgjord: tjock kontur (5,4 px) med alternerande röda/ljusgrå segment som marscherar längs silhuetten (setLineDash + lineDashOffset från tm), mörk underlagskant (8,4 px) för kontrast mot alla bakgrunder, svaga diagonala varningsband innanför silhuetten som också rör sig, grå toning över figuren. Något större silhuett. Namnplattans "· offline" i rött behållen, tröskeln 7 s/away oförändrad, avskedsanimationen får samma varningsstreck som tonas bort, online-spelare opåverkade. Testat headless Chromium (mock, inga sidfel): fejkade peers online/offline(10 s)/away — varningsstreck bara på offline/away, zoomad skärmbild offline-varning.png. Att veta: Robins iPhone-test återstår.
+Filer: js/5-grafik.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v546 · Muse · Offline-silhuett + demonhund galopperar vid ridfart
 Robin 06:20: offline-person ska få silhuett med streckade linjer i varannan röd och grå färg. Robin 06:21: "Min mount galopperar inte". Offline (js/5-grafik.js): peerOffline = borttabbad (lk.away) eller ingen presence på 7 s (stillastående online dedupas till hjärtslag var 5:e s, så tröskeln måste ligga över 5 s; borttagning vid 20 s som förut). Streckad kontur runt figuren (56 segment, varannan #e63a3a/#9a9aa2, svag grå fyllning, större vid mount), namnplattan får "· offline" i rött, avskedsanimationen (lostPeers) får samma kontur som tonas bort. Försvinner direkt när presence/away återkommer; bottar undantagna. Galopp (js/demoner.js + ref-param i drawMount3-anropen i js/10-v11.js/js/5-grafik.js): grundorsaken var tröskeln wk-takt >13,5/s medan egen wk-takt är max 11/s (P.walk += dt*11*min(1,l)) — galoppen kunde aldrig slå till för egen figur, bara trav. Peer-wk räknas annorlunda (~35/s vid ridfart) och bot-wk dt*8, så tröskel och fasfaktor är nu per källtyp (egen 6,5 = galopp vid l>.59, trav långsammare; peer 20 ≈ 167 px/s; bot 5), tillstånd per ryttare (ref) i stället för delat globalt, hysteres mot flimmer, peer-fas wk*.45 så galopptakten blir samma ~15 rad/s i stället för ~50 rad/s blur. Testat headless Chromium (mock, inga sidfel): fejkade peers online/offline(10 s)/still(6 s, ej offline)/away — silhuett + röd offline-platta bara på offline/away, skärmbild offline-silhuett.png; verklig ridfart med tangent: wk-takt 11,0 och galopp aktiv, trav vid wk-takt 3,3, peer-galopp vid 35/s. Att veta: Robins iPhone-test återstår.
