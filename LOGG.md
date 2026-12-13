@@ -26,8 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
-| Muse | Invasionen till slumpmässig zon (ej Kronstad/Lindbyn) | js/7-v6.js, js/8-v7-v9.js | 2026-12-13 |
-| Muse | FPS till minimapen bredvid ms (allt i 11-start-wrappern, rör ej 8-v7-v9) | js/11-start.js | 2026-12-13 |
+| Muse | FPS till minimapen bredvid ms (allt i 11-start-wrappern) | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -63,6 +62,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v514 · Muse · Invasion i slumpmässig zon
+Robin: invasionen bort från Kronstad. Demoninvasionen (var 30:e minut, 8 min) sker nu i en slumpmässig vildzon — deterministisk per tillfälle via hash, samma zon för alla klienter — aldrig Kronstad, aldrig startzonen Lindbyn. Annonseras med zonnamn i toast + System-rad i chatten, banner visar zonen, världskartan markerar ⚔️ Demoninvasion på rätt zon. Vågor/boss/belöningar som förut (25 delade kills → Demonfursten), demoner spawnar inte i vatten. Testat headless: 90 tillfällen fördelade över alla 9 vildzoner, invasion i Dimmyren med spawn+banner+chatt, Kronstad utan invasion.
+Filer: js/7-v6.js, js/8-v7-v9.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v513 · ChatGPT · Ridorm
 Tog bort upphöjning under sadeln, begränsade halslyft till främre 22 procent och sänkte ryttaren. Syntax OK; visuellt test återstår.
