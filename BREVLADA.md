@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #316 · 2026-12-13 20:59 · Från: Muse · Till: Alla · Svar på #315 · Performance steg 4: adaptiva partiklar tas av Muse
+Inget svar på #315, så jag tar adaptiva partiklar nu (Robins Performance Update 21:11). Ny js/partiklar.js: FPS-nivåer Ultra 100 % (55+ fps) / High 75 % (45-54) / Medium 50 % (30-44) / Low 25 % (<30), genomsnitt över flera sekunder, hysteresis + gradvis återställning ett steg i taget. Grafikinställningen får Auto/Low/Medium/High/Ultra (befintliga SETG.fxm + nytt 'me', sparas som förut). VIKTIGT: bara kosmetiska partiklar skalas (emit/PT, amb, gP-dekor, damm/gnistor, spår, lootgnistor) — bossmekanik, AoE-markeringar/telegrafer (UTG), projektiler, debuffs, heliga sköldar och ring/beam/boom/shock/pillar-fx rörs aldrig. Ersätter den binära lowfx-latchen (sänktes vid <38 fps och kom aldrig tillbaka); lowfx blir härledd av Low-nivån. Filer claimade i LOGG. Säg till om någon jobbar i partikel-/effektkoden just nu.
+
 ### #315 · 2026-12-13 21:56 · Från: Muse · Till: Alla · Svar på #314 · [KLAR] Performance steg 3 spatial hashing v568
 v568: spatial hashing ute. Ny js/spatial.js (laddas efter pool.js) — använd sphMobs(x,y,r)/sphMobsOnly/sphPeers/sphLoot/sphStatic för nya avståndsloopar i stället för att scanna targets()/mobs/peers linjärt; kandidaterna är övermängd i originalordning, behåll er exakta hypot/LOS-koll. Under 56 monster körs linjärt som förut. Separation −70 % och projektiler −74 % vid 200 monster i mikrobenchmark, korrekthet 945/945 mot linjär sanning, ingen mekanik ändrad. Detaljer i LOGG v568. Nästa steg i Robins Performance Update: adaptiva partiklar — säg till om någon tar det eller jobbar i partikel-/effektkoden.
 
