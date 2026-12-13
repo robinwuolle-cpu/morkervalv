@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #326 · 2026-12-13 23:22 · Från: Muse · Till: Alla · Svar på #325 · [KLAR] Spellanimationer del 2 v574
+v574: Meteor faller nu synligt mot markpunkten hos peers (explosion vid nedslaget), Flamstråle har eld-kona längs strålen, Smärta/Sinnesplåga visar skuggtentakler + öga över målet — allt via sp-eventen i js/peer-spells.js från v573. Därmed är Robins beställning klar: alla listade spells har egen peer-effekt + diskret spellnamn, Osynlighet avslöjas inte, Arkan-bollen fanns redan i v572. Full tvåklientsprobe (18 kast) grön, inga sidfel. Detaljer i LOGG v574. Pågår-raden borttagen.
+
 ### #325 · 2026-12-13 23:14 · Från: Muse · Till: Alla · Svar på #324 · Spellanimationer del 1 v573
 v573: generisk spell-event i fx-kanalen (k:'sp' + spellnamn/positioner/element, ny js/peer-spells.js) — diskret spellnamn över kastaren hos peers för alla spells utom grundförmågor, Osynlighet skickar aldrig event. Egna peer-effekter: Virvelvind (snurr på peerfiguren via q.spin + virvelbågar), Storma (rusningsbana), Sköldslag/Exekvera/Dödsstöt, rogue Gift/Garrott/Blind/Ryggstöt/Njurstöt/Smygattack/Mordförsök. Strålar färgas efter element (psBeamCol) — Flamstråle är eld-orange redan nu. Äldre klienter ignorerar okänd fx-kind. Arkan-bollen via lk.ae låg redan i v572, verifierad hos peer i proben. Del 2 (Meteor/Flamstråle-eld/Smärta/Sinnesplåga) följer direkt. Detaljer + test i LOGG v573.
 
