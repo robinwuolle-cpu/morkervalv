@@ -81,7 +81,7 @@ function eshTick(dt){if(!ESH.length)return;for(const s of ESH){s.x+=s.vx*dt;s.y+
 function drawEsh(){for(const s of ESH){g.fillStyle=s.c;g.shadowColor=s.c;g.shadowBlur=SETG.lowfx?0:10;g.beginPath();g.arc(s.x,s.y-18,5,0,7);g.fill()}g.shadowBlur=0}
 function healTick(m,dt){if(m.role!=='heal'||m.dead||!m.aggro)return;m.hcd=(m.hcd==null?2:m.hcd)-dt;if(m.hcd>0)return;m.hcd=3.2;let b=null,bf=.85;for(const o of mobs){if(o===m||o.dead||o.wb||o.raidb)continue;if(Math.hypot(o.x-m.x,o.y-m.y)>260)continue;const f=o.hp/o.mhp;if(f<bf){bf=f;b=o}}if(!b)return;const h=b.mhp*.12;b.hp=Math.min(b.mhp,b.hp+h);pop(b.x,b.y-b.r*2-24,'+'+Math.round(h),'#7dff6a');fxAdd({k:'beam',x1:m.x,y1:m.y-20,x2:b.x,y2:b.y-20,c:'#7dff6a',t:.4,m:.4})}
 /* ---------- 10 kritiska träffar, 11 statusikoner, 12 stridslogg ---------- */
-function critFx(m,d){if(SETG.lowfx)return;const big=d>S.dmg*3;addShake(big?7:3.5);fxAdd({k:'ring',x:m.x,y:m.y,r:big?60:36,c:'#ffd34d',t:.3,m:.3});if(big)pop(m.x,m.y-m.r*2-40,'KRITISK!','#ff8a1e')}
+function critFx(m,d){/* kritisk feedback visas alltid, även på Low */const big=d>S.dmg*3;addShake(big?7:3.5);fxAdd({k:'ring',x:m.x,y:m.y,r:big?60:36,c:'#ffd34d',t:.3,m:.3});if(big)pop(m.x,m.y-m.r*2-40,'KRITISK!','#ff8a1e')}
 const vis10=o=>o.x>camX-90&&o.x<camX+W+90&&o.y>camY-90&&o.y<camY+H+140;
 function drawMobIcons(){g.save();g.textAlign='center';g.font='800 9px "Alegreya Sans",sans-serif';for(const m of mobs){if(m.dead||!vis10(m))continue;const ks=m.db?Object.keys(m.db):[];if(ks.length){let x0=m.x-(ks.length-1)*7;const y=m.y-m.r*5-52;
   for(const k of ks){g.fillStyle='#000b';g.beginPath();g.arc(x0,y,6.5,0,7);g.fill();g.fillStyle=DEBC[k]||'#fff';g.beginPath();g.arc(x0,y,5.2,0,7);g.fill();g.fillStyle='#000';g.fillText(DEBI[k]||'',x0,y+3.2);x0+=14}}
@@ -190,7 +190,7 @@ PANELS.rseason=T2=>{T2.textContent='Riftsäsong '+monthKey();const x=X10();riftS
 /* ---------- 26 spår ---------- */
 let TRP=[];const lastPos=new Map();
 function trailGive(k){if(!TRAILS[k])return;const x=X10();if(x.tr.includes(k))return;x.tr.push(k);if(!x.trs)x.trs=k;msg('Nytt spår: '+TRAILS[k].n+'!');dirty=1}
-function trailTick(dt){const add=(x,y,k)=>{if(TRP.length>200||SETG.lowfx&&Math.random()<.5)return;const c=TRAILS[k].c,p=poolGet('trp');p.x=x+(Math.random()-.5)*12;p.y=y+(Math.random()-.5)*5;p.t=.9;p.m=.9;p.c=c[Math.random()*c.length|0];TRP.push(p)};
+function trailTick(dt){const add=(x,y,k)=>{if(TRP.length>200||!pKeep())return;const c=TRAILS[k].c,p=poolGet('trp');p.x=x+(Math.random()-.5)*12;p.y=y+(Math.random()-.5)*5;p.t=.9;p.m=.9;p.c=c[Math.random()*c.length|0];TRP.push(p)};
  const chk=(id,x,y,k)=>{const lp=lastPos.get(id);if(!lp){lastPos.set(id,{x,y});return}const d=Math.hypot(x-lp.x,y-lp.y);if(d>200){lastPos.set(id,{x,y});return}if(d>13){add(x,y,k);lastPos.set(id,{x,y})}};
  const me=X10().trs;if(me&&TRAILS[me]&&P.dead<=0)chk('me',P.x,P.y,me);for(const q of peers.values())if(q.z===Z.z&&q.lk&&TRAILS[q.lk.tr])chk(q.id,q.x,q.y,q.lk.tr);
  for(const p of TRP){p.t-=dt;p.y-=dt*5}if(TRP.length)poolSweep('trp',TRP,p=>p.t>0)}

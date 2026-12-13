@@ -53,7 +53,10 @@ function poolClear(cat,arr){
    objektet återanvänds i stället för att allokeras om och om igen. */
 function fxAdd(){
  for(let i=0;i<arguments.length;i++){
-  const src=arguments[i],o=poolGet('fx');
+  const src=arguments[i];
+  /* adaptiva partiklar: bara kosmetiskt damm/gnistor skalas, aldrig ring/beam/boom/shock/pillar/puff */
+  if((src.k==='dust'||src.k==='spark')&&typeof pKeep==='function'&&!pKeep())continue;
+  const o=poolGet('fx');
   for(const k in src)o[k]=src[k];
   fx.push(o);
  }

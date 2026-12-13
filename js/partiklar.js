@@ -1,0 +1,65 @@
+/* Mörkervalv · partiklar — adaptiva partikeleffekter (Performance Update steg 4)
+   FPS-nivåer för KOSMETISKA partiklar: Ultra 100 % (55+ fps), High 75 % (45-54),
+   Medium 50 % (30-44), Low 25 % (<30). Spelarens val i grafikinställningarna
+   (SETG.fxm: auto/lo/me/hi/ul, sparas i mv-set som förut); Auto följer
+   genomsnittlig FPS över flera sekunder med hysteresis (upp-trösklar 58/48/33
+   mot ned-trösklar 55/45/30), ett steg i taget och gradvis skal-återställning,
+   så nivån aldrig växlar konstant fram och tillbaka.
+   VIKTIGT: bara kosmetiska partiklar skalas via pCount()/pKeep() i choke-points
+   (emit/PT, amb, gP-dekor, fx damm/gnistor, spår, lootgnistor, kritter).
+   Bossmekanik, AoE-markeringar/telegrafer (UTG), projektiler, debuffs,
+   heliga sköldar (SHD) och ring/beam/boom/shock/pillar/cone-fx rörs ALDRIG —
+   de går inte genom de här grindarna. Vid tvivel: behåll effekten oskalad.
+   SETG.lowfx är härledd: 1 bara på Low-nivån (DPR/skuggor som förut på låga
+   effekter), annars 0. Ersätter den gamla binära latchen som sänkte till låga
+   effekter vid <38 fps och aldrig återställde. Inga nya beroenden; samspelar
+   med js/pool.js (poolade objekt skapas bara för partiklar som släpps igenom). */
+const PTIER={lo:{i:0,s:.25,n:'Low'},me:{i:1,s:.5,n:'Medium'},hi:{i:2,s:.75,n:'High'},ul:{i:3,s:1,n:'Ultra'}};
+const PTIER_K=['lo','me','hi','ul'];
+const PADAPT={tier:'ul',scale:1,fps:60,downT:0,upT:0,cool:0,changes:0};
+function pMode(){try{const m=typeof SETG!=='undefined'&&SETG.fxm;return PTIER[m]?m:'auto'}catch(e){return'auto'}}
+function pTier(){const m=pMode();return m==='auto'?PADAPT.tier:m}
+function pScale(){const m=pMode();return m==='auto'?PADAPT.scale:PTIER[m].s}
+/* Skala ett antal kosmetiska partiklar; stokastisk avrundning så små utsläpp
+   (1-2 st) också följer andelen över tid i stället för att alltid bli 0/1. */
+function pCount(n){const s=pScale();if(s>=1)return n;const v=n*s;return Math.floor(v)+(Math.random()<v%1?1:0)}
+/* Grind för en enstaka kosmetisk partikel. */
+function pKeep(){return Math.random()<pScale()}
+function pReset(){PADAPT.tier='ul';PADAPT.scale=1;PADAPT.downT=0;PADAPT.upT=0;PADAPT.cool=0}
+/* lowfx följer Low-nivån; resize bara vid faktiskt byte (DPR ändras). */
+function pSetLow(){
+ if(typeof SETG==='undefined')return;
+ const lo=pTier()==='lo'?1:0;
+ if(SETG.lowfx!==lo){SETG.lowfx=lo;if(typeof resize==='function')try{resize()}catch(e){}}
+}
+/* Kallas varje frame från perfTick (js/8-v7-v9.js) med verklig frame-tid och
+   momentan FPS. Genomsnittet är ett exponentiellt medelvärde med ~1,5 s
+   tidskonstant (effektivt fönster flera sekunder). Ned ett steg efter 1,2 s
+   under tröskeln, upp ett steg efter 4 s över upp-tröskeln, med cooldown —
+   återställningen är alltså gradvis (Low->Medium->High->Ultra) och en kort
+   FPS-dipp eller topp byter aldrig nivå. Skalan glider mot nivåns värde
+   (snabbare ned än upp) så mängden inte poppar. */
+function pTick(rdt,fpsInst){
+ if(rdt<=0||!(fpsInst>0))return;
+ PADAPT.fps+=(fpsInst-PADAPT.fps)*(1-Math.exp(-rdt/1.5));
+ if(pMode()!=='auto')return;
+ const f=PADAPT.fps,i=PTIER[PADAPT.tier].i;
+ PADAPT.cool=Math.max(0,PADAPT.cool-rdt);
+ let want;
+ if(f<30)want=0;
+ else if(f<45)want=Math.min(i,1);
+ else if(f<48)want=Math.min(i,2);
+ else if(f<55)want=2;
+ else if(f<58)want=Math.max(i,2);
+ else want=3;
+ if(want<i){
+  PADAPT.upT=0;PADAPT.downT+=rdt;
+  if(PADAPT.downT>=1.2&&PADAPT.cool<=0){PADAPT.tier=PTIER_K[i-1];PADAPT.downT=0;PADAPT.cool=1.2;PADAPT.changes++;pSetLow()}
+ }else if(want>i){
+  PADAPT.downT=0;PADAPT.upT+=rdt;
+  if(PADAPT.upT>=4&&PADAPT.cool<=0){PADAPT.tier=PTIER_K[i+1];PADAPT.upT=0;PADAPT.cool=2;PADAPT.changes++;pSetLow()}
+ }else{PADAPT.downT=0;PADAPT.upT=0}
+ const target=PTIER[PADAPT.tier].s;
+ PADAPT.scale+=(target-PADAPT.scale)*(1-Math.exp(-rdt*(target<PADAPT.scale?1.8:.35)));
+ if(Math.abs(target-PADAPT.scale)<.005)PADAPT.scale=target;
+}

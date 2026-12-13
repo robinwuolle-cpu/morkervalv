@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=568;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=569;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3575,7 +3575,7 @@ const GFX={lv:2,ftA:16,lowT:0,hiT:0,lastNow:0,wp:[],dec:[],amb:[],crit:[],lights
 let GFX_EX='';
 const isPC=()=>document.body.classList.contains('pc');
 // kvalitet: 0 låg, 1 medel, 2 hög, 3 ultra. Auto = medel på mobil, hög på dator, sänks om spelet hackar
-var GQ=function(){if(typeof SETG==='undefined')return 1;if(SETG.lowfx)return 0;if(SETG.fxm==='ul')return 3;if(SETG.fxm==='hi')return 2;return Math.min(GFX.lv,isPC()?2:1)};
+var GQ=function(){if(typeof SETG==='undefined')return 1;const m=SETG.fxm;if(m==='lo'||SETG.lowfx)return 0;if(m==='ul')return 3;if(m==='hi')return 2;if(m==='me')return 1;return Math.min(PTIER[pTier()].i,isPC()?2:1)};/* adaptiva partiklar: Auto följer FPS-nivån, tak som förut per enhet */
 function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.25;if(SETG.fxm==='ul')return 3;return 2}
 const GCAP=[0,140,300,450];
 const ghash=(x,y)=>(((x*73856093)^(y*19349663))>>>0);
@@ -3591,10 +3591,10 @@ function gRed(){const w=Math.round(W),h=Math.round(H);if(GFX.redC&&GFX.redC.widt
 function gGrain(){if(GFX.grainC)return GFX.grainC;const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=120+Math.random()*100;d.data[i]=v;d.data[i+1]=v*.85;d.data[i+2]=v*.6;d.data[i+3]=40}x.putImageData(d,0,0);return GFX.grainC=s}
 
 /* ---------- partiklar ---------- */
-function gP(o){const q=GQ();if(!q||GFX.wp.length>=GCAP[q])return;const p=poolGet('wp');p.vx=0;p.vy=0;p.g=0;p.t=.6;p.m=.6;p.s=3;p.c='#fff';p.k='dot';p.r=0;p.vr=0;p.lt=0;Object.assign(p,o);GFX.wp.push(p)}
+function gP(o){const q=GQ();/* slash/ring/rune/plus = vapen-/spelläsbarhet, skalas aldrig; övrig dekor följer partikelnivån */if(o.k!=='slash'&&o.k!=='ring'&&o.k!=='rune'&&o.k!=='plus'&&!pKeep())return;if(GFX.wp.length>=(GCAP[q]||110))return;const p=poolGet('wp');p.vx=0;p.vy=0;p.g=0;p.t=.6;p.m=.6;p.s=3;p.c='#fff';p.k='dot';p.r=0;p.vr=0;p.lt=0;Object.assign(p,o);GFX.wp.push(p)}
 function gLight(x,y,r,c,a){const o=poolGet('lights');o.x=x;o.y=y;o.r=r;o.c=c;o.a=a;GFX.lights.push(o)}
-function gDec(o){const q=GQ();if(!q)return;if(GFX.dec.length>(q>=2?60:30))poolRel('dec',GFX.dec.shift());const d=poolGet('dec');d.t=10;d.m=10;d.a=0;d.r=10;Object.assign(d,o);GFX.dec.push(d)}
-function gElFx(x,y,el,n){const E=ELC[el]||ELC.phys,R=Math.random;n=n||6;
+function gDec(o){const q=GQ();if(!q)return;if(o.k!=='corpse'&&!pKeep())return;if(GFX.dec.length>(q>=2?60:30))poolRel('dec',GFX.dec.shift());const d=poolGet('dec');d.t=10;d.m=10;d.a=0;d.r=10;Object.assign(d,o);GFX.dec.push(d)}
+function gElFx(x,y,el,n){const E=ELC[el]||ELC.phys,R=Math.random;n=Math.max(1,pCount(n||6));
  for(let i=0;i<n;i++){const a=R()*6.28,sp=40+R()*110;
   if(el==='fire')gP({x,y,vx:Math.cos(a)*sp*.5,vy:-40-R()*90,t:.5+R()*.4,c:E[R()<.5?0:1],s:2+R()*2,glow:1});
   else if(el==='frost')gP({x,y,vx:Math.cos(a)*sp,vy:-60-R()*60,g:420,t:.6,c:E[R()<.5?0:1],k:'shard',s:3+R()*3,r:a,vr:(R()-.5)*12});
@@ -3745,7 +3745,7 @@ function gAmbDraw(tm){const q=GQ();if(!q||!GFX.amb.length)return;g.save();
   else if(a.k==='cloud'){g.drawImage(spr('#ffffff'),a.x-a.s*4,a.y-a.s*2,a.s*8,a.s*4)}
   else{g.fillStyle=a.c;g.fillRect(a.x,a.y,a.s,a.s)}}
  g.restore()}
-function gAmbStep(dt){const q=GQ(),th=gTheme(),k=th.amb,R=Math.random;const want=!q||!k?0:[0,16,32,46][q]*(k==='cloud'?.25:1);
+function gAmbStep(dt){const q=GQ(),th=gTheme(),k=th.amb,R=Math.random;const want=!k?0:Math.round((q?[0,16,32,46][q]:16)*pScale()*(k==='cloud'?.25:1));
  const dx=camX-GFX.camX0,dy=camY-GFX.camY0;GFX.camX0=camX;GFX.camY0=camY;const jump=Math.abs(dx)>300||Math.abs(dy)>300;
  while(GFX.amb.length<want){const col={leaf:['#c8762a','#9a5a1a','#d8a03a','#6a8a2a'][R()*4|0],ember:R()<.5?'#ff9a2e':'#ffcf6a',firefly:'#d8ff6a',sand:'rgba(240,210,150,.6)',dust:'rgba(230,220,200,.5)',snow:'#fff',bubble:'#bff0ff',cloud:'#fff'}[k];
   const a2=poolGet('amb');a2.k=k;a2.x=R()*W;a2.y=k==='ember'||k==='bubble'?H+10:R()*H;a2.vx=0;a2.vy=0;a2.t=0;a2.m=4+R()*6;a2.c=col;a2.s=1+R()*2.4;a2.r=R()*6;a2.ph=R()*6;a2.al=k==='dust'?.5:k==='cloud'?.18:.85;GFX.amb.push(a2)}
@@ -3766,7 +3766,7 @@ function gAmbStep(dt){const q=GQ(),th=gTheme(),k=th.amb,R=Math.random;const want
 let gfxPrev=new Set();
 function gfxUpdate(dt){if(!hero||!Z)return;const now=performance.now(),rdt=GFX.lastNow?Math.min(.1,(now-GFX.lastNow)/1000):dt;GFX.lastNow=now;
  // stabil bildfrekvens: sänk effekterna automatiskt om spelet hackar
- GFX.ftA=GFX.ftA*.95+rdt*1000*.05;if(!SETG.fxm||SETG.fxm==='auto'){if(GFX.ftA>24){GFX.lowT+=rdt;GFX.hiT=0;if(GFX.lowT>2&&GFX.lv>1){GFX.lv--;GFX.lowT=0}}else if(GFX.ftA<15){GFX.hiT+=rdt;GFX.lowT=0;if(GFX.hiT>8&&GFX.lv<2){GFX.lv++;GFX.hiT=0}}else{GFX.lowT=0}}
+ GFX.ftA=GFX.ftA*.95+rdt*1000*.05;/* adaptiva partiklar: FPS-nivån styrs av pTick (js/partiklar.js), GFX.lv används inte längre */
  const q=GQ(),th=gTheme(),w=weather(),R=Math.random;
  if(GFX.z!==Z.z){GFX.z=Z.z;poolClear('wp',GFX.wp);poolClear('dec',GFX.dec);poolClear('crit',GFX.crit);gfxPrev=new Set();GFX.seen=new Set();GFX.wet=0}
  gStep(dt);gAmbStep(rdt);
@@ -3806,8 +3806,8 @@ function gAttackFx(){const w=(LKF&&LKF.w)||CL[hero.cls].w,a=P.face,hx=P.x+Math.c
  else if(w==='Stav'){const E=ELC[el]||ELC.arcane;gP({x:P.x,y:P.y+2,t:.5,m:.5,k:'rune',s:22,c:E[1]});gP({x:P.x+Math.cos(a)*16,y:P.y-36,t:.35,c:E[0],s:4,glow:1})}
  else{for(let i=0;i<3;i++)gP({x:hx,y:hy-10,vx:Math.cos(a)*120+(R()-.5)*60,vy:-40-R()*60,g:300,t:.3,c:'#fff3c0',s:2})}}
 function weaponEl(){const w=hero&&hero.eq.vapen;if(!w)return'';return w.en==='eld'?'fire':w.en==='frost'?'frost':w.en==='liv'?'nature':''}
-function gCritStep(dt,th){const q=GQ(),R=Math.random;if(!q||!th.crit||!gOut()||(isNight()&&th.crit!=='eldfluga')){poolClear('crit',GFX.crit);return}
- const want=q>=2?6:3;while(GFX.crit.length<want){const a=R()*6.28,d=250+R()*300,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.7,tx=Math.floor(x/T),ty=Math.floor(y/T);if(Z.M[ty*Z.N+tx]!==0)break;
+function gCritStep(dt,th){const q=GQ(),R=Math.random;if(!th.crit||!gOut()||(isNight()&&th.crit!=='eldfluga')){poolClear('crit',GFX.crit);return}
+ const want=Math.round((q>=2?6:3)*pScale());while(GFX.crit.length>want)poolRel('crit',GFX.crit.pop());while(GFX.crit.length<want){const a=R()*6.28,d=250+R()*300,x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d*.7,tx=Math.floor(x/T),ty=Math.floor(y/T);if(Z.M[ty*Z.N+tx]!==0)break;
   const c2=poolGet('crit');c2.k=th.crit;c2.x=x;c2.y=y;c2.h=th.crit==='fjaril'?16+R()*14:th.crit==='eldfluga'?20+R()*20:0;c2.vx=0;c2.vy=0;c2.ph=R()*6;c2.t=0;c2.flee=0;c2.c=['#ffd34d','#7fd0ff','#ff8ab0','#ffffff'][R()*4|0];GFX.crit.push(c2)}
  for(const c of GFX.crit){c.t+=dt;const d=Math.hypot(P.x-c.x,P.y-c.y);
   if(!c.flee&&d<120){c.flee=1;const a=Math.atan2(c.y-P.y,c.x-P.x);c.vx=Math.cos(a)*(c.k==='fjaril'?90:200);c.vy=-60}
