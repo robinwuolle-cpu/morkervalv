@@ -28,6 +28,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Steg 4 prestanda: culling, minimap-throttle, figur-cacher, save/worldBoss/arena-läcka, världskarta | js/5-grafik.js, js/10-v11.js, js/11-start.js, js/3-strid.js, js/2-regler.js | 2026-12-13 |
+| Muse | Balansera ner demoninvasionen (Robin: väldigt svår) | js/demoner.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
