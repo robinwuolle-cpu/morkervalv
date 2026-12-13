@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=547;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=548;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2645,7 +2645,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // ---- ben ----
  const legs=[];
  for(const sd of [-1,1]){const lph=ph+(sd>0?Math.PI:0);let a1,b;
-  if(mounted){a1=.45;b=.55}else if(SK){a1=sd<0?.95:-.25;b=sd<0?.1:.7}else if(sit){a1=1.45;b=1.55}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(ST>0){const fr=sd>0;if(wkind==='bow'){a1=fr?.32*ST:-.32*ST;b=.22*ST}else{a1=fr?.55*ST:-.6*ST;b=fr?.5*ST:.14}}else{a1=.04*sd;b=.08}
+  if(mounted){a1=.65;b=1.0}else if(SK){a1=sd<0?.95:-.25;b=sd<0?.1:.7}else if(sit){a1=1.45;b=1.55}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(ST>0){const fr=sd>0;if(wkind==='bow'){a1=fr?.32*ST:-.32*ST;b=.22*ST}else{a1=fr?.55*ST:-.6*ST;b=fr?.5*ST:.14}}else{a1=.04*sd;b=.08}
   const lat=sd*(mounted?7:3.8*(1+.35*ST)),hip=PR(lat,0,31),kf=Math.sin(a1)*15,kh=31-Math.cos(a1)*15,kn=PR(lat*1.05,kf,kh),a2=a1-b,af=kf+Math.sin(a2)*14,ah=Math.max(sit?2:1.5,kh-Math.cos(a2)*14),an=PR(lat*1.05,af,ah),to=PR(lat*1.05,af+5.5,Math.max(.5,ah-1.5));
   legs.push({sd,D:hip[2],hip,kn,an,to})}
  const drawLeg=l=>{const shin=W||(plate?shadeC(ac,-.1):pants);h2cap(l.hip,l.kn,5.8*LW,W||pants,W);h2cap(l.kn,l.an,4.8*LW,shin,W);
@@ -2847,6 +2847,9 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  head();
  if(pb&&!att&&cP>=0){const a=arms.find(a=>a.sd>0);if(a){g.save();shieldDraw(a);g.restore()}}
  if(mFront&&mT){g.save();g.setTransform(mT);mFront();g.restore()}
+ /* Robin 06:33: nara ryttarbenet om efter mountens framre pass (sadelvav/
+    rustning tackte byxorna i profil/diagonal), klippt under balen */
+ if(mounted&&mFront&&sP>.3){const nl=legs.find(l=>l.D>1);if(nl){g.save();g.globalAlpha*=Math.min(1,(sP-.3)/.35);g.beginPath();g.rect(-40,-27,80,75);g.clip();drawLeg(nl);g.restore()}}
  g.restore()}
 function drawEquipmentShield(lk,so,stc,tab,tm,os,W){
   if(lk.sh===2){// tornsköld: hög kopparram med nitar, mörk järnplatta med inristat märke och taggar på ytterkanten
@@ -2969,7 +2972,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  // ---- ben ----
  const legs=[];
  for(const sd of [-1,1]){const lph=ph+(sd>0?Math.PI:0);let a1,b;
-  if(mounted){a1=.45;b=.55}else if(SK){a1=sd<0?.95:-.25;b=sd<0?.1:.7}else if(sit){a1=1.45;b=1.55}else if(CC==='freeze'){a1=.03*sd;b=.05}else if(CC==='stun'){a1=sd>0?.2:-.14;b=.12}else if(SW){a1=Math.sin(tm*9+(sd>0?0:Math.PI))*.55;b=.35}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(ST>0){const fr=sd>0;if(wkind==='bow'){a1=fr?.32*ST:-.32*ST;b=.22*ST}else{a1=fr?.55*ST:-.6*ST;b=fr?.5*ST:.14}}else{a1=.04*sd;b=.08}
+  if(mounted){a1=.65;b=1.0}else if(SK){a1=sd<0?.95:-.25;b=sd<0?.1:.7}else if(sit){a1=1.45;b=1.55}else if(CC==='freeze'){a1=.03*sd;b=.05}else if(CC==='stun'){a1=sd>0?.2:-.14;b=.12}else if(SW){a1=Math.sin(tm*9+(sd>0?0:Math.PI))*.55;b=.35}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(ST>0){const fr=sd>0;if(wkind==='bow'){a1=fr?.32*ST:-.32*ST;b=.22*ST}else{a1=fr?.55*ST:-.6*ST;b=fr?.5*ST:.14}}else{a1=.04*sd;b=.08}
   const lat=sd*(mounted?7:3.8*(1+.35*ST)),hip=PR(lat,0,31),kf=Math.sin(a1)*15,kh=31-Math.cos(a1)*15,kn=PR(lat*1.05,kf,kh),a2=a1-b,af=kf+Math.sin(a2)*14,ah=Math.max(sit?2:1.5,kh-Math.cos(a2)*14),an=PR(lat*1.05,af,ah),to=PR(lat*1.05,af+5.5,Math.max(.5,ah-1.5));
   legs.push({sd,D:hip[2],hip,kn,an,to})}
  // rig-stil: avsmalnande cylinder med muskelbuk + skuggband + highlight (ljus uppifrån vänster)
@@ -3164,6 +3167,9 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  if(pb&&!att&&cP>=0){const a=arms.find(a=>a.sd>0);if(a){g.save();shieldDraw(a);g.restore()}}
  if(SW){g.save();const wy=-32+Math.sin(tm*2.5)*1.5;g.fillStyle='rgba(38,110,150,.38)';g.beginPath();g.moveTo(-26,wy);g.quadraticCurveTo(-13,wy-2.5+Math.sin(tm*3.1)*1.2,0,wy);g.quadraticCurveTo(13,wy+2.5+Math.sin(tm*2.7)*1.2,26,wy);g.lineTo(26,16);g.lineTo(-26,16);g.closePath();g.fill();g.strokeStyle='rgba(215,238,255,.75)';g.lineWidth=1.4;g.beginPath();g.moveTo(-26,wy);g.quadraticCurveTo(-13,wy-2.5+Math.sin(tm*3.1)*1.2,0,wy);g.quadraticCurveTo(13,wy+2.5+Math.sin(tm*2.7)*1.2,26,wy);g.stroke();g.restore()}
  if(mFront&&mT){g.save();g.setTransform(mT);mFront();g.restore()}
+ /* Robin 06:33: nara ryttarbenet om efter mountens framre pass (sadelvav/
+    rustning tackte byxorna i profil/diagonal), klippt under balen */
+ if(mounted&&mFront&&sP>.3){const nl=legs.find(l=>l.D>1);if(nl){g.save();g.globalAlpha*=Math.min(1,(sP-.3)/.35);g.beginPath();g.rect(-40,-27,80,75);g.clip();drawLeg(nl);g.restore()}}
  g.restore()}
 let H2OLD=0;
 /* ---------- v187 simma/stun/freeze: markering runt hjälten ---------- */

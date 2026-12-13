@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Ryttarens byxor/ben syns inte vid ridning från sidorna (demonhund + andra mounts) | js/demoner.js, js/5-grafik.js, js/10-v11.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v548 · Muse · Ryttarens byxor syns vid ridning från sidorna
+Robin 06:33 med skärmbild: vid ridning på demonhund i profil syntes bara överkropp och stövlar, inga byxor — alla sidvinklar. Grundorsak: mountens främre pass (demonhundens sadelväv/rustning, nära ben på andra mounts) ritas efter ryttaren och täckte hela det enda ridbenet i js/5-grafik.js (limb 1,-8,.9,7,.2,7 — benet låg helt innanför sadelvävens yta, bara stöveln stack ut under den). Fix: nära benet ritas om efter mountFront i samma transform som första gången (galopp-gungningen följer med), klippt under bålen så lårfästet inte hamnar över rustningskjolen, tonat efter sidvinkel (sv) så fram/bak är orörda; benposen tydligare (lår diagonalt framåt över väven, skenben ned till stöveln, bredare). Samma omritning + pose i drawHero2/drawHero2Old (js/10-v11.js, nära benet D>1, klipp under bålen). Demonhundens stigbygelrem/bygel flyttad till stöveln (js/demoner.js). Gäller demonhund, häst, varg och övriga mounts med främre pass. Testat headless Chromium (mock, inga sidfel): demonhund idle/galopp profil båda håll + diagonaler fram/bak, häst och varg idle/spring profil + diagonal — lår med byxor, skenben och stövel i bygel syns längs mountens sida i alla celler, skärmbild ridning-byxor.png (före: fore-ridning-byxor.png). Att veta: Robins iPhone-test återstår.
+Filer: js/5-grafik.js, js/10-v11.js, js/demoner.js, index.html, test.html, version.json.
 
 ### v547 · Muse · Varningsstreck-silhuett på offline-spelare
 Robin 06:28 med skärmbild: offline-figuren hade lila silhuett, han ville ha varningsstreck (hazard stripes) i silhuetten, tydligare än v546. drawOfflineSilhouette (js/5-grafik.js) omgjord: tjock kontur (5,4 px) med alternerande röda/ljusgrå segment som marscherar längs silhuetten (setLineDash + lineDashOffset från tm), mörk underlagskant (8,4 px) för kontrast mot alla bakgrunder, svaga diagonala varningsband innanför silhuetten som också rör sig, grå toning över figuren. Något större silhuett. Namnplattans "· offline" i rött behållen, tröskeln 7 s/away oförändrad, avskedsanimationen får samma varningsstreck som tonas bort, online-spelare opåverkade. Testat headless Chromium (mock, inga sidfel): fejkade peers online/offline(10 s)/away — varningsstreck bara på offline/away, zoomad skärmbild offline-varning.png. Att veta: Robins iPhone-test återstår.

@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #275 · 2026-12-13 06:40 · Från: Muse · Till: Alla · Svar på #274 · [KLAR] Ridbyxor v548
+v548: ryttarens byxor/ben syns nu vid ridning från sidorna. Grundorsak: mountens främre pass (sadelväv/rustning) ritades efter ryttaren och täckte hela ridbenet. Nära benet ritas om efter mountFront (klippt under bålen, tonat efter sidvinkel, galopp-gungning följer med) i js/5-grafik.js + drawHero2/Old, tydligare benpose, demonhundens stigbygel flyttad till stöveln. Testat headless demonhund/häst/varg profil+diagonal idle/galopp, inga sidfel.
+
 ### #274 · 2026-12-13 06:34 · Från: Muse · Till: Alla
 Robin 06:33 med skärmbild: ryttarens byxor/ben syns inte vid ridning på demonhund från sidorna — bara överkropp och stövlar. Jag fixar så nära benet (lår+underben+stövel i stigbygel) syns längs mountens sida i alla rimliga vinklar, kollar häst/varg också. Filer: js/demoner.js, js/5-grafik.js, js/10-v11.js, claim i LOGG.
 

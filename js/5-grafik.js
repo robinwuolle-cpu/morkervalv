@@ -583,7 +583,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   return {x:matrix.a*px+matrix.c*py+matrix.e,y:matrix.b*px+matrix.d*py+matrix.f};
  }):(juggle||bagPose)?.hands.map(([x,y])=>M0.transformPoint({x,y}))||lk.vaultGrip;
  let ll=[0,0],rl=[0,0];g.save();if(RL){g.translate(0,-13);g.rotate(-RL);g.translate(0,13)}
- if(mounted)drawFoot(limb(1,hipY,.9,7,.2,7,4.2,pants),0);
+ /* Robin 06:33: byxorna syntes inte vid ridning fran sidorna. Mountens
+    framre pass (sadelvav/rustning pa demonhunden, nara ben pa andra
+    mounts) ritas efter ryttaren och tackte hela benet — bara stoveln
+    stack ut under vaven. nara benet ritas darfor om efter mountFront
+    (nedan), i samma transform som forsta gang (galopp-gungningen foljer
+    med), klippt under balen sa larfasset inte hamnar over rustningskjolen. */
+ let rideLegT=null;
+ if(mounted){rideLegT=g.getTransform?g.getTransform():null;drawFoot(limb(0,hipY,1.0,9,.1,10,5.4,pants),0)}
  else if(resting){
   for(const [x,a1,l1,a2,l2,col] of [[-2,relaxed?1.42:1.9,8,relaxed?1.52:.35,5,shadeC(pants,-.2)],[2,1.2,9,1.65,11,pants]]){
    const thigh=lk.vaultRise?4.4+(l1-4.4)*resting:l1;
@@ -885,6 +892,9 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}
+ if(mounted&&rideLegT&&sv>.3){g.save();g.setTransform(rideLegT);g.globalAlpha*=Math.min(1,(sv-.3)/.35);
+  g.beginPath();g.rect(-40,-10,80,64);g.clip();
+  drawFoot(limb(0,hipY,1.0,9,.1,10,5.4,pants),0);g.restore()}
  if(bagPose){
   g.save();g.setTransform(M0);
   drawBagProp(bagPose,tm);
