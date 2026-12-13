@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| ChatGPT | Långa chest-rockar, endast grafik | js/5-grafik.js | 2026-12-13 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 
@@ -65,6 +64,7 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+- v530 ChatGPT: Långa chest-rockar i aktiv renderare, endast grafik. Syntax OK.
 ### v529 · Muse · Demoninvasion: lucktäppning
 v528 verifierad på main och live; fyra luckor mot Robins design täppta, allt i js/demoner.js: NPC:er gömmer sig under demonockupation och kommer tillbaka efteråt; befrielsebelöningen är idempotent via hero.inv.occDone (ingen dubbel belöning efter omladdning); belöning kräver killcredit eller aktivitet senaste 20 s (AFK i zonen får inget); portalkanalisering spärrad tills alla tre kristallerna är förstörda, bannern säger förstör kristallerna först. Ockupation utlöses nu även om invasionen fick noll kills (synkdokumentet skapas vid invasionsstart av online-klient). Demonhund-mounten får run-animation vid fart. Testat headless med mock-Firebase: NPC gömd/återställd, stängning blockerad med kristall kvar och tillåten efteråt, dubbla befrielsebelöningar exakt en gång även efter simulerad omladdning, inga sidfel. Att veta: riktig multiplayer och bossbalans fortfarande inte live-testade.
 Filer: js/demoner.js, js/10-v11.js (BUILD), index.html, test.html, version.json.

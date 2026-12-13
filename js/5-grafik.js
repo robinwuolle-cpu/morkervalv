@@ -768,6 +768,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(bh&&rightNear&&!shieldBehind)drawHeldShield(bh);
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(.72+.28*Math.abs(depth),breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
+ // Long chest silhouette, independent of movement and combat pose.
+ if(lk.a||so){
+  const w=10.8+2.6*sv, hem=mounted||sit||resting?-5:2, trim=so?stc:lk.ar>=1?RAR[lk.ar].c:shadeC(ac,.35);
+  g.save();g.beginPath();g.moveTo(-7,-23);g.lineTo(7,-23);g.quadraticCurveTo(8,-10,w,hem);g.quadraticCurveTo(0,hem+1.5,-w,hem);g.quadraticCurveTo(-8,-10,-7,-23);g.closePath();fs(gearFlash||cyl(ac,-w,w),1.2);
+  g.save();g.clip();for(const k of [-.65,-.25,.25,.65]){g.beginPath();g.moveTo(k*7,-22);g.lineTo(k*w,hem);g.strokeStyle=shadeC(ac,-.3);g.lineWidth=.8;g.stroke();}
+  if(lk.a==='Pansar'||lk.a==='Brynja'){for(let y=-10;y<hem-1;y+=4){g.beginPath();g.moveTo(-w,y);g.quadraticCurveTo(0,y+1.4,w,y);g.strokeStyle=shadeC(ac,-.35);g.lineWidth=.8;g.stroke();}}
+  g.restore();g.strokeStyle=trim;g.lineWidth=1.2;g.beginPath();g.moveTo(-w,hem-.7);g.quadraticCurveTo(0,hem+.8,w,hem-.7);g.stroke();g.restore();
+ }
  if(!lk.a&&!so&&!gearFlash){g.save();g.scale(L/width360,1/.9);Hero360.torso(yaw360,ph,stride);g.restore()}else if(back){
   const edge=robe?11:7,hem=robe?-4:-13;
   g.beginPath();g.moveTo(-7.5,-33);g.quadraticCurveTo(0,-36,7.5,-33);
