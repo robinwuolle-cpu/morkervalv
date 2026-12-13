@@ -1141,7 +1141,7 @@ function drawDragon(m,tm,fl){const L=faceX(m)<m.x?-1:1,w=Math.sin(tm*3);g.save()
  g.fillStyle=c;g.beginPath();g.ellipse(0,-20,50,24,0,0,7);g.fill();g.beginPath();g.moveTo(30,-30);g.quadraticCurveTo(60,-70,80,-62);g.lineTo(96,-56);g.lineTo(80,-46);g.quadraticCurveTo(60,-50,40,-14);g.fill();
  g.strokeStyle=c;g.lineWidth=10;g.beginPath();g.moveTo(-40,-14);g.quadraticCurveTo(-80,0+w*8,-100,-20);g.stroke();g.fillStyle='#ffd34d';g.shadowColor='#ff8a1e';g.shadowBlur=10;g.fillRect(84,-58,4,3);g.shadowBlur=0;
  g.fillStyle='#e8d8b0';g.beginPath();g.moveTo(78,-64);g.lineTo(74,-78);g.lineTo(84,-64);g.fill();if(Math.sin(tm*1.7)>.85){g.fillStyle='rgba(255,140,40,.8)';g.beginPath();g.moveTo(96,-54);g.lineTo(150,-70);g.lineTo(150,-36);g.fill()}g.restore()}
-function drawMob(m,tm){if(m.wb){drawDragon(m,tm,m.hit>0);return}const b=MT[m.t],fl=m.hit>0,col=m.tint||(m.raidb?['#e8e1cf','#bfe8ff','#8a5acf','#b3122a'][m.st||0]:b.col);g.save();g.translate(m.x,m.y);const s=m.r/MT[m.t].r*(m.t===3?1.3:1);
+function drawMob(m,tm){if(m.ev)invSmoke(m.x,m.y,m.r*1.6,tm);if(m.wb){drawDragon(m,tm,m.hit>0);return}const b=MT[m.t],fl=m.hit>0,col=m.tint||(m.raidb?['#e8e1cf','#bfe8ff','#8a5acf','#b3122a'][m.st||0]:b.col);g.save();g.translate(m.x,m.y);const s=m.r/MT[m.t].r*(m.t===3?1.3:1);
  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,2,m.r,m.r*.38,0,0,7);g.fill();
  if(m.el){g.strokeStyle=m.rare?'#ff8a1e':'#f2d04a';g.lineWidth=2;g.beginPath();g.ellipse(0,2,m.r+5,m.r*.45+3,0,0,7);g.stroke()}
  if(m.db&&(m.db.freeze||m.db.stun)){g.strokeStyle=m.db.freeze?'#bfe8ff':'#ffd34d';g.lineWidth=2;g.beginPath();g.ellipse(0,-m.r*1.2,m.r*.9,m.r*1.4,0,0,7);g.stroke()}
@@ -1233,7 +1233,7 @@ function draw(now){const tm=now/1000;
  g.fillStyle=Z.pal.sky?'#e6e1fb':'#0b0809';g.fillRect(0,0,W,H);g.save();g.translate(-camX,-camY);
  const N=Z.N,M=Z.M,x0=Math.max(0,Math.floor(camX/T)-1),x1=Math.min(N-1,Math.ceil((camX+W)/T)),y0=Math.max(0,Math.floor(camY/T)-1),y1=Math.min(N-1,Math.ceil((camY+H)/T)+1);
  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===0)floorTile(tx*T,ty*T,tx,ty);else if(v===3)waterTile(tx*T,ty*T,tx,ty,tm);else if(Z.pal.sky)wallTile(tx*T,ty*T,tx,ty,tm)}
- v5Floor(x0,x1,y0,y1,tm);v6Floor(tm);
+ v5Floor(x0,x1,y0,y1,tm);v6Floor(tm);invPortal(tm);
  if(Z.z==='stad'){g.strokeStyle='#b3122a55';g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.arc(36.5*T,57.5*T,9*T-6,0,7);g.stroke();g.setLineDash([])}
  if(Z.bgp)Z.bgp.forEach((p,i)=>drawBgPoint(p,i,tm));
  for(const l of loot)drawLoot(l);
@@ -1382,7 +1382,7 @@ function miniPos(){let x=P.x,y=P.y;try{if(Z&&Z.z==='stad'&&document.body.classLi
 function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc.imageSmoothingEnabled=false;mc.fillStyle='#285a78';mc.fillRect(0,0,s,s);
 /* v206 · utanför zonen: hav i stället för svart tomrum (Robin 21:11). #285a78 = rgb(40,90,120) = Wa, samma färg
    som zonens vattenrutor får i minimapen (1-grund.js:133, 6-v5.js:247, zeMini i 10-v11.js:945). Gäller även touch — ritningsfix. */
- mc.drawImage(Z.mm,tx-span/2,ty-span/2,span,span,0,0,s,s);
+ mc.drawImage(Z.mm,tx-span/2,ty-span/2,span,span,0,0,s,s);if(invOn()&&!EV.done){const a=invCenter();if(a)invMark(mc,(a.x/T-tx)*k+s/2,(a.y/T-ty)*k+s/2,a.r/T*k)}
  const dot=(x,y,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc((x/T-tx)*k+s/2,(y/T-ty)*k+s/2,r,0,7);mc.fill()};trackMini(dot);if(Z.doors)for(const d of Z.doors)dot(d.x,d.y,'#f2d04a',4);
  for(const p of Z.portals)dot(p.x,p.y,PCOL[p.to]||'#fff',8);for(const st2 of Z.st)dot(st2.x,st2.y,'#f2d04a',5);for(const w of Z.wps)dot(w.x,w.y,'#5ab0ff',5);
  for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);
