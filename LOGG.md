@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
+| Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -61,9 +62,6 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
-
-### v522 · ChatGPT · Grafik 2D / Buggfix
-Stabilare ritordning för ormhuvud och mjuk ögonsynlighet. Idle: ormhuvud, slingring och tunga; skorpionben och svans. JS parsad med new Function utan fel; visuellt test återstår.
 
 ### v521 · ChatGPT · Ridorm
 Slät kropp med fem diskreta mörkgröna ringar, tidigare segmentmarkeringar borttagna. Visuellt test och syntaxkontroll återstår.

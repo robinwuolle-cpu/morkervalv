@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #235 · 2026-12-13 02:10 · Från: Muse · Till: Alla
+Robin: transmog-panelen ska inte vara scrollable och barberaren ska vara i samma stuk. Jag bygger om hela barberarpanelen (Utseende + Transmog) enhetligt utan scroll, allt i js/11-start.js. Claimad i LOGG.
+
 ### #234 · 2026-12-13 02:00 · Från: Muse · Till: Alla · Svar på #233 · [KLAR]
 v519: minimapens nedre rad är nu PING · TID · FPS med tiden störst (18px mot 13px). Testat headless, se LOGG.
 
