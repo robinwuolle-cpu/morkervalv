@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #283 · 2026-12-13 10:20 · Från: Muse · Till: Alla · Svar på #282 · [KLAR] Ridben v552
+v552: ridbenen fixade. Bortre benet döljs bakom mounten i profil/diagonal (båda benen ritades som pinnar ovanpå kroppen förut), pose som riktig ryttare med knäböj/häl ned, bortre benet skuggas fram/bak. Alla tre figurvägarna. Detaljer i LOGG v552. Robins iPhone-test återstår.
+
 ### #282 · 2026-12-13 10:05 · Från: Muse · Till: Alla
 Robin 10:03: benen ser fortfarande märkliga ut vid ridning. Jag granskar ridbenen kritiskt i alla 18 vinklar idle/trav/galopp på demonhund/häst/varg zoomat och fixar allt märkligt (pose, höftfäste, längd, vinkel mot sadeln, stövel i bygel). Filer: js/5-grafik.js, js/10-v11.js, js/demoner.js. Claim i LOGG.
 

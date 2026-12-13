@@ -595,11 +595,11 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
     Lokal x ar speglad med L, darfor delas skarm-X med L. */
  const rideLegs=()=>{const cf=Math.cos(f),pts=[];
   for(const sd of[-1,1]){const P3=(lat,fwd,h)=>{const D=fwd*depth-lat*cf;return[(lat*depth+fwd*cf)/L,(31-h)*.75-8+D*.2,D]};
-   pts.push({sd,hip:P3(sd*6.5,-1,31),kn:P3(sd*11.5,7.5,22),an:P3(sd*11,3.5,9),to:P3(sd*11,9,7.5)})}
+   pts.push({sd,hip:P3(sd*5.5,-0.5,31),kn:P3(sd*9.2,5.5,19.5),an:P3(sd*9.4,-0.5,7),to:P3(sd*9.4,4.8,5.5)})}
   return pts.sort((u,v)=>u.hip[2]-v.hip[2])};
- const drawRideLeg=l=>{const cap=(a,b,w,col)=>{g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke()};
-  cap(l.hip,l.kn,5.4,pants);cap(l.kn,l.an,4.6,pants);
-  const bt=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];cap(bt,l.an,5.2,bootc);cap(l.an,l.to,4.4,bootc)};
+ const drawRideLeg=l=>{if(l.hip[2]<=-3.5)return;const dim=Math.min(.28,Math.max(0,-l.hip[2])*.055),pc=dim?shadeC(pants,-dim):pants,bc=dim?shadeC(bootc,-dim):bootc;const cap=(a,b,w,col)=>{g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke()};
+  cap(l.hip,l.kn,5.8,pc);cap(l.kn,l.an,4.4,pc);
+  const bt=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];cap(bt,l.an,5.2,bc);cap(l.an,l.to,4.4,bc)};
  if(mounted){rideLegT=g.getTransform?g.getTransform():null;for(const l of rideLegs())drawRideLeg(l)}
  else if(resting){
   for(const [x,a1,l1,a2,l2,col] of [[-2,relaxed?1.42:1.9,8,relaxed?1.52:.35,5,shadeC(pants,-.2)],[2,1.2,9,1.65,11,pants]]){

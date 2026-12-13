@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Ridben ser märkliga ut vid ridning: granska/fixa benpose alla vinklar idle/trav/galopp, demonhund/häst/varg | js/5-grafik.js, js/10-v11.js, js/demoner.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v552 · Muse · Ridben såg märkliga ut vid ridning
+Robin 10:03: benen ser fortfarande märkliga ut vid ridning. Granskat zoomat 18 vinklar idle/trav/galopp demonhund/häst(ridorm)/varg före/efter. Vad som var märkligt: BÅDA benen ritades som grå pinnar ovanpå mounten även i profil/diagonal — bortre benet syntes genom kroppen (omritningen efter mountens främre pass ritade båda, och första passet låg över mountkroppen), knät för långt fram så benet såg ut som stolsittande, skenbenet i samma linje som låret utan synlig knäböj, stöveln svävande utanför bygeln, benen spretade fram/bak, ingen skuggning på bortre benet. Fix i alla tre figurvägarna (drawHero2, drawHero2Old i js/10-v11.js, gamla drawHero i js/5-grafik.js): pose som riktig ryttare (höft lat 5,5, knä lat 9,2 fram 5,5, ankel lat 9,4 bak -0,5, tå fram — lår diagonalt ned-fram, skenben tillbaka ned, häl ned/tå fram, tydlig knäböj), bortre benet ritas inte alls när det är bakom mounten (D<=-3,5, profil/diagonal — ett ben i profil som det ska vara), bortre benet skuggas när båda syns fram/bak, avsmalnande lår. Testat headless Chromium (mock, inga sidfel): före/efter-ark demon idle/trav/galopp, häst/varg idle/galopp, alla 18 vinklar + zoom, skärmbilder efter-demon-galopp-18.png m.fl. Att veta: Robins iPhone-test återstår.
+Filer: js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json.
 
 ### v551 · Muse · Namnplatta dubbel + offline-silhuett hugger figuren
 Robin 09:31 video + 09:33 skärmbild v550: namnplattan/hp-baren dubbel vid ridning, offline-markeringen en stor cirkel, offline-kopia av Robin själv bredvid honom. Grundorsak dubbel platta: ghost-peer av eget konto — PEER-id slumpas per sidladdning, gammal session blev kvar som peer med egen platta/hp/klanrad bredvid den riktiga. Fix i onPeers (js/3-strid.js): peer med by/u lika eget uid hoppas över och städas ur peers/lostPeers. Offline-silhuetten (js/5-grafik.js) ombyggd: ingen ellips längre — figuren renderas till mask, alfan trösklas till solid form, masken dilateras och mitten stansas ut så varningsbandet (alternerande rött/grått, marscherar) hugger silhuetten som debuff-kontur; bandet cachas per peer och byggs om högst var 300:e ms. Namnplattan höjd vid ridning (oy 4→20, flygande 34→50) så den inte ligger i håret. Testat headless Chromium (mock, inga sidfel): injicerad ghost-peer försvinner, offline-peer på demonhund med tätt band bakifrån/profil, online-peer orörd, egen platta enkel och klar ovanför huvudet ridning + till fots, skärmbild namnplatta.png. Att veta: Robins iPhone-test återstår.

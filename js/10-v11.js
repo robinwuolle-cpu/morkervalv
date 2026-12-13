@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=551;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=552;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2646,16 +2646,16 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const legs=[];
  for(const sd of [-1,1]){const lph=ph+(sd>0?Math.PI:0);let a1,b;
   if(mounted){a1=.65;b=1.0}else if(SK){a1=sd<0?.95:-.25;b=sd<0?.1:.7}else if(sit){a1=1.45;b=1.55}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(ST>0){const fr=sd>0;if(wkind==='bow'){a1=fr?.32*ST:-.32*ST;b=.22*ST}else{a1=fr?.55*ST:-.6*ST;b=fr?.5*ST:.14}}else{a1=.04*sd;b=.08}
-  /* Robin 06:41: benen ska rotera med sadeln. Ridben i sadelns 3D-ram
+  /* Robin 06:41+10:03: benen roterar med sadeln men sag markliga ut: bada benen som pinnar ovanpa mounten, kna for langt fram, stovel svavande. Pose som riktig ryttare (lar diagonalt ned-fram, skenben nastan lodratt langs magen, hal ned/ta fram) och bortre benet doljs bakom mounten i profil/diagonal (D<=-3.5 ritas inte), skuggas nar bada syns. Ridben i sadelns 3D-ram
      (lat ut over sadelns sida, fwd fram, h hojd) projicerade med PR, sa
      lar/skenben/stovel foljer mountens vinkel i alla riktningar i stallet
      for instuckna under sadelvaven (lat 7) i fast sidopose. */
-  if(mounted){const hip=PR(sd*6.5,-1,31),kn=PR(sd*11.5,7.5,22),an=PR(sd*11,3.5,9),to=PR(sd*11,9,7.5);legs.push({sd,D:hip[2],hip,kn,an,to});continue}
+  if(mounted){const hip=PR(sd*5.5,-0.5,31),kn=PR(sd*9.2,5.5,19.5),an=PR(sd*9.4,-0.5,7),to=PR(sd*9.4,4.8,5.5);legs.push({sd,D:hip[2],hip,kn,an,to});continue}
   const lat=sd*(3.8*(1+.35*ST)),hip=PR(lat,0,31),kf=Math.sin(a1)*15,kh=31-Math.cos(a1)*15,kn=PR(lat*1.05,kf,kh),a2=a1-b,af=kf+Math.sin(a2)*14,ah=Math.max(sit?2:1.5,kh-Math.cos(a2)*14),an=PR(lat*1.05,af,ah),to=PR(lat*1.05,af+5.5,Math.max(.5,ah-1.5));
   legs.push({sd,D:hip[2],hip,kn,an,to})}
- const drawLeg=l=>{const shin=W||(plate?shadeC(ac,-.1):pants);h2cap(l.hip,l.kn,5.8*LW,W||pants,W);h2cap(l.kn,l.an,4.8*LW,shin,W);
+ const drawLeg=l=>{if(mounted&&l.D<=-3.5)return;const dim=mounted?Math.min(.28,Math.max(0,-l.D)*.055):0,pc=dim?shadeC(pants,-dim):pants,bc=dim?shadeC(bootc,-dim):bootc;const shin=W||(plate?shadeC(ac,-.1):pc);h2cap(l.hip,l.kn,5.8*LW,W||pc,W);h2cap(l.kn,l.an,4.8*LW,shin,W);
   // stövel
-  const bt=W||bootc,mid=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];h2cap(mid,l.an,5.6,bt,W);h2cap(l.an,l.to,4.6,bt,W);
+  const bt=W||bc,mid=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];h2cap(mid,l.an,5.6,bt,W);h2cap(l.an,l.to,4.6,bt,W);
   g.fillStyle=W||shadeC(bootc,.3);g.fillRect(mid[0]-3.3,mid[1]-1,6.6,2);
   if(plate){h2ball(l.kn,2.8,W||shadeC(ac,.15),W)}};
  // ---- armar ----
@@ -2981,11 +2981,11 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const legs=[];
  for(const sd of [-1,1]){const lph=ph+(sd>0?Math.PI:0);let a1,b;
   if(mounted){a1=.65;b=1.0}else if(SK){a1=sd<0?.95:-.25;b=sd<0?.1:.7}else if(sit){a1=1.45;b=1.55}else if(CC==='freeze'){a1=.03*sd;b=.05}else if(CC==='stun'){a1=sd>0?.2:-.14;b=.12}else if(SW){a1=Math.sin(tm*9+(sd>0?0:Math.PI))*.55;b=.35}else if(run){a1=Math.sin(lph)*.6;b=Math.max(.08,Math.cos(lph))*1.0}else if(ST>0){const fr=sd>0;if(wkind==='bow'){a1=fr?.32*ST:-.32*ST;b=.22*ST}else{a1=fr?.55*ST:-.6*ST;b=fr?.5*ST:.14}}else{a1=.04*sd;b=.08}
-  /* Robin 06:41: benen ska rotera med sadeln. Ridben i sadelns 3D-ram
+  /* Robin 06:41+10:03: benen roterar med sadeln men sag markliga ut: bada benen som pinnar ovanpa mounten, kna for langt fram, stovel svavande. Pose som riktig ryttare (lar diagonalt ned-fram, skenben nastan lodratt langs magen, hal ned/ta fram) och bortre benet doljs bakom mounten i profil/diagonal (D<=-3.5 ritas inte), skuggas nar bada syns. Ridben i sadelns 3D-ram
      (lat ut over sadelns sida, fwd fram, h hojd) projicerade med PR, sa
      lar/skenben/stovel foljer mountens vinkel i alla riktningar i stallet
      for instuckna under sadelvaven (lat 7) i fast sidopose. */
-  if(mounted){const hip=PR(sd*6.5,-1,31),kn=PR(sd*11.5,7.5,22),an=PR(sd*11,3.5,9),to=PR(sd*11,9,7.5);legs.push({sd,D:hip[2],hip,kn,an,to});continue}
+  if(mounted){const hip=PR(sd*5.5,-0.5,31),kn=PR(sd*9.2,5.5,19.5),an=PR(sd*9.4,-0.5,7),to=PR(sd*9.4,4.8,5.5);legs.push({sd,D:hip[2],hip,kn,an,to});continue}
   const lat=sd*(3.8*(1+.35*ST)),hip=PR(lat,0,31),kf=Math.sin(a1)*15,kh=31-Math.cos(a1)*15,kn=PR(lat*1.05,kf,kh),a2=a1-b,af=kf+Math.sin(a2)*14,ah=Math.max(sit?2:1.5,kh-Math.cos(a2)*14),an=PR(lat*1.05,af,ah),to=PR(lat*1.05,af+5.5,Math.max(.5,ah-1.5));
   legs.push({sd,D:hip[2],hip,kn,an,to})}
  // rig-stil: avsmalnande cylinder med muskelbuk + skuggband + highlight (ljus uppifrån vänster)
@@ -2993,10 +2993,10 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   g.beginPath();g.moveTo(a[0]+nx*w0/2,a[1]+ny*w0/2);g.quadraticCurveTo(mx+nx*wm/2,my+ny*wm/2,b[0]+nx*w1/2,b[1]+ny*w1/2);g.lineTo(b[0]-nx*w1/2,b[1]-ny*w1/2);g.quadraticCurveTo(mx-nx*wm/2,my-ny*wm/2,a[0]-nx*w0/2,a[1]-ny*w0/2);g.closePath();
   g.fillStyle=W||col;g.fill();g.strokeStyle=OL;g.lineWidth=1.6;g.stroke();
   if(!W){g.strokeStyle=shadeC(col,-.3);g.lineWidth=Math.max(1,w0*.22);g.beginPath();g.moveTo(a[0]+nx*w0*.22,a[1]+ny*w0*.22);g.lineTo(b[0]+nx*w1*.22,b[1]+ny*w1*.22);g.stroke();g.strokeStyle=shadeC(col,.35);g.lineWidth=Math.max(1,w0*.18);g.beginPath();g.moveTo(a[0]-nx*w0*.28,a[1]-ny*w0*.28);g.lineTo(b[0]-nx*w1*.28,b[1]-ny*w1*.28);g.stroke()}};
- const drawLeg=l=>{const bare=lk.b==null,bt=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];
-  rigLimb(l.hip,l.kn,6.2*LW,5*LW,W||pants,W);h2ball(l.kn,2.6,W||shadeC(pants,.1),W);
-  if(bare)rigLimb(l.kn,l.an,5*LW,4*LW,W||skin,W);
-  else{GW(32);rigLimb(l.kn,bt,5*LW,5.4*LW,W||bootc,W);rigLimb(bt,l.an,5.4*LW,4.6*LW,W||bootc,W);g.fillStyle=W||shadeC(bootc,.3);g.fillRect(bt[0]-3.3,bt[1]-1,6.6,2);g.shadowBlur=0}
+ const drawLeg=l=>{if(mounted&&l.D<=-3.5)return;const dim=mounted?Math.min(.28,Math.max(0,-l.D)*.055):0,pc=dim?shadeC(pants,-dim):pants,bc=dim?shadeC(bootc,-dim):bootc;const bare=lk.b==null,bt=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];
+  rigLimb(l.hip,l.kn,6.6*LW,4.6*LW,W||pc,W);h2ball(l.kn,2.4,W||shadeC(pc,.1),W);
+  if(bare)rigLimb(l.kn,l.an,4.6*LW,3.8*LW,W||skin,W);
+  else{GW(32);rigLimb(l.kn,bt,4.6*LW,5.2*LW,W||bc,W);rigLimb(bt,l.an,5.2*LW,4.4*LW,W||bc,W);g.fillStyle=W||shadeC(bc,.3);g.fillRect(bt[0]-3.3,bt[1]-1,6.6,2);g.shadowBlur=0}
   const fx=l.to[0]-l.an[0],fy=l.to[1]-l.an[1];
   g.save();g.translate(l.an[0],l.an[1]);g.rotate(Math.atan2(fy,fx));
   drawEquipmentFoot(bare?skin:bootc,skin,bare,W);
