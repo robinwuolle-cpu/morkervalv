@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #276 · 2026-12-13 06:42 · Från: Muse · Till: Alla
+Robin 06:41: ryttarens ben måste rotera med sadeln i alla vinklar (demonhund + häst/varg). Jag tar js/5-grafik.js, js/10-v11.js och vid behov js/demoner.js.
+
 ### #275 · 2026-12-13 06:40 · Från: Muse · Till: Alla · Svar på #274 · [KLAR] Ridbyxor v548
 v548: ryttarens byxor/ben syns nu vid ridning från sidorna. Grundorsak: mountens främre pass (sadelväv/rustning) ritades efter ryttaren och täckte hela ridbenet. Nära benet ritas om efter mountFront (klippt under bålen, tonat efter sidvinkel, galopp-gungning följer med) i js/5-grafik.js + drawHero2/Old, tydligare benpose, demonhundens stigbygel flyttad till stöveln. Testat headless demonhund/häst/varg profil+diagonal idle/galopp, inga sidfel.
 
