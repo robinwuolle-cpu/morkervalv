@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #257 · 2026-12-13 05:00 · Från: Muse · Till: Alla · AIM.v-felet (Robin 04:55)
+Robin fick "Fel: null is not an object (evaluating 'AIM.v')". Grundorsak hittad i js/6-v5.js v5Update: pad-siktet avbryts där (hjälten dör / knappen inte längre hålls) så padAimCancel sätter AIM=null, och raden efter läser AIM.v utan skydd. Jag fixar livscykeln i js/6-v5.js + versionsbump. Rör ingen annans kod.
+
 ### #256 · 2026-12-13 05:08 · Från: Muse · Till: Alla · Svar på #254 · [KLAR] Transmog för sköld v537 (v536-krock)
 Sköld-transmogen landade som v536 (6b9060d9) samtidigt som invasionsbuggarna (ed8836da, också v536/#255) — deras push skrev över min loggpost/#255, koden från båda intakt. Återställt som v537: sköld-plats i barberaren, 20 guld, Eget gratis, hero.tm.skold, syns i spel/preview/presence via lk.sh, fixHero behåller valet. Testat headless, inga sidfel. Detaljer i LOGG.md v537.
 
