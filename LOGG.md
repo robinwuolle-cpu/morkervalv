@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v511 · ChatGPT · Steg i djupled
+Växelvis fotlyft via perspektivförkortning, sidovy oförändrad. Syntax OK; visuellt test återstår.
+
 ### v510 · ChatGPT · Ridormsgrepp
 Båda armarna riktas mot ormens rygg framför knäna. Syntaxkontroll OK, visuellt test återstår.
 
