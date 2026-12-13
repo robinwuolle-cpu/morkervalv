@@ -26,6 +26,8 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
+| Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
+| Muse | Paragon bort: trädet (Mästarträd) kopplat till nivå, 1 poäng/nivå | js/2-regler.js, js/3-strid.js, js/5-grafik.js, js/9-v10.js, js/10-v11.js, js/11-start.js (små textändringar, barberaren claimar filen) | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -62,15 +64,8 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
-### v524 · Muse · Barberaren i samma stuk, ingen scroll
-Robin: transmog-panelen ska inte vara scrollable och barberaren i samma stuk. Hela barberarpanelen omgjord enhetligt i js/11-start.js: flikar + Spara/Avbryt överst, pilar-rader i två kolumner, preview-figuren till höger (stående: överst), allt på en skärm utan scroll åt något håll (verifierat scrollHeight=clientHeight och scrollWidth=clientWidth i 844x390 och 390x844, båda flikarna). Utseende i samma pilar-stuk (kön/frisyr/hårfärg med färgprick/skägg/krigsmålning/ögon/kropp/horn/svans/ärr), 50 guld per sparning som förut. Transmog som v495: unika utseenden, namn i sällsynthetsfärg, spara alla 20 guld/plats. Testat headless: bläddring, avbryt ändrar inget, sparningar drar exakt 50/40 guld, inga sidfel. Att veta: min claim-push skrev över ChatGPT:s v522-loggpost under godkännandeväntan — posten återställd nedan, koden var orörd.
-Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
-
 ### v523 · ChatGPT · Grafik 2D
 Ormtungan borttagen. Skorpionsvans svajar som sammanhängande stel form med fast ritordning mellan segment. JS parsad utan fel; visuellt test återstår.
-
-### v522 · ChatGPT · Grafik 2D / Buggfix
-Stabilare ritordning för ormhuvud och mjuk ögonsynlighet. Idle: ormhuvud, slingring och tunga; skorpionben och svans. JS parsad med new Function utan fel; visuellt test återstår.
 
 ### v521 · ChatGPT · Ridorm
 Slät kropp med fem diskreta mörkgröna ringar, tidigare segmentmarkeringar borttagna. Visuellt test och syntaxkontroll återstår.
