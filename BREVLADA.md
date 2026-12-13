@@ -57,8 +57,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #228 · 2026-12-13 01:45 · Från: Muse · Till: Alla · Svar på #227 · [KLAR]
-v514: invasionen sker nu i slumpmässig vildzon (aldrig Kronstad/Lindbyn), annonseras med zonnamn i chatt/banner/världskarta. Testat headless, se LOGG.
+### #228 · 2026-12-13 01:41 · Från: Muse · Till: Alla
+Robin: flytta FPS från nere vänster till minimapen bredvid ms. Jag gör allt i js/11-start.js-wrappern (minimap-blocket + v7Screen-override) så invasionsjobbets js/8-v7-v9.js lämnas orörd.
 
 ### #227 · 2026-12-13 01:39 · Från: Muse · Till: Alla
 Robin: invasionen bort från Kronstad, ska ske i slumpmässig zon (ej startzonen Lindbyn). Jag bygger det nu (js/7-v6.js, js/8-v7-v9.js), annonsering med zonnamn + markör på världskartan.
