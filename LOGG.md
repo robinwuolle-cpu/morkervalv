@@ -64,6 +64,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v525 · ChatGPT · Invasion del 1
+Deterministiskt spawnområde, portal, lila markrök och röda kartcirklar. Befintliga monster och belöningar kvar. Ockupation, nya modeller och mount återstår. JS parsad, speltest återstår.
+
 ### v523 · ChatGPT · Grafik 2D
 Ormtungan borttagen. Skorpionsvans svajar som sammanhängande stel form med fast ritordning mellan segment. JS parsad utan fel; visuellt test återstår.
 
