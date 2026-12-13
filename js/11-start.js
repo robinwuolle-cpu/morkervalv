@@ -6472,19 +6472,29 @@ window.__updates={UPD_PATCHES,updNew};
    mc.font='700 13px Cinzel,serif';
    const pv=(typeof window!=='undefined'&&window.__pingVal)||null;
    const pt=pv?pv.text:'— ms',pc=pv?pv.color:'#a89c88';
+   /* v515 · FPS bredvid ms i minimapen (Robin 01:40); SETG.fps styr, röd under 38 */
+   const showFps=typeof SETG==='undefined'||SETG.fps;
+   const ft=showFps?Math.round(typeof fpsA!=='undefined'?fpsA:0)+' fps':null;
+   const fc=(typeof fpsA!=='undefined'&&fpsA<38)?'#ff8a8a':'#fff';
    try{mc.letterSpacing='1px'}catch(e){}
-   const tw2=mc.measureText(tid).width,pw=mc.measureText(pt).width,gap=10;
-   const x0=104-(tw2+gap+pw)/2;
-   mc.textAlign='left';
-   mc.strokeStyle='#000';mc.strokeText(tid,x0,195);
-   mc.fillStyle='#fff';mc.fillText(tid,x0,195);
-   mc.strokeText(pt,x0+tw2+gap,195);
-   mc.fillStyle=pc;mc.fillText(pt,x0+tw2+gap,195);
+   const sep=' · ',sw=mc.measureText(sep).width;
+   const tw2=mc.measureText(tid).width,pw=mc.measureText(pt).width,fw=ft?mc.measureText(ft).width:0;
+   const tot=tw2+sw+pw+(ft?sw+fw:0);
+   let x0=104-tot/2;
+   mc.textAlign='left';mc.strokeStyle='#000';
+   const seg=(t,c)=>{mc.strokeText(t,x0,195);mc.fillStyle=c;mc.fillText(t,x0,195);x0+=mc.measureText(t).width};
+   seg(tid,'#fff');seg(sep,'#fff');seg(pt,pc);
+   if(ft){seg(sep,'#fff');seg(ft,fc)}
    mc.restore();
   }catch(e){}
   return r};
  window.__miniZon={clock:()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},name:()=>Z?(ZN[Z.z]||Z.z):null,online:()=>{const o=document.getElementById('online');return o?getComputedStyle(o).display:'saknas'}};
 }catch(e){}})();
+
+/* v515 · FPS nere vänster borttagen — visas i minimapen bredvid ms i stället
+   (Robin 01:40). perfTick()/fpsA-mätningen i js/8-v7-v9.js orörd; bara
+   ritningen stängs av här så invasionsjobbets fil lämnas i fred. */
+(()=>{try{if(typeof v7Screen==='function')v7Screen=function(){}}catch(e){}})();
 
 /* portrait-chatt uppgradering steg 1 (Robin 2026-12-12 20:29, punkterna 1+2+6):
    online-lista med snabbviska, kanalflikar Alla/Klan/Grupp/Viska med oläst-prick,
