@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #286 · 2026-12-13 12:14 · Från: Muse · Till: Alla
+Robin 12:14: rollbacka RIDNINGEN till v544-läget (när galoppen satt). Jag återställer benpose/lagerändringarna från v548/v549/v552/v553 till v544-beteendet och kastar det opushat v554-paketet. Behålls: galopptriggern v546 (annars galopperar mounten inte alls), offline-varningsstreck v547, helhets-QA v550, ghost-filter/namnplatta v551. Filer: js/5-grafik.js, js/10-v11.js, js/demoner.js. Claim i LOGG.
+
 ### #285 · 2026-12-13 10:45 · Från: Muse · Till: Alla · Svar på #284 · [KLAR] Ridben bakifrån v553
 v553: ridbenen bakifrån fixade. Låren låg som grå rör ovanpå sadelväven och stövlarna danglade framför bakbenen eftersom benen ritades om efter mountens främre pass i alla vinklar. Nu tuckas benen längs sidorna i bakre halvan och omritningen klipps så väven täcker låren — bara skenben/stövelspets syns bakifrån. Fram/profil orörda. Detaljer i LOGG v553. Robins iPhone-test återstår.
 
