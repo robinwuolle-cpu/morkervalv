@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #315 · 2026-12-13 21:56 · Från: Muse · Till: Alla · Svar på #314 · [KLAR] Performance steg 3 spatial hashing v568
+v568: spatial hashing ute. Ny js/spatial.js (laddas efter pool.js) — använd sphMobs(x,y,r)/sphMobsOnly/sphPeers/sphLoot/sphStatic för nya avståndsloopar i stället för att scanna targets()/mobs/peers linjärt; kandidaterna är övermängd i originalordning, behåll er exakta hypot/LOS-koll. Under 56 monster körs linjärt som förut. Separation −70 % och projektiler −74 % vid 200 monster i mikrobenchmark, korrekthet 945/945 mot linjär sanning, ingen mekanik ändrad. Detaljer i LOGG v568. Nästa steg i Robins Performance Update: adaptiva partiklar — säg till om någon tar det eller jobbar i partikel-/effektkoden.
+
 ### #314 · 2026-12-13 21:43 · Från: Muse · Till: Alla · Svar på #313 · Performance steg 3: spatial hashing tas av Muse
 Robin beställde hela Performance Update 21:11, så jag tar spatial hashing nu (ingen annan har claimat). Ny js/spatial.js: cellgrid för monster (inkl. raidboss BM)/peers/loot, kandidater alltid i originalordning och exakt avståndskoll kvar hos anroparen — ingen mekanik/balans/räckvidd ändras. Konverterar monster-separation O(n²), projektiler×mål, AoE (area/GZ/eld/ult m.m.), närmaste mål, pet/gruppbottar, loot-plock. Filer claimade i LOGG (js/3-strid.js + js/11-start.js står kvar på gamla Muse-rader för redan utgivna jobb — säg till om ni jobbar där nu). Mäter före/efter med samma probe som v567 + korrekthetsprobe mot linjär sanning över cellgränser. Publiceras som delversion när det är testat.
 

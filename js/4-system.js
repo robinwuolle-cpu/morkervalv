@@ -28,11 +28,11 @@ function mobAI(m,dt){const b=MT[m.t],db=m.db;m.acd-=dt;m.hit-=dt;m.lunge-=dt;
   if(m.wb&&losClear(m.x,m.y,P.x,P.y)&&Math.random()<dt*.25){pop(m.x,m.y-m.r*2-30,'Eldstorm!','#ff8a5a');urTel({k:'circle',x:P.x,y:P.y,r:90,m:1.4,dmg:m.dmg*.6})}}
  else{m.aggro=0;const hd=Math.hypot(m.hx-m.x,m.hy-m.y);if(hd>260){move(m,(m.hx-m.x)/hd*sp*.6*dt,(m.hy-m.y)/hd*sp*.6*dt,1);return}
   m.wt-=dt;if(m.wt<=0){m.wt=1.5+Math.random()*2;m.wa=Math.random()*6.28;m.idle=Math.random()<.4}if(!m.idle)move(m,Math.cos(m.wa)*sp*.35*dt,Math.sin(m.wa)*sp*.35*dt,1)}}
-function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){const tb=hero.useTamed&&hero.tamed&&hero.beast>=0;P.cp={k:tb?'beast':(hero.pk==='bjorn'?'bjorn':'varg'),t:tb?hero.beast:0,x:P.x-30,y:P.y+20,acd:0}}const c=P.cp;if(!c)return;if(c.lunge>0)c.lunge-=dt;c.acd-=dt;const imp=c.k==='imp';let best=null,bd=300;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-c.x,m.y-c.y);if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<520&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}
+function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){const tb=hero.useTamed&&hero.tamed&&hero.beast>=0;P.cp={k:tb?'beast':(hero.pk==='bjorn'?'bjorn':'varg'),t:tb?hero.beast:0,x:P.x-30,y:P.y+20,acd:0}}const c=P.cp;if(!c)return;if(c.lunge>0)c.lunge-=dt;c.acd-=dt;const imp=c.k==='imp';let best=null,bd=300;for(const m of sphMobs(c.x,c.y,300)){if(m.dead)continue;const d=Math.hypot(m.x-c.x,m.y-c.y);if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<520&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}
  const tx=best?best.x:P.x-Math.cos(P.face)*40+20,ty=best?best.y:P.y+20,d=Math.hypot(tx-c.x,ty-c.y);const reach=imp?240:best?(best.r+20):30;
  c.mv=0;if(d>reach){const sp=(imp?200:c.k==='bjorn'?220:260)*dt*(hero.cls==='jagare'?1.2:1);c.x+=(tx-c.x)/d*Math.min(sp,d-reach+1);c.y+=(ty-c.y)/d*Math.min(sp,d-reach+1);c.mv=1;c.face=Math.atan2(ty-c.y,tx-c.x)}
  if(Math.hypot(c.x-P.x,c.y-P.y)>700){c.x=P.x;c.y=P.y}c.wk=(c.wk||0)+dt*8;
- let pq=null;if(!best&&!imp&&pvpOn()){let pd=260;for(const q of pvpTargets()){const dd=Math.hypot(q.x-c.x,q.y-c.y);if(dd<pd&&Math.hypot(q.x-P.x,q.y-P.y)<520&&losClear(P.x,P.y,q.x,q.y)){pd=dd;pq=q}}if(pq){const dq=Math.hypot(pq.x-c.x,pq.y-c.y);if(dq>30){const sp=240*dt;c.x+=(pq.x-c.x)/dq*Math.min(sp,dq-29);c.y+=(pq.y-c.y)/dq*Math.min(sp,dq-29)}}}
+ let pq=null;if(!best&&!imp&&pvpOn()){let pd=260;for(const q of sphPeers(c.x,c.y,260)){if(!enemyPeer(q))continue;const dd=Math.hypot(q.x-c.x,q.y-c.y);if(dd<pd&&Math.hypot(q.x-P.x,q.y-P.y)<520&&losClear(P.x,P.y,q.x,q.y)){pd=dd;pq=q}}if(pq){const dq=Math.hypot(pq.x-c.x,pq.y-c.y);if(dq>30){const sp=240*dt;c.x+=(pq.x-c.x)/dq*Math.min(sp,dq-29);c.y+=(pq.y-c.y)/dq*Math.min(sp,dq-29)}}}
  if(pq&&Math.hypot(pq.x-c.x,pq.y-c.y)<40&&c.acd<=0){c.acd=1.1;c.lunge=.2;pvpHit(pq,dmgNow()*.25);emit(pq.x,pq.y-16,6,{e:'blood',sp:110,life:.3,size:5})}
  if(best&&d<=reach+4&&c.acd<=0){const br=c.k==='bjorn';c.acd=imp?1.4:br?1.6:.9;const bst=!imp&&hero.tal.spec==='bestar';let dmg=dmgNow()*(imp?.32:bst?.8:.5)*(br?1.7:1);if(imp){fxAdd({k:'beam',x1:c.x,y1:c.y-14,x2:best.x,y2:best.y-14,c:'#ff8a2e',t:.25,m:.25})}
   else{c.n=(c.n||0)+1;c.lunge=.2;c.face=Math.atan2(best.y-c.y,best.x-c.x);const big=c.n%5===0;if(big){dmg*=2;applyDeb(best,'poison',4,dmg*.15);fxAdd({k:'shock',x:best.x,y:best.y,r:60,c:'#ff3a4a',t:.3,m:.3});}emit(best.x,best.y-14,big?14:5,{e:'blood',sp:big?160:90,life:.35,size:big?7:5})}
@@ -72,24 +72,25 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
  }
  campT-=dt;if(campT<=0){campT=.5;campTick();flushDmg()}
  for(const m of mobs){if(!m.dead)mobAI(m,dt)}
- for(let i=0;i<mobs.length;i++)for(let j=i+1;j<mobs.length;j++){const a=mobs[i],b=mobs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}
+ sphRebuild(); /* spatial grid på färska positioner före separation/projektiler/loot (js/spatial.js) */
+ if(SPH.small)for(let i=0;i<mobs.length;i++)for(let j=i+1;j<mobs.length;j++){const a=mobs[i],b=mobs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}
+ else for(const a of mobs)for(const b of sphMobsOnly(a.x,a.y,a.r,24)){if(b._spi<=a._spi)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}
 /* gå igenom monster: spelaren blockeras aldrig av monster — i stället knuffas monstret åt sidan
    (aldrig spelaren). Bossar, världsbossar och arenabotar knuffas inte, men spelaren går igenom
    dem ändå eftersom spelarens egen move() aldrig kollar monster. Medspelare blockerar inte heller. */
-if(P.dead<=0&&!flying())for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m.arb)continue;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),min=(m.r||13)+P.r;
+if(P.dead<=0&&!flying())for(const m of sphMobsOnly(P.x,P.y,P.r,24)){if(m.dead||m.boss||m.wb||m.raidb||m.arb)continue;const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy),min=(m.r||13)+P.r;
  if(d<min){const a=d>.01?Math.atan2(dy,dx):P.face;move(m,Math.cos(a)*(min-d),Math.sin(a)*(min-d),1)}}
  if(Z.z==='raid')raidUpdate(dt,now);if(Z.z==='bg')bgUpdate(dt);
  if(Z.npcs.length)npcUpdate(dt,now);cpUpdate(dt);
- const pts=pvpTargets();
  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;let hit=solid(s.x,s.y+10);
-  if(s.rm){if(!hit)for(const m of mobs)if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+6){hit=1;break}if(hit||s.l<=0){s.l=-1;if(s.k==='eld')fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45,rm:1});else emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5})}continue}
+  if(s.rm){if(!hit)for(const m of sphMobsOnly(s.x,s.y+12,6,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+6){hit=1;break}if(hit||s.l<=0){s.l=-1;if(s.k==='eld')fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45,rm:1});else emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5})}continue}
   if(hit&&s.k!=='eld')emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5});
-  if(!hit)for(const m of targets()){if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+8){hit=1;if(s.k!=='eld'){hitMob(m,s.d);if(s.deb&&!m.dead)applyDeb(m,s.deb.k,s.deb.dd,s.deb.dps)}break}}
-  if(!hit)for(const q of pts){if(Math.hypot(q.x-s.x,q.y-20-s.y)<20){hit=1;if(s.k!=='eld')pvpHit(q,s.d*(.85+Math.random()*.3));break}}
-  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});for(const m of targets())if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of pts)if(Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
+  if(!hit)for(const m of sphMobs(s.x,s.y+12,8,32)){if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+8){hit=1;if(s.k!=='eld'){hitMob(m,s.d);if(s.deb&&!m.dead)applyDeb(m,s.deb.k,s.deb.dd,s.deb.dps)}break}}
+  if(!hit)for(const q of sphPeers(s.x,s.y+20,20,32)){if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-20-s.y)<20){hit=1;if(s.k!=='eld')pvpHit(q,s.d*(.85+Math.random()*.3));break}}
+  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});for(const m of sphMobs(s.x,s.y,95,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of sphPeers(s.x,s.y,95,32))if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
   else if((s.k==='eld'||s.k==='big')&&Math.random()<.5)fxAdd({k:'ember',x:s.x,y:s.y,t:.4,m:.4})}
  poolSweep('shots',shots,s=>s.l>0);mobs=mobs.filter(m=>!m.dead);
- for(const l of loot){if(P.dead<=0&&Math.hypot(l.x-P.x,l.y-P.y)<30&&pick(l))l.gone=1}
+ for(const l of sphLoot(P.x,P.y,30,8)){if(P.dead<=0&&Math.hypot(l.x-P.x,l.y-P.y)<30&&pick(l))l.gone=1}
  loot=loot.filter(l=>!l.gone);if(loot.length>80)loot.splice(0,loot.length-80);
  for(const f of fx){f.t-=dt;if(f.k==='spark'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt}}poolSweep('fx',fx,f=>f.t>0);
  for(const t of txt){t.t-=dt*.9;t.y-=dt*(t.vy||34);if(t.y0!=null&&t.y<t.y0-(t.cap||46))t.y=t.y0-(t.cap||46);if(t.vx)t.x+=t.vx*dt}poolSweep('txt',txt,t=>t.t>0);

@@ -49,7 +49,7 @@ function ultAdd(v){const x=X11();if(ulting||x.ult>=100)return;x.ult=Math.min(100
 const _dlogH11=dlogH;dlogH=function(m,d,crit,o){_dlogH11(m,d,crit,o);if(!o.dot&&S&&S.dmg)ultAdd(Math.min(4,d/S.dmg*1.2));if(m.dummy)DUM.push({t:performance.now(),v:d})};
 const _dlogT11=dlogT;dlogT=function(d,pvp){_dlogT11(d,pvp);if(S&&S.mhp)ultAdd(d/S.mhp*40)};
 function ultUse(){if(!hero||P.dead>0||layEdit||CIN)return;const x=X11();if(x.ult<100){msg('Ultimat förmåga laddas: '+Math.floor(x.ult)+' %');return}x.ult=0;ultRingSync();cntAdd('ult');const k=x.mast?12:8,R0=x.mast?260:220;
- ulting=true;try{for(const m of targets())if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<R0&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,S.dmg*k,{});if(!m.dead&&!m.wb&&!m.raidb)applyDeb(m,'stun',1.5)}}finally{ulting=false}
+ ulting=true;try{for(const m of sphMobs(P.x,P.y,R0))if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<R0&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,S.dmg*k,{});if(!m.dead&&!m.wb&&!m.raidb)applyDeb(m,'stun',1.5)}}finally{ulting=false}
  P.hp=Math.min(S.mhp,P.hp+S.mhp*.25);if((buffV('dmg')||0)<1.3)setBuff('dmg',1.3,6);fxAdd({k:'boom',x:P.x,y:P.y,r:R0,t:.7,m:.7},{k:'pillar',x:P.x,y:P.y,t:1.2,m:1.2},{k:'ring',x:P.x,y:P.y,r:R0,c:'#ffd34d',t:.6,m:.6});addShake(10);snd('boss');pop(P.x,P.y-110,ULTN[hero.cls]||'Ultimat!','#ffd34d');dirty=1}
 /* ---------- 3 mästarprovet ---------- */
 const cqNow=()=>({k:hero.kills,r:hero.cnt.rares||0,b:(hero.cnt.wb||0)+(hero.cnt.sb||0)+(hero.cnt.raid2b||0)+hero.raids});
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=567;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=568;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -380,7 +380,7 @@ if(_v11StTickR)v5Tick=function(dt){_v11StTickR(dt);try{compTick(dt)}catch(e){}tr
 /* =================== mus + tangentbord på dator, bättre handkontroll =================== */
 let lastIn='touch',padAimDir=null,MM=null,mmAtk=0,rAtk=0;
 const mouseOn=()=>lastIn==='mouse'&&!!mouseW;
-function mobAt(w){let best=null,bd=1e9;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-w.x,m.y-20-w.y);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
+function mobAt(w){let best=null,bd=1e9;for(const m of sphMobs(w.x,w.y+20,26)){if(m.dead)continue;const d=Math.hypot(m.x-w.x,m.y-20-w.y);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
 function lineClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/16);for(let i=1;i<=n;i++){const t=i/n;if(blocked(x0+(x1-x0)*t,y0+(y1-y0)*t,P.r))return false}return true}
 let prevB=0,spAct=0;
 /* mellanslag: plocka ört, fiska, öppna kista och prata när du står vid något, annars anfall */
@@ -2204,7 +2204,7 @@ function hdWrapEmit(){if(!room||room._hd)return;room._hd=1;const em=room.emit.bi
 /* ---------- 4: målsystem ---------- */
 let TGT=null;
 const tgtOK=m=>!!m&&!m.dead&&targets().includes(m);
-function mobAt(wx,wy){let best=null,bd=1e9;for(const m of targets()){if(m.dead)continue;const hy=m.y-(m.r||16);const d=Math.hypot(m.x-wx,hy-wy);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
+function mobAt(wx,wy){let best=null,bd=1e9;for(const m of sphMobs(wx,wy,26+sphMaxR())){if(m.dead)continue;const hy=m.y-(m.r||16);const d=Math.hypot(m.x-wx,hy-wy);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
 function setTgt(m){TGT=m||null;tgtUI(true)}
 {const _nrT=nearest;nearest=function(range){if(tgtOK(TGT)&&Math.hypot(TGT.x-P.x,TGT.y-P.y)-(TGT.r||16)<range)return TGT;return _nrT(range)}}
 {const _hmT=hitMob;hitMob=function(m,d,o){const before=m&&m.hp;const r=_hmT(m,d,o);try{if(m&&!(o&&o.dot)&&(!tgtOK(TGT))&&!m.dead)setTgt(m);const dealt=Math.max(0,(before||0)-(m?m.hp:0));if(dealt>0&&!(o&&o.noMeter))mtAdd('d',dealt)}catch(e){}return r}}
@@ -2471,7 +2471,7 @@ function botHurt(b,d){if(b.dead)return;
  b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
 function botHeal(b,f,src){if(b.dead)return;const v=b.mhp*f,h0=b.hp;b.hp=Math.min(b.mhp,b.hp+v);if(src)botMtAdd(src,'h',b.hp-h0);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
 function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
-function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of targets()){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
+function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of sphMobs(P.x,P.y,420)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
  if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}botMtAdd(b,'d',d);return}
  if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;botMtAdd(b,'d',x?d/raMul(x.n).arm:d);return}
@@ -2489,7 +2489,7 @@ function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr
 function botDmg(b){let m=1;if(b.buff&&b.buff.t>0&&b.buff.k==='dmg')m=b.buff.v;if(b.role==='tank')m*=1+.03*botTalR(b,0);return dmgNow()*m} /* Skärpa: +3 % skada per rank */
 function botAllies(){const a=[];if(P.dead<=0)a.push({o:'me',hp:P.hp,mhp:S.mhp,x:P.x,y:P.y});for(const o of BOTS)if(!o.dead)a.push({o,hp:o.hp,mhp:o.mhp,x:o.x,y:o.y});return a}
 function botLowAlly(b,th){let nl=null,nf=th==null?.92:th;for(const a of botAllies())if(a.hp/a.mhp<nf){nf=a.hp/a.mhp;nl=a}return nl}
-function botMobsNear(x,y,r){const a=[];for(const m of targets()){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-x,m.y-y)<r+(m.r||14)&&losClear(x,y,m.x,m.y))a.push(m)}return a}
+function botMobsNear(x,y,r){const a=[];for(const m of sphMobs(x,y,r)){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-x,m.y-y)<r+(m.r||14)&&losClear(x,y,m.x,m.y))a.push(m)}return a}
 function botGrpHeal(b,x,y,r,f){let tot=0;
  if(P.dead<=0&&Math.hypot(P.x-x,P.y-y)<r){tot+=Math.min(S.mhp*f,S.mhp-P.hp);botHealPlayer(b,f)}
  for(const o of BOTS){if(o.dead||o===b)continue;if(Math.hypot(o.x-x,o.y-y)<r){tot+=Math.min(o.mhp*f,o.mhp-o.hp);botHeal(o,f,b)}}
@@ -3490,7 +3490,7 @@ function mkStorm(lv){const it=admMk('vapen','Svärd',3,Math.max(1,Math.min(60,lv
 function stormBolt(a,b){const pts=[],n=9;for(let k=0;k<=n;k++){const t=k/n;pts.push([a.x+(b.x-a.x)*t+(k&&k<n?(Math.random()-.5)*26:0),a.y-20+(b.y-a.y)*t+(k&&k<n?(Math.random()-.5)*26:0)])}bolts.push({pts,t:.45})}
 function stormProc(m0){const hit=new Set([m0]);let cur=m0;pop(m0.x,m0.y-(m0.r||16)*2-40,'Stormslag!','#9fd0ff');try{addShake(4,m0.x,m0.y)}catch(e){}
  stormBolt({x:P.x,y:P.y-30},m0);hitMob(m0,S.dmg*.8,{nocrit:1,storm:1,el:'frost'});
- for(let i=0;i<4;i++){let best=null,bd=230;for(const m of targets()){if(m.dead||hit.has(m))continue;const dd=Math.hypot(m.x-cur.x,m.y-cur.y);if(dd<bd&&losClear(cur.x,cur.y,m.x,m.y)){bd=dd;best=m}}if(!best)break;
+ for(let i=0;i<4;i++){let best=null,bd=230;for(const m of sphMobs(cur.x,cur.y,230)){if(m.dead||hit.has(m))continue;const dd=Math.hypot(m.x-cur.x,m.y-cur.y);if(dd<bd&&losClear(cur.x,cur.y,m.x,m.y)){bd=dd;best=m}}if(!best)break;
   hit.add(best);stormBolt(cur,best);hitMob(best,S.dmg*.6,{nocrit:1,storm:1,el:'frost'});try{applyDeb(best,'slow',3)}catch(e){}cur=best}}
 {const _hS=hitMob;hitMob=function(m,d,o){const r=_hS.apply(this,arguments);try{const w=hero&&hero.eq.vapen;if(w&&w.fx==='storm'&&m&&!m.dead&&!(o&&(o.dot||o.storm))&&Math.random()<.2)stormProc(m)}catch(e){}return r}}
 // sällsynt från Nidhögg på Heroisk (2 %) och Mytisk (6 %)

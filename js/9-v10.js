@@ -52,7 +52,7 @@ let parCd=0;
 function parry(){if(!hero||P.dead>0||parCd>0||CIN||layEdit)return;parCd=3;const n=performance.now();P.par={t0:n,until:n+650};P.swing=.25;P.swc=(P.swc||0)+1;snd('swing')}
 function parryMul(pvp){const p=P.par;if(!p)return 1;const now=performance.now();if(now>p.until){P.par=null;return 1}
  if(now-p.t0<300){P.par=null;parCd=Math.min(parCd,.8);pop(P.x,P.y-74,'Parerat!','#ffe38a');addShake(6);fxAdd({k:'ring',x:P.x,y:P.y,r:72,c:'#ffe38a',t:.45,m:.45});snd('ready');cntAdd('parry');
-  if(!pvp){let b=null,bd=120;for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(b){if(!b.wb&&!b.raidb)applyDeb(b,'stun',1.2);hitMob(b,S.dmg*1.5,{})}}return 0}
+  if(!pvp){let b=null,bd=120;for(const m of sphMobsOnly(P.x,P.y,120)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(b){if(!b.wb&&!b.raidb)applyDeb(b,'stun',1.2);hitMob(b,S.dmg*1.5,{})}}return 0}
  pop(P.x,P.y-74,'Blockerat','#d9d9d9');return .3}
 /* ---------- 8 bossfaser ---------- */
 let TEL=[];
@@ -138,11 +138,11 @@ PANELS.gata=T2=>{T2.textContent='Runstenen';const s=secSel;if(!s){closePnl();ret
  const now=Date.now();if(secCd[s.id]>now){pnlB.append(Pp('Stenen är tyst. Försök igen om '+Math.ceil((secCd[s.id]-now)/6e4)+' min.',''));return}
  const order=[0,1,2].sort((a,b)=>hash(s.id+a)-hash(s.id+b));pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(160px,1fr))'},...order.map(i=>Bt(r[1][i],()=>secAns(s,i===r[2])))))};
 function secAns(s,ok){if(!ok){secCd[s.id]=Date.now()+5*6e4;msg('Fel svar · stenen tystnar en stund');snd('hurt');renderPnl();return}const x=X10();if(x.sec.includes(s.id))return;x.sec.push(s.id);const gd=hero.lvl*40;hero.gold+=gd;gainMat('orb',1);if(Math.random()<.4)bagAdd(mkItem(hero.lvl,.5,hero.cls));cntAdd('secrets');msg('Rätt svar! Stenen öppnar sig · +'+gd+' guld och +1 orb');snd('lvl');fxAdd({k:'pillar',x:s.x,y:s.y,t:1.2,m:1.2});dirty=1;closePnl()}
-function act10(){if(Z.sec){const x=X10();for(const s of Z.sec)if(!x.sec.includes(s.id)&&Math.hypot(s.x-P.x,s.y-P.y)<62)return{k:'v10',l:'Undersök runstenen',f:()=>{secSel=s;openPnl('gata')}}}return null}
+function act10(){if(Z.sec){const x=X10();for(const s of sphStatic(Z.sec,P.x,P.y,62))if(!x.sec.includes(s.id)&&Math.hypot(s.x-P.x,s.y-P.y)<62)return{k:'v10',l:'Undersök runstenen',f:()=>{secSel=s;openPnl('gata')}}}return null}
 /* ---------- 17 husdjur slåss ---------- */
 function petLv(k){const x=X10();return x.pl[k]||(x.pl[k]={l:1,x:0})}
 let petCd=0;
-function petTick(dt){if(!hero.pet||!PETS[hero.pet]||P.dead>0||!wild()||safeAt(P.x,P.y))return;petCd-=dt;if(petCd>0)return;const pl=petLv(hero.pet);let b=null,bd=200;for(const m of mobs){if(m.dead||m.raidb)continue;const d=Math.hypot(m.x-P.px,m.y-P.py);if(d<bd&&(m.aggro||d<120)&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(!b){petCd=.4;return}petCd=1.4;fxAdd({k:'beam',x1:P.px,y1:P.py-10,x2:b.x,y2:b.y-14,c:'#ffd97a',t:.22,m:.22});hitMob(b,S.dmg*(.1+.012*pl.l),{pet:1,nocrit:1})}
+function petTick(dt){if(!hero.pet||!PETS[hero.pet]||P.dead>0||!wild()||safeAt(P.x,P.y))return;petCd-=dt;if(petCd>0)return;const pl=petLv(hero.pet);let b=null,bd=200;for(const m of sphMobsOnly(P.px,P.py,200)){if(m.dead||m.raidb)continue;const d=Math.hypot(m.x-P.px,m.y-P.py);if(d<bd&&(m.aggro||d<120)&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(!b){petCd=.4;return}petCd=1.4;fxAdd({k:'beam',x1:P.px,y1:P.py-10,x2:b.x,y2:b.y-14,c:'#ffd97a',t:.22,m:.22});hitMob(b,S.dmg*(.1+.012*pl.l),{pet:1,nocrit:1})}
 function petXp(v){const k=hero.pet;if(!k||!PETS[k])return;const pl=petLv(k);if(pl.l>=30)return;pl.x+=v;const need=20*pl.l;if(pl.x>=need){pl.x-=need;pl.l++;pop(P.px,P.py-40,PETS[k].n+' nivå '+pl.l+'!','#ffd97a');msg(PETS[k].n+' nådde nivå '+pl.l+' och slår hårdare');dirty=1}}
 PANELS.pets=T2=>{T2.textContent='Husdjur';if(!hero.pets.length){pnlB.append(Pp('Du har inga husdjur än. De hittas som sällsynta byten och kan köpas hos handlaren.',''));return}
  pnlB.append(Pp('Ditt aktiva husdjur slåss nu vid din sida i vildmarken och går upp i nivå när du dödar monster. Högre nivå ger mer skada (max nivå 30).',''));

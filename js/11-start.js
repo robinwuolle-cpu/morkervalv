@@ -750,7 +750,7 @@ const MZ={stad:{s:[0,2,4,5,7,9,11],r:146.8,p:[0,5,3,4],bpm:76,w:'triangle'},aska
  borg:{s:[0,2,3,5,7,8,11],r:130.8,p:[0,5,4,4],bpm:74,w:'sine'},bg:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,6,5,4],bpm:112,w:'sawtooth'},raid:{s:[0,1,3,5,6,8,10],r:98,p:[0,1,5,4],bpm:92,w:'sawtooth'},
  drake:{s:[0,1,3,5,7,8,10],r:92.5,p:[0,5,1,4],bpm:104,w:'sawtooth'},dung:{s:[0,1,3,5,7,8,10],r:103.8,p:[0,5,6,1],bpm:78,w:'sawtooth'}};
 function mzOf(){if(!Z)return MZ.stad;return MZ[Z.z]||(isDung(Z.z)?MZ.dung:MZ.aska)}
-function inFight(){if(!P||!hero)return 0;if(typeof BM!=='undefined'&&BM&&!BM.dead&&Z&&Z.z==='raid')return 2;if(typeof DM!=='undefined'&&DM&&!DM.dead&&Z&&Z.z==='drake')return 2;let n=0;if(typeof mobs!=='undefined')for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<380){if(m.boss||m.wb)return 2;n++}}return n>=2?1:0}
+function inFight(){if(!P||!hero)return 0;if(typeof BM!=='undefined'&&BM&&!BM.dead&&Z&&Z.z==='raid')return 2;if(typeof DM!=='undefined'&&DM&&!DM.dead&&Z&&Z.z==='drake')return 2;let n=0;if(typeof mobs!=='undefined')for(const m of sphMobsOnly(P.x,P.y,380)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<380){if(m.boss||m.wb)return 2;n++}}return n>=2?1:0}
 music=function(){auInit();auVol()};
 musicTick=function(dt){if(!AC||!SETG.mus||!Z||!hero)return;if(!auInit())return;auVol();AUD.comb+=((inFight()>0?1:0)-AUD.comb)*Math.min(1,dt*.8);
  const t=AC.currentTime;if(AUD.mT>t+.4)return;if(AUD.mT<t)AUD.mT=t+.05;const M=mzOf(),night=isNight(),beat=60/M.bpm*(night?1.12:1),bar=beat*4,T0=AUD.mT,deg=M.p[AUD.bar%M.p.length],sc=M.s;
@@ -883,8 +883,8 @@ function paSet(k){P.paK=k;P.paT=performance.now();try{LKF=lkFull()}catch(e){}set
 // konsekreringen bränner fiender, stärker försvaret och drar till sig fienderna
 function paTick(dt){for(const z of PZ){if(!z.me)continue;z.t-=dt;z.tk-=dt;if(z.t<=0)continue;
   if(P.dead<=0&&Math.hypot(P.x-z.x,(P.y-z.y)/.62)<z.r)setBuff('dr',.85,.6);
-  if(z.tk<=0){z.tk=1;const D=dmgNow()*S.abm*.45;for(const m of targets())if(!m.dead&&Math.hypot(m.x-z.x,(m.y-z.y)/.62)<z.r+m.r&&losClear(z.x,z.y,m.x,m.y)){hitMob(m,D,{nocrit:1});m.lth=(m.lth||0)+D*3;m.aggro=1}
-   for(const q of pvpTargets())if(Math.hypot(q.x-z.x,(q.y-z.y)/.62)<z.r&&losClear(z.x,z.y,q.x,q.y))pvpHit(q,D)}}
+  if(z.tk<=0){z.tk=1;const D=dmgNow()*S.abm*.45;for(const m of sphMobs(z.x,z.y,z.r))if(!m.dead&&Math.hypot(m.x-z.x,(m.y-z.y)/.62)<z.r+m.r&&losClear(z.x,z.y,m.x,m.y)){hitMob(m,D,{nocrit:1});m.lth=(m.lth||0)+D*3;m.aggro=1}
+   for(const q of sphPeers(z.x,z.y,z.r))if(enemyPeer(q)&&Math.hypot(q.x-z.x,(q.y-z.y)/.62)<z.r&&losClear(z.x,z.y,q.x,q.y))pvpHit(q,D)}}
  for(let i=PZ.length-1;i>=0;i--)if(PZ[i].t<=0){PZ.splice(i,1);try{LKF=lkFull()}catch(e){}}
  if(Z&&PZ.length&&PZ[0].z&&PZ[0].z!==Z.z)PZ.length=0;for(const z of PZ)z.z=z.z||Z.z}
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(hero)paTick(dt||0)}catch(e){}}}
@@ -966,7 +966,7 @@ function hlBurst5(x,y,rem){if(!rem)try{if(typeof room!=='undefined'&&room&&Z)roo
  try{
   if(ab&&ab.t==='allyheal'){
    if(allyF)tgt=spAlly(450,true)||P;
-   else{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}tgt=(best&&room&&(P.hp/S.mhp>bh))?best:P}
+   else{let best=null,bh=.95;for(const q of sphPeers(P.x,P.y,630)){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}tgt=(best&&room&&(P.hp/S.mhp>bh))?best:P}
   }
   else if(ab&&ab.n==='Välsignelse')tgt=spAlly(450,true)||P;
  }catch(e){}
@@ -2522,7 +2522,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const FSZ=[];window.FSZQ=FSZ;
  const fszTick=z=>{const f=z.f*Math.pow(.958,z.n);z.n++;z.nx=z.t0+z.n*3000;let n=0;
   if(P.dead<=0&&Math.hypot(P.x-z.x,P.y-z.y)<=z.r){heal(f);n++}
-  for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-z.x,q.y-z.y)>z.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
+  for(const q of sphPeers(z.x,z.y,z.r)){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-z.x,q.y-z.y)>z.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
   if(z.n>1)fxAdd({k:'ring',x:z.x,y:z.y,r:z.r,c:'#fff3b0',t:.6,m:.6});return n};
  {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(!z.rem&&t>=z.nx&&t-z.t0<10000)(typeof RLB!=='undefined'&&RLB.cast++,(()=>{try{return fszTick(z)}finally{if(typeof RLB!=='undefined')RLB.cast--}})())}}catch(e){}}}
  {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const t=performance.now();for(const z of FSZ){const k=Math.max(0,1-(t-z.t0)/10000);g.save();g.globalAlpha=.18+.15*k;g.fillStyle='#fff3b0';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,0,7);g.fill();g.globalAlpha=.85;g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,-1.5708,-1.5708+6.283*k);g.stroke();g.restore()}}catch(e){}return r}}
@@ -2542,12 +2542,12 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  // välj vän i cirkeln (lägst andel liv); peers utan fiender i samma zon
  /* v243 · aggro-prioritet (Robin #67): den som har aggro från monster eller står nära en PvP-motståndare går före,
     om ingen annan i cirkeln har minst 25 procentenheter mindre liv. Den som har fullt liv väljs bara om ingen annan finns. */
- const hasAggro=q=>{const id=q.id==='me'?'':q.id;for(const m of mobs){if(m.dead||!m.aggro)continue;if((m.tk||'')!==id)continue;if(Math.hypot(m.x-q.x,m.y-q.y)<700)return true}
-  if(typeof pvpTargets==='function')for(const e of pvpTargets()){if(e&&!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<300)return true}return false};
+ const hasAggro=q=>{const id=q.id==='me'?'':q.id;for(const m of sphMobsOnly(q.x,q.y,700)){if(m.dead||!m.aggro)continue;if((m.tk||'')!==id)continue;if(Math.hypot(m.x-q.x,m.y-q.y)<700)return true}
+  if(typeof pvpTargets==='function')for(const e of sphPeers(q.x,q.y,300)){if(e&&enemyPeer(e)&&!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<300)return true}return false};
  const pickIn=(t,r)=>{let best=null,bs=9;const me={id:'me',x:P.x,y:P.y,hp:P.hp/S.mhp};
   for(const q of [me,...peers.values()]){if(q!==me&&(q.z!==Z.z||q.dead||enemyPeer(q)))continue;if(Math.hypot(q.x-t.x,q.y-t.y)>r)continue;const h=q===me?me.hp:num(q.hp,1);const sc=h>=.999?h+1:h-(hasAggro(q)?.25:0);if(sc<bs){bs=sc;best=q}}return best};
  // Robin 12:16: snällt sikte — träffar cirkeln ingen men en vän står nära, centreras healen på den närmaste
- const pickNear=(t,r)=>{let best=null,bd=r;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
+ const pickNear=(t,r)=>{let best=null,bd=r;for(const q of sphPeers(t.x,t.y,r)){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;best=q}}return best};
  window.aimFriend=(ab,t)=>pickIn(t,ab.r)||pickNear(t,ab.r+30);
  window.aimHealCenter=(ab,t)=>{
   if(!ab.ringHeal||pickNear(t,ab.r)||Math.hypot(P.x-t.x,P.y-t.y)<=ab.r)return t;
@@ -2569,7 +2569,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
    P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;
    // Robin 05:23: Försoning ligger kvar på marken i 10 s och läker direkt + var 3:e s; varje läkning 4,2 % svagare än den förra
    const z={x:tg.x,y:tg.y,r:ab.r,f:.10,t0:performance.now(),nx:0,n:0,z:Z.z};FSZ.push(z);try{if(room)room.emit('hvis',{k:'fsz',z:Z.z,x:Math.round(tg.x),y:Math.round(tg.y),r:Math.round(ab.r)}).catch(()=>{})}catch(e){}const n=fszTick(z);
-   forsStart(tg.x,tg.y,ab.r,true);if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r)fxAdd({k:'pillar',x:P.x,y:P.y,t:.8,m:.8});for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-tg.x,q.y-tg.y)<=ab.r)fxAdd({k:'pillar',x:q.x,y:q.y,t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
+   forsStart(tg.x,tg.y,ab.r,true);if(Math.hypot(P.x-tg.x,P.y-tg.y)<=ab.r)fxAdd({k:'pillar',x:P.x,y:P.y,t:.8,m:.8});for(const q of sphPeers(tg.x,tg.y,ab.r))if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-tg.x,q.y-tg.y)<=ab.r)fxAdd({k:'pillar',x:q.x,y:q.y,t:.8,m:.8});pop(tg.x,tg.y-40,ab.n+(n?'':' – ingen i ringen'),'#fff3b0');try{snd('cast')}catch(e){}return}
  }catch(e){}return _ua.apply(this,arguments)}}
  // PC: håll tangent = sikta med musen, släpp = kasta
  const KS={q:0,1:0,2:1,3:2,4:3,5:4};let kbIv=0;
@@ -2692,7 +2692,7 @@ let backPopT=0;
 // 3) läkning på andra ger threat (spelaren); healer-bottar får threat medan de läker i strid
 // v-fix (Robin 04:12): läkningens threat delas på alla monster i strid (som i WoW) och är halverad för healer-rollen;
 // förut fick VARJE monster halva läkningen som threat, så healern drog allt från tank-boten.
-function thrHealOut(v){if(!Z||!(v>0))return;const L=[];for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)L.push(m);if(!L.length)return;
+function thrHealOut(v){if(!Z||!(v>0))return;const L=[];for(const m of sphMobsOnly(P.x,P.y,600))if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)L.push(m);if(!L.length)return;
  const per=v*.5*(myRole()==='heal'?.5:1)/L.length;for(const m of L)m.lth=(m.lth||0)+per}
 // 4) målval inkl. bottar + bossens "blick" (tgx/tgy) för ryggbonusen
 function thrPickAll(m){const now=performance.now(),cand=[];
@@ -2736,7 +2736,7 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
  return r}}
 // 7) healer-bottar får threat i strid, och spelarens läkning på andra ger threat (room.emit heal/hot/sköld)
 {const _uT=update;update=function(dt,now){_uT(dt,now);try{
-  for(const b of BOTS){if(b.dead||b.role!=='heal')continue;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-b.x,m.y-b.y)<600)thrBot(m,b.id,S.mhp*.04*dt)}
+  for(const b of BOTS){if(b.dead||b.role!=='heal')continue;for(const m of sphMobsOnly(b.x,b.y,600))if(!m.dead&&m.aggro&&Math.hypot(m.x-b.x,m.y-b.y)<600)thrBot(m,b.id,S.mhp*.04*dt)}
   if(room&&!room._thr){room._thr=1;const em=room.emit.bind(room);room.emit=(t,d)=>{try{if(d&&d.to&&String(d.to)!==String(myLab)){if(t==='heal')thrHealOut(num(d.f)*S.mhp);else if(t==='spx'&&d.k==='hot')thrHealOut(num(d.v)*num(d.d||4));else if(t==='spx'&&d.k==='abs')thrHealOut(num(d.v)*.5)}}catch(e){}return em(t,d)}}
  }catch(e){}}}
 /* v246 · Bottarna undviker förvarningar (Robin 02:20): röda cirklar/ringar, linjer och konor i UTG.
@@ -3424,8 +3424,8 @@ const CURST={vendor:'coin',ah:'coin',qm:'coin',homeshop:'coin',hbut:'coin',kock:
 {let lastT=0,lastC='';const setC=c=>{if(c!==lastC){lastC=c;cv.style.cursor=c}};
  const healReady=()=>{try{const L=abList();for(let i=0;i<L.length;i++){const a=L[i];if(a&&(a.allyAim||a.t==='allyheal')&&!(P.acd[i]>0)&&hero.lvl>=(a.lvl||1))return true}}catch(e){}return false};
  const pick=w=>{const d=(o,r)=>Math.hypot(o.x-w.x,o.y-w.y)<r,far=(o,r)=>Math.hypot(o.x-P.x,o.y-P.y)>r;
-  for(const m of mobs){if(m.dead||m.hp<=0||m.friendly||m.pet)continue;if(Math.hypot(m.x-w.x,(m.y-(m.r||14)*1.2)-w.y)<(m.r||14)*1.6+10){let rg=260;try{rg=Math.max(70,(cs().rng||60)+60)}catch(e){}return CUR.sword[far(m,rg)?'g':'n']}}
-  for(const q of peers.values()){if(q.z!==Z.z||q.dead||!Number.isFinite(q.x))continue;if(Math.hypot(q.x-w.x,(q.y-28)-w.y)<26){if(enemyPeer(q))return CUR.pvp[far(q,300)?'g':'n'];if(healReady())return CUR.plus[far(q,450)?'g':'n'];break}}
+  for(const m of sphMobsOnly(w.x,w.y,10+1.8*sphMaxR())){if(m.dead||m.hp<=0||m.friendly||m.pet)continue;if(Math.hypot(m.x-w.x,(m.y-(m.r||14)*1.2)-w.y)<(m.r||14)*1.6+10){let rg=260;try{rg=Math.max(70,(cs().rng||60)+60)}catch(e){}return CUR.sword[far(m,rg)?'g':'n']}}
+  for(const q of sphPeers(w.x,w.y+28,26)){if(q.z!==Z.z||q.dead||!Number.isFinite(q.x))continue;if(Math.hypot(q.x-w.x,(q.y-28)-w.y)<26){if(enemyPeer(q))return CUR.pvp[far(q,300)?'g':'n'];if(healReady())return CUR.plus[far(q,450)?'g':'n'];break}}
   for(const n of Z.nodes||[])if(d(n,30))return CUR[n.ore?'pick':'herb'][(performance.now()<n.cd||far(n,140))?'g':'n'];
   for(const c of Z.chests||[])if(d(c,30)&&!(hero.ch||[]).includes(c.id))return CUR.grab[far(c,160)?'g':'n'];
   for(const s of Z.st||[])if(d(s,40)){let k=CURST[s.k]||'talk';
@@ -3567,7 +3567,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
      const myD=Math.hypot(m.x-P.x,m.y-P.y);if(m.aggro&&!m.rem&&P.dead<=0&&myD<dd-25)continue;
      const was=m.rem;m.rem={x,y,o:msg.peer,t:now};if(h>0&&h<m.hp)m.hp=h;if(lg&&!(was&&was.lg))m.lunge=Math.max(m.lunge||0,.25);m.rem.lg=lg}},()=>{})}catch(er){}}
   MS.t-=dt||0;if(MS.t>0)return res;MS.t=.15;if(P.dead>0)return res;
-  const a=[];for(const m of mobs){if(!m.cid||m.dead||!m.aggro||(m.rem&&performance.now()-m.rem.t<1500))continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>700)continue;a.push([m.cid,Math.round(m.x),Math.round(m.y),Math.round(m.hp),m.lunge>.05?1:0,Math.round(d)]);if(a.length>=16)break}
+  const a=[];for(const m of sphMobsOnly(P.x,P.y,700)){if(!m.cid||m.dead||!m.aggro||(m.rem&&performance.now()-m.rem.t<1500))continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>700)continue;a.push([m.cid,Math.round(m.x),Math.round(m.y),Math.round(m.hp),m.lunge>.05?1:0,Math.round(d)]);if(a.length>=16)break}
   if(a.length&&[...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))room.emit('mpos',{z:Z.z,a}).catch(()=>{})}catch(e){}return res}}
 // ===== Andra spelare syns i båten (Robin 15:26) =====
 // den som sitter i båten skickar vilken båt och var i den; andra placerar honom där i stället för att visa simning
@@ -3589,7 +3589,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
 {let on=0,t=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(!hero||!Z||typeof room==='undefined'||!room)return r;
  if(!on&&room.on){on=1;try{room.on('mhp',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z||!Array.isArray(d.a))return;for(const e of d.a.slice(0,24)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),h=num(e[1]);const mob=mobs.find(o=>o.cid===cid&&!o.dead);if(mob){fxMobRead(mob,e);if(h>0&&h<mob.hp-.5)mob.hp=h}}},()=>{})}catch(e){}}
  t-=dt||0;if(t>0)return r;t=.4;if(![...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))return r;
- const a=[];for(const m of mobs){if(!m.cid||m.dead||(m.hp>=m.mhp&&!combatMask(m)&&!fxPacket(m))||Math.hypot(m.x-P.x,m.y-P.y)>1000)continue;a.push(fxMobSend(m));if(a.length>=24)break}
+ const a=[];for(const m of sphMobsOnly(P.x,P.y,1000)){if(!m.cid||m.dead||(m.hp>=m.mhp&&!combatMask(m)&&!fxPacket(m))||Math.hypot(m.x-P.x,m.y-P.y)>1000)continue;a.push(fxMobSend(m));if(a.length>=24)break}
  if(a.length)room.emit('mhp',{z:Z.z,a}).catch(()=>{})}catch(e){}return r}}
 
 // ===== Andras läkning-över-tid syns (Robin 15:32): grön cirkel med stigande plustecken runt den som läks =====
@@ -7778,7 +7778,7 @@ function aeBoom(x,y){
  try{emit(x,y-30,26,{e:'arcane',sp:230,life:.55,size:5,jit:30,up:40})}catch(e){}
  try{addShake(4,x,y)}catch(e){}
  if(typeof sndAt==='function')try{sndAt('arcanboom',x,y)}catch(e){}
- for(const m of targets())if(!m.dead&&Math.hypot(m.x-x,m.y-y)<AE_R+m.r&&losClear(x,y,m.x,m.y))hitMob(m,aeDmg(),{nocrit:1});
+ for(const m of sphMobs(x,y,AE_R))if(!m.dead&&Math.hypot(m.x-x,m.y-y)<AE_R+m.r&&losClear(x,y,m.x,m.y))hitMob(m,aeDmg(),{nocrit:1});
  for(const q of pvpTargets())if(Math.hypot(q.x-x,q.y-y)<AE_R&&losClear(x,y,q.x,q.y))pvpHit(q,aeDmg());
 }
 {const _caAE=castAb;castAb=function(ab){
