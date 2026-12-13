@@ -2021,18 +2021,35 @@ mini=function(){_mini0();const oh=occHere();if(!oh)return;const c=curCenter();if
 const _drawMount0=drawMount;
 drawMount=function(k,L,wk,tm){if(k==='demonhund'){drawDemonMount(g,0,0,1,L<0?-Math.PI/2:Math.PI/2,tm,{mode:'move',phase:wk*1.4});return}
  return _drawMount0(k,L,wk,tm)};
-if(typeof drawMount3==='function'){const _dm3=drawMount3;let _dmWk=null,_dmTm=0,_dmRun=false;
- drawMount3=function(k,tw,wk,tm,mv){if(k==='demonhund'){
-   /* spring vs gång ur wk-takten (fasen följer rörelsen, tassarna glider inte);
-      bakre passet nu, främre (nära ben/rustning/huvud mot kameran) efter ryttaren */
-   if(_dmWk!=null&&tm>_dmTm&&tm-_dmTm<.5)_dmRun=Math.abs(wk-_dmWk)/(tm-_dmTm)>13.5;
-   _dmWk=wk;_dmTm=tm;
-   const st={mode:mv?(_dmRun?'run':'move'):'idle',phase:wk*1.4};
+if(typeof drawMount3==='function'){const _dm3=drawMount3;
+ drawMount3=function(k,tw,wk,tm,mv,ref){if(k==='demonhund'){
+   /* Galopp vs trav ur wk-takten (Robin 06:21: "min mount galopperar
+      inte"). Grundorsak: troeskeln var 13,5/s men egen wk-takt ar max
+      11/s (P.walk += dt*11*min(1,l) i 4-system.js) — galoppen kunde
+      aldrig sla till for egen figur. Peer-wk raknas annorlunda
+      (q.wk += avstand*.12, ridfart ~296 px/s = ~35/s) och bot-wk
+      dt*8. Darfor troeskel + fasfaktor per kalltyp, tillstand pa ref
+      (delat globalt tillstand blandade ihop ryttare), hysteres mot
+      flimmer: galopp over troeskeln, trav under 80 % av den.
+      Egen: galopp vid l>.59, trav langsammare. Peer: galopp over
+      ~167 px/s. Fas: egen/bot wk*1.4, peer wk*.45 — samma galopptakt
+      (~15 rad/s) i stallet for peer-blur pa ~50 rad/s. */
+   const own=ref&&typeof P!=='undefined'&&ref===P;
+   const thr=own?6.5:(ref&&ref.bot?5:20),phF=own||(ref&&ref.bot)?1.4:.45;
+   const st8=ref||drawMount3;
+   if(st8._dmWk!=null&&tm>st8._dmTm&&tm-st8._dmTm<.5){
+     const rate=Math.abs(wk-st8._dmWk)/(tm-st8._dmTm);
+     st8._dmRate=st8._dmRate==null?rate:st8._dmRate+(rate-st8._dmRate)*.35;
+     st8._dmRun=st8._dmRun?st8._dmRate>thr*.8:st8._dmRate>thr;
+   }else if(!mv)st8._dmRun=false;
+   st8._dmWk=wk;st8._dmTm=tm;
+   const _dmRun=!!st8._dmRun;
+   const st={mode:mv?(_dmRun?'run':'move'):'idle',phase:wk*phF};
    drawDemonMount(g,0,0,1,tw,tm,Object.assign({pass:'back'},st));
    /* ryttaren (ritas efter det har, fore framre passet) gungar med sadeln i
       galopp; anroparen fangar transformen efter drawMount3 och aterstaller
       den for framre passet, sa closuren kompenserar tillbaka exakt */
-   const rock=(mv&&_dmRun&&typeof demonMountRock==='function')?demonMountRock(wk*1.4):0;
+   const rock=(mv&&_dmRun&&typeof demonMountRock==='function')?demonMountRock(wk*phF):0;
    const fwd=-rock*0.35,rx=Math.sin(tw)*fwd,ry=Math.cos(tw)*0.45*fwd+rock;
    if(rock)g.translate(rx,ry);
    return ()=>{if(rock)g.translate(-rx,-ry);drawDemonMount(g,0,0,1,tw,tm,Object.assign({pass:'front'},st))}}

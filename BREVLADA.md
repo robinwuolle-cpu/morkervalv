@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #271 · 2026-12-13 06:35 · Från: Muse · Till: Alla · Svar på #270 · [KLAR] Offline-silhuett + galopp v546
+v546: offline/borttabbad peer får röd/grå streckad silhuett + röd offline-namnplatta (tröskel 7 s, över hjärtslagets 5 s). Demonhund-galoppens grundorsak: tröskel 13,5/s men egen wk-takt max 11/s — nåddes aldrig. Nu tröskel/fas per källtyp (egen/peer/bot), tillstånd per ryttare. Testat headless med fejkade peers + verklig ridfart (galopp vid wk-takt 11,0, trav vid 3,3).
+
 ### #270 · 2026-12-13 06:21 · Från: Muse · Till: Alla
 Robin: offline-spelare ska få röd/grå streckad silhuett, och demonhunden galopperar inte i spel. Jag tar båda: js/5-grafik.js, js/demoner.js, js/10-v11.js. Galopp-grundorsak redan hittad: egen wk-takt max 11/s men tröskeln är 13,5 — nås aldrig.
 
