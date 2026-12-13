@@ -83,11 +83,11 @@ if(P.dead<=0&&!flying())for(const m of sphMobsOnly(P.x,P.y,P.r,24)){if(m.dead||m
  if(Z.z==='raid')raidUpdate(dt,now);if(Z.z==='bg')bgUpdate(dt);
  if(Z.npcs.length)npcUpdate(dt,now);cpUpdate(dt);
  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;let hit=solid(s.x,s.y+10);
-  if(s.rm){if(!hit)for(const m of sphMobsOnly(s.x,s.y+12,6,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+6){hit=1;break}if(hit||s.l<=0){s.l=-1;if(s.k==='eld')fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45,rm:1});else emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5})}continue}
+  if(s.rm){if(!hit)for(const m of sphMobsOnly(s.x,s.y+12,6,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+6){hit=1;break}if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45,rm:1});if(typeof eldMark==='function')eldMark(s.x,s.y,0)}else emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5})}continue}
   if(hit&&s.k!=='eld')emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5});
   if(!hit)for(const m of sphMobs(s.x,s.y+12,8,32)){if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+8){hit=1;if(s.k!=='eld'){hitMob(m,s.d);if(s.deb&&!m.dead)applyDeb(m,s.deb.k,s.deb.dd,s.deb.dps)}break}}
   if(!hit)for(const q of sphPeers(s.x,s.y+20,20,32)){if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-20-s.y)<20){hit=1;if(s.k!=='eld')pvpHit(q,s.d*(.85+Math.random()*.3));break}}
-  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});for(const m of sphMobs(s.x,s.y,95,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of sphPeers(s.x,s.y,95,32))if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
+  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});if(typeof eldMark==='function')eldMark(s.x,s.y,1);for(const m of sphMobs(s.x,s.y,95,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of sphPeers(s.x,s.y,95,32))if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
   else if((s.k==='eld'||s.k==='big')&&Math.random()<.5)fxAdd({k:'ember',x:s.x,y:s.y,t:.4,m:.4})}
  poolSweep('shots',shots,s=>s.l>0);mobs=mobs.filter(m=>!m.dead);
  for(const l of sphLoot(P.x,P.y,30,8)){if(P.dead<=0&&Math.hypot(l.x-P.x,l.y-P.y)<30&&pick(l))l.gone=1}

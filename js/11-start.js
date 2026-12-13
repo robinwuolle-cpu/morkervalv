@@ -7886,3 +7886,100 @@ if(typeof SFX!=='undefined'){
   [0,7,12].forEach((s,i)=>aTone(t+i*.02,660*2**(s/12),.5,{type:'sawtooth',v:.03,lp:2400,a:.01,rv:.5}))};
  Object.assign(GAP,{arcanform:250,arcanboom:300});
 }
+
+/* =================== Eldklot: brinnande mark (Robin 2026-12-13) ===================
+   Där Eldklot exploderar blir marken brinnande i 4 s (samma radie 95 som
+   explosionen). Skada 90–167 TOTALT på nivå 60 för den som står kvar hela
+   tiden: 4 tick, en per sekund (vid 1/2/3/4 s), varje tick rullar
+   (90–167)/4. Skalar nedåt med nivån som Arkan explosion
+   (25 % + 75 %·nivå/60) och med S.abm. Ingen crit, ingen miss, ingen
+   skadevarians ovanpå (dot-flaggan i hitMob).
+   Egna zoner som överlappar varandra slås ihop (förnyar tiden i stället
+   för att stapla skada på samma fläck — Eldklot har bara 0,9 s cd).
+   Andra spelare ser marken via den synkade projektilen: peerens eldskott
+   (s.rm i js/4-system.js) skapar en ren visuell zon hos mottagaren,
+   skadan görs av kastarens klient (mobs + pvpHit), precis som explosionen. */
+const EM_R=95,EM_DUR=4,EM=[];
+function emDmg(){const f=.25+.75*Math.min(1,(hero?hero.lvl:60)/60);return (90+Math.random()*77)/4*f*(S?S.abm:1)}
+function eldMark(x,y,mine){
+ if(!Z||!Number.isFinite(x)||!Number.isFinite(y))return;
+ const old=EM.find(z=>z.mine===!!mine&&z.z===Z.z&&Math.hypot(z.x-x,z.y-y)<60);
+ if(old){old.t=EM_DUR;old.tk=Math.min(old.tk,1);return}
+ if(EM.length>14)EM.splice(0,EM.length-14);
+ EM.push({x,y,r:EM_R,t:EM_DUR,m:EM_DUR,tk:1,mine:!!mine,z:Z.z,sd:Math.random()*100});
+ try{emit(x,y-6,10,{e:'fire',sp:120,life:.5,size:6,jit:44,up:70})}catch(e){}
+}
+{const _upEM=update;update=function(dt){
+ const r=_upEM.apply(this,arguments);
+ try{
+  for(let i=EM.length-1;i>=0;i--){const z=EM[i];
+   if(!Z||z.z!==Z.z){EM.splice(i,1);continue}
+   z.t-=dt;
+   if(z.mine){z.tk-=dt;
+    while(z.tk<=0&&(z.ticks||0)<4){z.tk+=1;z.ticks=(z.ticks||0)+1;
+     for(const m of sphMobs(z.x,z.y,z.r))if(!m.dead&&Math.hypot(m.x-z.x,m.y-z.y)<z.r+m.r&&losClear(z.x,z.y,m.x,m.y))hitMob(m,emDmg(),{nocrit:1,dot:1});
+     for(const q of sphPeers(z.x,z.y,z.r))if(enemyPeer(q)&&Math.hypot(q.x-z.x,q.y-z.y)<z.r&&losClear(z.x,z.y,q.x,q.y))pvpHit(q,emDmg());
+    }}
+   if(z.t<=0)EM.splice(i,1);
+  }
+ }catch(e){}
+ return r}}
+function drawEldMark(z,tm){
+ const age=z.m-z.t,fade=Math.min(1,age*5,z.t/.7),r=z.r;
+ g.save();g.translate(z.x,z.y);g.globalAlpha=Math.max(0,fade);
+ // förkolnad mark + glöd
+ g.save();g.scale(1,.62);
+ const sc=g.createRadialGradient(0,0,r*.15,0,0,r);
+ sc.addColorStop(0,'rgba(30,14,8,.72)');sc.addColorStop(.72,'rgba(46,20,10,.55)');sc.addColorStop(1,'rgba(46,20,10,0)');
+ g.fillStyle=sc;g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ g.globalCompositeOperation='lighter';
+ const gl=g.createRadialGradient(0,0,r*.1,0,0,r);
+ gl.addColorStop(0,'rgba(255,150,40,.5)');gl.addColorStop(.65,'rgba(255,90,20,.28)');gl.addColorStop(1,'rgba(255,60,10,0)');
+ g.fillStyle=gl;g.beginPath();g.arc(0,0,r,0,7);g.fill();
+ // glödande sprickor i marken
+ g.strokeStyle='rgba(255,170,60,.85)';g.lineWidth=2;g.shadowColor='#ff7a1a';g.shadowBlur=8;
+ for(let i=0;i<7;i++){const an=i*.9+z.sd;g.beginPath();let px=Math.cos(an)*r*.16,py=Math.sin(an)*r*.16;g.moveTo(px,py);
+  for(let k=1;k<4;k++){const rr=r*(.16+k*.24),w=Math.sin(i*5.3+k*2.7+z.sd)*.22;px=Math.cos(an+w)*rr;py=Math.sin(an+w)*rr;g.lineTo(px,py)}g.stroke()}
+ g.shadowBlur=0;g.restore();
+ // flammor som slickar uppåt (stridseffekt: skalas aldrig bort, bara antalet gnistor)
+ g.globalCompositeOperation='lighter';
+ const n=24;
+ for(let i=0;i<n;i++){
+  const an=i/n*6.283+Math.sin(i*3.1+z.sd)*.35,rr=r*(.14+.76*((i*.618+z.sd*.01)%1));
+  const fx2=Math.cos(an)*rr,fy=Math.sin(an)*rr*.62,ph=(tm*1.9+i*.31+z.sd)%1;
+  const h=(15+27*Math.sin(ph*Math.PI))*(0.55+0.45*fade),w=3.5+2.6*Math.sin(ph*Math.PI),sw=Math.sin(tm*9+i*2.3)*5;
+  const fg=g.createLinearGradient(fx2,fy,fx2,fy-h);
+  fg.addColorStop(0,'rgba(255,95,15,.82)');fg.addColorStop(.55,'rgba(255,165,45,.55)');fg.addColorStop(1,'rgba(255,225,140,0)');
+  g.fillStyle=fg;g.beginPath();
+  g.moveTo(fx2-w,fy);
+  g.bezierCurveTo(fx2-w,fy-h*.38,fx2-w*.25+sw*.6,fy-h*.68,fx2+sw,fy-h);
+  g.bezierCurveTo(fx2+w*.3+sw*.5,fy-h*.66,fx2+w,fy-h*.34,fx2+w,fy);
+  g.closePath();g.fill();
+  // ljus kärna
+  const ch=h*.52,cw=w*.45;
+  g.fillStyle='rgba(255,232,160,.75)';g.beginPath();
+  g.moveTo(fx2-cw,fy);
+  g.bezierCurveTo(fx2-cw,fy-ch*.4,fx2+sw*.4,fy-ch*.75,fx2+sw*.65,fy-ch);
+  g.bezierCurveTo(fx2+cw,fy-ch*.4,fx2+cw,fy-ch*.2,fx2+cw,fy);
+  g.closePath();g.fill();
+ }
+ // gnistor som stiger
+ const en=Math.max(4,Math.round(12*(typeof pScale==='function'?pScale():1)));
+ for(let i=0;i<en;i++){
+  const ph=(tm*.7+i/en+z.sd*.13)%1,an=i*2.4+z.sd,rr=r*.75*((i*.37)%1);
+  g.fillStyle='rgba(255,205,110,'+(.85*(1-ph))+')';
+  g.beginPath();g.arc(Math.cos(an)*rr+Math.sin(tm*3+i)*6,Math.sin(an)*rr*.62-ph*64,1.8,0,7);g.fill();
+ }
+ // rök som driver upp
+ g.globalCompositeOperation='source-over';
+ for(let i=0;i<5;i++){
+  const ph=(tm*.32+i/5+z.sd*.07)%1,an=i*1.7+z.sd,rr=r*.45*((i*.43)%1);
+  const sx=Math.cos(an)*rr+ph*22,sy=Math.sin(an)*rr*.62-14-ph*58,sr=10+ph*22;
+  const sg=g.createRadialGradient(sx,sy,0,sx,sy,sr);
+  sg.addColorStop(0,'rgba(52,44,40,'+(.34*(1-ph)*fade)+')');sg.addColorStop(1,'rgba(52,44,40,0)');
+  g.fillStyle=sg;g.beginPath();g.arc(sx,sy,sr,0,7);g.fill();
+ }
+ g.restore();
+}
+{const _flEM=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flEM.apply(this,arguments);
+ try{for(const z of EM)if(z.t>0&&Z&&z.z===Z.z)drawEldMark(z,tm)}catch(e){}}}

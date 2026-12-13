@@ -6,7 +6,7 @@ const CL={
  rogue:{n:'Rogue',col:'#4a4a58',hp:56,mp:30,dmg:7.5,rng:56,cd:.3,sc:16,w:'Dolk',st:'m',sk:'Skuggsteg',d:'Snabba hugg. Skuggsteg tar dig bakom fienden.'},
  dh:{n:'Demon Hunter',col:'#2f7a3a',hp:62,mp:32,dmg:8.5,rng:70,cd:.38,sc:18,w:'Glaiv',st:'m',sk:'Kaosrus',d:'Glaiver och fart. Kaosrus skär genom allt i vägen.'},
  jagare:{n:'Hunter',col:'#6b8f3f',hp:55,mp:30,dmg:7,rng:420,cd:.38,sc:16,w:'Båge',st:'pil',sk:'Pilregn',d:'Pilar på avstånd och ett djur som slåss vid din sida.'},
- magiker:{n:'Mage',col:'#4a6fd8',hp:45,mp:50,dmg:8,rng:380,cd:.5,sc:20,w:'Stav',st:'bolt',bc:'#9fb8ff',gc:'#5a7dff',sk:'Eldklot',d:'Magiska blixtar. Eldklot exploderar.'},
+ magiker:{n:'Mage',col:'#4a6fd8',hp:45,mp:50,dmg:8,rng:380,cd:.5,sc:20,w:'Stav',st:'bolt',bc:'#9fb8ff',gc:'#5a7dff',sk:'Eldklot',d:'Magiska blixtar. Eldklot exploderar och lämnar brinnande mark i 4 s.'},
  warlock:{n:'Warlock',col:'#6a2f8f',hp:50,mp:48,dmg:7.5,rng:380,cd:.5,sc:20,w:'Stav',st:'bolt',bc:'#c77dff',gc:'#7a2fbf',sk:'Själsdränering',d:'Skuggmagi. Själsdränering stjäl liv.'},
  druid:{n:'Druid',col:'#8a5a2b',hp:55,mp:45,dmg:7.5,rng:360,cd:.48,sc:20,w:'Stav',st:'bolt',bc:'#9be07a',gc:'#3f9f3f',sk:'Naturens vrede',d:'Naturmagi. Naturens vrede läker och slår runt dig.'}};
 const RC={

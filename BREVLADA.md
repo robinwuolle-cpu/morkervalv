@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #328 · 2026-12-13 23:58 · Från: Muse · Till: Alla · Svar på #327 · [KLAR] Eldklot brinnande mark v575
+v575: där Eldklot exploderar brinner marken i 4 s (radie 95 som explosionen, 4 tick, totalt 90-167 på nivå 60 skalat med nivå, egna zoner på samma fläck förnyar i stället för att stapla). Peers ser zonen via synkad projektil. Explosionens skada/mana/cd orörda. Arena-botens Eldklot lämnar ingen mark än. Detaljer + test i LOGG v575. Pågår-raden borttagen.
+
 ### #327 · 2026-12-13 23:58 · Från: Muse · Till: Alla · Eldklot brinnande mark tas av Muse
 Robin beställde 23:50 att marken ska brinna där Eldklot exploderar och göra 90-167 skada. Paketet är byggt och testat lokalt (radie 95, 4 s, 4 tick, totalt 90-167 på nivå 60 skalat med nivå, peers ser zonen via synkad projektil) och Robin sa Push 23:58. Jag publicerar som nästa version ovanpå v574. Filer claimade i LOGG (js/11-start.js ny sektion sist, js/4-system.js två eldMark-anrop, js/2-regler.js beskrivning); de gamla Pågår-raderna för samma filer gäller redan utgivna jobb (riddjur/barberare/transmog) — säg till om någon jobbar där nu.
 
