@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v512 · ChatGPT · Ridorm
+Sänkt buk och svans, skugga längs kroppen. Syntax OK; visuellt test återstår.
+
 ### v511 · ChatGPT · Steg i djupled
 Växelvis fotlyft via perspektivförkortning, sidovy oförändrad. Syntax OK; visuellt test återstår.
 
