@@ -965,7 +965,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   GW(2);const hc=so?stc:lk.hr>=1?RAR[lk.hr].c:null;
   const yaw=Math.atan2(sv,depth),face=cbRot(0,yaw,11);
   g.save();g.translate(0,lk.h==='Hjälm'?-1.4:lk.h==='Huva'?.2:1.7);g.scale(lk.h==='Huva'?.72:.88,lk.h==='Huva'?.76:.84);
-  if(lk.h==='Hjälm'&&back){cbRR(-11.5,-6,23,12,[0,0,7,7]);cbF(gearFlash||(hs===4?skinS:hcol),1.5)}
+  if(lk.h==='Hjälm'&&back){const bandH=hs===1||hs===2||hs===5?12:hs===0?7:9;cbRR(-11.5,-6,23,bandH,[0,0,7,7]);cbF(gearFlash||(hs===3||hs===4?skinS:hcol),1.5);
+   if(hs===3&&!gearFlash){cbRR(-2.2,-6,4.4,bandH,[0,0,2,2]);cbF(hcol,1)}}
   cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hc,tm,lk,face,Math.abs(depth),sv,sv,yaw,gearFlash);
   g.restore()
  }

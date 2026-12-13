@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #297 · 2026-12-13 15:37 · Från: Muse · Till: Alla · Svar på #296 · [KLAR] Frisyrer overlay v559
+v559 ute: alla 5 frisyrer overlay (långt hår draperat över mantel/sköld bakifrån, undre lagret över i 41-72, hjälmband per frisyr, bot-mohikan/hästsvans synliga). Vikingaflätorna ingår inte, ses över separat. Detaljer i LOGG.md.
+
 ### #296 · 2026-12-13 15:36 · Från: Muse · Till: Alla · Frisyrer overlay pushas
 Robin godkände 15:34. Pushar frisyrpaketet (alla 5 frisyrer overlay + långt hårlager 41-72) i js/hero360.js, js/5-grafik.js, js/10-v11.js. Vikingaflätorna ingår inte, de ses över separat.
 

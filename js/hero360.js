@@ -39,12 +39,44 @@ function locks(a,t){
  }else{
   g.translate(0,-5);
   g.scale(s<0?-1:1,1);
-  g.rotate(.53*Math.abs(s));
+  g.rotate(.4*Math.abs(s));
   path('M-3 -1 Q-12 5 -8 19 Q-7 26 -11 29 Q-2 30 2 23 L2 27 Q11 15 4 0Z',brown);
   path('M-3 5 Q-7 10 -5 19 M1 5 Q5 14 0 21',null,'#a4673c88',1.2);
-  oval(0,0,5,3.8,'#d7a24c',ink,1.3);line(-3,-1,2,-1,'#ffe7a7',1)
+  oval(0,0,4.2,3.1,'#d7a24c',ink,1.3);line(-3,-1,2,-1,'#ffe7a7',1)
  }
  g.restore()
+}
+
+/* Vikingaflator (Robin 2026-12-13 15:33, ny frisyr): tva flator fran
+   mittbena, over axlarna framifran och langs ryggen bakifran. Varje
+   flata projiceras fran sin sida (longitude +-1.05): bortre flatan
+   ritas i behind() fore torso/axelskydd/huvud sa kroppen tacker
+   overlappet, nara flatan (och bada bakifran, over mantel/ryggskold)
+   i face() efter huvudet men fore hjalmen. Aldrig over ansiktet:
+   rotterna sitter vid kinderna, topparna innanfor axelskydden. */
+function braids(a,t,layer){
+ const rear=cos(a)<0;
+ for(const side of [-1,1]){
+  const th=a+side*1.05,z=cos(th),near=rear||z>=-.08;
+  if(layer<0===near)continue;
+  const rootX=13.2*sin(th),tipX=rootX*.7;
+  const sway=.05*sin(t*2+side)+blend*.16*sin(step-.6+side*1.7);
+  const w=3.1+1.5*Math.abs(z);
+  for(let j=0;j<8;j++){
+   const u=j/7,x=rootX+(tipX-rootX)*u+Math.sin(u*2.2)*sway*8+(j%2?1:-1)*1.05*(1-u*.35);
+   const y=-7+u*39;
+   g.save();g.translate(x,y);g.rotate(side*(j%2?.5:-.5)+sway);
+   oval(0,0,w*(1-u*.3),3.6,j%2?tones[0]:tones[1],ink,.95);
+   line(-w*.45,-1.2,w*.3,1.4,'#e8b07a55',1);
+   g.restore();
+  }
+  const rx=tipX+Math.sin(2.2)*sway*8;
+  g.save();g.translate(rx,33.5);g.rotate(sway);
+  g.beginPath();g.roundRect(-w*.72,-2,w*1.44,4,1.6);paint('#d7a24c',ink,1);
+  line(-w*.5,-.8,w*.5,-.8,'#ffe7a7',1);
+  path('M-2.4 2 Q0 9 2.4 2 L0 4.5Z',tones[1],ink,.9);
+  g.restore();
+ }
 }
 function beard(s,c,t){
  const style=ap[9]===1?0:ap[2]|0;
@@ -101,7 +133,7 @@ function beard(s,c,t){
  g.restore()
 }
 function head(a,t){
- const style=lk.h?4:ap[0]|0,bare=style>=3;
+ const style=lk.h?4:ap[0]|0,bare=style===3||style===4;
  const s=sin(a),c=cos(a);
  g.save();g.translate(s*1.1,0);g.rotate(s*.025+sin(step)*blend*.019);
  const hair=grad(-17,-18,14,9,...tones);
@@ -164,11 +196,12 @@ function head(a,t){
  for(let i=72;i>=-72;i-=SETG.lowfx?4:2){
   const u=i*pi/144,longitude=u-a,v=cos(longitude),x=17.36*sin(u);
   const front=ease((v-.055)/.53);
-  const fringe=-5.3+2.55*Math.cos(longitude*13+.2)+.55*sin(longitude*7);
+  let fringe=-5.3+2.55*Math.cos(longitude*13+.2)+.55*sin(longitude*7);
+  if(style===5)fringe=-6.9+1.5*Math.min(1,Math.abs(longitude)/.75)+.5*Math.cos(longitude*11);
   const long=style===1?ease((.35-v)/.72):0;
   const fall=long*(15+2.6*cos(10*u)+1.2*sin(17*u));
   const sway=long*(sin(t*2)*.7+blend*2*sin(step-.6)-s*3);
-  const back=10.4-3.8*Math.abs(sin(u))+.85*sin(12*longitude)+fall;
+  const back=(style===5?8.4-2.2*Math.abs(sin(u)):10.4-3.8*Math.abs(sin(u)))+.85*sin(12*longitude)+fall;
   g.lineTo(x+sway,back*(1-front)+fringe*front);
  }
  g.closePath();paint(hair,ink,1.55);g.save();g.clip();
@@ -179,19 +212,35 @@ function head(a,t){
   g.beginPath();g.moveTo(.37*x,-18);g.quadraticCurveTo(x-4,-11,x-.5,8);paint(null,'#e0924d24',.86);
  }
  path('M-14 -9 Q-7 -20 6 -17 Q-4 -17 -14 -9','#ffdb9c52',null);g.restore();
- const tuft=-7*c+3*s;g.save();g.translate(tuft,-18);g.scale(c,1);
- path('M-1 1 Q-4 -1 -7 -4 Q-1 -4 4 0',tones[1],null);path('M-1 1 L-7 -4 Q-1 -4 4 0',null,ink,1.3);g.restore();
+ if(style===5&&c>.12){const px=15.5*s;path('M'+px+' -18.5 Q'+(px*1.04)+' -12 '+(px*1.1)+' -7.5',null,'#2f1816aa',1.5)}
+ const tuft=-7*c+3*s;if(style!==5){g.save();g.translate(tuft,-18);g.scale(c,1);
+ path('M-1 1 Q-4 -1 -7 -4 Q-1 -4 4 0',tones[1],null);path('M-1 1 L-7 -4 Q-1 -4 4 0',null,ink,1.3);g.restore()}
  g.restore()
 }
 return {
  behind(t){
-  if(!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')&&(cos(a)>=0||style===1))locks(a,t);
+  /* Langt har och hastsvans bakom kroppen i framre halvan. Bakifran
+     ritas bada i face() over mantel/ryggskold, som pannluggen redan
+     lag — annars lag sidorna under skolden och mitten over den. */
+  if(!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')&&cos(a)>=0)locks(a,t);
+  if(style===5&&!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')){g.save();g.translate(0,-49);braids(a,t,-1);g.restore()}
  },
  face(t){
   oval(0,13,4.1,4.8,dark,ink,1);
+  /* Langt bakifran (Robin 2026-12-13 15:31, frames 41-72): tva harlager
+     med fel ordning — lockarkets ovre bagkontur skar tvarsover huvudets
+     harfall som en separat peruk. Lockarket ritas nu FORE huvudet, sa
+     huvudets langa fall (det undre lagret) ligger OVER lockarket och
+     tacker dess ovre kant; bara lockarnas nedre del sticker fram under
+     fallet, over mantel/ryggskold (face() kallas efter ryggutrustningen).
+     Hastsvansen behaller gamla ordningen: svansen + guldknappen ska ligga
+     over huvudharet bakifran, annars forsvinner fastet bakom huvudet. */
+  const rearLocks=cos(a)<0&&!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm');
+  if(rearLocks&&style===1){g.save();g.translate(0,52);locks(a,t);g.restore()}
   head(a,t);
   if(hurt>0){g.save();g.globalAlpha*=.28;oval(0,-2,16,15,'#fff');g.restore()}
-  if(cos(a)<0&&style===2&&!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')){g.save();g.translate(0,46);locks(a,t);g.restore()}
+  if(rearLocks&&style===2){g.save();g.translate(0,46);locks(a,t);g.restore()}
+  if(style===5&&!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')){g.save();g.translate(0,3);braids(a,t,1);g.restore()}
  }
 };
 }
