@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v507 · ChatGPT · Ryggvapen vid ridning
+Befintlig ryggutrustning aktiveras direkt vid ridning. Visuellt test återstår.
+
 ### v505 · ChatGPT · Stabil ridarm
 Höger vapenarm använder fast nedåtriktad pose vid ridning, oberoende av steganimation. Visuellt test återstår.
 
