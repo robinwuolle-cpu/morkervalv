@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v517 · ChatGPT · Obsidionskorpion
+Skeletthäst ersatt med ledad skorpion, åtta ben, klor, kristaller och ridgrepp. Mountnyckel och pris bevarade. Syntax OK; visuellt test återstår.
+
 ### v516 · Muse · Versionsnummer i minimapen
 Robin: versionsnummer i liten halvtransparent text under zonnamnet i minimapen. Minimap-wrappern i js/11-start.js ritar nu "v<BUILD>" (9px Cinzel, 55% opacitet, svart kontur) under zonnamnet; övre gradienten förlängd 32→42px. Rebaserad på v515 (FPS i minimapen) — FPS-ändringen bevarad, samma wrapper. Testat headless i Lindbyn: "v514" synlig under LINDBYN (BUILD då 514), inga sidfel.
 Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
