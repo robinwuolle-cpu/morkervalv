@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=531;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=532;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2484,7 +2484,7 @@ STC.gmbot='#4ad0ff';STL.gmbot='Botmästaren · kalla på botar';STL.hof=STL.hof|
 const H2S=1;let H2K=1;// totalskala, H2K krymper figuren i förhandsvisningar
 const drawHeroOld=drawHero;
 function h2cap(A,B,w,col,W,lw){g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+(lw||2.2)*2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();const c=W||col;g.strokeStyle=c;g.lineWidth=w;g.stroke();
- if(!W){g.strokeStyle=shadeC(c,.28);g.lineWidth=Math.max(1,w*.32);g.beginPath();g.moveTo(A[0]-w*.22,A[1]-w*.12);g.lineTo(B[0]-w*.22,B[1]-w*.12);g.stroke();g.strokeStyle=shadeC(c,-.32);g.lineWidth=Math.max(1,w*.25);g.beginPath();g.moveTo(A[0]+w*.3,A[1]+w*.1);g.lineTo(B[0]+w*.3,B[1]+w*.1);g.stroke()}}
+ if(!W&&FIGHI){g.strokeStyle=shadeC(c,.28);g.lineWidth=Math.max(1,w*.32);g.beginPath();g.moveTo(A[0]-w*.22,A[1]-w*.12);g.lineTo(B[0]-w*.22,B[1]-w*.12);g.stroke();g.strokeStyle=shadeC(c,-.32);g.lineWidth=Math.max(1,w*.25);g.beginPath();g.moveTo(A[0]+w*.3,A[1]+w*.1);g.lineTo(B[0]+w*.3,B[1]+w*.1);g.stroke()}}
 function h2ball(P0,r,col,W){g.beginPath();g.arc(P0[0],P0[1],r,0,7);g.fillStyle=W||col;g.fill();g.strokeStyle=OL;g.lineWidth=2;g.stroke();if(!W){g.fillStyle=shadeC(col,.35);g.beginPath();g.arc(P0[0]-r*.35,P0[1]-r*.35,r*.35,0,7);g.fill()}}
 /* ---------- detaljerade vapen, axelskydd och horn som följer huvudets vridning ---------- */
 function h2met(len,w,base,W){if(W)return W;const q=g.createLinearGradient(0,-w,0,w);q.addColorStop(0,shadeC(base,.55));q.addColorStop(.45,base);q.addColorStop(.55,shadeC(base,-.25));q.addColorStop(1,shadeC(base,-.5));return q}
@@ -3351,12 +3351,12 @@ let h2oc=null;
  if(H){g.save();g.translate(m.x,m.y);
   if(m.el){g.strokeStyle=m.rare?'#ff8a1e':'#f2d04a';g.lineWidth=2;g.beginPath();g.ellipse(0,2,m.r+7,m.r*.45+4,0,0,7);g.stroke()}
   if(m.db&&(m.db.freeze||m.db.stun)){g.strokeStyle=m.db.freeze?'#bfe8ff':'#ffd34d';g.lineWidth=2;g.beginPath();g.ellipse(0,-m.r*2.4,m.r*1.1,m.r*2.6,0,0,7);g.stroke()}
-  const s=m.r/13*.92*(m.t===3?1.12:1),f=Math.atan2(faceY(m)-m.y,faceX(m)-m.x),lk=Object.assign({},H[2]);
+  const s=m.r/13*.92*(m.t===3?1.12:1),f=Math.atan2(faceY(m)-m.y,faceX(m)-m.x),lk=m._lk||(m._lk=Object.assign({},H[2]));lk.dy=H[2].dy;lk.a=H[2].a;lk.x=H[2].x;lk.wr=H[2].wr;lk.gl=H[2].gl;lk.wt=H[2].wt;lk.m=H[2].m;
   if(m.raidb){lk.dy=['#e8e1cf','#bfe8ff','#8a5acf','#b3122a'][m.st||0];lk.a=lk.a||'Pansar';lk.x='Skallaxlar';lk.wr=3;lk.gl=1}else if(m.tint)lk.dy=m.tint;
   if(m.boss||m.raidb){lk.wt=m.t===3?2:0;lk.m=3}
   const wk=(m.x+m.y)*.075,sw=m.lunge>0?Math.min(.27,m.lunge):0;g.scale(s,s);drawHero2(0,0,H[1],H[0],lk,f,wk,sw,0,fl?1:0,false,tm,m);g.restore();return}
  // övriga: rita som förut på en egen yta och lägg på ljus från vänster ovan och skugga nedtill
- const q=typeof GQ==='function'?GQ():1;if(!q||!g.getTransform)return _dmO(m,tm);
+ const q=typeof GQ==='function'?GQ():1;if(q<2||!g.getTransform)return _dmO(m,tm);
  const T0=g.getTransform(),k=Math.hypot(T0.a,T0.b),S=Math.min(512,Math.ceil(m.r*7*k)),c0=T0.transformPoint({x:m.x,y:m.y});
  if(!h2oc)h2oc=document.createElement('canvas');if(h2oc.width<S||h2oc.height<S){h2oc.width=h2oc.height=Math.max(S,256)}
  const ox=h2oc.getContext('2d');ox.setTransform(1,0,0,1,0,0);ox.globalCompositeOperation='source-over';ox.clearRect(0,0,S,S);ox.setTransform(k,0,0,k,S/2-m.x*k,S*.72-m.y*k);

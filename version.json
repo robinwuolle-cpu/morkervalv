@@ -1,4 +1,4 @@
 {
-  "v": 531,
-  "note": "Steg 4 prestanda 1: peer-culling, minimap 12 Hz, shadeC-cache, bloom varannan frame"
+  "v": 532,
+  "note": "Steg 4 prestanda 2: figur-LOD mobil, lk-ateranvandning, offscreen-ljus bara hi/ultra"
 }

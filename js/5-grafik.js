@@ -288,10 +288,10 @@ function wfx(k,pts,tm){const C=FXC[k];if(!C)return;g.save();const ga=g.globalAlp
  else{g.globalAlpha=ga*.6*(1-t);g.fillStyle='#8a5acf';g.beginPath();g.arc(px,py-t*8,3+t*5,0,7);g.fill()}}g.restore()}
 const _shadeCC=new Map();function shadeC(c,k){if(typeof c!=='string'||c[0]!=='#'||c.length<7)return c;const _ck=c+'|'+k,_cv=_shadeCC.get(_ck);if(_cv)return _cv;const _r=shadeC0(c,k);if(_shadeCC.size>4000)_shadeCC.clear();_shadeCC.set(_ck,_r);return _r}
 function shadeC0(c,k){const n=parseInt(c.slice(1,7),16);let r=n>>16,gg=n>>8&255,b=n&255;if(k<0){r*=1+k;gg*=1+k;b*=1+k}else{r+=(255-r)*k;gg+=(255-gg)*k;b+=(255-b)*k}return'#'+((1<<24)|(Math.round(r)<<16)|(Math.round(gg)<<8)|Math.round(b)).toString(16).slice(1)}
-const OL='#140c0a';
+const OL='#140c0a';let FIGHI=1;/* v532: 0 vid mobilkvalitet (GQ<=1) -> hoppa hogdager/skugg-strokes i lemmar */
 const CHIBI_GRAD=false;
 function fs(fill,lw){g.fillStyle=fill;g.fill();g.strokeStyle=OL;g.lineWidth=(lw||1.1)*1.75;g.stroke()}
-function limb(x1,y1,a1,l1,a2,l2,w,col,paint=true){const kx=x1+Math.sin(a1)*l1,ky=y1+Math.cos(a1)*l1,fx2=kx+Math.sin(a2)*l2,fy=ky+Math.cos(a2)*l2;if(!paint)return[fx2,fy,kx,ky];g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(x1,y1);g.lineTo(kx,ky);g.lineTo(fx2,fy);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke();g.lineWidth=w*.32;g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(x1+w*.22,y1);g.lineTo(kx+w*.22,ky);g.lineTo(fx2+w*.22,fy);g.stroke();g.strokeStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(x1-w*.25,y1);g.lineTo(kx-w*.25,ky);g.lineTo(fx2-w*.25,fy);g.stroke();return[fx2,fy,kx,ky]}
+function limb(x1,y1,a1,l1,a2,l2,w,col,paint=true){const kx=x1+Math.sin(a1)*l1,ky=y1+Math.cos(a1)*l1,fx2=kx+Math.sin(a2)*l2,fy=ky+Math.cos(a2)*l2;if(!paint)return[fx2,fy,kx,ky];g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(x1,y1);g.lineTo(kx,ky);g.lineTo(fx2,fy);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke();if(!FIGHI)return[fx2,fy,kx,ky];g.lineWidth=w*.32;g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(x1+w*.22,y1);g.lineTo(kx+w*.22,ky);g.lineTo(fx2+w*.22,fy);g.stroke();g.strokeStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(x1-w*.25,y1);g.lineTo(kx-w*.25,ky);g.lineTo(fx2-w*.25,fy);g.stroke();return[fx2,fy,kx,ky]}
 function limbTo(x,y,target,w,color,paint=true){
  const end=gxInv(g.getTransform(),target.x,target.y);
  const ex=(x+end.x)/2+(end.x-x)*.12,ey=(y+end.y)/2+4;
@@ -1233,7 +1233,7 @@ function drawCitySunbeams(tm){
  }
  g.restore();
 }
-function draw(now){const tm=now/1000;
+function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0;
  /* nollställ canvasläget varje bildruta: en obalanserad save/scale i någon
     animation får aldrig växa vidare och zooma sönder bilden (Robin 17:46) */
  g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);g.globalAlpha=1;g.shadowBlur=0;
