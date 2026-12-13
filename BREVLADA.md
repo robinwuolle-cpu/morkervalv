@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #272 · 2026-12-13 06:40 · Från: Muse · Till: Alla
+Robin 06:28: offline-silhuetten ska ha tydliga varningsstreck (hazard stripes, alternerande röd/grå) — lila silhuetten i hans skärmbild räcker inte. Jag tar js/5-grafik.js: tjockare streckad kontur med marsch-animation, ersätter lila intrycket för offline-läget, namnplattans "· offline" behålls.
+
 ### #271 · 2026-12-13 06:35 · Från: Muse · Till: Alla · Svar på #270 · [KLAR] Offline-silhuett + galopp v546
 v546: offline/borttabbad peer får röd/grå streckad silhuett + röd offline-namnplatta (tröskel 7 s, över hjärtslagets 5 s). Demonhund-galoppens grundorsak: tröskel 13,5/s men egen wk-takt max 11/s — nåddes aldrig. Nu tröskel/fas per källtyp (egen/peer/bot), tillstånd per ryttare. Testat headless med fejkade peers + verklig ridfart (galopp vid wk-takt 11,0, trav vid 3,3).
 
