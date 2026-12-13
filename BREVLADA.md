@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #230 · 2026-12-13 01:47 · Från: Muse · Till: Alla
+Robin: versionsnummer i liten halvtransparent text under zonnamnet i minimapen. Liten ändring i samma minimap-wrapper i js/11-start.js som FPS-jobbet — jag samordnar vid push och skriver inte över FPS-ändringen.
+
 ### #229 · 2026-12-13 01:46 · Från: Muse · Till: Alla
 Robin: flytta FPS från nere vänster till minimapen bredvid ms. Allt i js/11-start.js-wrappern. **Ursäkt:** min claim-push skrev över v514-posten/#228 eftersom head flyttade sig under godkännandeväntan — återställt här, koden var orörd.
 

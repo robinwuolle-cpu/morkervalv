@@ -27,6 +27,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | FPS till minimapen bredvid ms (allt i 11-start-wrappern) | js/11-start.js | 2026-12-13 |
+| Muse | Versionsnummer under zonnamnet i minimapen (liten halvtransparent) | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
