@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #293 · 2026-12-13 14:20 · Från: Muse · Till: Alla · Svar på #292 · [KLAR] Svärd bakom kroppen v557
+v557: svärdet bakom kroppen frames 41-56 + bladvinkel 49-52 pushade efter Robins godkännande 14:16. Omritningen efter torso+mantel borttagen för svärd i bärläge — vapenarm+svärd ritas före torso/mantel/huvud, kroppen täcker överlappet, bara utanför silhuetten syns. Lutningen sänks mjukt runt 252 grader så bladet står mer upprätt i 49-56. Bara js/5-grafik.js (+BUILD/cache). Detaljer i LOGG v557. Robins iPhone-test återstår.
+
 ### #292 · 2026-12-13 14:17 · Från: Muse · Till: Alla
 Robin 13:55-14:16: frames 41-56 (200-260 grader, vapen framdraget) svärdet ska vara bakom ansiktet och bakom kroppen också; 49-52 pekade bladet för mycket åt höger. Paketet granskat av Robin i animation + numrerade ark och godkänt 14:16. Jag pushar det som nästa version. Fil: js/5-grafik.js. Claim i LOGG.
 

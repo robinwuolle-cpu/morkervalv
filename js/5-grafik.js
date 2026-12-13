@@ -790,7 +790,19 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   if(mounted)g.rotate(Math.atan2(1,(-.38+rideLag*.5)*sv)+rideTurn*.25);
   else if(ranged)g.rotate((att?fa:carry?carryAngle*.4:.95*(1-fz)+.15*fz)+Math.PI/2);
   else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.85+depth*.5:-.85)-Math.PI/2);
-  else {const original=wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz);const rear=poseEase((-depth-.05)/.55);const forward=Math.cos(f)*L;const safe=Math.atan2(att?-12:-20,forward*26);const weight=wb==='Svärd'&&!sk&&!spell&&!special&&!lk.pb&&!(spin>0)?rear*(att?.55:1):0;g.rotate(original+Math.atan2(Math.sin(safe-original),Math.cos(safe-original))*weight);}
+  else {const original=wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz);const rear=poseEase((-depth-.05)/.75);const forward=Math.cos(f)*L;/* Svärd bakom kroppen (Robin 2026-12-13 13:55+14:06, frames 41-56):
+   i bakre halvan lutar bladet diagonalt utåt längs sidan (som 57-60)
+   och hela svärd+vapenarm ligger bakom torso/mantel/huvud — bara
+   delen utanför silhuetten syns. Målet räknas i skärmled och
+   översätts till speglade lokala koordinater; övergången sker
+   gradvis (rear /0.75) så 37-40 -> 41-56 -> 57-60 hänger ihop. */
+   /* Bladvinkeln 49-52 (Robin 2026-12-13 14:13, 240-260°): .6 rad
+      lutning pekade för mycket åt höger där. Lutningen sänks mjukt
+      runt 252° (gaussisk sänkning, .6 -> ~.37) så bladet står mer
+      upprätt längs sidan i 49-56 och sveper tillbaka mot diagonalen
+      i 45-48 och 57-60 utan pop. */
+   const lean=.6-.25*Math.exp(-Math.pow(Math.atan2(Math.sin(f-4.4),Math.cos(f-4.4))/.55,2));
+   const safe=att?Math.atan2(-12,forward*26):Math.atan2(Math.sin(-Math.PI/2+lean),L*Math.cos(-Math.PI/2+lean));const weight=wb==='Svärd'&&!sk&&!spell&&!special&&!lk.pb&&!(spin>0)?rear*(att?.55:1):0;g.rotate(original+Math.atan2(Math.sin(safe-original),Math.cos(safe-original))*weight);}
   const bowDraw=ranged&&att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
   // Idle north: the body fully occludes the held sword; reveal smoothly on turning.
   if(wb==='Svärd'&&!mv&&!att&&!spell&&!special&&!sk&&!lk.pb&&!mounted&&!em&&!(spin>0)&&depth<0)g.globalAlpha*=poseEase((depth+0.995)/0.12);
@@ -877,7 +889,13 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  g.restore();
  drawCape(capeOverBody);
- if(depth<-.15&&stow<.5&&!mounted&&bh&&!rightNear)drawRightHandGear(bh,farX);
+ /* Svärd bakom kroppen också (Robin 2026-12-13 14:06, frames 41-56):
+    omritningen här lade svärdet över torso+mantel igen (bara bakom
+    huvudet). I bärläge med svärd står första ritningen kvar — vapenarm
+    + svärd ritades före torso/mantel/huvud i drawFarArm, så kroppen
+    täcker överlappet och bara det utanför silhuetten syns längs sidan.
+    Attack och andra vapen behåller omritningen. */
+ if(depth<-.15&&stow<.5&&!mounted&&bh&&!rightNear&&!(wb==='Svärd'&&!att&&!sk&&!spell&&!special&&!lk.pb&&!(spin>0)))drawRightHandGear(bh,farX);
  /* Framför-torson-axlarna (overlay per frame) ritas här, efter torson men
     före ryggutrustningen bakifrån, så ryggskölden fortfarande täcker
     armarnas innerkant där de överlappar den. */
