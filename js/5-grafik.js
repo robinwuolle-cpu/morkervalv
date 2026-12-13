@@ -678,7 +678,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   const right=near===rightNear;
   const color=near?(robe?ac:acH):shadeC(robe?ac:acS,-.1);
   const width=near?3.8:3.6;
-  if(mounted&&(lk.mo==='hast'||lk.mo==='skelett')){const reach=7+5*sv,tx=x*.48+reach,ty=-10+depth*2,ex=x+sv*2.5,ey=-20;return limb(x,shY,Math.atan2(ex-x,ey-shY),Math.hypot(ex-x,ey-shY),Math.atan2(tx-ex,ty-ey),Math.hypot(tx-ex,ty-ey),width,color,paint);}
+  if(mounted&&(lk.mo==='hast'||lk.mo==='skelett'||lk.mo==='demonhund')){const reach=7+5*sv,tx=x*.48+reach,ty=-10+depth*2,ex=x+sv*2.5,ey=-20;return limb(x,shY,Math.atan2(ex-x,ey-shY),Math.hypot(ex-x,ey-shY),Math.atan2(tx-ex,ty-ey),Math.hypot(tx-ex,ty-ey),width,color,paint);}
   if(mounted&&right&&!phone){const a=(-.12+rideLag)*sv;return limb(x,shY,a,7,a+.04+rideTurn,7-Math.abs(rideTurn)*3,width,color,paint);}
   if(handTargets)return limbTo(x,shY,handTargets[near?1:0],width,color,paint);
   // Dämpa rörelsen i sidled framifrån och bakifrån så handen inte hoppar när speglingen byts.
@@ -748,6 +748,17 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
  const backEquipment=()=>{if(stow<.5)return;const bx=-sv*9,dx=L*depth*17,dy=30;g.save();g.translate(bx-dx*.5,-35);g.rotate(Math.atan2(dy,dx));g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-24);g.scale(L*.78*Math.max(.12,Math.abs(depth)),.78);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ /* Ryggutrustning (Robin 2026-12-13): när vapen/sköld sitter på ryggen ritas BÅDA
+    armarna före torson — framifrån täcker bröstet armen (bara delen utanför
+    silhuetten syns), bakifrån ritas ryggutrustningen efter torso+armar så skölden
+    täcker armarna där de överlappar. I profil avgör depth samma sak dynamiskt.
+    Strid med utrustningen i händerna (stow<.5) behåller gamla ordningen exakt. */
+ const stowedBack=stow>=.5&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming&&!em;
+ let fh=null,hx2=0,hy2=0;
+ const drawNearArm=early=>{fh=drawArm(nearX,true);hx2=fh[0];hy2=fh[1];
+  if(rightNear)drawRightHandGear(fh,nearX);
+  drawGlove(fh,false);if(!early)PD(nearX,shY+1.5);
+  if(!rightNear&&!shieldBehind)drawHeldShield(fh);};
  if(depth>=0)backEquipment();
  // Använd samma armgeometri för sköldfästet före armen i bakåtvända vinklar.
  if(shieldHeld&&shieldBehind)drawHeldShield(drawArm(rightNear?farX:nearX,!rightNear,false));
@@ -765,8 +776,9 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    
   }
  }
- PD(farX,shY+1.5);
+ if(!stowedBack)PD(farX,shY+1.5);
  if(bh&&rightNear&&!shieldBehind)drawHeldShield(bh);
+ if(stowedBack)drawNearArm(true);
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(.72+.28*Math.abs(depth),breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
  // Long chest silhouette, independent of movement and combat pose.
@@ -838,11 +850,11 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  g.restore();
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}g.restore();return}
- const fh=drawArm(nearX,true),hx2=fh[0],hy2=fh[1];
- if(rightNear)drawRightHandGear(fh,nearX);
- drawGlove(fh,false);PD(nearX,shY+1.5);
+ if(!stowedBack)drawNearArm(false);
+ else{PD(farX,shY+1.5);PD(nearX,shY+1.5);
+  /* ridning: händerna framför kroppen (armarna bakom torson, händerna synliga) */
+  if(mounted&&fh){if(bh)drawGlove(bh,true);drawGlove(fh,false);}}
  if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
- if(!rightNear&&!shieldBehind)drawHeldShield(fh);
  if(back)backLayer();
  if(mapAge>=.29){
   const width=3+mapUnroll*(hx2-(bh?.[0]??-12)-5);

@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Grafikfix: armar/ryggutrustning lagerordning + demonhund ombyggd (Robin 05:27) | js/5-grafik.js, js/demoner.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -66,8 +65,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
-### v540 · ChatGPT · Arm-overlay
-Separata axelfästen vid stuvad utrustning och korrigerad sidovinkel. Syntax OK; visuellt test återstår.
+### v540 · Muse · Demonhunden ombyggd + armar/ryggutrustning i alla riktningar
+Robin 05:27 beställde grafikfix + demonhund. ChatGPT hann pusha v539 (arm-overlay fram/bak, visuellt test återstod, demonhund ej ändrad) medan jag byggde — den här versionen är en testad övermängd på samma område, rebaserad på v539. Overlay (js/5-grafik.js drawHero): BÅDA armarna ritas före torson när vapen/sköld sitter på ryggen (stow>=.5, även ridning) — framifrån täcker bröstet armen (bara utanför silhuetten syns), bakifrån ritas ryggutrustningen efter torso+armar så skölden täcker armarna vid överlapp, i profil/diagonal avgör depth dynamiskt. Axelskydd efteråt vid axlarna, händerna omritade framför kroppen vid ridning (tömmar även på demonhunden). Strid med utrustningen i händerna (stow<.5) behåller gamla ordningen exakt. Demonhunden (js/demoner.js drawDemonMount) ombyggd från toppvy-ellips till kraftig demonvarg i samma djupprojektion som drawMount3 (framåt/sida/höjd, djupsorterade delar, bakre/främre pass runt ryttaren så nära ben/rustning hamnar framför ryttarens ben): fyra tydliga tassar med klor, svart/mörklila kropp, lysande lila ögon, guld-/mörk rustning (axel-/höft-/pannplattor), rygg-/nacktaggar, glödande demonrunor, lila markrök under tassarna + rökspår vid spring, sadel med filt/stigbyglar, betsel med lila ädelsten. Gång/spring-fasen följer wk (tassarna glider inte), spring detekteras ur wk-takten, idle med andning/svans/huvudrörelser. Belöningssystem, upplåsning, hastighet, balans och Claudes mountregler i strid orörda. Testat headless Chromium (mock-Firebase, inga sidfel): fram/bak/höger/vänster/diagonal stow idle+spring, strid fram/bak/höger oförändrad, demonhund fram/bak/profiler/diagonal idle/gång/spring, ridning alla riktningar + häst/varg oförändrade, lkFull().mo='demonhund' (presence för andra spelare) och fixHero-roundtrip behåller mount efter omladdning. Skärmbilder overlay-fore-efter.png, demonhund.png, ridning.png.
+Filer: js/5-grafik.js, js/demoner.js, js/10-v11.js, index.html, test.html, version.json.
 
 ### v539 · ChatGPT · Ryggsköld och arm-overlay
 När utrustning är stuvad ritas närarmen före torso framifrån; ryggutrustning ritas efter båda armar bakifrån. JS-parser OK; visuellt speltest återstår. Demonhund ej ändrad.
