@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=521;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=522;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -610,10 +610,10 @@ function drawMount3(k,tw,wk,tm,mv){const m=MOUNTS[k];if(!m)return null;
  const line=(a,b,w,col)=>{g.lineCap='round';g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
  const armor=(a,b,w)=>{line(a,b,w+3,'#15111e');line(a,b,w,'#393143');line(a,b,w*.45,'#655079')};
  const jewel=(p,r)=>{g.save();g.translate(p[0],p[1]);g.beginPath();g.moveTo(0,-r);g.lineTo(r*.7,0);g.lineTo(0,r);g.lineTo(-r*.7,0);g.closePath();g.fillStyle='#bd62ff';g.fill();g.restore()};
- for(const sd of [-1,1])for(let i=0;i<4;i++){const f=12-i*8,ph=phase+i*Math.PI+ (sd>0?Math.PI:0),stride=mv?Math.cos(ph)*5:0,lift=mv?Math.max(0,Math.sin(ph))*3:0,a=P(f,sd*6,12),b=P(f+2,sd*17,15),e=P(f+stride-3,sd*24,2+lift);add(b[2],()=>{armor(a,b,6);armor(b,e,4.5);jewel(b,2.5)})}
+ for(const sd of [-1,1])for(let i=0;i<4;i++){const f=12-i*8,ph=phase+i*Math.PI+ (sd>0?Math.PI:0),stride=mv?Math.cos(ph)*5:Math.sin(tm*1.6+i*1.7+sd)*.65,lift=mv?Math.max(0,Math.sin(ph))*3:Math.max(0,Math.sin(tm*1.6+i*1.7+sd))*.45,a=P(f,sd*6,12),b=P(f+2,sd*17,15),e=P(f+stride-3,sd*24,2+lift);add(b[2],()=>{armor(a,b,6);armor(b,e,4.5);jewel(b,2.5)})}
  for(let i=0;i<5;i++){const f=-17+i*7,a=P(f-4,0,13),b=P(f+4,0,13);add(a[2],()=>{armor(a,b,20-i*.7);jewel(P(f,0,23),2.6)})}
  for(const sd of [-1,1]){const a=P(12,sd*7,12),b=P(22,sd*15,9),e=P(32,sd*17,8),q=mv?Math.sin(phase)*1.5:Math.sin(tm*2)*2;add(b[2],()=>{armor(a,b,7);armor(b,e,12);for(const j of [-1,1]){const tip=P(41,sd*17+j*(5+q),7);armor(e,tip,6);line(e,tip,2.5,'#a34cf0')}})}
- const tail=[P(-18,0,13),P(-32,0,20),P(-39,0,33),P(-37,Math.sin(tm*3)*2,45),P(-29,Math.sin(tm*3)*3,49),P(-22,Math.sin(tm*3)*3,42)];for(let i=0;i<tail.length-1;i++){const a=tail[i],b=tail[i+1];add((a[2]+b[2])/2,()=>{armor(a,b,9-i*.7);jewel(b,3)})}
+ const tail=[P(-18,0,13),P(-32,Math.sin(tm*1.6)*.8,20),P(-39,Math.sin(tm*1.6)*1.5,33),P(-37,Math.sin(tm*1.6)*2.5,45),P(-29,Math.sin(tm*1.6)*3.5,49+Math.sin(tm*1.2)*1.5),P(-22,Math.sin(tm*1.6)*4,42+Math.sin(tm*1.2)*2)];for(let i=0;i<tail.length-1;i++){const a=tail[i],b=tail[i+1];add((a[2]+b[2])/2,()=>{armor(a,b,9-i*.7);jewel(b,3)})}
  const tip=tail[5];add(tip[2],()=>{line(tail[4],tip,7,'#a34cf0');jewel(tip,4)});
  const head=P(19,0,12);add(head[2],()=>{armor(P(11,0,13),head,15);for(const sd of [-1,1])jewel(P(22,sd*4,15),2.5)});
  const seat=P(0,0,23);add(0,()=>{cbRR(seat[0]-8,seat[1]-3,16,6,2);cbF('#b28b42',1.3);cbRR(seat[0]-6,seat[1]-3,12,4,2);cbF('#50345e',.7)});
@@ -621,12 +621,12 @@ function drawMount3(k,tw,wk,tm,mv){const m=MOUNTS[k];if(!m)return null;
  }
 
  if(k==='hast'){
- const st=Math.sin(tw),ct=Math.cos(tw),phase=mv?wk*1.7:tm*.8,amp=mv?5:1.1;
+ const st=Math.sin(tw),ct=Math.cos(tw),phase=mv?wk*1.7:tm*.8,amp=mv?5:2.1;
  const P=(f,s,h)=>[f*st-s*ct,-h+(f*ct+s*st)*.45,f*ct+s*st];
- const pts=Array.from({length:35},(_,i)=>{const t=i/34,f=27-79*t,s=Math.sin(t*9-phase)*amp*Math.min(1,Math.abs(t-.34)*5),r=(6.5-4.9*t)*Math.min(1,(1-t)*12+.15),u=Math.max(0,1-t/.22),h=r+23*u*u*(3-2*u);return {p:P(f,s,h),r,ground:P(f,s,0)}});
+ const pts=Array.from({length:35},(_,i)=>{const t=i/34,f=27-79*t,s=Math.sin(t*9-phase)*amp*Math.min(1,Math.abs(t-.34)*5),r=(6.5-4.9*t)*Math.min(1,(1-t)*12+.15),u=Math.max(0,1-t/.22),h=r+(23+(mv?0:Math.sin(tm*1.5)*1.2))*u*u*(3-2*u);return {p:P(f,s,h),r,ground:P(f,s,0)}});
  const parts=[];const line=(a,b,w,col)=>{g.lineCap='round';g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
  for(const [lo,hi] of [[0,1],[1,2]]){const seg=[];for(let i=0;i<34;i++){const a=pts[i],b=pts[i+1],z=(a.p[2]+b.p[2])/2;if((z<4?0:1)===lo)seg.push([a,b])}if(seg.length)parts.push({z:lo===0?-1:4,fn:()=>{for(const [a,b] of seg)line(a.p,b.p,a.r*2+2,'#142d25');for(const [a,b] of seg)line(a.p,b.p,a.r*2,'#28734e');for(const [a,b] of seg)line([a.p[0],a.p[1]-a.r*.35],[b.p[0],b.p[1]-b.r*.35],a.r*.8,'#55986a');for(const [a,b] of seg){if(![7,13,20,26,31].includes(pts.indexOf(a)))continue;const dx=b.p[0]-a.p[0],dy=b.p[1]-a.p[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;g.save();g.globalAlpha*=.48;line([a.p[0]-nx*a.r*.83,a.p[1]-ny*a.r*.83],[a.p[0]+nx*a.r*.83,a.p[1]+ny*a.r*.83],1.3,'#174c39');g.restore()}}})}
- const head=pts[0].p,muzzle=P(33,Math.sin(-phase)*amp,24);parts.push({z:head[2]+1,fn:()=>{line(head,muzzle,15,'#142d25');line(head,muzzle,12,'#39875b');line(head,muzzle,5,'#72a879');for(const sd of [-1,1]){if(sd*st<-.2&&ct<.3)continue;const e=P(28,sd*4+Math.sin(-phase)*amp,29);g.fillStyle='#eac34b';g.beginPath();g.ellipse(e[0],e[1],2.1,1.6,0,0,7);g.fill();g.fillStyle='#111';g.fillRect(e[0]-.45,e[1]-1.3,.9,2.6)} }});
+ const head=pts[0].p,hs=Math.sin(-phase)*amp,hh=mv?0:Math.sin(tm*1.5)*1.2,muzzle=P(33,hs,24+hh);parts.push({z:ct>=0?100: -0.5,fn:()=>{line(head,muzzle,15,'#142d25');line(head,muzzle,12,'#39875b');line(head,muzzle,5,'#72a879');if(!mv&&tm%4.8<.38){const t=P(39,hs,23+hh);line(muzzle,t,1.1,'#a94b65');for(const sd of [-1,1])line(t,P(41,hs+sd*1.4,23+hh),.8,'#a94b65')}for(const sd of [-1,1]){const e=P(28,sd*4+hs,29+hh);g.save();g.globalAlpha*=Math.max(0,Math.min(1,(sd*st+.35+Math.max(0,ct)*.7)/.5));g.fillStyle='#eac34b';g.beginPath();g.ellipse(e[0],e[1],2.1,1.6,0,0,7);g.fill();g.fillStyle='#111';g.fillRect(e[0]-.45,e[1]-1.3,.9,2.6);g.restore()} }});
  const seat=P(0,0,11);parts.push({z:0,fn:()=>{cbRR(seat[0]-7,seat[1]-3,14,6,2);cbF('#69452e',1.4)}});
  parts.sort((a,b)=>a.z-b.z);g.save();g.scale(1.55,1.55);g.save();g.globalAlpha*=.25;for(let i=0;i<34;i++)line(pts[i].ground,pts[i+1].ground,Math.max(1,pts[i].r*1.6),'#101916');g.restore();for(const p of parts)if(p.z<4)p.fn();g.restore();return ()=>{g.scale(1.55,1.55);for(const p of parts)if(p.z>=4)p.fn()};
  }
