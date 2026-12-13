@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Demonhund: dubbla vinklarna (16 riktningar, mjuka mellanvinklar) | js/demoner.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v542 · Muse · Demonhund: dubbla vinklarna (16 riktningar)
+Robin beställde dubbla vinklar på demonhunden (05:46). Modellen projiceras redan kontinuerligt (framåt/sida/höjd), så 16 riktningar i 22,5-graderssteg fanns i praktiken — men detaljer slog om hårt vid tröskelvinklar: ögon och betsel-ädelsten försvann tvärt, benfärgen flippade mellan nära/bort, bortsidans rustning poppade. Nu är alla övergångar mjuka fades efter djup (ögon, ädelsten, benfärg blandas, sidorustning tonas), så rotationen går genom mellanvinklarna utan hopp eller proportionsändring. Gäller idle/gång/spring och ridning; ryttaren sitter korrekt i alla 16 vinklar. Testat headless: 16 vinklar idle + gång, 16 ridvinklar + spring, häst/varg orörda, inga sidfel. Belöning/balans/stridslogik och befintliga mounts orörda. Att veta: Robins iPhone-test av rotationskänslan återstår.
+Filer: js/demoner.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v541 · ChatGPT · Återställning
 På Robins begäran återställdes js/5-grafik.js till före v539/v540. Syntax OK. Övrig spelkod bevarad.

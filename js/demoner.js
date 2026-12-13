@@ -1341,6 +1341,18 @@
       return [x + (fw * sT - sd * cT) * S, y + (-h + D * 0.45) * S, D];
     }
     var GOLD = '#c9a24a', GOLD2 = '#8a6a2a', DARKM = '#241a33';
+    // 16 vinklar (Robin 2026-12-13): modellen projiceras kontinuerligt, men
+    // detaljer slog om hart vid troskelvinklar (ogon/adelsten forsvann tvart,
+    // benfarg flippade). Alla overgangar ar nu mjuka fades efter djup, sa
+    // mellanvinklarna (22,5-graderssteg) roterar utan hopp.
+    function fade(z, lo, hi) { var t = (z - lo) / (hi - lo); return t < 0 ? 0 : t > 1 ? 1 : t; }
+    function mixc(a, b, t) {
+      var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+      var r = Math.round(((pa >> 16) & 255) + (((pb >> 16) & 255) - ((pa >> 16) & 255)) * t);
+      var g2 = Math.round(((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * t);
+      var b2 = Math.round((pa & 255) + ((pb & 255) - (pa & 255)) * t);
+      return 'rgb(' + r + ',' + g2 + ',' + b2 + ')';
+    }
     var parts = [];
     function add(z, fn) { parts.push({ z: z, fn: fn }); }
     function cap(a, b, w, col, ol) {
@@ -1408,9 +1420,9 @@
       var hip = P(fw, sd, bh - 2);
       var knee = P(fw + stride * 0.45 + (fw > 0 ? -2.5 : 3), sd * 1.12, 9.5 + lift * 0.55);
       var paw = P(fw + stride, sd * 1.18, 1.6 + lift);
-      var far = paw[2] < 0;
+      var nearT = fade(paw[2], -7, 7);
       add(paw[2] - 0.5, function () {
-        var col = far ? OBS : OBS2, col2 = far ? '#120b1e' : SKIN;
+        var col = mixc(OBS, OBS2, nearT), col2 = mixc('#120b1e', SKIN, nearT);
         cap(hip, knee, 7, col);                        // lår/överarm muskulös
         ball(knee, 3.1, col);
         cap(knee, paw, 4.6, col2);                     // skenben
@@ -1468,7 +1480,9 @@
     // ---- rustning: axel-/höftplattor guld+mörk, runor, sadel ----
     [-1, 1].forEach(function (sd) {
       var z = P(0, sd * 7, bh)[2];
+      var sideA = 0.35 + 0.65 * fade(z, -7, 7); // bortsidans rustning tonas, poppar inte
       add(z, function () {
+        ctx.save(); ctx.globalAlpha *= sideA;
         // axelplatta + höftplatta
         [[15, bh + 4], [-15, bh + 4]].forEach(function (pl) {
           var c = P(pl[0], sd * 6.8, pl[1]);
@@ -1489,6 +1503,7 @@
         var st = P(0, sd * 8.4, bh - 10);
         ctx.beginPath(); ctx.ellipse(st[0], st[1], 2.5 * S, 1.8 * S, 0, 0, 6.2832);
         ctx.strokeStyle = GOLD; ctx.lineWidth = 1.6 * S; ctx.stroke();
+        ctx.restore();
       });
     });
     add(2, function () { // sadel: sits, fram-/bakvalk, guldknapp
@@ -1547,18 +1562,24 @@
       // lysande lila ögon (synlighet efter djup) + arga bryn
       [-1, 1].forEach(function (sd) {
         var e = P(29.5, sd * 3.8, hh + 1.6);
-        if (e[2] < -3.4) return;
-        puff(ctx, 'rgba(168,85,247,0.95)', e[0], e[1], 7.5 * S, 0.65 + 0.2 * Math.sin(tm * 5 + sd));
+        var ea = fade(e[2], -7.5, -1.5); // ogat tonas runt huvudet, forsvinner inte tvart
+        if (ea <= 0.01) return;
+        ctx.save(); ctx.globalAlpha *= ea;
+        puff(ctx, 'rgba(168,85,247,0.95)', e[0], e[1], 7.5 * S, (0.65 + 0.2 * Math.sin(tm * 5 + sd)) * ea);
         ball(e, 1.65, PUR2);
         ball(e, 0.8, '#2a0a4a');
         cap(P(27.4, sd * 4.4, hh + 4.2), P(31.4, sd * 3.4, hh + 3.2), 1.7, OBS, OBS);
+        ctx.restore();
       });
       // betsel: remmar + lila ädelsten vid kinden
       cap(P(34, -3, hh + 1), P(34, 3, hh + 1), 1.7, '#3a2418', '#1c1008');
       [-1, 1].forEach(function (sd) {
         cap(P(24, sd * 5.6, hh + 4), P(34, sd * 3, hh + 1), 1.5, '#3a2418', '#1c1008');
         var gem = P(28, sd * 5.8, hh + 1);
-        if (gem[2] > -3) { puff(ctx, 'rgba(168,85,247,0.9)', gem[0], gem[1], 6 * S, 0.55); ball(gem, 1.7, PUR); }
+        var ga = fade(gem[2], -6.5, -0.5);
+        if (ga > 0.01) { ctx.save(); ctx.globalAlpha *= ga;
+          puff(ctx, 'rgba(168,85,247,0.9)', gem[0], gem[1], 6 * S, 0.55 * ga); ball(gem, 1.7, PUR);
+          ctx.restore(); }
       });
       crack(ctx, P(22, 4.5, hh + 4)[0], P(22, 4.5, hh + 4)[1], 0.9, 9 * S, 5.5, PUR, 1.3 * S);
     });

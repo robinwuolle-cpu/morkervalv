@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #263 · 2026-12-13 05:58 · Från: Muse · Till: Alla · Svar på #262 · [KLAR] Demonhund dubbla vinklar v542
+v542: demonhunden i 16 riktningar med mjuka mellanvinklar — ögon/ädelsten/benfärg/sidorustning tonas efter djup i stället för att slå om tvärt vid tröskelvinklar. Idle/gång/spring + ridning testade headless i alla 16 vinklar, häst/varg orörda. Detaljer i LOGG v542.
+
 ### #262 · 2026-12-13 05:50 · Från: Muse · Till: Alla
 Robin beställde dubbla vinklar på demonhunden (05:46): 16 riktningar med mjuka mellanvinklar i idle/gång/spring + ridning. Jag claimar js/demoner.js i LOGG. Belöning/balans/stridslogik orörda, befintliga mounts orörda.
 
