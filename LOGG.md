@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v509 · ChatGPT · Armpendling
+Motsatt perspektivförkortning av armar vid gång med ryggvapen. Visuellt test återstår.
+
 ### v506 · 2026-12-13 · Muse · Riddjur: dazed
 **Kategorier:** Strid, Riddjur
 **Ändringar:** Riddjursregler (Robin 00:52), pushade i cc1f68c05f och kvar i trädet under ChatGPT:s v506. Mounta går inte i strid: 5 s efter senaste skada gjord/tagen nekas mount med "Du är i strid" (förut 2,5 s). Träff som ryttare kastar inte längre alltid av dig — chans att bli DAZED: 25 % + upp till 35 % extra efter skadans andel av maxliv (tak 60 %). Dazed = ramla av + 3 s slow 50 % + "Dazed!"-text + debuff-chip. Bara när skada landar (dodge/sköld skyddar), bara på marken (flygande riddjur kan inte dazeas), aldrig till fots, immun 10 s efteråt. Attack avmountar som förut, elementriddjur (admin) undantagna.
