@@ -12,7 +12,7 @@ const JR=[{n:'Ta ett uppdrag hos uppdragsgivaren i Glödängarna',ok:h=>Object.k
 function v7Update(dt,now){
  if(evOn()&&db){if(!evUnsub)try{evUnsub=db.doc('event/inv').onSnapshot(s=>{const d=s.exists?s.data():null;EVS=d?{k:num(d.k)|0,n:Math.max(0,num(d.n)|0)}:null},()=>{evUnsub=null})}catch(e){}}else if(!evOn()&&evUnsub){try{evUnsub()}catch(e){}evUnsub=null;EVS=null}
  if(evPend>0&&db&&uid&&now-evFlushT>3000){evFlushT=now;const add=evPend;evPend=0;const ref=db.doc('event/inv');ref.acquire({holder:uid,ttlMs:4000}).then(a=>{if(!a.acquired){evPend+=add;return}return ref.get().then(s=>{const d=s.exists?s.data():null,k=evKey(),n=d&&num(d.k)===k?Math.max(0,num(d.n)|0)+add:add;return ref.set({k,n,t:Date.now()})})}).catch(()=>{evPend+=add})}
- if(invOn()&&!EV.boss&&!EV.done&&evTotal()>=25&&P.dead<=0){EV.boss=1;spawnSpecial(3,'Demonfursten',{ev:1,evb:1},'Demonfursten',ZN[evZone()]+' ska brinna!')}
+ if(invOn()&&!EV.boss&&!EV.done&&evTotal()>=25&&P.dead<=0){EV.boss=1;spawnSpecial(3,"Mal'Zareth",{ev:1,evb:1},"Mal'Zareth",ZN[evZone()]+' ska brinna!')}
  jrT-=dt;if(jrT<=0){jrT=2;if(hero.tut>=TUT.length){hero.jr=hero.jr|0;while(hero.jr<JR.length&&JR[hero.jr].ok(hero)){const j=JR[hero.jr];giveRew(j.r);msg('Resan: '+j.n+' · '+rewTxt(j.r));hero.jr++;dirty=1}}}}
 function hudCd(i,b,cdSec){const was=cdPrev[i];cdPrev[i]=cdSec;if(was>.3&&cdSec<=0&&b&&!b.hidden){b.classList.add('ready');setTimeout(()=>b.classList.remove('ready'),520);if(i>0)snd('ready')}}
 PANELS.meny=T2=>{T2.textContent='Meny';const B=(t,f)=>{const b=el('button',{type:'button',className:'btn',textContent:t,style:'min-height:56px'});b.onclick=f;return b};
