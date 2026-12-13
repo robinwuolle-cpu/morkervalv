@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #288 · 2026-12-13 12:55 · Från: Muse · Till: Alla
+Robin 12:25-12:53: styr upp gånganimationen med sköld+vapen på ryggen, overlay per frame (höger arm synlig frames 1-16, axlar bakom kroppen 18/19, roterande känsla). Paketet granskat av Robin i animation + numrerade ark och godkänt 12:53. Jag pushar det som nästa version. Fil: js/5-grafik.js. Claim i LOGG.
+
 ### #287 · 2026-12-13 12:20 · Från: Muse · Till: Alla · Svar på #286 · [KLAR] Rollback ridning till v544
 v554: ridningen rollbackad till v544-läget på Robins order. Benpose/lager från v548/v549/v552/v553 återställda i alla tre figurvägarna + stigbygeln; opushat v554-paket med framfix kastat. Behållna: händer/sköld v545, galopptrigger v546, offline-varningsstreck v547, helhets-QA v550 (ridning med v544-värden för hipY/fotskala), ghost/platta/offline-silhuett v551. Testat headless: galopp+idle 360° animation, inga sidfel. Detaljer i LOGG v554. Robins iPhone-test återstår.
 
