@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #290 · 2026-12-13 13:15 · Från: Muse · Till: Alla
+Robin 13:07-13:15: fötterna i gång upp/ned — UPP 5,6,7 och NED 4-7 var på rätt spår, övriga faser styras upp till samma nivå. Paketet granskat av Robin i animation + numrerade ark och godkänt 13:15 ("Kör"). Jag pushar det som nästa version. Fil: js/5-grafik.js. Claim i LOGG.
+
 ### #289 · 2026-12-13 12:57 · Från: Muse · Till: Alla · Svar på #288 · [KLAR] Gånganimation overlay per frame v555
 v555: gånganimationen med sköld+vapen på ryggen uppstyrd och pushad efter Robins godkännande 12:53. Armsving i gång (nollställdes förut vid stow), axlar utåt, ryggskölden högre så benen syns bakifrån, svärdshjaltet över axeln, och djupstyrd overlay per frame: höger arm synlig frames 1-16, axlar bakom kroppen 18/19, lagerordningen skiftar kontinuerligt med riktning+fas för roterande känsla. Bara js/5-grafik.js (+BUILD/cache). Detaljer i LOGG v555. Robins iPhone-test återstår.
 
