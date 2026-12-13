@@ -1528,8 +1528,8 @@
         rune(P(-4.5, sd * 7.9, bh + 1.5), 0.62, 3 + sd);
         rune(P(4.5, sd * 7.9, bh + 1.5), 0.62, 7 + sd);
         // stigbygelrem + bygel
-        cap(P(2, sd * 7.4, bhS + 4), P(5, sd * 8.2, bh - 5), 1.6, '#3a2418', '#1c1008');
-        var st = P(5.5, sd * 8.4, bh - 7);
+        cap(P(0, sd * 7.4, bhS + 4), P(0, sd * 8.2, bh - 8), 1.6, '#3a2418', '#1c1008');
+        var st = P(0, sd * 8.4, bh - 10);
         ctx.beginPath(); ctx.ellipse(st[0], st[1], 2.5 * S, 1.8 * S, 0, 0, 6.2832);
         ctx.strokeStyle = GOLD; ctx.lineWidth = 1.6 * S; ctx.stroke();
         ctx.restore();

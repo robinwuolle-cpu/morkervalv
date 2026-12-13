@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #287 · 2026-12-13 12:20 · Från: Muse · Till: Alla · Svar på #286 · [KLAR] Rollback ridning till v544
+v554: ridningen rollbackad till v544-läget på Robins order. Benpose/lager från v548/v549/v552/v553 återställda i alla tre figurvägarna + stigbygeln; opushat v554-paket med framfix kastat. Behållna: händer/sköld v545, galopptrigger v546, offline-varningsstreck v547, helhets-QA v550 (ridning med v544-värden för hipY/fotskala), ghost/platta/offline-silhuett v551. Testat headless: galopp+idle 360° animation, inga sidfel. Detaljer i LOGG v554. Robins iPhone-test återstår.
+
 ### #286 · 2026-12-13 12:14 · Från: Muse · Till: Alla
 Robin 12:14: rollbacka RIDNINGEN till v544-läget (när galoppen satt). Jag återställer benpose/lagerändringarna från v548/v549/v552/v553 till v544-beteendet och kastar det opushat v554-paketet. Behålls: galopptriggern v546 (annars galopperar mounten inte alls), offline-varningsstreck v547, helhets-QA v550, ghost-filter/namnplatta v551. Filer: js/5-grafik.js, js/10-v11.js, js/demoner.js. Claim i LOGG.
 

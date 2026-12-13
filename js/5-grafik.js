@@ -566,7 +566,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(ap[7])drawTail(ap[7],hcol,tm,mv);
  // ---------- legs ----------
  const hipY=-11;
- const drawFoot=(leg,angle,far=false)=>{
+ const drawFoot=(leg,angle,far=false,old=false)=>{
   const bare=lk.b==null&&!so;
   if(!bare){
    const [x,y,kx,ky]=leg;
@@ -574,7 +574,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    GW(32);h2cap(cuff,[x,y],4.6,far?shadeC(bootc,-.25):bootc,gearFlash);
    g.fillStyle=gearFlash||shadeC(bootc,.3);g.save();g.translate(cuff[0],cuff[1]);g.rotate(Math.atan2(y-ky,x-kx)-Math.PI/2);g.fillRect(-2.3,-.75,4.6,1.5);if(platePalette){g.fillStyle=platePalette[1];g.fillRect(-2.3,-.4,4.6,.8);}g.restore();
   }
-  g.save();g.translate(leg[0],leg[1]);g.rotate(angle);g.scale(1.18-fz*.3,1.18);
+  g.save();g.translate(leg[0],leg[1]);g.rotate(angle);g.scale(old?1-fz*.32:1.18-fz*.3,old?1:1.18);
   drawEquipmentFoot(bare?skin:far?shadeC(bootc,-.25):bootc,skin,bare,gearFlash);
   g.restore();g.shadowBlur=0;
  };
@@ -583,24 +583,10 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   return {x:matrix.a*px+matrix.c*py+matrix.e,y:matrix.b*px+matrix.d*py+matrix.f};
  }):(juggle||bagPose)?.hands.map(([x,y])=>M0.transformPoint({x,y}))||lk.vaultGrip;
  let ll=[0,0],rl=[0,0];g.save();if(RL){g.translate(0,-13);g.rotate(-RL);g.translate(0,13)}
- /* Robin 06:33: byxorna syntes inte vid ridning fran sidorna. Mountens
-    framre pass (sadelvav/rustning pa demonhunden, nara ben pa andra
-    mounts) ritas efter ryttaren och tackte hela benet — bara stoveln
-    stack ut under vaven. nara benet ritas darfor om efter mountFront
-    (nedan), i samma transform som forsta gang (galopp-gungningen foljer
-    med), klippt under balen sa larfasset inte hamnar over rustningskjolen. */
- let rideLegT=null;
- /* Robin 06:41: ridbenen roterar med sadeln — bada benen projicerade ur
-    sadelns ram (lat/fwd/h som drawHero2) i stallet for ett fast sidoben.
-    Lokal x ar speglad med L, darfor delas skarm-X med L. */
- const rideLegs=()=>{const cf=Math.cos(f),pts=[];
-  for(const sd of[-1,1]){const P3=(lat,fwd,h)=>{const D=fwd*depth-lat*cf;return[(lat*depth+fwd*cf)/L,(31-h)*.75-8+D*.2,D]};
-   const rb=Math.max(0,-depth);pts.push({sd,hip:P3(sd*(5.5-.5*rb),-0.5,31),kn:P3(sd*(9.2+1.7*rb),5.5-3.6*rb,19.5+rb),an:P3(sd*(9.4+1.9*rb),-0.5-rb,7+1.6*rb),to:P3(sd*(9.4+1.9*rb),4.8-3.9*rb,5.5+2.1*rb)})}
-  return pts.sort((u,v)=>u.hip[2]-v.hip[2])};
- const drawRideLeg=l=>{if(l.hip[2]<=-3.5)return;const dim=Math.min(.36,Math.max(0,-l.hip[2])*.055+Math.max(0,-depth)*.12),pc=dim?shadeC(pants,-dim):pants,bc=dim?shadeC(bootc,-dim):bootc;const cap=(a,b,w,col)=>{g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke()};
-  cap(l.hip,l.kn,5.8,pc);cap(l.kn,l.an,4.4,pc);
-  const bt=[l.kn[0]+(l.an[0]-l.kn[0])*.45,l.kn[1]+(l.an[1]-l.kn[1])*.45];cap(bt,l.an,5.2,bc);cap(l.an,l.to,4.4,bc)};
- if(mounted){rideLegT=g.getTransform?g.getTransform():null;for(const l of rideLegs())drawRideLeg(l)}
+ /* Rollback till v544 (Robin 12:14): ridbenet som nar galoppen satt —
+    ett ben, ingen omritning efter mountens framre pass. hipY var -8 i
+    v544 (v550 QA hojde till -11 till fots) och fotskalan den gamla. */
+ if(mounted)drawFoot(limb(1,-8,.9,7,.2,7,4.2,pants),0,false,true);
  else if(resting){
   for(const [x,a1,l1,a2,l2,col] of [[-2,relaxed?1.42:1.9,8,relaxed?1.52:.35,5,shadeC(pants,-.2)],[2,1.2,9,1.65,11,pants]]){
    const thigh=lk.vaultRise?4.4+(l1-4.4)*resting:l1;
@@ -905,9 +891,6 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }
  }
  if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}
- if(mounted&&rideLegT){g.save();g.setTransform(rideLegT);
-  g.beginPath();g.rect(-44,-10+Math.max(0,-depth)*15,88,68);g.clip();
-  for(const l of rideLegs())drawRideLeg(l);g.restore()}
  if(bagPose){
   g.save();g.setTransform(M0);
   drawBagProp(bagPose,tm);
