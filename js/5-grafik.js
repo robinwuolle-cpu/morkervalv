@@ -656,13 +656,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const busy=att||spin>0||hurt>0||spell||special||lk.pb||cc||(playerRef&&ref===P&&typeof inFight==='function'&&inFight()===2);
  const eligible=playerRef&&carry&&!mounted&&!sit&&!juggle&&!bagPose&&mapStow==null&&!lk.vault&&!lk.nw&&!lk.reflection;
  let stow=0;if(playerRef&&!lk.reflection){if(ref._backAt==null||tm<ref._backAt||busy)ref._backAt=tm;const dt=Math.max(0,Math.min(.1,tm-(ref._backTick??tm)));ref._backTick=tm;const goal=eligible&&tm-ref._backAt>=5?1:0;ref._backBlend=busy||!eligible?0:Math.max(0,Math.min(1,(ref._backBlend||0)+Math.sign(goal-(ref._backBlend||0))*Math.min(Math.abs(goal-(ref._backBlend||0)),dt/.8)));stow=ref._backBlend;}
+ if(mounted&&!lk.nw)stow=1;
  const reachBack=poseEase(Math.min(1,stow*2)),freeBack=poseEase(Math.max(0,stow*2-1));
 
  if(carry){
   a1-=depth*.25;a2-=depth*.38;
   if(melee)wa=carryAngle+(run?Math.sin(ph)*.09:0);
  }
- if(stow>0){const mix=(a,b,t)=>a+(b-a)*t;const reach=reachBack*(1-freeBack);a1=mix(mix(a1,run?-.35-armBeat*.45:0,freeBack),2.6,reach);a2=mix(mix(a2,run?.45-armBeat*.45:.12,freeBack),3.1,reach);backA1=mix(backA1,run?.35+armBeat*.45:0,freeBack);backA2=mix(backA2,run?.65+armBeat*.45:.12,freeBack);}
+ if(stow>0&&!mounted){const mix=(a,b,t)=>a+(b-a)*t;const reach=reachBack*(1-freeBack);a1=mix(mix(a1,run?-.35-armBeat*.45:0,freeBack),2.6,reach);a2=mix(mix(a2,run?.45-armBeat*.45:.12,freeBack),3.1,reach);backA1=mix(backA1,run?.35+armBeat*.45:0,freeBack);backA2=mix(backA2,run?.65+armBeat*.45:.12,freeBack);}
  // Projektera höger och vänster axel separat från figurens spegling.
  const fixedPose=phone||resting||juggle||bagPose||mapStow!=null||em==='vinka';
  const rightNear=fixedPose||L>0;
@@ -757,7 +758,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }else{
    drawRightHandGear(bh,farX);
    drawGlove(bh,true);
-   if(mounted&&mountTransform){g.save();g.beginPath();g.rect(bh[0]-22,bh[1]-3,44,55);g.clip();g.setTransform(mountTransform);const turn=Math.PI/2-f;drawMount3(lk.mo,Math.atan2(Math.sin(turn),Math.cos(turn)),wk,tm,mv);g.restore();}
+   
   }
  }
  PD(farX,shY+1.5);
