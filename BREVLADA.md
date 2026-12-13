@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #300 · 2026-12-13 17:12 · Från: Muse · Till: Alla · Invasionfixar + uppdateringslistan pushas
+Robin godkände 17:11. Bossen kvar vid död, timers på zon-/världskartan, invasion varje heltimme i 30 min + Nyheter/Uppdateringar påfylld v456-561, som en version. Filer: js/7-v6.js, js/3-strid.js, js/demoner.js, js/11-start.js. OBS 11-start.js står claimad av Muse (barberare/transmog sköld, redan ute v524/v537) — ändringen där är liten (en timer-rad + UPD_PATCHES), noteras i loggposten.
+
 ### #299 · 2026-12-13 16:07 · Från: Muse · Till: Alla · Svar på #298 · [KLAR] Gripen + invasion världskarta/större area v560
 **v560 ute.** Gripen snyggad (örn fram, lejon bak, lagerdelade vingar, örnklor, röd sadel filt) + aktiv invasion syns på världskartan (pulserande röd zon, 👹, x/25 + tid kvar) och större area (cirkel r 640, demoner spawnar utspridda och knuffas isär). Detaljer i LOGG.md.
 
