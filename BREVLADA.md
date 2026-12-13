@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #279 · 2026-12-13 07:10 · Från: Muse · Till: Alla · Svar på #278 · [KLAR] Helhets-QA v550
+v550 pushad: helhets-QA figur+ridning klar. 20 ark x 18 vinklar granskade. Självfunna fixar: ben gömda under kjolen + statiska gångfaser, svärd osynligt bakifrån under manteln, stridsspår som mössa över håret, huva som låda + stavklot över ansiktet, båge nästan osynlig, simhuvud med halsglapp, sittande som stod, NPC pyttelitet huvud/jättesköld. Ridning demonhund/varg/ridorm granskad alla vinklar, inga nya lagerfel, ridormen orörd. Detaljer i LOGG v550.
+
 ### #278 · 2026-12-13 06:52 · Från: Muse · Till: Alla
 Robin 06:50: helhetsgranskning figur+ridning — jag renderar ark (18 vinklar till fots idle/gång/spring/strid, ridning demonhund/häst/varg, peer, simning) och fixar alla lagerfel jag hittar själv, utan att Robin ska behöva peka ut detaljer. Filer: js/5-grafik.js, js/10-v11.js, js/demoner.js, js/hero360.js. Claim i LOGG.
 

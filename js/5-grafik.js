@@ -461,8 +461,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const sv=Math.abs(Math.cos(f)),front=depth>.55&&!mounted,fz=mounted?0:Math.abs(depth),ka=.3+.7*(1-fz);
  if(swimming){
   if(!lk.reflection)swimRipples(tm,mv,f);
-  g.beginPath();g.rect(-100,-160,200,146);g.clip();
-  g.translate(0,12+Math.sin(tm*5)*1.5);
+  g.beginPath();g.rect(-100,-160,200,150);g.clip();
+  g.translate(0,8+Math.sin(tm*5)*1.5);
  }
  g.scale(L*(1.02+.14*fz),1);{const bb=(lk.ap||[])[5]|0;if(bb===1)g.scale(.9,1.04);else if(bb===2)g.scale(1.14,.98);if(fem)g.scale(.92,1)}
  const tier=lk.set==='l'?TIER[cls]:null;
@@ -480,7 +480,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const support=run?Math.max(0,Math.max(reach(runNear),reach(runFar))-10):0;
  const halfStep=((ph%Math.PI)+Math.PI)%Math.PI/Math.PI;
  const flight=Math.sin(Math.PI*Math.max(0,Math.min(1,(halfStep-.69)/.31)));
- const bob=resting?6*resting:run?-support-flight*(2.25+.8*sv):mv?-Math.abs(Math.sin(ph))*1.8:Math.sin(tm*2.2)*.55;
+ const bob=sit?6:resting?6*resting:run?-support-flight*(2.25+.8*sv):mv?-Math.abs(Math.sin(ph))*1.8:Math.sin(tm*2.2)*.55;
  const lean=run?.045+armBeat*.014:mv?.08:0,lunge=att&&melee?Math.sin(Math.min(1,p*1.6)*Math.PI)*3:0;
  g.translate(lunge,cc==='freeze'?0:bob);
  if(sk)g.translate(0,8);
@@ -565,7 +565,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.save();g.scale(L/(1.02+.14*fz),1);model.behind(tm);g.restore();
  if(ap[7])drawTail(ap[7],hcol,tm,mv);
  // ---------- legs ----------
- const hipY=-8;
+ const hipY=-11;
  const drawFoot=(leg,angle,far=false)=>{
   const bare=lk.b==null&&!so;
   if(!bare){
@@ -574,7 +574,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    GW(32);h2cap(cuff,[x,y],4.6,far?shadeC(bootc,-.25):bootc,gearFlash);
    g.fillStyle=gearFlash||shadeC(bootc,.3);g.save();g.translate(cuff[0],cuff[1]);g.rotate(Math.atan2(y-ky,x-kx)-Math.PI/2);g.fillRect(-2.3,-.75,4.6,1.5);if(platePalette){g.fillStyle=platePalette[1];g.fillRect(-2.3,-.4,4.6,.8);}g.restore();
   }
-  g.save();g.translate(leg[0],leg[1]);g.rotate(angle);g.scale(1-fz*.32,1);
+  g.save();g.translate(leg[0],leg[1]);g.rotate(angle);g.scale(1.18-fz*.3,1.18);
   drawEquipmentFoot(bare?skin:far?shadeC(bootc,-.25):bootc,skin,bare,gearFlash);
   g.restore();g.shadowBlur=0;
  };
@@ -610,13 +610,13 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  else if(sit){drawFoot(limb(-2,hipY,1.5,7,0,7,4.2,shadeC(pants,-.2)),0,true);drawFoot(limb(2,hipY,1.4,7,.1,7,4.2,pants),0)}
  else{
-  const legA=o=>mv?Math.sin(ph+o)*.62:0,kneeB=o=>mv?Math.max(0,-Math.sin(ph+o+.9))*.9:.04;
+  const legA=o=>mv?Math.sin(ph+o)*.82:0,kneeB=o=>mv?Math.max(0,-Math.sin(ph+o+.9))*1.05:.04;
   const atkS=att&&melee?Math.sin(p*Math.PI)*.35:0;
   for(const [sd,o,col,step] of [[-1,Math.PI,shadeC(pants,-.25),runFar],[1,0,pants,runNear]]){
    const a1=step?step[0]:sk?(sd>0?1.35:.6):legA(o)+(sd>0?atkS:-atkS*.6)+tuck*.8;
    const a2=step?step[1]:sk?(sd>0?1.5:-1.5):a1-kneeB(o)-tuck*1.3;
    const lift=step?Math.max(0,Math.sin(ph+o))*fz*fz:0;
-   const r=limb(sd*(2.6+fz*4.1),hipY,a1*ka,step?thigh*(1-.23*lift):4.4,a2*ka,step?shin*(1-.42*lift):4.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
+   const r=limb(sd*(2.6+fz*4.1),hipY,a1*ka,step?thigh*(1-.23*lift):6.4,a2*ka,step?shin*(1-.42*lift):6.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
    drawFoot(r,step?step[2]*ka:-a2*ka*.6,sd<0);if(sd>0)rl=r;else ll=r}}
  g.restore();
  if(relaxed){g.translate(0,hipY);g.rotate(-.37*resting);g.translate(0,-hipY)}
@@ -748,13 +748,13 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const drawRightHandGear=(hand,sx2)=>{
   const [hx2,hy2]=hand;
  // trail for melee
- if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=22,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;
-  const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+14,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-4,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
+ if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=27,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.42;
+  const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+9,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-2,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
  if(stow<.5&&!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
   g.save();g.translate(hx2,hy2);GW(16);
   if(mounted)g.rotate(Math.atan2(1,(-.38+rideLag*.5)*sv)+rideTurn*.25);
-  else if(ranged)g.rotate((att?fa:carry?carryAngle:.95*(1-fz)+.15*fz)+Math.PI/2);
-  else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.15+depth*.5:-.15)-Math.PI/2);
+  else if(ranged)g.rotate((att?fa:carry?carryAngle*.4:.95*(1-fz)+.15*fz)+Math.PI/2);
+  else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.85+depth*.5:-.85)-Math.PI/2);
   else {const original=wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz);const rear=poseEase((-depth-.05)/.55);const forward=Math.cos(f)*L;const safe=Math.atan2(att?-12:-20,forward*26);const weight=wb==='Svärd'&&!sk&&!spell&&!special&&!lk.pb&&!(spin>0)?rear*(att?.55:1):0;g.rotate(original+Math.atan2(Math.sin(safe-original),Math.cos(safe-original))*weight);}
   const bowDraw=ranged&&att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
   // Idle north: the body fully occludes the held sword; reveal smoothly on turning.
@@ -803,7 +803,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(.72+.28*Math.abs(depth),breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
  // Long chest silhouette, independent of movement and combat pose.
  if(lk.a||so){
-  const w=10.8+2.6*sv, hem=mounted||sit||resting?-5:2, trim=so?stc:lk.ar>=1?RAR[lk.ar].c:shadeC(ac,.35);
+  const w=10.8+2.6*sv, hem=mounted||sit||resting?-5:-4.5, trim=so?stc:lk.ar>=1?RAR[lk.ar].c:shadeC(ac,.35);
   g.save();g.beginPath();g.moveTo(-7,-23);g.lineTo(7,-23);g.quadraticCurveTo(8,-10,w,hem);g.quadraticCurveTo(0,hem+1.5,-w,hem);g.quadraticCurveTo(-8,-10,-7,-23);g.closePath();fs(gearFlash||cyl(ac,-w,w),1.2);
   g.save();g.clip();for(const k of [-.65,-.25,.25,.65]){g.beginPath();g.moveTo(k*7,-22);g.lineTo(k*w,hem);g.strokeStyle=shadeC(ac,-.3);g.lineWidth=.8;g.stroke();}
   if(lk.a==='Pansar'||lk.a==='Brynja'){for(let y=-10;y<hem-1;y+=4){g.beginPath();g.moveTo(-w,y);g.quadraticCurveTo(0,y+1.4,w,y);g.strokeStyle=shadeC(ac,-.35);g.lineWidth=.8;g.stroke();}}
@@ -842,6 +842,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  g.restore();
  drawCape(capeOverBody);
+ if(depth<-.15&&stow<.5&&!mounted&&bh&&!rightNear)drawRightHandGear(bh,farX);
  /* Axelskydden före ryggutrustningen när den sitter på ryggen, så skölden
     täcker deras innerkant i stället för att de ritas över skölden. */
  if(stowedBack){PD(farX,shY+1.5);PD(nearX,shY+1.5);}
@@ -858,13 +859,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  
  if(spell)g.rotate(spell.motion.lean*spell.weight*.16*L);
  if(att&&melee)g.rotate((p<.3?-.08:.06)*L);
+ if(swimming){g.fillStyle=skin;g.beginPath();g.moveTo(-4.5,14);g.lineTo(4.5,14);g.lineTo(6.5,26);g.lineTo(-6.5,26);g.closePath();g.fill()}
  model.face(tm);
  if(dawnHelm)Hero360.dawnHelm(yaw360);
  g.scale(L*1.65,1.6);
  if(lk.h&&!dawnHelm){
   GW(2);const hc=so?stc:lk.hr>=1?RAR[lk.hr].c:null;
   const yaw=Math.atan2(sv,depth),face=cbRot(0,yaw,11);
-  g.save();g.translate(0,lk.h==='Hjälm'?-1.4:1.7);g.scale(.88,.84);
+  g.save();g.translate(0,lk.h==='Hjälm'?-1.4:lk.h==='Huva'?.2:1.7);g.scale(lk.h==='Huva'?.72:.88,lk.h==='Huva'?.76:.84);
   if(lk.h==='Hjälm'&&back){cbRR(-11.5,-6,23,12,[0,0,7,7]);cbF(gearFlash||(hs===4?skinS:hcol),1.5)}
   cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hc,tm,lk,face,Math.abs(depth),sv,sv,yaw,gearFlash);
   g.restore()
@@ -873,6 +875,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  g.restore();
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}g.restore();return}
+ if(sit&&!mounted&&!dead){g.save();g.lineCap='round';for(const sd of[-1,1]){g.strokeStyle=OL;g.lineWidth=7.4;g.beginPath();g.moveTo(sd*3,-10);g.quadraticCurveTo(sd*11,-9,sd*6,-4.5);g.stroke();g.strokeStyle=sd<0?shadeC(pants,-.2):pants;g.lineWidth=5.2;g.stroke();g.fillStyle=bootc;g.beginPath();g.ellipse(sd*7,-4,4.6,2.6,sd*.3,0,7);g.fill();g.strokeStyle=OL;g.lineWidth=1.1;g.stroke()}g.restore()}
  if(!stowedBack)drawNearArm(false);
  else{
   /* ridning: händerna framför kroppen (armarna bakom torson, händerna synliga) */
