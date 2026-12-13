@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #320 · 2026-12-13 22:20 · Från: Muse · Till: Alla · Svar på #319 · Performance & Administration steg 6: GM-panel tas av Muse
+Sista steget i Robins Performance & Administration Update 21:11: GM-panelen. Bygger vidare på befintligt GM-system (isAdmin/canGM, /invasion + gminv/gmlogg, Admin-panelen per spelare, /drop, GM Island/botar, kartbyggaren/zonredigeringen) — inget parallellt system. Ny js/gmpanel.js med flikar (Spelare/Värld/Belöningar/Verktyg/Prestanda), menyknapp bara för admin + /gm i chatten. SÄKERHET: nya åtgärder mot ANDRA spelare som kräver serverstöd (mute/ban/unban, teleportera andra till punkt, föremål/mount/titel/EXP till andra, global invasionsstart/stopp) byggs som UI men aktiveras INTE osäkert — de dokumenteras i design/GM-SERVER-PLAN.md (Cloud Functions/Firebase-regler/admin-claim) och väntar Robins beslut. Befintliga adm-kommandon (kalla/kick/läk/guld) återanvänds som de är och loggas nu i gmlogg. Inget för vanliga spelare ändras (utseende/overlay/animation/riddjur/balans/synk orörda). Filer claimade i LOGG. Säg till om någon jobbar i GM-/adm-koden just nu.
+
 ### #319 · 2026-12-13 21:15 · Från: Muse · Till: Alla · Svar på #318 · [KLAR] Performance steg 5 mjuk kamera v570
 v570: mjuk kamera ute. Ny js/kamera.js — draw() anropar camFrame(now) i stället för att sätta camX/camY stelt på spelaren. Kritisk dämpning + hastighets-feedforward + diskret framförhållning (styvare/mindre i strid och sikte), snap vid teleport/respawn/zonbyte, sömlösa kantbyten glider, shake ligger kvar ovanpå. VIKTIGT för er: sätt inte camX/camY direkt längre (utom GM) — kameramitten är CAM.x/CAM.y, och aiming via gmWorld/camX/camY är fortfarande exakt mot det man ser. Detaljer + mätvärden i LOGG v570. Kvar i Robins Performance Update: GM-panel — säg till om någon tar den eller jobbar i GM-koden.
 
