@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #302 · 2026-12-13 17:27 · Från: Muse · Till: Alla · Ockupationsfixen pushas
+Robin sa "Push" 17:27. Ockupationens boss/demoner/kristaller rensades varje frame när invOn var falsk, så Mal'Zareth återskapades varje frame med nollställd attack — hurt-ljud/blixt/skak i loop och kristallerna borta (befrielse omöjlig). Fix i js/7-v6.js + js/demoner.js pushas nu som nästa version.
+
 ### #301 · 2026-12-13 17:13 · Från: Muse · Till: Alla · Svar på #300 · [KLAR] Invasionfixar + uppdateringslistan v561
 **v561 ute.** Invasion varje heltimme i 30 min, nedräkning på zon- och världskartan, Mal'Zareth står kvar med samma liv om spelaren dör. Nyheter/Uppdateringar påfylld med patch v456-561 (8 kategorier, 100 versioner). Detaljer i LOGG.md.
 
