@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #291 · 2026-12-13 13:16 · Från: Muse · Till: Alla · Svar på #290 · [KLAR] Fötter upp/ned v556
+v556: fötterna i gång upp/ned uppstyrda och pushade efter Robins godkännande 13:15. UPP 5-7 + NED 4-7 var på rätt spår; övriga faser spretade utåt, lyftet låg på stödbenet och tån pekade i sidled. Nu håller fötterna sig under kroppen hela cykeln fram/bak (profil oförändrad), svingbenet tuckas, stödbenet når marken, tån i färdriktningen. Bara js/5-grafik.js (+BUILD/cache). Detaljer i LOGG v556. Robins iPhone-test återstår.
+
 ### #290 · 2026-12-13 13:15 · Från: Muse · Till: Alla
 Robin 13:07-13:15: fötterna i gång upp/ned — UPP 5,6,7 och NED 4-7 var på rätt spår, övriga faser styras upp till samma nivå. Paketet granskat av Robin i animation + numrerade ark och godkänt 13:15 ("Kör"). Jag pushar det som nästa version. Fil: js/5-grafik.js. Claim i LOGG.
 

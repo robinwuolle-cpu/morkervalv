@@ -574,7 +574,11 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    GW(32);h2cap(cuff,[x,y],4.6,far?shadeC(bootc,-.25):bootc,gearFlash);
    g.fillStyle=gearFlash||shadeC(bootc,.3);g.save();g.translate(cuff[0],cuff[1]);g.rotate(Math.atan2(y-ky,x-kx)-Math.PI/2);g.fillRect(-2.3,-.75,4.6,1.5);if(platePalette){g.fillStyle=platePalette[1];g.fillRect(-2.3,-.4,4.6,.8);}g.restore();
   }
-  g.save();g.translate(leg[0],leg[1]);g.rotate(angle);g.scale(old?1-fz*.32:1.18-fz*.3,old?1:1.18);
+  /* Fot rakt fram/bak: förkorta längs tåriktningen och dra tillbaka
+     mot hälen, annars försvinner stöveln upp under kjolen bakifrån
+     och hälen når aldrig marken. ff=0 i profil/sittande = oförändrat. */
+  const ff=old?0:Math.min(1,Math.abs(Math.sin(angle))),backFoot=depth<-.5;
+  g.save();g.translate(leg[0],leg[1]);g.rotate(angle);g.translate(-(backFoot?1.2:2)*ff,0);g.scale(old?1-fz*.32:1.18-(backFoot?.38:.5)*ff,old?1:1.18+(backFoot?.22:-.08)*ff);
   drawEquipmentFoot(bare?skin:far?shadeC(bootc,-.25):bootc,skin,bare,gearFlash);
   g.restore();g.shadowBlur=0;
  };
@@ -601,9 +605,31 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   for(const [sd,o,col,step] of [[-1,Math.PI,shadeC(pants,-.25),runFar],[1,0,pants,runNear]]){
    const a1=step?step[0]:sk?(sd>0?1.35:.6):legA(o)+(sd>0?atkS:-atkS*.6)+tuck*.8;
    const a2=step?step[1]:sk?(sd>0?1.5:-1.5):a1-kneeB(o)-tuck*1.3;
-   const lift=step?Math.max(0,Math.sin(ph+o))*fz*fz:0;
-   const r=limb(sd*(2.6+fz*4.1),hipY,a1*ka,step?thigh*(1-.23*lift):6.4,a2*ka,step?shin*(1-.42*lift):6.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
-   drawFoot(r,step?step[2]*ka:-a2*ka*.6,sd<0);if(sd>0)rl=r;else ll=r}}
+   /* Fötter upp/ned (Robin 2026-12-13 13:07, frames UPP/NED 1-8):
+      UPP 5-7 + NED 4-7 var på rätt spår — fötterna under kroppen,
+      staggrade i djupled. Övriga faser spretade utåt eftersom stegets
+      framåt-rörelse projicerades i skärm-x även rakt fram/bak
+      (ka=.3 + höft ±6.7), lyftförkortningen låg på STÖDbenet
+      (sin(ph)) i stället för svingbenet, och tån pekade i sidled.
+      Nu: benets x-stride skalas med sidledskomponenten (profil
+      oförändrad, fram/bak ~0), höften smalare fram/bak, lyftet
+      följer knäböjen (svingbenet tuckas, stödbenet når marken),
+      framåt/bakåt i steget blir djupförskjutning i y, och tån
+      pekar i färdriktningen (nedåt mot betraktaren, uppåt bort). */
+   const lift=step?Math.max(0,Math.min(1,(-step[1]-.3)/1.4))*fz*fz:0;
+   const legKa=.08+.92*Math.pow(sv,1.5),hipX=sd*(2.6+fz*2.3);
+   let r;
+   if(step){
+    const l1=thigh*(1-.23*lift),l2=shin*(1-.42*lift);
+    const kneeFwd=Math.sin(step[0])*thigh,shinFwd=Math.sin(step[1])*shin;
+    const dyF=depth*(depth<0?.045:.1)*fz;
+    const kx=hipX+Math.sin(a1*legKa)*l1,ky=hipY+Math.cos(a1*legKa)*l1+kneeFwd*dyF;
+    const fx=kx+Math.sin(a2*legKa)*l2,fy=ky+Math.cos(a2*legKa)*l2+shinFwd*dyF;
+    r=limb(hipX,hipY,Math.atan2(kx-hipX,ky-hipY),Math.hypot(kx-hipX,ky-hipY),
+     Math.atan2(fx-kx,fy-ky),Math.hypot(fx-kx,fy-ky),5.4,col);
+   }else r=limb(hipX,hipY,a1*ka,6.4,a2*ka,6.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
+   const toeA=Math.atan2(depth*fz,Math.max(sv,.001));
+   drawFoot(r,step?toeA+step[2]*legKa+depth*lift*.3:toeA-a2*ka*.6,sd<0);if(sd>0)rl=r;else ll=r}}
  g.restore();
  if(relaxed){g.translate(0,hipY);g.rotate(-.37*resting);g.translate(0,-hipY)}
  g.translate(0,5);g.scale(1.08,.9);g.translate(0,-3.4);
