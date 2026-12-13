@@ -1820,7 +1820,119 @@ if(typeof drawMount3==='function'){const _dm3=drawMount3;
 /* hjältefält överlever laddning */
 const _fixHero0=fixHero;
 fixHero=function(h){const n=_fixHero0(h);if(n&&h&&h.inv&&typeof h.inv==='object')
- n.inv={p:Math.max(0,Math.min(2500,num(h.inv.p)|0)),done:num(h.inv.done)|0,occDone:num(h.inv.occDone)|0};
+ n.inv={p:Math.max(0,Math.min(2500,num(h.inv.p)|0)),done:num(h.inv.done)|0,occDone:num(h.inv.occDone)|0,gmRev:num(h.inv.gmRev)|0};
  return n};
 I2.center=curCenter;window.INV2=I2; /* för test/probe */
+})();
+
+/* ================= GM-system: demoninvasionens belöningar (v535, Robin 2026-12-13) =================
+   /invasion grant|add|remove|status|revoke Spelarnamn [poäng] — bara GM/admin
+   (isAdmin/canGM), svar privat, kommandot syns aldrig i offentlig chatt.
+   Mottagaren behöver inte vara online: GM skriver ett separat dokument
+   gminv/<uid>_<hjälteid> med absolut läge (p i hundradelar, mount, titel) och
+   stigande rev. Mottagarens klient prenumererar på sitt dokument och applicerar
+   idempotent (hero.inv.gmRev) vid inloggning och direkt om online — autosparningen
+   rör aldrig gminv-dokumentet, så den kan inte skriva över en GM-ändring.
+   invstat/<uid>_<hjälteid> är spelarens egen spegel av progressionen (skrivs av
+   ägaren) så GM kan se status och räkna add/remove även offline.
+   Alla ändringar loggas i gmlogg/. Serververifiering: se firestore.rules —
+   gminv/gmlogg skrivs bara av admin enligt reglerna, men reglerna gäller live
+   först när Robin deployar dem i Firebase-konsolen; utan Cloud Functions finns
+   ingen äkta serverkontroll utöver det. */
+(function(){
+'use strict';
+const clampP=v=>Math.max(0,Math.min(2500,Math.round(num(v)||0)));
+const fmtP=p=>(clampP(p)/100).toFixed(2).replace('.',',')+'/25';
+const gmReply=t=>{try{addChat('s','GM',t)}catch(e){}msg(t)};
+const ensureInv=()=>{if(!hero.inv||typeof hero.inv!=='object')hero.inv={p:Math.min(2500,((hero.cnt&&hero.cnt.invprog)|0)*4),done:-1,occDone:0,gmRev:0};return hero.inv};
+const docId=(u,h)=>String(u)+'_'+String(h);
+async function resolveTarget(name){
+ name=clean(name).slice(0,24);if(!name)return null;
+ if(hero&&uid&&name.toLowerCase()===String(hero.name).toLowerCase())return{uid,hid:hero.id,name:hero.name,self:true};
+ if(!db)return null;
+ try{const r=await db.doc('namn/'+encodeURIComponent(name.toLowerCase().replace(/\s+/g,' '))).get();
+  if(r.exists){const d=r.data()||{};if(d.o&&d.hid)return{uid:String(d.o),hid:String(d.hid),name:clean(d.n)||name}}}catch(e){}
+ return null}
+async function readState(t){
+ let gm=null,st=null;
+ try{const r=await db.doc('gminv/'+docId(t.uid,t.hid)).get();if(r.exists)gm=r.data()||null}catch(e){}
+ try{const r=await db.doc('invstat/'+docId(t.uid,t.hid)).get();if(r.exists)st=r.data()||null}catch(e){}
+ if(t.self&&hero){const hi=ensureInv();return{p:clampP(hi.p),mount:hero.mounts.includes('demonhund')?1:0,title:hero.unl.includes('ti:beskyddare')?1:0,rev:gm?gm.rev|0:hi.gmRev|0,known:true,gm}}
+ const cur=(st&&(!gm||num(st.t)>=num(gm.t)))?st:gm;
+ if(!cur)return{p:0,mount:0,title:0,rev:0,known:false,gm};
+ return{p:clampP(cur.p),mount:cur.mount?1:0,title:cur.title?1:0,rev:gm?gm.rev|0:0,known:true,gm}}
+async function gmInvasion(cmd,name,pts){
+ if(typeof isAdmin!=='function'||!isAdmin()){msg('Bara GM/admin kan använda /invasion');return false}
+ if(!db||!uid){gmReply('Kräver inloggning och uppkoppling');return false}
+ cmd=String(cmd||'').toLowerCase();
+ if(!['grant','add','remove','status','revoke'].includes(cmd)){gmReply('Använd: /invasion grant|add|remove|status|revoke Spelarnamn [poäng]');return false}
+ const t=await resolveTarget(name);
+ if(!t){gmReply('Hittar ingen spelare med namnet "'+clean(name)+'" (namnet måste ha loggat in minst en gång)');return false}
+ const cur=await readState(t);
+ if(cmd==='status'){
+  gmReply(cur.known?t.name+': invasionsprogression '+fmtP(cur.p)+' · demonhund '+(cur.mount?'ja':'nej')+' · titel Valvets beskyddare '+(cur.title?'ja':'nej')
+   :t.name+': ingen registrerad invasionsprogression ännu (spelaren behöver logga in en gång)');
+  return true}
+ let p=cur.p,mount=cur.mount,title=cur.title,delta=0;
+ if(cmd==='grant'){p=2500;mount=1;title=1}
+ else if(cmd==='revoke'){p=0;mount=0;title=0}
+ else{const n=Math.round(num(pts));if(!n||n<0){gmReply('Ange poäng, t.ex. /invasion '+cmd+' '+t.name+' 5');return false}
+  if(!cur.known){gmReply(t.name+' har ingen registrerad progression att räkna från — be spelaren logga in en gång, eller använd grant/revoke');return false}
+  delta=(cmd==='add'?n:-n)*100;p=clampP(cur.p+delta);
+  if(p>=2500){mount=1;title=1}}
+ if(cur.known&&p===cur.p&&mount===cur.mount&&title===cur.title){
+  gmReply(t.name+' har redan det läget ('+fmtP(p)+') — ingen ändring gjord');return true}
+ const rev=(cur.rev|0)+1,now=Date.now();
+ const doc={n:t.name,uid:t.uid,hid:t.hid,p,mount,title,rev,t:now,by:uid,byName:hero?hero.name:'GM',cmd};
+ try{await db.doc('gminv/'+docId(t.uid,t.hid)).set(doc)}catch(e){
+  gmReply('Kunde inte spara GM-ändringen för '+t.name+' (behörighet/uppkoppling?)');return false}
+ let logOk=true;
+ try{await db.doc('gmlogg/'+now+'_'+Math.random().toString(36).slice(2,8)).set(
+  {t:now,gm:uid,gmName:hero?hero.name:'GM',cmd,target:t.name,targetUid:t.uid,hid:t.hid,delta,pBefore:cur.known?cur.p:-1,pAfter:p,mount,title,rev})}catch(e){logOk=false}
+ gmReply(t.name+': '+cmd+' klart · progression '+fmtP(p)+' · demonhund '+(mount?'ja':'nej')+' · titel '+(title?'ja':'nej')+(logOk?'':' · VARNING: auditloggen kunde inte skrivas'));
+ if(t.self)applyGmDoc(doc);
+ return true}
+function applyGmDoc(d){
+ if(!hero||!uid||!d)return false;
+ if(String(d.uid)!==String(uid)||String(d.hid)!==String(hero.id))return false;
+ const hi=ensureInv(),rev=d.rev|0;
+ if(rev<=(hi.gmRev|0))return false; /* idempotent: samma rev appliceras aldrig två gånger */
+ hi.p=clampP(d.p);hi.gmRev=rev;
+ if(hero.cnt)hero.cnt.invprog=Math.floor(hi.p/4);
+ if(d.mount){if(!hero.mounts.includes('demonhund'))hero.mounts.push('demonhund')}
+ else{hero.mounts=hero.mounts.filter(m=>m!=='demonhund');
+  if(hero.mount==='demonhund'){hero.mount=hero.mounts.includes('hast')?'hast':(hero.mounts[0]||'');if(typeof P!=='undefined')P.mounted=false}}
+ if(d.title){if(!hero.unl.includes('ti:beskyddare'))hero.unl.push('ti:beskyddare')}
+ else{hero.unl=hero.unl.filter(u=>u!=='ti:beskyddare');if(hero.title==='beskyddare')hero.title=''}
+ dirty=1;try{save()}catch(e){}
+ const txt=d.cmd==='grant'?'🎁 En GM gav dig demonhunden och titeln Valvets beskyddare! Progression '+fmtP(hi.p)
+  :d.cmd==='revoke'?'En GM återkallade din demonhund, titeln Valvets beskyddare och invasionsprogressionen.'
+  :'🎁 En GM ändrade din invasionsprogression till '+fmtP(hi.p)+(d.mount&&d.title?' · demonhund och titel Valvets beskyddare upplåsta':'');
+ try{addChat('s','System',txt)}catch(e){}msg(txt);try{snd('lvl')}catch(e){}
+ writeInvStat();return true}
+let statJ='';
+function writeInvStat(){
+ if(!db||!uid||!hero)return;const hi=ensureInv();
+ const d={n:hero.name,p:clampP(hi.p),mount:hero.mounts.includes('demonhund')?1:0,
+  title:hero.unl.includes('ti:beskyddare')?1:0,t:Date.now()};
+ const j=JSON.stringify([d.n,d.p,d.mount,d.title]);if(j===statJ)return;statJ=j;
+ db.doc('invstat/'+docId(uid,hero.id)).set(d).catch(()=>{statJ=''})}
+let gmUnsub=null,gmSubKey='';
+function gmSub(){
+ if(!db||!uid||!hero)return;const key=docId(uid,hero.id);
+ if(gmSubKey===key)return;gmSubKey=key;
+ if(gmUnsub){try{gmUnsub()}catch(e){}gmUnsub=null}
+ try{gmUnsub=db.doc('gminv/'+key).onSnapshot(s=>{if(s&&s.exists)applyGmDoc(s.data())},()=>{})}catch(e){}
+ setTimeout(writeInvStat,1500)}
+const _beginGM=begin;begin=function(h){const r=_beginGM.apply(this,arguments);try{statJ='';gmSubKey='';gmSub()}catch(e){}return r};
+setInterval(()=>{try{gmSub();writeInvStat()}catch(e){}},20000);
+const _sendChatGM=sendChat;sendChat=function(t){
+ const s=clean(t),m=/^\/invasion\b\s*(.*)$/i.exec(s);
+ if(m&&hero){const rest=m[1].trim(),parts=rest.split(/\s+/).filter(Boolean);
+  const cmd=(parts[0]||'').toLowerCase();let name='',pts=null;
+  if(cmd==='add'||cmd==='remove'){pts=parts[parts.length-1];name=parts.slice(1,-1).join(' ')}
+  else name=parts.slice(1).join(' ');
+  gmInvasion(cmd,name,pts);return}
+ return _sendChatGM(t)};
+window.gmInvasion=gmInvasion;window.__gmInvApply=applyGmDoc; /* GM-panel + probe */
 })();

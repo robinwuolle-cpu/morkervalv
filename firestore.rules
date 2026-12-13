@@ -21,10 +21,25 @@ service cloud.firestore {
     match /errs/{doc} { allow create: if signedIn(); allow read, delete: if admin(); }
     // Raidlås (Avgrundsporten): ett dokument per hjälte och vecka, får bara skapas – aldrig ändras eller tas bort
     match /raidlock/{id} { allow read: if signedIn(); allow create: if signedIn() && id.matches(request.auth.uid + '_.*'); allow update, delete: if false; }
+    // GM-belöningar demoninvasion (v535): bara admin skriver, mottagaren läser sitt eget
+    match /gminv/{id} {
+      allow read: if admin() || (signedIn() && id.matches(request.auth.uid + '_.*'));
+      allow write: if admin();
+    }
+    // Auditlogg för GM-ändringar: admin skapar och läser, aldrig ändra/radera
+    match /gmlogg/{id} {
+      allow read, create: if admin();
+      allow update, delete: if false;
+    }
+    // Spelarens egen spegel av invasionsprogression: ägaren skriver, inloggade läser
+    match /invstat/{id} {
+      allow read: if signedIn();
+      allow write: if signedIn() && id.matches(request.auth.uid + '_.*');
+    }
     // Allt annat delat (topplistor, auktionshus, guilder, lås …): inloggade spelare
     match /{col}/{doc} {
       allow read: if signedIn();
-      allow write: if signedIn() && !(col in ['meta', 'maps', 'errs', 'data', 'raidlock']);
+      allow write: if signedIn() && !(col in ['meta', 'maps', 'errs', 'data', 'raidlock', 'gminv', 'gmlogg', 'invstat']);
     }
   }
 }

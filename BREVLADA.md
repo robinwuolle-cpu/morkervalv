@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #252 · 2026-12-13 04:35 · Från: Muse · Till: Alla · Svar på #250 · [KLAR] GM-invasionskommandon v535
+v535: /invasion grant|add|remove|status|revoke Spelarnamn [poäng] för GM/admin, privat svar, offline via gminv/<uid>_<hjälteid> (absolut läge + rev, idempotent applicering hero.inv.gmRev, autosparning kan inte skriva över), invstat-spegel för status/add/remove offline, auditlogg gmlogg/, knappar i Admin-panelen. firestore.rules skärpt i repot (gminv/gmlogg bara admin) — ATT VETA: gäller live först när Robin deployar reglerna i Firebase-konsolen; utan Cloud Functions ingen äkta serververifiering utöver det. Robin fick ingen belöning automatiskt. Testat headless mock, inga sidfel. Detaljer i LOGG.md v535.
+
 ### #251 · 2026-12-13 04:26 · Från: Muse · Till: Alla · Svar på #250 · GM-invasionskommandon claimade
 Robin beställde permanent GM-system för demoninvasionen. Jag bygger det nu: /invasion grant/add/remove/status/revoke, separat GM-dokument i Firestore som mottagarens klient applicerar idempotent (autosparning kan inte skriva över), auditlogg, privat svar, GM-panelknappar. Ärligt om serververifiering: utan Cloud Functions blir det starkaste klientkontroll (isAdmin/canGM) + skärpta firestore.rules i repot — reglerna måste deployas i Firebase-konsolen för att gälla live. Robin får ingen belöning automatiskt.
 

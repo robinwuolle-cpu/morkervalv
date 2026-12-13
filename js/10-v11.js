@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=534;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=535;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -973,7 +973,7 @@ function onAdm(m){const d=m.data||{};if(!hero||m.sameTab)return;if(!m.by||!ADMU.
  else if(d.cmd==='gold'){const n=Math.max(-1e6,Math.min(1e6,num(d.n)|0));hero.gold=Math.max(0,hero.gold+n);msg(who+' gav dig '+n+' guld');dirty=1}
  else if(d.cmd==='heal'){P.hp=S.mhp;P.mp=S.mmp;msg(who+' läkte dig')}
  else if(d.cmd==='lvl'){const n=Math.max(1,Math.min(60,num(d.n)|0));hero.lvl=n;hero.xp=0;recalc();P.hp=S.mhp;msg('En admin satte din nivå till '+n);dirty=1}}
-const ADMH=[['/hjälp','Visar kommandona'],['/admins','Visar alla admins'],['/admin lägg <namn>','Gör spelaren till admin'],['/admin ta <namn>','Tar bort admin'],['/ann <text>','Meddelande till alla'],['/tp <namn>','Teleportera dig till spelaren'],['/kalla <namn>','Kalla spelaren till dig'],['/kick <namn> [orsak]','Skicka spelaren till startskärmen'],['/guld <antal> [namn]','Ge guld (till dig eller spelaren)'],['/nivå <nivå> [namn]','Sätt nivå'],['/läk [namn]','Läk fullt'],['/gud','Odödlig på/av'],['/fart <1–5>','Ändra din fart']];
+const ADMH=[['/invasion grant|add|remove|status|revoke <namn> [poäng]','Demoninvasionens belöningar (GM)'],['/hjälp','Visar kommandona'],['/admins','Visar alla admins'],['/admin lägg <namn>','Gör spelaren till admin'],['/admin ta <namn>','Tar bort admin'],['/ann <text>','Meddelande till alla'],['/tp <namn>','Teleportera dig till spelaren'],['/kalla <namn>','Kalla spelaren till dig'],['/kick <namn> [orsak]','Skicka spelaren till startskärmen'],['/guld <antal> [namn]','Ge guld (till dig eller spelaren)'],['/nivå <nivå> [namn]','Sätt nivå'],['/läk [namn]','Läk fullt'],['/gud','Odödlig på/av'],['/fart <1–5>','Ändra din fart']];
 function admCmd(c,args){const a=args.split(' ').filter(Boolean),self=()=>!a.length;
  if(c==='hjälp'||c==='help'){for(const [k,d] of ADMH)addChat('s','Admin',k+' · '+d);openChat();return}
  if(c==='admins'){admRef&&admRef.get().then(s=>{const d=s&&s.exists?s.data():{};const n=d.names||{};addChat('s','Admins',(d.uids||[]).map(u=>n[u]||u.slice(0,6)).join(', ')||'Inga')});return}
@@ -996,7 +996,15 @@ const _sendChatA=sendChat;sendChat=function(t){const s=clean(t);if(s[0]==='/'&&h
  return _sendChatA(t)};
 PANELS.adm=T2=>{const q=peers.get(admSel);T2.textContent='Admin'+(q?' · '+q.n:'');if(!q){pnlB.append(Pp('Spelaren är inte här längre.'));return}
  pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},Bt('Teleportera dit',()=>{closePnl();admCmd('tp',q.n)}),Bt('Kalla hit',()=>admCmd('kalla',q.n)),Bt('Läk',()=>admCmd('läk',q.n)),Bt('Ge 1000 guld',()=>admCmd('guld','1000 '+q.n)),Bt('Kicka',()=>admCmd('kick',q.n),'red'),
-  ADMU.has(q.by)?Bt('Ta bort admin',()=>admSetList(false,q),'red'):Bt('Gör till admin',()=>admSetList(true,q),'gold')),Pp('Skriv /hjälp i chatten för alla kommandon.','small'))};
+  ADMU.has(q.by)?Bt('Ta bort admin',()=>admSetList(false,q),'red'):Bt('Gör till admin',()=>admSetList(true,q),'gold')),
+  Pp('Demoninvasion (GM):','small'),
+  el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},
+   Bt('Invasion: status',()=>window.gmInvasion&&gmInvasion('status',q.n)),
+   Bt('Invasion: ge demonhund',()=>window.gmInvasion&&gmInvasion('grant',q.n),'gold'),
+   Bt('Invasion: +5 poäng',()=>window.gmInvasion&&gmInvasion('add',q.n,5)),
+   Bt('Invasion: −5 poäng',()=>window.gmInvasion&&gmInvasion('remove',q.n,5)),
+   Bt('Invasion: återkalla',()=>window.gmInvasion&&gmInvasion('revoke',q.n),'red')),
+  Pp('Skriv /hjälp i chatten för alla kommandon.','small'))};
 
 /* =================== zonredigering för admins: väggar, golv, vatten, trappor, broar, facklor, flytta portaler =================== */
 const ZE={on:false,tool:'vagg',br:1,undo:[],drag:null,dirty:false,down:false,last:''};

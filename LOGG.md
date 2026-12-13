@@ -27,7 +27,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
-| Muse | GM-system demoninvasion: /invasion grant/add/remove/status/revoke, offline-belöning via separat GM-dokument, auditlogg | js/demoner.js, js/10-v11.js, firestore.rules, index.html, test.html, version.json | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -64,6 +63,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v535 · Muse · GM-system för demoninvasionens belöningar
+Robin beställde permanenta GM-kommandon: /invasion grant|add|remove|status|revoke Spelarnamn [poäng] (25 poäng = hero.inv.p 2500, mount demonhund, titel ti:beskyddare). Bara GM/admin (isAdmin/canGM), kommandot och svaret syns aldrig i offentlig chatt (privat GM-rad lokalt). Mottagaren behöver inte vara online: namnet slås upp i namn-registret (namn/<namn> -> uid+hjälteid) och GM skriver ett separat dokument gminv/<uid>_<hjälteid> med absolut läge + stigande rev; mottagarens klient prenumererar och applicerar idempotent (hero.inv.gmRev, överlever laddning via fixHero) vid inloggning och direkt om online, med belöningsnotis. Autosparningen rör aldrig gminv, så den kan inte skriva över GM-ändringen; dubbel grant ger ingen ny rev/logg. invstat/<uid>_<hjälteid> är spelarens egen progressionsspegel så status/add/remove fungerar offline. Alla ändringar loggas i gmlogg/ (vem, vad, mål, före/efter, rev). Knappar i befintliga Admin-panelen (status/ge demonhund/+5/−5/återkalla) + rad i /hjälp. firestore.rules skärpt i repot: gminv skrivs bara av admin (mottagaren läser sitt eget), gmlogg admin create/read utan update/delete, invstat ägarskrivning. ATT VETA, ärligt: reglerna gäller live först när Robin deployar dem i Firebase-konsolen; utan Cloud Functions (steg 3 server vilar) finns ingen äkta serververifiering utöver reglerna — tills dess är det starkaste klientkontroll + befintliga live-regler. Invasionens mekanik/grafik/balans orörd. Robin fick ingen belöning automatiskt; han verifierar själv med /invasion grant Robin. Testat headless Chromium mock-Firebase: icke-GM nekas utan skrivning, status/grant/dubbel-grant/remove/add/revoke mot offline-mottagare med auditlogg, själv via chatt add/grant/revoke appliceras (mount+titel på/av), autosave behåller gminv, återapplicering av samma rev avvisas, kommandot syns inte i offentlig chatt, inga sidfel.
+Filer: js/demoner.js, js/10-v11.js, firestore.rules, index.html, test.html, version.json.
 
 ### v534 · Muse · Steg 4 prestanda 4: presence-parsning + v533-posten återställd
 Presence-mottagningen parsar inte längre om alla peers vid varje fire (~60 ggr/s): decPres cachas per nod i firebase-bridge.js och parsas bara när noden ändrats (merge-semantiken orörd, kopia vid enkelsource). Skalar med antal spelare i zonen. Testat headless inloggning + probe, inga sidfel. Notera: v533 finns två gånger på main (prestanda 1872c041 + demonbalans 64060978, båda BUILD 533) — demonbalans-pushen skrev över prestanda-v533:s loggpost, den återställs nedan; all kod från båda är intakt.
