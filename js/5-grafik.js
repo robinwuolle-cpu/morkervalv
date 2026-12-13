@@ -453,7 +453,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    mountFront=drawMount3(lk.mo,Math.atan2(Math.sin(turn),Math.cos(turn)),wk,tm,mv);
    mountTransform=g.getTransform();
   }
-  g.translate(0,-20);
+  g.translate(0,lk.mo==='hast'?-8:-20);
  }
  if(rc.sh)g.scale(rc.sh>1?1.03:1.1,rc.sh);
  const depth=Math.sin(f),back=depth<-.55&&!mounted,fa=Math.atan2(depth,Math.abs(Math.cos(f))+.0001);
