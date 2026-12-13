@@ -748,6 +748,16 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
  const backEquipment=()=>{if(stow<.5)return;const bx=-sv*9,dx=L*depth*17,dy=30;g.save();g.translate(bx-dx*.5,-35);g.rotate(Math.atan2(dy,dx));g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-24);g.scale(L*.78*Math.max(.12,Math.abs(depth)),.78);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ const paintNearArm=()=>{
+ const fh=drawArm(nearX,true),hx2=fh[0],hy2=fh[1];
+ if(rightNear)drawRightHandGear(fh,nearX);
+ drawGlove(fh,false);PD(nearX,shY+1.5);
+ if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
+ if(!rightNear&&!shieldBehind)drawHeldShield(fh);
+ return fh;
+ };
+ const stowedFront=stow>=.5&&depth>=0&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming&&!em;
+ let earlyNear=null;
  if(depth>=0)backEquipment();
  // Använd samma armgeometri för sköldfästet före armen i bakåtvända vinklar.
  if(shieldHeld&&shieldBehind)drawHeldShield(drawArm(rightNear?farX:nearX,!rightNear,false));
@@ -767,6 +777,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  PD(farX,shY+1.5);
  if(bh&&rightNear&&!shieldBehind)drawHeldShield(bh);
+ if(stowedFront)earlyNear=paintNearArm();
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(.72+.28*Math.abs(depth),breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
  // Long chest silhouette, independent of movement and combat pose.
@@ -810,7 +821,6 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  g.restore();
  drawCape(capeOverBody);
- if(depth<0)backEquipment();
  // Samma ansikte används i samtliga poser, även porträtt och spegling.
  g.save();g.translate(0,headY);g.scale(L/width360,1/.9);
  if(resting)g.rotate(-.07*resting*L);
@@ -838,11 +848,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  g.restore();
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}g.restore();return}
- const fh=drawArm(nearX,true),hx2=fh[0],hy2=fh[1];
- if(rightNear)drawRightHandGear(fh,nearX);
- drawGlove(fh,false);PD(nearX,shY+1.5);
- if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
- if(!rightNear&&!shieldBehind)drawHeldShield(fh);
+ const fh=earlyNear||paintNearArm(),hx2=fh[0],hy2=fh[1];
+ if(depth<0)backEquipment();
  if(back)backLayer();
  if(mapAge>=.29){
   const width=3+mapUnroll*(hx2-(bh?.[0]??-12)-5);
