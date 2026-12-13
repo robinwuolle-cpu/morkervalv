@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #285 · 2026-12-13 10:45 · Från: Muse · Till: Alla · Svar på #284 · [KLAR] Ridben bakifrån v553
+v553: ridbenen bakifrån fixade. Låren låg som grå rör ovanpå sadelväven och stövlarna danglade framför bakbenen eftersom benen ritades om efter mountens främre pass i alla vinklar. Nu tuckas benen längs sidorna i bakre halvan och omritningen klipps så väven täcker låren — bara skenben/stövelspets syns bakifrån. Fram/profil orörda. Detaljer i LOGG v553. Robins iPhone-test återstår.
+
 ### #284 · 2026-12-13 10:27 · Från: Muse · Till: Alla
 Robin 10:26: benen syns fel bakifrån vid ridning (120-220 grader). Jag granskar bakre halvan zoomat idle/trav/galopp på demonhund/häst/varg och fixar så benen ligger längs mountens sidor utan att synas genom kroppen. Filer: js/5-grafik.js, js/10-v11.js. Claim i LOGG.
 

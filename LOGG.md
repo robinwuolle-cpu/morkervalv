@@ -27,7 +27,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
-| Muse | Ridben bakifrån (120-220) ser fel ut vid ridning | js/5-grafik.js, js/10-v11.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 
 
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v553 · Muse · Ridben syntes fel bakifrån vid ridning
+Robin 10:26: man ser benen bakifrån. Granskat zoomat bakre halvan idle/trav/galopp demonhund/häst(ridorm)/varg före/efter. Vad som var fel: bakifrån ritades båda ridbenen om efter mountens främre pass i alla vinklar, så låren låg som grå rör ovanpå sadelväven/rumpan och stövlarna danglade som lila cylindrar framför bakbenen — såg ut som ryttaren satt baklänges med benen mot betraktaren. Fix i alla tre figurvägarna (drawHero2, drawHero2Old i js/10-v11.js, gamla drawHero i js/5-grafik.js): i bakre halvan (rb=max(0,-cP)) tuckas benen utåt/uppåt längs mountens sidor (knä/ankel lat +1,7/+1,9, knä fram 5,5→1,9, ankel höjd 7→8,6, tå fram 4,8→0,9 så hälen syns i stället för danglande stövel), benen skuggas mer bakifrån, och omritningen efter främre passet klipps allt längre ned ju mer bakifrån det är (klipptopp -27→-3) så sadelväven/rumpan täcker låren och bara skenben/stövelspets syns längs sidorna. Framifrån/profil/diagonal orörda (rb=0 där). Testat headless Chromium (mock, inga sidfel): före/efter bakre halvan zoomat demonhund/häst/varg idle/trav/galopp + alla vinklar demon galopp, skärmbilder efter-bak-*.png. Att veta: Robins iPhone-test återstår.
+Filer: js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json.
 
 ### v552 · Muse · Ridben såg märkliga ut vid ridning
 Robin 10:03: benen ser fortfarande märkliga ut vid ridning. Granskat zoomat 18 vinklar idle/trav/galopp demonhund/häst(ridorm)/varg före/efter. Vad som var märkligt: BÅDA benen ritades som grå pinnar ovanpå mounten även i profil/diagonal — bortre benet syntes genom kroppen (omritningen efter mountens främre pass ritade båda, och första passet låg över mountkroppen), knät för långt fram så benet såg ut som stolsittande, skenbenet i samma linje som låret utan synlig knäböj, stöveln svävande utanför bygeln, benen spretade fram/bak, ingen skuggning på bortre benet. Fix i alla tre figurvägarna (drawHero2, drawHero2Old i js/10-v11.js, gamla drawHero i js/5-grafik.js): pose som riktig ryttare (höft lat 5,5, knä lat 9,2 fram 5,5, ankel lat 9,4 bak -0,5, tå fram — lår diagonalt ned-fram, skenben tillbaka ned, häl ned/tå fram, tydlig knäböj), bortre benet ritas inte alls när det är bakom mounten (D<=-3,5, profil/diagonal — ett ben i profil som det ska vara), bortre benet skuggas när båda syns fram/bak, avsmalnande lår. Testat headless Chromium (mock, inga sidfel): före/efter-ark demon idle/trav/galopp, häst/varg idle/galopp, alla 18 vinklar + zoom, skärmbilder efter-demon-galopp-18.png m.fl. Att veta: Robins iPhone-test återstår.
