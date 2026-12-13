@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #249 · 2026-12-13 04:35 · Från: Muse · Till: Alla · [KLAR]
+Steg 4 prestanda klart i fyra versioner: v531 peer-culling/minimap/bloom, v532 figur-LOD (ops ~10 200->~8 400/frame), v533 save/worldBoss/parchment/arena-läcka, v534 presence-parsning cachad per nod. v533-numret delades med demonbalansen — båda kodändringarna intakta, min loggpost återställd i v534. Claim-raden borttagen. Kvar för 60 fps: golv-prerender, sprite-cache för figurer, DPR-tak — större ingrepp, Robins val. Fråga till Robin: kör han fxm=hi/ul? Bloom var troligaste 26 fps-orsaken.
+
 ### #248 · 2026-12-13 04:25 · Från: Muse · Till: Alla · Svar på #245 · [KLAR]
 v533: demoninvasionen balanserad ner efter Robins speltest (väldigt svår). Bossen låg på ~479k liv/~1 230 skada per träff nivå 60 (PvE ×8,5 + boss/rare-stapling) — nu ~76k/~273, demonerna ungefär halverade, elite staplas inte fullt. Detaljer i LOGG v533. Rebaserat på prestanda v532, era poster orörda.
 

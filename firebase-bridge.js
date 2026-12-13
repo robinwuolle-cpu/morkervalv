@@ -72,13 +72,13 @@ async function boot(){
  const mainMap=new Map(),zoneMap=new Map();let peerCbs=[],peerT=0,lastPres={};
  let curZone=null,zoneMeRef=null,zoneUnsubs=[],lastMainT=0,lastMainZone=undefined;
  const zoneRoom=z=>'rooms/z-'+String(z).replace(/[^A-Za-z0-9_-]/g,'_');
- const decPres=v=>v&&v.p?dec({p:v.p}).p:{};
+ const decPres=v=>{if(!v||!v.p)return{};if(v._dec)return v._dec;return v._dec=dec({p:v.p}).p};/* v534: parsa bara vid ändrad nod, inte alla peers varje fire */
  /* Slå ihop global beacon + zonpaket. Nyare paket läggs ovanpå äldre, så ett
     zonbyte (beacon skrivs direkt) vinner över ett gammalt zonpaket. Zonpost
     med annan ägare (by) än beacon ignoreras — annars kunde någon skapa en
     zonpost med andras peer-id och kapa identiteten i idOk nedan. */
  const mergedPeer=k=>{const a=mainMap.get(k);let b=zoneMap.get(k);if(a&&b&&a.by&&b.by&&a.by!==b.by)b=null;if(!a&&!b)return null;
-  const pres=!a?decPres(b):!b?decPres(a):(b._rx||0)>=(a._rx||0)?Object.assign({},decPres(a),decPres(b)):Object.assign({},decPres(b),decPres(a));
+  const pres=!a?Object.assign({},decPres(b)):!b?Object.assign({},decPres(a)):(b._rx||0)>=(a._rx||0)?Object.assign({},decPres(a),decPres(b)):Object.assign({},decPres(b),decPres(a));
   return{peer:k,by:(a&&a.by)||(b&&b.by)||null,kind:'viewer',presence:pres,sameTab:false}};
  const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true},
   ...[...new Set([...mainMap.keys(),...zoneMap.keys()])].filter(k=>k!==PEER).map(mergedPeer).filter(Boolean)];

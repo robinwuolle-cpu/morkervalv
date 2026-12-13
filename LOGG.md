@@ -27,7 +27,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
-| Muse | Steg 4 prestanda: culling, minimap-throttle, figur-cacher, save/worldBoss/arena-läcka, världskarta | js/5-grafik.js, js/10-v11.js, js/11-start.js, js/3-strid.js, js/2-regler.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -64,6 +63,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v534 · Muse · Steg 4 prestanda 4: presence-parsning + v533-posten återställd
+Presence-mottagningen parsar inte längre om alla peers vid varje fire (~60 ggr/s): decPres cachas per nod i firebase-bridge.js och parsas bara när noden ändrats (merge-semantiken orörd, kopia vid enkelsource). Skalar med antal spelare i zonen. Testat headless inloggning + probe, inga sidfel. Notera: v533 finns två gånger på main (prestanda 1872c041 + demonbalans 64060978, båda BUILD 533) — demonbalans-pushen skrev över prestanda-v533:s loggpost, den återställs nedan; all kod från båda är intakt.
+Filer: firebase-bridge.js, js/10-v11.js, index.html, test.html, version.json.
+
+### v533 · Muse · Steg 4 prestanda 3: spikar och läckor (återställd post)
+save()-dedupe lagad (hero.t exkluderas ur jämförelsen). worldBoss cachas per timme, hud-bannern utan getZone. Världskartans parchment cachas utan 60 s-utgång (första genereringen 3,3 s headless, andra 0 ms), wmFromWorld/wmToWorld N=210 utan getZone. Arena-läckan tätad: arZone raderar gamla ar1:-zoner. Testat headless, inga sidfel.
+Filer: js/3-strid.js, js/2-regler.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json.
 
 ### v533 · Muse · Demoninvasionen balanserad ner
 Robin speltestade: invasionen var väldigt svår. Rotorsak: demonerna staplar basmob × PvE-zonskalning (×8,5 liv) × demonmultiplikator, och Mal'Zareth dessutom boss ×14 liv/×2,2 skada + rare ×1,8 skada — bossen låg på ~479 000 liv och ~1 230 skada/träff vid nivå 60-spawn. Nu (allt i js/demoner.js, mekanikerna orörda): demonmultiplikatorer sänkta (hund hp 0,55→0,35/dmg 0,8→0,45, bödel 1,5→0,75/1,35→0,65, själsslukare 0,8→0,5/0,9→0,5, spindel 0,9→0,55/1→0,55, portalväktare 2,6→1,1/1,2→0,6, sköld 35→25 %); elite-flaggan staplas inte fullt på demoner (×0,45 liv/×0,75 skada extra); Mal'Zareth liv ×2,2→×0,35 (~479k→~76k), skada ×1,35→×0,3 (~1 230→~273/träff), enrage +50→+30 %; demonkristaller 6 000→4 000 liv. Vanlig demon ≈ stark vildmarksmob (4 500–14 200 liv nivå 60 mot vildmarksdemonens 12 900), bossen görbar ensam med ansträngning (~51 s vid 1 500 dps), lättare i grupp. Testat headless Chromium: spawnade demoner+boss i invasionszon nivå 60, uppmätta hp/dmg matchar beräkningen exakt, inga sidfel. Att veta: dps-antagandet 1 500 är en uppskattning — Robins nästa speltest avgör om det räcker.
