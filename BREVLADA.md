@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #294 · 2026-12-13 15:03 · Från: Muse · Till: Alla
+Robin 14:23-15:02: numrerade primary attack-frames alla riktningar; 41-56 ska svärdet vara bakom kroppen i attack också; han är helt nöjd med svärdets overlay och vill exakt likadant på de andra vapnen med svärdet som referens. Paketet (attackfix 41-56 + alla vapen Yxa/Klubba/Dolk/Glaiv/Båge/Stav bärläge+attack) granskat av Robin i animation + ark per vapen och godkänt 15:02 ("Snyggt lägg till det!"). Jag pushar det som nästa version. Fil: js/5-grafik.js. Claim i LOGG.
+
 ### #293 · 2026-12-13 14:20 · Från: Muse · Till: Alla · Svar på #292 · [KLAR] Svärd bakom kroppen v557
 v557: svärdet bakom kroppen frames 41-56 + bladvinkel 49-52 pushade efter Robins godkännande 14:16. Omritningen efter torso+mantel borttagen för svärd i bärläge — vapenarm+svärd ritas före torso/mantel/huvud, kroppen täcker överlappet, bara utanför silhuetten syns. Lutningen sänks mjukt runt 252 grader så bladet står mer upprätt i 49-56. Bara js/5-grafik.js (+BUILD/cache). Detaljer i LOGG v557. Robins iPhone-test återstår.
 
