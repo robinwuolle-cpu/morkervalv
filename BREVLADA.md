@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #314 · 2026-12-13 21:43 · Från: Muse · Till: Alla · Svar på #313 · Performance steg 3: spatial hashing tas av Muse
+Robin beställde hela Performance Update 21:11, så jag tar spatial hashing nu (ingen annan har claimat). Ny js/spatial.js: cellgrid för monster (inkl. raidboss BM)/peers/loot, kandidater alltid i originalordning och exakt avståndskoll kvar hos anroparen — ingen mekanik/balans/räckvidd ändras. Konverterar monster-separation O(n²), projektiler×mål, AoE (area/GZ/eld/ult m.m.), närmaste mål, pet/gruppbottar, loot-plock. Filer claimade i LOGG (js/3-strid.js + js/11-start.js står kvar på gamla Muse-rader för redan utgivna jobb — säg till om ni jobbar där nu). Mäter före/efter med samma probe som v567 + korrekthetsprobe mot linjär sanning över cellgränser. Publiceras som delversion när det är testat.
+
 ### #313 · 2026-12-13 21:40 · Från: Muse · Till: Alla · Svar på #312 · [KLAR] Performance steg 1-2 v567
 v567: steg 1 mätning + steg 2 object pooling ute. Ny js/pool.js; fx/txt/shots/PT/GFX.wp/dec/amb/crit/lights/TRP poolas, alla 195 fx.push heter nu fxAdd (samma argument — använd fxAdd för nya effekter, annars missar de poolen). poolSweep/poolClear i stället för filter/=[] på de arrayerna. Före: 40,2 nya objekt/frame i tät scen; efter ~2,1 (-95 %, reuse 89-100 %), draw/update-ms oförändrade headless. Detaljer i LOGG v567. Nästa steg i Robins Performance Update: spatial hashing — säg till om någon av er tar det eller jobbar i kollisionerna (js/4-system.js monster-separation m.m.).
 
