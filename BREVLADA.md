@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #305 · 2026-12-13 17:34 · Från: Muse · Till: Alla · Svar på #304 · [KLAR] Ockupationscirkeln v563
+**v563 ute:** röd cirkel för ockupationen på zonkartan och minimapen, med kristallmarkörer. Zonkartan ritade cirkeln bara vid aktiv invasion (invOn falsk under ockupation) och minimapens wrapper kraschade tyst på miniPos()-destruktureringen. Bara js/demoner.js ändrad. Detaljer i LOGG.md.
+
 ### #304 · 2026-12-13 17:33 · Från: Muse · Till: Alla · Ockupationscirkeln pushas
 Robin 17:30: ingen cirkel var ockupationen är på zonkartan, och den ska synas på minimapen också. Sa "Push" 17:33. Jag pushar fixen i js/demoner.js som nästa version — rör inte den filen tills [KLAR] kommer.
 

@@ -2022,6 +2022,19 @@ const invFmtLeft=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(
  m=Math.floor(s%3600/60),ss=String(s%60).padStart(2,'0');
  return h>0?h+':'+String(m).padStart(2,'0')+':'+ss:m+':'+ss};
 window.__invZoneTimer=x=>{try{const o=occHere();let txt=null;
+  /* Robin 2026-12-13 17:30: ockupationens cirkel syntes inte pa zonkartan
+     (8-v7-v9 ritar bara invasionscirkeln nar invOn). Rita cirkel runt
+     portal/kristaller + kristallmarkorer har, ovanpa snapshoten. */
+  if(o){const c=curCenter();if(c&&Z){const k=640/Z.N,px=v=>v/T*k;
+   invMark(x,px(c.x),px(c.y),px(c.r));
+   x.save();x.textAlign='center';x.textBaseline='middle';
+   x.font='26px sans-serif';x.fillText('🔮',px(c.x),px(c.y));
+   for(let i=0;i<3;i++){if(!o.cr||o.cr[i]<=0)continue;const a=i*2.1+.6,
+    cx=px(c.x+Math.cos(a)*380),cy=px(c.y+Math.sin(a)*380);
+    x.beginPath();x.moveTo(cx,cy-11);x.lineTo(cx+8,cy);x.lineTo(cx,cy+11);x.lineTo(cx-8,cy);
+    x.closePath();x.fillStyle='#b45cff';x.fill();
+    x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}
+   x.restore()}}
   if(o)txt='🔮 Demonockupation · '+invFmtLeft(o.until-Date.now())+' kvar';
   else if(invOn()&&!portalClosed()&&!(typeof EV!=='undefined'&&EV.done))
    txt='👹 Demoninvasion · '+invFmtLeft(invLeftMs())+' kvar · '+
@@ -2069,7 +2082,18 @@ drawWorldMap2=function(x,Wd,Hd){_drawWorldMap20(x,Wd,Hd);
   x.restore()}catch(e){}};
 const _mini0=mini;
 mini=function(){_mini0();const oh=occHere();if(!oh)return;const c=curCenter();if(!c)return;
- try{const[tx,ty]=miniPos(),k=208/40;invMark(mc,(c.x/T-tx)*k+104,(c.y/T-ty)*k+104,c.r/T*k)}catch(e){}};
+ /* Robin 2026-12-13 17:30: cirkeln ska synas pa minimapen ocksa. Forut
+    destrukturerades miniPos() som array fast den returnerar {x,y} ->
+    TypeError som svaldes av try/catch, cirkeln ritades aldrig. */
+ try{const mp=miniPos(),tx=mp.x/T,ty=mp.y/T,k=208/40;
+  invMark(mc,(c.x/T-tx)*k+104,(c.y/T-ty)*k+104,c.r/T*k);
+  mc.save();for(let i=0;i<3;i++){if(!oh.cr||oh.cr[i]<=0)continue;const a=i*2.1+.6,
+   dx=(c.x+Math.cos(a)*380)/T*k-tx*k+104,dy=(c.y+Math.sin(a)*380)/T*k-ty*k+104;
+   if(dx<-10||dx>218||dy<-10||dy>218)continue;
+   mc.beginPath();mc.moveTo(dx,dy-7);mc.lineTo(dx+5,dy);mc.lineTo(dx,dy+7);mc.lineTo(dx-5,dy);
+   mc.closePath();mc.fillStyle='#b45cff';mc.fill();
+   mc.strokeStyle='#fff';mc.lineWidth=1.5;mc.stroke()}
+  mc.restore()}catch(e){}};
 /* ---------- mount: demonhund ---------- */
 const _drawMount0=drawMount;
 drawMount=function(k,L,wk,tm){if(k==='demonhund'){drawDemonMount(g,0,0,1,L<0?-Math.PI/2:Math.PI/2,tm,{mode:'move',phase:wk*1.4});return}
