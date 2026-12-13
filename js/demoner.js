@@ -1687,8 +1687,8 @@ const bossDoc=()=>{const d=I2.doc;if(!d)return null;const o=occ();return o||(d.k
 function centerFor(k){ /* samma deterministiska plats som invCenter (v525) för godtyckligt tillfälle */
  if(!Z)return null;const n=Z.N*T;
  for(let i=0;i<180;i++){const x=n*(.22+.56*(hash('ix'+k+':'+i)%1000)/1000),y=n*(.22+.56*(hash('iy'+k+':'+i)%1000)/1000);
-  if(!blocked(x,y,30)&&!safeAt(x,y)&&!inWater(x,y))return{x,y,r:360}}
- return{x:n/2,y:n/2,r:360}}
+  if(!blocked(x,y,30)&&!safeAt(x,y)&&!inWater(x,y))return{x,y,r:640}}
+ return{x:n/2,y:n/2,r:640}}
 const curCenter=()=>{const o=occHere();if(o)return centerFor(o.k);if(invOn())return invCenter()||centerFor(evKey());return null};
 const bossDead=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return o.boss===2;return d.k===evKey()&&d.boss===2};
 const portalClosed=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return !!o.closed;return d.k===evKey()&&!!d.closed};
@@ -1891,6 +1891,13 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
  for(const m of mobs){if(m.ev&&!m.dk&&!m.dead){
    if(m.evb){demonize(m,'malzareth');inv2BossStart(m)}
    else demonize(m,DKINDS[Math.random()*DKINDS.length|0])}}
+ /* demonerna trängs inte på varandra: mjuk separation inom invasionen */
+ if(invActive()){const ds=mobs.filter(m=>m.ev&&m.dk&&m.dk!=='kristall'&&!m.evb&&!m.dead);
+  for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const a=ds[i],b=ds[j];
+   let dx=b.x-a.x,dy=b.y-a.y;const d=Math.hypot(dx,dy),min=54;
+   if(d>=min)continue;if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5}
+   const dd=Math.hypot(dx,dy)||1,push=(min-d)*.5*Math.min(1,dt*6);
+   move(a,-dx/dd*push,-dy/dd*push,1);move(b,dx/dd*push,dy/dd*push,1)}}
  /* EN Mal'Zareth per invasion/ockupation: dubbletter (ockupation+invasion i samma
     zon, respawn-race) tas bort tyst, synkad död dödar lokal boss även utan doc-ändring */
  const d=I2.doc,o=occ();
@@ -1966,7 +1973,7 @@ function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
  /* kristaller */
  if(!I2.crSpawned||I2.crSpawned!==o.k){I2.crSpawned=o.k;
   for(let i=0;i<3;i++){if(o.cr[i]<=0)continue;const a=i*2.1+.6;
-   const x=c.x+Math.cos(a)*210,y=c.y+Math.sin(a)*210;
+   const x=c.x+Math.cos(a)*380,y=c.y+Math.sin(a)*380;
    const m=mkMobFrom(5,Math.max(5,hero.lvl),x,y,{local:1});m.dk='kristall';m.crIdx=i;m.ev=1;
    m.rare='Demonkristall';m.r=24;m.sp=0;m.dmg=0;m.mhp=4000;m.hp=o.cr[i];m.xp=0;mobs.push(m)}}
  for(const m of mobs)if(m.dk==='kristall'&&!m.dead&&o.cr[m.crIdx]<m.hp)m.hp=Math.max(1,o.cr[m.crIdx]);
@@ -1978,8 +1985,8 @@ function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
  /* demonvågor under ockupation */
  I2.occSpawnT-=dt;
  if(I2.occSpawnT<=0&&P.dead<=0&&mobs.filter(m=>m.ev&&m.dk!=='kristall').length<10){I2.occSpawnT=1.6;
-  const a=Math.random()*6.28,r=90+Math.random()*240,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;
-  if(!blocked(x,y,20)&&!inWater(x,y)){const m=mkMobFrom(3,Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});
+  const a=Math.random()*6.28,r=190+Math.random()*410,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;
+  if(!blocked(x,y,20)&&!inWater(x,y)&&Math.hypot(x-P.x,y-P.y)>=210){const m=mkMobFrom(3,Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});
    m.ev=1;demonize(m,DKINDS[Math.random()*DKINDS.length|0]);mobs.push(m)}}}
 /* invasionens kill-räknare speglas till inv2-dokumentet (för ockupationsbeslut) */
 setInterval(()=>{if(!db||!uid||!evOn())return;const n=evTotal();
@@ -2007,13 +2014,39 @@ v6Ban=function(ban){const o=occ();const oh=occHere();
  const b=_v6Ban0(ban);
  return typeof b==='string'?b.replace('Demonfursten',"Mal'Zareth"):b};
 const _drawWorldMap20=drawWorldMap2;
-drawWorldMap2=function(x,Wd,Hd){_drawWorldMap20(x,Wd,Hd);const o=occ();if(!o)return;
- try{const p=wmFromWorld(o.z,0,0);if(!p)return;x.save();
-  x.fillStyle='rgba(200,20,50,.30)';x.strokeStyle='#ff4055';x.lineWidth=3;
-  const cw=Wd/4,ch=Hd/3;x.fillRect(p.x-cw/2+3,p.y-ch/2+3,cw-6,ch-6);
-  x.strokeRect(p.x-cw/2+3,p.y-ch/2+3,cw-6,ch-6);
-  x.font='700 17px Cinzel,serif';x.textAlign='center';x.fillStyle='#ffb3c0';
-  x.fillText('🔮 OCKUPERAD',p.x,p.y-ch/2+24);x.restore()}catch(e){}};
+drawWorldMap2=function(x,Wd,Hd){_drawWorldMap20(x,Wd,Hd);
+ /* Robin 2026-12-13: invasionen ska synas på världskartan, inte bara ockupationen.
+    Kartan ritas om 2 ggr/sekund medan den är öppen (båttimern), så pulsen lever. */
+ try{const o=occ();const z=o?o.z:(evOn()&&!portalClosed()&&!(typeof EV!=='undefined'&&EV.done)?evZone():null);
+  if(!z||typeof WGP==='undefined'||!WGP[z])return;
+  const[c,r]=WGP[z],cx=(c+.5)*WCS,cy=(r+.5)*WCS,tm=performance.now()/1000;
+  const pulse=.5+.5*Math.sin(tm*3.2);
+  x.save();
+  x.fillStyle='rgba(200,20,50,'+(o?.30:.16+.14*pulse)+')';
+  x.fillRect(c*WCS+3,r*WCS+3,WCS-6,WCS-6);
+  x.strokeStyle='#ff4055';x.lineWidth=3;x.strokeRect(c*WCS+3,r*WCS+3,WCS-6,WCS-6);
+  const iy=cy+56; /* ikonen under zonnamnet, som ritas i cellens mitt */
+  x.strokeStyle='rgba(255,64,85,'+(.35+.45*pulse)+')';x.lineWidth=2.5;
+  x.beginPath();x.arc(cx,iy,40+9*pulse,0,7);x.stroke();
+  x.beginPath();x.arc(cx,iy,27+5*pulse,0,7);x.stroke();
+  x.font='30px sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(o?'🔮':'👹',cx,iy+2);x.textBaseline='alphabetic';
+  x.font='800 19px Cinzel,serif';x.lineWidth=5;x.strokeStyle='#000';
+  const head=o?'🔮 OCKUPERAD':'⚔️ INVASION';
+  x.strokeText(head,cx,r*WCS+36);x.fillStyle='#ffb3c0';x.fillText(head,cx,r*WCS+36);
+  const left=o?Math.max(0,Math.ceil((o.until-Date.now())/6e4))
+    :Math.max(0,Math.ceil(8-(Date.now()/6e4)%30));
+  const sub=o?'Befria zonen · '+left+' min kvar'
+    :canClose()?'Stäng portalen! · '+left+' min kvar'
+    :bossDead()?'Portalen stängs…'
+    :evTotal()>=25?"Fäll Mal'Zareth! · "+left+' min kvar'
+    :Math.min(25,evTotal())+'/25 demoner · '+left+' min kvar';
+  x.font='800 14px sans-serif';const tw=x.measureText(sub).width+20;
+  x.fillStyle='rgba(20,6,10,.88)';x.beginPath();
+  x.roundRect(cx-tw/2,(r+1)*WCS-40,tw,24,12);x.fill();
+  x.strokeStyle='#ff4055';x.lineWidth=1.5;x.stroke();
+  x.fillStyle='#ffd9de';x.fillText(sub,cx,(r+1)*WCS-24);
+  x.restore()}catch(e){}};
 const _mini0=mini;
 mini=function(){_mini0();const oh=occHere();if(!oh)return;const c=curCenter();if(!c)return;
  try{const[tx,ty]=miniPos(),k=208/40;invMark(mc,(c.x/T-tx)*k+104,(c.y/T-ty)*k+104,c.r/T*k)}catch(e){}};

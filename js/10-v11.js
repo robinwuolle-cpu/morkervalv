@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=559;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=560;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -631,6 +631,160 @@ function drawMount3(k,tw,wk,tm,mv){const m=MOUNTS[k];if(!m)return null;
  const head=pts[0].p,hs=Math.sin(-phase)*amp,hh=mv?0:Math.sin(tm*1.5)*1.2,muzzle=P(33,hs,24+hh);parts.push({z:ct>=0?100: -0.5,fn:()=>{line(head,muzzle,15,'#142d25');line(head,muzzle,12,'#39875b');line(head,muzzle,5,'#72a879');for(const sd of [-1,1]){const e=P(28,sd*4+hs,29+hh);g.save();g.globalAlpha*=Math.max(0,Math.min(1,(sd*st+.35+Math.max(0,ct)*.7)/.5));g.fillStyle='#eac34b';g.beginPath();g.ellipse(e[0],e[1],2.1,1.6,0,0,7);g.fill();g.fillStyle='#111';g.fillRect(e[0]-.45,e[1]-1.3,.9,2.6);g.restore()} }});
  const seat=P(0,0,11);parts.push({z:0,fn:()=>{cbRR(seat[0]-7,seat[1]-3,14,6,2);cbF('#69452e',1.4)}});
  parts.sort((a,b)=>a.z-b.z);g.save();g.scale(1.55,1.55);g.save();g.globalAlpha*=.25;for(let i=0;i<34;i++)line(pts[i].ground,pts[i+1].ground,Math.max(1,pts[i].r*1.6),'#101916');g.restore();for(const p of parts)if(p.z<4)p.fn();g.restore();return ()=>{g.scale(1.55,1.55);for(const p of parts)if(p.z>=4)p.fn()};
+ }
+
+ if(k==='grip'){
+ /* Gripen (Robin 2026-12-13): orn fram (krokig nabb, orontofsar,
+    fjaderkrage, klor), lejon bak (tassar, svanstofs), lagerdelade
+    fjader-vingar som faller naturligt. Samma projektion som ovriga
+    riddjur; sadeln pa samma hojd, ryttarbenen ororda. */
+ const st=Math.sin(tw),ct=Math.cos(tw);
+ const P=(f,s,h)=>{const D=f*ct+s*st;return[f*st-s*ct,-h+D*.45,D]};
+ const parts=[],add=(z,fn)=>parts.push({z,fn});
+ const cap=(a,b,w,col,lw)=>{g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+(lw||1.8)*2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke()};
+ const ball=(p,r,col,lw)=>{g.beginPath();g.arc(p[0],p[1],r,0,7);cbF(col,lw||1.8)};
+ const poly=(pts,col,lw)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))g.lineTo(q[0],q[1]);g.closePath();cbF(col,lw||1.6)};
+ /* fjader: droppform fran bas a till spets b, bredd w, morkare spetsband */
+ const feather=(a,b,w,col,tip)=>{
+  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;
+  const m1=[a[0]+dx*.45+nx*w,a[1]+dy*.45+ny*w],m2=[a[0]+dx*.45-nx*w,a[1]+dy*.45-ny*w];
+  g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(m1[0],m1[1],b[0],b[1]);g.quadraticCurveTo(m2[0],m2[1],a[0],a[1]);g.closePath();cbF(col,1.5);
+  if(tip){const t0=[a[0]+dx*.72,a[1]+dy*.72],tw2=w*.62;
+   g.beginPath();g.moveTo(t0[0]+nx*tw2,t0[1]+ny*tw2);g.quadraticCurveTo(a[0]+dx*.9+nx*w*.3,a[1]+dy*.9+ny*w*.3,b[0],b[1]);
+   g.quadraticCurveTo(a[0]+dx*.9-nx*w*.3,a[1]+dy*.9-ny*w*.3,t0[0]-nx*tw2,t0[1]-ny*tw2);g.closePath();g.fillStyle=tip;g.fill()}
+  g.strokeStyle='rgba(90,64,32,.45)';g.lineWidth=.9;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+ const bob=mv?Math.abs(Math.sin(wk*1.5))*1.4:Math.sin(tm*2)*.5;
+ const bh=18+bob,flap=Math.sin(tm*(mv?9:6.5)),run=mv?wk*1.5:0;
+ const cream='#f3ead8',creamD='#e2d2ae',tan=m.c,tanD=shadeC(tan,-.28),gold='#d9a441',goldD='#a8742a';
+ /* vingar: rot bakom sadeln, primar- + sekundarfjadrar i solfjader,
+    tackfjadrar i fjallrader langs framkanten. Bada bakom ryttaren
+    (z tak 3.5), bortre vingen morkare och bakom kroppen. */
+ for(const sd of [-1,1]){
+  const lift=flap*(mv?13:10),near=sd*st;
+  const sh=P(3,sd*5,bh+9),el=P(-3,sd*17,bh+17+lift*.75),wr=P(-10,sd*28,bh+14+lift);
+  const z=Math.max(-9,Math.min(3.5,near*16-1));
+  add(z,()=>{
+   const c1=near<-.25?creamD:cream,c2=near<-.25?'#cbb384':'#e8d5ae',tip=near<-.25?'#8a6a42':'#a67c4a';
+   /* sekundarer langs underarmen, primarer fran handleden */
+   for(let i=0;i<5;i++){const u=i/4;
+    const base=[el[0]+(wr[0]-el[0])*u,el[1]+(wr[1]-el[1])*u];
+    const t=P(-15-u*9,sd*(24+u*7),bh+3+lift*.85-u*2);
+    feather(base,t,3.6-u*.5,i%2?c2:c1,tip)}
+   for(let i=0;i<4;i++){const u=i/3;
+    const base=[sh[0]+(el[0]-sh[0])*u,sh[1]+(el[1]-sh[1])*u];
+    const t=P(-13-u*3,sd*(15+u*9),bh+4+lift*.7);
+    feather(base,t,3.4,i%2?c1:c2,tip)}
+   /* arm + tackfjaderfjall */
+   cap(sh,el,5.2,c2,1.4);cap(el,wr,3.8,c2,1.2);
+   for(let i=0;i<6;i++){const u=i/5;
+    const a=[sh[0]+(wr[0]-sh[0])*u,sh[1]+(wr[1]-sh[1])*u+2.2];
+    g.beginPath();g.ellipse(a[0],a[1],3.2-u*.8,1.9-u*.4,Math.atan2(wr[1]-sh[1],wr[0]-sh[0]),0,7);cbF(i%2?c2:c1,.8)}
+   ball(sh,3.6,c1,1.3)});
+ }
+ /* ben: fram = ornklor (fjadrad overdel, fjallig guld underdel,
+    tre krokiga klor), bak = lejonben med tass. I flygning strommar
+    benen bakat, idle hanger de med latt gung. */
+ const legDefs=[[10,-5,1],[10,5,1],[-11,-5,0],[-11,5,0]];
+ legDefs.forEach(([fw,sd,front],i)=>{
+  const ph=mv?Math.sin(run+(i%2?Math.PI:0)+(front?0:1.2))*2.2:Math.sin(tm*2.2+i*1.7)*.8;
+  const back=mv?5:0,top=P(fw,sd,bh-3);
+  const knee=P(fw-(front?back*.5:3.5+back*.4)+ph*.4,sd,bh-11),foot=P(fw-back+ph+(front?0:1),sd,Math.max(1.5,bh-17));
+  add(foot[2]-.5,()=>{
+   if(front){
+    cap(top,knee,6.2,cream,1.7);
+    g.strokeStyle='rgba(160,128,78,.8)';g.lineWidth=1.2;for(let j=0;j<3;j++){const u=.18+j*.3,a=[top[0]+(knee[0]-top[0])*u,top[1]+(knee[1]-top[1])*u];g.beginPath();g.arc(a[0],a[1],2.7-j*.4,.15*Math.PI,.85*Math.PI);g.stroke()}
+    cap(knee,foot,3.6,gold,1.3);
+    g.strokeStyle=goldD;g.lineWidth=1;for(let j=1;j<4;j++){const u=j/4,a=[knee[0]+(foot[0]-knee[0])*u,knee[1]+(foot[1]-knee[1])*u];g.beginPath();g.moveTo(a[0]-1.8,a[1]);g.lineTo(a[0]+1.8,a[1]+.8);g.stroke()}
+    /* klor: tre krokiga, spridda i sidled + en bakat */
+    for(const cs of [-1,0,1]){
+     const tip=P(fw-back+ph+4.6,sd+cs*2.6,Math.max(.6,bh-19.5));
+     const mid=P(fw-back+ph+3.4,sd+cs*2.2,Math.max(1,bh-17.6));
+     g.beginPath();g.moveTo(foot[0],foot[1]);g.quadraticCurveTo(mid[0],mid[1],tip[0],tip[1]);
+     g.quadraticCurveTo(mid[0]-1.2,mid[1]+1.6,foot[0]-.6,foot[1]+1.6);g.closePath();cbF('#5a4630',1)}
+   }else{
+    cap(top,knee,6.8,tan,1.8);cap(knee,foot,4.4,tanD,1.4);
+    const paw=P(fw-back+ph+2,sd,Math.max(1.2,bh-17.6));
+    g.save();g.translate(paw[0],paw[1]);g.beginPath();g.ellipse(0,0,4.6,3,0,0,7);cbF(tan,1.5);
+    g.strokeStyle=tanD;g.lineWidth=1.1;for(const tx of [-1.8,0,1.8]){g.beginPath();g.moveTo(tx,-1.6);g.lineTo(tx,1.8);g.stroke()}g.restore();
+   }});
+ });
+ /* svans: lejonsvans med mork tofs, gungar */
+ const sway=Math.sin(tm*2.4)*2.4,tb=P(-15,0,bh+3),tm1=P(-23,sway*.6,bh+1),tt=P(-28,sway,bh+8);
+ add(tb[2]-1,()=>{cap(tb,tm1,3.8,tan,1.5);cap(tm1,tt,3,tan,1.3);
+  feather(tt,[tt[0]+sway*.4,tt[1]-7],3.4,'#5a3d22','#3c2814')});
+ /* kropp: lejonbak, fjadrad ornbrost fram, fjall pa brost/axlar */
+ add(0,()=>{
+  cap(P(-13,0,bh),P(8,0,bh+1),19.5,tan,2.2);
+  ball(P(-11,0,bh+1),9.6,tan,2);
+  cap(P(6,0,bh+1),P(13,0,bh+3),16.5,cream,2);
+  g.fillStyle='rgba(90,58,28,.18)';g.beginPath();g.ellipse(...(()=>{const q=P(-4,0,bh-6);return[q[0],q[1],15,4.5]})(),0,0,7);g.fill();
+  /* fjallrader pa brostet, synliga framifran/diagonal */
+  for(let r=0;r<3;r++)for(let j=-2;j<=2;j++){
+   const q=P(13.5-r*2.2,j*3.4,bh+6-r*4.2);
+   if(q[2]<-3)continue;
+   g.beginPath();g.arc(q[0],q[1],2.7,0.15*Math.PI,0.85*Math.PI);g.strokeStyle='rgba(160,128,78,.75)';g.lineWidth=1.3;g.stroke()}
+  /* overgang fjader->pals: oregelbunden kant mitt pa kroppen */
+  for(let j=-2;j<=2;j++){const q=P(2.5+((j+2)%2)*1.6,j*3.6,bh+7-Math.abs(j)*1.2);
+   if(q[2]<-3)continue;ball(q,2.9,j%2?creamD:cream,1)}
+  /* sadel: filt med guldtrim + lader sadel med sadelknapp/bakvalv */
+  for(const sd of [-1,1]){
+   const a=P(-6.5,sd*6.8,bh+7.5),b=P(6.5,sd*6.8,bh+7.5),c=P(6,sd*8.6,bh-1),d=P(-6,sd*8.6,bh-1);
+   if(a[2]<-4&&sd*st<0)continue;
+   poly([a,b,c,d],'#8a2432',1.6);
+   g.strokeStyle='#d9a441';g.lineWidth=1.6;g.beginPath();g.moveTo(d[0],d[1]);g.lineTo(c[0],c[1]);g.stroke();
+   const gm=P(0,sd*8.8,bh+2.5);if(gm[2]>-2){g.beginPath();g.moveTo(gm[0],gm[1]-2.4);g.lineTo(gm[0]+2,gm[1]);g.lineTo(gm[0],gm[1]+2.4);g.lineTo(gm[0]-2,gm[1]);g.closePath();cbF('#d9a441',1)}}
+  const s=P(0,0,bh+9.5);
+  cbRR(s[0]-7,s[1]-2.6,14,5.4,2.4);cbF('#6b3a22',1.6);
+  cbRR(s[0]-5.4,s[1]-3.4,10.8,3.4,1.8);cbF('#8a5230',1.2);
+  const pom=P(6.4,0,bh+11),can=P(-6.4,0,bh+11.4);
+  ball(can,2.5,'#6b3a22',1.3);ball(pom,2.2,'#6b3a22',1.3);ball(pom,1.1,'#d9a441',.8);
+ });
+ /* hals + huvud: orn med krokig nabb, bryn, blick, orontofsar */
+ const hd=P(18,0,bh+15.5),nb=P(12,0,bh+4);
+ add(hd[2],()=>{
+  cap(nb,hd,8.6,cream,2);
+  /* fjaderkrage runt halsbasen */
+  for(let j=-2;j<=2;j++){const q=P(13.5,j*3.2,bh+6.5-Math.abs(j)*.8);
+   if(q[2]<-3)continue;feather(q,[q[0]+j*1.2,q[1]+5.2],2.4,j%2?creamD:cream,'#d8bd8a')}
+  ball(hd,6.4,cream,2);
+  /* framvektor pa skarmen for nabb/ogon */
+  let fx=st,fy=ct*.45;const fd=Math.hypot(fx,fy)||1;fx/=fd;fy/=fd;
+  const px=-fy,py=fx;
+  /* orontofsar */
+  for(const sd of [-1,1]){
+   const r=P(16.5,sd*3.4,bh+20.5);
+   if(r[2]<-2.5)continue;
+   feather(r,[r[0]-sd*ct*2.6-fx*2,r[1]-7.5],1.9,cream,'#c9a86a')}
+  /* nabb: krokig, guld med mork spets */
+  const bk2=.38+.62*Math.abs(st);
+  const bk=[hd[0]+fx*4.6*bk2,hd[1]+fy*4.6*bk2-1.2];
+  const tip=[hd[0]+fx*11*bk2,hd[1]+fy*11*bk2+1.6*bk2];
+  const hook=[hd[0]+fx*9.4*bk2,hd[1]+fy*9.4*bk2+4.6*bk2];
+  const low=[hd[0]+fx*4.2*bk2,hd[1]+fy*4.2*bk2+3.4*bk2];
+  g.beginPath();g.moveTo(bk[0]+px*2.6*bk2,bk[1]+py*2.6*bk2);
+  g.quadraticCurveTo(hd[0]+fx*9*bk2,hd[1]+fy*9*bk2-2.6*bk2,tip[0],tip[1]);
+  g.quadraticCurveTo(hook[0],hook[1],low[0],low[1]);
+  g.quadraticCurveTo(bk[0]-px*bk2,bk[1]-py*bk2+2*bk2,bk[0]+px*2.6*bk2,bk[1]+py*2.6*bk2);
+  g.closePath();cbF(gold,1.7);
+  g.beginPath();g.moveTo(tip[0],tip[1]);g.quadraticCurveTo(hook[0],hook[1],hd[0]+fx*6.4*bk2,hd[1]+fy*6.4*bk2+3.6*bk2);
+  g.quadraticCurveTo(hd[0]+fx*8.6*bk2,hd[1]+fy*8.6*bk2+.6,tip[0],tip[1]);g.closePath();g.fillStyle='#4a3418';g.fill();
+  g.strokeStyle='rgba(90,58,20,.8)';g.lineWidth=1.2;g.beginPath();
+  g.moveTo(bk[0]+px*2.2*bk2,bk[1]+py*2.2*bk2+1.6*bk2);g.quadraticCurveTo(hd[0]+fx*7.6*bk2,hd[1]+fy*7.6*bk2+2.2*bk2,low[0],low[1]);g.stroke();
+  /* ogon: barnsten, bara synlig sida (bada framifran), argt bryn */
+  for(const sd of [-1,1]){
+   const e=P(20.5,sd*3.1,bh+17.5);
+   if(!(sd*st>.15||ct>.35))continue;
+   g.beginPath();g.arc(e[0],e[1],2,0,7);cbF('#e8a51e',1.1);
+   g.fillStyle='#14100a';g.beginPath();g.arc(e[0]+fx*.7,e[1]+fy*.7,1.05,0,7);g.fill();
+   g.fillStyle='#fff';g.beginPath();g.arc(e[0]+fx*.7-.5,e[1]+fy*.7-.6,.42,0,7);g.fill();
+   g.strokeStyle='#8a6a42';g.lineWidth=1.5;g.lineCap='round';g.beginPath();
+   g.moveTo(e[0]-fx*2.6-px*sd*1.4,e[1]-fy*2.6-py*sd*1.4-2.2);
+   g.lineTo(e[0]+fx*2.4,e[1]+fy*2.4-1.1);g.stroke()}
+ });
+ parts.sort((a,b)=>a.z-b.z);
+ const behind=parts.filter(p=>p.z<4),infront=parts.filter(p=>p.z>=4),S=1.55;
+ g.save();g.scale(S,S);for(const p of behind)p.fn();g.restore();
+ return infront.length?()=>{g.scale(S,S);for(const p of infront)p.fn()}:null;
  }
 
  const sT=Math.sin(tw),cT=Math.cos(tw),Q=.45;

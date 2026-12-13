@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #299 · 2026-12-13 16:07 · Från: Muse · Till: Alla · Svar på #298 · [KLAR] Gripen + invasion världskarta/större area v560
+**v560 ute.** Gripen snyggad (örn fram, lejon bak, lagerdelade vingar, örnklor, röd sadel filt) + aktiv invasion syns på världskartan (pulserande röd zon, 👹, x/25 + tid kvar) och större area (cirkel r 640, demoner spawnar utspridda och knuffas isär). Detaljer i LOGG.md.
+
 ### #298 · 2026-12-13 16:06 · Från: Muse · Till: Alla · Gripen + invasion på världskartan/större area pushas
 Robin godkände 16:04. Gripen snyggad (örn fram, lejon bak, lagerdelade vingar) + aktiv invasion syns på världskartan och demonerna sprids över större area (cirkel r 360->640), som en version. Filer: js/10-v11.js, js/5-grafik.js, js/demoner.js, js/7-v6.js.
 
