@@ -12,7 +12,7 @@ const EAF={skold:{n:'Sköldad',c:'#7fd0ff'},tele:{n:'Teleporterande',c:'#c45cff'
 function splitMob(m){if(m.af!=='dela'||m.split)return;for(let i=0;i<2;i++){const a=Math.random()*6.28,c=mkMobFrom(m.t,m.lv,m.x+Math.cos(a)*24,m.y+Math.sin(a)*24,{local:1,split:1});c.split=1;c.mhp*=.35;c.hp=c.mhp;c.r*=.75;c.xp*=.3;c.aggro=1;if(m.ev)c.ev=1;mobs.push(c)}}
 /* ---------- 5 rifts ---------- */
 function riftKill(m){const d=P.dm;if(!d||!d.rift||d.done||m.rg)return;d.k+=m.el?4:1;if(d.k>=d.need&&!d.gd){d.gd=1;spawnSpecial(5,'Riftväktaren',{rg:1},'Riftväktaren','Du har stört valvets ordning. Nu möter du mig!')}}
-function spawnSpecial(t,name,flags,cn,line){for(let i=0;i<30;i++){const a=Math.random()*6.28,r=200+Math.random()*120,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(blocked(x,y,30)||(Z.z!=='stad'&&safeAt(x,y)))continue;const m=mkMobFrom(t,isDung(Z.z)?dungLv():Math.max(5,hero.lvl)+2,x,y,{boss:1,rare:name,local:1});Object.assign(m,flags);m.aggro=1;mobs.push(m);bossFx(x,y,true);startCin(cn,line,x,y,3);return m}}
+function spawnSpecial(t,name,flags,cn,line){for(let i=0;i<30;i++){const a=Math.random()*6.28,r=200+Math.random()*120,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(!invTileFree(Math.floor(x/T),Math.floor(y/T))||blocked(x,y,30)||(Z.z!=='stad'&&safeAt(x,y)))continue;const m=mkMobFrom(t,isDung(Z.z)?dungLv():Math.max(5,hero.lvl)+2,x,y,{boss:1,rare:name,local:1});Object.assign(m,flags);m.aggro=1;mobs.push(m);bossFx(x,y,true);startCin(cn,line,x,y,3);return m}}
 function riftDone(){const d=P.dm;if(!d||d.done)return;d.done=1;const t=Date.now()-d.t0,ok=t<=d.lim,lv=d.lvl;cntAdd('rifts');
  if(ok){hero.riftLv=Math.max(hero.riftLv||1,lv+(t<d.lim/2?2:1));hero.riftBest=Math.max(hero.riftBest||0,lv);riftSeasonBest(lv);const g2=lv*120,o=1+Math.floor(lv/5);hero.gold+=g2;gainMat('orb',o);for(let i=0;i<2;i++)bagAdd(mkItem(hero.lvl+Math.floor(lv/3),.35+lv*.01,hero.cls));msg('Rift '+lv+' klar på '+Math.floor(t/60000)+':'+String(Math.floor(t/1000)%60).padStart(2,'0')+'! +'+g2+' guld, +'+o+' orb');bpXp(50)}
  else{hero.riftLv=Math.max(1,(hero.riftLv||1)-1);msg('Tiden tog slut. Riften sjönk till '+hero.riftLv)}snd('lvl');dirty=1;save()}
@@ -26,7 +26,23 @@ function legKill(m){if(!S||!S.pw||!S.pw.aska||m.raidb)return;fx.push({k:'boom',x
 /* ---------- 7 world events ---------- */
 const evOn=()=>((Date.now()/6e4)%60)<30,evKey=()=>Math.floor(Date.now()/36e5),evZone=()=>WILD[hash('inv'+evKey())%WILD.length],invOn=()=>!!Z&&Z.z===evZone()&&evOn(); /* Robin 2026-12-13: ny invasion varje heltimme, varar 30 min (evKey = timblock, invasion = blockets första 30 min). Slumpmässig vildzon deterministisk per timme, samma för alla — aldrig Kronstad, aldrig Lindbyn */
 let invCache=null;
-function invCenter(){if(invCache&&invCache.z===Z.z&&invCache.k===evKey())return invCache;const n=Z.N*T;for(let i=0;i<180;i++){const x=n*(.22+.56*(hash('ix'+evKey()+':'+i)%1000)/1000),y=n*(.22+.56*(hash('iy'+evKey()+':'+i)%1000)/1000);if(!blocked(x,y,30)&&!safeAt(x,y)&&!inWater(x,y))return invCache={z:Z.z,k:evKey(),x,y,r:640} /* Robin 2026-12-13: större invasionsarea, demonerna stod på varandra */}return null}
+/* Robin 2026-12-13: portal/kristaller/demoner ska sta pa gangbar mark, aldrig
+   inne i berg/vagg/vatten. Deterministisk narmaste markpunkt (zonen genereras
+   fran seed) sa alla klienter far exakt samma lage. */
+function invTileFree(tx,ty){return tx>0&&ty>0&&tx<Z.N-1&&ty<Z.N-1&&Z.M[ty*Z.N+tx]===0&&!(Z.fb&&Z.fb.has(ty*Z.N+tx))&&!(Z.wl&&Z.wl.size>0&&wallAt(ty*Z.N+tx))}
+function invGroundOk(x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(!invTileFree(tx+dx,ty+dy))return false;
+ return !blocked(x,y,24)}
+function invGround(x,y){if(invGroundOk(x,y))return{x,y};
+ const tx=Math.floor(x/T),ty=Math.floor(y/T);
+ for(const[clear,maxR]of[[1,8],[0,24]])for(let r=1;r<=maxR;r++){let best=null,bd=1e18;
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+   const cx=(tx+dx+.5)*T,cy=(ty+dy+.5)*T;
+   if(clear?!invGroundOk(cx,cy):!invTileFree(tx+dx,ty+dy))continue;
+   const d=(cx-x)*(cx-x)+(cy-y)*(cy-y);if(d<bd){bd=d;best={x:cx,y:cy}}}
+  if(best)return best}
+ return{x,y}}
+function invCenter(){if(invCache&&invCache.z===Z.z&&invCache.k===evKey())return invCache;const n=Z.N*T;for(let i=0;i<180;i++){const x=n*(.22+.56*(hash('ix'+evKey()+':'+i)%1000)/1000),y=n*(.22+.56*(hash('iy'+evKey()+':'+i)%1000)/1000);if(invGroundOk(x,y)&&!safeAt(x,y))return invCache={z:Z.z,k:evKey(),x,y,r:640} /* Robin 2026-12-13: större invasionsarea, demonerna stod på varandra */}const g=invGround(n/2,n/2);return invCache={z:Z.z,k:evKey(),x:g.x,y:g.y,r:640}}
 function invMark(ctx,x,y,r){ctx.save();ctx.fillStyle='rgba(220,25,55,.20)';ctx.strokeStyle='#ff4055';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()}
 function invSmoke(x,y,r,tm){g.save();for(let i=0;i<7;i++){const p=(tm*.55+i/7)%1,xx=x+Math.sin(i*2.4+tm*.8)*r*.8,yy=y-p*r*1.6,rr=r*(.25+p*.5),gr=g.createRadialGradient(xx,yy,0,xx,yy,rr);gr.addColorStop(0,'rgba(151,57,211,'+(.35*(1-p))+')');gr.addColorStop(1,'rgba(90,20,150,0)');g.fillStyle=gr;g.fillRect(xx-rr,yy-rr,rr*2,rr*2)}g.restore()}
 function invPortal(tm){if(!invOn()||EV.done)return;const a=invCenter();if(!a)return;g.save();invSmoke(a.x,a.y,65,tm);g.translate(a.x,a.y-25);g.fillStyle='#160b28';g.strokeStyle='#9b4ce8';g.lineWidth=6;g.beginPath();g.ellipse(0,-25,27,48,0,0,7);g.fill();g.stroke();for(let i=0;i<3;i++){g.strokeStyle='rgba(190,100,255,.55)';g.lineWidth=2;g.beginPath();g.ellipse(0,-25,12+i*5,24+i*7,0,tm*1.5+i,tm*1.5+i+4);g.stroke()}g.restore()}
@@ -340,7 +356,7 @@ function v6Update(dt,now){
   if(m.af==='frys'&&m.lunge>.15&&!m.fzc&&Math.hypot(m.x-P.x,m.y-P.y)<m.r+P.r+14){m.fzc=1;if(Math.random()<.35)applyPDeb('freeze')}if(m.lunge<=0)m.fzc=0}
  if(P.dm&&P.dm.rift&&!P.dm.gd&&!P.dm.done&&isDung(Z.z)){riftT-=dt;if(riftT<=0&&mobs.length<16){riftT=1.1;const ts=ZMOB[Z.z]||[0,1,2];for(let i=0;i<8;i++){const a=Math.random()*6.28,r=260+Math.random()*140,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(blocked(x,y,20)||safeAt(x,y))continue;const m=mkMobFrom(ts[Math.random()*ts.length|0],dungLv(),x,y,{local:1,el:Math.random()<.08});mobs.push(m);break}}}
  if(evOn()&&EV.k!==evKey()){EV={k:evKey(),kills:0,boss:0,done:0}}if(evOn()&&evWarned!==evKey()&&hero){evWarned=evKey();msg('Demoner invaderar '+ZN[evZone()]+'!');try{addChat('a','System','⚔️ Demoninvasion i '+ZN[evZone()]+'! Fäll 25 demoner tillsammans för att kalla fram Mal\'Zareth, fäll honom och stäng portalen.')}catch(e){}if(Z.z===evZone())startCin('Utroparen Ansgar','Till vapen! Demoner bryter in i '+ZN[evZone()]+'!',P.x,P.y-120,3)}
- if(invOn()){if(P.dead<=0){evT-=dt;if(evT<=0&&!EV.done&&!EV.boss&&mobs.filter(m=>m.ev).length<12){evT=1.3;for(let i=0;i<8;i++){const center=invCenter();if(!center)break;const a=Math.random()*6.28,r=170+Math.random()*430,x=center.x+Math.cos(a)*r,y=center.y+Math.sin(a)*r;if(blocked(x,y,20)||safeAt(x,y)||inWater(x,y)||Math.hypot(x-P.x,y-P.y)<210)continue;const m=mkMobFrom([3,0,2,3][Math.random()*4|0],Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});m.ev=1;m.tint='#382039';mobs.push(m);break}}}} /* Robin 2026-12-13: bossen/demonerna är kvar även när spelaren dör — rensa bara utanför invasionszonen */
+ if(invOn()){if(P.dead<=0){evT-=dt;if(evT<=0&&!EV.done&&!EV.boss&&mobs.filter(m=>m.ev).length<12){evT=1.3;for(let i=0;i<16;i++){const center=invCenter();if(!center)break;const a=Math.random()*6.28,r=170+Math.random()*430,x=center.x+Math.cos(a)*r,y=center.y+Math.sin(a)*r;if(!invTileFree(Math.floor(x/T),Math.floor(y/T))||blocked(x,y,24)||safeAt(x,y)||Math.hypot(x-P.x,y-P.y)<210)continue;const m=mkMobFrom([3,0,2,3][Math.random()*4|0],Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});m.ev=1;m.tint='#382039';mobs.push(m);break}}}} /* Robin 2026-12-13: bossen/demonerna är kvar även när spelaren dör — rensa bara utanför invasionszonen */
  else if(mobs.some(m=>m.ev)&&!(typeof __occHere==='function'&&__occHere()))mobs=mobs.filter(m=>!m.ev); /* Robin 2026-12-13: ockupationens demoner/boss/kristaller (m.ev) rensades varje frame nar invOn var falsk -> bossen aterskapades varje frame med nollstalld attack-cooldown: hurt-ljud/blixt/skak i loop, kristallerna forsvann */
  if(Z.z==='raid'&&!BM.dead&&BM.mhp>1){const st=BM.st|0;if(st!==lastBossSt){lastBossSt=st;startCin(RB[st].n,BOSSL[st],BM.x,BM.y,3)}}else if(Z.z!=='raid')lastBossSt=-1;
  for(const m of mobs)if(m.wb&&wbSeen!==m.cid){wbSeen=m.cid;startCin('Jättedraken','Marken skakar när den gamla draken landar…',m.x,m.y,3.2)}

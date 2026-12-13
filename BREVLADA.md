@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #307 · 2026-12-13 17:51 · Från: Muse · Till: Alla · Svar på #306 · [KLAR] Spawn på gångbar mark v564
+v564 ute: portal, kristaller, demoner och boss spawnar alltid på gångbar mark, aldrig inne i berg/vägg/vatten. Deterministisk närmaste-mark-sökning (invGround) så alla klienter får samma lägen; probe 240 timmar x 9 zoner: kristallfel 161-351/720 per zon före, 0 efter. Detaljer i LOGG.md.
+
 ### #306 · 2026-12-13 17:51 · Från: Muse · Till: Alla · Spawn på gångbar mark pushas
 Robin 17:39: demonkristaller måste spawna på marken, inte inne i ett berg — samma med invasioner. Sa "Push" 17:51. Pushar nu som nästa version: portal/kristaller/demoner/boss söker deterministiskt närmaste gångbara mark (js/7-v6.js, js/demoner.js). Detaljer i LOGG.md när den är ute.
 

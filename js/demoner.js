@@ -1688,8 +1688,15 @@ const bossDoc=()=>{const d=I2.doc;if(!d)return null;const o=occ();return o||(d.k
 function centerFor(k){ /* samma deterministiska plats som invCenter (v525) för godtyckligt tillfälle */
  if(!Z)return null;const n=Z.N*T;
  for(let i=0;i<180;i++){const x=n*(.22+.56*(hash('ix'+k+':'+i)%1000)/1000),y=n*(.22+.56*(hash('iy'+k+':'+i)%1000)/1000);
-  if(!blocked(x,y,30)&&!safeAt(x,y)&&!inWater(x,y))return{x,y,r:640}}
- return{x:n/2,y:n/2,r:640}}
+  if(invGroundOk(x,y)&&!safeAt(x,y))return{x,y,r:640}}
+ const g=invGround(n/2,n/2);return{x:g.x,y:g.y,r:640}}
+/* kristallernas lage: 380 px fran portalen, flyttad till narmaste gangbara
+   mark om punkten ligger i berg/vagg/vatten (Robin 2026-12-13). Samma lage
+   for spawn och kartmarkorer, deterministiskt for alla klienter. */
+const crPosCache={};
+function crystalPos(c,i){const key=Z.z+':'+Math.round(c.x)+':'+Math.round(c.y)+':'+i;
+ if(crPosCache[key])return crPosCache[key];
+ const a=i*2.1+.6;return crPosCache[key]=invGround(c.x+Math.cos(a)*380,c.y+Math.sin(a)*380)}
 const curCenter=()=>{const o=occHere();if(o)return centerFor(o.k);if(invOn())return invCenter()||centerFor(evKey());return null};
 const bossDead=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return o.boss===2;return d.k===evKey()&&d.boss===2};
 const portalClosed=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return !!o.closed;return d.k===evKey()&&!!d.closed};
@@ -1973,21 +1980,21 @@ function inv2OccCheck(){const d=I2.doc;if(!d||!db)return;
 function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
  /* kristaller */
  if(!I2.crSpawned||I2.crSpawned!==o.k){I2.crSpawned=o.k;
-  for(let i=0;i<3;i++){if(o.cr[i]<=0)continue;const a=i*2.1+.6;
-   const x=c.x+Math.cos(a)*380,y=c.y+Math.sin(a)*380;
+  for(let i=0;i<3;i++){if(o.cr[i]<=0)continue;
+   const{x,y}=crystalPos(c,i);
    const m=mkMobFrom(5,Math.max(5,hero.lvl),x,y,{local:1});m.dk='kristall';m.crIdx=i;m.ev=1;
    m.rare='Demonkristall';m.r=24;m.sp=0;m.dmg=0;m.mhp=4000;m.hp=o.cr[i];m.xp=0;mobs.push(m)}}
  for(const m of mobs)if(m.dk==='kristall'&&!m.dead&&o.cr[m.crIdx]<m.hp)m.hp=Math.max(1,o.cr[m.crIdx]);
  /* boss återkommer */
  if(o.boss===1&&!mobs.some(m=>m.evb&&!m.dead)&&P.dead<=0&&!(I2.bossDownK==='occ'+o.k&&Date.now()-I2.bossDownAt<8000)){
-  const m=mkMobFrom(3,Math.max(5,hero.lvl)+2,c.x+120,c.y,{boss:1,rare:"Mal'Zareth",local:1});
+  const bp=invGround(c.x+120,c.y);const m=mkMobFrom(3,Math.max(5,hero.lvl)+2,bp.x,bp.y,{boss:1,rare:"Mal'Zareth",local:1});
   m.ev=1;m.evb=1;demonize(m,'malzareth');if(o.bmhp){m.mhp=o.bmhp;m.hp=o.bhp||o.bmhp}
   m.aggro=1;mobs.push(m)}
  /* demonvågor under ockupation */
  I2.occSpawnT-=dt;
  if(I2.occSpawnT<=0&&P.dead<=0&&mobs.filter(m=>m.ev&&m.dk!=='kristall').length<10){I2.occSpawnT=3.5; /* lugnare refill, Robin 2026-12-13 */
-  for(let i=0;i<8;i++){const a=Math.random()*6.28,r=190+Math.random()*410,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;
-   if(blocked(x,y,20)||inWater(x,y)||Math.hypot(x-P.x,y-P.y)<280)continue;
+  for(let i=0;i<16;i++){const a=Math.random()*6.28,r=190+Math.random()*410,x=c.x+Math.cos(a)*r,y=c.y+Math.sin(a)*r;
+   if(!invTileFree(Math.floor(x/T),Math.floor(y/T))||blocked(x,y,24)||Math.hypot(x-P.x,y-P.y)<280)continue;
    const m=mkMobFrom(3,Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});
    m.ev=1;demonize(m,DKINDS[Math.random()*DKINDS.length|0]);mobs.push(m);break}}}
 /* invasionens kill-räknare speglas till inv2-dokumentet (för ockupationsbeslut) */
@@ -2029,8 +2036,8 @@ window.__invZoneTimer=x=>{try{const o=occHere();let txt=null;
    invMark(x,px(c.x),px(c.y),px(c.r));
    x.save();x.textAlign='center';x.textBaseline='middle';
    x.font='26px sans-serif';x.fillText('🔮',px(c.x),px(c.y));
-   for(let i=0;i<3;i++){if(!o.cr||o.cr[i]<=0)continue;const a=i*2.1+.6,
-    cx=px(c.x+Math.cos(a)*380),cy=px(c.y+Math.sin(a)*380);
+   for(let i=0;i<3;i++){if(!o.cr||o.cr[i]<=0)continue;const cp=crystalPos(c,i),
+    cx=px(cp.x),cy=px(cp.y);
     x.beginPath();x.moveTo(cx,cy-11);x.lineTo(cx+8,cy);x.lineTo(cx,cy+11);x.lineTo(cx-8,cy);
     x.closePath();x.fillStyle='#b45cff';x.fill();
     x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}
@@ -2087,8 +2094,8 @@ mini=function(){_mini0();const oh=occHere();if(!oh)return;const c=curCenter();if
     TypeError som svaldes av try/catch, cirkeln ritades aldrig. */
  try{const mp=miniPos(),tx=mp.x/T,ty=mp.y/T,k=208/40;
   invMark(mc,(c.x/T-tx)*k+104,(c.y/T-ty)*k+104,c.r/T*k);
-  mc.save();for(let i=0;i<3;i++){if(!oh.cr||oh.cr[i]<=0)continue;const a=i*2.1+.6,
-   dx=(c.x+Math.cos(a)*380)/T*k-tx*k+104,dy=(c.y+Math.sin(a)*380)/T*k-ty*k+104;
+  mc.save();for(let i=0;i<3;i++){if(!oh.cr||oh.cr[i]<=0)continue;const cp=crystalPos(c,i),
+   dx=cp.x/T*k-tx*k+104,dy=cp.y/T*k-ty*k+104;
    if(dx<-10||dx>218||dy<-10||dy>218)continue;
    mc.beginPath();mc.moveTo(dx,dy-7);mc.lineTo(dx+5,dy);mc.lineTo(dx,dy+7);mc.lineTo(dx-5,dy);
    mc.closePath();mc.fillStyle='#b45cff';mc.fill();
@@ -2136,7 +2143,7 @@ const _fixHero0=fixHero;
 fixHero=function(h){const n=_fixHero0(h);if(n&&h&&h.inv&&typeof h.inv==='object')
  n.inv={p:Math.max(0,Math.min(2500,num(h.inv.p)|0)),done:num(h.inv.done)|0,occDone:num(h.inv.occDone)|0,gmRev:num(h.inv.gmRev)|0};
  return n};
-I2.center=curCenter;window.INV2=I2; /* för test/probe */
+I2.center=curCenter;I2.centerFor=centerFor;I2.crystalPos=crystalPos;I2.ground=invGround;window.INV2=I2; /* för test/probe */
 })();
 
 /* ================= GM-system: demoninvasionens belöningar (v535, Robin 2026-12-13) =================
