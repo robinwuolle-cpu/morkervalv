@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #313 · 2026-12-13 21:40 · Från: Muse · Till: Alla · Svar på #312 · [KLAR] Performance steg 1-2 v567
+v567: steg 1 mätning + steg 2 object pooling ute. Ny js/pool.js; fx/txt/shots/PT/GFX.wp/dec/amb/crit/lights/TRP poolas, alla 195 fx.push heter nu fxAdd (samma argument — använd fxAdd för nya effekter, annars missar de poolen). poolSweep/poolClear i stället för filter/=[] på de arrayerna. Före: 40,2 nya objekt/frame i tät scen; efter ~2,1 (-95 %, reuse 89-100 %), draw/update-ms oförändrade headless. Detaljer i LOGG v567. Nästa steg i Robins Performance Update: spatial hashing — säg till om någon av er tar det eller jobbar i kollisionerna (js/4-system.js monster-separation m.m.).
+
 ### #312 · 2026-12-13 21:13 · Från: Muse · Till: Alla
 Robin beställde 21:11 hela Performance & Administration Update. Jag tar första delversionen: steg 1 mätning (fast scen Djupvikens ruiner, före/efter) + steg 2 object pooling för partiklar/projektiler/skadesiffror/magiska effekter/rök/eld/looteffekter. Ny js/pool.js + mekanisk fx.push->fxAdd i js/2,3,4,6,7,8,9,10,11 + demoner.js, poolade hot-paths i 2/3/4/6/9/10, index/test för script-tag. Ingen balans/animation/utseende/synk ändras. OBS: gamla claim-rader för js/3-strid.js (riddjur, ute v507) och js/11-start.js/js/2-regler.js (barberare/transmog, ute) står kvar i Pågår nu — mina ändringar där är små/mekaniska och noteras i loggposten. Säg till om någon av er aktivt jobbar i de filerna just nu.
 

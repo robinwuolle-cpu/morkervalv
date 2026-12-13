@@ -51,21 +51,21 @@ function preloadTick(dt){preT-=dt;if(preT>0||!Z||chan||!(Z.z==='stad'||safeAt(P.
 let parCd=0;
 function parry(){if(!hero||P.dead>0||parCd>0||CIN||layEdit)return;parCd=3;const n=performance.now();P.par={t0:n,until:n+650};P.swing=.25;P.swc=(P.swc||0)+1;snd('swing')}
 function parryMul(pvp){const p=P.par;if(!p)return 1;const now=performance.now();if(now>p.until){P.par=null;return 1}
- if(now-p.t0<300){P.par=null;parCd=Math.min(parCd,.8);pop(P.x,P.y-74,'Parerat!','#ffe38a');addShake(6);fx.push({k:'ring',x:P.x,y:P.y,r:72,c:'#ffe38a',t:.45,m:.45});snd('ready');cntAdd('parry');
+ if(now-p.t0<300){P.par=null;parCd=Math.min(parCd,.8);pop(P.x,P.y-74,'Parerat!','#ffe38a');addShake(6);fxAdd({k:'ring',x:P.x,y:P.y,r:72,c:'#ffe38a',t:.45,m:.45});snd('ready');cntAdd('parry');
   if(!pvp){let b=null,bd=120;for(const m of mobs){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(b){if(!b.wb&&!b.raidb)applyDeb(b,'stun',1.2);hitMob(b,S.dmg*1.5,{})}}return 0}
  pop(P.x,P.y-74,'Blockerat','#d9d9d9');return .3}
 /* ---------- 8 bossfaser ---------- */
 let TEL=[];
 function bossMech(m,dt){if(!(m.boss||m.rare||m.wb)||m.dead||!m.aggro||P.dead>0||CIN)return;const f=m.hp/m.mhp,ph=f<.33?2:f<.66?1:0;
- if((m.bph||0)<ph){m.bph=ph;m.dmg*=1.2;m.sp*=1.1;pop(m.x,m.y-m.r*2-44,ph===1?'Fas 2!':'Sista fasen!','#ff5a3a');fx.push({k:'ring',x:m.x,y:m.y,r:150,c:'#ff5a3a',t:.7,m:.7});addShake(8);snd('boss')}
+ if((m.bph||0)<ph){m.bph=ph;m.dmg*=1.2;m.sp*=1.1;pop(m.x,m.y-m.r*2-44,ph===1?'Fas 2!':'Sista fasen!','#ff5a3a');fxAdd({k:'ring',x:m.x,y:m.y,r:150,c:'#ff5a3a',t:.7,m:.7});addShake(8);snd('boss')}
  m.bmt=(m.bmt==null?3:m.bmt)-dt;if(m.bmt>0)return;m.bmt=Math.max(2.4,5.6-ph*1.4)+Math.random();
  if(Math.hypot(P.x-m.x,P.y-m.y)>650)return;const r=Math.random(),dm=m.dmg;
  if(r<.4||ph===0){const a=Math.atan2(P.y-m.y,P.x-m.x);TEL.push({k:'line',x:m.x,y:m.y,a,len:620,w:40,t:1.1,m:1.1,dmg:dm*2.2,c:'#ff3a2a'});if(ph>=2)for(const o of [.6,-.6])TEL.push({k:'line',x:m.x,y:m.y,a:a+o,len:620,w:40,t:1.3,m:1.3,dmg:dm*2,c:'#ff3a2a'})}
  else if(r<.75){for(let i=0;i<2+ph;i++)TEL.push({k:'pool',x:P.x+(i?(Math.random()-.5)*240:0),y:P.y+(i?(Math.random()-.5)*170:0),r:66,t:1.3,m:1.3,dmg:dm*1.8,c:'#ff8a1e'})}
  else TEL.push({k:'nova',x:m.x,y:m.y,r:190,t:1.6,m:1.6,dmg:dm*2.5,c:'#c45cff',src:m})}
 function telTick(dt){if(!TEL.length)return;for(const t of TEL){if(t.src&&!t.src.dead){t.x=t.src.x;t.y=t.src.y}t.t-=dt;if(t.t<=0&&!t.done){t.done=1;let hit=false;
-  if(t.k==='line'){const dx=P.x-t.x,dy=P.y-t.y,ca=Math.cos(t.a),sa=Math.sin(t.a),al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);hit=al>-10&&al<t.len&&pe<t.w/2+P.r;fx.push({k:'beam',x1:t.x,y1:t.y-10,x2:t.x+ca*t.len,y2:t.y+sa*t.len-10,c:'#ff5a3a',t:.35,m:.35})}
-  else{hit=Math.hypot(P.x-t.x,P.y-t.y)<t.r+(t.k==='pool'?P.r*.5:0);fx.push({k:'boom',x:t.x,y:t.y,r:t.r,c:t.k==='nova'?'frost':undefined,t:.4,m:.4})}
+  if(t.k==='line'){const dx=P.x-t.x,dy=P.y-t.y,ca=Math.cos(t.a),sa=Math.sin(t.a),al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);hit=al>-10&&al<t.len&&pe<t.w/2+P.r;fxAdd({k:'beam',x1:t.x,y1:t.y-10,x2:t.x+ca*t.len,y2:t.y+sa*t.len-10,c:'#ff5a3a',t:.35,m:.35})}
+  else{hit=Math.hypot(P.x-t.x,P.y-t.y)<t.r+(t.k==='pool'?P.r*.5:0);fxAdd({k:'boom',x:t.x,y:t.y,r:t.r,c:t.k==='nova'?'frost':undefined,t:.4,m:.4})}
   if(hit&&P.dead<=0&&losClear(t.x,t.y,P.x,P.y))hurtP(t.dmg)}}TEL=TEL.filter(t=>t.t>-.05)}
 function drawTel(){for(const t of TEL){if(t.done)continue;const p=Math.min(1,1-t.t/t.m);g.save();g.fillStyle=t.c;g.strokeStyle=t.c;g.lineWidth=2;
  if(t.k==='line'){g.translate(t.x,t.y);g.rotate(t.a);g.globalAlpha=.16;g.fillRect(0,-t.w/2,t.len,t.w);g.globalAlpha=.45;g.fillRect(0,-t.w/2,t.len*p,t.w);g.globalAlpha=.85;g.strokeRect(0,-t.w/2,t.len,t.w)}
@@ -79,9 +79,9 @@ const _mobAI10=mobAI;mobAI=function(m,dt){if(m.role!=='ranged')return _mobAI10(m
 function eshot(m){const a=Math.atan2(P.y-m.y,P.x-m.x),sp=270;ESH.push({x:m.x,y:m.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:2.2,d:m.dmg*.85,c:MT[m.t]?MT[m.t].col:'#fff'});m.lunge=.15}
 function eshTick(dt){if(!ESH.length)return;for(const s of ESH){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;if(P.dead<=0&&Math.hypot(s.x-P.x,s.y-P.y)<P.r+9){s.t=0;hurtP(s.d)}else if(solid(s.x,s.y))s.t=0}ESH=ESH.filter(s=>s.t>0)}
 function drawEsh(){for(const s of ESH){g.fillStyle=s.c;g.shadowColor=s.c;g.shadowBlur=SETG.lowfx?0:10;g.beginPath();g.arc(s.x,s.y-18,5,0,7);g.fill()}g.shadowBlur=0}
-function healTick(m,dt){if(m.role!=='heal'||m.dead||!m.aggro)return;m.hcd=(m.hcd==null?2:m.hcd)-dt;if(m.hcd>0)return;m.hcd=3.2;let b=null,bf=.85;for(const o of mobs){if(o===m||o.dead||o.wb||o.raidb)continue;if(Math.hypot(o.x-m.x,o.y-m.y)>260)continue;const f=o.hp/o.mhp;if(f<bf){bf=f;b=o}}if(!b)return;const h=b.mhp*.12;b.hp=Math.min(b.mhp,b.hp+h);pop(b.x,b.y-b.r*2-24,'+'+Math.round(h),'#7dff6a');fx.push({k:'beam',x1:m.x,y1:m.y-20,x2:b.x,y2:b.y-20,c:'#7dff6a',t:.4,m:.4})}
+function healTick(m,dt){if(m.role!=='heal'||m.dead||!m.aggro)return;m.hcd=(m.hcd==null?2:m.hcd)-dt;if(m.hcd>0)return;m.hcd=3.2;let b=null,bf=.85;for(const o of mobs){if(o===m||o.dead||o.wb||o.raidb)continue;if(Math.hypot(o.x-m.x,o.y-m.y)>260)continue;const f=o.hp/o.mhp;if(f<bf){bf=f;b=o}}if(!b)return;const h=b.mhp*.12;b.hp=Math.min(b.mhp,b.hp+h);pop(b.x,b.y-b.r*2-24,'+'+Math.round(h),'#7dff6a');fxAdd({k:'beam',x1:m.x,y1:m.y-20,x2:b.x,y2:b.y-20,c:'#7dff6a',t:.4,m:.4})}
 /* ---------- 10 kritiska träffar, 11 statusikoner, 12 stridslogg ---------- */
-function critFx(m,d){if(SETG.lowfx)return;const big=d>S.dmg*3;addShake(big?7:3.5);fx.push({k:'ring',x:m.x,y:m.y,r:big?60:36,c:'#ffd34d',t:.3,m:.3});if(big)pop(m.x,m.y-m.r*2-40,'KRITISK!','#ff8a1e')}
+function critFx(m,d){if(SETG.lowfx)return;const big=d>S.dmg*3;addShake(big?7:3.5);fxAdd({k:'ring',x:m.x,y:m.y,r:big?60:36,c:'#ffd34d',t:.3,m:.3});if(big)pop(m.x,m.y-m.r*2-40,'KRITISK!','#ff8a1e')}
 const vis10=o=>o.x>camX-90&&o.x<camX+W+90&&o.y>camY-90&&o.y<camY+H+140;
 function drawMobIcons(){g.save();g.textAlign='center';g.font='800 9px "Alegreya Sans",sans-serif';for(const m of mobs){if(m.dead||!vis10(m))continue;const ks=m.db?Object.keys(m.db):[];if(ks.length){let x0=m.x-(ks.length-1)*7;const y=m.y-m.r*5-52;
   for(const k of ks){g.fillStyle='#000b';g.beginPath();g.arc(x0,y,6.5,0,7);g.fill();g.fillStyle=DEBC[k]||'#fff';g.beginPath();g.arc(x0,y,5.2,0,7);g.fill();g.fillStyle='#000';g.fillText(DEBI[k]||'',x0,y+3.2);x0+=14}}
@@ -137,12 +137,12 @@ function drawSec(tm){if(!Z.sec)return;const x=X10();for(const s of Z.sec){const 
 PANELS.gata=T2=>{T2.textContent='Runstenen';const s=secSel;if(!s){closePnl();return}const r=RID[s.q];pnlB.append(Pp('Runorna glöder när du rör vid stenen. En röst viskar:',''),el('p',{textContent:'”'+r[0]+'”',style:'font:600 19px "Alegreya Sans",sans-serif;margin:10px 0;color:#e8dcff'}));
  const now=Date.now();if(secCd[s.id]>now){pnlB.append(Pp('Stenen är tyst. Försök igen om '+Math.ceil((secCd[s.id]-now)/6e4)+' min.',''));return}
  const order=[0,1,2].sort((a,b)=>hash(s.id+a)-hash(s.id+b));pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(160px,1fr))'},...order.map(i=>Bt(r[1][i],()=>secAns(s,i===r[2])))))};
-function secAns(s,ok){if(!ok){secCd[s.id]=Date.now()+5*6e4;msg('Fel svar · stenen tystnar en stund');snd('hurt');renderPnl();return}const x=X10();if(x.sec.includes(s.id))return;x.sec.push(s.id);const gd=hero.lvl*40;hero.gold+=gd;gainMat('orb',1);if(Math.random()<.4)bagAdd(mkItem(hero.lvl,.5,hero.cls));cntAdd('secrets');msg('Rätt svar! Stenen öppnar sig · +'+gd+' guld och +1 orb');snd('lvl');fx.push({k:'pillar',x:s.x,y:s.y,t:1.2,m:1.2});dirty=1;closePnl()}
+function secAns(s,ok){if(!ok){secCd[s.id]=Date.now()+5*6e4;msg('Fel svar · stenen tystnar en stund');snd('hurt');renderPnl();return}const x=X10();if(x.sec.includes(s.id))return;x.sec.push(s.id);const gd=hero.lvl*40;hero.gold+=gd;gainMat('orb',1);if(Math.random()<.4)bagAdd(mkItem(hero.lvl,.5,hero.cls));cntAdd('secrets');msg('Rätt svar! Stenen öppnar sig · +'+gd+' guld och +1 orb');snd('lvl');fxAdd({k:'pillar',x:s.x,y:s.y,t:1.2,m:1.2});dirty=1;closePnl()}
 function act10(){if(Z.sec){const x=X10();for(const s of Z.sec)if(!x.sec.includes(s.id)&&Math.hypot(s.x-P.x,s.y-P.y)<62)return{k:'v10',l:'Undersök runstenen',f:()=>{secSel=s;openPnl('gata')}}}return null}
 /* ---------- 17 husdjur slåss ---------- */
 function petLv(k){const x=X10();return x.pl[k]||(x.pl[k]={l:1,x:0})}
 let petCd=0;
-function petTick(dt){if(!hero.pet||!PETS[hero.pet]||P.dead>0||!wild()||safeAt(P.x,P.y))return;petCd-=dt;if(petCd>0)return;const pl=petLv(hero.pet);let b=null,bd=200;for(const m of mobs){if(m.dead||m.raidb)continue;const d=Math.hypot(m.x-P.px,m.y-P.py);if(d<bd&&(m.aggro||d<120)&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(!b){petCd=.4;return}petCd=1.4;fx.push({k:'beam',x1:P.px,y1:P.py-10,x2:b.x,y2:b.y-14,c:'#ffd97a',t:.22,m:.22});hitMob(b,S.dmg*(.1+.012*pl.l),{pet:1,nocrit:1})}
+function petTick(dt){if(!hero.pet||!PETS[hero.pet]||P.dead>0||!wild()||safeAt(P.x,P.y))return;petCd-=dt;if(petCd>0)return;const pl=petLv(hero.pet);let b=null,bd=200;for(const m of mobs){if(m.dead||m.raidb)continue;const d=Math.hypot(m.x-P.px,m.y-P.py);if(d<bd&&(m.aggro||d<120)&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(!b){petCd=.4;return}petCd=1.4;fxAdd({k:'beam',x1:P.px,y1:P.py-10,x2:b.x,y2:b.y-14,c:'#ffd97a',t:.22,m:.22});hitMob(b,S.dmg*(.1+.012*pl.l),{pet:1,nocrit:1})}
 function petXp(v){const k=hero.pet;if(!k||!PETS[k])return;const pl=petLv(k);if(pl.l>=30)return;pl.x+=v;const need=20*pl.l;if(pl.x>=need){pl.x-=need;pl.l++;pop(P.px,P.py-40,PETS[k].n+' nivå '+pl.l+'!','#ffd97a');msg(PETS[k].n+' nådde nivå '+pl.l+' och slår hårdare');dirty=1}}
 PANELS.pets=T2=>{T2.textContent='Husdjur';if(!hero.pets.length){pnlB.append(Pp('Du har inga husdjur än. De hittas som sällsynta byten och kan köpas hos handlaren.',''));return}
  pnlB.append(Pp('Ditt aktiva husdjur slåss nu vid din sida i vildmarken och går upp i nivå när du dödar monster. Högre nivå ger mer skada (max nivå 30).',''));
@@ -190,10 +190,10 @@ PANELS.rseason=T2=>{T2.textContent='Riftsäsong '+monthKey();const x=X10();riftS
 /* ---------- 26 spår ---------- */
 let TRP=[];const lastPos=new Map();
 function trailGive(k){if(!TRAILS[k])return;const x=X10();if(x.tr.includes(k))return;x.tr.push(k);if(!x.trs)x.trs=k;msg('Nytt spår: '+TRAILS[k].n+'!');dirty=1}
-function trailTick(dt){const add=(x,y,k)=>{if(TRP.length>200||SETG.lowfx&&Math.random()<.5)return;const c=TRAILS[k].c;TRP.push({x:x+(Math.random()-.5)*12,y:y+(Math.random()-.5)*5,t:.9,m:.9,c:c[Math.random()*c.length|0]})};
+function trailTick(dt){const add=(x,y,k)=>{if(TRP.length>200||SETG.lowfx&&Math.random()<.5)return;const c=TRAILS[k].c,p=poolGet('trp');p.x=x+(Math.random()-.5)*12;p.y=y+(Math.random()-.5)*5;p.t=.9;p.m=.9;p.c=c[Math.random()*c.length|0];TRP.push(p)};
  const chk=(id,x,y,k)=>{const lp=lastPos.get(id);if(!lp){lastPos.set(id,{x,y});return}const d=Math.hypot(x-lp.x,y-lp.y);if(d>200){lastPos.set(id,{x,y});return}if(d>13){add(x,y,k);lastPos.set(id,{x,y})}};
  const me=X10().trs;if(me&&TRAILS[me]&&P.dead<=0)chk('me',P.x,P.y,me);for(const q of peers.values())if(q.z===Z.z&&q.lk&&TRAILS[q.lk.tr])chk(q.id,q.x,q.y,q.lk.tr);
- for(const p of TRP){p.t-=dt;p.y-=dt*5}if(TRP.length)TRP=TRP.filter(p=>p.t>0)}
+ for(const p of TRP){p.t-=dt;p.y-=dt*5}if(TRP.length)poolSweep('trp',TRP,p=>p.t>0)}
 function drawTrails(){for(const p of TRP){const a=p.t/p.m;g.globalAlpha=a*.85;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,1.5+3*a,0,7);g.fill()}g.globalAlpha=1}
 const _lkFull10=lkFull;lkFull=function(){const o=_lkFull10();const t=hero&&hero.x10&&hero.x10.trs;if(t)o.tr=t;return o};
 const _fixLook10=fixLook;fixLook=function(l){const o=_fixLook10(l);if(l&&typeof l==='object'&&TRAILS[l.tr])o.tr=l.tr;return o};
@@ -271,7 +271,7 @@ function applyLayP(){for(const id of LAYP_IDS){const b=layPEl(id);if(!b)continue
 /* ---------- 34 snabbanvändning ---------- */
 const qkList=()=>FOODK.filter(k=>(hero.elix[k]||0)>0);
 function qkCur(){const x=X10(),L=qkList();if(!L.length)return'';if(!L.includes(x.qk))x.qk=L[0];return x.qk}
-function qkUse(){if(!hero||P.dead>0||layEdit)return;const k=qkCur();if(!k){msg('Ingen mat i väskan · laga mat hos kocken');return}hero.elix[k]--;hero.food={k,until:Date.now()+900000};recalc();msg(FOODN[k]+': '+FOODD[k]+' i 15 minuter');fx.push({k:'ring',x:P.x,y:P.y,r:44,c:'#9be07a',t:.4,m:.4});dirty=1;qkDraw(true)}
+function qkUse(){if(!hero||P.dead>0||layEdit)return;const k=qkCur();if(!k){msg('Ingen mat i väskan · laga mat hos kocken');return}hero.elix[k]--;hero.food={k,until:Date.now()+900000};recalc();msg(FOODN[k]+': '+FOODD[k]+' i 15 minuter');fxAdd({k:'ring',x:P.x,y:P.y,r:44,c:'#9be07a',t:.4,m:.4});dirty=1;qkDraw(true)}
 function qkNext(){const L=qkList();if(!L.length){msg('Ingen mat i väskan');return}const x=X10();x.qk=L[(L.indexOf(x.qk)+1)%L.length];msg('Snabbval: '+FOODN[x.qk]);qkDraw(true)}
 let qkK='';function qkDraw(force){const b=$('#bQk');if(!b||!hero)return;const k=qkCur(),s=k+(k?hero.elix[k]:0);if(s===qkK&&!force)return;qkK=s;b.querySelector('span').textContent=k?FOODN[k].split(' ').pop().slice(0,6):'Mat';b.querySelector('em').textContent=k?hero.elix[k]:0;b.style.opacity=k?'':'.55'}
 /* ---------- 35 jämförelse, 36 sök ---------- */

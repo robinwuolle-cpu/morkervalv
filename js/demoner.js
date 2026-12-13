@@ -1716,7 +1716,7 @@ function inv2OnDoc(prev,d){if(!d||!hero)return;
  /* portal stängd (invasion eller befrielse) -> implosion + belöning en gång per spelare */
  const closedNow=(d.k===evKey()&&d.closed)||(d.occ&&d.occ.closed);
  const wasClosed=prev&&((prev.k===d.k&&prev.closed)||(prev.occ&&d.occ&&prev.occ.k===d.occ.k&&prev.occ.closed));
- if(closedNow&&!wasClosed){const c=curCenter();if(c){I2.implode=1.2;fx.push({k:'boom',x:c.x,y:c.y-40,r:190,t:.7,m:.7,c:'frost'});
+ if(closedNow&&!wasClosed){const c=curCenter();if(c){I2.implode=1.2;fxAdd({k:'boom',x:c.x,y:c.y-40,r:190,t:.7,m:.7,c:'frost'});
    emit(c.x,c.y-40,60,{col:'#b45cff',sp:320,life:.9,size:6,smoke:1,add:true});addShake(7,c.x,c.y);snd('boss')}
   inv2Award(d)}
  /* boss död synkad -> lokal boss dör också */
@@ -1787,7 +1787,7 @@ mobAI=function(m,dt){if(m.dk==='kristall'){m.acd=9;return}
      if(Math.hypot(P.x-m.x,P.y-m.y)<70){hurtP(m.dmg*.8);if(!buffV('immune'))P.db.bleed={t:4,dps:S.mhp*.012,tk:.5};
       pop(P.x,P.y-84,'Blöder','#c2183a')}}
    else if(m.dk==='bodel'&&d<190)urTel({k:'cone',x:m.x,y:m.y,r:190,a,len:190,m:1.1,dmg:m.dmg*1.5,who:m.rare,what:'Yxhugg'});
-   else if(m.dk==='sjal'&&d<300){fx.push({k:'beam',x1:m.x,y1:m.y-40,x2:P.x,y2:P.y-30,c:'#9b4ce8',t:.7,m:.7,nn:1});
+   else if(m.dk==='sjal'&&d<300){fxAdd({k:'beam',x1:m.x,y1:m.y-40,x2:P.x,y2:P.y-30,c:'#9b4ce8',t:.7,m:.7,nn:1});
      hurtP(m.dmg*.55);m.hp=Math.min(m.mhp,m.hp+m.mhp*.03);
      urTel({k:'circle',x:P.x,y:P.y,r:85,m:1.6,dmg:m.dmg*.9,who:m.rare,what:'Mörk zon'})}
    else if(m.dk==='spindel'&&d<360){urTel({k:'circle',x:P.x,y:P.y,r:80,m:1.4,dmg:m.dmg*.8,deb:'poison',who:m.rare,what:'Giftpöl'});
@@ -1798,16 +1798,16 @@ mobAI=function(m,dt){if(m.dk==='kristall'){m.acd=9;return}
  return _mobAI0(m,dt)};
 function bossMech(m,dt,d){const c=curCenter();if(!c)return;const lv=hero?hero.lvl:10;
  if(!m.enr&&m.hp<m.mhp*.2){m.enr=1;m.dmg*=1.3;m.sp*=1.3;msg("Mal'Zareth rasar! (enrage)");snd('boss');
-  fx.push({k:'boom',x:m.x,y:m.y-40,r:160,t:.6,m:.6})}
+  fxAdd({k:'boom',x:m.x,y:m.y-40,r:160,t:.6,m:.6})}
  m.mechT-=0; /* mekanikerna styrs av abT i mobAI; här roteras de */
  const i=(m.aoeI=(m.aoeI||0)+1)%4;
  if(i===0){for(let j=0;j<3;j++){const a=hash('mz'+evKey()+':'+m.aoeI+':'+j)%628/100,r=80+(hash('mzr'+m.aoeI+':'+j)%220);
    urTel({k:'circle',x:c.x+Math.cos(a)*r,y:c.y+Math.sin(a)*r,r:95,m:1.8,dmg:m.dmg*1.1,who:"Mal'Zareth",what:'Avgrundseld'})}}
  else if(i===1){ /* magiska kedjor */
-  fx.push({k:'beam',x1:m.x,y1:m.y-70,x2:P.x,y2:P.y-30,c:'#c77dff',t:1.2,m:1.2,nn:1});
+  fxAdd({k:'beam',x1:m.x,y1:m.y-70,x2:P.x,y2:P.y-30,c:'#c77dff',t:1.2,m:1.2,nn:1});
   if(d<420&&!buffV('immune')){P.db.slow={t:2.5,dps:0,tk:.5};hurtP(m.dmg*.7);pop(P.x,P.y-90,'Kedjad!','#c77dff')}}
  else if(i===2){ /* fear */
-  fx.push({k:'ring',x:m.x,y:m.y,r:330,c:'#9b4ce8',t:.6,m:.6});
+  fxAdd({k:'ring',x:m.x,y:m.y,r:330,c:'#9b4ce8',t:.6,m:.6});
   if(d<330&&!buffV('immune')){P.db.fear={t:2,dps:0,tk:.5};I2.fearT=2;I2.fearA=Math.atan2(P.y-m.y,P.x-m.x);
    pop(P.x,P.y-90,'Rädd!','#d6d6e6');msg("Mal'Zareths skräck driver dig bakåt!")}}
  else{ /* summons */
@@ -1820,7 +1820,7 @@ function bossMech(m,dt,d){const c=curCenter();if(!c)return;const lv=hero?hero.lv
 const _evKill0=evKill;
 evKill=function(m){if(!m.ev)return;
  if(m.dk==='kristall'){const idx=m.crIdx|0;I2.crPend[idx]+=1e9;inv2Flush(1);
-  fx.push({k:'boom',x:m.x,y:m.y-40,r:150,t:.6,m:.6,c:'frost'});msg('Demonkristall förstörd!');return}
+  fxAdd({k:'boom',x:m.x,y:m.y-40,r:150,t:.6,m:.6,c:'frost'});msg('Demonkristall förstörd!');return}
  if(m.evb){EV.done=0;EV.boss=1;bpXp(10);I2.dmgPend=0; /* dödsskada får inte läcka till nästa bossfas */ I2.bossDownAt=Date.now();I2.bossDownK=bossKey();
   inv2Write(d=>{if(!d)d={k:evKey(),z:evZone()};const o=d.occ&&d.occ.until>Date.now()?d.occ:null;
    if(o)o.boss=2;else if(d.k===evKey())d.boss=2;return d});

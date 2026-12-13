@@ -8,8 +8,8 @@ function checkUnlocks(){const u=hero.unl;if(hero.title==='gm'&&typeof admReady!=
  if(hero.lvl>=5){giveM('hast','Du fick en häst! Tryck på hästknappen eller R för att rida.');if(typeof isAdmin==='function'&&isAdmin()){giveM('eld','Admin: eldriddjur upplåst');giveM('moln','Admin: molnriddjur upplåst')}if(!hero.mounts.includes(hero.mount))hero.mount='hast';}
  if(hero.raids>=1)giveM('varg','Du fick en demonvarg!');for(const it of [...Object.values(hero.eq),...hero.bag])if(it)collect(it);checkAch();storyProg('check');ensureDaily();wbNotice()}
 function toggleMount(){if(!hero||P.dead>0)return;if(P.mounted){P.mounted=false;if(flying()===false&&blocked(P.x,P.y,P.r)){}return}if(!hero.mounts.length){msg('Du får en häst på nivå 5');return}if(performance.now()-P.lastAct<5000&&!ELEM(hero.mount)){msg('Du är i strid');return}
- {const ok=mountsOK();if(!ok.length){msg('Du får en häst på nivå 5');return}if(!ok.includes(hero.mount))hero.mount=ok[0]}if(P.form){P.form=0;recalc()}P.mounted=true;fx.push({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.5,m:.5})}
-function toggleForm(){if(!hero||hero.cls!=='druid'||P.dead>0)return;P.form=(P.form+1)%3;P.mounted=false;recalc();fx.push({k:'puff',x:P.x,y:P.y,c:'#9be07a',t:.5,m:.5});msg(['Normal form','Björnform · tålig','Kattform · snabb'][P.form])}
+ {const ok=mountsOK();if(!ok.length){msg('Du får en häst på nivå 5');return}if(!ok.includes(hero.mount))hero.mount=ok[0]}if(P.form){P.form=0;recalc()}P.mounted=true;fxAdd({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.5,m:.5})}
+function toggleForm(){if(!hero||hero.cls!=='druid'||P.dead>0)return;P.form=(P.form+1)%3;P.mounted=false;recalc();fxAdd({k:'puff',x:P.x,y:P.y,c:'#9be07a',t:.5,m:.5});msg(['Normal form','Björnform · tålig','Kattform · snabb'][P.form])}
 $('#bMount').addEventListener('click',()=>toggleMount());$('#bForm').addEventListener('click',()=>toggleForm());
 function landSafe(){if(!blocked(P.x,P.y,P.r))return;for(let r=1;r<20;r++)for(let a=0;a<8;a++){const x=P.x+Math.cos(a*.785)*r*T*.5,y=P.y+Math.sin(a*.785)*r*T*.5;if(!blocked(x,y,P.r)){P.x=x;P.y=y;return}}P.x=Z.sx;P.y=Z.sy}
 function mobAI(m,dt){const b=MT[m.t],db=m.db;m.acd-=dt;m.hit-=dt;m.lunge-=dt;
@@ -21,7 +21,7 @@ function mobAI(m,dt){const b=MT[m.t],db=m.db;m.acd-=dt;m.hit-=dt;m.lunge-=dt;
  /* flykt: djur (beast) under 20 % HP springer från dig i stället för att slåss till döden */
  if(b.beast&&!m.boss&&!m.wb&&!m.raidb&&!m.rare&&m.hp<m.mhp*.2&&P.dead<=0&&d<aggroR){move(m,-dx/d*sp*1.3*dt,-dy/d*sp*1.3*dt,1);return}
  /* enrage: bossar/rare/världsbossar under 20 % HP slår 30 % hårdare (en gång) */
- if((m.boss||m.wb||m.raidb||m.rare)&&!m.enr&&m.hp<m.mhp*.2){m.enr=1;m.dmg=Math.round(m.dmg*1.3);pop(m.x,m.y-m.r*2-30,'Rasar!','#ff3a3a');fx.push({k:'ring',x:m.x,y:m.y,r:m.r+16,c:'#ff3a3a',t:.5,m:.5})}
+ if((m.boss||m.wb||m.raidb||m.rare)&&!m.enr&&m.hp<m.mhp*.2){m.enr=1;m.dmg=Math.round(m.dmg*1.3);pop(m.x,m.y-m.r*2-30,'Rasar!','#ff3a3a');fxAdd({k:'ring',x:m.x,y:m.y,r:m.r+16,c:'#ff3a3a',t:.5,m:.5})}
  if(P.dead<=0&&d<aggroR&&!safeAt(P.x,P.y)){m.aggro=1;
   /* boss-intro: första gången en boss/rare/världsboss aggrar visas namnet + ljud */
   if((m.boss||m.wb||m.rare)&&!m.intro){m.intro=1;const nm=m.rare||(m.wb?'Världsboss':MT[m.t].n);pop(m.x,m.y-m.r*2-40,nm,'#ff5a3a');msg(nm+' har vaknat!');try{snd('boss')}catch(e){}}if(d>m.r+P.r+4)move(m,dx/d*sp*dt,dy/d*sp*dt,1);else if(m.acd<=0&&losClear(m.x,m.y,P.x,P.y)){m.acd=m.wb?1.4:1.1;m.lunge=.2;const died=hurtP(m.dmg);if(!died&&b.deb&&Math.random()<b.deb[1])applyPDeb(b.deb[0])}
@@ -34,8 +34,8 @@ function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){co
  if(Math.hypot(c.x-P.x,c.y-P.y)>700){c.x=P.x;c.y=P.y}c.wk=(c.wk||0)+dt*8;
  let pq=null;if(!best&&!imp&&pvpOn()){let pd=260;for(const q of pvpTargets()){const dd=Math.hypot(q.x-c.x,q.y-c.y);if(dd<pd&&Math.hypot(q.x-P.x,q.y-P.y)<520&&losClear(P.x,P.y,q.x,q.y)){pd=dd;pq=q}}if(pq){const dq=Math.hypot(pq.x-c.x,pq.y-c.y);if(dq>30){const sp=240*dt;c.x+=(pq.x-c.x)/dq*Math.min(sp,dq-29);c.y+=(pq.y-c.y)/dq*Math.min(sp,dq-29)}}}
  if(pq&&Math.hypot(pq.x-c.x,pq.y-c.y)<40&&c.acd<=0){c.acd=1.1;c.lunge=.2;pvpHit(pq,dmgNow()*.25);emit(pq.x,pq.y-16,6,{e:'blood',sp:110,life:.3,size:5})}
- if(best&&d<=reach+4&&c.acd<=0){const br=c.k==='bjorn';c.acd=imp?1.4:br?1.6:.9;const bst=!imp&&hero.tal.spec==='bestar';let dmg=dmgNow()*(imp?.32:bst?.8:.5)*(br?1.7:1);if(imp){fx.push({k:'beam',x1:c.x,y1:c.y-14,x2:best.x,y2:best.y-14,c:'#ff8a2e',t:.25,m:.25})}
-  else{c.n=(c.n||0)+1;c.lunge=.2;c.face=Math.atan2(best.y-c.y,best.x-c.x);const big=c.n%5===0;if(big){dmg*=2;applyDeb(best,'poison',4,dmg*.15);fx.push({k:'shock',x:best.x,y:best.y,r:60,c:'#ff3a4a',t:.3,m:.3});}emit(best.x,best.y-14,big?14:5,{e:'blood',sp:big?160:90,life:.35,size:big?7:5})}
+ if(best&&d<=reach+4&&c.acd<=0){const br=c.k==='bjorn';c.acd=imp?1.4:br?1.6:.9;const bst=!imp&&hero.tal.spec==='bestar';let dmg=dmgNow()*(imp?.32:bst?.8:.5)*(br?1.7:1);if(imp){fxAdd({k:'beam',x1:c.x,y1:c.y-14,x2:best.x,y2:best.y-14,c:'#ff8a2e',t:.25,m:.25})}
+  else{c.n=(c.n||0)+1;c.lunge=.2;c.face=Math.atan2(best.y-c.y,best.x-c.x);const big=c.n%5===0;if(big){dmg*=2;applyDeb(best,'poison',4,dmg*.15);fxAdd({k:'shock',x:best.x,y:best.y,r:60,c:'#ff3a4a',t:.3,m:.3});}emit(best.x,best.y-14,big?14:5,{e:'blood',sp:big?160:90,life:.35,size:big?7:5})}
   hitMob(best,dmg,{nocrit:0,pet:1});if(br&&!best.dead&&c.n%3===0)applyDeb(best,'stun',1,0)}}
 function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/felaktigt gamepad-objekt (t.ex. Backbone i Safari) kastade tidigare här och stoppade all rörelse, all strid och arenans nedräkning — felet loggas i stället (repErr) och spelet fortsätter */
  try{padPoll()}catch(e){if(typeof repErr==='function')repErr('padPoll: '+(e&&e.message||e),'walk')}v10Upd(dt,now);v11Upd(dt);
@@ -54,10 +54,10 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
   /* säkerhet mot fastfrysning: frys/bedövning får stoppa dig en stund, aldrig för alltid — håller du inmatningen i över ~3,5 s trots låsningen bryts den (skydd mot kedje-frys när monster anfaller om och om igen) */
   if((P.db.freeze||P.db.stun)&&l>.12){P._ccT=(P._ccT||0)+dt;if(P._ccT>3.5){delete P.db.freeze;delete P.db.stun;P._ccT=0}}else P._ccT=0;
   const fly=flying();
-  if(P.skid){const k=P.skid;k.t-=dt;const v=k.v*Math.max(0,k.t/k.m),ox=P.x,oy=P.y;move(P,Math.cos(k.a)*v*dt,Math.sin(k.a)*v*dt);if(Math.hypot(P.x-ox,P.y-oy)<.05){P.skid=null;P.runT=0}P.dustT-=dt;if(P.dustT<=0&&!SETG.lowfx){P.dustT=.04;const Ls=Math.cos(P.face)<0?-1:1,hx=P.x-Ls*18*Math.min(1,Math.abs(Math.cos(P.face))*1.4+.15);fx.push({k:'dust',x:P.x+Math.cos(k.a)*10+(Math.random()-.5)*8,y:P.y+2,t:.55,m:.55},{k:'dust',x:hx+(Math.random()-.5)*4,y:P.y+1,t:.45,m:.45});emit(hx,P.y-1,2,{e:'earth',sp:70,life:.3,size:3})}if(k.t<=0){P.skid=null;P.runT=0;if(l>.12)P.face=Math.atan2(my,mx)}}
+  if(P.skid){const k=P.skid;k.t-=dt;const v=k.v*Math.max(0,k.t/k.m),ox=P.x,oy=P.y;move(P,Math.cos(k.a)*v*dt,Math.sin(k.a)*v*dt);if(Math.hypot(P.x-ox,P.y-oy)<.05){P.skid=null;P.runT=0}P.dustT-=dt;if(P.dustT<=0&&!SETG.lowfx){P.dustT=.04;const Ls=Math.cos(P.face)<0?-1:1,hx=P.x-Ls*18*Math.min(1,Math.abs(Math.cos(P.face))*1.4+.15);fxAdd({k:'dust',x:P.x+Math.cos(k.a)*10+(Math.random()-.5)*8,y:P.y+2,t:.55,m:.55},{k:'dust',x:hx+(Math.random()-.5)*4,y:P.y+1,t:.45,m:.45});emit(hx,P.y-1,2,{e:'earth',sp:70,life:.3,size:3})}if(k.t<=0){P.skid=null;P.runT=0;if(l>.12)P.face=Math.atan2(my,mx)}}
   else if(l>.45&&!fly&&!P.mounted&&!P.leap&&!P.roll&&!P.db.freeze&&!P.db.stun&&(P.runT||0)>.25&&now-(P.lastMv||0)<450&&Math.abs(angDiff(Math.atan2(my,mx),P.mvA||0))>2&&!blocked(P.x+Math.cos(P.mvA)*24,P.y+Math.sin(P.mvA)*24,P.r)){P.skid={t:.42,m:.42,a:P.mvA,v:185*S.spd*.95};P.runT=0;P.face=P.mvA;snd('swing')}
   if(!P.skid&&l<=.12&&now-(P.lastMv||0)>450)P.runT=0;
-  if(!P.skid&&!P.roll&&l>.12&&!P.db.freeze&&!P.db.stun&&!P.leap&&!P.boat){if(l>.45){P.runT=(P.runT||0)+dt;P.mvA=Math.atan2(my,mx);P.lastMv=now}const wth=weather();const spd=185*(P.mounted?(fly?1.9:1.6)*(1+.06*(hero.mtl|0)):1)*(P.rollSpd&&performance.now()<P.rollSpd?1.7:1)*(P.form===2?1.15:1)*S.spd*(P.db.slow?.6:1)*(P.db.dazed?.5:1)*(wth&&wth.storm?.9:1);P.dustT-=dt;if(P.mounted&&!fly&&P.dustT<=0){P.dustT=.06;fx.push({k:'dust',x:P.x-Math.cos(P.face)*22+(Math.random()-.5)*10,y:P.y+2,t:.6,m:.6})}else if(!P.mounted&&!fly&&P.dustT<=0&&!SETG.lowfx){P.dustT=.17;fx.push({k:'dust',x:P.x-Math.cos(P.face)*8+(Math.random()-.5)*6,y:P.y+2,t:.45,m:.45})}
+  if(!P.skid&&!P.roll&&l>.12&&!P.db.freeze&&!P.db.stun&&!P.leap&&!P.boat){if(l>.45){P.runT=(P.runT||0)+dt;P.mvA=Math.atan2(my,mx);P.lastMv=now}const wth=weather();const spd=185*(P.mounted?(fly?1.9:1.6)*(1+.06*(hero.mtl|0)):1)*(P.rollSpd&&performance.now()<P.rollSpd?1.7:1)*(P.form===2?1.15:1)*S.spd*(P.db.slow?.6:1)*(P.db.dazed?.5:1)*(wth&&wth.storm?.9:1);P.dustT-=dt;if(P.mounted&&!fly&&P.dustT<=0){P.dustT=.06;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*22+(Math.random()-.5)*10,y:P.y+2,t:.6,m:.6})}else if(!P.mounted&&!fly&&P.dustT<=0&&!SETG.lowfx){P.dustT=.17;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*8+(Math.random()-.5)*6,y:P.y+2,t:.45,m:.45})}
    move(P,mx*spd*dt,my*spd*dt);if(P.lock<=0)P.face=Math.atan2(my,mx);P.walk+=dt*11*Math.min(1,l);if(P.em&&P.em.k!=='dans'||P.em&&now-P.em.t>4000)P.em=null}
   if(!fly&&P.wasFly)landSafe();P.wasFly=fly;
   if(atkHeld&&!chan&&!P.leap&&!CIN&&!P.roll)attack();
@@ -82,18 +82,18 @@ if(P.dead<=0&&!flying())for(const m of mobs){if(m.dead||m.boss||m.wb||m.raidb||m
  if(Z.npcs.length)npcUpdate(dt,now);cpUpdate(dt);
  const pts=pvpTargets();
  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;let hit=solid(s.x,s.y+10);
-  if(s.rm){if(!hit)for(const m of mobs)if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+6){hit=1;break}if(hit||s.l<=0){s.l=-1;if(s.k==='eld')fx.push({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45,rm:1});else emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5})}continue}
+  if(s.rm){if(!hit)for(const m of mobs)if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+6){hit=1;break}if(hit||s.l<=0){s.l=-1;if(s.k==='eld')fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45,rm:1});else emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5})}continue}
   if(hit&&s.k!=='eld')emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5});
   if(!hit)for(const m of targets()){if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+8){hit=1;if(s.k!=='eld'){hitMob(m,s.d);if(s.deb&&!m.dead)applyDeb(m,s.deb.k,s.deb.dd,s.deb.dps)}break}}
   if(!hit)for(const q of pts){if(Math.hypot(q.x-s.x,q.y-20-s.y)<20){hit=1;if(s.k!=='eld')pvpHit(q,s.d*(.85+Math.random()*.3));break}}
-  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fx.push({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});for(const m of targets())if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of pts)if(Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
-  else if((s.k==='eld'||s.k==='big')&&Math.random()<.5)fx.push({k:'ember',x:s.x,y:s.y,t:.4,m:.4})}
- shots=shots.filter(s=>s.l>0);mobs=mobs.filter(m=>!m.dead);
+  if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});for(const m of targets())if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of pts)if(Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
+  else if((s.k==='eld'||s.k==='big')&&Math.random()<.5)fxAdd({k:'ember',x:s.x,y:s.y,t:.4,m:.4})}
+ poolSweep('shots',shots,s=>s.l>0);mobs=mobs.filter(m=>!m.dead);
  for(const l of loot){if(P.dead<=0&&Math.hypot(l.x-P.x,l.y-P.y)<30&&pick(l))l.gone=1}
  loot=loot.filter(l=>!l.gone);if(loot.length>80)loot.splice(0,loot.length-80);
- for(const f of fx){f.t-=dt;if(f.k==='spark'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt}}fx=fx.filter(f=>f.t>0);
- for(const t of txt){t.t-=dt*.9;t.y-=dt*(t.vy||34);if(t.y0!=null&&t.y<t.y0-(t.cap||46))t.y=t.y0-(t.cap||46);if(t.vx)t.x+=t.vx*dt}txt=txt.filter(t=>t.t>0);
- for(const q of peers.values()){if(q.z!==Z.z)continue;const ox=q.x,oy=q.y;peerInterp(q,dt);const mv=Math.hypot(q.x-ox,q.y-oy);q.wk+=mv*.12;q.swing-=dt;if(mv>1&&Math.random()<(q.lk.mo?.4:SETG.lowfx?0:.1)&&!(q.lk.mo&&MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly))fx.push({k:'dust',x:q.x,y:q.y+2,t:.6,m:.6});petFollow(q,q.f,dt);
+ for(const f of fx){f.t-=dt;if(f.k==='spark'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt}}poolSweep('fx',fx,f=>f.t>0);
+ for(const t of txt){t.t-=dt*.9;t.y-=dt*(t.vy||34);if(t.y0!=null&&t.y<t.y0-(t.cap||46))t.y=t.y0-(t.cap||46);if(t.vx)t.x+=t.vx*dt}poolSweep('txt',txt,t=>t.t>0);
+ for(const q of peers.values()){if(q.z!==Z.z)continue;const ox=q.x,oy=q.y;peerInterp(q,dt);const mv=Math.hypot(q.x-ox,q.y-oy);q.wk+=mv*.12;q.swing-=dt;if(mv>1&&Math.random()<(q.lk.mo?.4:SETG.lowfx?0:.1)&&!(q.lk.mo&&MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly))fxAdd({k:'dust',x:q.x,y:q.y+2,t:.6,m:.6});petFollow(q,q.f,dt);
   if(q.lk.cp){q.cpx=q.cpx==null?q.x:q.cpx+(q.x+30-q.cpx)*Math.min(1,dt*3);q.cpy=q.cpy==null?q.y:q.cpy+(q.y+16-q.cpy)*Math.min(1,dt*3)}}
  if(P.duel)duelTick(); /* avstånd/zon + timeout + väntande dend (js/3-strid.js) */
  P.wg-=dt;

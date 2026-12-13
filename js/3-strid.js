@@ -10,14 +10,14 @@ function aim(range){const t=nearest(range);if(t)P.face=Math.atan2(t.y-P.y,t.x-P.
 const shotLife=1.1;
 function shotSpeed(k){return k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480}
 function shotRange(k){return 16+shotSpeed(k)*shotLife}
-function shoot(a,k,d,c,gc,deb){const sp=shotSpeed(k);shots.push({x:P.x+Math.cos(a)*16,y:P.y-10+Math.sin(a)*16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,k,d,l:shotLife,a,c:c||'#9fb8ff',gc:gc||'#5a7dff',deb})}
+function shoot(a,k,d,c,gc,deb){const sp=shotSpeed(k),o=poolGet('shots');o.x=P.x+Math.cos(a)*16;o.y=P.y-10+Math.sin(a)*16;o.vx=Math.cos(a)*sp;o.vy=Math.sin(a)*sp;o.k=k;o.d=d;o.l=shotLife;o.a=a;o.c=c||'#9fb8ff';o.gc=gc||'#5a7dff';o.deb=deb;shots.push(o)}
 function pvpHit(q,d){if(!room)return;notePvpHit(q.id);const shielded=!!(q.lk?.ds||(q.lk?.combatFx&(combatFx.immune|combatFx.absorb)));
  if(!shielded)pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');
  room.emit('pvp',{to:q.id,d:Math.round(d),shieldReply:shielded}).catch(()=>{})}
 function heal(f){const v=S.mhp*f;P.hp=Math.min(S.mhp,P.hp+v);pop(P.x,P.y-60,'+'+Math.round(v),'#7dff9a')}
 function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
 const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
-function area(r,mult,col,deb,dd,center=P){fx.push({k:'ring',x:center.x,y:center.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-center.x,m.y-center.y)<r+m.r&&losClear(center.x,center.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-center.x,q.y-center.y)<r&&losClear(center.x,center.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
+function area(r,mult,col,deb,dd,center=P){fxAdd({k:'ring',x:center.x,y:center.y,r,c:col,t:.4,m:.4});for(const m of targets())if(!m.dead&&Math.hypot(m.x-center.x,m.y-center.y)<r+m.r&&losClear(center.x,center.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of pvpTargets())if(Math.hypot(q.x-center.x,q.y-center.y)<r&&losClear(center.x,center.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
 function cs(){const c=CL[hero.cls];if(hero.cls==='druid'&&P.form===1)return Object.assign({},c,{st:'m',rng:62,cd:.55});if(hero.cls==='druid'&&P.form===2)return Object.assign({},c,{st:'m',rng:54,cd:.3});return c}
 function actBreak(){P.lastAct=performance.now();P.stealth=false;if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
 function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();
@@ -30,8 +30,8 @@ function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=c
  let aimed=false;
  if(tg&&c.st!=='m'){const cl=clampAim({range:c.rng},tg.x,tg.y),t=nearAimSeg(cl.x,cl.y,130);if(!t){msg('Inget mål där');return}P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;aimed=true}
  const MM=mountMul();P.cd=c.cd*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;if(P.stealth)pop(P.x,P.y-72,'Bakhåll!','#d6d6e6');actBreak();if(!aimed)aim(c.rng+40);P.swing=.25;P.swc++;let D=dmgNow()*mult*MM.d;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
- if(c.st==='m'){fx.push({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
-  for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fx.push({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3))}
+ if(c.st==='m'){fxAdd({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
+  for(const m of targets())if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fxAdd({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of pvpTargets())if(inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3))}
  else{shoot(P.face,c.st,D,c.bc,c.gc);if(fin){shoot(P.face-.14,c.st,D*.6,c.bc,c.gc);shoot(P.face+.14,c.st,D*.6,c.bc,c.gc)}}}
 function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const c0=CL[hero.cls],k=hero.cls,c=ab?Object.assign({},c0,{sc:ab.mp}):c0;if(P.mp<c.sc){msg('Inte nog med mana');P.scd=.4;return}
  let t=null;if(k==='warlock'){if(ab&&ab.aimT){t=aimedEnemy(ab,tg);if(!t){msg('Inget mål där');P.scd=.3;return}}else{t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}}
@@ -40,11 +40,11 @@ function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är t
  if(k==='krigare'){P.spin=.45;area(125,1.8*S.abm,'#ffb1a1')}
  else if(k==='paladin'){heal(.086*S.healm);area(115,1.4*S.abm,'#ffd97a')}
  else if(k==='druid'){heal(.25*S.healm);area(140,1.5*S.abm,'#9be07a')}
- else if(k==='rogue'){if(!(ab&&ab.aimT))t=nearest(330);if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),rr=(t.r||14)+18,nx=t.x+Math.cos(a)*rr,ny=t.y+Math.sin(a)*rr;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}P.face=a+Math.PI;P.lock=.5;if(t.id)pvpHit(t,D*3*mult);else hitMob(t,D*3*mult)}
+ else if(k==='rogue'){if(!(ab&&ab.aimT))t=nearest(330);if(t){const a=Math.atan2(t.y-P.y,t.x-P.x),rr=(t.r||14)+18,nx=t.x+Math.cos(a)*rr,ny=t.y+Math.sin(a)*rr;fxAdd({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}P.face=a+Math.PI;P.lock=.5;if(t.id)pvpHit(t,D*3*mult);else hitMob(t,D*3*mult)}
   else{for(let i=0;i<6;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20)}}
  else if(k==='dh'){P.wg=.7;const hit=new Set(),a=P.face,ox=P.x,oy=P.y;for(let i=0;i<10;i++){move(P,Math.cos(a)*20,Math.sin(a)*20);for(const m of targets())if(!m.dead&&!hit.has(m)&&Math.hypot(m.x-P.x,m.y-P.y)<50+m.r&&losClear(P.x,P.y,m.x,m.y)){hit.add(m);hitMob(m,D*2)}for(const q of pvpTargets())if(!hit.has(q)&&Math.hypot(q.x-P.x,q.y-P.y)<50&&losClear(P.x,P.y,q.x,q.y)){hit.add(q);pvpHit(q,D*2)}}
-  fx.push({k:'beam',x1:ox,y1:oy-18,x2:P.x,y2:P.y-18,c:'#7dff6a',t:.35,m:.35})}
- else if(k==='warlock'){const d=D*2.4;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#c77dff',t:.45,m:.45});if(t.id)pvpHit(t,d);else hitMob(t,d);heal(d*.5/S.mhp)}
+  fxAdd({k:'beam',x1:ox,y1:oy-18,x2:P.x,y2:P.y-18,c:'#7dff6a',t:.35,m:.35})}
+ else if(k==='warlock'){const d=D*2.4;fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#c77dff',t:.45,m:.45});if(t.id)pvpHit(t,d);else hitMob(t,d);heal(d*.5/S.mhp)}
  else if(k==='jagare'){for(let i=-2;i<=2;i++)shoot(P.face+i*.17,'pil',D*.9)}
  else shoot(P.face,'eld',D*2.3)}
 function abList(){return abBase().map((x,i)=>{
@@ -69,13 +69,13 @@ function useAb(i,tg){if(!hero||P.dead>0||P.leap)return;const ab=abList()[i];if(!
  if((P.db.freeze||P.db.stun)&&!gs)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
  if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab,tg)}finally{ABX=1}return}if(P.db.silence&&!gs){msg('Du är tystad');return}if(P.acd[i]>0)return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
  if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}
- let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg):ab.cone?castCone(ab,tg||aimHome(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim&&!ab.aimT&&!ab.cone)fx.push({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
+ let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg):ab.cone?castCone(ab,tg||aimHome(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.cd*S.cdm;if(!ab.aim&&!ab.aimT&&!ab.cone)fxAdd({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
 function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  switch(ab.t){
- case 'buff':if(ab.n==='Gudomlig sköld'){if(Object.keys(P.db).length)fxMark(P,'clean');P.db={};if(P.ice&&typeof iceEndP==='function')iceEndP(true);if(typeof HK!=='undefined'&&HK.ins>0)HK.ins=0}setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fx.push({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;
+ case 'buff':if(ab.n==='Gudomlig sköld'){if(Object.keys(P.db).length)fxMark(P,'clean');P.db={};if(P.ice&&typeof iceEndP==='function')iceEndP(true);if(typeof HK!=='undefined'&&HK.ins>0)HK.ins=0}setBuff(ab.k,ab.v,ab.dur);if(ab.heal)heal(ab.heal*S.healm);if(ab.wings)setBuff('wings',1,ab.dur);fxAdd({k:'ring',x:P.x,y:P.y,r:70,c:'#ffd97a',t:.5,m:.5});pop(P.x,P.y-74,ab.n,'#ffd97a');return;
  case 'ring':actBreak();area(ab.r,ab.m*S.abm*mult,(ELC[(ICON[ab.n]||['phys'])[0]]||ELC.phys)[1],ab.deb,ab.dd);return;
  case 'target':case 'dot':t=tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);
-  if(ab.hammer)justiceHammerFx(t);else fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
+  if(ab.hammer)justiceHammerFx(t);else fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:ab.deb?DEBC[ab.deb]:'#ffffff',t:.3,m:.3});
   if(t.id){pvpHit(t,D*ab.m);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead){
    const old=t.db?.[ab.deb];applyDeb(t,ab.deb,ab.dd,D*ab.m*(ab.t==='dot'?.6:.25));
    const deb=t.db?.[ab.deb];
@@ -84,20 +84,20 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
   }return;
  case 'shot':actBreak();if(!ab.cone)aim(500);shoot(P.face,'big',D*ab.m,CL[hero.cls].bc||'#ffd97a',CL[hero.cls].gc||'#ff8a2e',ab.deb?{k:ab.deb,dd:ab.dd,dps:D*.3}:null);return;
  case 'volley':actBreak();if(!ab.cone)aim(500);for(let i=0;i<ab.n2;i++)shoot(P.face+(i-(ab.n2-1)/2)*ab.spread,ab.k2,D*ab.m,CL[hero.cls].bc,CL[hero.cls].gc);return;
- case 'beam':{actBreak();if(!ab.cone)aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fx.push({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:'#7dff6a',t:.5,m:.5});
+ case 'beam':{actBreak();if(!ab.cone)aim(ab.len);const x2=P.x+Math.cos(P.face)*ab.len,y2=P.y+Math.sin(P.face)*ab.len;fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2,y2:y2-20,c:'#7dff6a',t:.5,m:.5});
   const segD=(px,py)=>{const vx=x2-P.x,vy=y2-P.y,l2=vx*vx+vy*vy,tt=Math.max(0,Math.min(1,((px-P.x)*vx+(py-P.y)*vy)/l2));return Math.hypot(P.x+vx*tt-px,P.y+vy*tt-py)};
   for(const m of targets())if(!m.dead&&segD(m.x,m.y)<30+m.r&&losClear(P.x,P.y,m.x,m.y))hitMob(m,D*ab.m);for(const q of pvpTargets())if(segD(q.x,q.y)<30&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*ab.m);return}
- case 'blink':fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});for(let i=0;i<11;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20);fx.push({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});return;
- case 'stealth':P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fx.push({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});return;
- case 'hot':P.hot={t:ab.dur,f:ab.f*S.healm/ab.dur};fx.push({k:'ring',x:P.x,y:P.y,r:60,c:'#7dff9a',t:.5,m:.5});return;
+ case 'blink':fxAdd({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});for(let i=0;i<11;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20);fxAdd({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});return;
+ case 'stealth':P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fxAdd({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});return;
+ case 'hot':P.hot={t:ab.dur,f:ab.f*S.healm/ab.dur};fxAdd({k:'ring',x:P.x,y:P.y,r:60,c:'#7dff9a',t:.5,m:.5});return;
  case 'allyheal':{let best=null,bh=.95;for(const q of peers.values()){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}
-  if(best&&room&&(P.hp/S.mhp>bh)){room.emit('heal',{to:best.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fx.push({k:'beam',x1:P.x,y1:P.y-20,x2:best.x,y2:best.y-20,c:'#7dff9a',t:.5,m:.5});pop(best.x,best.y-70,'Läkt','#7dff9a');cntAdd('heals')}
+  if(best&&room&&(P.hp/S.mhp>bh)){room.emit('heal',{to:best.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:best.x,y2:best.y-20,c:'#7dff9a',t:.5,m:.5});pop(best.x,best.y-70,'Läkt','#7dff9a');cntAdd('heals')}
   else heal(ab.f*S.healm);return}
  case 'tame':{const best=tameCandidate();
   if(best){if(best.hp/best.mhp>.6){msg('Skada djuret under 60 % liv först');return false}best.dead=1;if(best.cid){(Z.cs[best.cid]=Z.cs[best.cid]||{}).dead=Date.now()+60000;if(room)room.emit('mob',{z:Z.z,c:best.cid,k:1,x:0}).catch(()=>{})}
    hero.beast=best.t;hero.tamed=1;hero.useTamed=1;P.cp={k:'beast',t:best.t,x:best.x,y:best.y,acd:0};msg('Du tämjde '+MT[best.t].n.toLowerCase()+'!');dirty=1;return}
   if(hero.tamed&&hero.beast>=0){hero.useTamed=1;P.cp={k:'beast',t:hero.beast,x:P.x,y:P.y,acd:0};msg('Ditt tämjda djur är här');return}msg('Inget vilddjur i närheten');return false}
- case 'summon':P.cp={k:'imp',t:0,x:P.x,y:P.y,acd:0};fx.push({k:'puff',x:P.x+30,y:P.y,c:'#c77dff',t:.6,m:.6});msg('En demon lyder dig');return}}
+ case 'summon':P.cp={k:'imp',t:0,x:P.x,y:P.y,acd:0};fxAdd({k:'puff',x:P.x+30,y:P.y,c:'#c77dff',t:.6,m:.6});msg('En demon lyder dig');return}}
 /* siktade range-spells: närmaste fiende vid en siktpunkt (inom r), för aimT-förmågor */
 function nearPoint(t,r,range=Infinity){
  let best=null,bd=r;
@@ -140,11 +140,11 @@ function atkAimFire(a){const c=cs();if(c.st==='m')return;if(typeof chan!=='undef
 function castCone(ab,t){const c=clampAim(ab,t.x,t.y);P.face=Math.atan2(c.y-P.y,c.x-P.x);P.lock=.35;return castAb(ab)}
 function useRacial(){if(!hero||P.dead>0)return;if(P.rcd>0){msg(RACIAL[hero.race].n+' är inte redo');return}const r=hero.race;P.rcd=RACIAL[r].cd;
  if(Object.keys(P.db).length)fxMark(P,'clean');P.db={};
- fx.push({k:'ring',x:P.x,y:P.y,r:80,c:'#f2d04a',t:.6,m:.6});pop(P.x,P.y-74,RACIAL[r].n,'#f2d04a')}
+ fxAdd({k:'ring',x:P.x,y:P.y,r:80,c:'#f2d04a',t:.6,m:.6});pop(P.x,P.y-74,RACIAL[r].n,'#f2d04a')}
 function applyDeb(m,k,dur,dps){if(m.dead||m.wb&&(k==='stun'||k==='freeze'||k==='fear'))return;m.db=m.db||{};m.db[k]={t:dur,dps:dps||0,tk:.5}}
 function applyPDeb(k){if(P.dead>0||buffV('pimm')||buffV('immune')||rollImm()||CIN)return;const d={poison:[5,.025],burn:[3,.04],slow:[3,0],freeze:[1.2,0],silence:[3,0],stun:[1,0]}[k];if(!d)return;P.db[k]={t:d[0],dps:d[1]*S.mhp,tk:.5};pop(P.x,P.y-84,DEBN[k],DEBC[k])}
 function potion(){if(P.dead>0)return;if(hero.pots<=0){msg('Inga läkedrycker kvar');return}if(P.hp>=S.mhp){msg('Du har redan fullt liv');return}
- hero.pots--;P.hp=Math.min(S.mhp,P.hp+S.mhp*.45);fx.push({k:'ring',x:P.x,y:P.y,r:50,c:'#ff4d4d',t:.4,m:.4});dirty=1}
+ hero.pots--;P.hp=Math.min(S.mhp,P.hp+S.mhp*.45);fxAdd({k:'ring',x:P.x,y:P.y,r:50,c:'#ff4d4d',t:.4,m:.4});dirty=1}
 function missCh(m){return Math.min(.2,Math.max(0,(m.lv-hero.lvl)*.02-((S&&S.hit)||0)))}
 /* v190: monster som får stryk ropar in närliggande monster (bara vildmarken).
    CALLR=520: samma som aggro-jaktradien (js/4-system.js mobAI) — ett inkallat
@@ -174,14 +174,14 @@ function callReinforce(m){
  for(const dd of near){if(n>=CALLMAX)break;const o=dd[1];o.aggro=1;o.called=1;n++}
  m.callT=now;
  pop(m.x,m.y-m.r*2-30,'Ropar på hjälp!','#ff8a5a');
- fx.push({k:'ring',x:m.x,y:m.y,r:140,c:'#ff8a5a',t:.6,m:.6});
+ fxAdd({k:'ring',x:m.x,y:m.y,r:140,c:'#ff8a5a',t:.6,m:.6});
 }
 function hitMob(m,d,o){if(m.dead)return;o=o||{};if(!o.dot&&Math.random()<missCh(m)){pop(m.x,m.y-m.r*2+8,'Miss','#bbb');return}const crit=!o.nocrit&&(buffV('crit')||Math.random()<S.crit);if(!o.dot)d*=(.85+Math.random()*.3);if(crit)d*=2;if(crit&&!o.dot){hitStop=Math.max(hitStop,.035);critFx(m,d)}
- pop(m.x,m.y-m.r*2+8,Math.round(d)+(crit?'!':''),o.dot?'#d68aff':crit?'#ffd34d':'#ffffff',o.dot?0.7:0);for(let i=0;i<(crit?5:2);i++)fx.push({k:'spark',x:m.x+(Math.random()-.5)*16,y:m.y-14,vx:(Math.random()-.5)*160,vy:-Math.random()*140,t:.35,m:.35,c:crit?'#ffd34d':'#fff3c0'});
+ pop(m.x,m.y-m.r*2+8,Math.round(d)+(crit?'!':''),o.dot?'#d68aff':crit?'#ffd34d':'#ffffff',o.dot?0.7:0);for(let i=0;i<(crit?5:2);i++)fxAdd({k:'spark',x:m.x+(Math.random()-.5)*16,y:m.y-14,vx:(Math.random()-.5)*160,vy:-Math.random()*140,t:.35,m:.35,c:crit?'#ffd34d':'#fff3c0'});
  const w=hero.eq.vapen;if(w&&w.en&&!o.dot){if(w.en==='eld'&&Math.random()<.15)applyDeb(m,'burn',3,S.dmg*.2);if(w.en==='frost'&&Math.random()<.15)applyDeb(m,'slow',2);if(w.en==='liv')P.hp=Math.min(S.mhp,P.hp+d*.04)}
  dlogH(m,d,crit,o);legHit(m,d,crit,o);if(m.raidb){hitBoss(d,m);return}
  if(m.sh>0){const ab=Math.min(m.sh,d*.7);m.sh-=ab;d-=ab;if(m.sh<=0)pop(m.x,m.y-60,'Skölden bröts!','#7fd0ff')}m.hp-=d;m.myDmg+=d;m.hit=.12;m.aggro=1;shareDmg(m,d);if(hero.cls==='warlock'&&!o.pet)P.hp=Math.min(S.mhp,P.hp+d*.05);if(!m.wb&&!m.boss&&!o.dot){const a=Math.atan2(m.y-P.y,m.x-P.x);move(m,Math.cos(a)*7,Math.sin(a)*7,1)}if(m.hp<=0)kill(m);else callReinforce(m)}
-function kill(m){if(m.dead)return;m.dead=1;gibs(m);splitMob(m);legKill(m);fx.push({k:'puff',x:m.x,y:m.y,c:MT[m.t].col,t:.5,m:.5});
+function kill(m){if(m.dead)return;m.dead=1;gibs(m);splitMob(m);legKill(m);fxAdd({k:'puff',x:m.x,y:m.y,c:MT[m.t].col,t:.5,m:.5});
  if(m.cid){(Z.cs[m.cid]=Z.cs[m.cid]||{}).dead=Date.now()+respawnMs(m.cid);flushDmg();if(room)room.emit('mob',{z:Z.z,c:m.cid,k:1,x:Math.round(m.xp)}).catch(()=>{})}reward(m,0)}
 function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=shared&&m.myDmg<m.mhp*.1;
  gainXp(Math.round(m.xp*(lowShare?.5:1)));hero.kills++;cntAdd('kills');gxBuf++;riftKill(m);evKill(m);bpXp(1);if(m.el&&!m.boss&&!m.rare&&Math.random()<.03){gainMat('orb',1);pop(m.x,m.y-50,'+1 orb','#ff8a1e')}questKill(m);
@@ -189,7 +189,7 @@ function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=share
  if(MT[m.t].beast&&Math.random()<.6){hero.mat.lader=(hero.mat.lader||0)+1;pop(m.x,m.y-40,'+1 läder','#c9f2a0');profUp('flan',1)}
  if(m.rare){cntAdd('rares');storyProg('rare')}if(m.wb){cntAdd('wb');gainMat('orb',3);msg('Jättedraken är besegrad! +3 orber')}
  if(m.wb||m.boss)bossFx(m.x,m.y,true);else if(m.el)bossFx(m.x,m.y,false);
- if(m.aff==='brinn'){fx.push({k:'boom',x:m.x,y:m.y,r:90,t:.45,m:.45});if(Math.hypot(P.x-m.x,P.y-m.y)<90&&losClear(m.x,m.y,P.x,P.y))hurtP(m.dmg*1.2)}
+ if(m.aff==='brinn'){fxAdd({k:'boom',x:m.x,y:m.y,r:90,t:.45,m:.45});if(Math.hypot(P.x-m.x,P.y-m.y)<90&&losClear(m.x,m.y,P.x,P.y))hurtP(m.dmg*1.2)}
  if(m.rg)riftDone();else if(m.boss&&isDung(Z.z)&&!(P.dm&&P.dm.rift))dungDone();
  const night=isNight()?.05:0;const n=m.wb?6:m.boss?5:m.rare?4:m.el?3:1,boost=(m.wb?.5:m.boss?.4:m.rare?.35:m.el?.15:0)+night+(P.dm&&P.dm.lvl?.02*P.dm.lvl:0);
  for(let i=0;i<n;i++){const j=()=>(Math.random()-.5)*(m.r*2+20);
@@ -203,7 +203,7 @@ function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=share
 let gxBuf=0;
 function gainXp(x){x*=mentorXp()*(hero.race==='human'||hero.race==='bask'?1.1:1)*(S&&S.xpm||1)*(1+.01*Math.min(10,guildLv()))*(gData&&gData.up&&gData.up.alt?1.05:1);
  if(hero.lvl>=60)return;/* maxnivå: ingen paragon-XP längre */
- hero.xp+=x;while(hero.lvl<60&&hero.xp>=need(hero.lvl)){hero.xp-=need(hero.lvl);hero.lvl++;hero.sp+=5;recalc();P.hp=S.mhp;P.mp=S.mmp;fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});fx.push({k:'ring',x:P.x,y:P.y,r:140,c:'#ffd66b',t:.8,m:.8});snd('lvl');msg('Nivå '+hero.lvl+'! +5 statpoäng');storyProg('lvl');save()}}
+ hero.xp+=x;while(hero.lvl<60&&hero.xp>=need(hero.lvl)){hero.xp-=need(hero.lvl);hero.lvl++;hero.sp+=5;recalc();P.hp=S.mhp;P.mp=S.mmp;fxAdd({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});fxAdd({k:'ring',x:P.x,y:P.y,r:140,c:'#ffd66b',t:.8,m:.8});snd('lvl');msg('Nivå '+hero.lvl+'! +5 statpoäng');storyProg('lvl');save()}}
 function addRep(k,v){const before=repLv(hero.rep[k]||0);hero.rep[k]=Math.min(99999,(hero.rep[k]||0)+v);const after=repLv(hero.rep[k]);if(after>before)msg(REP[k]+': '+REPL[after][1])}
 function profUp(k,v){hero.prof[k]=Math.min(100,Math.round((hero.prof[k]+v)*10)/10)}
 let slow=0,flash=0,bolts=[],AC=null;
@@ -215,7 +215,7 @@ function bossFx(x,y,big){slow=big?1.3:.6;flash=big?.9:.45;bolts=[];for(let i=0;i
 function mountDaze(dd){if(!P.mounted||dd<=0||ELEM(hero.mount)||flying())return;const now=performance.now();if(now<(P.dazeImm||0))return;
  const ch=.25+Math.min(.35,dd/Math.max(1,S.mhp)*2);if(Math.random()>=ch)return;
  P.mounted=false;P.dazeImm=now+10000;P.db.dazed={t:3,dps:0,tk:.5};
- pop(P.x,P.y-84,'Dazed!','#ffd34d');msg('Dazed! Du ramlade av riddjuret');fx.push({k:'ring',x:P.x,y:P.y-30,r:34,c:'#ffd34d',t:.6,m:.6});try{snd('hurt')}catch(e){}landSafe()}
+ pop(P.x,P.y-84,'Dazed!','#ffd34d');msg('Dazed! Du ramlade av riddjuret');fxAdd({k:'ring',x:P.x,y:P.y-30,r:34,c:'#ffd34d',t:.6,m:.6});try{snd('hurt')}catch(e){}landSafe()}
 function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
  if(buffV('immune')){if(d>0&&!P.god)pop(P.x,P.y-54,'Immune','#ffe9a0');return 0}
  if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();P.stealth=false;if(P.em)P.em=null;
@@ -232,9 +232,9 @@ function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
  }
  if(P.duel&&pvp&&src===P.duel.with&&P.hp-dd<=1){P.hp=1;duelLost();return 0}
  mountDaze(dd);P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+(dd>0?Math.max(1,Math.round(dd)):0)+' HP','#ff3a3a');snd('hurt');
- if(P.hp<=0){const cape=hero.eq.mantel;if(cape&&cape.imm&&performance.now()>P.immCd){P.immCd=performance.now()+300000;P.hp=S.mhp*.35;fx.push({k:'ring',x:P.x,y:P.y,r:120,c:'#e7a6ff',t:.9,m:.9});msg('Odödlighetens mantel räddade dig!');return 0}die(pvp);return 1}return 0}
+ if(P.hp<=0){const cape=hero.eq.mantel;if(cape&&cape.imm&&performance.now()>P.immCd){P.immCd=performance.now()+300000;P.hp=S.mhp*.35;fxAdd({k:'ring',x:P.x,y:P.y,r:120,c:'#e7a6ff',t:.9,m:.9});msg('Odödlighetens mantel räddade dig!');return 0}die(pvp);return 1}return 0}
 function die(pvp){P.hp=0;P.dead=3;P.pvpDeath=!!pvp;P.db={};P.cp=null;cancelChan();cntAdd('deaths');let lost=0;if(!pvp&&Z.z!=='raid'&&!isDung(Z.z)){lost=Math.floor(hero.gold*.1);hero.gold-=lost}msg(pvp?'Du blev besegrad':'Du har fallit'+(lost?' och tappat '+lost+' guld':''));dirty=1}
-function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[hash(bgTeam())%2?'h':'a'];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid||m.ev);shots=[]; /* Robin 2026-12-13: Mal'Zareth/demonerna försvinner inte när spelaren dör */0;save()}
+function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[hash(bgTeam())%2?'h':'a'];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid||m.ev);poolClear('shots',shots); /* Robin 2026-12-13: Mal'Zareth/demonerna försvinner inte när spelaren dör */0;save()}
 function bagAdd(it){if(hero.bag.length>=BAG)return false;hero.bag.push(it);collect(it);return true}
 function collect(it){if(!it||it.s==='pet'||it.s==='ring')return;const k=it.s+'|'+it.b+'|'+it.r;if(!hero.coll.includes(k)){hero.coll.push(k);if(hero.coll.length>400)hero.coll.shift()}}
 function pick(l){if(l.k==='guld'){l.v=Math.round(l.v*goldMul());hero.gold+=l.v;pop(l.x,l.y-20,'+'+l.v+' guld','#f2d04a');snd('coin')}
@@ -246,7 +246,7 @@ function pick(l){if(l.k==='guld'){l.v=Math.round(l.v*goldMul());hero.gold+=l.v;p
 function travel(to,o){o=o||{};v10Travel(to);const from=Z&&Z.z;
  if(isDung(to)&&!isDung(from)&&!P.dm)P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};if(!isDung(to)&&P.dm&&!o.keepDm)P.dm=null;
  Z=getZone(to);P.vaultArrival=null;P.x=o.x||Z.sx;P.y=o.y||Z.sy;if(to==='bg'){const b=Z.base[FA(hero.race)];P.x=b.x;P.y=b.y}
- P.skid=null;P.auto=null;P.roll=null;P.leap=null;P.lh=0;GZ=[];TRAIL=[];P.px=P.x;P.py=P.y;if(P.cp){P.cp.x=P.x;P.cp.y=P.y}mobs=[];shots=[];loot=[];fx=[];txt=[];P.town=null;portalCd=1.2;cancelChan();closePnl();
+ P.skid=null;P.auto=null;P.roll=null;P.leap=null;P.lh=0;GZ=[];TRAIL=[];P.px=P.x;P.py=P.y;if(P.cp){P.cp.x=P.x;P.cp.y=P.y}mobs=[];poolClear('shots',shots);loot=[];poolClear('fx',fx);poolClear('txt',txt);P.town=null;portalCd=1.2;cancelChan();closePnl();
  if(to==='raid'){lastK=null;aoeSeen.clear();remoteB=null;B.init=0;B.st=0;leaderNow=false;BM.dead=1}
  if(to==='bg'){bgLast=null}
  if(to==='helv')fortTax();
@@ -260,7 +260,7 @@ function gainMat(k,v){hero.mat[k]=(hero.mat[k]||0)+v;questMat(k,v)}
 function startFish(f){chan={k:'fish',f,t:3,m:3,x:P.x,y:P.y};if(f)try{f.bb=fishBobber()}catch(e){}}
 function finishFish(f){const ok=Math.random()<.55+hero.prof.fiske/250;f.cd=performance.now()+20000;cntAdd('fish');profUp('fiske',ok?1:.4);if(!ok){pop(P.x,P.y-60,'Den slank undan','#8fd0ff');return}gainMat(f.f,1);pop(P.x,P.y-60,'+1 '+MATN[f.f],'#8fd0ff');gainXp(6);dirty=1}
 function openChest(c){if(hero.ch.includes(c.id))return;hero.ch.push(c.id);cntAdd('chests');const g2=Math.round(c.lv*20*(.7+Math.random()*.6));hero.gold+=g2;pop(c.x,c.y-40,'+'+g2+' guld','#f2d04a');
- const it=mkItem(c.lv,.3,hero.cls);if(!bagAdd(it))loot.push({x:c.x,y:c.y+30,k:'sak',it});else msg('Kistan innehöll: '+it.n);if(Math.random()<.1)loot.push({x:c.x,y:c.y+30,k:'sak',it:mkPet(['drake','spokkatt','kraka'][Math.random()*3|0])});fx.push({k:'ring',x:c.x,y:c.y,r:60,c:'#f2d04a',t:.6,m:.6});snd('coin');dirty=1}
+ const it=mkItem(c.lv,.3,hero.cls);if(!bagAdd(it))loot.push({x:c.x,y:c.y+30,k:'sak',it});else msg('Kistan innehöll: '+it.n);if(Math.random()<.1)loot.push({x:c.x,y:c.y+30,k:'sak',it:mkPet(['drake','spokkatt','kraka'][Math.random()*3|0])});fxAdd({k:'ring',x:c.x,y:c.y,r:60,c:'#f2d04a',t:.6,m:.6});snd('coin');dirty=1}
 function wpTravel(w){if(!hero.wps.includes(w.id))return;const zone=getZone(w.z);const wp=zone.wps.find(x=>x.id===w.id);if(!wp)return;travel(w.z,{x:wp.x+40,y:wp.y+30})}
 /* =================== quests, story, daily, reputation =================== */
 function questKill(m){for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(!q||q.z!==Z.z)continue;if((q.ty==='kill'&&q.t===m.t)||(q.ty==='rare'&&m.rare))hero.qa[id]=Math.min(q.c,hero.qa[id]+1)}storyProg('kill',m)}
@@ -654,10 +654,10 @@ function pLeg(){const t=hero.wing|0,sc=setCount().l||0;
   if(sel&&pool.includes(sel)){const it=sel,leg=it.r>=4,lp=it.lp|0;
    if(leg&&lp>=3)pnlB.append(itemDetail(it,[Pp('Max ★★★','')]));
    else{const oc=leg?2:[4,3,2,2][it.r],gc=leg?300*(lp+1):200,ok=(hero.mat.orb||0)>=oc&&hero.gold>=gc;
-    pnlB.append(itemDetail(it,[Pp((leg?'Upphöj till '+'★'.repeat(lp+1):'Gör legendariskt')+': '+oc+' orber ('+(hero.mat.orb||0)+') · '+gc+' guld',''),Bt(leg?'Upphöj':'Gör legendariskt',()=>{if(!leg||(hero.mat.orb||0)<oc||hero.gold<gc)return;hero.mat.orb-=oc;hero.gold-=gc;if(leg)it.lp=lp+1;it.v=value(it);collect(it);recalc();LK=look();skillUp('smide',60);cntAdd('craft');msg(iname(it)+'!');snd('lvl');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});dirty=1;renderPnl()},'gold',!ok)]))}}}
+    pnlB.append(itemDetail(it,[Pp((leg?'Upphöj till '+'★'.repeat(lp+1):'Gör legendariskt')+': '+oc+' orber ('+(hero.mat.orb||0)+') · '+gc+' guld',''),Bt(leg?'Upphöj':'Gör legendariskt',()=>{if(!leg||(hero.mat.orb||0)<oc||hero.gold<gc)return;hero.mat.orb-=oc;hero.gold-=gc;if(leg)it.lp=lp+1;it.v=value(it);collect(it);recalc();LK=look();skillUp('smide',60);cntAdd('craft');msg(iname(it)+'!');snd('lvl');fxAdd({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});dirty=1;renderPnl()},'gold',!ok)]))}}}
  pnlB.append(H3('Demonvingar · '+(t?'nivå '+t:'inga ännu')));const cw=el('canvas',{width:240,height:200,style:'width:180px;height:150px;display:block;margin:0 auto'});pnlB.append(cw);wingPrev(cw,Math.min(30,t+1));
  pnlB.append(Pp((t?'Nu: +'+2*t+' % på alla värden. Förhandsvisning av nivå '+(t+1)+'. ':'')+'Varje nivå ger +2 % på alla värden (skada, liv, mana, försvar och PvP-motstånd). Vingarna växer och glöder starkare för varje nivå. Priset dubblas varje gång.','small'));
- if(t<30){const n=t+1,wc=WCOST(n),ok2=canPay(wc);pnlB.append(LI(t?'Förstärk vingarna till nivå '+n:'Skapa demonvingar',costTxt(wc),'#ff5a2a',Bt(t?'Förstärk':'Skapa',()=>{if(!canPay(wc)||(hero.wing|0)!==t)return;pay(wc);hero.wing=n;hero.wingHide=false;recalc();msg(n===1?'Demonvingar växer ur din rygg!':'Vingarna växer · nivå '+n);snd('boss');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6},{k:'boom',x:P.x,y:P.y,r:90,t:.45,m:.45});dirty=1;renderPnl()},'gold',!ok2)))}}
+ if(t<30){const n=t+1,wc=WCOST(n),ok2=canPay(wc);pnlB.append(LI(t?'Förstärk vingarna till nivå '+n:'Skapa demonvingar',costTxt(wc),'#ff5a2a',Bt(t?'Förstärk':'Skapa',()=>{if(!canPay(wc)||(hero.wing|0)!==t)return;pay(wc);hero.wing=n;hero.wingHide=false;recalc();msg(n===1?'Demonvingar växer ur din rygg!':'Vingarna växer · nivå '+n);snd('boss');fxAdd({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6},{k:'boom',x:P.x,y:P.y,r:90,t:.45,m:.45});dirty=1;renderPnl()},'gold',!ok2)))}}
 PANELS.smith=T2=>{T2.textContent='Smedjan';pnlB.append(tabs(smTab,[['smide','Smide'],['leg','Legendariskt'],['lader','Läder'],['upp','Uppgradera']],k=>smTab=k));
  if(smTab==='smide'){pnlB.append(Pp('Smide: '+Math.floor(hero.prof.smide)+' · högre färdighet ger bättre chans till Epic-utrustning.'));
   pnlB.append(H3('Vad ska smidas?'),tabs(smSlot,['vapen','hjalm','axlar','rustning','handskar','stovlar'].map(k=>[k,SLN[k]]),k=>smSlot=k));
@@ -666,7 +666,7 @@ PANELS.smith=T2=>{T2.textContent='Smedjan';pnlB.append(tabs(smTab,[['smide','Smi
  else if(smTab==='lader'){pnlB.append(Pp('Läder får du när du dödar vilddjur. Flå: '+Math.floor(hero.prof.flan)),LI('Läderutrustning · nivå '+hero.lvl,'6 läder ('+(hero.mat.lader||0)+')','',Bt('Tillverka',()=>{if(hero.bag.length>=BAG||(hero.mat.lader||0)<6)return;hero.mat.lader-=6;const it=mkItem(hero.lvl,.08+hero.prof.flan/300,hero.cls,['rustning','handskar','stovlar','axlar'][Math.random()*4|0]);bagAdd(it);profUp('flan',2);cntAdd('craft');msg('Tillverkade: '+it.n);dirty=1;renderPnl()},'gold',(hero.mat.lader||0)<6)))}
  else{const pool=[...Object.values(hero.eq).filter(Boolean),...hero.bag].filter(i=>i.s!=='pet');pnlB.append(Pp('Uppgradera ett föremål upp till +10. Varje nivå ger +8 % på alla värden. Från +4 kan ett misslyckande sänka nivån.'),el('div',{className:'grid bag'},...pool.map(it=>cell(it,''))));
   if(sel&&pool.includes(sel)){const it=sel,up=it.up||0;if(up>=10)pnlB.append(itemDetail(it,[Pp('Max nivå','')]));else{const ore=it.lv<14?'jarn':it.lv<25?'silver':'mork',gc=Math.round(40*(up+1)*(1+it.lv/20)),ch=UPC[up];
-   pnlB.append(itemDetail(it,[Pp('+'+(up+1)+': '+ch+' % chans · '+gc+' guld · 2 '+MATN[ore].toLowerCase()+' ('+(hero.mat[ore]||0)+')',''),Bt('Uppgradera',()=>{if(hero.gold<gc||(hero.mat[ore]||0)<2)return;hero.gold-=gc;hero.mat[ore]-=2;if(Math.random()*100<ch){it.up=up+1;if(it.up>=7)cntAdd('up7');msg(iname(it)+'!');snd('lvl');fx.push({k:'ring',x:P.x,y:P.y,r:80,c:'#ffd34d',t:.6,m:.6})}else if(up>=4){it.up=up-1;msg('Misslyckades! Föremålet tappade en nivå');snd('hurt')}else{msg('Misslyckades');snd('hurt')}skillUp('smide',1);recalc();dirty=1;renderPnl()},'gold',hero.gold<gc||(hero.mat[ore]||0)<2)]))}}}};
+   pnlB.append(itemDetail(it,[Pp('+'+(up+1)+': '+ch+' % chans · '+gc+' guld · 2 '+MATN[ore].toLowerCase()+' ('+(hero.mat[ore]||0)+')',''),Bt('Uppgradera',()=>{if(hero.gold<gc||(hero.mat[ore]||0)<2)return;hero.gold-=gc;hero.mat[ore]-=2;if(Math.random()*100<ch){it.up=up+1;if(it.up>=7)cntAdd('up7');msg(iname(it)+'!');snd('lvl');fxAdd({k:'ring',x:P.x,y:P.y,r:80,c:'#ffd34d',t:.6,m:.6})}else if(up>=4){it.up=up-1;msg('Misslyckades! Föremålet tappade en nivå');snd('hurt')}else{msg('Misslyckades');snd('hurt')}skillUp('smide',1);recalc();dirty=1;renderPnl()},'gold',hero.gold<gc||(hero.mat[ore]||0)<2)]))}}}};
 PANELS.alch=T2=>{T2.textContent='Alkemisten';pnlB.append(Pp('Alkemi: '+Math.floor(hero.prof.alkemi)));
  pnlB.append(el('div',{className:'list'},...ALR.map(r=>{const ok=hero.prof.alkemi>=r.req&&canPay(r.cost);return LI(r.n,costTxt(r.cost)+(hero.prof.alkemi<r.req?' · kräver alkemi '+r.req:''),'',Bt('Brygg',()=>{pay(r.cost);r.f();skillUp('alkemi',r.req);cntAdd('craft');msg('Bryggde: '+r.n);dirty=1;renderPnl()},'gold',!ok))})));
  pnlB.append(Pp('Elixiren dricker du i väskan under Material.','small','margin-top:8px'))};
@@ -1102,7 +1102,7 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   seen.add(p.peer);
   const cx=posOk?Math.max(-2000,Math.min(14000,s.x)):old.x,cy=posOk?Math.max(-2000,Math.min(14000,s.y)):old.y;
   const wasDead=old&&old.z===s.z?old.dead:null;let q=old;if(!q||q.z!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:cx,y:cy,px:cx,py:cy,wk:0,swing:0,lsw:Number.isFinite(s.sw)?s.sw:0,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
-  q._pres=s;q.seenAt=now;q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=cx;q.ty=cy;if(posOk)peerSample(q,Object.assign({},s,{x:cx,y:cy}));q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Number.isFinite(s.l)?Math.max(1,Math.min(60,s.l|0)):(q.l||1);if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fx.push({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  q._pres=s;q.seenAt=now;q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=cx;q.ty=cy;if(posOk)peerSample(q,Object.assign({},s,{x:cx,y:cy}));q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Number.isFinite(s.l)?Math.max(1,Math.min(60,s.l|0)):(q.l||1);if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fxAdd({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=Number.isFinite(s.f)?s.f:(q.f||0);q.hp=Number.isFinite(s.hp)?Math.max(0,Math.min(1,s.hp)):(q.hp!=null?q.hp:1);q.dead=!!s.d;peerDeathSeen(q);if(wasDead===false&&q.dead&&q.by&&typeof bNoteDeath==='function')bNoteDeath(q.by);q.pv=!!s.pv;const wasAway=q.lk?.away;q.lk=fixLook(s.lk);
   if(q.lk.away&&!wasAway){q.awayAt=now/1000;q.backAt=null;}
   const returned=lostPeers.delete(p.peer);

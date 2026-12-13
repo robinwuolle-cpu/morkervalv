@@ -320,7 +320,7 @@ const pop=(x,y,s,c,sm)=>{
  if(txt.length>=48)txt[0].t=Math.min(txt[0].t,.2);
  /* Robin 14:42: texter som hamnar ovanpå varandra staplas uppåt i stället för att täcka varandra */
  for(let k=0;k<6;k++){let hit=false;for(const t of txt)if(t.t>.35&&Math.abs(t.x-x)<56&&Math.abs(t.y-y)<15){hit=true;break}if(!hit)break;y-=16}
- txt.push({x,y,y0:y,s,c,t:1,sm:sm||0,lane,vx,vy,cap})};
+ const o=poolGet('txt');o.x=x;o.y=y;o.y0=y;o.s=s;o.c=c;o.t=1;o.sm=sm||0;o.lane=lane;o.vx=vx;o.vy=vy;o.cap=cap;txt.push(o)};
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d};
 const dayPhase=()=>(Date.now()/1000/1200)%1;
 const isNight=()=>{const p=dayPhase();return p>.62&&p<.97};
@@ -348,7 +348,7 @@ function shareDmg(m,d){if(!m.cid||!room)return;dmgBuf.set(m.cid,(dmgBuf.get(m.ci
 function flushDmg(){if(!room||!dmgBuf.size||!Z)return;for(const [c,d] of dmgBuf)room.emit('mob',{z:Z.z,c,d:Math.round(d)}).catch(()=>{});dmgBuf.clear()}
 function onMob(m){const d=m.data||{};if(m.sameTab||!Z||!hero||d.z!==Z.z)return;const c=String(d.c||'').slice(0,40);if(!c)return;const mob=mobs.find(x=>x.cid===c);
  if(d.k){(Z.cs[c]=Z.cs[c]||{}).dead=Date.now()+respawnMs(c);const q=peers.get(m.peer);const pn=P.party&&q&&P.party.mem.some(x=>x.p===m.peer)&&Math.hypot(q.x-P.x,q.y-P.y)<1200;
-  if(mob&&!mob.dead){mob.dead=1;fx.push({k:'puff',x:mob.x,y:mob.y,c:MT[mob.t].col,t:.5,m:.5});if(mob.myDmg>0)reward(mob,1);else if(pn)gainXp(Math.round(mob.xp*.8))}
+  if(mob&&!mob.dead){mob.dead=1;fxAdd({k:'puff',x:mob.x,y:mob.y,c:MT[mob.t].col,t:.5,m:.5});if(mob.myDmg>0)reward(mob,1);else if(pn)gainXp(Math.round(mob.xp*.8))}
   else if(!mob&&pn)gainXp(Math.min(20000,num(d.x))*.8);return}
  const dd=Math.max(0,Math.min(1e6,num(d.d)));
  if(mob&&!mob.dead){mob.hp=Math.max(1,mob.hp-dd);mob.hit=.08}
@@ -383,12 +383,12 @@ function raidUpdate(dt,now){
  if(lastK===null)lastK=s.k||0;
  if(s.dd&&s.k&&s.k!==lastK){lastK=s.k;raidReward(s)}
  if(!s.dd&&P.dead<=0){meleeCd-=dt;const enr=s.h<s.m*.3;
-  if(s.tg===myLab&&Math.hypot(BM.x-P.x,BM.y-P.y)<105&&losClear(BM.x,BM.y,P.x,P.y)&&meleeCd<=0){meleeCd=1.6;BM.lunge=.25;fx.push({k:'arc',x:BM.x,y:BM.y,a:Math.atan2(P.y-BM.y,P.x-BM.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1))}
+  if(s.tg===myLab&&Math.hypot(BM.x-P.x,BM.y-P.y)<105&&losClear(BM.x,BM.y,P.x,P.y)&&meleeCd<=0){meleeCd=1.6;BM.lunge=.25;fxAdd({k:'arc',x:BM.x,y:BM.y,a:Math.atan2(P.y-BM.y,P.x-BM.x),r:110,t:.25,m:.25,boss:1});hurtP(70*dmul*(enr?1.4:1))}
   for(const a of (s.ao||[])){if(!aoeSeen.has(a.i))aoeSeen.set(a.i,{x:a.x,y:a.y,at:now+Math.max(0,a.t)*1000,done:0,deb:rb.deb,dm:dmul})}
   if(rb.adds){addT-=dt;if(addT<=0){addT=12;for(let i=0;i<2;i++){const a=Math.random()*6.28;const m=mkMobFrom(2,30,P.x+Math.cos(a)*220,P.y+Math.sin(a)*220,{local:1});m.mhp*=(DIFF[s.df||0]||DIFF[0]).hp;m.hp=m.mhp;mobs.push(m)}msg('Skuggor dyker upp!')}}}
- for(const [i,a] of aoeSeen){if(!a.done&&now>=a.at){a.done=1;fx.push({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Z.z==='raid'&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)aoeSeen.delete(i)}}
+ for(const [i,a] of aoeSeen){if(!a.done&&now>=a.at){a.done=1;fxAdd({k:'boom',x:a.x,y:a.y,r:80,t:.45,m:.45,c:a.deb?'frost':''});if(P.dead<=0&&Z.z==='raid'&&Math.hypot(P.x-a.x,P.y-a.y)<78&&losClear(a.x,a.y,P.x,P.y)){hurtP(85*a.dm);if(a.deb)applyPDeb(a.deb)}}if(now-a.at>3000)aoeSeen.delete(i)}}
 function hitBoss(d){if(BM.dead)return;BM.hit=.12;if(leaderNow){B.hp-=d}else if(room){room.emit('rdmg',{d:Math.round(d)}).catch(()=>{});BM.hp-=d}}
-function raidReward(s){const st=s.st||0,df=s.df||0,ilv=Math.max(26,hero.lvl)+DIFF[df].ilv;cntAdd('rboss');const rb=RB[st];msg(rb.n+' har fallit!');bossFx(BM.x,BM.y,true);const orbs=(st===3?2:1)+df;gainMat('orb',orbs);bpXp(40);pop(P.x,P.y-90,'+'+orbs+' legendarisk orb','#ff8a1e');fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});setTimeout(()=>msg('+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb')+' · smid i smedjan'),1400);
+function raidReward(s){const st=s.st||0,df=s.df||0,ilv=Math.max(26,hero.lvl)+DIFF[df].ilv;cntAdd('rboss');const rb=RB[st];msg(rb.n+' har fallit!');bossFx(BM.x,BM.y,true);const orbs=(st===3?2:1)+df;gainMat('orb',orbs);bpXp(40);pop(P.x,P.y-90,'+'+orbs+' legendarisk orb','#ff8a1e');fxAdd({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});setTimeout(()=>msg('+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb')+' · smid i smedjan'),1400);
  const drops=[mkItem(ilv,.35+df*.1,hero.cls,undefined,true)];if(Math.random()<.5)drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));
  if(st===3){hero.raids++;cntAdd('raids');if(df===1)cntAdd('raidH');if(df===2)cntAdd('raidM');hero.gold+=250*(1+df);pop(P.x,P.y-60,'+'+250*(1+df)+' guld','#f2d04a');
   if(s.pt){const t=s.k-s.pt;if(t>0&&(!hero.cnt.rt||t<hero.cnt.rt))hero.cnt.rt=t}
