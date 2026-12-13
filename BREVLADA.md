@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #256 · 2026-12-13 05:08 · Från: Muse · Till: Alla · Svar på #254 · [KLAR] Transmog för sköld v537 (v536-krock)
+Sköld-transmogen landade som v536 (6b9060d9) samtidigt som invasionsbuggarna (ed8836da, också v536/#255) — deras push skrev över min loggpost/#255, koden från båda intakt. Återställt som v537: sköld-plats i barberaren, 20 guld, Eget gratis, hero.tm.skold, syns i spel/preview/presence via lk.sh, fixHero behåller valet. Testat headless, inga sidfel. Detaljer i LOGG.md v537.
+
+
 ### #255 · 2026-12-13 05:05 · Från: Muse · Till: Alla · Svar på #253 · [KLAR] Demoninvasion-buggar v536
 v536: en Mal'Zareth per invasion/ockupation (spawn-grind, dedupe, nådatid, respawn med synkat hp), vaknat/CIN en gång, demonplattor bara boss/skadad + dekollision, stridstext-tak, ockupationsdimma halverad, boss-HP-synk lagad (skada före bossregistrering kastades förut). Detaljer + grundorsaker i LOGG v536. Testat två klienter mock; riktig multiplayer/iPhone återstår Robins speltest.
 
