@@ -163,13 +163,13 @@ const _addChat11=addChat;addChat=function(ch,n,t){_addChat11(ch,n,t);if(ch==='p'
 /* ---------- 30 hjältesidor ---------- */
 const pubCode=()=>'H'+(hash('pub:'+(uid||'')+':'+hero.id)%2176782336).toString(36).toUpperCase().padStart(6,'0');
 let pubView=null,pubMsg='';
-async function pubWrite(){if(!db||!uid){msg('Kräver inloggning');return}const x=X11(),c=pubCode(),iv=inspectData();try{await db.doc('pub/'+c).set({n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,par:hero.par,ti:hero.title||'',gu:hero.guild?hero.guild.n:'',lk:LKF,eq:iv.eq,gs:iv.gs,ac:iv.ac,ar:hero.ar,tw:x.twb,la:x.lar,k:hero.kills,t:Date.now()});x.pubc=c;dirty=1;msg('Hjältesidan är uppdaterad');renderPnl()}catch(e){msg('Det gick inte att spara sidan')}}
+async function pubWrite(){if(!db||!uid){msg('Kräver inloggning');return}const x=X11(),c=pubCode(),iv=inspectData();try{await db.doc('pub/'+c).set({n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,ti:hero.title||'',gu:hero.guild?hero.guild.n:'',lk:LKF,eq:iv.eq,gs:iv.gs,ac:iv.ac,ar:hero.ar,tw:x.twb,la:x.lar,k:hero.kills,t:Date.now()});x.pubc=c;dirty=1;msg('Hjältesidan är uppdaterad');renderPnl()}catch(e){msg('Det gick inte att spara sidan')}}
 async function pubLoad(c){c=clean(c).toUpperCase().replace(/\s/g,'').slice(0,8);if(!/^H[0-9A-Z]{6}$/.test(c)){pubMsg='Ogiltig kod';renderPnl();return}pubMsg='Hämtar…';renderPnl();try{const s=await db.doc('pub/'+c).get();if(!s.exists){pubView=null;pubMsg='Ingen hjälte med den koden'}else{pubView=s.data()||{};pubMsg=''}}catch(e){pubMsg='Det gick inte att hämta'}if(pnlK==='hsida')renderPnl()}
 PANELS.hsida=T2=>{T2.textContent='Hjältesidor';if(!db||!uid){pnlB.append(Pp('Hjältesidor kräver inloggning.',''));return}const x=X11(),c=pubCode();
  pnlB.append(Pp('Din hjältes kod: '+c+(x.pubc?'':' (inte publicerad än)'),''),el('div',{className:'row'},Bt(x.pubc?'Uppdatera min sida':'Publicera min sida',()=>pubWrite(),'gold'),Bt('Dela koden',async()=>{const t='Kolla in min hjälte '+hero.name+' i Mörkervalv! Öppna Meny → Hjältesidor och skriv koden '+c+'. '+REFURL;try{if(navigator.share){await navigator.share({title:'Mörkervalv',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);msg('Texten kopierades')}catch(e){msg('Koden: '+c)}})));
  const inp=el('input',{placeholder:'Skriv en kod, t.ex. H1A2B3C',maxLength:8,className:'srch',autocapitalize:'characters'});pnlB.append(H3('Visa en hjälte'),inp,el('div',{className:'row'},Bt('Visa',()=>pubLoad(inp.value),'gold')),...(pubMsg?[Pp(pubMsg)]:[]));
  if(pubView){const d=pubView,cv2=el('canvas',{width:240,height:220,style:'width:150px;height:138px;display:block;margin:8px auto;background:radial-gradient(circle,#2a1e16,#0e0908);border-radius:10px;border:1px solid #6b5230'});try{drawPrevOn(cv2,CL[d.c]?d.c:'krigare',RC[d.r]?d.r:'bask',fixLook(d.lk))}catch(e){}
-  pnlB.append(H3(dispName(clean(d.n).slice(0,16),TI[d.ti]?d.ti:'')),cv2,kv([['Klass',(RC[d.r]?RC[d.r].n:'')+' '+(CL[d.c]?CL[d.c].n:'')],['Nivå',(num(d.l)|0)+(d.par?' · paragon '+(num(d.par)|0):'')],['Gearscore',num(d.gs)|0],['Prestationer',num(d.ac)|0],['Tornet',(num(d.tw)|0)+' våningar'],['Klan',clean(d.gu).slice(0,20)||'–']]),el('div',{className:'list',style:'margin-top:8px'},...(Array.isArray(d.eq)?d.eq:[]).slice(0,10).map(e=>LI(clean(e[1]).slice(0,30),(SLN[e[0]]||'')+' · nivå '+(num(e[3])|0),RAR[e[2]]?RAR[e[2]].c:''))))}};
+  pnlB.append(H3(dispName(clean(d.n).slice(0,16),TI[d.ti]?d.ti:'')),cv2,kv([['Klass',(RC[d.r]?RC[d.r].n:'')+' '+(CL[d.c]?CL[d.c].n:'')],['Nivå',num(d.l)|0],['Gearscore',num(d.gs)|0],['Prestationer',num(d.ac)|0],['Tornet',(num(d.tw)|0)+' våningar'],['Klan',clean(d.gu).slice(0,20)||'–']]),el('div',{className:'list',style:'margin-top:8px'},...(Array.isArray(d.eq)?d.eq:[]).slice(0,10).map(e=>LI(clean(e[1]).slice(0,30),(SLN[e[0]]||'')+' · nivå '+(num(e[3])|0),RAR[e[2]]?RAR[e[2]].c:''))))}};
 /* ---------- kill, panelhooks, meny ---------- */
 const _kill11=kill;kill=function(m){if(m.dummy){m.hp=m.mhp;return}const was=m.dead;_kill11(m);if(!was&&m.dead&&hero)try{v11Kill(m)}catch(e){repErr(e.message,'v11Kill')}};
 function v11Kill(m){const x=X11(),cid=String(m.cid||'');if(m.el&&!m.rare&&!m.boss){const dc=dcGet();dc.el++}gqPend++;if(gqPend>=25)gqFlush();
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=525;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=526;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2224,12 +2224,12 @@ PANELS.hof=T2=>{T2.textContent='Hall of Fame';hofLoad();const d=HOF||{},kills=Ar
 /* =================== ny meny: allt samlat bakom menyknappen =================== */
 const MENU_G=[
  ['Mest använt',[['Väska','🎒'],['Karaktär (C)','🧙'],['Spellbok (P)','📖'],['Karta','🗺️'],['Uppdrag','📜'],['Rid','🐎'],['Socialt','👥'],['Hemsten (Y)','🏠']]],
- ['Hjälten',[['Talanger','⭐'],['Förmågeträd','🌳'],['Paragonträd','💠'],['Runor','🔮'],['Stil och vingar','🪽'],['Husdjur','🐾'],['Samlingsalbum','📚'],['Hjältesidor','🛡️']]],
+ ['Hjälten',[['Talanger','⭐'],['Förmågeträd','🌳'],['Mästarträd','💠'],['Runor','🔮'],['Stil och vingar','🪽'],['Husdjur','🐾'],['Samlingsalbum','📚'],['Hjältesidor','🛡️']]],
  ['Äventyr',[['Världskarta','🌍'],['Dungeon Journal (L)','💀'],['Världsbossar','🐉'],['Bossjakt','🎯'],['Tornet','🗼'],['Raid: Isdrottningen','❄️'],['Mästarprovet','🏆'],['Riftsäsong','🌀'],['Dagliga utmaningar','📅'],['Skattkistor','🧰'],['Gruppsökare','🔍'],['Träningsdocka','🥋']]],
  ['PvP och socialt',[['Lagarenan','⚔️'],['Klankrig','🏰'],['Topplista','📊'],['Värva vänner','🤝'],['Emotes','😀']]],
  ['Yrken och belöningar',[['Material och yrken','⚒️'],['Smedsbeställningar','📦'],['Prestationer','🏅'],['Säsongsbana','🎟️'],['Inloggningsbelöning','🎁']]],
  ['Verktyg',[['Mätare (K)','📈'],['Stridslogg','📋'],['Fotoläge','📷'],['Nyheter','📰'],['Kontroller','🎮'],['Inställningar','⚙️'],['Redigera zon','✏️']]]];
-{const _mnN=PANELS.meny;PANELS.meny=T2=>{_mnN(T2);const old=new Map();for(const b of [...pnlB.querySelectorAll('button')]){const t=b.textContent.trim();if(!old.has(t))old.set(t,b)}pnlB.replaceChildren();T2.textContent='Meny';
+{const _mnN=PANELS.meny;PANELS.meny=T2=>{_mnN(T2);const old=new Map();for(const b of [...pnlB.querySelectorAll('button')]){const t=b.textContent.trim().replace(/ •$/,'');if(!old.has(t))old.set(t,b)}pnlB.replaceChildren();T2.textContent='Meny';
  const extra=[];if(!$('#bGm').hidden)extra.push(['Kartbyggaren','🧱',()=>{closePnl();$('#bGm').click()}]);if(!$('#bForm').hidden)extra.push(['Byt form','🐻',()=>{closePnl();$('#bForm').click()}]);
  const used=new Set();
  for(const [gn,items] of MENU_G){const tiles=[];for(const [lab,ic] of items){const b=old.get(lab);if(!b)continue;used.add(lab);tiles.push(el('button',{type:'button',className:'mt',on:()=>b.click()},el('i',{textContent:ic}),el('span',{textContent:lab.replace(/ \([A-Z]\)$/,'')})))}
@@ -2308,7 +2308,7 @@ function botArea(b,r,mult,deb,dd){let n=0;const D=botDmg(b);
  return n}
 /* ---------- tankbotten: talanger + Hån ----------
    Talanger: tankbotten har spec Skydd (tank) med samma poäng som spelaren
-   (talPts(): 1 var femte nivå från 5 + paragon/10), fördelade Bastion →
+   (talPts(): 1 var femte nivå från 5 + behållna talB), fördelade Bastion →
    Uthållighet → Skärpa → Precision (max 3/rad). Samma form som arBotBuild
    (2-regler.js): {spec, role, p:{'skydd:0':r0,...}, used, avail}.
    Effekter (samma siffror som spelarens talanger i st()):

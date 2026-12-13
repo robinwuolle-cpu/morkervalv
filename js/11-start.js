@@ -42,7 +42,7 @@ function renderRoster(){const c=$('#cont');c.replaceChildren();$('#warn').hidden
    $('#delYes').onclick=()=>{m.hidden=true;roster=roster.filter(x=>x.id!==h.id);rosterDel.push(h.id);writeRoster();renderRoster()};
    m.onclick=e=>{if(e.target===m)m.hidden=true}};
   const col=(CL[h.cls]&&CL[h.cls].col)||'#c9a26a',zon=h.loc&&ZN[h.loc.z]?ZN[h.loc.z]:'';
-  return el('div',{className:'rc',style:'border-left:3px solid '+col},el('span',{className:'ava',textContent:CI[h.cls]||'★',style:'border-color:'+col}),el('div',{className:'who'},el('b',{textContent:h.name}),el('small',{textContent:CL[h.cls].n+(h.par?' · Paragon '+h.par:'')+(zon?' · 📍 '+zon:'')})),el('span',{className:'lvb',textContent:'Nv '+h.lvl}),el('button',{className:'btn gold',type:'button',textContent:'Spela',on:()=>begin(h)}),del)});
+  return el('div',{className:'rc',style:'border-left:3px solid '+col},el('span',{className:'ava',textContent:CI[h.cls]||'★',style:'border-color:'+col}),el('div',{className:'who'},el('b',{textContent:h.name}),el('small',{textContent:CL[h.cls].n+(zon?' · 📍 '+zon:'')})),el('span',{className:'lvb',textContent:'Nv '+h.lvl}),el('button',{className:'btn gold',type:'button',textContent:'Spela',on:()=>begin(h)}),del)});
  for(let i=roster.length;i<3;i++)cards.push(el('div',{className:'rc empty'},el('span',{className:'ava',textContent:'+'}),el('div',{className:'who'},el('b',{textContent:'Tom plats'}),el('small',{textContent:'En ny legend väntar'})),el('button',{className:'btn gold',type:'button',textContent:'Skapa karaktär',on:()=>{if(roster.length>=8){msg('Du har redan 8 hjältar');return}showMk(1)}})));
  c.append(el('h3',{className:'small',textContent:'Dina hjältar',style:'margin-bottom:6px'}),el('div',{className:'roster'},...cards))}
 {let c=[],del=[];try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');if(r){c=(Array.isArray(r.c)?r.c:[]).map(fixHero).filter(Boolean);del=Array.isArray(r.del)?r.del.map(String):[];if(Array.isArray(r.stash))stash=fixList(r.stash,24)}}catch(e){}
@@ -1351,7 +1351,7 @@ PANELS.ar1=T2=>{T2.textContent='Arena 1 mot 1';const r=arRec();
  pnlB.append(Pp('Ställ dig i kön. När någon annan också köar får ni frågan om ni vill slåss. Svarar båda ja inom 10 sekunder hamnar ni i Kolosseum, i varsitt rum. Efter 30 sekunder öppnas grindarna och ni slåss till döden.',''),
   kv([['Vinster',r.w],['Förluster',r.l],['Rating',r.r],['Spelare i kön just nu',AR.QL.size+(AR.q?1:0)]]),
   el('div',{className:'row'},AR.q?Bt('Lämna kön',()=>{arLeave();renderPnl()},'red'):Bt('Ställ dig i kön',()=>{arJoin();renderPnl()},'gold',!!AR.m)),
-  H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe som speglar dig: samma nivå, paragon och gearscore ('+gearScore()+'), lika många utlagda talentpoäng som du — i sin egen klass — och förmågorna väljs efter dem. Ger ingen rating.','small'),
+  H3('Öva mot bot'),Pp('Träna i Kolosseum mot en datorstyrd kämpe som speglar dig: samma nivå och gearscore ('+gearScore()+'), lika många utlagda talentpoäng som du — i sin egen klass — och förmågorna väljs efter dem. Ger ingen rating.','small'),
   el('div',{className:'row'},...Object.entries(ARBD).map(([k,d])=>Bt(d[2],()=>{closePnl();arPractice(k)},k==='normal'?'gold':'',!!AR.m))))};
 {const _mn=PANELS.meny;PANELS.meny=function(T2){_mn.apply(this,arguments);try{const grp=t=>{const v=[...pnlB.querySelectorAll('.mg')].find(x=>x.textContent===t);return v&&v.nextElementSibling};const tile=(ic,n,f)=>el('button',{type:'button',className:'mt',on:f},el('i',{textContent:ic}),el('span',{textContent:n}));
  const pv=grp('PvP och socialt');if(pv)pv.prepend(tile('⚔️',AR.q?'Arena 1v1 · i kön':'Arena 1 mot 1',()=>openPnl('ar1')));
@@ -1405,7 +1405,7 @@ const BSH=[];
 // skapas i stället för den enkla botten
 arSpawnBot=function(Zn,bo){const D=bo.pve?arPveD(bo.pve):(ABD[bo.dk]||ABD.normal),cls=ABCL[bo.cls]?bo.cls:Object.keys(ABCL)[Math.random()*8|0],C=ABCL[cls],race='bask';const m=mkMobFrom(0,Math.max(1,hero.lvl),AR_SPAWN_E.x,AR_SPAWN_E.y,{});
  const mhp=Math.round(S.mhp*D.h),base=S.dmg*D.d,tb=arBotBuild(cls),spN=tb.spec?((SPEC[cls]||[]).find(s=>s.k===tb.spec)||{}).n:'';
- Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+(spN?' · '+spN:'')+' ('+D.n+')',r:14,el:0,mhp,mmp:S.mmp*(D.mp||1),mp:S.mmp*(D.mp||1),base,sp:185*(S.spd||1)*(D.sp||1),aggro:0,hold:1,rewarded:1,xp:0,parLv:hero.par,gs:gearScore(),tal:tb,
+ Object.assign(m,{arb:1,ai:1,cls,race,dk:bo.dk,D,C,lk:Object.assign(abGearLook(),{ap:fixAp(defAp(race)),w:C.w,sh:C.sh,wr:(LKF&&LKF.wr)||undefined}),n:ABN[cls]+(spN?' · '+spN:'')+' ('+D.n+')',r:14,el:0,mhp,mmp:S.mmp*(D.mp||1),mp:S.mmp*(D.mp||1),base,sp:185*(S.spd||1)*(D.sp||1),aggro:0,hold:1,rewarded:1,xp:0,parLv:0,gs:gearScore(),tal:tb,
   cd:{},gcd:0,acd:.6,rollCd:0,parCd:0,roll:null,rollImm:0,par:null,swing:0,spin:0,lsw:P.swc||0,lac:(P.acd||[]).slice(),str:Math.random()<.5?1:-1,strT:0,cast:null,shield:0,hot:0,fx:0,face:Math.PI});m.kit5=[...ABS[cls]].sort(()=>Math.random()-.5).slice(0,5);m.hp=m.mhp;mobs.push(m);if(AR.m)AR.m.bref=m;
  if(AR.m)AR.m.n=m.n};
 // klassens förmågor: [namn, nedkylning, villkor, utförande, talentrad] — talentrad 0-3:
@@ -4227,7 +4227,7 @@ function tlbLoad(f){if(!db||performance.now()-(TLB.t[f]||-1e9)<20000)return;TLB.
   .filter(r=>r.v>0);
   if(pnlK==='raidlb')renderPnl()}).catch(()=>{TLB.data[f]=[]})}
 function tlbFmt(f,v){if(f==='l'){const lv=Math.floor(v),par=Math.round((v-lv)*100);
-   return 'Nivå '+lv+(par?' · Paragon '+par:'')}
+   return 'Nivå '+lv}
  if(f==='g')return Math.floor(v).toLocaleString('sv')+' guld';
  if(f==='rt')return fmtSec(v);
  if(f==='rf')return 'Rift '+Math.floor(v);

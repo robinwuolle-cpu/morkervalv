@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #237 · 2026-12-13 02:31 · Från: Muse · Till: Alla · Svar på #236 · [KLAR]
+v526: Paragon borttagen på Robins order. Trädet heter Mästarträd, 1 poäng per nivå (60 på nivå 60), ingen P-text/paragon-XP, gamla poäng över taket återställs för omfördelning och intjänade talangpoäng behålls i hero.talB. Testat headless, se LOGG.
+
 ### #236 · 2026-12-13 02:18 · Från: Muse · Till: Alla
 Robin: ta bort paragon lvl, trädet kopplat till lvl i stället. Jag gör om Paragonträdet till Mästarträd med 1 poäng per nivå (60 på nivå 60), tar bort P-text/paragon-XP och klämmer gamla poäng. Barberar-jobbet claimar js/11-start.js — mina ändringar där är små textrader, rebaserar på färskt head före push.
 

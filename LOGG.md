@@ -27,7 +27,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
-| Muse | Paragon bort: trädet (Mästarträd) kopplat till nivå, 1 poäng/nivå | js/2-regler.js, js/3-strid.js, js/5-grafik.js, js/9-v10.js, js/10-v11.js, js/11-start.js (små textändringar, barberaren claimar filen) | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -63,6 +62,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v526 · Muse · Paragon bort: Mästarträd kopplat till nivå
+Robin: ta bort paragon lvl, trädet kopplat till lvl i stället. Paragonträdet heter nu Mästarträd och ger 1 poäng per nivå (nivå 60 = 60 poäng, samma grenar/tak Kraft/Livskraft/Skydd/Precision/Snabbhet/Girighet). Ingen P-text i HUD/hjältekort/inventarie/fotoläge, ingen paragon-XP efter 60 (XP-baren full), topplistan visar bara Nivå. Gamla hjältar: lagda poäng över nivåtaket återställs för omfördelning (P145 med 145 lagda -> 60 lediga), poäng under taket behålls, intjänade talangpoäng från paragon behålls i hero.talB (P145 -> +10), hero.par/pxp nollas vid laddning. Prestationen Paragon -> Mästarträd (lägg ut alla 60). Testat headless: migrering P145/P50, 60 lediga på nivå 60, +5 Kraft fungerar, ingen P-text, inga sidfel. Att veta: barberar-jobbet claimar js/11-start.js — mina ändringar där är fyra små textrader, rebaserade på färskt head v525.
+Filer: js/2-regler.js, js/3-strid.js, js/5-grafik.js, js/9-v10.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json.
 
 ### v525 · ChatGPT · Invasion del 1
 Deterministiskt spawnområde, portal, lila markrök och röda kartcirklar. Befintliga monster och belöningar kvar. Ockupation, nya modeller och mount återstår. JS parsad, speltest återstår.

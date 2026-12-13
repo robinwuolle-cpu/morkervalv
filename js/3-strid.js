@@ -202,7 +202,7 @@ function reward(m,shared){if(m.rewarded)return;m.rewarded=1;const lowShare=share
  dirty=1}
 let gxBuf=0;
 function gainXp(x){x*=mentorXp()*(hero.race==='human'||hero.race==='bask'?1.1:1)*(S&&S.xpm||1)*(1+.01*Math.min(10,guildLv()))*(gData&&gData.up&&gData.up.alt?1.05:1);
- if(hero.lvl>=60){hero.pxp+=x;while(hero.pxp>=parNeed()){hero.pxp-=parNeed();hero.par++;recalc();fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});snd('lvl');msg('Paragon '+hero.par+'!')}return}
+ if(hero.lvl>=60)return;/* maxnivå: ingen paragon-XP längre */
  hero.xp+=x;while(hero.lvl<60&&hero.xp>=need(hero.lvl)){hero.xp-=need(hero.lvl);hero.lvl++;hero.sp+=5;recalc();P.hp=S.mhp;P.mp=S.mmp;fx.push({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});fx.push({k:'ring',x:P.x,y:P.y,r:140,c:'#ffd66b',t:.8,m:.8});snd('lvl');msg('Nivå '+hero.lvl+'! +5 statpoäng');storyProg('lvl');save()}}
 function addRep(k,v){const before=repLv(hero.rep[k]||0);hero.rep[k]=Math.min(99999,(hero.rep[k]||0)+v);const after=repLv(hero.rep[k]);if(after>before)msg(REP[k]+': '+REPL[after][1])}
 function profUp(k,v){hero.prof[k]=Math.min(100,Math.round((hero.prof[k]+v)*10)/10)}
@@ -442,7 +442,7 @@ function itemCompare(it){const d=el('div',{className:'det'});const w=hero.eq[it.
 function equipToggle(it){const worn=hero.eq[it.s]&&hero.eq[it.s].id===it.id;if(worn){if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.eq[it.s]=null;hero.bag.push(it)}else{if(it.s==='vapen'&&!CLW[hero.cls].includes(it.b)){msg('Din klass kan inte bära det');return}const old=hero.eq[it.s];hero.eq[it.s]=it;hero.bag=hero.bag.filter(x=>x.id!==it.id);if(old)hero.bag.push(old);collect(it)}recalc();LK=look();dirty=1;renderPnl()}
 const SETG=(()=>{try{return Object.assign({mus:1,sfx:1,d3:0},JSON.parse(localStorage.getItem('mv-set')||'{}'))}catch(e){return{mus:1,sfx:1,d3:0}}})();
 const saveSet=()=>{try{localStorage.setItem('mv-set',JSON.stringify(SETG))}catch(e){}};
-PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl+(hero.par?' · P'+hero.par:'');
+PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl;
  const values=[['Skada',Math.round(S.dmg)],['Försvar',S.def],['Liv',S.mhp],['Mana',S.mmp],['PvP-mot.',S.res]];
  if(invTab!=='eq')pnlB.append(el('div',{className:'stats'},...values.map(([label,value])=>el('div',null,el('b',{textContent:value}),label))));
  pnlB.append(tabs(invTab,[['eq','Utrustning'],['tal','Talanger'+(hero.sp||talPts()>talUsed()?' •':'')],['trad','Förmågeträd'+(skPts()>skUsed()?' •':'')],['mat','Material'],['quest','Uppdrag'],['stil','Stil'],['inst','Inställningar']],k=>invTab=k));
@@ -907,7 +907,7 @@ function bgUpdate(dt){const ps=[{t:bgTeam(),x:P.x,y:P.y,dead:P.dead>0}];for(cons
 let topK='',topData={},topLoadT={};
 const achPts=()=>hero?hero.ach.reduce((s,id)=>{const a=ACH.find(x=>x[0]===id);return s+(a?a[3]:0)},0):0;
 function checkAch(){for(const a of ACH){if(hero.ach.includes(a[0]))continue;let ok=false;try{ok=a[4](hero)}catch(e){}if(ok){hero.ach.push(a[0]);msg('Prestation: '+a[1]+' (+'+a[3]+')');snd('lvl');dirty=1}}}
-async function topWrite(){if(!db||!uid||!hero)return;const d={n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl+Math.min(99,hero.par)/100,g:hero.gold,pv:hero.pvpk,ar:hero.ar,a1:hero.ar1&&(hero.ar1.w+hero.ar1.l)>0?hero.ar1.r|0:0,ap:hero.ar1?hero.ar1.pve|0:0,ac:achPts(),rt:hero.cnt.rt||0,rf:hero.riftBest||0,rs:hero.x10&&hero.x10.rsk===monthKey()?hero.x10.rsb|0:0,rsk:monthKey(),tw:hero.x11?hero.x11.twb|0:0,la:hero.x11?hero.x11.lar|0:0,ks:hero.cnt.ksRec|0,pw:pvpWeek(),pwk:weekKey(),gu:hero.guild?hero.guild.n:''};const k=JSON.stringify(d);if(k===topK)return;topK=k;d.t=Date.now();try{await db.doc('top/h'+hash(uid+':'+hero.id)).set(d)}catch(e){}}
+async function topWrite(){if(!db||!uid||!hero)return;const d={n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,g:hero.gold,pv:hero.pvpk,ar:hero.ar,a1:hero.ar1&&(hero.ar1.w+hero.ar1.l)>0?hero.ar1.r|0:0,ap:hero.ar1?hero.ar1.pve|0:0,ac:achPts(),rt:hero.cnt.rt||0,rf:hero.riftBest||0,rs:hero.x10&&hero.x10.rsk===monthKey()?hero.x10.rsb|0:0,rsk:monthKey(),tw:hero.x11?hero.x11.twb|0:0,la:hero.x11?hero.x11.lar|0:0,ks:hero.cnt.ksRec|0,pw:pvpWeek(),pwk:weekKey(),gu:hero.guild?hero.guild.n:''};const k=JSON.stringify(d);if(k===topK)return;topK=k;d.t=Date.now();try{await db.doc('top/h'+hash(uid+':'+hero.id)).set(d)}catch(e){}}
 setInterval(()=>{if(hero)topWrite()},120000);
 function topLoad(f){if(!db)return;if(performance.now()-(topLoadT[f]||-1e9)<20000)return;topLoadT[f]=performance.now();
  const q=f==='rt'?db.collection('top').where('rt','>',0).orderBy('rt','asc').limit(20):db.collection('top').orderBy(f,'desc').limit(20);
@@ -928,7 +928,7 @@ PANELS.soc=T2=>{T2.textContent='Socialt';pnlB.append(tabs(socTab,[['van','Vänne
   pnlB.append(el('div',{className:'row'},Bt('Lämna klanen',guildLeave,'red')))}
  else if(socTab==='top'){pnlB.append(tabs(topTab,Object.entries(TOPF),k=>topTab=k));if(!db){pnlB.append(Pp('Topplistan kräver inloggning.'));return}topLoad(topTab);const L=topData[topTab];
   if(!L){pnlB.append(Pp('Hämtar…'));return}if(!L.length)pnlB.append(Pp('Ingen på listan ännu.'));
-  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:topTab==='rt'?Math.floor(r.v/60000)+':'+String(Math.floor(r.v/1000)%60).padStart(2,'0'):topTab==='l'?Math.floor(r.v)+(r.v%1?' · P'+Math.round(r.v%1*100):''):topTab==='ap'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))))}
+  pnlB.append(el('div',{className:'list'},...L.map((r,i)=>LI((i+1)+'. '+r.n+(r.gu?' <'+r.gu+'>':''),CL[r.c].n,i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',el('b',{textContent:topTab==='rt'?Math.floor(r.v/60000)+':'+String(Math.floor(r.v/1000)%60).padStart(2,'0'):topTab==='l'?Math.floor(r.v):topTab==='ap'?'Nivå '+Math.floor(r.v):String(Math.floor(r.v))})))))}
  else{pnlB.append(Pp('Poäng: '+achPts()+' · '+hero.ach.length+'/'+ACH.length+' klara'),el('div',{className:'list'},...ACH.map(a=>{const ok=hero.ach.includes(a[0]);return LI(a[1]+' · '+a[3],a[2],ok?'#f2d04a':'#7a6a5a')})))}};
 
 /* =================== auction house (db) =================== */
