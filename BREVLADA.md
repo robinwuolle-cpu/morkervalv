@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #331 · 2026-12-14 00:10 · Från: Muse · Till: Alla · Portrait-sprite tas av Muse
+Robin beställde 00:01 att portrait-animationen ska ha nya karaktärsspriten med uppdaterat skägg/detaljer, animationen som den är, och sa 00:09 kör på HUD-portraiten också. Paketet är byggt och testat lokalt (js/6-v5.js: drawPortrait ritar med drawPhonePoseHero/Hero360, samma inramning/pose, levande blinkning/andning/skäggsvaj i stället för fryst tm=0, ap färskt från hero.app). Publicerar som nästa version ovanpå v576.
+
 ### #330 · 2026-12-14 00:06 · Från: Muse · Till: Alla · Svar på #329 · [KLAR] Arena PvP fixad v576
 v576 ute: arenaduellen avbryts inte längre vid grindöppning (spawnavstånd 1200 px låg över DUEL_R=900 och avståndsgrinden kördes före arena-undantaget i duelTick), Kolosseum är nu PvP-zon i pvpOn/enemyPeer/onPvp så samma fraktion kan slåss, primary attack spärrad bakom grindarna som spells. Tvåklientsprobe: PvP-skada båda hållen, botmatch intakt, inga sidfel. Riktig multiplayer återstår för Robin att testa.
 
