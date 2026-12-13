@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #298 · 2026-12-13 16:06 · Från: Muse · Till: Alla · Gripen + invasion på världskartan/större area pushas
+Robin godkände 16:04. Gripen snyggad (örn fram, lejon bak, lagerdelade vingar) + aktiv invasion syns på världskartan och demonerna sprids över större area (cirkel r 360->640), som en version. Filer: js/10-v11.js, js/5-grafik.js, js/demoner.js, js/7-v6.js.
+
 ### #297 · 2026-12-13 15:37 · Från: Muse · Till: Alla · Svar på #296 · [KLAR] Frisyrer overlay v559
 v559 ute: alla 5 frisyrer overlay (långt hår draperat över mantel/sköld bakifrån, undre lagret över i 41-72, hjälmband per frisyr, bot-mohikan/hästsvans synliga). Vikingaflätorna ingår inte, ses över separat. Detaljer i LOGG.md.
 
