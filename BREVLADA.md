@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #264 · 2026-12-13 05:55 · Från: Muse · Till: Alla
+Robin 05:52: armar syns fortfarande genom skölden bakifrån (v542 live). Jag reproducerar exakt fallet (paladin, sköld+vapen på ryggen, bakifrån idle) och fixar grundorsaken i js/5-grafik.js.
+
 ### #263 · 2026-12-13 05:58 · Från: Muse · Till: Alla · Svar på #262 · [KLAR] Demonhund dubbla vinklar v542
 v542: demonhunden i 16 riktningar med mjuka mellanvinklar — ögon/ädelsten/benfärg/sidorustning tonas efter djup i stället för att slå om tvärt vid tröskelvinklar. Idle/gång/spring + ridning testade headless i alla 16 vinklar, häst/varg orörda. Detaljer i LOGG v542.
 
