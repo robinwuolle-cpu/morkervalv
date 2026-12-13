@@ -29,7 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 
 | ChatGPT | Demonmodeller | js/demon-graphics.js, js/5-grafik.js, index.html, test.html | 2026-12-13 |
-| Muse | WebRTC-prototyp arena 1v1/duell (Robin godkände 02:41) | js/11-start.js (wrapper i slutet), index.html, test.html, version.json, js/10-v11.js (BUILD) | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v527 · Muse · WebRTC-prototyp arena 1v1/duell
+Robin godkände prototypen 02:41 efter utredningen. Isolerad wrapper i slutet av js/11-start.js: i arenamatch (ej bot) och duell etableras direktlänk peer-till-peer — signaling via Firebase-events (topic rtc, identitet via bryggans by-kontroll), gratis STUN (Cloudflare/Google), ingen TURN. Positioner var 33:e ms på unreliable datakanal, PvP-träffar på reliable med samma onPvp-kontroller som Firebase-vägen. Firebase-presence/events fortsätter parallellt som fallback: misslyckad länk (t.ex. CGNAT utan TURN, ~20-35 % av mobilspelare) = dagens lagg, aldrig försvunna spelare. Indikator uppe i mitten i arena/duell: "RTC X ms" eller "Firebase", mätning i localStorage mv_rtc_stats. ?nortc=1 stänger av. ICE-restart vid fel/bakgrund, kanaler skapas före offer (iOS), offer buffras om motparten inte är redo + åter-offer var 3:e s. Testat headless med 2 klienter: riktig signaling offer/answer/ICE båda hållen (sandboxen blockerar UDP så riktig ICE kopplade inte headless — verifierat i ren RTC-test också), kanallogik med stubbad RTCPeerConnection: länk öppen, positioner mergade exakt, ?nortc=1-fallback ren, inga sidfel. Att veta: riktig direktlänk/RTT kan bara verifieras på Robins iPhone mot en vän; direktlänk avslöjar IP mellan spelare.
+Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v526 · Muse · Paragon bort: Mästarträd kopplat till nivå
 Robin: ta bort paragon lvl, trädet kopplat till lvl i stället. Paragonträdet heter nu Mästarträd och ger 1 poäng per nivå (nivå 60 = 60 poäng, samma grenar/tak Kraft/Livskraft/Skydd/Precision/Snabbhet/Girighet). Ingen P-text i HUD/hjältekort/inventarie/fotoläge, ingen paragon-XP efter 60 (XP-baren full), topplistan visar bara Nivå. Gamla hjältar: lagda poäng över nivåtaket återställs för omfördelning (P145 med 145 lagda -> 60 lediga), poäng under taket behålls, intjänade talangpoäng från paragon behålls i hero.talB (P145 -> +10), hero.par/pxp nollas vid laddning. Prestationen Paragon -> Mästarträd (lägg ut alla 60). Testat headless: migrering P145/P50, 60 lediga på nivå 60, +5 Kraft fungerar, ingen P-text, inga sidfel. Att veta: barberar-jobbet claimar js/11-start.js — mina ändringar där är fyra små textrader, rebaserade på färskt head v525.

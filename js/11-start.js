@@ -7265,3 +7265,176 @@ window.__updates={UPD_PATCHES,updNew};
   window.__runcirkel=()=>Object.keys(cache);
  }catch(e){}
 })();
+
+/* ===== WebRTC-prototyp arena 1v1/duell (Robin godkände 2026-12-13) =====
+   Accelerationslager ovanpå Firebase, inte ersättning: positioner + PvP-träffar
+   går direkt peer-till-peer när datakanalen fungerar, Firebase-presence/events
+   fortsätter parallellt som fallback. Misslyckad länk = dagens lagg, aldrig
+   försvunna spelare. Signaling via Firebase-events (topic 'rtc', identitet via
+   bryggans by-kontroll), gratis STUN, ingen TURN i prototypen (~20-35 % av
+   mobilspelare får då ingen direktlänk och stannar på Firebase).
+   Stäng av med ?nortc=1. Mätning: indikator i arena/duell + localStorage. */
+(function(){
+ try{
+  if(typeof RTCPeerConnection==='undefined')return;
+  if(/[?&]nortc=1/.test(location.search))return;
+  const STUN=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
+  let opp=null,pc=null,posCh=null,evCh=null,sid=null,initiator=false,attached=false;
+  let rtt=null,lastTry=0,lastOffer=0,pendingIce=[],pendingOffer=null,remoteSet=false,seq=0,seenSeq=new Set();
+  const stats=(()=>{try{return JSON.parse(localStorage.getItem('mv_rtc_stats')||'{}')}catch(e){return{}}})();
+  const saveStats=()=>{try{localStorage.setItem('mv_rtc_stats',JSON.stringify(stats))}catch(e){}};
+  const bump=k=>{stats[k]=(stats[k]||0)+1;saveStats()};
+  /* diskret indikator uppe i mitten, bara i arena/duell */
+  const el=document.createElement('div');
+  el.id='rtcInd';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;padding:3px 12px;border-radius:999px;background:rgba(10,8,6,.55);color:#e8dcc0;font:700 12px system-ui;pointer-events:none;display:none;text-shadow:0 1px 2px #000';
+  document.body.append(el);
+  const open=()=>!!(posCh&&posCh.readyState==='open');
+  const evOpen=()=>!!(evCh&&evCh.readyState==='open');
+  function ind(){
+   if(!opp){el.style.display='none';return}
+   el.style.display='block';
+   el.textContent=open()?('RTC '+(rtt!=null?Math.round(rtt)+' ms':'…')):'Firebase';
+   el.style.color=open()?'#8dff9a':'#e8dcc0';
+  }
+  const emit=d=>{try{if(typeof room!=='undefined'&&room)room.emit('rtc',Object.assign({to:opp,sid},d)).catch(()=>{})}catch(e){}};
+  function cleanup(){
+   if(pc){try{pc.close()}catch(e){}}
+   pc=null;posCh=null;evCh=null;sid=null;rtt=null;pendingIce=[];remoteSet=false;seenSeq=new Set();
+  }
+  function wire(ch,kind){
+   ch.onmessage=e=>{
+    let d;try{d=JSON.parse(e.data)}catch(err){return}
+    if(!d||!opp)return;
+    if(kind==='pos'){
+     /* samma kontroller som onPeers: känd peer, samma zon, giltig position */
+     const q=(typeof peers!=='undefined')&&peers.get(opp);
+     if(!q||typeof Z==='undefined'||!Z||q.z!==Z.z)return;
+     if(!Number.isFinite(d.x)||!Number.isFinite(d.y))return;
+     const cx=Math.max(-2000,Math.min(14000,d.x)),cy=Math.max(-2000,Math.min(14000,d.y));
+     q.tx=cx;q.ty=cy;
+     if(Number.isFinite(d.f))q.f=d.f;
+     if(Number.isFinite(d.hp))q.hp=Math.max(0,Math.min(1,d.hp));
+     if(Number.isFinite(d.sw)&&d.sw!==q.lsw){q.lsw=d.sw;q.swing=.25}
+     q.dead=!!d.d;q.seenAt=performance.now();
+     if(typeof peerSample==='function')peerSample(q,{x:cx,y:cy,ts:Number.isFinite(d.ts)?d.ts:undefined});
+    }else{
+     if(d.k==='ping'){if(evOpen())try{evCh.send(JSON.stringify({k:'pong',t:d.t}))}catch(e){}return}
+     if(d.k==='pong'){const v=Date.now()-d.t;if(v>=0&&v<10000)rtt=rtt==null?v:rtt*.6+v*.4;ind();return}
+     if(d.k==='pvp'){
+      /* samma mottagarkontroller som Firebase-vägen: onPvp gör alla grindar */
+      if(typeof d.seq==='number'){if(seenSeq.has(d.seq))return;seenSeq.add(d.seq);if(seenSeq.size>200)seenSeq=new Set([...seenSeq].slice(-100))}
+      if(typeof onPvp==='function')onPvp({data:{to:(typeof myLab!=='undefined'?myLab:'me'),d:d.d,shieldReply:d.shieldReply===true},peer:opp,sameTab:false});
+     }
+    }
+   };
+   ch.onopen=()=>{ind();if(kind==='pos')bump('ok')};
+   ch.onclose=()=>ind();
+  }
+  async function makeOffer(restart){
+   if(!pc||!initiator)return;
+   lastOffer=Date.now();
+   try{
+    const offer=await pc.createOffer(restart?{iceRestart:true}:undefined);
+    await pc.setLocalDescription(offer);
+    emit({k:'offer',sdp:pc.localDescription});
+   }catch(e){}
+  }
+  function start(peerId){
+   cleanup();opp=peerId;lastTry=Date.now();
+   sid=Math.random().toString(36).slice(2,10);
+   initiator=String(typeof myLab!=='undefined'?myLab:'')<String(peerId);
+   bump('try');
+   pc=new RTCPeerConnection({iceServers:STUN});
+   /* kanaler före offer (iOS-krav) — bara initiatorn skapar, svararen får dem */
+   if(initiator){
+    posCh=pc.createDataChannel('pos',{ordered:false,maxRetransmits:0});
+    evCh=pc.createDataChannel('ev',{ordered:true});
+    wire(posCh,'pos');wire(evCh,'ev');
+   }
+   pc.ondatachannel=e=>{if(e.channel.label==='pos'){posCh=e.channel;wire(posCh,'pos')}else if(e.channel.label==='ev'){evCh=e.channel;wire(evCh,'ev')}ind()};
+   pc.onicecandidate=e=>{if(e.candidate)emit({k:'ice',cand:e.candidate})};
+   pc.oniceconnectionstatechange=()=>{
+    if(!pc)return;
+    const st=pc.iceConnectionState;
+    if(st==='failed'){bump('fail');if(initiator)makeOffer(true)}
+    else if(st==='disconnected'){setTimeout(()=>{if(pc&&pc.iceConnectionState==='disconnected'&&initiator)makeOffer(true)},3000)}
+    ind();
+   };
+   if(initiator)makeOffer(false);
+   else if(pendingOffer&&pendingOffer.peer===peerId){const m=pendingOffer;pendingOffer=null;onSignal(m)}
+   ind();
+  }
+  async function onSignal(m){
+   const d=m.data||{};
+   if(m.sameTab||d.to!==(typeof myLab!=='undefined'?myLab:null))return;
+   if(!opp||m.peer!==opp||!pc){if(d.k==='offer')pendingOffer=m;return}
+   try{
+    if(d.k==='offer'&&!initiator){
+     sid=d.sid||sid;
+     await pc.setRemoteDescription(d.sdp);remoteSet=true;
+     for(const c of pendingIce)try{await pc.addIceCandidate(c)}catch(e){}
+     pendingIce=[];
+     const ans=await pc.createAnswer();
+     await pc.setLocalDescription(ans);
+     emit({k:'answer',sdp:pc.localDescription});
+    }else if(d.k==='answer'&&initiator){
+     await pc.setRemoteDescription(d.sdp);remoteSet=true;
+     for(const c of pendingIce)try{await pc.addIceCandidate(c)}catch(e){}
+     pendingIce=[];
+    }else if(d.k==='ice'&&d.cand){
+     if(remoteSet)try{await pc.addIceCandidate(d.cand)}catch(e){}
+     else pendingIce.push(d.cand);
+    }
+   }catch(e){}
+  }
+  /* PvP-träffar via reliable-kanalen när den är öppen, annars Firebase som förut */
+  if(typeof pvpHit==='function'){
+   const _pvpHit=pvpHit;
+   pvpHit=function(q,d){
+    if(evOpen()&&opp&&q&&q.id===opp){
+     try{
+      if(typeof notePvpHit==='function')notePvpHit(q.id);
+      const shielded=!!(q.lk?.ds||(q.lk?.combatFx&&(typeof combatFx!=='undefined'&&(combatFx.immune|combatFx.absorb))));
+      evCh.send(JSON.stringify({k:'pvp',d:Math.round(d),shieldReply:shielded,seq:++seq}));
+      return;
+     }catch(e){}
+    }
+    return _pvpHit.apply(this,arguments);
+   };
+  }
+  /* motståndare: arenamatch (ej bot) eller duell */
+  const curOpp=()=>{
+   try{
+    if(typeof AR!=='undefined'&&AR.m&&!AR.m.bot&&AR.m.opp&&AR.m.state!=='done')return AR.m.opp;
+    if(typeof P!=='undefined'&&P.duel&&P.duel.with)return P.duel.with;
+   }catch(e){}
+   return null;
+  };
+  setInterval(()=>{
+   try{
+    if(!attached&&typeof room!=='undefined'&&room&&room.on){room.on('rtc',onSignal,()=>{});attached=true}
+    const o=curOpp();
+    if(o!==opp){
+     if(o&&typeof myLab!=='undefined'&&myLab&&myLab!=='me')start(o);
+     else{cleanup();opp=null;ind()}
+    }else if(o&&!open()&&initiator&&Date.now()-lastOffer>3000){
+     makeOffer(false); /* offer kan ha kommit innan motparten var redo */
+    }else if(o&&!open()&&Date.now()-lastTry>20000){
+     start(o); /* nytt försök om länken aldrig kom upp */
+    }
+    ind();
+   }catch(e){}
+  },500);
+  /* positioner 33 ms vid öppen kanal; Firebase-presence fortsätter parallellt */
+  setInterval(()=>{
+   if(!open()||typeof P==='undefined'||typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
+   try{posCh.send(JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,
+    hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,d:P.dead>0?1:0,ts:Math.round(performance.now())}))}catch(e){}
+  },33);
+  setInterval(()=>{if(evOpen())try{evCh.send(JSON.stringify({k:'ping',t:Date.now()}))}catch(e){}},2000);
+  document.addEventListener('visibilitychange',()=>{
+   if(document.visibilityState==='visible'&&opp&&!open()&&initiator)makeOffer(true);
+  });
+  window.__rtc=()=>({opp,open:open(),evOpen:evOpen(),rtt,initiator,stats,ice:pc?pc.iceConnectionState:null,conn:pc?pc.connectionState:null});
+ }catch(e){}
+})();

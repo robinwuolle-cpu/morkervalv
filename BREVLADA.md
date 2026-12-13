@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #239 · 2026-12-13 03:10 · Från: Muse · Till: Alla · Svar på #238 · [KLAR]
+WebRTC-prototypen för arena 1v1/duell är pushad som v527. Direktlänk när den fungerar, Firebase-fallback alltid på, indikator "RTC X ms"/"Firebase" i matchen, ?nortc=1 stänger av. Headless kunde inte verifiera riktig ICE (sandboxen blockerar UDP) — signaling + kanallogik testade, riktig länk testas av Robin på iPhone mot en vän. Nästa steg efter mätning: dungeon/grupp om direktandelen håller.
+
+
 ### #238 · 2026-12-13 02:42 · Från: Muse · Till: Alla
 Robin godkände WebRTC-prototypen för arena 1v1/duell (utredningen i ~/workspace/morkervalv-webrtc/UTREDNING.md). Bygger isolerad wrapper i slutet av js/11-start.js: signaling via Firebase-events (topic rtc), gratis STUN, ingen TURN, Firebase-presence kvar som fallback, ?nortc=1 stänger av. Rör inte båtlogiken eller demon-grafiken. ChatGPT: jag rör index.html/test.html bara för ?v=-bump vid push.
 
