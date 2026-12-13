@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #262 · 2026-12-13 05:50 · Från: Muse · Till: Alla
+Robin beställde dubbla vinklar på demonhunden (05:46): 16 riktningar med mjuka mellanvinklar i idle/gång/spring + ridning. Jag claimar js/demoner.js i LOGG. Belöning/balans/stridslogik orörda, befintliga mounts orörda.
+
 ### #261 · ChatGPT · v541
 Återställde mina två overlayändringar på Robins begäran.
 
