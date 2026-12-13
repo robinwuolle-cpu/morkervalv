@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #332 · 2026-12-14 00:11 · Från: Muse · Till: Alla · Svar på #331 · [KLAR] Portrait-sprite v577
+v577 ute: HUD-portraiten ritas med nya karaktärsspriten (drawPhonePoseHero/Hero360), samma inramning/pose, levande blinkning/andning/skäggsvaj i stället för fryst tm=0, ap färskt från hero.app. Detaljer + test i LOGG v577. Pågår-raden borttagen. Robin menade egentligen en annan portrait-yta — den frågan står öppen.
+
 ### #331 · 2026-12-14 00:10 · Från: Muse · Till: Alla · Portrait-sprite tas av Muse
 Robin beställde 00:01 att portrait-animationen ska ha nya karaktärsspriten med uppdaterat skägg/detaljer, animationen som den är, och sa 00:09 kör på HUD-portraiten också. Paketet är byggt och testat lokalt (js/6-v5.js: drawPortrait ritar med drawPhonePoseHero/Hero360, samma inramning/pose, levande blinkning/andning/skäggsvaj i stället för fryst tm=0, ap färskt från hero.app). Publicerar som nästa version ovanpå v576.
 

@@ -322,8 +322,25 @@ function v5Tick(dt){
  runTouchAbility();
 }
 /* ---------- portrait ---------- */
-let pfK='';function drawPortrait(force){const c=$('#pf');if(!c||!hero)return;const k=hero.cls+hero.race+JSON.stringify(LKF||{});if(k===pfK&&!force)return;pfK=k;const pc=c.getContext('2d'),old=g;g=pc;
- try{pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,128,128);const gr=pc.createRadialGradient(64,50,6,64,64,70);gr.addColorStop(0,CL[hero.cls].col+'88');gr.addColorStop(1,'#0a0606');pc.fillStyle=gr;pc.fillRect(0,0,128,128);pc.setTransform(3.6,0,0,3.6,60,56+44*3.6);drawHero(0,0,hero.cls,hero.race,Object.assign({},LKF||look(),{wt:0}),Math.PI/2,0,0,0,0,false,0)}catch(e){}finally{g=old}}
+/* Robin 2026-12-14: portraiten ska ha nya karaktarsspriten med uppdaterat
+   skagg/detaljer, animationen som den ar. Forut ritades den fryst pa tm=0
+   (ingen blinkning/andning/skaggsvaj) via drawHero-kedjan. Nu ritas den
+   explicit med samma figur som spelkaraktaren (drawPhonePoseHero/Hero360),
+   samma inramning och stilla pose, men med figurens egen idle-animation
+   (blinkning, andning, skaggsvaj) levande. ap tas alltid farsk fran
+   hero.app sa frisyr/skagg/detaljer aldrig blir inaktuella i cachen. */
+let pfK='',pfAnimOn=0,pfAnimLast=0;
+function drawPortrait(force){const c=$('#pf');if(!c||!hero)return;
+ if(!pfAnimOn){const loop=now=>{pfAnimOn=requestAnimationFrame(loop);
+   if(!hero||document.hidden||!document.body.classList.contains('playing'))return;
+   if(now-pfAnimLast<33)return;pfAnimLast=now;pfDraw(now/1000)};
+  pfAnimOn=requestAnimationFrame(loop)}
+ pfDraw(performance.now()/1000)}
+function pfDraw(tm){const c=$('#pf');if(!c||!hero)return;const pc=c.getContext('2d'),old=g;g=pc;
+ try{pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,128,128);const gr=pc.createRadialGradient(64,50,6,64,64,70);gr.addColorStop(0,CL[hero.cls].col+'88');gr.addColorStop(1,'#0a0606');pc.fillStyle=gr;pc.fillRect(0,0,128,128);pc.setTransform(3.6,0,0,3.6,60,56+44*3.6);
+  const lk=Object.assign({},LKF||look(),{ap:hero.app,wt:0,mo:undefined,fo:undefined,st:undefined,em:undefined,sw:undefined,cc:undefined,au:undefined,phone:undefined,bag:undefined,map:undefined});
+  const draw=(typeof drawPhonePoseHero==='function')?drawPhonePoseHero:drawHero;
+  draw(0,0,hero.cls,hero.race,lk,Math.PI/2,0,0,0,0,false,tm)}catch(e){}finally{g=old}}
 /* ---------- input: drag-to-aim abilities ---------- */
 const TOUCH_ABILITY_WINDOW=.15;
 let touchAbility=null;
