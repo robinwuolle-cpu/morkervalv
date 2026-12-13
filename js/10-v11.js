@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=575;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=576;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -305,7 +305,7 @@ SAB.skydd.taunt=1;SAB.hamnd.taunt=1;
 const _hitMobR=hitMob;hitMob=function(m,d,o){const b=m.myDmg||0;_hitMobR(m,d,o);const dd=(m.myDmg||0)-b;if(dd>0)m.lth=(m.lth||0)+dd*THRM[myRole()]};
 function thrHeal(v){if(!Z)return;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)m.lth=(m.lth||0)+v*.5/Math.max(1,mobs.length>6?3:1)}
 const _healR=heal;heal=function(f){if(pvpCtx())f*=.7;const b=P.hp;_healR(f);thrHeal(Math.max(0,P.hp-b))};
-function pvpCtx(){return !!Z&&(Z.z==='bg'||Z.z==='larena'||inArena(P.x,P.y)||!!P.duel||performance.now()-(P.pvpT||-1e9)<8000)}
+function pvpCtx(){return !!Z&&(Z.z==='bg'||Z.z==='larena'||arenaZone()||inArena(P.x,P.y)||!!P.duel||performance.now()-(P.pvpT||-1e9)<8000)}
 function taunt(){const now=performance.now();let n=0;for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>230)continue;let mx=0;for(const k in m.pth||{})mx=Math.max(mx,m.pth[k]);m.lth=Math.max(m.lth||0,mx*1.3+50);m.tauntL=now+4000;m.tauntP=null;m.aggro=1;n++;if(m.cid&&room)room.emit('mob',{z:Z.z,c:m.cid,tt:1}).catch(()=>{})}
  if(room)for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<230)room.emit('social',{to:q.id,op:'taunt'}).catch(()=>{});
  pop(P.x,P.y-92,n?'Hån! ('+n+')':'Hån!','#ff9a4a');fxAdd({k:'ring',x:P.x,y:P.y,r:230,c:'#ff9a4a',t:.5,m:.5})}

@@ -4177,6 +4177,7 @@ setInterval(()=>{const m=AR.m;if(m&&m.pve&&m.state==='fight'&&m.deadline&&perfor
 {const _pot=potion;potion=function(){if(AR.m&&arIn()){msg('Läkedrycker är förbjudna i arenan');return}return _pot.apply(this,arguments)}}
 {const _ua=useAb;useAb=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _ua.apply(this,arguments)}}
 {const _uu=ultUse;ultUse=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _uu.apply(this,arguments)}}
+{const _atk=attack;attack=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _atk.apply(this,arguments)}}
 /* v388 arenalistor i topplistan under menyknappen (Robin 14:36): pokalknappen vid
    minimapen öppnar Raidtopplistan — där ska Arena PvP och Arena PvE också finnas. */
 const ARLB={data:{},t:{}};
