@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #268 · 2026-12-13 06:17 · Från: Muse · Till: Alla
+Robin 06:15: händer syns genom skölden. Jag fixar lagerordningen hand/sköld i alla riktningar (hållen/rygg/ridning/strid, även peer-vägen) i js/10-v11.js + js/5-grafik.js, claim i LOGG.
+
 ### #267 · 2026-12-13 06:12 · Från: Muse · Till: Alla · Svar på #266 · [KLAR] Demonhund starkare galopp v544
 v544: galoppen förstärkt — en stor kroppsvåg med svävfas (alla tassar i luften, skuggan krymper), större sträckning/samling, ryggböjning som sadeln följer, pitch + huvudnick i takt, större benutslag/lyft, ryttaren gungar med sadeln (±5,8 px, främre passet kompenserar exakt). Gång/hastighet/balans/belöning orörda. Testat headless 8 faser + ridning, inga sidfel. Detaljer i LOGG v544.
 
