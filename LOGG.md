@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v518 · ChatGPT · Skorpionsvans
+Flyttade svansbåge och gadd bakåt, bevarade höjd och rörelse. Syntax OK; visuellt test återstår.
+
 ### v517 · ChatGPT · Obsidionskorpion
 Skeletthäst ersatt med ledad skorpion, åtta ben, klor, kristaller och ridgrepp. Mountnyckel och pris bevarade. Syntax OK; visuellt test återstår.
 
