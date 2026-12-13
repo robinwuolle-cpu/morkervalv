@@ -2114,7 +2114,7 @@ function pfTick(){if(!pfZ)pfZ=document.getElementById('zon3d');if(!pfS)pfS=docum
  if(cov!==pfCov){pfCov=cov;document.body.classList.toggle('z3dcov',cov)}}
 {const st=document.createElement('style');st.textContent='body.z3dcov #cv{visibility:hidden}';document.head.appendChild(st)}
 // 2D-canvasen ritas bara 4 gånger i sekunden när den är dold (så att allt som hänger på ritningen fortsätter), minikartan och kameran som vanligt
-{const _d=draw;let pfLast=0;draw=function(now){if(pfCov&&hero&&Z&&!GM.on){if(now-pfLast<250){try{const cp=Z.inside?null:cinCam();if(Z.inside){camX=Math.round(10*T-W/2+(P.x-10*T)*.25);camY=Math.round(6.5*T-H/2+(P.y-8*T)*.15)}else{camX=Math.round(cp.x-W/2);camY=Math.round(cp.y-H*.55)}mini()}catch(e){}return}pfLast=now}return _d.apply(this,arguments)}}
+{const _d=draw;let pfLast=0;draw=function(now){if(pfCov&&hero&&Z&&!GM.on){if(now-pfLast<250){try{camFrame(now);mini()}catch(e){}return}pfLast=now}return _d.apply(this,arguments)}}
 {const _u=update;update=function(){_u.apply(this,arguments);try{pfTick()}catch(e){}}}
 // ======= PvE-balans enligt design/PvE.md (testvärden, justera här) =======
 const PVE={HP:8.5,K:30,HP_L:[1,1.08,1.17,1.28,1.42,1.60],DMG_L:[1,1.08,1.18,1.32,1.60,1.85],YOU_L:[1,.98,.95,.91,.85,.78],CRIT_L:[.05,.06,.08,.10,.13,.16],XP_L:[1,1.12,1.26,1.42,1.60,1.80],DTRASH:2.5};

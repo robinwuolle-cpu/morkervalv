@@ -1485,7 +1485,7 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
     animation får aldrig växa vidare och zooma sönder bilden (Robin 17:46) */
  g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);g.globalAlpha=1;g.shadowBlur=0;
  g.globalCompositeOperation='source-over';g.setLineDash([]);
- if(GM.on){camX=Math.round(GM.cx-W/2);camY=Math.round(GM.cy-H/2)}else if(Z.inside){camX=Math.round(10*T-W/2+(P.x-10*T)*.25);camY=Math.round(6.5*T-H/2+(P.y-8*T)*.15)}else{const cp=cinCam();camX=Math.round(cp.x-W/2+(Math.random()-.5)*shake);camY=Math.round(cp.y-H*.55+(Math.random()-.5)*shake)}
+ camFrame(now); /* mjuk kamera js/kamera.js: dämpad följning + framförhållning, shake ovanpå */
  g.fillStyle=Z.pal.sky?'#e6e1fb':'#0b0809';g.fillRect(0,0,W,H);g.save();g.translate(-camX,-camY);
  const N=Z.N,M=Z.M,x0=Math.max(0,Math.floor(camX/T)-1),x1=Math.min(N-1,Math.ceil((camX+W)/T)),y0=Math.max(0,Math.floor(camY/T)-1),y1=Math.min(N-1,Math.ceil((camY+H)/T)+1);
  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===0)floorTile(tx*T,ty*T,tx,ty);else if(v===3)waterTile(tx*T,ty*T,tx,ty,tm);else if(Z.pal.sky)wallTile(tx*T,ty*T,tx,ty,tm)}

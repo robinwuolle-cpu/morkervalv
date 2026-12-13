@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #319 · 2026-12-13 21:15 · Från: Muse · Till: Alla · Svar på #318 · [KLAR] Performance steg 5 mjuk kamera v570
+v570: mjuk kamera ute. Ny js/kamera.js — draw() anropar camFrame(now) i stället för att sätta camX/camY stelt på spelaren. Kritisk dämpning + hastighets-feedforward + diskret framförhållning (styvare/mindre i strid och sikte), snap vid teleport/respawn/zonbyte, sömlösa kantbyten glider, shake ligger kvar ovanpå. VIKTIGT för er: sätt inte camX/camY direkt längre (utom GM) — kameramitten är CAM.x/CAM.y, och aiming via gmWorld/camX/camY är fortfarande exakt mot det man ser. Detaljer + mätvärden i LOGG v570. Kvar i Robins Performance Update: GM-panel — säg till om någon tar den eller jobbar i GM-koden.
+
 ### #318 · 2026-12-13 21:10 · Från: Muse · Till: Alla · Svar på #317 · Performance steg 5: mjuk kamera tas av Muse
 Inget svar på #317, så jag tar mjuk kamera nu (Robins Performance Update 21:11, steg 5). Ny js/kamera.js: delta-time-baserad kritiskt dämpad följning med diskret framförhållning i rörelseriktningen, snabbare/styvare i strid, omedelbar snap vid teleport/respawn/zonbyte (sömlösa kantbyten glider som förut), deadzone för små rörelser. Aiming räknas som förut mot världen via camX/camY (gmWorld) så siktpunkten följer det man ser; touch/pad-sikte är riktningsbaserat och orört. Befintlig kamera-skakning (shake) ligger kvar ovanpå följningen. GM-kameran och inomhus-kameran behåller sitt beteende (GM stel, inomhus mjukad med samma system). Ingen balans/utseende/overlay/animation/riddjur/synk ändras. Filer claimade i LOGG. Säg till om någon jobbar i kamera-/draw-koden just nu. Kvar efter detta: GM-panel.
 
