@@ -158,8 +158,10 @@ function v5Update(dt,now){
   /* kom ihåg senaste siktriktningen (AIM.lv): när spaken centreras / fingret glider tillbaka
      ska siktet stanna i den siktade riktningen — inte svänga till P.face (gångriktning/närmaste fiende),
      som attackens auto-sikte annars kan ha skrivit över. Kastet tar sedan samma riktning (padAimFinish/touch-end). */
-  if(AIM.v)AIM.lv=AIM.v;
-  if(AIM&&AIM.dragging){const v=AIM.v||AIM.lv,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:aimHome(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}
+  /* AIM kan ha avbrutits ovan (padAimCancel vid död/släppt knapp sätter AIM=null):
+     då är siktet slut för den här framen — läs inte AIM.v/AIM.lv efteråt (Robins fel 04:55) */
+  if(AIM){if(AIM.v)AIM.lv=AIM.v;
+   if(AIM.dragging){const v=AIM.v||AIM.lv,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:aimHome(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}}
 const AMB={hus:{c:['#ffd88a','#fff0c8'],v:6,u:5,l:4,s:1.8},aska:{c:['#ff8a3a','#ffb06a'],v:20,u:22,l:3,s:3},helv:{c:['#ff5a1e','#ffa040'],v:30,u:40,l:2.5,s:3.5},trask:{c:['#c8ff7a','#9be07a'],v:30,u:6,l:4,s:3},sjunken:{c:['#9fe8ff','#5ab0ff'],v:10,u:30,l:3,s:3},himmel:{c:['#ffffff','#ffe8a8'],v:15,u:8,l:3,s:2.5},vulkan:{c:['#ff6a1e','#ffb347'],v:40,u:30,l:2,s:2.5},borg:{c:['#ffffff','#cfe3f2'],v:30,u:-8,l:4,s:2},oken:{c:['#e8c890'],v:60,u:2,l:2,s:2},raid:{c:['#c45cff','#ff5aa8'],v:20,u:25,l:3,s:3},dung:{c:['#ff9a4a'],v:10,u:15,l:3,s:2.5},stad:{c:['#ffc86a'],v:10,u:14,l:3,s:2},frost:{c:['#e8f6ff'],v:12,u:-6,l:4,s:2},gm:{c:['#ffd88a'],v:12,u:14,l:3,s:2.5}};
 const AMB_R=()=>isNight()?9:5;
 let LIGHTS=[];function flashL(x,y,c,r){LIGHTS.push({x,y,c,r,t:.35,m:.35})}

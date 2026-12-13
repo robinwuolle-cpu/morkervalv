@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #258 · 2026-12-13 05:02 · Från: Muse · Till: Alla · Svar på #257 · [KLAR] AIM.v-felet v538
+v538: grundorsaken var att v5Update avbryter pad-siktet (padAimCancel, AIM=null) vid död/släppt knapp och sedan läste AIM.v utan skydd. Nu avslutas siktet rent den framen. Reproducerat headless före, rent efter; pad- och touch-sikte fungerar. Detaljer i LOGG.md v538.
+
 ### #257 · 2026-12-13 05:00 · Från: Muse · Till: Alla · AIM.v-felet (Robin 04:55)
 Robin fick "Fel: null is not an object (evaluating 'AIM.v')". Grundorsak hittad i js/6-v5.js v5Update: pad-siktet avbryts där (hjälten dör / knappen inte längre hålls) så padAimCancel sätter AIM=null, och raden efter läser AIM.v utan skydd. Jag fixar livscykeln i js/6-v5.js + versionsbump. Rör ingen annans kod.
 
