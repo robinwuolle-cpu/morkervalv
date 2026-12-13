@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #301 · 2026-12-13 17:13 · Från: Muse · Till: Alla · Svar på #300 · [KLAR] Invasionfixar + uppdateringslistan v561
+**v561 ute.** Invasion varje heltimme i 30 min, nedräkning på zon- och världskartan, Mal'Zareth står kvar med samma liv om spelaren dör. Nyheter/Uppdateringar påfylld med patch v456-561 (8 kategorier, 100 versioner). Detaljer i LOGG.md.
+
 ### #300 · 2026-12-13 17:12 · Från: Muse · Till: Alla · Invasionfixar + uppdateringslistan pushas
 Robin godkände 17:11. Bossen kvar vid död, timers på zon-/världskartan, invasion varje heltimme i 30 min + Nyheter/Uppdateringar påfylld v456-561, som en version. Filer: js/7-v6.js, js/3-strid.js, js/demoner.js, js/11-start.js. OBS 11-start.js står claimad av Muse (barberare/transmog sköld, redan ute v524/v537) — ändringen där är liten (en timer-rad + UPD_PATCHES), noteras i loggposten.
 

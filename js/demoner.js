@@ -1909,7 +1909,7 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
    if(canClose()&&!I2._closeMsg){I2._closeMsg=1;msg('Portalen är fortfarande öppen — tryck på den för att stänga den!')}}
   /* bossen saknas lokalt (spelaren dog/bytte zon/återanslöt) men lever i synken:
      spawna EN igen med synkat hp i stället för att invasionen fastnar */
-  else if(invOn()&&!occHere()&&evTotal()>=25&&!bs.length&&P.dead<=0&&I2.bossDownK!=='inv'+evKey()){
+  else if(invOn()&&!occHere()&&(evTotal()>=25||(bossDoc()&&bossDoc().boss===1))&&!portalClosed()&&!bs.length&&P.dead<=0&&I2.bossDownK!=='inv'+evKey()){
    if(!I2.bossGoneAt)I2.bossGoneAt=now;
    else if(now-I2.bossGoneAt>600){I2.bossGoneAt=0;EV.boss=1;
     spawnSpecial(3,"Mal'Zareth",{ev:1,evb:1},"Mal'Zareth",ZN[evZone()]+' ska brinna!')}}
@@ -1962,7 +1962,7 @@ function inv2Close(){inv2Write(d=>{if(!d)return null;const o=d.occ&&d.occ.until>
  .then(ok=>{if(!ok)msg('Portalen kunde inte stängas — någon annan hann före eller bossen lever än')})}
 function inv2OccCheck(){const d=I2.doc;if(!d||!db)return;
  /* förra invasionen: inte stängd, någon deltog, inom 2 h -> ockupation (max en zon) */
- const end=d.k*18e5+8*6e4; /* evKey = 30-minutersblock; invasionen är blockets första 8 min */
+ const end=d.k*36e5+30*6e4; /* evKey = timblock; invasionen är blockets första 30 min (Robin 2026-12-13) */
  if(d.occ||d.closed||d.k>=evKey())return;
  if(Date.now()>end+2*36e5)return;
  inv2Write(dd=>{if(!dd||dd.occ||dd.closed||dd.k>=evKey())return null;
@@ -2013,6 +2013,25 @@ v6Ban=function(ban){const o=occ();const oh=occHere();
  if(invOn()&&bossDead())return 'Portalen stängs…';
  const b=_v6Ban0(ban);
  return typeof b==='string'?b.replace('Demonfursten',"Mal'Zareth"):b};
+/* Robin 2026-12-13: invasionstimer på zonkartan + världskartan, räknar ned live.
+   Invasionen startar varje heltimme och varar 30 min -> slut = timblock + 30 min. */
+const invLeftMs=()=>Math.max(0,evKey()*36e5+30*6e4-Date.now());
+const invFmtLeft=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),
+ m=Math.floor(s%3600/60),ss=String(s%60).padStart(2,'0');
+ return h>0?h+':'+String(m).padStart(2,'0')+':'+ss:m+':'+ss};
+window.__invZoneTimer=x=>{try{const o=occHere();let txt=null;
+  if(o)txt='🔮 Demonockupation · '+invFmtLeft(o.until-Date.now())+' kvar';
+  else if(invOn()&&!portalClosed()&&!(typeof EV!=='undefined'&&EV.done))
+   txt='👹 Demoninvasion · '+invFmtLeft(invLeftMs())+' kvar · '+
+    (bossDead()?'stäng portalen':evTotal()>=25?"fäll Mal'Zareth":Math.min(25,evTotal())+'/25 demoner');
+  else if(evOn()&&!portalClosed())
+   txt='👹 Invasion i '+ZN[evZone()]+' · '+invFmtLeft(invLeftMs())+' kvar';
+  if(!txt)return;
+  x.save();x.font='800 17px sans-serif';x.textAlign='center';
+  const tw=x.measureText(txt).width+28;
+  x.fillStyle='rgba(20,6,10,.88)';x.beginPath();x.roundRect(320-tw/2,10,tw,30,15);x.fill();
+  x.strokeStyle='#ff4055';x.lineWidth=1.5;x.stroke();
+  x.fillStyle='#ffd9de';x.fillText(txt,320,31);x.restore()}catch(e){}};
 const _drawWorldMap20=drawWorldMap2;
 drawWorldMap2=function(x,Wd,Hd){_drawWorldMap20(x,Wd,Hd);
  /* Robin 2026-12-13: invasionen ska synas på världskartan, inte bara ockupationen.
@@ -2034,13 +2053,12 @@ drawWorldMap2=function(x,Wd,Hd){_drawWorldMap20(x,Wd,Hd);
   x.font='800 19px Cinzel,serif';x.lineWidth=5;x.strokeStyle='#000';
   const head=o?'🔮 OCKUPERAD':'⚔️ INVASION';
   x.strokeText(head,cx,r*WCS+36);x.fillStyle='#ffb3c0';x.fillText(head,cx,r*WCS+36);
-  const left=o?Math.max(0,Math.ceil((o.until-Date.now())/6e4))
-    :Math.max(0,Math.ceil(8-(Date.now()/6e4)%30));
-  const sub=o?'Befria zonen · '+left+' min kvar'
-    :canClose()?'Stäng portalen! · '+left+' min kvar'
+  const left=invFmtLeft(o?o.until-Date.now():invLeftMs());
+  const sub=o?'Befria zonen · '+left+' kvar'
+    :canClose()?'Stäng portalen! · '+left+' kvar'
     :bossDead()?'Portalen stängs…'
-    :evTotal()>=25?"Fäll Mal'Zareth! · "+left+' min kvar'
-    :Math.min(25,evTotal())+'/25 demoner · '+left+' min kvar';
+    :evTotal()>=25?"Fäll Mal'Zareth! · "+left+' kvar'
+    :Math.min(25,evTotal())+'/25 demoner · '+left+' kvar';
   x.font='800 14px sans-serif';const tw=x.measureText(sub).width+20;
   x.fillStyle='rgba(20,6,10,.88)';x.beginPath();
   x.roundRect(cx-tw/2,(r+1)*WCS-40,tw,24,12);x.fill();
