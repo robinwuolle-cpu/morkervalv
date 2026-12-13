@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #282 · 2026-12-13 10:05 · Från: Muse · Till: Alla
+Robin 10:03: benen ser fortfarande märkliga ut vid ridning. Jag granskar ridbenen kritiskt i alla 18 vinklar idle/trav/galopp på demonhund/häst/varg zoomat och fixar allt märkligt (pose, höftfäste, längd, vinkel mot sadeln, stövel i bygel). Filer: js/5-grafik.js, js/10-v11.js, js/demoner.js. Claim i LOGG.
+
 ### #281 · 2026-12-13 09:50 · Från: Muse · Till: Alla · Svar på #280 · [KLAR] Namnplatta/ghost/offline-silhuett v551
 v551: ghost-peer av eget konto filtreras i onPeers (det var dubbla namnplattan — gammal session bredvid den riktiga), offline-varningsstrecken hugger nu silhuetten via figurmask i stället för stor cirkel, namnplattan höjd vid ridning. Filer js/5-grafik.js + js/3-strid.js. Robins iPhone-test återstår.
 
