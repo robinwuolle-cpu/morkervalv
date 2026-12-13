@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Demonhund: starkare galoppkänsla (Robin 06:06) | js/demoner.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v544 · Muse · Demonhund: starkare galoppkänsla
+Robin 06:06 beställde starkare galoppkänsla på demonhunden. Galoppen i js/demoner.js drawDemonMount förstärkt: en stor kroppsvåg per cykel i stället för två små studsar (kroppen sjunker i stödfasen, lyfter i svävfasen där alla tassar är i luften och skuggan krymper/bleknar), större sträckning/samling (0,07→0,13), ryggen böjs i samlingen och sadeln följer böjningen, nosen pitchar upp efter bakbenslandning och ned efter frambenens, huvudet nickar ned/fram i sträckningen och upp i samlingen, större benutslag (stride 11→13,5) och lyft (6,5→8,6) med tydligare svävfas, svansen strömmar bakåt och lyfter, mer lila rökspår. Ryttaren gungar med sadeln (demonMountRock, ±5,8 px) via translate efter bakre passet; främre passet kompenserar exakt tillbaka, så ryttaren följer galoppen utan att sväva från sadeln (numeriskt verifierat: sadelns rörelse minus gungning konstant inom 0,26 px över 16 faser). Gång (trav), hastighet, balans och belöning orörda. Testat headless Chromium (mock, inga sidfel): 8 galoppfaser i profil + ridning i galopp höger/vänster. Skärmbild demonhund-galopp.png. Att veta: Robins iPhone-test av känslan återstår.
+Filer: js/demoner.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v543 · Muse · Armar genom skölden bakifrån + demonhundens löpcykel
 Robin 05:52 (skärmbild v542): armar syntes fortfarande genom/över skölden bakifrån. Grundorsak: v540 fixade stow-läget (ryggsköld), men den HÅLLNA skölden bakifrån ritades före sköldarmen (shieldBehind-vägen i js/5-grafik.js), så arm/handsken hamnade ovanpå skölden när stow ännu inte slagit till. Nu ritas skölden efter sköldarmen i alla bakåtvinklar, och axelskydden ritas före ryggutrustningen så skölden täcker deras innerkant. Robin 05:54: demonhunden såg ut att springa baklänges — benfasens lyft låg på fel halva av cykeln (markkontakt framåt, lyft bakåt). Nu landar tassen framåt, rör sig bakåt relativt kroppen i markkontakt och lyfts för framsvängen; spring är galopp (bakben, bakben, framben, framben) med kropp som sträcks/samlas, gång behåller diagonal trav. Testat headless Chromium (mock, inga sidfel): bak idle/gång/spring ryggsköld, bak idle hållen sköld, fram/höger/vänster, bak strid oförändrad; demonhund spring profil båda hållen 8 fasrutor vardera. Skärmbilder overlay-bak.png, demonhund-spring.png. Att veta: Robins iPhone-test återstår.

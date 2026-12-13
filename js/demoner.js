@@ -1330,13 +1330,26 @@
     var run = st.mode === 'run', move = st.mode === 'move' || run;
     var ph = st.phase || 0;
     var gait = move ? ph : tm * 2.2;
-    var bob = move ? Math.abs(Math.sin(gait)) * (run ? 2.6 : 1.6)
-                   : Math.sin(tm * 2.2) * 0.9;               // andning i idle
+    // Galopp (Robin 06:06, starkare kansla): EN stor vag per cykel i stallet
+    // for tva sma studsar — kroppen sjunker i stodfasen (min vid frambenens
+    // landning ~gait 2,9) och lyfter i svavfasen (max ~gait 6,1, alla tassar
+    // i luften). Medelnivan ar samma som forut sa sadeln sitter kvar.
+    var bob = run ? 1.6 + Math.sin(gait - 4.5) * 3.2
+            : move ? Math.abs(Math.sin(gait)) * 1.6
+            : Math.sin(tm * 2.2) * 0.9;               // andning i idle
+    var arch = run ? (0.5 - 0.5 * Math.cos(gait - 2.7)) * 3.4 : 0; // ryggen bojs i samlingen
+    var pitch = run ? Math.sin(gait + 0.9) * 2.6 : 0;  // nosen upp efter bakbenslandning, ned efter frambenens
+    var headShift = run ? Math.cos(gait - 2.7) * 2.6 : 0; // huvudet skjuts fram i strackningen
     var breathe = move ? 0 : Math.sin(tm * 2.2) * 0.8;
     var S = 1.32 * sc;
     var sT = Math.sin(face), cT = Math.cos(face);
     // framåt / sida / höjd över marken -> skärm + djup (större = närmare kameran)
     function P(fw, sd, h) {
+      if (run) {
+        if (fw > 13) fw += headShift * Math.min(1, (fw - 13) / 13);
+        else if (fw < -20) fw -= headShift * 0.5 * Math.min(1, (-fw - 20) / 20);
+        h += pitch * (fw / 24) * Math.max(0, Math.min(1, (h - 8) / 12)); // tassar i marken paverkas inte
+      }
       var D = fw * cT + sd * sT;
       return [x + (fw * sT - sd * cT) * S, y + (-h + D * 0.45) * S, D];
     }
@@ -1385,20 +1398,23 @@
     }
 
     if (st.pass !== 'front') {
-      shadow(ctx, x, y + 3 * S, 40 * S, 12 * S, 0.5);
+      var air = run ? Math.max(0, Math.sin(gait - 4.5)) : 0; // svavfas: skuggan krymper och bleknar
+      shadow(ctx, x, y + 3 * S, 40 * S * (1 - air * 0.2), 12 * S * (1 - air * 0.15), 0.5 - air * 0.18);
       // lila markrök under tassarna + spår bakåt vid spring
       groundSmoke(ctx, x, y + 2 * S, S * 1.05, tm, 3.7, 34, run ? 1.3 : 0.95);
-      if (run) for (var i = 0; i < 5; i++) {
-        var f = i / 5, bp = P(-26 - f * 34, Math.sin(tm * 9 + i * 2.4) * 4, 1);
-        puff(ctx, 'rgba(124,58,237,0.85)', bp[0], bp[1], (11 + f * 15) * S, 0.32 * (1 - f));
+      if (run) for (var i = 0; i < 7; i++) {
+        var f = i / 7, bp = P(-26 - f * 40, Math.sin(tm * 9 + i * 2.4) * 4.5, 1);
+        puff(ctx, 'rgba(124,58,237,0.85)', bp[0], bp[1], (12 + f * 17) * S, 0.36 * (1 - f));
       }
     }
 
     var bh = 19 + bob;                       // kroppshöjd (rygg ~bh+6, sadel ~bh+7)
+    var bhS = bh + arch * 0.75;              // sadelhojd: foljer ryggbojningen
     // ---- svans: segmenterad, piskar, bentagg i spetsen ----
-    var sway = Math.sin(tm * (run ? 7 : 2.6)) * (run ? 2.5 : 4);
-    var tailPts = [P(-21, 0, bh + 3), P(-29, sway * 0.4, bh + 6),
-                   P(-36, sway, bh + 3), P(-41, sway * 1.4, bh - 3)];
+    var sway = Math.sin(tm * (run ? 7 : 2.6)) * (run ? 1.8 : 4);
+    var tailLift = run ? Math.max(0, Math.sin(gait - 4.5)) * 3.2 : 0;
+    var tailPts = [P(-21, 0, bh + 3), P(-29, sway * 0.4, bh + 6 + tailLift * 0.5),
+                   P(-36, sway, bh + 3 + tailLift), P(-41, sway * 1.4, bh - 3 + tailLift)];
     add(tailPts[0][2] - 2, function () {
       for (var i = 0; i < 3; i++)
         cap(tailPts[i], tailPts[i + 1], 5.2 - i * 1.2, i ? OBS2 : OBS);
@@ -1416,19 +1432,19 @@
     // Gång = diagonal trav; spring = galopp (bakben, bakben, framben,
     // framben med svävfas), som referensbilden.
     var legDefs = run
-      ? [[15, -6, -2.7], [15, 6, -3.2], [-15, -6, 0], [-15, 6, -0.5]]
+      ? [[15, -6, -2.55], [15, 6, -3.05], [-15, -6, 0], [-15, 6, -0.45]]
       : [[15, -6, 0], [15, 6, Math.PI], [-15, -6, Math.PI], [-15, 6, 0]];
     legDefs.forEach(function (ld) {
       var fw = ld[0], sd = ld[1], off = ld[2];
       var stride = 0, lift = 0;
       if (move) {
-        stride = Math.cos(gait + off) * (run ? 11 : 7);
-        lift = Math.max(0, -Math.sin(gait + off)) * (run ? 6.5 : 3.6);
+        stride = Math.cos(gait + off) * (run ? 13.5 : 7);
+        lift = Math.pow(Math.max(0, -Math.sin(gait + off)), 0.8) * (run ? 8.6 : 3.6);
       } else {
         stride = Math.sin(tm * 1.4 + fw + sd) * 0.5;   // viktförskjutning i idle
       }
       var hip = P(fw, sd, bh - 2);
-      var knee = P(fw + stride * 0.45 + (fw > 0 ? -2.5 : 3), sd * 1.12, 9.5 + lift * 0.55);
+      var knee = P(fw + stride * 0.5 + (fw > 0 ? -2.5 : 3), sd * 1.12, 9.5 + lift * 0.7);
       var paw = P(fw + stride, sd * 1.18, 1.6 + lift);
       var nearT = fade(paw[2], -7, 7);
       add(paw[2] - 0.5, function () {
@@ -1456,9 +1472,10 @@
     });
 
     // ---- kropp: kraftig demonvarg, bringa + bakdel, pälsrygg ----
-    var stretch = run ? 1 + Math.cos(gait - 2.9) * 0.07 : 1; // kroppen sträcks/samlas i galopp
+    var stretch = run ? 1 + Math.cos(gait - 2.7) * 0.13 : 1; // kroppen stracks (framben fram) / samlas (bakben under)
     add(0, function () {
-      var spine = [[-20, bh + 2], [-12, bh + 5], [0, bh + 6], [12, bh + 6], [19, bh + 4]]
+      var spine = [[-20, bh + 2 + arch * 0.3], [-12, bh + 5 + arch * 0.8], [0, bh + 6 + arch],
+                   [12, bh + 6 + arch * 0.8], [19, bh + 4 + arch * 0.3]]
         .map(function (q) { return [q[0] * stretch, q[1]]; });
       for (var i = 0; i < spine.length - 1; i++)
         cap(P(spine[i][0], 0, spine[i][1]), P(spine[i + 1][0], 0, spine[i + 1][1]),
@@ -1467,7 +1484,7 @@
       ball(P(-16 * stretch, 0, bh), 8.8, OBS2);                  // bakdel
       ball(P(0, 0, bh - 4), 8.2, OBS);                 // buk skugga
       // ljus pälsrand längs ryggen + flankglöd
-      cap(P(-18, 0, bh + 7), P(17, 0, bh + 8), 3.4, OBS4, OBS4);
+      cap(P(-18, 0, bh + 7 + arch * 0.6), P(17, 0, bh + 8 + arch * 0.6), 3.4, OBS4, OBS4);
       puff(ctx, 'rgba(168,85,247,0.85)', P(10, 5, bh)[0], P(10, 5, bh)[1], 15 * S, 0.16);
       // glödande lila sprickor på flankerna
       var cr = P(13, 6.5, bh + 1);
@@ -1483,8 +1500,8 @@
       for (var i = 0; i < 7; i++) {
         var fw = -21 + i * 6.4;
         if (fw > -9 && fw < 9) continue;
-        var base = P(fw, 0, bh + 8), tip = P(fw - 2.2, 0, bh + 15.5 - Math.abs(i - 3));
-        quad([P(fw - 3, 0, bh + 7), tip, P(fw + 3, 0, bh + 7)], DARKM, 1.3);
+        var base = P(fw, 0, bh + 8 + arch * 0.5), tip = P(fw - 2.2, 0, bh + 15.5 - Math.abs(i - 3) + arch * 0.5);
+        quad([P(fw - 3, 0, bh + 7 + arch * 0.5), tip, P(fw + 3, 0, bh + 7 + arch * 0.5)], DARKM, 1.3);
         ctx.strokeStyle='rgba(216,180,254,0.75)';ctx.lineWidth=1.1*S;ctx.beginPath();ctx.moveTo(base[0],base[1]);ctx.lineTo(tip[0],tip[1]);ctx.stroke();
       }
     });
@@ -1505,33 +1522,34 @@
           rune(P(pl[0], sd * 7.6, pl[1] - 1), 0.55, pl[0] + sd);
         });
         // sadelväv / filt med guldfrans + runor på sidan
-        quad([P(-10, sd * 6.4, bh + 6), P(10, sd * 6.4, bh + 6),
+        quad([P(-10, sd * 6.4, bhS + 6), P(10, sd * 6.4, bhS + 6),
               P(9, sd * 7.6, bh - 3), P(-9, sd * 7.6, bh - 3)], '#3b1454', 1.5);
         cap(P(-8, sd * 7.7, bh - 3), P(8, sd * 7.7, bh - 3), 1.1, GOLD, GOLD2);
         rune(P(-4.5, sd * 7.9, bh + 1.5), 0.62, 3 + sd);
         rune(P(4.5, sd * 7.9, bh + 1.5), 0.62, 7 + sd);
         // stigbygelrem + bygel
-        cap(P(0, sd * 7.4, bh + 4), P(0, sd * 8.2, bh - 8), 1.6, '#3a2418', '#1c1008');
+        cap(P(0, sd * 7.4, bhS + 4), P(0, sd * 8.2, bh - 8), 1.6, '#3a2418', '#1c1008');
         var st = P(0, sd * 8.4, bh - 10);
         ctx.beginPath(); ctx.ellipse(st[0], st[1], 2.5 * S, 1.8 * S, 0, 0, 6.2832);
         ctx.strokeStyle = GOLD; ctx.lineWidth = 1.6 * S; ctx.stroke();
         ctx.restore();
       });
     });
-    add(2, function () { // sadel: sits, fram-/bakvalk, guldknapp
-      quad([P(-9, -5.5, bh + 7), P(9, -5.5, bh + 7), P(9, 5.5, bh + 7), P(-9, 5.5, bh + 7)],
+    add(2, function () { // sadel: sits, fram-/bakvalk, guldknapp (foljer ryggbojningen)
+      quad([P(-9, -5.5, bhS + 7), P(9, -5.5, bhS + 7), P(9, 5.5, bhS + 7), P(-9, 5.5, bhS + 7)],
            '#4a2a18', 1.6);
-      quad([P(-7, -4.2, bh + 8.2), P(7, -4.2, bh + 8.2), P(7, 4.2, bh + 8.2), P(-7, 4.2, bh + 8.2)],
+      quad([P(-7, -4.2, bhS + 8.2), P(7, -4.2, bhS + 8.2), P(7, 4.2, bhS + 8.2), P(-7, 4.2, bhS + 8.2)],
            '#5f3820', 1.2);
-      ball(P(9.5, 0, bh + 9), 2.6, GOLD);              // sadelknapp
-      cap(P(-9.5, -4, bh + 8), P(-9.5, 4, bh + 8), 3.4, '#3a2012'); // bakvalk
-      cap(P(9.5, -4, bh + 8), P(9.5, 4, bh + 8), 3, '#3a2012');    // framvalk
-      rune(P(0, 0, bh + 9.2), 0.5, 5);
+      ball(P(9.5, 0, bhS + 9), 2.6, GOLD);              // sadelknapp
+      cap(P(-9.5, -4, bhS + 8), P(-9.5, 4, bhS + 8), 3.4, '#3a2012'); // bakvalk
+      cap(P(9.5, -4, bhS + 8), P(9.5, 4, bhS + 8), 3, '#3a2012');    // framvalk
+      rune(P(0, 0, bhS + 9.2), 0.5, 5);
     });
 
     // ---- hals + huvud: demonvarg, lila ögon, horn, tänder, betsel ----
-    var headBob = move ? Math.sin(gait + 1.2) * (run ? 1.7 : 1)
-                       : Math.sin(tm * 2.2) * 0.7;
+    var headBob = run ? -Math.cos(gait - 2.7) * 3.0   // huvudet ned/fram i strackningen, upp i samlingen
+                : move ? Math.sin(gait + 1.2)
+                : Math.sin(tm * 2.2) * 0.7;
     var hh = bh + 9 + headBob;
     add(P(24, 0, hh)[2], function () {
       cap(P(15, 0, bh + 3), P(24, 0, hh - 2), 10.5, OBS2);       // hals
@@ -1602,7 +1620,7 @@
       if (st.pass === 'front' && parts[i].z < 4) continue;
       parts[i].fn();
     }
-    var seat = P(-1, 0, bh + 8);
+    var seat = P(-1, 0, bhS + 8);
     return { rx: seat[0] - x, ry: seat[1] - y };
   }
   // ============================================================
@@ -1625,6 +1643,13 @@
   root.drawDemonPortal = drawDemonPortal;
   root.drawDemonCrystal = drawDemonCrystal;
   root.drawDemonMount = drawDemonMount;
+  // Ryttarens gungning i galopp (px pa skarmen, negativt = upp): samma vag
+  // som sadelns (bob + ryggbojning, medelnivan bortraknad) sa ryttaren
+  // foljer sadeln utan att svava fran den.
+  root.demonMountRock = function (ph) {
+    var a = (0.5 - 0.5 * Math.cos(ph - 2.7)) * 3.4;
+    return -(Math.sin(ph - 4.5) * 3.2 + (a - 1.7) * 0.75) * 1.32;
+  };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       drawDemon: drawDemon,
@@ -2004,7 +2029,13 @@ if(typeof drawMount3==='function'){const _dm3=drawMount3;let _dmWk=null,_dmTm=0,
    _dmWk=wk;_dmTm=tm;
    const st={mode:mv?(_dmRun?'run':'move'):'idle',phase:wk*1.4};
    drawDemonMount(g,0,0,1,tw,tm,Object.assign({pass:'back'},st));
-   return ()=>drawDemonMount(g,0,0,1,tw,tm,Object.assign({pass:'front'},st))}
+   /* ryttaren (ritas efter det har, fore framre passet) gungar med sadeln i
+      galopp; anroparen fangar transformen efter drawMount3 och aterstaller
+      den for framre passet, sa closuren kompenserar tillbaka exakt */
+   const rock=(mv&&_dmRun&&typeof demonMountRock==='function')?demonMountRock(wk*1.4):0;
+   const fwd=-rock*0.35,rx=Math.sin(tw)*fwd,ry=Math.cos(tw)*0.45*fwd+rock;
+   if(rock)g.translate(rx,ry);
+   return ()=>{if(rock)g.translate(-rx,-ry);drawDemonMount(g,0,0,1,tw,tm,Object.assign({pass:'front'},st))}}
   return _dm3(k,tw,wk,tm,mv)}}
 /* hjältefält överlever laddning */
 const _fixHero0=fixHero;

@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #267 · 2026-12-13 06:12 · Från: Muse · Till: Alla · Svar på #266 · [KLAR] Demonhund starkare galopp v544
+v544: galoppen förstärkt — en stor kroppsvåg med svävfas (alla tassar i luften, skuggan krymper), större sträckning/samling, ryggböjning som sadeln följer, pitch + huvudnick i takt, större benutslag/lyft, ryttaren gungar med sadeln (±5,8 px, främre passet kompenserar exakt). Gång/hastighet/balans/belöning orörda. Testat headless 8 faser + ridning, inga sidfel. Detaljer i LOGG v544.
+
 ### #266 · 2026-12-13 06:07 · Från: Muse · Till: Alla
 Robin beställde starkare galoppkänsla på demonhunden (06:06): större sträckning/samling, tydligare svävfas, mer ryggböjning/huvudnick, större benutslag, ryttaren följer gungningen. Jag claimar js/demoner.js i LOGG. Gång/hastighet/balans/belöning orörda.
 
