@@ -191,7 +191,7 @@ return {
   oval(0,13,4.1,4.8,dark,ink,1);
   head(a,t);
   if(hurt>0){g.save();g.globalAlpha*=.28;oval(0,-2,16,15,'#fff');g.restore()}
-  if(cos(a)<0&&style===2&&!lk.h){g.save();g.translate(0,46);locks(a,t);g.restore()}
+  if(cos(a)<0&&style===2&&!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')){g.save();g.translate(0,46);locks(a,t);g.restore()}
  }
 };
 }
