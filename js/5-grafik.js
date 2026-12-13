@@ -597,7 +597,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   for(const [sd,o,col,step] of [[-1,Math.PI,shadeC(pants,-.25),runFar],[1,0,pants,runNear]]){
    const a1=step?step[0]:sk?(sd>0?1.35:.6):legA(o)+(sd>0?atkS:-atkS*.6)+tuck*.8;
    const a2=step?step[1]:sk?(sd>0?1.5:-1.5):a1-kneeB(o)-tuck*1.3;
-   const r=limb(sd*(2.6+fz*4.1),hipY,a1*ka,step?thigh:4.4,a2*ka,step?shin:4.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
+   const lift=step?Math.max(0,Math.sin(ph+o))*fz*fz:0;
+   const r=limb(sd*(2.6+fz*4.1),hipY,a1*ka,step?thigh*(1-.23*lift):4.4,a2*ka,step?shin*(1-.42*lift):4.6*(1-fz*.3*Math.min(1,a1-a2)),5.4,col);
    drawFoot(r,step?step[2]*ka:-a2*ka*.6,sd<0);if(sd>0)rl=r;else ll=r}}
  g.restore();
  if(relaxed){g.translate(0,hipY);g.rotate(-.37*resting);g.translate(0,-hipY)}
