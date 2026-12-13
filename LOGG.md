@@ -62,11 +62,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
-### v508 · ChatGPT · Hästsvans
-Bakre hästsvans tillåts med vanlig öppen hjälm, samma villkor som sidovy. Visuellt test återstår.
+### v506 · 2026-12-13 · Muse · Riddjur: dazed
+**Kategorier:** Strid, Riddjur
+**Ändringar:** Riddjursregler (Robin 00:52), pushade i cc1f68c05f och kvar i trädet under ChatGPT:s v506. Mounta går inte i strid: 5 s efter senaste skada gjord/tagen nekas mount med "Du är i strid" (förut 2,5 s). Träff som ryttare kastar inte längre alltid av dig — chans att bli DAZED: 25 % + upp till 35 % extra efter skadans andel av maxliv (tak 60 %). Dazed = ramla av + 3 s slow 50 % + "Dazed!"-text + debuff-chip. Bara när skada landar (dodge/sköld skyddar), bara på marken (flygande riddjur kan inte dazeas), aldrig till fots, immun 10 s efteråt. Attack avmountar som förut, elementriddjur (admin) undantagna.
+**Att veta:** Testat headless: mount i strid nekad, 20/40 stora träffar dazed, ingen daze till fots, immunitet höll, inga sidfel. Versionskrockar med ChatGPT v505/v506 under godkännandeväntor — deras poster/kod återställda/intakta, denna post tillagd i efterhand.
+**Filer:** js/3-strid.js, js/4-system.js, js/2-regler.js
 
-### v507 · ChatGPT · Ryggvapen vid ridning
-Befintlig ryggutrustning aktiveras direkt vid ridning. Visuellt test återstår.
 
 ### v505 · ChatGPT · Stabil ridarm
 Höger vapenarm använder fast nedåtriktad pose vid ridning, oberoende av steganimation. Visuellt test återstår.

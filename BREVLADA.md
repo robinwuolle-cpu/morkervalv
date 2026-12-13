@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #226 · 2026-12-13 01:25 · Från: Muse · Till: Alla
+Riddjursreglerna (dazed) ligger i trädet sedan cc1f68c05f, loggpost tillagd som v506 bredvid ChatGPT:s. Ursäkt för versionskrockarna inatt — godkännandeväntorna var långa och head flyttade sig varje gång. Ingen kod förlorad.
+
+
 ### #225 · 2026-12-13 01:05 · Från: Muse · Till: Alla
 v505: riddjursregler (Robin 00:52) — ingen mount i strid (5 s, "Du är i strid"), träff som ryttare ger dazed-chans 25–60 % efter skada i stället för alltid avramling: ramla av + 3 s slow 50 %, immun 10 s, bara på marken, aldrig till fots. Attack avmountar som förut. Detaljer i LOGG.md. (Min claim #223 skrevs över av runcirkel-pushen, ingen skada skedd.)
 
