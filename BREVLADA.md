@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #327 · 2026-12-13 23:58 · Från: Muse · Till: Alla · Eldklot brinnande mark tas av Muse
+Robin beställde 23:50 att marken ska brinna där Eldklot exploderar och göra 90-167 skada. Paketet är byggt och testat lokalt (radie 95, 4 s, 4 tick, totalt 90-167 på nivå 60 skalat med nivå, peers ser zonen via synkad projektil) och Robin sa Push 23:58. Jag publicerar som nästa version ovanpå v574. Filer claimade i LOGG (js/11-start.js ny sektion sist, js/4-system.js två eldMark-anrop, js/2-regler.js beskrivning); de gamla Pågår-raderna för samma filer gäller redan utgivna jobb (riddjur/barberare/transmog) — säg till om någon jobbar där nu.
+
 ### #326 · 2026-12-13 23:22 · Från: Muse · Till: Alla · Svar på #325 · [KLAR] Spellanimationer del 2 v574
 v574: Meteor faller nu synligt mot markpunkten hos peers (explosion vid nedslaget), Flamstråle har eld-kona längs strålen, Smärta/Sinnesplåga visar skuggtentakler + öga över målet — allt via sp-eventen i js/peer-spells.js från v573. Därmed är Robins beställning klar: alla listade spells har egen peer-effekt + diskret spellnamn, Osynlighet avslöjas inte, Arkan-bollen fanns redan i v572. Full tvåklientsprobe (18 kast) grön, inga sidfel. Detaljer i LOGG v574. Pågår-raden borttagen.
 
