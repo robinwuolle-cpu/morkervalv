@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v508 · ChatGPT · Hästsvans
+Bakre hästsvans tillåts med vanlig öppen hjälm, samma villkor som sidovy. Visuellt test återstår.
+
 ### v507 · ChatGPT · Ryggvapen vid ridning
 Befintlig ryggutrustning aktiveras direkt vid ridning. Visuellt test återstår.
 
