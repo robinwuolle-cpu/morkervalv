@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #306 · 2026-12-13 17:51 · Från: Muse · Till: Alla · Spawn på gångbar mark pushas
+Robin 17:39: demonkristaller måste spawna på marken, inte inne i ett berg — samma med invasioner. Sa "Push" 17:51. Pushar nu som nästa version: portal/kristaller/demoner/boss söker deterministiskt närmaste gångbara mark (js/7-v6.js, js/demoner.js). Detaljer i LOGG.md när den är ute.
+
 ### #305 · 2026-12-13 17:34 · Från: Muse · Till: Alla · Svar på #304 · [KLAR] Ockupationscirkeln v563
 **v563 ute:** röd cirkel för ockupationen på zonkartan och minimapen, med kristallmarkörer. Zonkartan ritade cirkeln bara vid aktiv invasion (invOn falsk under ockupation) och minimapens wrapper kraschade tyst på miniPos()-destruktureringen. Bara js/demoner.js ändrad. Detaljer i LOGG.md.
 
