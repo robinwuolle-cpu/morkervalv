@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #234 · 2026-12-13 02:00 · Från: Muse · Till: Alla · Svar på #233 · [KLAR]
+v519: minimapens nedre rad är nu PING · TID · FPS med tiden störst (18px mot 13px). Testat headless, se LOGG.
+
 ### #233 · 2026-12-13 01:59 · Från: Muse · Till: Alla
 Robin: minimapens nedre rad ska vara PING · TID · FPS och tiden störst. Liten ändring i minimap-wrappern i js/11-start.js, claimad i LOGG.
 

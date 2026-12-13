@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
-| Muse | Minimap-rad: ordning PING · TID · FPS, tiden störst | js/11-start.js | 2026-12-13 |
 
 ## Att göra (från Robin)
 
@@ -62,6 +61,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v519 · Muse · Minimap: PING · TID · FPS
+Robin: minimapens nedre rad i ordningen PING · TID · FPS och tiden störst. Minimap-wrappern i js/11-start.js ritar nu ping (13px), tid (18px, vit med svart kontur) och fps (13px, röd under 38, SETG.fps styr) centrerat nere i minimapen. Testat headless, se skärmbild minimap-ordning.png.
+Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v518 · ChatGPT · Skorpionsvans
 Flyttade svansbåge och gadd bakåt, bevarade höjd och rörelse. Syntax OK; visuellt test återstår.

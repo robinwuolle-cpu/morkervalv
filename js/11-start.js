@@ -6475,7 +6475,7 @@ window.__updates={UPD_PATCHES,updNew};
    mc.fillStyle='#fff';mc.fillText('v'+(typeof BUILD!=='undefined'?BUILD:''),104,31);
    mc.globalAlpha=1;
    mc.shadowOffsetY=1;mc.lineWidth=3.5;
-   mc.font='700 13px Cinzel,serif';
+   /* v519 · ordning PING · TID · FPS, tiden störst (Robin 01:58) */
    const pv=(typeof window!=='undefined'&&window.__pingVal)||null;
    const pt=pv?pv.text:'— ms',pc=pv?pv.color:'#a89c88';
    /* v515 · FPS bredvid ms i minimapen (Robin 01:40); SETG.fps styr, röd under 38 */
@@ -6483,14 +6483,18 @@ window.__updates={UPD_PATCHES,updNew};
    const ft=showFps?Math.round(typeof fpsA!=='undefined'?fpsA:0)+' fps':null;
    const fc=(typeof fpsA!=='undefined'&&fpsA<38)?'#ff8a8a':'#fff';
    try{mc.letterSpacing='1px'}catch(e){}
-   const sep=' · ',sw=mc.measureText(sep).width;
-   const tw2=mc.measureText(tid).width,pw=mc.measureText(pt).width,fw=ft?mc.measureText(ft).width:0;
-   const tot=tw2+sw+pw+(ft?sw+fw:0);
+   const segs=[{t:pt,c:pc,fs:13},{t:tid,c:'#fff',fs:18}];
+   if(ft)segs.push({t:ft,c:fc,fs:13});
+   const sep=' · ';
+   mc.font='700 13px Cinzel,serif';const sw=mc.measureText(sep).width;
+   let tot=sw*(segs.length-1);
+   for(const g of segs){mc.font='700 '+g.fs+'px Cinzel,serif';g.w=mc.measureText(g.t).width;tot+=g.w}
    let x0=104-tot/2;
    mc.textAlign='left';mc.strokeStyle='#000';
-   const seg=(t,c)=>{mc.strokeText(t,x0,195);mc.fillStyle=c;mc.fillText(t,x0,195);x0+=mc.measureText(t).width};
-   seg(tid,'#fff');seg(sep,'#fff');seg(pt,pc);
-   if(ft){seg(sep,'#fff');seg(ft,fc)}
+   segs.forEach((g,i)=>{
+    if(i){mc.font='700 13px Cinzel,serif';mc.strokeText(sep,x0,195);mc.fillStyle='#fff';mc.fillText(sep,x0,195);x0+=sw}
+    mc.font='700 '+g.fs+'px Cinzel,serif';
+    mc.strokeText(g.t,x0,195);mc.fillStyle=g.c;mc.fillText(g.t,x0,195);x0+=g.w});
    mc.restore();
   }catch(e){}
   return r};
