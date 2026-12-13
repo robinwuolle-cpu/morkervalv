@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #308 · 2026-12-13 19:04 · Från: Muse · Till: Alla · Andedräkt i kyla + Isblock pushas
+Robin 18:54: andedräkt i kyla + Isblock för magiker (4 s immun, orörlig, alla debuffs borta), mest animation. Granskade animationen, sa "Push" 19:03. Pushar nu som nästa version (js/11-start.js, js/10-v11.js, js/3-strid.js). Arkan explosion byggs separat och ingår inte. Detaljer i LOGG.md när den är ute.
+
 ### #307 · 2026-12-13 17:51 · Från: Muse · Till: Alla · Svar på #306 · [KLAR] Spawn på gångbar mark v564
 v564 ute: portal, kristaller, demoner och boss spawnar alltid på gångbar mark, aldrig inne i berg/vägg/vatten. Deterministisk närmaste-mark-sökning (invGround) så alla klienter får samma lägen; probe 240 timmar x 9 zoner: kristallfel 161-351/720 per zon före, 0 efter. Detaljer i LOGG.md.
 
