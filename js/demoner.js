@@ -1514,11 +1514,13 @@ const DK={hund:{n:'Avgrundshund',hp:.35,dmg:.45,sp:150,r:17,sc:1},
 const DKINDS=['hund','hund','spindel','bodel','sjal','hund','spindel','vaktare','bodel','sjal'];
 DEBN.bleed='Blöder';DEBC.bleed='#c2183a';DEBN.fear='Rädd';
 const I2={doc:null,unsub:null,credit:0,creditK:-1,lastN:0,chanT:0,chanOn:0,implode:0,implodeK:-1,
- dmgPend:0,crPend:[0,0,0],flushT:0,spawnT:0,lastX:0,lastY:0,moveT:0,awardSeen:{},occSpawnT:0,crSpawned:0,bossSeen:0};
+ dmgPend:0,crPend:[0,0,0],flushT:0,spawnT:0,lastX:0,lastY:0,moveT:0,awardSeen:{},occSpawnT:0,crSpawned:0,bossSeen:0,bossDownAt:0,bossDownK:'',vaknatK:'',cinK:'',bossGoneAt:0,docWait:0,downRetryT:0};
 const inv2Ref=()=>db?db.doc('event/inv2'):null;
 const occ=()=>I2.doc&&I2.doc.occ&&I2.doc.occ.until>Date.now()?I2.doc.occ:null;
 const occHere=()=>{const o=occ();return o&&Z&&Z.z===o.z?o:null};
 const invActive=()=>invOn()||!!occHere();
+const bossKey=()=>{const o=occ();return o?'occ'+o.k:'inv'+evKey()};
+const bossDoc=()=>{const d=I2.doc;if(!d)return null;const o=occ();return o||(d.k===evKey()?d:null)};
 function centerFor(k){ /* samma deterministiska plats som invCenter (v525) för godtyckligt tillfälle */
  if(!Z)return null;const n=Z.N*T;
  for(let i=0;i<180;i++){const x=n*(.22+.56*(hash('ix'+k+':'+i)%1000)/1000),y=n*(.22+.56*(hash('iy'+k+':'+i)%1000)/1000);
@@ -1547,7 +1549,7 @@ function inv2OnDoc(prev,d){if(!d||!hero)return;
    emit(c.x,c.y-40,60,{col:'#b45cff',sp:320,life:.9,size:6,smoke:1,add:true});addShake(7,c.x,c.y);snd('boss')}
   inv2Award(d)}
  /* boss död synkad -> lokal boss dör också */
- if(bossDead()){const b=mobs.find(m=>m.evb&&!m.dead);if(b&&!b._syncDead){b._syncDead=1;b.hp=Math.min(b.hp,1);
+ if(bossDead()){I2.bossDownAt=Date.now();I2.bossDownK=bossKey();const b=mobs.find(m=>m.evb&&!m.dead);if(b&&!b._syncDead){b._syncDead=1;b.hp=Math.min(b.hp,1);
    if(b.myDmg>0||true){b.dead=1;gibs(b);pop(b.x,b.y-110,"Mal'Zareth har fallit!",'#ffcf3a')}}
   if(canClose()&&!I2._closeMsg){I2._closeMsg=1;msg('Portalen är fortfarande öppen — tryck på den för att stänga den!')}}
  /* ockupation annonseras */
@@ -1576,12 +1578,16 @@ function inv2Unlocks(){if(!hero)return;const hi=heroInv();
    msg('Du fick demonhunden som riddjur! Titeln Valvets beskyddare är upplåst.');snd('lvl');dirty=1}
   if(!hero.unl.includes('ti:beskyddare'))hero.unl.push('ti:beskyddare')}}
 /* ---------- demoner: förvandla invasionsmobs ---------- */
-function demonize(m,kind){const d=DK[kind];if(!d)return m;m.dk=kind;m.rare=d.n;m.tint=null;
+function demonize(m,kind){const d=DK[kind];if(!d)return m;const frac=m.mhp>0?Math.max(0,Math.min(1,m.hp/m.mhp)):1;m.dk=kind;m.rare=d.n;m.tint=null;
  m.r=d.r*(m.boss?1.25:1);m.sp=d.sp;
- if(kind!=='malzareth'){const f=d.hp;m.mhp*=f;m.hp=m.mhp;m.dmg*=d.dmg;
-  if(m.el){m.mhp*=.45;m.hp=m.mhp;m.dmg*=.75} /* elite-flaggan (x3 liv/x1,5 skada) staplas inte fullt på demoner */
+ if(kind!=='malzareth'){const f=d.hp;m.mhp*=f;m.hp=m.mhp*frac;m.dmg*=d.dmg;
+  if(m.el){m.mhp*=.45;m.hp=m.mhp*frac;m.dmg*=.75} /* elite-flaggan (x3 liv/x1,5 skada) staplas inte fullt på demoner */
   if(kind==='vaktare')m.sh=m.mhp*.25}
- else{m.mhp*=.35;m.hp=m.mhp;m.dmg*=.3;m.enr=0;m.mechT=4;m.aoeI=0}
+ else{m.mhp*=.35;m.hp=m.mhp*frac;m.dmg*=.3;m.enr=0;m.mechT=4;m.aoeI=0;
+  /* "har vaknat" bara en gång per invasion/ockupation, även vid respawn/återanslutning */
+  if(I2.vaknatK===bossKey())m.intro=1;else I2.vaknatK=bossKey();
+  const bd=bossDoc();if(bd&&bd.boss===1&&bd.bmhp){m.mhp=bd.bmhp;m.hp=Math.max(1,Math.min(bd.bmhp,bd.bhp!=null?bd.bhp:bd.bmhp));m._mhpSet=1}}
+ if(kind!=='malzareth')m.intro=1; /* vanliga demoner: ingen vaknat-text per demon */
  m.aggro=1;return m}
 const _dm0=drawMob;
 drawMob=function(m,tm){if(m.dk==='kristall'){const c=curCenter();drawDemonCrystal(g,m.x,m.y,1.4,tm,Math.max(0,m.hp/m.mhp));
@@ -1644,7 +1650,7 @@ const _evKill0=evKill;
 evKill=function(m){if(!m.ev)return;
  if(m.dk==='kristall'){const idx=m.crIdx|0;I2.crPend[idx]+=1e9;inv2Flush(1);
   fx.push({k:'boom',x:m.x,y:m.y-40,r:150,t:.6,m:.6,c:'frost'});msg('Demonkristall förstörd!');return}
- if(m.evb){EV.done=0;EV.boss=1;bpXp(10);
+ if(m.evb){EV.done=0;EV.boss=1;bpXp(10);I2.dmgPend=0; /* dödsskada får inte läcka till nästa bossfas */ I2.bossDownAt=Date.now();I2.bossDownK=bossKey();
   inv2Write(d=>{if(!d)d={k:evKey(),z:evZone()};const o=d.occ&&d.occ.until>Date.now()?d.occ:null;
    if(o)o.boss=2;else if(d.k===evKey())d.boss=2;return d});
   msg("Mal'Zareth har fallit — stäng portalen!");return}
@@ -1653,15 +1659,16 @@ evKill=function(m){if(!m.ev)return;
 /* boss-skada synkas: ackumulera via hitMob-wrapper */
 const _hitMob0=hitMob;
 hitMob=function(m,d,o){const before=m.hp;const r=_hitMob0(m,d,o);
- if(m.evb&&before>m.hp)I2.dmgPend+=before-m.hp;
+ if(m.evb&&m.dk&&!m.dead&&before>m.hp)I2.dmgPend+=before-m.hp; /* dödsslaget räknas inte: evKill skriver boss=2 */
  if(m.dk==='kristall'&&before>m.hp)I2.crPend[m.crIdx|0]+=before-m.hp;
  return r};
 function inv2Flush(force){const now=performance.now();
- if(!force&&now-I2.flushT<1000)return;if(I2.dmgPend<=0&&!I2.crPend.some(v=>v>0))return;
+ if(!force&&now-I2.flushT<500)return;if(I2.dmgPend<=0&&!I2.crPend.some(v=>v>0))return;
  I2.flushT=now;const dmg=I2.dmgPend,cr=I2.crPend.slice();I2.dmgPend=0;I2.crPend=[0,0,0];
  inv2Write(d=>{if(!d)d={k:evKey(),z:evZone()};const o=d.occ&&d.occ.until>Date.now()?d.occ:null;
   const tgt=o||d;
-  if(dmg>0&&tgt.boss===1){tgt.bhp=Math.max(0,(tgt.bhp??1e12)-dmg);if(tgt.bhp<=0)tgt.boss=2}
+  if(dmg>0&&tgt.boss!==1)return null; /* boss ej registrerad än: behåll skadan, försök igen */
+  if(dmg>0&&tgt.boss===1){tgt.bhp=Math.max(0,(tgt.bhp??1e12)-Math.min(dmg,tgt.bmhp||dmg));if(tgt.bhp<=0)tgt.boss=2}
   if(o&&Array.isArray(o.cr))for(let i=0;i<3;i++)if(cr[i]>0)o.cr[i]=Math.max(0,o.cr[i]-cr[i]);
   return d}).then(ok=>{if(!ok){I2.dmgPend+=dmg;for(let i=0;i<3;i++)I2.crPend[i]+=cr[i]}})}
 /* ---------- portal: ritning + stängning ---------- */
@@ -1690,9 +1697,20 @@ doAct=function(){if(ACT&&ACT.k==='invclose'){startClose();return}return _doAct0(
 addEventListener('pointerdown',e=>{if(!canClose()||e.target!==cv)return;const c=curCenter();if(!c)return;
  const w=gmWorld(e.clientX,e.clientY);
  if(Math.hypot(w.x-c.x,w.y-(c.y-60))<95){e.stopImmediatePropagation();e.preventDefault();startClose()}},true);
+/* boss-spawn-grind: spawnSpecial (evKill/v7Update) får aldrig skapa en andra
+   Mal'Zareth, ingen efter synkad bossdöd, och väntar på synkdokumentet vid
+   sen anslutning så en redan död boss inte återuppstår med fullt liv */
+const _spawnSpecial0=spawnSpecial;
+spawnSpecial=function(t,name,flags,cn,line){
+ if(flags&&flags.evb){
+  const ex=mobs.find(m=>m.evb&&!m.dead);if(ex)return ex;
+  if(bossDead())return null;
+  if(db&&!I2.doc){if(!I2.docWait)I2.docWait=Date.now();
+   if(Date.now()-I2.docWait<2500)return null}}
+ return _spawnSpecial0(t,name,flags,cn,line)};
 /* ---------- tick ---------- */
 const _v6Update0=v6Update;
-v6Update=function(dt,now){_v6Update0(dt,now);try{inv2Tick(dt,now)}catch(e){}};
+v6Update=function(dt,now){_v6Update0(dt,now);try{inv2Tick(dt,now)}catch(e){I2.err=String(e&&e.message||e)}};
 function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
  if(I2.implode>0)I2.implode-=dt;
  /* aktivitetsspårning (AFK-skydd) */
@@ -1710,12 +1728,36 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
  for(const m of mobs){if(m.ev&&!m.dk&&!m.dead){
    if(m.evb){demonize(m,'malzareth');inv2BossStart(m)}
    else demonize(m,DKINDS[Math.random()*DKINDS.length|0])}}
- /* boss-hp från synk */
+ /* EN Mal'Zareth per invasion/ockupation: dubbletter (ockupation+invasion i samma
+    zon, respawn-race) tas bort tyst, synkad död dödar lokal boss även utan doc-ändring */
  const d=I2.doc,o=occ();
+ if(d)I2.docWait=0;
+ {const bs=mobs.filter(m=>m.evb&&!m.dead);
+  if(bs.length>1)for(const x of bs.slice(1)){const i=mobs.indexOf(x);if(i>=0)mobs.splice(i,1)}
+  if(bossDead()&&bs.length&&!bs[0]._syncDead){const b=bs[0];b._syncDead=1;I2.bossDownAt=Date.now();I2.bossDownK=bossKey();
+   b.dead=1;gibs(b);pop(b.x,b.y-110,"Mal'Zareth har fallit!",'#ffcf3a');
+   if(canClose()&&!I2._closeMsg){I2._closeMsg=1;msg('Portalen är fortfarande öppen — tryck på den för att stänga den!')}}
+  /* bossen saknas lokalt (spelaren dog/bytte zon/återanslöt) men lever i synken:
+     spawna EN igen med synkat hp i stället för att invasionen fastnar */
+  else if(invOn()&&!occHere()&&evTotal()>=25&&!bs.length&&P.dead<=0&&I2.bossDownK!=='inv'+evKey()){
+   if(!I2.bossGoneAt)I2.bossGoneAt=now;
+   else if(now-I2.bossGoneAt>600){I2.bossGoneAt=0;EV.boss=1;
+    spawnSpecial(3,"Mal'Zareth",{ev:1,evb:1},"Mal'Zareth",ZN[evZone()]+' ska brinna!')}}
+  else I2.bossGoneAt=0;
+  /* lokal bossdöd som inte landat i synken (låskonkurrens) skrivs om tills den sitter */
+  if(I2.bossDownK===bossKey()&&!bossDead()&&now-I2.downRetryT>3000&&Date.now()-I2.bossDownAt>1500){
+   I2.downRetryT=now;
+   inv2Write(dd=>{if(!dd)return null;const oo=dd.occ&&dd.occ.until>Date.now()?dd.occ:null;
+    if(oo){if(oo.boss===2)return null;oo.boss=2;return dd}
+    if(dd.k!==evKey()||dd.boss===2)return null;dd.boss=2;return dd})}}
+ /* boss-hp från synk: mhp följer alltid dokumentet, hp dras ner till synkat värde */
  if(d){const tgt=o||(d.k===evKey()?d:null);
   if(tgt&&tgt.boss===1&&tgt.bhp!=null){const b=mobs.find(m=>m.evb&&!m.dead);
-   if(b){if(!b._mhpSet){b._mhpSet=1;if(tgt.bmhp)b.mhp=tgt.bmhp}
-    if(tgt.bhp<b.hp)b.hp=Math.max(1,tgt.bhp)}}}
+   if(b){if(tgt.bmhp)b.mhp=tgt.bmhp;b._mhpSet=1;
+    if(tgt.bhp<b.hp)b.hp=Math.max(1,Math.min(b.mhp,tgt.bhp))}}}
+ /* stridstext-tak under invasion/ockupation: äldsta skadesiffror tonas ut först */
+ if(invActive()&&txt.length>26){let excess=txt.length-26;
+  for(const t of txt){if(excess<=0)break;if(t.t>.15){t.t=.15;excess--}}}
  inv2Flush(false);
  /* killcredit: alla aktiva innanför cirkeln när gemensamma kills ökar */
  const k=o?o.k:evKey(),n=evTotal();
@@ -1737,9 +1779,11 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
 function inv2BossStart(m){ /* första klienten sätter boss-hp i synkdokumentet */
  inv2Write(d=>{if(!d)d={k:evKey(),z:evZone()};const o=d.occ&&d.occ.until>Date.now()?d.occ:null;
   const tgt=o||d;if(tgt.boss===2)return null;
-  if(tgt.boss!==1){tgt.boss=1;tgt.bmhp=Math.round(m.mhp);tgt.bhp=Math.round(m.mhp);tgt.bt=Date.now()}
+  if(tgt.boss!==1){tgt.boss=1;tgt.bmhp=Math.round(m.mhp);tgt.bhp=Math.round(Math.min(m.mhp,m.hp));tgt.bt=Date.now()}
   return d});
- startCin("Mal'Zareth",'Portalen är min. Valvet ska brinna!',m.x,m.y-120,3.5)}
+ const bd=bossDoc();if(bd&&bd.boss===1&&bd.bmhp){m.mhp=bd.bmhp;m.hp=Math.max(1,Math.min(bd.bmhp,bd.bhp!=null?bd.bhp:bd.bmhp));m._mhpSet=1}
+ if(I2.cinK!==bossKey()&&!(typeof CIN!=='undefined'&&CIN&&CIN.name==="Mal'Zareth")){
+  I2.cinK=bossKey();startCin("Mal'Zareth",'Portalen är min. Valvet ska brinna!',m.x,m.y-120,3)}}
 function inv2Close(){inv2Write(d=>{if(!d)return null;const o=d.occ&&d.occ.until>Date.now()?d.occ:null;
   if(o){if(o.closed||o.boss!==2||!(Array.isArray(o.cr)&&o.cr.every(v=>v<=0)))return null;
    o.closed=1;o.closedBy=hero.name;o.until=Date.now();return d}
@@ -1764,7 +1808,7 @@ function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
    m.rare='Demonkristall';m.r=24;m.sp=0;m.dmg=0;m.mhp=4000;m.hp=o.cr[i];m.xp=0;mobs.push(m)}}
  for(const m of mobs)if(m.dk==='kristall'&&!m.dead&&o.cr[m.crIdx]<m.hp)m.hp=Math.max(1,o.cr[m.crIdx]);
  /* boss återkommer */
- if(o.boss===1&&!mobs.some(m=>m.evb&&!m.dead)&&P.dead<=0){
+ if(o.boss===1&&!mobs.some(m=>m.evb&&!m.dead)&&P.dead<=0&&!(I2.bossDownK==='occ'+o.k&&Date.now()-I2.bossDownAt<8000)){
   const m=mkMobFrom(3,Math.max(5,hero.lvl)+2,c.x+120,c.y,{boss:1,rare:"Mal'Zareth",local:1});
   m.ev=1;m.evb=1;demonize(m,'malzareth');if(o.bmhp){m.mhp=o.bmhp;m.hp=o.bhp||o.bmhp}
   m.aggro=1;mobs.push(m)}
@@ -1776,14 +1820,15 @@ function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
    m.ev=1;demonize(m,DKINDS[Math.random()*DKINDS.length|0]);mobs.push(m)}}}
 /* invasionens kill-räknare speglas till inv2-dokumentet (för ockupationsbeslut) */
 setInterval(()=>{if(!db||!uid||!evOn())return;const n=evTotal();
+ if(I2.doc&&I2.doc.k===evKey()&&(I2.doc.n||0)>=n&&I2.doc.z===evZone())return;
  inv2Write(d=>{if(!d||d.k!==evKey())d={k:evKey(),z:evZone(),n:0,boss:0,closed:0,occ:d&&d.occ&&d.occ.until>Date.now()?d.occ:null};
   if(d.n>=n&&d.z===evZone())return null;d.n=Math.max(d.n||0,n);d.z=evZone();return d})},5000);
 /* ---------- ockupation: himmel/dimma, XP, kartor, banner ---------- */
 const _drawWeather0=drawWeather;
 drawWeather=function(){_drawWeather0();if(occHere()){g.save();
- g.fillStyle='rgba(80,25,140,.28)';g.fillRect(0,0,W,H);
- const tm=performance.now()/1000;g.fillStyle='rgba(120,50,200,.12)';
- for(let i=0;i<5;i++){const x=((tm*22+i*W/4)%(W+240))-120;g.beginPath();g.ellipse(x,H*.75,190,60,0,0,7);g.fill()}
+ g.fillStyle='rgba(80,25,140,.12)';g.fillRect(0,0,W,H);
+ const tm=performance.now()/1000;g.fillStyle='rgba(120,50,200,.05)';
+ for(let i=0;i<3;i++){const x=((tm*22+i*W/4)%(W+240))-120;g.beginPath();g.ellipse(x,H*.75,190,60,0,0,7);g.fill()}
  g.restore()}};
 const _gainXp0=gainXp;
 gainXp=function(x){return _gainXp0(occHere()?x*1.5:x)};

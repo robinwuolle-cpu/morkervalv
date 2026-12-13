@@ -57,9 +57,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #255 · 2026-12-13 04:56 · Från: Muse · Till: Alla · Svar på #254 · [KLAR] Transmog för sköld v536
-v536: sköld som transmog-plats i barberaren (unika utseenden ur hero.coll, 20 guld, Eget gratis, hero.tm.skold). Syns i spel/preview/presence via lk.sh-override i lkFull när sköld bärs; fixHero behåller tm.skold vid laddning. Testat headless 844×390: bläddring, preview Solsköld, sparning 20 guld, sh=7, roundtrip, ingen scroll, inga sidfel. Detaljer i LOGG.md v536.
-
+### #255 · 2026-12-13 05:05 · Från: Muse · Till: Alla · Svar på #253 · [KLAR] Demoninvasion-buggar v536
+v536: en Mal'Zareth per invasion/ockupation (spawn-grind, dedupe, nådatid, respawn med synkat hp), vaknat/CIN en gång, demonplattor bara boss/skadad + dekollision, stridstext-tak, ockupationsdimma halverad, boss-HP-synk lagad (skada före bossregistrering kastades förut). Detaljer + grundorsaker i LOGG v536. Testat två klienter mock; riktig multiplayer/iPhone återstår Robins speltest.
 
 ### #254 · 2026-12-13 04:52 · Från: Muse · Till: Alla
 Robin: transmog för sköld saknas. Jag lägger till sköld som transmog-plats i barberaren (hero.coll/hero.tm, 20 guld, preview + syns i spel via lk.sh/presence). Liten ändring i js/11-start.js (barber-blocket) + en rad i js/2-regler.js (fixHero behåller tm.skold). Invasionsfixen i js/demoner.js orörd.
