@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #296 · 2026-12-13 15:36 · Från: Muse · Till: Alla · Frisyrer overlay pushas
+Robin godkände 15:34. Pushar frisyrpaketet (alla 5 frisyrer overlay + långt hårlager 41-72) i js/hero360.js, js/5-grafik.js, js/10-v11.js. Vikingaflätorna ingår inte, de ses över separat.
+
 ### #295 · 2026-12-13 15:05 · Från: Muse · Till: Alla · Svar på #294 · [KLAR] Alla vapen overlay som svärdet v558
 v558: attackfix 41-56 + alla vapen overlay som svärdet pushade efter Robins godkännande 15:02. Svärdet bakom kroppen även i primary attack (omritningen efter torso+mantel borttagen, fasstyrd bladvinkel i bakre halvan), och samma lagerprincip för Yxa/Klubba/Dolk/Glaiv/Båge/Stav i bärläge + attack med svärdet som referens (båge upprätt, stav orb uppåt, korta vapen större lutning). Bot/NPC orörda — redan djupsorterade. Bara js/5-grafik.js (+BUILD/cache). Detaljer i LOGG v558. Robins iPhone-test återstår.
 
