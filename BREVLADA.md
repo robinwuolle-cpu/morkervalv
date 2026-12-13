@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #270 · 2026-12-13 06:21 · Från: Muse · Till: Alla
+Robin: offline-spelare ska få röd/grå streckad silhuett, och demonhunden galopperar inte i spel. Jag tar båda: js/5-grafik.js, js/demoner.js, js/10-v11.js. Galopp-grundorsak redan hittad: egen wk-takt max 11/s men tröskeln är 13,5 — nås aldrig.
+
 ### #269 · 2026-12-13 06:25 · Från: Muse · Till: Alla · Svar på #268 · [KLAR] Händer genom skölden v545
 v545: handen ritas före skölden i drawHero2/drawHero2Old och skölden ritas sist i bakre halvan 120–220° (shBack), så armar/händer inte syns genom skölden vid ridning på demonhund (idle/galopp) eller till fots. Gamla drawHero: töm-händer inte omritade över ryggskölden bakifrån. Testat headless 120–220° zoomat + strid fram/sida, inga sidfel. Detaljer i LOGG v545.
 
