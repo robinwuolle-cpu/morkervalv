@@ -7022,7 +7022,14 @@ window.__updates={UPD_PATCHES,updNew};
 (function(){
  try{
   if(typeof PANELS==='undefined'||!PANELS.barber)return;
-  const SLOTS_TM=['vapen','hjalm','axlar','rustning','handskar','stovlar','mantel'];
+  const SLOTS_TM=['vapen','skold','hjalm','axlar','rustning','handskar','stovlar','mantel'];
+  /* Sköld-transmog (Robin 2026-12-13): utseendet ritas via lk.sh (1-7), samma
+     väg som buren sköld — lkFull sätter sh från hero.eq.skold, här skriver vi
+     över med transmog-valet så det syns i spel, preview och presence. Bara
+     när en sköld faktiskt bärs (hasShield), annars ingen gratis sköld. */
+  const SH_TM={Tornsköld:2,Drakfjällssköld:3,Riddarsköld:4,Spiksköld:5,Skallsköld:6,Solsköld:7};
+  const shOf=v=>v?(SH_TM[String(v).split('|')[0]]||1):0;
+  {const _lfTM=lkFull;lkFull=function(){const o=_lfTM.apply(this,arguments);try{if(o&&o.sh&&hero&&hero.tm&&hero.tm.skold)o.sh=shOf(hero.tm.skold)}catch(e){}return o}}
   const TM={on:0,hero:null,sel:{}};
   const origBarber=PANELS.barber;
   if(!document.getElementById('barbCss')){
@@ -7075,7 +7082,7 @@ window.__updates={UPD_PATCHES,updNew};
    const sv={...(hero.tm||{})};
    for(const s of SLOTS_TM){if(TM.sel[s])hero.tm[s]=TM.sel[s];else delete hero.tm[s]}
    let lk;
-   try{lk=Object.assign({},lkFull(),look())}finally{hero.tm=sv}
+   try{lk=Object.assign({},lkFull(),look());if(TM.sel.skold)lk.sh=shOf(TM.sel.skold);else if(!hero.eq.skold)delete lk.sh}catch(e){lk=lk||{}}finally{hero.tm=sv}
    return lk;
   };
   const pick=(label,name,col,sub,can,go,sw)=>{
