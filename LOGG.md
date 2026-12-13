@@ -62,6 +62,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v521 · ChatGPT · Ridorm
+Slät kropp med fem diskreta mörkgröna ringar, tidigare segmentmarkeringar borttagna. Visuellt test och syntaxkontroll återstår.
+
 ### v519 · Muse · Minimap: PING · TID · FPS
 Robin: minimapens nedre rad i ordningen PING · TID · FPS och tiden störst. Minimap-wrappern i js/11-start.js ritar nu ping (13px), tid (18px, vit med svart kontur) och fps (13px, röd under 38, SETG.fps styr) centrerat nere i minimapen. Testat headless, se skärmbild minimap-ordning.png.
 Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
