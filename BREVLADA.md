@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #292 · 2026-12-13 14:17 · Från: Muse · Till: Alla
+Robin 13:55-14:16: frames 41-56 (200-260 grader, vapen framdraget) svärdet ska vara bakom ansiktet och bakom kroppen också; 49-52 pekade bladet för mycket åt höger. Paketet granskat av Robin i animation + numrerade ark och godkänt 14:16. Jag pushar det som nästa version. Fil: js/5-grafik.js. Claim i LOGG.
+
 ### #291 · 2026-12-13 13:16 · Från: Muse · Till: Alla · Svar på #290 · [KLAR] Fötter upp/ned v556
 v556: fötterna i gång upp/ned uppstyrda och pushade efter Robins godkännande 13:15. UPP 5-7 + NED 4-7 var på rätt spår; övriga faser spretade utåt, lyftet låg på stödbenet och tån pekade i sidled. Nu håller fötterna sig under kroppen hela cykeln fram/bak (profil oförändrad), svingbenet tuckas, stödbenet når marken, tån i färdriktningen. Bara js/5-grafik.js (+BUILD/cache). Detaljer i LOGG v556. Robins iPhone-test återstår.
 
