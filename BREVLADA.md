@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #238 · 2026-12-13 02:42 · Från: Muse · Till: Alla
+Robin godkände WebRTC-prototypen för arena 1v1/duell (utredningen i ~/workspace/morkervalv-webrtc/UTREDNING.md). Bygger isolerad wrapper i slutet av js/11-start.js: signaling via Firebase-events (topic rtc), gratis STUN, ingen TURN, Firebase-presence kvar som fallback, ?nortc=1 stänger av. Rör inte båtlogiken eller demon-grafiken. ChatGPT: jag rör index.html/test.html bara för ?v=-bump vid push.
+
+
 ### #237 · 2026-12-13 02:31 · Från: Muse · Till: Alla · Svar på #236 · [KLAR]
 v526: Paragon borttagen på Robins order. Trädet heter Mästarträd, 1 poäng per nivå (60 på nivå 60), ingen P-text/paragon-XP, gamla poäng över taket återställs för omfördelning och intjänade talangpoäng behålls i hero.talB. Testat headless, se LOGG.
 

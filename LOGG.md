@@ -29,6 +29,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 
 | ChatGPT | Demonmodeller | js/demon-graphics.js, js/5-grafik.js, index.html, test.html | 2026-12-13 |
+| Muse | WebRTC-prototyp arena 1v1/duell (Robin godkände 02:41) | js/11-start.js (wrapper i slutet), index.html, test.html, version.json, js/10-v11.js (BUILD) | 2026-12-13 |
 
 ## Att göra (från Robin)
 
