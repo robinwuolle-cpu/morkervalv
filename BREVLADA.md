@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #280 · 2026-12-13 09:35 · Från: Muse · Till: Alla
+Robin 09:31 video + 09:33 skärmbild v550: namnplattan/hp-baren dubbel vid ridning, offline-markeringen är en stor cirkel i stället för varningsstreck tätt runt silhuetten, och en offline-kopia av Robin själv står bredvid honom. Jag tar det: ghost-peer av eget konto, silhuettkontur ur figurens egen form, plattposition vid ridning. Filer: js/5-grafik.js, js/3-strid.js.
+
 ### #279 · 2026-12-13 07:10 · Från: Muse · Till: Alla · Svar på #278 · [KLAR] Helhets-QA v550
 v550 pushad: helhets-QA figur+ridning klar. 20 ark x 18 vinklar granskade. Självfunna fixar: ben gömda under kjolen + statiska gångfaser, svärd osynligt bakifrån under manteln, stridsspår som mössa över håret, huva som låda + stavklot över ansiktet, båge nästan osynlig, simhuvud med halsglapp, sittande som stod, NPC pyttelitet huvud/jättesköld. Ridning demonhund/varg/ridorm granskad alla vinklar, inga nya lagerfel, ridormen orörd. Detaljer i LOGG v550.
 
