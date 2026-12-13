@@ -668,11 +668,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const rightNear=fixedPose||L>0;
  const shoulder=fixedPose?3.6+fz*4.5:3.6*sv-7.5*depth;
  const farX=-shoulder,nearX=shoulder;
+ let rideLag=0,rideTurn=0;
+ if(mounted&&ref){const dt=Math.max(0,Math.min(.08,tm-(ref._rideArmAt??tm))),old=ref._rideArmSpeed??(mv?1:0),speed=old+((mv?1:0)-old)*Math.min(1,dt*9),turn=Math.atan2(Math.sin(f-(ref._rideArmF??f)),Math.cos(f-(ref._rideArmF??f)));ref._rideArmLag=(ref._rideArmLag||0)*Math.exp(-dt*7)-(speed-old)*.9;ref._rideArmTurn=(ref._rideArmTurn||0)*Math.exp(-dt*8)+turn*.35;ref._rideArmSpeed=speed;ref._rideArmF=f;ref._rideArmAt=tm;rideLag=Math.max(-.32,Math.min(.32,ref._rideArmLag));rideTurn=Math.max(-.25,Math.min(.25,ref._rideArmTurn));}
+ else if(ref){ref._rideArmAt=null;ref._rideArmSpeed=null;ref._rideArmLag=0;ref._rideArmTurn=0;ref._rideArmF=f;}
  const drawArm=(x,near,paint=true)=>{
   const right=near===rightNear;
   const color=near?(robe?ac:acH):shadeC(robe?ac:acS,-.1);
   const width=near?3.8:3.6;
-  if(mounted&&right&&!phone){const a=-.12*sv;return limb(x,shY,a,7,-.08*sv,7,width,color,paint);}
+  if(mounted&&right&&!phone){const a=(-.12+rideLag)*sv;return limb(x,shY,a,7,a+.04+rideTurn,7-Math.abs(rideTurn)*3,width,color,paint);}
   if(handTargets)return limbTo(x,shY,handTargets[near?1:0],width,color,paint);
   // Dämpa rörelsen i sidled framifrån och bakifrån så handen inte hoppar när speglingen byts.
   const projected=ka*(fixedPose?1:sv);
@@ -727,7 +730,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+14,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-4,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
  if(stow<.5&&!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
   g.save();g.translate(hx2,hy2);GW(16);
-  if(mounted)g.rotate(Math.atan2(1,-.38*sv));
+  if(mounted)g.rotate(Math.atan2(1,(-.38+rideLag*.5)*sv)+rideTurn*.25);
   else if(ranged)g.rotate((att?fa:carry?carryAngle:.95*(1-fz)+.15*fz)+Math.PI/2);
   else if(staff)g.rotate((att?-(Math.PI/2-a1)*.2:carry?-.15+depth*.5:-.15)-Math.PI/2);
   else {const original=wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz);const rear=poseEase((-depth-.05)/.55);const forward=Math.cos(f)*L;const safe=Math.atan2(att?-12:-20,forward*26);const weight=wb==='Svärd'&&!sk&&!spell&&!special&&!lk.pb&&!(spin>0)?rear*(att?.55:1):0;g.rotate(original+Math.atan2(Math.sin(safe-original),Math.cos(safe-original))*weight);}
@@ -754,6 +757,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   }else{
    drawRightHandGear(bh,farX);
    drawGlove(bh,true);
+   if(mounted&&mountTransform){g.save();g.beginPath();g.rect(bh[0]-22,bh[1]-3,44,55);g.clip();g.setTransform(mountTransform);const turn=Math.PI/2-f;drawMount3(lk.mo,Math.atan2(Math.sin(turn),Math.cos(turn)),wk,tm,mv);g.restore();}
   }
  }
  PD(farX,shY+1.5);
