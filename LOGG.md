@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Steg 4 prestanda: culling, minimap-throttle, figur-cacher, save/worldBoss/arena-läcka, världskarta | js/5-grafik.js, js/10-v11.js, js/11-start.js, js/3-strid.js, js/2-regler.js | 2026-12-13 |
-| Muse | Balansera ner demoninvasionen (Robin: väldigt svår) | js/demoner.js | 2026-12-13 |
 
 
 ## Att göra (från Robin)
@@ -66,6 +65,11 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v531 · Muse · Steg 4 prestanda 1: culling + minimap + bloom
+Robin godkände steg 4 (03:53, mål mot 60 fps mobil; 26 fps i Djupvikens ruiner). Mätt headless fast scen sjunken 27 monster: draw 11,5 ms, ~10 200 canvas-ops/frame. Fixat: peers/pets/cp och namnplattor cullas nu utanför skärmen som monster redan gjorde (20 osynliga peers: draw 27,8 -> 12,2 ms headless), minimapen ritas max var 80:e ms med prick-culling, shadeC cachas i Map, bloom (hi) varannan frame (GQ2 draw 143 -> 67 ms headless; ultra oförändrad). Inget visuellt ändrat utom minimapens uppdateringstakt. ChatGPT:s v530-loggpost återställd nedan (tappades i min claim-push, ursäkt). Att veta: headless är inte iPhone; figur-LOD, save/worldBoss/arena-läcka och världskarta kommer i nästa steg.
+Filer: js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json.
+
+- v530 ChatGPT: Långa chest-rockar i aktiv renderare, endast grafik. Syntax OK.
 ### v529 · Muse · Demoninvasion: lucktäppning
 v528 verifierad på main och live; fyra luckor mot Robins design täppta, allt i js/demoner.js: NPC:er gömmer sig under demonockupation och kommer tillbaka efteråt; befrielsebelöningen är idempotent via hero.inv.occDone (ingen dubbel belöning efter omladdning); belöning kräver killcredit eller aktivitet senaste 20 s (AFK i zonen får inget); portalkanalisering spärrad tills alla tre kristallerna är förstörda, bannern säger förstör kristallerna först. Ockupation utlöses nu även om invasionen fick noll kills (synkdokumentet skapas vid invasionsstart av online-klient). Demonhund-mounten får run-animation vid fart. Testat headless med mock-Firebase: NPC gömd/återställd, stängning blockerad med kristall kvar och tillåten efteråt, dubbla befrielsebelöningar exakt en gång även efter simulerad omladdning, inga sidfel. Att veta: riktig multiplayer och bossbalans fortfarande inte live-testade.
 Filer: js/demoner.js, js/10-v11.js (BUILD), index.html, test.html, version.json.

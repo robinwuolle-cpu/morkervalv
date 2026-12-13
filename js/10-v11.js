@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=530;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=531;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3508,7 +3508,7 @@ function gfxLight(){const q=GQ();if(!q||!Z)return;const th=gTheme(),tm=performan
  for(const l of GFX.lights){g.globalAlpha=l.a||.4;g.drawImage(spr(l.c),l.x-l.r,l.y-l.r*.8,l.r*2,l.r*1.6)}
  g.restore();GFX.lights.length=0;g.globalAlpha=1;g.globalCompositeOperation='source-over';
  // bloom (hög kvalitet): förminskad kopia av bilden ovanpå med 'screen'
- if(q>=2){try{const cw=cv.width,ch=cv.height,bw=Math.max(32,cw>>3),bh=Math.max(18,ch>>3);if(!GFX.bloomC||GFX.bloomC.width!==bw||GFX.bloomC.height!==bh){GFX.bloomC=document.createElement('canvas');GFX.bloomC.width=bw;GFX.bloomC.height=bh}
+ if(q>=3||(q>=2&&((GFX._bf=(GFX._bf||0)+1)%2===0))){try{const cw=cv.width,ch=cv.height,bw=Math.max(32,cw>>3),bh=Math.max(18,ch>>3);if(!GFX.bloomC||GFX.bloomC.width!==bw||GFX.bloomC.height!==bh){GFX.bloomC=document.createElement('canvas');GFX.bloomC.width=bw;GFX.bloomC.height=bh}
   const bx=GFX.bloomC.getContext('2d');bx.globalCompositeOperation='copy';bx.filter='brightness(.75) contrast(2.2)';bx.drawImage(cv,0,0,bw,bh);bx.filter='none';
   g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='screen';g.globalAlpha=q>=3?.32:.22;g.imageSmoothingEnabled=true;g.drawImage(GFX.bloomC,0,0,cw,ch);g.restore()}catch(e){}}
  // färgton per zon

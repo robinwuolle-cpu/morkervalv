@@ -1,4 +1,4 @@
 {
-  "v": 530,
-  "note": "Långa chest-rustningar, befintliga animationer oförändrade"
+  "v": 531,
+  "note": "Steg 4 prestanda 1: peer-culling, minimap 12 Hz, shadeC-cache, bloom varannan frame"
 }

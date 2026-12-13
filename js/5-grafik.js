@@ -286,7 +286,8 @@ function wfx(k,pts,tm){const C=FXC[k];if(!C)return;g.save();const ga=g.globalAlp
  else if(k==='is'){g.globalAlpha=ga*.4;g.fillStyle='#bfe8ff';g.beginPath();g.arc(px,py,4,0,7);g.fill();g.globalAlpha=ga*(1-t);g.fillStyle='#fff';g.fillRect(px-1,py-1+t*5,2,2)}
  else if(k==='blixt'){if(Math.random()<.35){g.globalAlpha=ga;g.strokeStyle=Math.random()<.5?C[0]:C[1];g.lineWidth=1.5;g.beginPath();g.moveTo(px,py);g.lineTo(px+(Math.random()-.5)*10,py+(Math.random()-.5)*10);g.lineTo(px+(Math.random()-.5)*16,py+(Math.random()-.5)*16);g.stroke()}}
  else{g.globalAlpha=ga*.6*(1-t);g.fillStyle='#8a5acf';g.beginPath();g.arc(px,py-t*8,3+t*5,0,7);g.fill()}}g.restore()}
-function shadeC(c,k){if(typeof c!=='string'||c[0]!=='#'||c.length<7)return c;const n=parseInt(c.slice(1,7),16);let r=n>>16,gg=n>>8&255,b=n&255;if(k<0){r*=1+k;gg*=1+k;b*=1+k}else{r+=(255-r)*k;gg+=(255-gg)*k;b+=(255-b)*k}return'#'+((1<<24)|(Math.round(r)<<16)|(Math.round(gg)<<8)|Math.round(b)).toString(16).slice(1)}
+const _shadeCC=new Map();function shadeC(c,k){if(typeof c!=='string'||c[0]!=='#'||c.length<7)return c;const _ck=c+'|'+k,_cv=_shadeCC.get(_ck);if(_cv)return _cv;const _r=shadeC0(c,k);if(_shadeCC.size>4000)_shadeCC.clear();_shadeCC.set(_ck,_r);return _r}
+function shadeC0(c,k){const n=parseInt(c.slice(1,7),16);let r=n>>16,gg=n>>8&255,b=n&255;if(k<0){r*=1+k;gg*=1+k;b*=1+k}else{r+=(255-r)*k;gg+=(255-gg)*k;b+=(255-b)*k}return'#'+((1<<24)|(Math.round(r)<<16)|(Math.round(gg)<<8)|Math.round(b)).toString(16).slice(1)}
 const OL='#140c0a';
 const CHIBI_GRAD=false;
 function fs(fill,lw){g.fillStyle=fill;g.fill();g.strokeStyle=OL;g.lineWidth=(lw||1.1)*1.75;g.stroke()}
@@ -1256,10 +1257,10 @@ function draw(now){const tm=now/1000;
  for(const m of mobs)if(vis(m,m.wb?200:60))ents.push({y:m.y,d:()=>{const a=mobFade(m,tm);if(a<=0)return;g.save();g.globalAlpha=a;drawMob(m,tm);g.restore()}});
  for(const n of Z.npcs)if(vis(n,80)&&!npcAsleep(n))ents.push({y:n.y,d:()=>drawHero(n.x,n.y,n.cls,n.race,n.lk,n.f,n.wk,0,0,0,false,tm,n)});
  if(Z.z==='raid'&&!BM.dead)ents.push({y:BM.y,d:()=>drawMob(BM,tm)});if(Z.z==='drake')drEnts(ents,tm);if(Z.z==='raid')raEnts(ents,tm);
- for(const q of peers.values())if(q.z===Z.z){if(q.lk.pe)ents.push({y:q.py,d:()=>drawPet(q.lk.pe,q.px,q.py,tm,q.px<q.x?1:-1)});if(q.lk.cp&&q.cpx!=null)ents.push({y:q.cpy,d:()=>drawCp(q.lk.cp[0],q.lk.cp[1],q.cpx,q.cpy,tm,1)})}
+ for(const q of peers.values())if(q.z===Z.z){if(q.lk.pe&&vis({x:q.px,y:q.py},90))ents.push({y:q.py,d:()=>drawPet(q.lk.pe,q.px,q.py,tm,q.px<q.x?1:-1)});if(q.lk.cp&&q.cpx!=null&&vis({x:q.cpx,y:q.cpy},90))ents.push({y:q.cpy,d:()=>drawCp(q.lk.cp[0],q.lk.cp[1],q.cpx,q.cpy,tm,1)})}
  if(hero.pet)ents.push({y:P.py,d:()=>drawPet(hero.pet,P.px,P.py,tm,P.px<P.x?1:-1)});
  if(P.cp)ents.push({y:P.cp.y,d:()=>{const c=P.cp,l=Math.max(0,c.lunge||0)*90;drawCp(c.k,c.t,c.x+Math.cos(c.face||0)*l,c.y+Math.sin(c.face||0)*l*.6,tm,1,Math.cos(c.face||0)>=0?1:-1,c)}});
- for(const q of peers.values())if(q.z===Z.z)ents.push({y:q.y,d:()=>drawPeerHero(q,tm)});
+ for(const q of peers.values())if(q.z===Z.z&&vis(q,110))ents.push({y:q.y,d:()=>drawPeerHero(q,tm)});
  for(const [id,q] of lostPeers){
   const age=tm-q.at;
   if(age>=VAULT_EXIT_TIME||age<0){lostPeers.delete(id);continue}
@@ -1318,7 +1319,7 @@ function draw(now){const tm=now/1000;
  fg.globalCompositeOperation='source-over';fg.clearRect(0,0,fog.width,fog.height);fg.fillStyle=Z.pal.sky?'rgba(60,40,110,'+fa+')':city&&night?'rgba(18,26,54,'+fa+')':'rgba(6,3,6,'+fa+')';fg.fillRect(0,0,fog.width,fog.height);
  fg.globalCompositeOperation='destination-out';hole(P.x,P.y-20,P.dead>0?160:(wth&&wth.storm?260:340),1);
  for(const t of Z.torches)hole(t.x,t.y-14,170+Math.sin(tm*13+t.x)*8,.95);
- for(const q of peers.values())if(q.z===Z.z){hole(q.x,q.y-20,230,.9);if(q.lk.pe==='lykta')hole(q.px,q.py-30,160,.85)}
+ for(const q of peers.values())if(q.z===Z.z&&q.x>camX-260&&q.x<camX+W+260&&q.y>camY-260&&q.y<camY+H+260){hole(q.x,q.y-20,230,.9);if(q.lk.pe==='lykta')hole(q.px,q.py-30,160,.85)}
  if(hero.pet==='lykta')hole(P.px,P.py-30,170,.9);if(hero.aura==='ljus')hole(P.x,P.y-60,150,.7);
  for(const s of shots)if(s.k!=='pil')hole(s.x,s.y,s.k==='eld'||s.k==='big'?140:80,.9);
  for(const f of fx)if(f.k==='boom')hole(f.x,f.y,220,f.t/f.m);
@@ -1354,7 +1355,7 @@ function draw(now){const tm=now/1000;
   for(let i=0,gd=0;i<LBL.length&&gd<300;i+=3,gd++){if(Math.abs(LBL[i]-l.x)<(LBL[i+1]+w)/2&&Math.abs(LBL[i+2]-y)<18){y=LBL[i+2]+18;i=-3}}
   if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);lootLbl.push({x:l.x,w,y,c:RAR[l.it.r].c,n:l.it.n})}}
  /* v449 · namnskylten lägre, närmare huvudet; utan klan kollapsar raden så namnet sitter intill hp-baren */
- for(const q0 of peers.values()){if(q0.z!==Z.z||q0.lk.st||underHud(q0.x,q0.y-90))continue;const q=npStill(q0);const oy=q0.lk.mo?(MOUNTS[q0.lk.mo]&&MOUNTS[q0.lk.mo].fly?34:4):0;tag(q.x,q.y-(q0.gn?105:92)-oy,dispName(q0.n,q0.lk.ti)+' · '+q0.l,nmCol(q0));hpBar(q.x,q.y-85-oy,q0.hp);if(q0.gn)tag(q.x,q.y-90-oy,'<'+q0.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q0.bub<6000)bubble(q.x,q.y-(q0.gn?118:105)-oy,q0.say,q0.sayImg)}
+ for(const q0 of peers.values()){if(q0.z!==Z.z||q0.lk.st||!vis(q0,120)||underHud(q0.x,q0.y-90))continue;const q=npStill(q0);const oy=q0.lk.mo?(MOUNTS[q0.lk.mo]&&MOUNTS[q0.lk.mo].fly?34:4):0;tag(q.x,q.y-(q0.gn?105:92)-oy,dispName(q0.n,q0.lk.ti)+' · '+q0.l,nmCol(q0));hpBar(q.x,q.y-85-oy,q0.hp);if(q0.gn)tag(q.x,q.y-90-oy,'<'+q0.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q0.bub<6000)bubble(q.x,q.y-(q0.gn?118:105)-oy,q0.say,q0.sayImg)}
  {const oy=P.mounted?(flying()?34:4):0,Pn=npStill(P);tag(Pn.x,Pn.y-(hero.guild?105:92)-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(Pn.x,Pn.y-85-oy,P.hp/S.mhp);if(hero.guild)tag(Pn.x,Pn.y-90-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?118:105)-oy,P.say,P.sayImg)}
  const numberScale=SETG.combatText===0?.85:SETG.combatText===2?1.35:1;
  for(const t of txt){
@@ -1380,7 +1381,7 @@ function draw(now){const tm=now/1000;
  if(P.dead>0){g.fillStyle='rgba(90,0,10,'+Math.min(.55,(3-P.dead)*.4)+')';g.fillRect(0,0,W,H);g.font='800 34px Cinzel,serif';g.textAlign='center';g.fillStyle='#e8c0a0';g.fillText(P.pvpDeath?'Besegrad':'Du har fallit',W/2,H*.42)}
  else if(P.hurt>0){g.fillStyle='rgba(160,0,20,'+P.hurt+')';g.fillRect(0,0,W,H)}
  if(flash>0){g.fillStyle='rgba(255,255,255,'+Math.min(.75,flash)+')';g.fillRect(0,0,W,H)}
- v6Screen(tm);v7Screen();mini()}
+ v6Screen(tm);v7Screen();if(now-(draw._miniT||0)>80){draw._miniT=now;mini()}}
 const mc=$('#mini').getContext('2d');
 /* Minimapens mittpunkt: i Kronstad-3D parkeras P vid närmaste stånd (js/14-stad3d.js sync()), så där
    används 3D-hjältens riktiga läge D3().hx/hz (meter, skickas var 40:e ms från startby/spel.js) omräknat
@@ -1391,7 +1392,7 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
 /* v206 · utanför zonen: hav i stället för svart tomrum (Robin 21:11). #285a78 = rgb(40,90,120) = Wa, samma färg
    som zonens vattenrutor får i minimapen (1-grund.js:133, 6-v5.js:247, zeMini i 10-v11.js:945). Gäller även touch — ritningsfix. */
  mc.drawImage(Z.mm,tx-span/2,ty-span/2,span,span,0,0,s,s);if(invOn()&&!EV.done){const a=invCenter();if(a)invMark(mc,(a.x/T-tx)*k+s/2,(a.y/T-ty)*k+s/2,a.r/T*k)}
- const dot=(x,y,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc((x/T-tx)*k+s/2,(y/T-ty)*k+s/2,r,0,7);mc.fill()};trackMini(dot);if(Z.doors)for(const d of Z.doors)dot(d.x,d.y,'#f2d04a',4);
+ const dot=(x,y,c,r)=>{const dx=(x/T-tx)*k+s/2,dy=(y/T-ty)*k+s/2;if(dx<-12||dx>s+12||dy<-12||dy>s+12)return;mc.fillStyle=c;mc.beginPath();mc.arc(dx,dy,r,0,7);mc.fill()};trackMini(dot);if(Z.doors)for(const d of Z.doors)dot(d.x,d.y,'#f2d04a',4);
  for(const p of Z.portals)dot(p.x,p.y,PCOL[p.to]||'#fff',8);for(const st2 of Z.st)dot(st2.x,st2.y,'#f2d04a',5);for(const w of Z.wps)dot(w.x,w.y,'#5ab0ff',5);
  for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);
  /* v469 · båtarna på minimapen (Robin): ikon i samma zon, klämd till kanten
