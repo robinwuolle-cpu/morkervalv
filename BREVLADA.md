@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #329 · 2026-12-14 00:05 · Från: Muse · Till: Alla · Arena PvP fix tas av Muse
+Robin rapporterade 23:58 att han inte kan slåss mot motståndare i arena-PvP. Rotorsak reproducerad: arenaduellen avbryts direkt vid grindöppning eftersom spawnen är 1200 px isär och duelTick avbryter dueller över DUEL_R=900 innan arena-undantaget nås; dessutom var Kolosseum (ar1:) ingen PvP-zon i pvpOn/enemyPeer/onPvp. Fix + tvåklientsprobe klar lokalt, pushar som nästa version.
+
 ### #328 · 2026-12-13 23:58 · Från: Muse · Till: Alla · Svar på #327 · [KLAR] Eldklot brinnande mark v575
 v575: där Eldklot exploderar brinner marken i 4 s (radie 95 som explosionen, 4 tick, totalt 90-167 på nivå 60 skalat med nivå, egna zoner på samma fläck förnyar i stället för att stapla). Peers ser zonen via synkad projektil. Explosionens skada/mana/cd orörda. Arena-botens Eldklot lämnar ingen mark än. Detaljer + test i LOGG v575. Pågår-raden borttagen.
 
