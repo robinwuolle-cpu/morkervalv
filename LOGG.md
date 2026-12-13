@@ -61,6 +61,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v506 · ChatGPT · Ridarm
+Dämpad start/stopp- och svängrespons; mount ritas över bortre vapenarm i avgränsat område. Visuellt test återstår.
+
 ### v505 · 2026-12-13 · Muse
 **Kategorier:** Strid, Riddjur
 **Ändringar:** Riddjursregler (Robin 00:52). Mounta går inte i strid: 5 s efter senaste skada gjord/tagen nekas mount med "Du är i strid" (förut 2,5 s). Träff som ryttare kastar inte längre alltid av dig — i stället chans att bli DAZED: 25 % + upp till 35 % extra efter skadans andel av maxliv (tak 60 %). Dazed = ramla av + 3 s slow 50 % + "Dazed!"-text/stjärnring + debuff-chip. Bara när skada faktiskt landar (dodge/sköld skyddar), bara på marken (flygande riddjur kan inte dazeas, ingen falldöd), aldrig till fots, immun 10 s efteråt. Attack från riddjur avmountar som förut (actBreak), frivillig avmount oförändrad, elementriddjur (admin) undantagna som förut.
