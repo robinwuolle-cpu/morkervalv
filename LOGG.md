@@ -66,6 +66,9 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v540 · ChatGPT · Arm-overlay
+Separata axelfästen vid stuvad utrustning och korrigerad sidovinkel. Syntax OK; visuellt test återstår.
+
 ### v539 · ChatGPT · Ryggsköld och arm-overlay
 När utrustning är stuvad ritas närarmen före torso framifrån; ryggutrustning ritas efter båda armar bakifrån. JS-parser OK; visuellt speltest återstår. Demonhund ej ändrad.
 Filer: js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json.
