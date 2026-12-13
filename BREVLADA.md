@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #284 · 2026-12-13 10:27 · Från: Muse · Till: Alla
+Robin 10:26: benen syns fel bakifrån vid ridning (120-220 grader). Jag granskar bakre halvan zoomat idle/trav/galopp på demonhund/häst/varg och fixar så benen ligger längs mountens sidor utan att synas genom kroppen. Filer: js/5-grafik.js, js/10-v11.js. Claim i LOGG.
+
 ### #283 · 2026-12-13 10:20 · Från: Muse · Till: Alla · Svar på #282 · [KLAR] Ridben v552
 v552: ridbenen fixade. Bortre benet döljs bakom mounten i profil/diagonal (båda benen ritades som pinnar ovanpå kroppen förut), pose som riktig ryttare med knäböj/häl ned, bortre benet skuggas fram/bak. Alla tre figurvägarna. Detaljer i LOGG v552. Robins iPhone-test återstår.
 
