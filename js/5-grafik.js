@@ -596,7 +596,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  else if(sit){drawFoot(limb(-2,hipY,1.5,7,0,7,4.2,shadeC(pants,-.2)),0,true);drawFoot(limb(2,hipY,1.4,7,.1,7,4.2,pants),0)}
  else{
-  const legA=o=>mv?Math.sin(ph+o)*.82:0,kneeB=o=>mv?Math.max(0,-Math.sin(ph+o+.9))*1.05:.04;
+  const legA=o=>mv?Math.sin(ph+o)*.9:0,kneeB=o=>mv?Math.max(0,-Math.sin(ph+o+.9))*1.15:.04;
   const atkS=att&&melee?Math.sin(p*Math.PI)*.35:0;
   for(const [sd,o,col,step] of [[-1,Math.PI,shadeC(pants,-.25),runFar],[1,0,pants,runNear]]){
    const a1=step?step[0]:sk?(sd>0?1.35:.6):legA(o)+(sd>0?atkS:-atkS*.6)+tuck*.8;
@@ -668,26 +668,49 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   a1-=depth*.25;a2-=depth*.38;
   if(melee)wa=carryAngle+(run?Math.sin(ph)*.09:0);
  }
- if(stow>0&&!mounted){const mix=(a,b,t)=>a+(b-a)*t;const reach=reachBack*(1-freeBack);a1=mix(mix(a1,run?-.35-armBeat*.45:0,freeBack),2.6,reach);a2=mix(mix(a2,run?.45-armBeat*.45:.12,freeBack),3.1,reach);backA1=mix(backA1,run?.35+armBeat*.45:0,freeBack);backA2=mix(backA2,run?.65+armBeat*.45:.12,freeBack);}
+ if(stow>0&&!mounted){const mix=(a,b,t)=>a+(b-a)*t;const reach=reachBack*(1-freeBack);const swg=mv&&!run?Math.sin(ph)*.55:0;a1=mix(mix(a1,run?-.35-armBeat*.45:-swg,freeBack),2.6,reach);a2=mix(mix(a2,run?.45-armBeat*.45:.28+Math.max(0,-swg)*.3,freeBack),3.1,reach);backA1=mix(backA1,run?.35+armBeat*.45:swg,freeBack);backA2=mix(backA2,run?.65+armBeat*.45:.28+Math.max(0,swg)*.3,freeBack);}
  // Projektera höger och vänster axel separat från figurens spegling.
  const fixedPose=phone||resting||juggle||bagPose||mapStow!=null||em==='vinka';
  const rightNear=fixedPose||L>0;
- const shoulder=fixedPose?3.6+fz*4.5:3.6*sv-7.5*depth;
- const farX=-shoulder,nearX=shoulder;
+ let shoulder=fixedPose?3.6+fz*4.5:3.6*sv-7.5*depth;if(stow>=.5&&!mounted&&!fixedPose)shoulder-=depth*2.2;
+ let farX=-shoulder,nearX=shoulder;
+ /* Overlay per frame (Robin 2026-12-13 12:41, numrerade gångframes 1-72):
+    varje axels djup = sidodjup (höger axel cos(f), vänster -cos(f)) plus
+    gångvridningen — höger axel går bakåt när sin(ph)>0, vänster framåt,
+    och tvärtom i andra halvan av steget. Djup > 0 ritas arm+axelskydd
+    EFTER torson, djup < 0 FÖRE torson, så lagerordningen skiftar mjukt
+    med riktning+fas och rotationen känns i varje frame:
+    1-16 (0-60°) höger arm framför torson/synlig, 18 (80° fas 2) vänster
+    (betraktarens vänster = höger axel) bakom kroppen, 19 (80° fas 3)
+    betraktarens höger axel bakom kroppen. Axlarna förskjuts också i
+    skärmled med vridningen (framåt axel mot färdriktningen). */
+ const stowWalk=stow>=.5&&mv&&!mounted&&!fixedPose&&!dead&&!swimming&&!em;
+ let nearFront=false,farFront=false,nearShY=shY,farShY=shY;
+ if(stowWalk){
+  const tw=Math.sin(ph),dR=Math.cos(f)-tw*depth*.45,dL=-Math.cos(f)+tw*depth*.45;
+  const dNear=rightNear?dR:dL,dFar=rightNear?dL:dR;
+  nearFront=dNear>0;farFront=dFar>0;
+  const dxNear=(rightNear?-1:1)*tw*Math.cos(f)*2;
+  nearX+=L*dxNear;farX-=L*dxNear;
+  /* Axelrullning: axeln mot betraktaren sitter lite lägre, bakåtaxeln lite
+     högre — förstärker den roterande känslan mellan frames. */
+  nearShY=shY+Math.max(-1,Math.min(1,dNear))*1.1;
+  farShY=shY+Math.max(-1,Math.min(1,dFar))*1.1;
+ }
  let rideLag=0,rideTurn=0;
  if(mounted&&ref){const dt=Math.max(0,Math.min(.08,tm-(ref._rideArmAt??tm))),old=ref._rideArmSpeed??(mv?1:0),speed=old+((mv?1:0)-old)*Math.min(1,dt*9),turn=Math.atan2(Math.sin(f-(ref._rideArmF??f)),Math.cos(f-(ref._rideArmF??f)));ref._rideArmLag=(ref._rideArmLag||0)*Math.exp(-dt*7)-(speed-old)*.9;ref._rideArmTurn=(ref._rideArmTurn||0)*Math.exp(-dt*8)+turn*.35;ref._rideArmSpeed=speed;ref._rideArmF=f;ref._rideArmAt=tm;rideLag=Math.max(-.32,Math.min(.32,ref._rideArmLag));rideTurn=Math.max(-.25,Math.min(.25,ref._rideArmTurn));}
  else if(ref){ref._rideArmAt=null;ref._rideArmSpeed=null;ref._rideArmLag=0;ref._rideArmTurn=0;ref._rideArmF=f;}
- const drawArm=(x,near,paint=true)=>{
+ const drawArm=(x,near,paint=true,shYv=shY)=>{
   const right=near===rightNear;
   const color=near?(robe?ac:acH):shadeC(robe?ac:acS,-.1);
   const width=near?3.8:3.6;
-  if(mounted&&(lk.mo==='hast'||lk.mo==='skelett'||lk.mo==='demonhund')){const reach=7+5*sv,tx=x*.48+reach,ty=-10+depth*2,ex=x+sv*2.5,ey=-20;return limb(x,shY,Math.atan2(ex-x,ey-shY),Math.hypot(ex-x,ey-shY),Math.atan2(tx-ex,ty-ey),Math.hypot(tx-ex,ty-ey),width,color,paint);}
-  if(mounted&&right&&!phone){const a=(-.12+rideLag)*sv;return limb(x,shY,a,7,a+.04+rideTurn,7-Math.abs(rideTurn)*3,width,color,paint);}
-  if(handTargets)return limbTo(x,shY,handTargets[near?1:0],width,color,paint);
+  if(mounted&&(lk.mo==='hast'||lk.mo==='skelett'||lk.mo==='demonhund')){const reach=7+5*sv,tx=x*.48+reach,ty=-10+depth*2,ex=x+sv*2.5,ey=-20;return limb(x,shYv,Math.atan2(ex-x,ey-shYv),Math.hypot(ex-x,ey-shYv),Math.atan2(tx-ex,ty-ey),Math.hypot(tx-ex,ty-ey),width,color,paint);}
+  if(mounted&&right&&!phone){const a=(-.12+rideLag)*sv;return limb(x,shYv,a,7,a+.04+rideTurn,7-Math.abs(rideTurn)*3,width,color,paint);}
+  if(handTargets)return limbTo(x,shYv,handTargets[near?1:0],width,color,paint);
   // Dämpa rörelsen i sidled framifrån och bakifrån så handen inte hoppar när speglingen byts.
   const projected=ka*(fixedPose?1:sv);
-  if(stow>=.5&&!mounted&&mv&&!fixedPose){const beat=(right?-1:1)*armBeat,foreshorten=Math.abs(depth),lift=beat*foreshorten;return limb(x,shY,(right?a1:backA1)*projected,7-lift*1.35,(right?a2:backA2)*projected,7-lift*1.55,width,color,paint);}
-  return limb(x,shY,(right?a1:backA1)*projected,resting?(near?11:10):7,
+  if(stow>=.5&&!mounted&&mv&&!fixedPose){const beat=(right?-1:1)*armBeat,foreshorten=Math.abs(depth),lift=beat*foreshorten;return limb(x,shYv,(right?a1:backA1)*projected,7-lift*1.35,(right?a2:backA2)*projected,7-lift*1.55,width,color,paint);}
+  return limb(x,shYv,(right?a1:backA1)*projected,resting?(near?11:10):7,
    (right?a2:backA2)*projected,resting?(near?12:11):7,width,color,paint);
  };
  const drawGlove=(hand,far)=>{
@@ -750,41 +773,41 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
- const backEquipment=()=>{if(stow<.5)return;const bx=-sv*9,dx=L*depth*17,dy=30;g.save();g.translate(bx-dx*.5,-35);g.rotate(Math.atan2(dy,dx));g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-24);g.scale(L*.78*Math.max(.12,Math.abs(depth)),.78);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ const backEquipment=()=>{if(stow<.5)return;const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*.74*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
  /* Ryggutrustning (Robin 2026-12-13): när vapen/sköld sitter på ryggen ritas BÅDA
     armarna före torson — framifrån täcker bröstet armen (bara delen utanför
     silhuetten syns), bakifrån ritas ryggutrustningen efter torso+armar så skölden
     täcker armarna där de överlappar. I profil avgör depth samma sak dynamiskt.
     Strid med utrustningen i händerna (stow<.5) behåller gamla ordningen exakt. */
  const stowedBack=stow>=.5&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming&&!em;
- let fh=null,hx2=0,hy2=0;
- const drawNearArm=early=>{fh=drawArm(nearX,true);hx2=fh[0];hy2=fh[1];
+ let fh=null,hx2=0,hy2=0,bh=null;
+ const drawNearArm=early=>{fh=drawArm(nearX,true,true,nearShY);hx2=fh[0];hy2=fh[1];
   if(rightNear)drawRightHandGear(fh,nearX);
-  drawGlove(fh,false);if(!early)PD(nearX,shY+1.5);
+  drawGlove(fh,false);if(!early||stowWalk)PD(nearX,nearShY+1.5);
   if(!rightNear)drawHeldShield(fh);};
+ const drawFarArm=()=>{bh=phone?null:drawArm(farX,false,true,farShY);
+  if(bh){
+   if(rightNear){
+    if(att&&staff&&p<.6){
+     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=1-p/.6;
+     g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore();
+    }
+    drawGlove(bh,true);
+   }else{
+    drawRightHandGear(bh,farX);
+    drawGlove(bh,true);
+   }
+  }
+  if(!stowedBack||stowWalk)PD(farX,farShY+1.5);
+  if(bh&&rightNear)drawHeldShield(bh);};
  if(depth>=0)backEquipment();
  /* Bakifrån (Robin 05:52): skölden ritas EFTER sköldarmen, inte före.
     Före-fixet ritade den hållna skölden först och armen/handsken ovanpå,
     så armen syntes genom/över skölden när stow ännu inte slagit till
     (eller i bakåtvända vinklar). Nu täcker sköldens ytterface armen;
     torson täcker fortfarande sköldens innerkant bakifrån. */
- const bh=phone?null:drawArm(farX,false);
- if(bh){
-  if(rightNear){
-   if(att&&staff&&p<.6){
-    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=1-p/.6;
-    g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore();
-   }
-   drawGlove(bh,true);
-  }else{
-   drawRightHandGear(bh,farX);
-   drawGlove(bh,true);
-   
-  }
- }
- if(!stowedBack)PD(farX,shY+1.5);
- if(bh&&rightNear)drawHeldShield(bh);
- if(stowedBack)drawNearArm(true);
+ if(!stowWalk||!farFront)drawFarArm();
+ if(stowedBack&&(!stowWalk||!nearFront))drawNearArm(true);
  // ---------- torso ----------
  g.save();g.translate(0,-22);g.rotate(lean+(att&&melee?(p<.3?-.18:Math.min(.2,(p-.3)*.8)):0));g.scale(.72+.28*Math.abs(depth),breathe*(robe&&run?1-.25*sv:1));g.translate(0,22);
  // Long chest silhouette, independent of movement and combat pose.
@@ -829,9 +852,15 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  g.restore();
  drawCape(capeOverBody);
  if(depth<-.15&&stow<.5&&!mounted&&bh&&!rightNear)drawRightHandGear(bh,farX);
+ /* Framför-torson-axlarna (overlay per frame) ritas här, efter torson men
+    före ryggutrustningen bakifrån, så ryggskölden fortfarande täcker
+    armarnas innerkant där de överlappar den. */
+ if(stowWalk&&farFront)drawFarArm();
+ if(stowWalk&&nearFront)drawNearArm(true);
  /* Axelskydden före ryggutrustningen när den sitter på ryggen, så skölden
-    täcker deras innerkant i stället för att de ritas över skölden. */
- if(stowedBack){PD(farX,shY+1.5);PD(nearX,shY+1.5);}
+    täcker deras innerkant i stället för att de ritas över skölden.
+    I gång-stow följer varje axelskydd sin arms lager i stället. */
+ if(stowedBack&&!stowWalk){PD(farX,shY+1.5);PD(nearX,shY+1.5);}
  if(depth<0)backEquipment();
  // Samma ansikte används i samtliga poser, även porträtt och spegling.
  g.save();g.translate(0,headY);g.scale(L/width360,1/.9);

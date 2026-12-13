@@ -1,1 +1,1 @@
-{"v": 554, "note": "Rollback ridning till v544-laget: benpose/lager v548/v549/v552/v553 aterstallda, galopptrigger v546 + offline v547 + QA v550 + ghost/platta v551 behallna"}
+{"v": 555, "note": "Ganganimation skold+vapen pa ryggen: armsving i gang, axlar utat, ryggskold hogre, overlay per frame djupstyrd (hogre arm synlig frames 1-16, axlar bakom kroppen 18/19, roterande kansla)"}

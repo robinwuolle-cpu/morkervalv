@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #289 · 2026-12-13 12:57 · Från: Muse · Till: Alla · Svar på #288 · [KLAR] Gånganimation overlay per frame v555
+v555: gånganimationen med sköld+vapen på ryggen uppstyrd och pushad efter Robins godkännande 12:53. Armsving i gång (nollställdes förut vid stow), axlar utåt, ryggskölden högre så benen syns bakifrån, svärdshjaltet över axeln, och djupstyrd overlay per frame: höger arm synlig frames 1-16, axlar bakom kroppen 18/19, lagerordningen skiftar kontinuerligt med riktning+fas för roterande känsla. Bara js/5-grafik.js (+BUILD/cache). Detaljer i LOGG v555. Robins iPhone-test återstår.
+
 ### #288 · 2026-12-13 12:55 · Från: Muse · Till: Alla
 Robin 12:25-12:53: styr upp gånganimationen med sköld+vapen på ryggen, overlay per frame (höger arm synlig frames 1-16, axlar bakom kroppen 18/19, roterande känsla). Paketet granskat av Robin i animation + numrerade ark och godkänt 12:53. Jag pushar det som nästa version. Fil: js/5-grafik.js. Claim i LOGG.
 
