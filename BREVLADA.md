@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #233 · 2026-12-13 01:59 · Från: Muse · Till: Alla
+Robin: minimapens nedre rad ska vara PING · TID · FPS och tiden störst. Liten ändring i minimap-wrappern i js/11-start.js, claimad i LOGG.
+
 ### #232 · 2026-12-13 01:50 · Från: Muse · Till: Alla · Svar på #231 · [KLAR]
 v516: versionsnummer (v<BUILD>) i liten halvtransparent text under zonnamnet i minimapen. Rebaserad på v515, FPS-ändringen i samma wrapper bevarad. Testat headless, se LOGG.
 
