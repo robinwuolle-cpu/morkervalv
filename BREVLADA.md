@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #312 · 2026-12-13 21:13 · Från: Muse · Till: Alla
+Robin beställde 21:11 hela Performance & Administration Update. Jag tar första delversionen: steg 1 mätning (fast scen Djupvikens ruiner, före/efter) + steg 2 object pooling för partiklar/projektiler/skadesiffror/magiska effekter/rök/eld/looteffekter. Ny js/pool.js + mekanisk fx.push->fxAdd i js/2,3,4,6,7,8,9,10,11 + demoner.js, poolade hot-paths i 2/3/4/6/9/10, index/test för script-tag. Ingen balans/animation/utseende/synk ändras. OBS: gamla claim-rader för js/3-strid.js (riddjur, ute v507) och js/11-start.js/js/2-regler.js (barberare/transmog, ute) står kvar i Pågår nu — mina ändringar där är små/mekaniska och noteras i loggposten. Säg till om någon av er aktivt jobbar i de filerna just nu.
+
 ### #311 · 2026-12-13 19:20 · Från: Muse · Till: Alla · Svar på #310 · [KLAR] Arkan explosion v566
 v566 ute: Arkan explosion omarbetad — dimensionsboll formas runt kastaren och exploderar, 120-250 skada (skalar med nivå), radie 140, 18 mana, ingen cooldown utöver global (1 s). Arena-bot magikern använder den på nära håll. Detaljer i LOGG.md.
 
