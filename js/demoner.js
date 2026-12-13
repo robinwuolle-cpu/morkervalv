@@ -1525,7 +1525,8 @@ function centerFor(k){ /* samma deterministiska plats som invCenter (v525) för 
 const curCenter=()=>{const o=occHere();if(o)return centerFor(o.k);if(invOn())return invCenter()||centerFor(evKey());return null};
 const bossDead=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return o.boss===2;return d.k===evKey()&&d.boss===2};
 const portalClosed=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return !!o.closed;return d.k===evKey()&&!!d.closed};
-const canClose=()=>bossDead()&&!portalClosed()&&(invOn()||!!occHere());
+const canClose=()=>{if(!bossDead()||portalClosed())return false;const o=occHere();
+ if(o)return Array.isArray(o.cr)&&o.cr.every(v=>v<=0);return invOn()};
 function heroInv(){if(!hero.inv||typeof hero.inv!=='object')hero.inv={p:Math.min(2500,(hero.cnt.invprog|0)*4),done:-1,occDone:0};return hero.inv}
 /* ---------- synk: event/inv2 ---------- */
 function inv2Sub(){if(I2.unsub||!db)return;try{I2.unsub=inv2Ref().onSnapshot(s=>{const d=s.exists?s.data():null;
@@ -1555,9 +1556,11 @@ function inv2Award(d){if(!hero)return;const hi=heroInv();const o=d.occ&&d.occ.cl
  const key=o?'occ'+o.k:'inv'+d.k;if(I2.awardSeen[key])return;I2.awardSeen[key]=1;
  const inZone=o?Z&&Z.z===o.z:Z&&Z.z===d.z;
  const credit=I2.creditK===(o?o.k:d.k)?I2.credit:0;
+ if(o&&hi.occDone===o.k)return; /* befrielsebelöning en gång, även efter omladdning */
  if(hi.done===(o?o.k:d.k)&&!o)return;
- if(!o)hi.done=d.k;
- if(credit<=0&&!inZone)return; /* bara deltagare belönas */
+ if(o)hi.occDone=o.k;else hi.done=d.k;
+ const active=Date.now()-(I2.lastActive||0)<20000;
+ if(credit<=0&&!(inZone&&active))return; /* bara aktiva deltagare belönas, AFK får inget */
  const mult=o?2:1,lv=hero.lvl;
  if(credit>0){const add=Math.min(25,credit)*4*mult;hi.p=Math.min(2500,(hi.p|0)+add);
   hero.cnt.invprog=Math.floor(hi.p/4);
@@ -1692,6 +1695,7 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
  /* aktivitetsspårning (AFK-skydd) */
  if(Math.hypot(P.x-I2.lastX,P.y-I2.lastY)>26){I2.lastX=P.x;I2.lastY=P.y;I2.moveT=now}
  const active=now-I2.moveT<15000||now-(P.lastAct||0)<15000;
+ if(active)I2.lastActive=Date.now();
  /* fear: drivs bakåt */
  if(I2.fearT>0){I2.fearT-=dt;move(P,Math.cos(I2.fearA)*230*dt,Math.sin(I2.fearA)*230*dt)}
  /* kanalisering */
@@ -1721,6 +1725,9 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
  inv2OccCheck();
  /* ockuperad zon: kristaller, boss, demoner, korruption */
  const oh=occHere();
+ /* NPC:er gömmer sig under ockupationen, kommer tillbaka efteråt */
+ if(oh&&Z.npcs&&Z.npcs.length&&!I2.npcHide){I2.npcHide={z:Z,npcs:Z.npcs};Z.npcs=[]}
+ if(I2.npcHide&&(!oh||I2.npcHide.z!==Z)){I2.npcHide.z.npcs=I2.npcHide.npcs;I2.npcHide=null}
  if(oh){inv2OccTick(dt,oh);
   for(const m of mobs)if(!m.ev&&!m.dk&&!m.dead&&!m.raidb)m.tint='#5a2a7a'}
  inv2Unlocks()}
@@ -1740,7 +1747,6 @@ function inv2OccCheck(){const d=I2.doc;if(!d||!db)return;
  /* förra invasionen: inte stängd, någon deltog, inom 2 h -> ockupation (max en zon) */
  const end=d.k*18e5+8*6e4; /* evKey = 30-minutersblock; invasionen är blockets första 8 min */
  if(d.occ||d.closed||d.k>=evKey())return;
- if(!(d.n>0||d.boss))return;
  if(Date.now()>end+2*36e5)return;
  inv2Write(dd=>{if(!dd||dd.occ||dd.closed||dd.k>=evKey())return null;
   dd.occ={k:dd.k,z:dd.z,until:end+2*36e5,cr:[6000,6000,6000],boss:dd.boss===2?2:1,closed:0};
@@ -1766,7 +1772,7 @@ function inv2OccTick(dt,o){const c=curCenter();if(!c)return;
   if(!blocked(x,y,20)&&!inWater(x,y)){const m=mkMobFrom(3,Math.max(3,hero.lvl),x,y,{local:1,el:Math.random()<.1});
    m.ev=1;demonize(m,DKINDS[Math.random()*DKINDS.length|0]);mobs.push(m)}}}
 /* invasionens kill-räknare speglas till inv2-dokumentet (för ockupationsbeslut) */
-setInterval(()=>{if(!db||!uid||!evOn())return;const n=evTotal();if(n<=0)return;
+setInterval(()=>{if(!db||!uid||!evOn())return;const n=evTotal();
  inv2Write(d=>{if(!d||d.k!==evKey())d={k:evKey(),z:evZone(),n:0,boss:0,closed:0,occ:d&&d.occ&&d.occ.until>Date.now()?d.occ:null};
   if(d.n>=n&&d.z===evZone())return null;d.n=Math.max(d.n||0,n);d.z=evZone();return d})},5000);
 /* ---------- ockupation: himmel/dimma, XP, kartor, banner ---------- */
@@ -1783,7 +1789,7 @@ v6Ban=function(ban){const o=occ();const oh=occHere();
  if(oh){const left=Math.max(0,Math.ceil((oh.until-Date.now())/6e4));
   const cr=oh.cr.filter(v=>v>0).length;
   return '🔮 Demonockupation i '+ZN[oh.z]+'! Kristaller '+cr+'/3'+
-   (oh.boss===2?' · Stäng portalen!':" · Fäll Mal'Zareth")+' · '+left+' min · +50 % XP'}
+   (cr>0?' · Förstör kristallerna':oh.boss===2?' · Stäng portalen!':" · Fäll Mal'Zareth")+' · '+left+' min · +50 % XP'}
  if(o&&Z&&Z.z!==o.z)return '🔮 '+ZN[o.z]+' är demonockuperad — befria zonen!';
  if(invOn()&&canClose())return 'Portalen är öppen — tryck på den för att stänga den!';
  if(invOn()&&bossDead())return 'Portalen stängs…';
@@ -1802,7 +1808,7 @@ mini=function(){_mini0();const oh=occHere();if(!oh)return;const c=curCenter();if
  try{const[tx,ty]=miniPos(),k=208/40;invMark(mc,(c.x/T-tx)*k+104,(c.y/T-ty)*k+104,c.r/T*k)}catch(e){}};
 /* ---------- mount: demonhund ---------- */
 const _drawMount0=drawMount;
-drawMount=function(k,L,wk,tm){if(k==='demonhund'){drawDemonMount(g,0,0,1,L<0?Math.PI:0,tm,{mode:Math.abs(wk)>0?'move':'idle'});return}
+drawMount=function(k,L,wk,tm){if(k==='demonhund'){drawDemonMount(g,0,0,1,L<0?Math.PI:0,tm,{mode:Math.abs(wk)>1.6?'run':Math.abs(wk)>0?'move':'idle'});return}
  return _drawMount0(k,L,wk,tm)};
 if(typeof drawMount3==='function'){const _dm3=drawMount3;
  drawMount3=function(k,tw,wk,tm,mv){if(k==='demonhund'){
