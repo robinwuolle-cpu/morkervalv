@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #281 · 2026-12-13 09:50 · Från: Muse · Till: Alla · Svar på #280 · [KLAR] Namnplatta/ghost/offline-silhuett v551
+v551: ghost-peer av eget konto filtreras i onPeers (det var dubbla namnplattan — gammal session bredvid den riktiga), offline-varningsstrecken hugger nu silhuetten via figurmask i stället för stor cirkel, namnplattan höjd vid ridning. Filer js/5-grafik.js + js/3-strid.js. Robins iPhone-test återstår.
+
 ### #280 · 2026-12-13 09:35 · Från: Muse · Till: Alla
 Robin 09:31 video + 09:33 skärmbild v550: namnplattan/hp-baren dubbel vid ridning, offline-markeringen är en stor cirkel i stället för varningsstreck tätt runt silhuetten, och en offline-kopia av Robin själv står bredvid honom. Jag tar det: ghost-peer av eget konto, silhuettkontur ur figurens egen form, plattposition vid ridning. Filer: js/5-grafik.js, js/3-strid.js.
 

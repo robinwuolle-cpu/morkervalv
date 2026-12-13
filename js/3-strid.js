@@ -1085,7 +1085,12 @@ function startVaultArrival(){
 function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Set();
  // Ett ordnat spelavslut använder samma avskedsanimation som bruten kontakt.
  for(const peer of ch.peers)if(peer.presence?.exit!==1)connected.add(peer.peer);
- for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;const _old0=peers.get(p.peer);const s=Object.assign({},_old0&&_old0._pres,p.presence||{}); /* v494: smala rörelsepaket slås ihop med senaste fulla presence */
+ for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;
+  /* v551 · ghost av sig sjalv (Robin 09:33): gammal session med samma
+     konto far ny peer-id vid omladdning och blev kvar som offline-kopia
+     bredvid spelaren med dubbel namnplatta/hp-bar. Eget konto ar aldrig
+     en peer — hoppa over och stada ev. befintlig post. */
+  if(uid&&(p.by===uid||p.presence?.u===uid)){peers.delete(p.peer);lostPeers.delete(p.peer);continue}const _old0=peers.get(p.peer);const s=Object.assign({},_old0&&_old0._pres,p.presence||{}); /* v494: smala rörelsepaket slås ihop med senaste fulla presence */
   /* steg 2 (e) D-R1: Number.isFinite på x/y (typeof släpper igenom NaN/Infinity, som
      förgiftar interpolationen). En känd peer med trasig position/zon behåller senast
      goda läge i stället för att kastas bort (och därmed sparkas ur gruppen av ledaren);

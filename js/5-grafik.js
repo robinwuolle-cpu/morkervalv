@@ -1073,32 +1073,54 @@ function worldHeroLook(look){
    skickar identisk presence dedupad till hjartslag var 5:e s, sa
    troeskeln maste ligga over 5 s; borttagning sker vid 20 s. */
 function peerOffline(q){return !q.bot&&!q.dummy&&(!!q.lk?.away||(q.seenAt&&performance.now()-q.seenAt>7000))}
-function drawOfflineSilhouette(x,y,tm,mo,alpha){
- /* v547 varningsstreck (Robin 06:28): tydliga hazard stripes runt
-    offline-figuren i stallet for tunn streckad kontur/lila intryck.
-    Tjock kontur med alternerande roda/gra segment som marscherar
-    langs silhuetten, mork underlagskant for kontrast, svaga
-    diagonalband innanfor och gra toning over figuren. */
- const rx=mo?58:30,ry=mo?54:49,cy=y-(mo?44:40),N=64;
- g.save();g.globalAlpha=(alpha==null?.97:alpha);g.lineCap='butt';
- const pt=i=>{const a=i/N*Math.PI*2,s=Math.sin(a);
-  return [x+Math.cos(a)*rx*(1-.18*Math.max(0,-s)),cy+s*ry]};
- const path=()=>{g.beginPath();for(let i=0;i<=N;i++){const p=pt(i);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.closePath()};
- path();g.fillStyle='rgba(125,125,135,.20)';g.fill();
- g.save();path();g.clip();
- g.translate(x,cy);g.rotate(-.6);
- const band=11,off=(tm*14)%(band*2),W=rx+ry+30;
- for(let bx=-W-band*2+off,i=0;bx<W;bx+=band,i++){
-  g.fillStyle=i%2?'rgba(216,216,222,.13)':'rgba(230,45,45,.15)';
-  g.fillRect(bx,-W,band,W*2)}
- g.restore();
- path();g.setLineDash([]);g.strokeStyle='rgba(18,18,24,.88)';g.lineWidth=8.4;g.stroke();
- const dash=13,march=-(tm*26)%(dash*2);
- path();g.setLineDash([dash,dash]);g.lineDashOffset=march;
- g.strokeStyle='#f02b2b';g.lineWidth=5.4;g.stroke();
- path();g.lineDashOffset=march+dash;
- g.strokeStyle='#dcdce2';g.lineWidth=5.4;g.stroke();
- g.setLineDash([]);
+/* v551 · offline-silhuett hugger figuren (Robin 09:33): ingen stor
+   cirkel runt — varningsbandet byggs ur figurens egen alfaform.
+   Figuren renderas till en mask, masken dilateras och mitten
+   stansas ut sa bara ett band tätt runt silhuetten blir kvar;
+   bandet fargas med alternerande roda/gra varningsstreck som
+   marscherar. drawFn ritar figuren vid (x,y) i aktuell g. */
+const _offCv=[document.createElement('canvas'),document.createElement('canvas'),document.createElement('canvas')];
+_offCv.forEach(c=>{c.width=560;c.height=520});
+const _offCache=new Map();
+function drawOfflineSilhouette(x,y,tm,alpha,drawFn,key){
+ if(!drawFn)return;
+ const S=2,W=280,H=260,OX=140,OY=195;
+ const [mask,tint,ring]=_offCv,mc=mask.getContext('2d'),tc=tint.getContext('2d'),rc=ring.getContext('2d');
+ let ent=key?_offCache.get(key):null;
+ if(!ent||tm-ent.at>.3){
+  for(const c of[mc,tc,rc]){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.clearRect(0,0,560,520)}
+  const mainG=g;g=mc;mc.setTransform(S,0,0,S,0,0);mc.translate(OX-x,OY-y);
+  try{drawFn()}catch(e){}
+  g=mainG;
+  /* tint = figurens form i vitt (alfa bevarad) */
+  tc.drawImage(mask,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='#fff';tc.fillRect(0,0,560,520);
+  /* troskla alfan: bara figurens solida form, inte skugga/glod/rok */
+  {const im=tc.getImageData(120,140,320,360),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>205?255:0;tc.putImageData(im,120,140);tc.globalCompositeOperation='destination-out';tc.fillStyle='#000';tc.fillRect(0,0,560,140);tc.fillRect(0,500,560,20);tc.fillRect(0,0,120,520);tc.fillRect(440,0,120,520);tc.globalCompositeOperation='source-over'}
+  /* band = dilaterad form minus figuren sjalv */
+  const dilate=(r)=>{for(let i=0;i<16;i++){const a=i/16*Math.PI*2;rc.drawImage(tint,Math.cos(a)*r*S,Math.sin(a)*r*S)}rc.drawImage(tint,0,0)};
+  rc.globalCompositeOperation='source-over';dilate(4.6);
+  rc.globalCompositeOperation='destination-out';rc.drawImage(tint,0,0);
+  /* gra toning over figuren */
+  tc.globalCompositeOperation='source-in';tc.fillStyle='rgba(140,140,150,.55)';tc.fillRect(0,0,560,520);
+  ent={at:tm,band:document.createElement('canvas'),tint:document.createElement('canvas')};
+  ent.band.width=560;ent.band.height=520;ent.band.getContext('2d').drawImage(ring,0,0);
+  ent.tint.width=560;ent.tint.height=520;ent.tint.getContext('2d').drawImage(tint,0,0);
+  if(key){_offCache.set(key,ent);while(_offCache.size>8)_offCache.delete(_offCache.keys().next().value)}
+ }
+ g.save();g.globalAlpha=(alpha==null?.97:alpha);
+ g.drawImage(ent.tint,x-OX,y-OY,W,H);
+ /* varningsstreck i bandet: diagonala roda/gra rander som marscherar.
+    Randerna pa egen canvas (masken ar ledig) och en enda source-in —
+    per rand hade varje fillRect suddat foregaende. */
+ rc.setTransform(1,0,0,1,0,0);rc.globalAlpha=1;rc.globalCompositeOperation='source-over';rc.clearRect(0,0,560,520);
+ rc.drawImage(ent.band,0,0);
+ const band=13*S,off=(tm*26*S)%(band*2);
+ mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-over';mc.clearRect(0,0,560,520);
+ mc.save();mc.translate(280,260);mc.rotate(-.6);
+ for(let bx=-620-band*2+off,i=0;bx<620;bx+=band,i++){mc.fillStyle=i%2?'#dcdce2':'#f02b2b';mc.fillRect(bx,-620,band,1240)}
+ mc.restore();
+ rc.globalCompositeOperation='source-in';rc.drawImage(mask,0,0);
+ g.drawImage(ring,x-OX,y-OY,W,H);
  g.restore();
 }
 function drawPeerHeroInner(q,tm){
@@ -1118,7 +1140,11 @@ function drawPeerHeroInner(q,tm){
 }
 function drawPeerHero(q,tm){
  drawPeerHeroInner(q,tm);
- if(peerOffline(q)&&!q.dead)drawOfflineSilhouette(q.x,q.y,tm,q.lk.mo);
+ if(peerOffline(q)&&!q.dead){
+  const lk0=q.lk;q.lk={...lk0,au:null,wg:0,pe:null};
+  drawOfflineSilhouette(q.x,q.y,tm,null,()=>drawPeerHeroInner(q,tm),'p'+q.id);
+  q.lk=lk0;
+ }
 }
 function drawVaultMouth(opening,age){
  if(opening<=0)return 0;
@@ -1194,7 +1220,10 @@ function drawLostPeer(q,age,tm){
  const pull=.26*poseEase((age-.52)/.36)+.74*poseEase((age-1.11)/.55);
  g.save();g.translate(q.x,q.y);
  const height=drawVaultMouth(opening,age);
- drawOfflineSilhouette(0,0,tm,q.look.mo,Math.max(0,.95*(1-age/VAULT_EXIT_TIME)));
+ drawOfflineSilhouette(0,0,tm,Math.max(0,.95*(1-age/VAULT_EXIT_TIME)),()=>{
+  const lk={...worldHeroLook(q.look),au:null,wg:0,pe:null,away:0};
+  drawHero(0,0,q.cls,q.race,lk,q.face,0,0,0,0,false,tm,null);
+ });
  const helmet=q.look.h==='Hjälm',dropAt=1.13;
  const dx=Math.cos(q.face)<0?-1:1;
  const grip=poseEase((age-.42)/.24)*(1-poseEase((age-1.22)/.32));
@@ -1442,8 +1471,8 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
   for(let i=0,gd=0;i<LBL.length&&gd<300;i+=3,gd++){if(Math.abs(LBL[i]-l.x)<(LBL[i+1]+w)/2&&Math.abs(LBL[i+2]-y)<18){y=LBL[i+2]+18;i=-3}}
   if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);lootLbl.push({x:l.x,w,y,c:RAR[l.it.r].c,n:l.it.n})}}
  /* v449 · namnskylten lägre, närmare huvudet; utan klan kollapsar raden så namnet sitter intill hp-baren */
- for(const q0 of peers.values()){if(q0.z!==Z.z||q0.lk.st||!vis(q0,120)||underHud(q0.x,q0.y-90))continue;const q=npStill(q0);const oy=q0.lk.mo?(MOUNTS[q0.lk.mo]&&MOUNTS[q0.lk.mo].fly?34:4):0;tag(q.x,q.y-(q0.gn?105:92)-oy,dispName(q0.n,q0.lk.ti)+' · '+q0.l+(peerOffline(q0)?' · offline':''),peerOffline(q0)?'#e63a3a':nmCol(q0));hpBar(q.x,q.y-85-oy,q0.hp);if(q0.gn)tag(q.x,q.y-90-oy,'<'+q0.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q0.bub<6000)bubble(q.x,q.y-(q0.gn?118:105)-oy,q0.say,q0.sayImg)}
- {const oy=P.mounted?(flying()?34:4):0,Pn=npStill(P);tag(Pn.x,Pn.y-(hero.guild?105:92)-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(Pn.x,Pn.y-85-oy,P.hp/S.mhp);if(hero.guild)tag(Pn.x,Pn.y-90-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?118:105)-oy,P.say,P.sayImg)}
+ for(const q0 of peers.values()){if(q0.z!==Z.z||q0.lk.st||!vis(q0,120)||underHud(q0.x,q0.y-90))continue;const q=npStill(q0);const oy=q0.lk.mo?(MOUNTS[q0.lk.mo]&&MOUNTS[q0.lk.mo].fly?50:20):0;tag(q.x,q.y-(q0.gn?105:92)-oy,dispName(q0.n,q0.lk.ti)+' · '+q0.l+(peerOffline(q0)?' · offline':''),peerOffline(q0)?'#e63a3a':nmCol(q0));hpBar(q.x,q.y-85-oy,q0.hp);if(q0.gn)tag(q.x,q.y-90-oy,'<'+q0.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q0.bub<6000)bubble(q.x,q.y-(q0.gn?118:105)-oy,q0.say,q0.sayImg)}
+ {const oy=P.mounted?(flying()?50:20):0,Pn=npStill(P);tag(Pn.x,Pn.y-(hero.guild?105:92)-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(Pn.x,Pn.y-85-oy,P.hp/S.mhp);if(hero.guild)tag(Pn.x,Pn.y-90-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?118:105)-oy,P.say,P.sayImg)}
  const numberScale=SETG.combatText===0?.85:SETG.combatText===2?1.35:1;
  for(const t of txt){
   const number=/^[+-]?\d+(?:!| HP)?$/.test(t.s),crit=/^\d+!$/.test(t.s);
