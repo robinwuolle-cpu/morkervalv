@@ -28,7 +28,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Rogue-aggro mot bot-tank: threat-balans (Robin 22:30) | js/10-v11.js, js/11-start.js | 2026-12-14 |
+| Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -67,12 +67,14 @@ Varje loggpost får en eller flera kategorier:
 ## Logg
 
 ### v592 · 2026-12-14 · Muse
-**Kategorier:** UI · Mobil
+**Kategorier:** Balans · Threat/Aggro · Bottar
 **Ändringar:**
-- Robin frågade 22:31 hur man öppnar dmg-mätaren på mobil (K på PC). Den fanns redan på touch, men begravd: ☰ Meny → Verktyg-fliken → "Mätare" — han hittade den inte. Nu ligger den i Mest använt/Genvägar överst i menyn (första skärmen, ingen flik eller scroll) och heter "Skade-mätare" som hjälptexten redan kallar den. På mobil: ☰ (hamburgaren uppe till höger) → 📈 Skade-mätare. Stäng med × på mätaren. K på PC fungerar som förut, mätarens funktion (skada/läkning/hot, bottar med) orörd.
-- Bara menygrupperna i js/10-v11.js (MENU_G: flyttad från Verktyg till Mest använt) och knappnamnet i js/8-v7-v9.js. OBS aggro-jobbet (#361) arbetar parallellt i js/10-v11.js — threat-koden orörd här, hämta färsk fil och lägg threat-ändringen ovanpå v592.
-**Att veta:** Probe mobil liggande 844×390 med touch, inga sidfel, 3/3 PASS: före låg Mätare dold under Verktyg-fliken (rect 0 i Genvägar-vyn), efter syns 📈 Skade-mätare direkt i Genvägar utan scroll (skärmbild), tap öppnar mätaren (Skada/Läkning/Hot), × stänger. node --check grön. Ärligt kvar: riktig iPhone ej testad — Robins speltest avgör. Claim-pushens godkännandeväntan skrev över aggro-jobbets claim-rad/BREVLADA #361 (båda tog #361); återställt direkt (7d486f5f), denna omnumrerad till #362/#363.
-**Filer:** js/10-v11.js, js/8-v7-v9.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
+- Rogue får 25 % mindre threat (thrClsMul 0,75 i js/10-v11.js): gäller egen skada, andra spelares rogue (peer), Nidhögg (drHit) och raidbossar (RTH i js/11-start.js). Förut saknade rogue helt threat-reduktion — dubbla dolkar + Bakhåll-burst låg i nivå med tank-botens threat/s.
+- Tank-threat höjd måttligt: spelare 3→3,5 (THRM), bot-tank 4→4,5 (monster, Nidhögg, raid, mätare och botens förmågeval).
+- Nytt monster som aggrar ger tanken 250 startthreat i stället för 20 (bot eller spelare).
+- Tank-botens auto-Hån täcker nu alla monster inom 300 px som jagar någon annan (pack/adds), med 6 s cooldown per tank-bot, i stället för bara huvudmålet (botEnemy). Hån-förmågan (8 s) kvar.
+**Att veta:** Probe i riktiga spelet (rogue lvl 60 dubbla dolkar + tank/heal/dps-botar, boss med enormt liv): före rogue-threat 68062 mot tank 81329 på 30 s (kvot 1,19), öppning ur osynlighet 37540 mot 39032 (1,04), i pack gick rogue om tankens threat på huvudmålet. Efter: 36690 mot 57332 (1,56), öppning 30892 mot 46348 (1,50), pack alla 5 på tanken, huvudmål 22911 mot 36049. Bossen stannade på tanken i alla mätpunkter utom ett kort ögonblick i öppningen. Tanken är inte immun: adds utanför 300 px och burst innan Hån kan fortfarande dra. node --check grön, inga sidfel. Riktig multiplayer/iPhone ej testad — Robins speltest avgör.
+**Filer:** js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v591 · 2026-12-14 · Muse
 **Kategorier:** Grafik 2D · Boss

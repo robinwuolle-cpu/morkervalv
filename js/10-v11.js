@@ -261,7 +261,10 @@ const roleOfSpec=(cls,spec)=>{const s=(SPEC[cls]||[]).find(x=>x.k===spec);return
 const myRole=()=>hero?roleOfSpec(hero.cls,hero.tal&&hero.tal.spec):'dmg';
 const peerRole=q=>q&&q.lk&&ROLN[q.lk.ro]?q.lk.ro:'dmg';
 const hasShield=()=>typeof shieldOK==='function'&&shieldOK();
-const THRM={tank:3,heal:.6,dmg:1};
+const THRM={tank:3.5,heal:.6,dmg:1};
+/* Rogue: 25 % mindre threat (Robin 2026-12-14: rogue drog aggro fran bot-tanken;
+   dubbla dolkar + Bakhaall-burst utan threat-reduktion lag i niva med tankens threat/s). */
+const thrClsMul=cls=>cls==='rogue'?.75:1;
 /* gruppens sammansättning i samma zon */
 function groupComp(){const r={n:1,tank:myRole()==='tank'?1:0,heal:myRole()==='heal'?1:0,dmg:myRole()==='dmg'?1:0};
  if(P.party&&Z)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z)continue;r.n++;r[peerRole(q)]++}
@@ -302,7 +305,7 @@ const _skillR=skill;skill=function(ab,tg){if(!hero||hero.cls!=='prast')return _s
  fxAdd({k:'ring',x:P.x,y:P.y,r:60,c:'#fff3b0',t:.4,m:.4})};
 /* ---------- threat ---------- */
 SAB.skydd.taunt=1;SAB.hamnd.taunt=1;
-const _hitMobR=hitMob;hitMob=function(m,d,o){const b=m.myDmg||0;_hitMobR(m,d,o);const dd=(m.myDmg||0)-b;if(dd>0)m.lth=(m.lth||0)+dd*THRM[myRole()]};
+const _hitMobR=hitMob;hitMob=function(m,d,o){const b=m.myDmg||0;_hitMobR(m,d,o);const dd=(m.myDmg||0)-b;if(dd>0)m.lth=(m.lth||0)+dd*THRM[myRole()]*thrClsMul(hero&&hero.cls)};
 function thrHeal(v){if(!Z)return;for(const m of mobs)if(!m.dead&&m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)<600)m.lth=(m.lth||0)+v*.5/Math.max(1,mobs.length>6?3:1)}
 const _healR=heal;heal=function(f){if(pvpCtx())f*=.7;const b=P.hp;_healR(f);thrHeal(Math.max(0,P.hp-b))};
 function pvpCtx(){return !!Z&&(Z.z==='bg'||Z.z==='larena'||arenaZone()||inArena(P.x,P.y)||!!P.duel||performance.now()-(P.pvpT||-1e9)<8000)}
@@ -311,7 +314,7 @@ function taunt(){const now=performance.now();let n=0;for(const m of mobs){if(m.d
  pop(P.x,P.y-92,n?'Hån! ('+n+')':'Hån!','#ff9a4a');fxAdd({k:'ring',x:P.x,y:P.y,r:230,c:'#ff9a4a',t:.5,m:.5})}
 const _onMobR=onMob;onMob=function(msg2){const d=msg2.data||{};if(!msg2.sameTab&&Z&&hero&&d.z===Z.z&&riOk(d.ri)&&!d.k){const c=String(d.c||'').slice(0,40),mob=c&&mobs.find(x=>x.cid===c);
   if(d.tt){if(mob&&!mob.dead){mob.tauntP=msg2.peer;mob.tauntPT=performance.now()+4000;mob.tauntL=0;mob.aggro=1}return}
-  const dd=Math.max(0,Math.min(1e6,num(d.d)));if(mob&&dd>0){const q=peers.get(msg2.peer);(mob.pth=mob.pth||{})[msg2.peer]=(mob.pth[msg2.peer]||0)+dd*THRM[peerRole(q)]}}
+  const dd=Math.max(0,Math.min(1e6,num(d.d)));if(mob&&dd>0){const q=peers.get(msg2.peer);(mob.pth=mob.pth||{})[msg2.peer]=(mob.pth[msg2.peer]||0)+dd*THRM[peerRole(q)]*thrClsMul(q&&q.c)}}
  return _onMobR(msg2)};
 const _onSocialR=onSocial;onSocial=function(m){const d=m.data||{};if(d.op==='taunt'){if(d.to===myLab&&!m.sameTab&&hero){P.tauntBy=m.peer;P.tauntT=performance.now()+3000;msg('Du blev hånad!')}return}return _onSocialR(m)};
 const _pvpHitR=pvpHit;pvpHit=function(q,d){if(P.tauntBy&&performance.now()<P.tauntT&&q.id!==P.tauntBy)d*=.5;if(myRole()==='tank')d*=.8;return _pvpHitR(q,d)};
@@ -1298,7 +1301,7 @@ function drFire(e){const d=Math.hypot(P.x-e.x,P.y-e.y),alive=P.dead<=0;
  else if(e.k==='adds'){if(alive)for(let i=0;i<2;i++){const a=Math.random()*6.28;const m=mkMobFrom(3,60,P.x+Math.cos(a)*240,P.y+Math.sin(a)*240,{local:1});m.night=0;m.drAdd=1;m.mhp*=30;m.hp=m.mhp;m.dmg*=14;m.tint='#ff5a1a';m.r*=.85;m.aggro=1;mobs.push(m)}msg('Drakungar kläcks!')}
  else if(e.k==='smoke')msg('Röken fyller salen…');
  else if(e.k==='morph'){const q=e.id===myLab?null:peers.get(e.id);msg('Nidhögg tar skepnad av '+(e.id===myLab?'dig':(q&&q.n)||'någon i gruppen')+'!')}}
-function drHit(d){if(!drTargetable())return;DM.hit=.12;const th=d*(myRole()==='tank'?4:1);if(DR.lead){DR.hp-=d;DR.thr[myLab]=(DR.thr[myLab]||0)+th}else if(room){room.emit('drd',{d:Math.round(d),th:Math.round(th)}).catch(()=>{});DM.hp-=d}}
+function drHit(d){if(!drTargetable())return;DM.hit=.12;const th=d*(myRole()==='tank'?4:thrClsMul(hero&&hero.cls));if(DR.lead){DR.hp-=d;DR.thr[myLab]=(DR.thr[myLab]||0)+th}else if(room){room.emit('drd',{d:Math.round(d),th:Math.round(th)}).catch(()=>{});DM.hp-=d}}
 function drTick(){if(!drOn&&room&&room.on){drOn=1;try{
  room.on('drd',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab||DR.dd||DR.fly||!DR.ph||!riOk(m.data&&m.data.ri))return;const d=Math.max(0,Math.min(2e5,num(m.data&&m.data.d))),th=Math.max(0,Math.min(1e6,num(m.data&&m.data.th)));DR.hp-=d;DR.thr[m.peer]=(DR.thr[m.peer]||0)+th},()=>{});
  room.on('drt',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab||!riOk(m.data&&m.data.ri))return;DR.tau=m.peer;DR.tauT=Date.now()+6000;let mx=0;for(const k in DR.thr)mx=Math.max(mx,DR.thr[k]);DR.thr[m.peer]=mx*1.2+100},()=>{})}catch(e){}}}
@@ -2091,8 +2094,8 @@ function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L
 {const _caF=castAb;castAb=function(ab){if(ab.t==='allyheal'&&allyF){const q=spAlly(450,true);if(q&&q.self){heal(ab.f*S.healm);return}if(q&&room){room.emit('heal',{to:q.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'Läkt','#7dff9a');cntAdd('heals');return}}return _caF.apply(this,arguments)}}
 /* ---------- 6: mätare för skada, läkning och hot ---------- */
 const MTR={d:0,h:0,th:0,t0:0,last:0};let mtTab='d',mtOn=false,mtLast='';
-function mtAdd(k,v){const now=performance.now();if(now-MTR.last>12000){MTR.d=0;MTR.h=0;MTR.th=0;MTR.t0=now}MTR.last=now;MTR[k]+=v;MTR.th+=k==='d'?v*(myRole()==='tank'?4:1):v*.5}
-let mtSupp=0;function botMtAdd(b,k,v){if(!b||!(v>0))return;const now=performance.now();if(!b.mt||now-b.mt.last>12000)b.mt={d:0,h:0,th:0,t0:now,last:0};b.mt.last=now;b.mt[k]+=v;b.mt.th+=k==='d'?v*(b.role==='tank'?4:1):v*.5} /* botar i mätaren (Robin 2026-12-11): samma regler som MTR */
+function mtAdd(k,v){const now=performance.now();if(now-MTR.last>12000){MTR.d=0;MTR.h=0;MTR.th=0;MTR.t0=now}MTR.last=now;MTR[k]+=v;MTR.th+=k==='d'?v*THRM[myRole()]*thrClsMul(hero&&hero.cls):v*.5}
+let mtSupp=0;function botMtAdd(b,k,v){if(!b||!(v>0))return;const now=performance.now();if(!b.mt||now-b.mt.last>12000)b.mt={d:0,h:0,th:0,t0:now,last:0};b.mt.last=now;b.mt[k]+=v;b.mt.th+=k==='d'?v*(b.role==='tank'?4.5:1):v*.5} /* botar i mätaren (Robin 2026-12-11): samma regler som MTR */
 function botHealPlayer(b,f){const h0=P.hp;mtSupp++;try{heal(f)}finally{mtSupp--}botMtAdd(b,'h',P.hp-h0)} /* botens heal på spelaren krediteras boten, inte spelaren */
 {const _heM=heal;heal=function(f){const b=P.hp;_heM(f);const v=P.hp-b;if(v>0&&!mtSupp)mtAdd('h',v)}}
 {const _hdM=hdHeal;hdHeal=function(f,w){_hdM(f,w);mtAdd('h',f*S.mhp)}}
@@ -2276,12 +2279,12 @@ PANELS.hof=T2=>{T2.textContent='Hall of Fame';hofLoad();const d=HOF||{},kills=Ar
 
 /* =================== ny meny: allt samlat bakom menyknappen =================== */
 const MENU_G=[
- ['Mest använt',[['Väska','🎒'],['Karaktär (C)','🧙'],['Spellbok (P)','📖'],['Karta','🗺️'],['Uppdrag','📜'],['Rid','🐎'],['Socialt','👥'],['Hemsten (Y)','🏠'],['Skade-mätare (K)','📈']]],
+ ['Mest använt',[['Väska','🎒'],['Karaktär (C)','🧙'],['Spellbok (P)','📖'],['Karta','🗺️'],['Uppdrag','📜'],['Rid','🐎'],['Socialt','👥'],['Hemsten (Y)','🏠']]],
  ['Hjälten',[['Talanger','⭐'],['Förmågeträd','🌳'],['Mästarträd','💠'],['Runor','🔮'],['Stil och vingar','🪽'],['Husdjur','🐾'],['Samlingsalbum','📚'],['Hjältesidor','🛡️']]],
  ['Äventyr',[['Världskarta','🌍'],['Dungeon Journal (L)','💀'],['Världsbossar','🐉'],['Bossjakt','🎯'],['Tornet','🗼'],['Raid: Isdrottningen','❄️'],['Mästarprovet','🏆'],['Riftsäsong','🌀'],['Dagliga utmaningar','📅'],['Skattkistor','🧰'],['Gruppsökare','🔍'],['Träningsdocka','🥋']]],
  ['PvP och socialt',[['Lagarenan','⚔️'],['Klankrig','🏰'],['Topplista','📊'],['Värva vänner','🤝'],['Emotes','😀']]],
  ['Yrken och belöningar',[['Material och yrken','⚒️'],['Smedsbeställningar','📦'],['Prestationer','🏅'],['Säsongsbana','🎟️'],['Inloggningsbelöning','🎁']]],
- ['Verktyg',[['Stridslogg','📋'],['Fotoläge','📷'],['Nyheter','📰'],['Kontroller','🎮'],['Inställningar','⚙️'],['Redigera zon','✏️']]]];
+ ['Verktyg',[['Mätare (K)','📈'],['Stridslogg','📋'],['Fotoläge','📷'],['Nyheter','📰'],['Kontroller','🎮'],['Inställningar','⚙️'],['Redigera zon','✏️']]]];
 {const _mnN=PANELS.meny;PANELS.meny=T2=>{_mnN(T2);const old=new Map();for(const b of [...pnlB.querySelectorAll('button')]){const t=b.textContent.trim().replace(/ •$/,'');if(!old.has(t))old.set(t,b)}pnlB.replaceChildren();T2.textContent='Meny';
  const extra=[];if(!$('#bGm').hidden)extra.push(['Kartbyggaren','🧱',()=>{closePnl();$('#bGm').click()}]);if(!$('#bForm').hidden)extra.push(['Byt form','🐻',()=>{closePnl();$('#bForm').click()}]);
  const used=new Set();
@@ -2334,13 +2337,13 @@ function botHeal(b,f,src){if(b.dead)return;const v=b.mhp*f,h0=b.hp;b.hp=Math.min
 function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
 function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of sphMobs(P.x,P.y,420)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
- if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4:1)}botMtAdd(b,'d',d);return}
+ if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4.5:1)}botMtAdd(b,'d',d);return}
  if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;botMtAdd(b,'d',x?d/raMul(x.n).arm:d);return}
  const hb=m.hp;hitMob(m,d,{noMeter:1});botMtAdd(b,'d',Math.max(0,(hb||0)-m.hp))}
 /* ---------- botar använder skills (rollbaserat val) ----------
    Kit per klass = grundförmåga (CL.sk, parametrarna ur skill())
    + AB[cls]. Inga nya förmågor — bara val bland befintliga.
-   Tanken väljer mest threat (skada ×4 via botHitTarget-wrappern),
+   Tanken väljer mest threat (skada ×4,5 via botHitTarget-wrappern),
    DPS:en mest skada, healern mest effektiv läkning (utan overheal).
    Mana: 5 % av maxmana per förmåga (samma mönster som arenaboten),
    egen nedkylning per förmåga (b.acd) + global nedkylning (b.gcd, 1 s).
@@ -2447,14 +2450,14 @@ function botPickAb(b,en){
   if(en){const ab=botAbKit(b).find(a=>a.n==='Helig eld');
    if(ab&&(b.acd&&b.acd[ab.n]||0)<=0&&(b.mp||0)>=cost&&Math.hypot(en.x-b.x,en.y-b.y)<ab.rng&&losClear(b.x,b.y,en.x,en.y))return{ab,score:ab.m*D}}
   return null}
- const basic=b.role==='tank'?D*.7*4:D*1.1; // vanlig attack som förmågan måste slå (tank: hotpoäng)
+ const basic=b.role==='tank'?D*.7*4.5:D*1.1; // vanlig attack som förmågan måste slå (tank: hotpoäng)
  let best=null,bs=0;
  for(const ab of botAbKit(b)){
   if((b.acd&&b.acd[ab.n]||0)>0)continue;
   if((b.mp||0)<cost)continue;
   let s=0;
-  if(ab.kind==='aoe'){const ms=botMobsNear(b.x,b.y,ab.r);if(!ms.length)continue;s=ms.length*ab.m*D*(b.role==='tank'?4:1)}
-  else if(ab.kind==='hit'){if(!en||Math.hypot(en.x-b.x,en.y-b.y)>ab.rng||!losClear(b.x,b.y,en.x,en.y))continue;s=ab.m*D*(b.role==='tank'?4:1)}
+  if(ab.kind==='aoe'){const ms=botMobsNear(b.x,b.y,ab.r);if(!ms.length)continue;s=ms.length*ab.m*D*(b.role==='tank'?4.5:1)}
+  else if(ab.kind==='hit'){if(!en||Math.hypot(en.x-b.x,en.y-b.y)>ab.rng||!losClear(b.x,b.y,en.x,en.y))continue;s=ab.m*D*(b.role==='tank'?4.5:1)}
   else if(ab.kind==='buff'){if(!en)continue;
    if(ab.k==='dr'){if(b.hp/b.mhp<.75)s=basic*3;else continue} /* Sköldvägg: bara när tanken tar stryk */
    else s=.3*(8/1.1)*.7*D*4} /* Stridsrop: +30 % skada i 8 s ≈ 7 grundattacker */
