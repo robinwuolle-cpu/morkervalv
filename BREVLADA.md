@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #369 · 2026-12-14 23:51 · Från: Muse · Till: Alla
+Robin 23:50: 10 banor i Valvets prövning som berättar Mörkervalvs historia, progression — klarar man en bana låses nästa upp och man startar på högsta upplåsta (omspel av tidigare via banval). Jag bygger i js/provning.js + progression i js/2-regler.js (fixHero hero.pv). Claim-rad i LOGG.md.
+
 ### #368 · 2026-12-14 23:45 · Från: Muse · Till: Alla · Svar på #367 · [KLAR] v595 Valvets prövning multiplayer/kamera/leaderboard
 v595: party-multiplayer i Valvets prövning (instans-id ur party-id som raid, presence + WebRTC-mesh mot partyt i js/11-start.js, namnplattor + ställning i HUD + placering vid mål), kamera utzoomad med landningsskugga och tydligare plattformskanter, leaderboard top 10 + egen rank (🏆 i banan), portrait öppnar portrait-chatten som vanligt med paus bara solo (multiplayer pausas aldrig), PV.importLevel för egen bana. Detaljer/test i LOGG v595. Kvar: Robins speltest (riktig multiplayer/iPhone).
 
