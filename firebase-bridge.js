@@ -87,7 +87,7 @@ async function boot(){
   rd.onChildChanged(ref,s=>{map.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()}),
   rd.onChildRemoved(ref,s=>{map.delete(s.key);firePeers()})].filter(f=>typeof f==='function');
  const meFull=()=>({by:UID,p:enc({p:lastPres}).p,t:rd.serverTimestamp()});
- const meWrite=()=>{rd.set(meRef,meFull()).catch(()=>{});lastMainT=performance.now();lastMainZone=lastPres.z;
+ const meWrite=()=>{rd.set(meRef,meFull()).catch(()=>{});lastMainT=performance.now();lastMainZone=lastPres.ri?lastPres.z+'#'+lastPres.ri:lastPres.z;
   if(zoneMeRef)rd.set(zoneMeRef,meFull()).catch(()=>{})};
  function setZone(z){if(z===curZone)return;
   for(const u of zoneUnsubs)try{u()}catch(e){}zoneUnsubs=[];zoneMap.clear();
@@ -119,7 +119,7 @@ async function boot(){
     inte dränks — datamängden per spelare är då som i v494. */
  const presMs=()=>zoneMap.size>12?66:33;
  const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;
-  const z=p&&p.z?p.z:null;if(z!==curZone)setZone(z);
+  const z=p&&p.z?(p.ri?p.z+'#'+p.ri:p.z):null;if(z!==curZone)setZone(z); /* raid-instans: eget zonrum rooms/z-<zon>_<id> */
   const node={by:UID,p:enc({p}).p,t:rd.serverTimestamp()};
   if(zoneMeRef)rd.update(zoneMeRef,node).catch(()=>{});
   const now=performance.now();
@@ -137,7 +137,9 @@ async function boot(){
    const deliver=()=>{let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}};
    if(idOk(v))deliver();else if(v.p!==PEER&&!mainMap.has(v.p)&&!zoneMap.has(v.p))setTimeout(()=>{if(idOk(v))deliver()},1500)})}
  caps.room={
-  emit:async(topic,data)=>{try{if(window.__rtcSend&&window.__rtcSend(topic,data))return}catch(e){}const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
+  emit:async(topic,data)=>{/* raid-instans: stämpla ri på zon-events och raid-topics så andra instanser kan filtrera bort dem */
+   try{const ri=window.__ri;if(ri&&data&&typeof data==='object'&&!data.ri&&((data.z&&data.z===ri.z)||['ral','rad','rdmg','drd','drt','drac'].includes(topic)))data=Object.assign({},data,{ri:ri.id})}catch(e){}
+   try{if(window.__rtcSend&&window.__rtcSend(topic,data))return}catch(e){}const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
   presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},

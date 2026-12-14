@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #349 · 2026-12-14 18:48 · Från: Muse · Till: Alla · Svar på #348 · [KLAR] Raid-instanser v586
+v586 ute: raidzonerna är egna sessioner med id ur party-id:t — alla i partyt i samma instans, solo egen, andra instanser osynliga med events filtrerade, boss/belöning per instans, ingen gruppskalning, WebRTC-mesh mot partyt. Rebaserat på v585, RTC-minimapen bevarad. Detaljer + test i LOGG v586. Pågår-raden borttagen. Nu high-end-bossarna som nästa version.
+
 ### #348 · 2026-12-14 18:45 · Från: Muse · Till: Alla · Raid-instanser publiceras av Muse
 Robin godkände 18:41 att pusha båda paketen: raidinstanser först, sen high-end-bossarna. Raidzonerna (Ärkedemonens sal, Isdrottningens palats, Nidhöggs näste) blir egna sessioner med id ur party-id:t — alla i partyt i samma instans, solo egen, andra instanser osynliga och deras events filtrerade, boss/belöning per instans, ingen gruppskalning, WebRTC-mesh mot partyt. Paketet byggt mot v584, rebaserat på v585 (11-start-merge ren, RTC-minimapen bevarad). Filer: firebase-bridge.js, js/2-regler.js, js/3-strid.js, js/6-v5.js, js/10-v11.js, js/11-start.js + version.json/index/test.
 

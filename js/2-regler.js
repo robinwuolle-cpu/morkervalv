@@ -365,12 +365,27 @@ function campTick(){if(!wild())return;const now=Date.now(),list=Z.camps.slice(),
  mobs=mobs.filter(m=>!m.gone)}
 let lastWbH=-1;
 function wbNotice(){const wb=worldBoss();if(!wb||wb.h===lastWbH||!hero)return;const st=getZone(wb.z).cs[wb.camp.id];if(st&&st.dead)return;lastWbH=wb.h;msg('Jättedraken har landat i '+ZN[wb.z]+'!')}
+/* Raid-instanser (Robin 2026-12-14): Ärkedemonens sal, Isdrottningens palats
+   och Nidhöggs näste är egna sessioner med id, som dungeons. Id:t härleds ur
+   party-id:t (delat av alla medlemmar) så hela partyt hamnar i samma instans
+   oavsett vem som går in först; solo utan party får ett eget id per inträde.
+   Presence bär ri, zonrummet blir rooms/z-<zon>_<id>, peers i annan instans
+   får effektiv zon '<zon>#<id>' i onPeers och räknas då ingenstans som "här"
+   (ritning, bossledare, heal, aggro). Boss/belöning/veckolås per instans via
+   befintlig ledarval + lkTake. Ingen gruppskalning (Robins beslut 2026-12-10). */
+const RAIDINST_Z=['raid','raid2','drake']; /* RAIDZ finns redan i 10-v11 */
+const isRaidZ=z=>RAIDINST_Z.includes(z);
+let raidInst=null; /* {z,id} medan man är i en raidinstans */
+const raidInstId=z=>(typeof P!=='undefined'&&P.party&&P.party.id)
+ ?z+'#'+hash('party:'+P.party.id).toString(36)
+ :z+'#s'+hash('solo:'+(typeof myLab!=='undefined'?myLab:'me')+':'+Date.now()+':'+Math.random()).toString(36);
+const riOk=ri=>!ri||!!(raidInst&&raidInst.id===ri); /* händelse utan ri = äldre klient, släpps igenom */
 /* shared monster events */
 const dmgBuf=new Map();
 function shareDmg(m,d){if(!m.cid||!room)return;dmgBuf.set(m.cid,(dmgBuf.get(m.cid)||0)+d)}
 function flushDmg(){if(!room||!dmgBuf.size||!Z)return;for(const [c,d] of dmgBuf)room.emit('mob',{z:Z.z,c,d:Math.round(d)}).catch(()=>{});dmgBuf.clear()}
 const mobSeen=new Set();
-function onMob(m){const d=m.data||{};if(m.sameTab||!Z||!hero||d.z!==Z.z)return;if(d._rs!=null){const k=m.peer+':'+d._rs;if(mobSeen.has(k))return;mobSeen.add(k);if(mobSeen.size>400){const a=[...mobSeen];mobSeen.clear();for(const x of a.slice(-200))mobSeen.add(x)}}const c=String(d.c||'').slice(0,40);if(!c)return;const mob=mobs.find(x=>x.cid===c);
+function onMob(m){const d=m.data||{};if(m.sameTab||!Z||!hero||d.z!==Z.z||!riOk(d.ri))return;if(d._rs!=null){const k=m.peer+':'+d._rs;if(mobSeen.has(k))return;mobSeen.add(k);if(mobSeen.size>400){const a=[...mobSeen];mobSeen.clear();for(const x of a.slice(-200))mobSeen.add(x)}}const c=String(d.c||'').slice(0,40);if(!c)return;const mob=mobs.find(x=>x.cid===c);
  if(d.k){(Z.cs[c]=Z.cs[c]||{}).dead=Date.now()+respawnMs(c);const q=peers.get(m.peer);const pn=P.party&&q&&P.party.mem.some(x=>x.p===m.peer)&&Math.hypot(q.x-P.x,q.y-P.y)<1200;
   if(mob&&!mob.dead){mob.dead=1;fxAdd({k:'puff',x:mob.x,y:mob.y,c:MT[mob.t].col,t:.5,m:.5});if(mob.myDmg>0)reward(mob,1);else if(pn)gainXp(Math.round(mob.xp*.8))}
   else if(!mob&&pn)gainXp(Math.min(20000,num(d.x))*.8);return}

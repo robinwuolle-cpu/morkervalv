@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=585;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=586;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -309,7 +309,7 @@ function pvpCtx(){return !!Z&&(Z.z==='bg'||Z.z==='larena'||arenaZone()||inArena(
 function taunt(){const now=performance.now();let n=0;for(const m of mobs){if(m.dead||Math.hypot(m.x-P.x,m.y-P.y)>230)continue;let mx=0;for(const k in m.pth||{})mx=Math.max(mx,m.pth[k]);m.lth=Math.max(m.lth||0,mx*1.3+50);m.tauntL=now+4000;m.tauntP=null;m.aggro=1;n++;if(m.cid&&room)room.emit('mob',{z:Z.z,c:m.cid,tt:1}).catch(()=>{})}
  if(room)for(const q of pvpTargets())if(Math.hypot(q.x-P.x,q.y-P.y)<230)room.emit('social',{to:q.id,op:'taunt'}).catch(()=>{});
  pop(P.x,P.y-92,n?'Hån! ('+n+')':'Hån!','#ff9a4a');fxAdd({k:'ring',x:P.x,y:P.y,r:230,c:'#ff9a4a',t:.5,m:.5})}
-const _onMobR=onMob;onMob=function(msg2){const d=msg2.data||{};if(!msg2.sameTab&&Z&&hero&&d.z===Z.z&&!d.k){const c=String(d.c||'').slice(0,40),mob=c&&mobs.find(x=>x.cid===c);
+const _onMobR=onMob;onMob=function(msg2){const d=msg2.data||{};if(!msg2.sameTab&&Z&&hero&&d.z===Z.z&&riOk(d.ri)&&!d.k){const c=String(d.c||'').slice(0,40),mob=c&&mobs.find(x=>x.cid===c);
   if(d.tt){if(mob&&!mob.dead){mob.tauntP=msg2.peer;mob.tauntPT=performance.now()+4000;mob.tauntL=0;mob.aggro=1}return}
   const dd=Math.max(0,Math.min(1e6,num(d.d)));if(mob&&dd>0){const q=peers.get(msg2.peer);(mob.pth=mob.pth||{})[msg2.peer]=(mob.pth[msg2.peer]||0)+dd*THRM[peerRole(q)]}}
  return _onMobR(msg2)};
@@ -1300,8 +1300,8 @@ function drFire(e){const d=Math.hypot(P.x-e.x,P.y-e.y),alive=P.dead<=0;
  else if(e.k==='morph'){const q=e.id===myLab?null:peers.get(e.id);msg('Nidhögg tar skepnad av '+(e.id===myLab?'dig':(q&&q.n)||'någon i gruppen')+'!')}}
 function drHit(d){if(!drTargetable())return;DM.hit=.12;const th=d*(myRole()==='tank'?4:1);if(DR.lead){DR.hp-=d;DR.thr[myLab]=(DR.thr[myLab]||0)+th}else if(room){room.emit('drd',{d:Math.round(d),th:Math.round(th)}).catch(()=>{});DM.hp-=d}}
 function drTick(){if(!drOn&&room&&room.on){drOn=1;try{
- room.on('drd',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab||DR.dd||DR.fly||!DR.ph)return;const d=Math.max(0,Math.min(2e5,num(m.data&&m.data.d))),th=Math.max(0,Math.min(1e6,num(m.data&&m.data.th)));DR.hp-=d;DR.thr[m.peer]=(DR.thr[m.peer]||0)+th},()=>{});
- room.on('drt',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab)return;DR.tau=m.peer;DR.tauT=Date.now()+6000;let mx=0;for(const k in DR.thr)mx=Math.max(mx,DR.thr[k]);DR.thr[m.peer]=mx*1.2+100},()=>{})}catch(e){}}}
+ room.on('drd',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab||DR.dd||DR.fly||!DR.ph||!riOk(m.data&&m.data.ri))return;const d=Math.max(0,Math.min(2e5,num(m.data&&m.data.d))),th=Math.max(0,Math.min(1e6,num(m.data&&m.data.th)));DR.hp-=d;DR.thr[m.peer]=(DR.thr[m.peer]||0)+th},()=>{});
+ room.on('drt',m=>{if(!DR.lead||!Z||Z.z!=='drake'||m.sameTab||!riOk(m.data&&m.data.ri))return;DR.tau=m.peer;DR.tauT=Date.now()+6000;let mx=0;for(const k in DR.thr)mx=Math.max(mx,DR.thr[k]);DR.thr[m.peer]=mx*1.2+100},()=>{})}catch(e){}}}
 {const _tauDR=taunt;taunt=function(){const r=_tauDR();if(Z&&Z.z==='drake'&&drTargetable()&&Math.hypot(DM.x-P.x,DM.y-P.y)<320){if(DR.lead){DR.tau=myLab;DR.tauT=Date.now()+6000;let mx=0;for(const k in DR.thr)mx=Math.max(mx,DR.thr[k]);DR.thr[myLab]=mx*1.2+100}else if(room)room.emit('drt',{}).catch(()=>{});msg('Du hånar Nidhögg!')}return r}}
 /* Steg 3 (N1): raidmekanik-meddelanden godtas bara från en känd spelare i samma zon, med cooldown per avsändare,
    högst ett hksr per avsändare och blodsugning (id), och för hkih inom räckhåll. */
@@ -1473,8 +1473,8 @@ function raLight(i){if(!Z||Z.z!=='raid')return;const s=raState();if(s&&s.ts[i]!=
  if(RA.lead){RA.ts[i]=1;RA.rit=6}else if(room)room.emit('ral',{i}).catch(()=>{});msg('Facklan för '+RB[i].n+' tänds · ritualen börjar');snd('coin')}
 function raHit(d,m){if(!m||m.ri==null)return;m.hit=.12;const b=RA.lead?RA.bs.find(x=>x.i===m.ri):null;if(RA.lead){if(b)b.hp-=d/raMul(b.n).arm}else if(room){room.emit('rad',{i:m.ri,d:Math.round(d)}).catch(()=>{});m.hp-=d/raMul(m.n||1).arm}}
 function raTick(){if(!raOn&&room&&room.on){raOn=1;try{
- room.on('ral',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0;if(i>=0&&i<4&&RA.ts[i]===0){RA.ts[i]=1;RA.rit=6}},()=>{});
- room.on('rad',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab)return;const i=num(m.data&&m.data.i)|0,d=Math.max(0,Math.min(5e6,num(m.data&&m.data.d)));const b=RA.bs.find(x=>x.i===i);if(b){b.hp-=d/raMul(b.n).arm;const mm=RAM[i];if(mm)mm.hit=.12}},()=>{})}catch(e){}}}
+ room.on('ral',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab||!riOk(m.data&&m.data.ri))return;const i=num(m.data&&m.data.i)|0;if(i>=0&&i<4&&RA.ts[i]===0){RA.ts[i]=1;RA.rit=6}},()=>{});
+ room.on('rad',m=>{if(!RA.lead||!Z||Z.z!=='raid'||m.sameTab||!riOk(m.data&&m.data.ri))return;const i=num(m.data&&m.data.i)|0,d=Math.max(0,Math.min(5e6,num(m.data&&m.data.d)));const b=RA.bs.find(x=>x.i===i);if(b){b.hp-=d/raMul(b.n).arm;const mm=RAM[i];if(mm)mm.hit=.12}},()=>{})}catch(e){}}}
 function raReward(k){const i=k.i,n=k.n,df=k.df,rb=RB[i];cntAdd('rboss');const ilv=Math.max(26,hero.lvl)+DIFF[df].ilv+6*(n-1);
  msg(rb.n+' har fallit!'+(n>1?' ('+n+' bossar samtidigt · starkare loot)':''));bossFx(RAM[i]?RAM[i].x:P.x,RAM[i]?RAM[i].y:P.y,true);
  const orbs=((i===3?2:1)+df)*n*n;gainMat('orb',orbs);bpXp(40*n);pop(P.x,P.y-90,'+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb'),'#ff8a1e');fxAdd({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});

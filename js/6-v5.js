@@ -109,9 +109,9 @@ function drawMagicWall(id,w,tm){const tx=id%Z.N,ty=Math.floor(id/Z.N),x=tx*T,y=t
  g.restore()}
 /* ---------- networked visual effects ---------- */
 const NETK={boom:1,ring:1,beam:1,puff:1,pillar:1,shock:1,decal:1};
-function netFx(o){if(!room||NETQ.length>14)return;o.z=Z.z;NETQ.push(o)}
+function netFx(o){if(!room||NETQ.length>14)return;o.z=Z.z;if(typeof raidInst!=='undefined'&&raidInst&&raidInst.z===Z.z)o.ri=raidInst.id;NETQ.push(o)}
 const okC=c=>typeof c==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(c)?c:'#ffffff';
-function onFx(m){const d=m.data||{};if(m.sameTab||!Z||!hero)return;
+function onFx(m){const d=m.data||{};if(m.sameTab||!Z||!hero||!riOk(d.ri))return;
  if(d.shieldLoss!=null){
   const q=peers.get(m.peer),loss=d.shieldLoss,abs=Number.isSafeInteger(d.shieldAbs)&&d.shieldAbs>0&&d.shieldAbs<=100000?d.shieldAbs:0;
   if(d.to===myLab&&d.z===Z.z&&q&&q.z===Z.z&&Number.isSafeInteger(loss)&&loss>=0&&loss<=100000)
@@ -119,7 +119,7 @@ function onFx(m){const d=m.data||{};if(m.sameTab||!Z||!hero)return;
   return;
  }
  if(Array.isArray(d.w)){if(d.z!==Z.z)return;const ts=d.w.slice(0,7).map(v=>v|0).filter(v=>v>0&&v<Z.N*Z.N&&Z.M[v]===0);if(ts.length)addWalls(ts,['arc','thorn','holy'].includes(d.wk)?d.wk:'arc',num(d.d,10000),0);return}
- if(!Array.isArray(d.e))return;for(const o of d.e.slice(0,16)){if(!o||o.z!==Z.z)continue;const x=num(o.x),y=num(o.y);if(Math.hypot(x-P.x,y-P.y)>1400)continue;
+ if(!Array.isArray(d.e))return;for(const o of d.e.slice(0,16)){if(!o||o.z!==Z.z||!riOk(o.ri))continue;const x=num(o.x),y=num(o.y);if(Math.hypot(x-P.x,y-P.y)>1400)continue;
   if(o.k==='sh'){if(shots.length<120){const s2=poolGet('shots');s2.x=x;s2.y=y;s2.vx=Math.max(-900,Math.min(900,num(o.vx)));s2.vy=Math.max(-900,Math.min(900,num(o.vy)));s2.k=['pil','eld','glaiv','big','bolt'].includes(o.sk)?o.sk:'bolt';s2.d=0;s2.l=Math.min(2,num(o.l,1));s2.a=num(o.a);s2.c=okC(o.c);s2.gc=okC(o.gc);s2.rm=1;shots.push(s2)}continue}
   if(o.k==='tp'){tpFx(x,y,num(o.x2),num(o.y2),ELC[o.e]?o.e:'arcane',0);continue}
   if(o.k==='lp'){emit(x,y,14,{e:'earth',sp:80,life:.5,size:6,smoke:1,add:false});continue}

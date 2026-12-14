@@ -271,6 +271,8 @@ function pick(l){if(l.k==='guld'){l.v=Math.round(l.v*goldMul());hero.gold+=l.v;p
 
 /* =================== travel, gathering, world objects =================== */
 function travel(to,o){o=o||{};v10Travel(to);const from=Z&&Z.z;
+ if(isRaidZ(to)){if(from!==to||!raidInst||raidInst.z!==to){raidInst={z:to,id:raidInstId(to)};try{msg((ZN[to]||to)+' · egen instans '+raidInst.id.split('#')[1]+(P.party?' · partyt hamnar i samma':' · solo'))}catch(e){}}}else raidInst=null;
+ try{window.__ri=raidInst}catch(e){}
  if(isDung(to)&&!isDung(from)&&!P.dm)P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};if(!isDung(to)&&P.dm&&!o.keepDm)P.dm=null;
  Z=getZone(to);P.vaultArrival=null;P.x=o.x||Z.sx;P.y=o.y||Z.sy;if(to==='bg'){const b=Z.base[FA(hero.race)];P.x=b.x;P.y=b.y}
  P.skid=null;P.auto=null;P.roll=null;P.leap=null;P.lh=0;GZ=[];TRAIL=[];P.px=P.x;P.py=P.y;if(P.cp){P.cp.x=P.x;P.cp.y=P.y}mobs=[];poolClear('shots',shots);loot=[];poolClear('fx',fx);poolClear('txt',txt);P.town=null;portalCd=1.2;cancelChan();closePnl();
@@ -758,7 +760,7 @@ function partyInvite(q){if(!room){msg('Kräver uppkoppling');return}if(P.party&&
 /* Fas B (b): gå med i en väns/gildemedlems grupp + resa dit */
 function isFrGu(q){return!!(q&&(q.by&&hero.fr.some(f=>f.u===q.by)||(q.gn&&hero.guild&&q.gn===hero.guild.n)))}
 function partyJoinReq(q){if(!room){msg('Kräver uppkoppling');return}pTrack(pSentJreq,q.id);room.emit('party',{to:q.id,op:'jreq',n:hero.name}).catch(()=>{});msg('Frågade '+q.n+' om att få gå med i gruppen')}
-function peerTravel(q){if(performance.now()-P.lastAct<5000){msg('Inte i strid');return}if(q.z==='raid'||q.z==='bg'||isDung(q.z))travel(q.z);else travel(q.z,{x:q.x+40,y:q.y})}
+function peerTravel(q){if(performance.now()-P.lastAct<5000){msg('Inte i strid');return}const bz=q.bz||q.z;if(isRaidZ(bz)||bz==='bg'||isDung(bz))travel(bz);else travel(bz,{x:q.x+40,y:q.y})}
 function partyBroadcast(){if(!P.party||!room)return;for(const m of P.party.mem)if(m.p!==myLab)room.emit('party',{to:m.p,op:'st',pid:P.party.id,lead:P.party.lead,mem:P.party.mem}).catch(()=>{})}
 function partyLeave(){if(!P.party)return;pSentInv.clear();pSentAcc.clear();if(room){if(P.party.lead===myLab){for(const m of P.party.mem)if(m.p!==myLab)room.emit('party',{to:m.p,op:'dis',pid:P.party.id}).catch(()=>{})}else room.emit('party',{to:P.party.lead,op:'lv',pid:P.party.id}).catch(()=>{})}P.party=null;msg('Du lämnade gruppen')}
 function onParty(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;
@@ -1081,7 +1083,7 @@ async function cloud(){
   room.onReconnect?.(()=>{if(startVaultArrival()){presT=-Infinity;pushPresence(performance.now())}});
   room.on('pvp',onPvp,()=>{});room.on('pvpkill',onPvpKill,()=>{});room.on('trade',onTrade,()=>{});room.on('mob',onMob,()=>{});room.on('party',onParty,()=>{});room.on('social',onSocial,()=>{});room.on('chat',onChat,()=>{});room.on('fx',onFx,()=>{});
   room.on('heal',onHeal,()=>{});
-  room.on('rdmg',m=>{if(leaderNow&&Z&&Z.z==='raid'&&!m.sameTab&&!B.dead){const d=Math.max(0,Math.min(60000,num(m.data&&m.data.d)));B.hp-=d;BM.hit=.12}},()=>{})}}catch(e){room=null}
+  room.on('rdmg',m=>{if(leaderNow&&Z&&Z.z==='raid'&&!m.sameTab&&!B.dead&&riOk(m.data&&m.data.ri)){const d=Math.max(0,Math.min(60000,num(m.data&&m.data.d)));B.hp-=d;BM.hit=.12}},()=>{})}}catch(e){room=null}
  try{const user=await cl.use('user');uid=user?await user.id():null;try{canGM=!!(user&&user.canEdit&&await user.canEdit())}catch(e){canGM=false}const gb=$('#bGm');if(gb)gb.hidden=!canGM;db=await cl.use('db');if(db&&uid){const col=db.collection('data/users/'+uid);saveRef=col.doc('roster');
   const to=()=>new Promise(r=>setTimeout(()=>r(null),10000));const [a,b]=await Promise.all([Promise.race([saveRef.get(),to()]),Promise.race([col.doc('hjalte').get(),to()])]);
   let list=[],del=[],ids=[];if(a&&a.exists){const d=a.data()||{};if(Array.isArray(d.c))list=d.c.map(fixHero).filter(Boolean);del=Array.isArray(d.del)?d.del.map(String):[];ids=Array.isArray(d.ids)?d.ids.map(String).slice(0,8):[];if(Array.isArray(d.stash))stash=fixList(d.stash,24)}
@@ -1129,8 +1131,14 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   if(!posOk&&!old)continue;
   seen.add(p.peer);
   const cx=posOk?Math.max(-2000,Math.min(14000,s.x)):old.x,cy=posOk?Math.max(-2000,Math.min(14000,s.y)):old.y;
-  const wasDead=old&&old.z===s.z?old.dead:null;let q=old;if(!q||q.z!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:cx,y:cy,px:cx,py:cy,wk:0,swing:0,lsw:Number.isFinite(s.sw)?s.sw:0,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
-  q._pres=s;q.seenAt=now;q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.z=s.z;q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=cx;q.ty=cy;if(posOk)peerSample(q,Object.assign({},s,{x:cx,y:cy}));q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Number.isFinite(s.l)?Math.max(1,Math.min(60,s.l|0)):(q.l||1);if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fxAdd({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
+  const wasDead=old&&(old.bz||old.z)===s.z?old.dead:null;let q=old;if(!q||(q.bz||q.z)!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:cx,y:cy,px:cx,py:cy,wk:0,swing:0,lsw:Number.isFinite(s.sw)?s.sw:0,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
+  q._pres=s;q.seenAt=now;q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.bz=s.z;
+  /* raid-instans: peer i samma raidzon men annan instans får effektiv zon
+     '<zon>#<id>' så alla q.z===Z.z-kontroller (ritning/boss/heal/aggro)
+     räknar den som inte här; online-listan visar baszonens namn. */
+  q.ri=typeof s.ri==='string'?s.ri.slice(0,40):'';
+  q.z=(isRaidZ(s.z)&&q.ri&&!(raidInst&&raidInst.z===s.z&&raidInst.id===q.ri))?q.ri:s.z;
+  if(q.z!==s.z&&!ZN[q.z]){ZN[q.z]=(ZN[s.z]||s.z)+' · annan instans';if(typeof PCOL!=='undefined'&&PCOL[s.z])PCOL[q.z]=PCOL[s.z]}q.bt=typeof s.bt==='string'?s.bt.slice(0,60):'';q.tx=cx;q.ty=cy;if(posOk)peerSample(q,Object.assign({},s,{x:cx,y:cy}));q.n=clean(s.n).slice(0,16)||'Vandrare';q.c=CL[s.c]?s.c:'krigare';q.r=RC[s.r]?s.r:'bask';q.fa=FA(q.r);{const nl=Number.isFinite(s.l)?Math.max(1,Math.min(60,s.l|0)):(q.l||1);if(q.l&&nl>q.l&&q.z===(Z&&Z.z))fxAdd({k:'pillar',x:q.x,y:q.y,t:1.6,m:1.6});q.l=nl}
   q.f=Number.isFinite(s.f)?s.f:(q.f||0);q.hp=Number.isFinite(s.hp)?Math.max(0,Math.min(1,s.hp)):(q.hp!=null?q.hp:1);q.dead=!!s.d;peerDeathSeen(q);if(wasDead===false&&q.dead&&q.by&&typeof bNoteDeath==='function')bNoteDeath(q.by);q.pv=!!s.pv;const wasAway=q.lk?.away;q.lk=fixLook(s.lk);
   if(q.lk.away&&!wasAway){q.awayAt=now/1000;q.backAt=null;}
   const returned=lostPeers.delete(p.peer);
@@ -1173,8 +1181,8 @@ function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero
  if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
 function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;killMsg('pvpkill',m)} /* betalning i killClaim: observerad död + egen träff + engång/cooldown */
 let presT=0,presK='',ivT=0,ivC=null,presFullT=0,presLast=null;
-function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z||Math.hypot(P.x-presLast.x,P.y-presLast.y)>1||presLast.sw!==P.swc||presLast.d!==(P.dead>0?1:0)||presLast.s!==P.say;if(now-presT<(_mv?33:160))return; /* v497: 33 ms vid rörelse, zonrummet tar trafiken */presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
- const o={z:Z.z,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
+function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z||presLast.ri!==(raidInst?raidInst.id:'')||Math.hypot(P.x-presLast.x,P.y-presLast.y)>1||presLast.sw!==P.swc||presLast.d!==(P.dead>0?1:0)||presLast.s!==P.say;if(now-presT<(_mv?33:160))return; /* v497: 33 ms vid rörelse, zonrummet tar trafiken */presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
+ const o={z:Z.z,ri:(raidInst&&raidInst.z===Z.z)?raidInst.id:undefined,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  const arrival=P.vaultArrival;
  if(arrival?.z===Z.z&&performance.now()/1000-arrival.at<VAULT_ARRIVAL_TIME)o.va=arrival.id;
  if(MTR.last&&performance.now()-MTR.last<60000)o.mt=[Math.round(MTR.d),Math.round(MTR.h),Math.round(MTR.th),Math.round((MTR.last-MTR.t0)/100)];if(Z.z==='raid'){const _rs=raState();if(_rs)o.ra=_rs}if(Z.z==='drake'){const _ds=drState();if(_ds)o.dr=_ds;if(P.db.stun&&P.db.stun.dr)o.drs=1}if(isDung(Z.z)&&P.dm)o.dm={l:P.dm.lvl|0,a:String(P.dm.aff||'').slice(0,20),t:Math.round(P.dm.t0)||0,lim:Math.round(P.dm.lim)||0};if(Z.z==='raid'&&leaderNow&&B.mhp)o.b={h:Math.round(B.hp),m:B.mhp,x:Math.round(B.x),y:Math.round(B.y),tg:B.tg,k:B.k,dd:B.dead,st:B.st,df:B.df,pt:B.pt,ao:B.ao.slice(0,12)};
@@ -1183,9 +1191,9 @@ function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z
  /* v494: fullt paket (namn/klass/utrustning/klan) högst 1 ggr/s eller vid zonbyte;
     däremellan smalt rörelsepaket — mottagaren slår ihop med senaste fulla.
     Samma sändtakt vid rörelse men ~1/3 mindre data per paket. */
- const _full=!presLast||presLast.z!==o.z||now-presFullT>1000;presLast={x:P.x,y:P.y,z:o.z,sw:P.swc,d:o.d,s:P.say};
+ const _full=!presLast||presLast.z!==o.z||presLast.ri!==(o.ri||'')||now-presFullT>1000;presLast={x:P.x,y:P.y,z:o.z,ri:o.ri||'',sw:P.swc,d:o.d,s:P.say};
  if(_full){presFullT=now;room.presence(o).catch(()=>{})}
- else{const m={z:o.z,x:o.x,y:o.y,f:o.f,hp:o.hp,sw:o.sw,s:o.s,si:o.si,d:o.d,pv:o.pv,lk:o.lk,ts:o.ts};if(o.va)m.va=o.va;if(o.mt)m.mt=o.mt;if(o.ra)m.ra=o.ra;if(o.dr)m.dr=o.dr;if(o.drs)m.drs=o.drs;if(o.dm)m.dm=o.dm;if(o.b)m.b=o.b;if(o.bt)m.bt=o.bt;if(o.bgs)m.bgs=o.bgs;room.presence(m).catch(()=>{})}}
+ else{const m={z:o.z,ri:o.ri,x:o.x,y:o.y,f:o.f,hp:o.hp,sw:o.sw,s:o.s,si:o.si,d:o.d,pv:o.pv,lk:o.lk,ts:o.ts};if(o.va)m.va=o.va;if(o.mt)m.mt=o.mt;if(o.ra)m.ra=o.ra;if(o.dr)m.dr=o.dr;if(o.drs)m.drs=o.drs;if(o.dm)m.dm=o.dm;if(o.b)m.b=o.b;if(o.bt)m.bt=o.bt;if(o.bgs)m.bgs=o.bgs;room.presence(m).catch(()=>{})}}
 const RKEY='morkervalv-hjaltar';let roster=[],rosterDel=[],pendingW=0,heroW={},rosterJ='';
 function persistRoster(){if(!hero)return;const i=roster.findIndex(h=>h.id===hero.id);if(i>=0)roster[i]=hero;else roster.unshift(hero)}
 const hdoc=id=>'h-'+String(id).replace(/[^A-Za-z0-9_.~:@+-]/g,'');

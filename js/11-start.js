@@ -3549,7 +3549,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
    const q=peers.get(r.o);if(q){m.tgx=q.x;m.tgy=q.y}return}
   if(r){m.rem=null;delete m.tgx;delete m.tgy}return _ai.apply(this,arguments)};
  const _u=update;update=function(dt){const res=_u.apply(this,arguments);try{if(!hero||!Z||typeof room==='undefined'||!room)return res;
-  if(!MS.on&&room.on){MS.on=1;try{room.on('mpos',msg=>{const d=msg.data||{};if(msg.sameTab||!Z||d.z!==Z.z||!Array.isArray(d.a))return;const q=peers.get(msg.peer);if(!q)return;const now=performance.now();
+  if(!MS.on&&room.on){MS.on=1;try{room.on('mpos',msg=>{const d=msg.data||{};if(msg.sameTab||!Z||d.z!==Z.z||!riOk(d.ri)||!Array.isArray(d.a))return;const q=peers.get(msg.peer);if(!q)return;const now=performance.now();
     for(const e of d.a.slice(0,16)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),x=num(e[1]),y=num(e[2]),h=num(e[3]),lg=e[4]?1:0,dd=num(e[5]);if(!cid)continue;
      if((Z.cs[cid]&&Z.cs[cid].dead&&Date.now()<Z.cs[cid].dead))continue;
      let m=mobs.find(o=>o.cid===cid&&!o.dead);
@@ -3570,7 +3570,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
 
 // ===== Andras läkmarkeringar syns (Robin 15:29): Försonings zon och Välsignelses ljuspelare skickas till andra i zonen =====
 {let on=0;const _u=update;update=function(){const r=_u.apply(this,arguments);try{if(on||typeof room==='undefined'||!room||!room.on)return r;on=1;
- room.on('hvis',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z)return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;
+ room.on('hvis',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z||!riOk(d.ri))return;const q=peers.get(m.peer);if(q&&enemyPeer(q))return;
   if(d.k==='fsz'&&window.FSZQ){const FSZ=window.FSZQ,x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(300,num(d.r)));if(FSZ.length<12){FSZ.push({x,y,r:rr,f:0,t0:performance.now(),nx:1e15,n:0,z:Z.z,rem:1});try{forsStart(x,y,rr,false)}catch(e){}}}
   else if(d.k==='hb'){try{hlBurst5(num(d.x),num(d.y),1)}catch(e){}}
   else if(d.k==='tc'){const x=num(d.x),y=num(d.y),rr=Math.max(20,Math.min(200,num(d.r)));window.TCQ=(window.TCQ||[]).filter(o=>performance.now()-o.t<900);window.TCQ.push({x,y,r:rr,t:performance.now(),by:m.peer,big:!!d.big})}
@@ -3578,7 +3578,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
 // ===== Monstrens liv stämmer överens (Robin 15:31) =====
 // var 0,4 s skickas livet för skadade lägermonster nära en; mottagaren tar det lägsta, så alla ser samma liv
 {let on=0,t=0;const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(!hero||!Z||typeof room==='undefined'||!room)return r;
- if(!on&&room.on){on=1;try{room.on('mhp',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z||!Array.isArray(d.a))return;for(const e of d.a.slice(0,24)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),h=num(e[1]);const mob=mobs.find(o=>o.cid===cid&&!o.dead);if(mob){fxMobRead(mob,e);if(h>0&&h<mob.hp-.5)mob.hp=h}}},()=>{})}catch(e){}}
+ if(!on&&room.on){on=1;try{room.on('mhp',m=>{const d=m.data||{};if(m.sameTab||!Z||d.z!==Z.z||!riOk(d.ri)||!Array.isArray(d.a))return;for(const e of d.a.slice(0,24)){if(!Array.isArray(e))continue;const cid=String(e[0]||'').slice(0,40),h=num(e[1]);const mob=mobs.find(o=>o.cid===cid&&!o.dead);if(mob){fxMobRead(mob,e);if(h>0&&h<mob.hp-.5)mob.hp=h}}},()=>{})}catch(e){}}
  t-=dt||0;if(t>0)return r;t=.4;if(![...peers.values()].some(q=>!q.bot&&q.z===Z.z&&Math.hypot(q.x-P.x,q.y-P.y)<1800))return r;
  const a=[];for(const m of sphMobsOnly(P.x,P.y,1000)){if(!m.cid||m.dead||(m.hp>=m.mhp&&!combatMask(m)&&!fxPacket(m))||Math.hypot(m.x-P.x,m.y-P.y)>1000)continue;a.push(fxMobSend(m));if(a.length>=24)break}
  if(a.length)room.emit('mhp',{z:Z.z,a}).catch(()=>{})}catch(e){}return r}}
@@ -3634,7 +3634,7 @@ function drBotSwap(b){if(!DR.lead||(b.drSt||0)<4)return;const o=BOTS.find(x=>x!=
   g.fillStyle='rgba(255,40,20,'+(.1+.22*p)+')';g.strokeStyle='rgba(255,'+(80+60*Math.sin(tm*14))+',40,.95)';g.lineWidth=4;g.beginPath();g.ellipse(e.x,e.y,e.r,e.r*.6,0,0,7);g.fill();g.stroke();
   g.fillStyle='rgba(255,120,40,.3)';g.beginPath();g.ellipse(e.x,e.y,e.r*p,e.r*.6*p,0,0,7);g.fill();g.restore()}}}
 {const _u=drUpdate;drUpdate=function(dt,now){const s0=drState();if(s0&&s0.dz)drMeleeCd=Math.max(drMeleeCd,.4);
- if(room&&room.on&&!NA.on){NA.on=1;try{room.on('drac',m=>{if(DR.lead&&m&&m.data&&m.data.id)(DR.acl=DR.acl||{})[String(m.data.id).slice(0,60)]=1},()=>{})}catch(e){}}
+ if(room&&room.on&&!NA.on){NA.on=1;try{room.on('drac',m=>{if(DR.lead&&m&&m.data&&m.data.id&&riOk(m.data.ri))(DR.acl=DR.acl||{})[String(m.data.id).slice(0,60)]=1},()=>{})}catch(e){}}
  _u(dt,now);if(!Z||Z.z!=='drake')return;const s=drState();if(!s)return;const pn=performance.now();
  NA.sq=Math.max(0,NA.sq-dt*2.2);
  // döden: lik som tonar bort
@@ -7627,7 +7627,7 @@ window.__updates={UPD_PATCHES,updNew};
   };
   /* vilka länkar ska finnas just nu: arenamotståndare/duell + gruppmedlemmar
      i samma dungeon-zon */
-  const inDungeon=z=>!!z&&((typeof isDung==='function'&&isDung(z))||(typeof vdz==='function'&&vdz(z)));
+  const inDungeon=z=>!!z&&((typeof isDung==='function'&&isDung(z))||(typeof vdz==='function'&&vdz(z))||(typeof isRaidZ==='function'&&isRaidZ(z))); /* raid-instans: samma party-mesh som dungeon; q.z===Z.z nedan garanterar samma instans */
   const desired=()=>{
    const want=new Map();
    try{
