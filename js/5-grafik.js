@@ -1705,16 +1705,24 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  const _tags=[];
  for(const m of mobs){if(!vis(m,200))continue;const _fa=mobFade(m,tm);if(_fa<=0)continue;
   /* upptäcktsindikator: bara den osynliga spelaren själv ser den (P.stealth
-     är lokal) — ring runt monster nära den krympta aggro-radien (90 px),
-     gul på avstånd, röd när det är på väg att upptäcka dig. */
-  if(P.stealth&&!m.dead&&!m.dummy){const _dd=Math.hypot(m.x-P.x,m.y-P.y);if(_dd<175){const _k=Math.max(0,Math.min(1,(175-_dd)/135));g.save();g.globalAlpha=.35+.6*_k;g.strokeStyle=_dd<95?'#ff3a3a':'#ffd34d';g.lineWidth=2+_k*1.5;g.beginPath();g.ellipse(m.x,m.y+2,(m.r||14)+12+Math.sin(tm*6)*2,((m.r||14)+12)*.45,0,0,7);g.stroke();g.font='800 15px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('?',m.x,m.y-(m.r||14)*2-34);g.fillStyle=_dd<95?'#ff6a6a':'#ffd34d';g.fillText('?',m.x,m.y-(m.r||14)*2-34);g.restore()}}g.save();g.globalAlpha=_fa;const top=m.wb?m.y-150:m.y-m.r*5-14;if((m.hp<m.mhp||m.el)&&!m.arb){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
-  /* invasionsdemoner: namnplatta bara för bossen eller skadad demon (annars
-     täcker plattorna striden); plattor som krockar flyttas uppåt i steg */
-  const _showTag=m.rare&&(!m.dk||m.evb||m.hp<m.mhp);
-  if(_showTag||m.el){let _ty=top-6;for(let _i=0;_i<3;_i++){if(!_tags.some(q=>Math.abs(q.x-m.x)<95&&Math.abs(q.y-_ty)<16))break;_ty-=16}
+     är lokal) — ring runt monster på väg mot upptäcktsradien 2 m (~67 px),
+     gul på avstånd, röd under 100 px när upptäckten är nära. */
+  if(P.stealth&&!m.dead&&!m.dummy){const _dd=Math.hypot(m.x-P.x,m.y-P.y);if(_dd<175){const _k=Math.max(0,Math.min(1,(175-_dd)/108));g.save();g.globalAlpha=.35+.6*_k;g.strokeStyle=_dd<100?'#ff3a3a':'#ffd34d';g.lineWidth=2+_k*1.5;g.beginPath();g.ellipse(m.x,m.y+2,(m.r||14)+12+Math.sin(tm*6)*2,((m.r||14)+12)*.45,0,0,7);g.stroke();g.font='800 15px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('?',m.x,m.y-(m.r||14)*2-34);g.fillStyle=_dd<100?'#ff6a6a':'#ffd34d';g.fillText('?',m.x,m.y-(m.r||14)*2-34);g.restore()}}g.save();g.globalAlpha=_fa;const top=m.wb?m.y-150:m.y-m.r*5-14;
+  /* HP-platta i världen (Robin 2026-12-14): alla levande monster visar
+     namn + nivå + HP-bar, även på fullt liv — förut syntes baren bara på
+     skadade/elit och namnet bara på rare/elit, så vanliga monster såg
+     plattlösa ut. Arenabotar har egen platta i drawMob-wrappern och
+     osynliga monster ska inte avslöjas av en platta. Plattor som
+     krockar flyttas uppåt i steg. */
+  if(!m.dead&&!m.arb&&!m.ai&&!m.stealth){const w=m.wb?160:Math.max(46,m.r*2.6);
+   g.fillStyle='#000c';g.fillRect(m.x-w/2-1,top-1,w+2,8);
+   g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,Math.min(1,m.hp/m.mhp)),6);
+   let _ty=top-6;for(let _i=0;_i<4;_i++){if(!_tags.some(q=>Math.abs(q.x-m.x)<95&&Math.abs(q.y-_ty)<16))break;_ty-=16}
    _tags.push({x:m.x,y:_ty});
-   if(_showTag)tag(m.x,_ty,m.rare+' '+m.lv,m.wb?'#ff5a3a':'#ff8a1e');else tag(m.x,_ty,'Mäster-'+MT[m.t].n.toLowerCase()+' '+m.lv,'#f2d04a')}
-  {const ks=Object.keys(m.db).filter(k=>BFI[k]);if(ks.length){const sz=12,w=ks.length*(sz+2)-2,yy=top-((m.rare||m.el)?24:9);ks.forEach((k,i)=>{const d=m.db[k];if(!d._m||d.t>d._m)d._m=d.t;bfDraw(g,m.x-w/2+sz/2+i*(sz+2),yy,sz,{k,t:d.t,max:d._m})})}}g.restore();}
+   if(m.rare)tag(m.x,_ty,m.rare+' '+m.lv,m.wb?'#ff5a3a':'#ff8a1e');
+   else if(m.el)tag(m.x,_ty,'Mäster-'+MT[m.t].n.toLowerCase()+' '+m.lv,'#f2d04a');
+   else tag(m.x,_ty,MT[m.t].n+' '+m.lv,'#f3ead8',null,'700 12px "Alegreya Sans",sans-serif')}
+  {const ks=Object.keys(m.db).filter(k=>BFI[k]);if(ks.length){const sz=12,w=ks.length*(sz+2)-2,yy=top-24;ks.forEach((k,i)=>{const d=m.db[k];if(!d._m||d.t>d._m)d._m=d.t;bfDraw(g,m.x-w/2+sz/2+i*(sz+2),yy,sz,{k,t:d.t,max:d._m})})}}g.restore();}
  /* v208 · loot-labels: samlas här (urval/dekollision/underHud/LBL/_ly/_lw som förut) men
     RITAS i overlay-passet efter namnplattor och stridstexter — se lootLbl-loopen nedan.
     Nedtrycknings-hacket är borttaget: y=l.y+8 alltid, så labeln hoppar inte när hjälten

@@ -1412,7 +1412,7 @@ arSpawnBot=function(Zn,bo){const D=bo.pve?arPveD(bo.pve):(ABD[bo.dk]||ABD.normal
 // boten måste ha minst 1 poäng i den raden (arBotBuild) för att använda förmågan
 function abDist(m){return Math.hypot(P.x-m.x,P.y-m.y)}
 function abHitP(m,d,o){o=o||{};if(P.dead>0)return 0;if(!losClear(m.x,m.y,P.x,P.y))return 0;if(o.ab!==0&&d>m.base*1.05)d*=(S.abm||1);if(!o.nocrit&&Math.random()<(S.crit||.05)){d*=2;fxMark(P,'crit');if(!SETG.lowfx)addShake(3);pop(P.x+(Math.random()-.5)*20,P.y-100,'Kritisk!','#ffd34d')}const was=P.hp;const died=hurtP(d*(o.k||1),false,'arb');if(P.hp<was&&o.deb)applyPDeb(o.deb);return died}
-function abShot(m,k,spd,dmg,col,o){let tx=P.x,ty=P.y-12;if(m.D&&m.D.sm>=2){const t=Math.hypot(P.x-m.x,P.y-m.y)/spd;tx+=(m._pvx||0)*t*.85;ty+=(m._pvy||0)*t*.85}const a=Math.atan2(ty-(m.y-30),tx-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
+function abShot(m,k,spd,dmg,col,o){let tx=P.stealth&&m._lkx!=null?m._lkx:P.x,ty=(P.stealth&&m._lky!=null?m._lky:P.y)-12;if(!P.stealth&&m.D&&m.D.sm>=2){const t=Math.hypot(P.x-m.x,P.y-m.y)/spd;tx+=(m._pvx||0)*t*.85;ty+=(m._pvy||0)*t*.85}const a=Math.atan2(ty-(m.y-30),tx-m.x)+(o&&o.spread||0);BSH.push({x:m.x+Math.cos(a)*18,y:m.y-30+Math.sin(a)*18,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,k,dmg,col,l:1.6,big:o&&o.big,deb:o&&o.deb,a})}
 function abPose(m,k,dur){m.lk.pa=k;m.paT=performance.now()+dur*1000;m._paK=null;m._paS=null}
 const ABS={
  krigare:[['Storma',10,(m,d)=>d>160&&d<380,m=>{const a=Math.atan2(P.y-m.y,P.x-m.x);m.dash={a,t:.32,hit:0,sp:900};pop(m.x,m.y-80,'Storma!','#ffb1a1')},3],
@@ -1422,8 +1422,8 @@ const ABS={
   ['Exekvera',12,(m,d)=>d<80&&P.hp<S.mhp*.35,m=>{m.swing=.3;abHitP(m,m.base*2.6);pop(m.x,m.y-80,'Exekvera!','#ff5a3a')},2,'burst'],
   ['Sköldblock',18,(m,d)=>m.hp<m.mhp*.5,m=>{m.shield=Math.max(m.shield||0,3);pop(m.x,m.y-80,'Sköldblock','#c8d8e8')},3]],
  paladin:[['Gudomlig sköld',60,(m,d)=>m.hp<m.mhp*(m.D.sm>=2?.35:.22),m=>{m.shield=4;m.lk.ds=1;abPose(m,'gs',.5);pop(m.x,m.y-90,'Gudomlig sköld','#ffe08a')},1],
-  ['Rättvisans hammare',14,(m,d)=>d<300,m=>{abPose(m,'hj',.45);hjFx(P.x,P.y,P.r||14);setTimeout(()=>{if(!m.dead&&P.dead<=0){applyPDeb('stun');abHitP(m,m.base*.8)}},350)},0,'cc'],
-  ['Domens slag',8,(m,d)=>d<420,m=>{abPose(m,'hj',.45);const j={x0:m.x,y0:m.y-40,tg:P,tx:P.x,ty:P.y,t:0,dur:Math.max(.12,Math.min(.45,abDist(m)/950)),dmg:0,own:0,hit:0,ht:0};DJ.push(j);setTimeout(()=>{if(!m.dead&&P.dead<=0){P.unav=1;abHitP(m,m.base*1.6);P.unav=0}},j.dur*1000)},2,'burst'],
+  ['Rättvisans hammare',14,(m,d)=>d<300,m=>{abPose(m,'hj',.45);hjFx(P.x,P.y,P.r||14);setTimeout(()=>{if(!m.dead&&P.dead<=0&&!P.stealth){applyPDeb('stun');abHitP(m,m.base*.8)}},350)},0,'cc'],
+  ['Domens slag',8,(m,d)=>d<420,m=>{abPose(m,'hj',.45);const j={x0:m.x,y0:m.y-40,tg:P,tx:P.x,ty:P.y,t:0,dur:Math.max(.12,Math.min(.45,abDist(m)/950)),dmg:0,own:0,hit:0,ht:0};DJ.push(j);setTimeout(()=>{if(!m.dead&&P.dead<=0&&(!P.stealth||Math.hypot(P.x-j.tx,P.y-j.ty)<90)){P.unav=1;abHitP(m,m.base*1.6);P.unav=0}},j.dur*1000)},2,'burst'],
   ['Heligt ljus',12,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.3);const v=m.mhp*.18*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a');if(abDist(m)<115)abHitP(m,m.base*.9)},3,'heal'],
   ['Konsekrering',10,(m,d)=>d<140,m=>{fxAdd({k:'ring',x:m.x,y:m.y,r:145,c:'#ffe08a',t:.6,m:.6});if(abDist(m)<150)abHitP(m,m.base*1,{deb:'burn'});pop(m.x,m.y-80,'Konsekrering','#ffe08a')},2],
   ['Läkande hand',9,(m,d)=>m.hp<m.mhp*.7,m=>{abPose(m,'hl',1);const v=m.mhp*.12*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},0,'heal']],
@@ -1473,11 +1473,11 @@ function botStep(m,nx,ny){const r=m.r||14;
 // fastnat bot: gå via grindmynningen på spelarens sida (om spelaren står i ett spawnrum),
 // annars mot arenans mitt — alltid öppen yta. Annars stampar boten i grindstolpen för evigt,
 // eftersom den siktar rakt på spelaren genom hörnet.
-function botUnstuck(m){const px=P.x/T;
+function botUnstuck(m){const px=(P.stealth&&m._srchX!=null?m._srchX:P.x)/T;
  if(px<5){m.wpx=4.5*T;m.wpy=15.5*T}else if(px>25){m.wpx=25.5*T;m.wpy=15.5*T}
  else{m.wpx=15*T;m.wpy=15*T}m.wpT=3}
 /* arenabotens osynlighet: samma regler som spelaren — bryts av skada/attack
-   (45 s nedkylning), rullning eller upptäckt <40 px (2 s), gång −20 %,
+   (45 s nedkylning), rullning eller upptäckt inom 2 m/~67 px (2 s), gång −20 %,
    första slaget Bakhåll med dubbel skada. Ingen pop/text vid kastet. */
 function abStealthBreak(m,reason){if(!m.stealth)return false;m.stealth=0;if(m.lk)delete m.lk.st;m.cd=m.cd||{};m.cd['Osynlighet']=reason==='attack'||reason==='damage'?45:2;return true}
 function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);m.spin=Math.max(0,m.spin-dt);m.hit-=dt;m.lunge-=dt;
@@ -1491,38 +1491,52 @@ function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);
  if(m.dash){const q=m.dash;q.t-=dt;const s=q.sp*dt,nx=m.x+Math.cos(q.a)*s,ny=m.y+Math.sin(q.a)*s;if(!botStep(m,nx,ny))q.t=0;if(!q.hit&&abDist(m)<55){q.hit=1;abHitP(m,m.base*(q.dmg||1),{deb:q.dmg?null:'stun'})}if(q.t<=0)m.dash=null;return}
  if(m.ib>0){m.ib-=dt;m.lk.ib=Math.max(0,m.ib);if(m.ib<=0)delete m.lk.ib;return}
  if(db.stun||db.freeze)return;
- const d=abDist(m),dx=P.x-m.x,dy=P.y-m.y,ang=Math.atan2(dy,dx);m.face=ang;
- if(m.stealth&&d<40&&abStealthBreak(m,'proximity'))pop(m.x,m.y-80,'Upptäckt!','#ffd34d');
+ const d=abDist(m),dx=P.x-m.x,dy=P.y-m.y,ang=Math.atan2(dy,dx);
+ /* osynlig spelare (Robin 2026-12-14): boten ser inte spelaren alls — den
+    tappar målet, söker vid senast sedda positionen och upptäcker bara inom
+    2 m (~67 px, samma regel som monster/spelare). AoE och projektiler som
+    redan är i flykt kan fortfarande träffa och bryta osynligheten. */
+ if(P.stealth&&d<67&&stealthBreak('proximity'))pop(P.x,P.y-72,'Upptäckt!','#ffd34d');
+ const blind=!!P.stealth;
+ if(!blind){m._lkx=P.x;m._lky=P.y;m._blind=0;m.face=ang}
+ else{if(m._lkx==null){m._lkx=15*T;m._lky=15*T}
+  if(!m._blind){m._blind=1;m._srchX=m._lkx;m._srchY=m._lky;m._srchT=0;m.cast=null;delete m.lk.pa}}
+ if(m.stealth&&d<67&&abStealthBreak(m,'proximity'))pop(m.x,m.y-80,'Upptäckt!','#ffd34d');
  // reagera på spelaren
- const sw=P.swc||0,pr=(CL[hero.cls]&&CL[hero.cls].rng||60)+50;if(sw!==m.lsw){m.lsw=sw;if(m.stealth){}else if(d<pr&&Math.random()<D.re){if(C.mel&&m.parCd<=0&&Math.random()<.6)abParry(m);else abRoll(m,ang+(Math.random()<.5?1.6:-1.6))}}
- const ac=P.acd||[];for(let i=0;i<ac.length;i++){if(!m.stealth&&(ac[i]||0)>(m.lac[i]||0)+.5&&Math.random()<D.re*.8&&d<420){if(!abRoll(m,ang+Math.PI+(Math.random()-.5)*1.4)&&C.mel)abParry(m)}m.lac[i]=ac[i]||0}
- if(D.sm>=1&&!m.stealth)for(const s of shots){if(s.rm||s._seen)continue;const sd=Math.hypot(s.x-m.x,s.y-m.y);if(sd<170){s._seen=1;const toward=(m.x-s.x)*s.vx+(m.y-s.y)*s.vy>0;if(toward&&Math.random()<D.re){const sa=Math.atan2(s.vy,s.vx);abRoll(m,sa+(Math.random()<.5?1.57:-1.57))}}}
+ const sw=P.swc||0,pr=(CL[hero.cls]&&CL[hero.cls].rng||60)+50;if(sw!==m.lsw){m.lsw=sw;if(m.stealth||blind){}else if(d<pr&&Math.random()<D.re){if(C.mel&&m.parCd<=0&&Math.random()<.6)abParry(m);else abRoll(m,ang+(Math.random()<.5?1.6:-1.6))}}
+ const ac=P.acd||[];for(let i=0;i<ac.length;i++){if(!m.stealth&&!blind&&(ac[i]||0)>(m.lac[i]||0)+.5&&Math.random()<D.re*.8&&d<420){if(!abRoll(m,ang+Math.PI+(Math.random()-.5)*1.4)&&C.mel)abParry(m)}m.lac[i]=ac[i]||0}
+ if(D.sm>=1&&!m.stealth&&!blind)for(const s of shots){if(s.rm||s._seen)continue;const sd=Math.hypot(s.x-m.x,s.y-m.y);if(sd<170){s._seen=1;const toward=(m.x-s.x)*s.vx+(m.y-s.y)*s.vy>0;if(toward&&Math.random()<D.re){const sa=Math.atan2(s.vy,s.vx);abRoll(m,sa+(Math.random()<.5?1.57:-1.57))}}}
  for(const z of (typeof PZ!=='undefined'?PZ:[]))if(!m.stealth&&z.t>0&&Math.hypot(m.x-z.x,(m.y-z.y)/.62)<z.r&&D.sm>=1&&Math.random()<dt*2)abRoll(m,Math.atan2(m.y-z.y,m.x-z.x));
  // smart AI (Svår): upptäck spelarens heal, spåra hastighet, ducka sikte
- if(D.sm>=2){const php=m._php==null?P.hp:m._php;if(P.hp-php>S.mhp*.08)m._healT=2;m._php=P.hp;m._healT=Math.max(0,(m._healT||0)-dt);
+ if(D.sm>=2&&!blind){const php=m._php==null?P.hp:m._php;if(P.hp-php>S.mhp*.08)m._healT=2;m._php=P.hp;m._healT=Math.max(0,(m._healT||0)-dt);
   const ivx=(P.x-(m._ppx==null?P.x:m._ppx))/Math.max(dt,.001),ivy=(P.y-(m._ppy==null?P.y:m._ppy))/Math.max(dt,.001);m._pvx=(m._pvx||0)*.7+ivx*.3;m._pvy=(m._pvy||0)*.7+ivy*.3;m._ppx=P.x;m._ppy=P.y;
   if(typeof AIM!=='undefined'&&AIM&&d<440){m._aimT=(m._aimT||0)+dt;if(m._aimT>.45&&abRoll(m,ang+(Math.random()<.5?1.57:-1.57)))m._aimT=0}else m._aimT=0}
  // pågående besvärjelse
  if(m.cast){m.cast.t-=dt;m.lk.pa='hj';if(m.cast.t<=0){const c=m.cast;m.cast=null;delete m.lk.pa;c.go(m)}return}
  // förmågor
- if(m.gcd<=0&&!m.stealth){const skC=S.mmp*.05,baseKit=m.kit5||ABS[m.cls],kit=D.sm>=2&&m.hp<m.mhp*.45?[...baseKit].sort((a,b)=>(b[5]==='heal')-(a[5]==='heal')):baseKit;for(const [n,cd,cond,run,row,tag] of kit){if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(D.sm>=2&&tag){m._rdy=m._rdy||{};m._rdy[n]=(m._rdy[n]||0)+dt;const win=tag==='burst'?(P.hp<S.mhp*.45||P.db.stun||P.db.freeze||m.hp<m.mhp*.25||(m._healT>0&&P.hp<S.mhp*.7)):tag==='cc'?((m._healT>0)||P.hp<S.mhp*.35||m.hp<m.mhp*.3||(typeof AIM!=='undefined'&&!!AIM)):true;if(!win&&m._rdy[n]<12)continue;if(tag==='cc'&&(buffV('immune')||buffV('pimm')))continue}if(cond(m,d)){m.cd[n]=cd*(D.sm===0?1.4:(D.cdm||1));m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;if(m._rdy)m._rdy[n]=0;run(m);m.swing=Math.max(m.swing,.25);return}}}
+ if(m.gcd<=0&&!m.stealth){const skC=S.mmp*.05,baseKit=m.kit5||ABS[m.cls],kit=D.sm>=2&&m.hp<m.mhp*.45?[...baseKit].sort((a,b)=>(b[5]==='heal')-(a[5]==='heal')):baseKit;for(const [n,cd,cond,run,row,tag] of kit){if(blind&&tag!=='heal'&&!['Osynlighet','Sköldblock','Gudomlig sköld','Isblock','Undanflykt','Kraftord: Barriär','Föryngring'].includes(n))continue;if((m.cd[n]||0)>0)continue;if((m.mp||0)<skC)break;if(D.sm===0&&Math.random()<.5)continue;if(row!=null&&arBotTalR(m,row)<1)continue;if(D.sm>=2&&tag){m._rdy=m._rdy||{};m._rdy[n]=(m._rdy[n]||0)+dt;const win=tag==='burst'?(P.hp<S.mhp*.45||P.db.stun||P.db.freeze||m.hp<m.mhp*.25||(m._healT>0&&P.hp<S.mhp*.7)):tag==='cc'?((m._healT>0)||P.hp<S.mhp*.35||m.hp<m.mhp*.3||(typeof AIM!=='undefined'&&!!AIM)):true;if(!win&&m._rdy[n]<12)continue;if(tag==='cc'&&(buffV('immune')||buffV('pimm')))continue}if(cond(m,blind?Math.hypot(m._lkx-m.x,m._lky-m.y):d)){m.cd[n]=cd*(D.sm===0?1.4:(D.cdm||1));m.gcd=D.gcd||1;m.mp=(m.mp||0)-skC;if(m._rdy)m._rdy[n]=0;run(m);m.swing=Math.max(m.swing,.25);return}}}
  // rörelse
  m.strT-=dt;if(m.strT<=0){m.strT=1+Math.random()*1.5;m.str=-m.str}
  const sp=m.sp*(db.slow?.5:1)*(m.stealth?.8:1);let mx=0,my=0,wantMove=false;
- if(C.mel){if(m.stealth){if(d>58){mx=dx/d;my=dy/d;wantMove=true}}else if(D.sm>=2&&d<160){const bx=P.x-Math.cos(P.face)*46,by=P.y-Math.sin(P.face)*46,bd=Math.hypot(bx-m.x,by-m.y);if(bd>16){mx=(bx-m.x)/bd;my=(by-m.y)/bd;wantMove=true}}else if(d>58){mx=dx/d;my=dy/d;wantMove=true}else if(D.sm>=1){mx=-dy/d*.35*m.str;my=dx/d*.35*m.str}}
+ if(blind){m._srchT=(m._srchT||0)-dt;const sd=Math.hypot(m._srchX-m.x,m._srchY-m.y);
+  if(sd<26||m._srchT<=0){for(let i=0;i<8;i++){const a=Math.random()*6.283,r=60+Math.random()*170,nx=m._lkx+Math.cos(a)*r,ny=m._lky+Math.sin(a)*r;
+    if(!blocked(nx,ny,m.r||14)){m._srchX=nx;m._srchY=ny;break}}m._srchT=1.6+Math.random()*1.4}
+  const sx2=m._srchX-m.x,sy2=m._srchY-m.y,sl=Math.hypot(sx2,sy2)||1;
+  if(sl>18){mx=sx2/sl;my=sy2/sl;wantMove=true;m.face=Math.atan2(sy2,sx2)}}
+ else if(C.mel){if(m.stealth){if(d>58){mx=dx/d;my=dy/d;wantMove=true}}else if(D.sm>=2&&d<160){const bx=P.x-Math.cos(P.face)*46,by=P.y-Math.sin(P.face)*46,bd=Math.hypot(bx-m.x,by-m.y);if(bd>16){mx=(bx-m.x)/bd;my=(by-m.y)/bd;wantMove=true}}else if(d>58){mx=dx/d;my=dy/d;wantMove=true}else if(D.sm>=1){mx=-dy/d*.35*m.str;my=dx/d*.35*m.str}}
  else{const want=D.sm>=1?280:220;if(m.flee>0||d<want-60){mx=-dx/d;my=-dy/d;wantMove=true}else if(d>want+60){mx=dx/d;my=dy/d;wantMove=true}mx+=-dy/d*.6*m.str;my+=dx/d*.6*m.str}
  // fastnat i väggen? mät förflyttning sedan förra framen; bara när boten vill närma sig/fly.
  // Waypointen avbryts i anfallsavstånd igen, så boten inte går ifrån spelaren.
  const moved=Math.hypot(m.x-(m._lx===undefined?m.x:m._lx),m.y-(m._ly===undefined?m.y:m._ly));m._lx=m.x;m._ly=m.y;
  if(moved>.5||!wantMove)m._stuck=0;else m._stuck=(m._stuck||0)+dt;
  if(m._stuck>1.2&&!(m.wpT>0)){botUnstuck(m);m._stuck=0}
- if(m.wpT>0){m.wpT-=dt;const inR=C.mel?d<=58:(d>=(D.sm>=1?280:220)-60&&d<=(D.sm>=1?280:220)+60);
+ if(m.wpT>0){m.wpT-=dt;const inR=!blind&&(C.mel?d<=58:(d>=(D.sm>=1?280:220)-60&&d<=(D.sm>=1?280:220)+60));
   if(inR||m.wpT<=0)m.wpT=0;
   else{const wx=m.wpx-m.x,wy=m.wpy-m.y,wl=Math.hypot(wx,wy)||1;
    if(wl<30)m.wpT=0;else botStep(m,m.x+wx/wl*sp*dt,m.y+wy/wl*sp*dt)}}
  if(!(m.wpT>0)&&(mx||my)){const l=Math.hypot(mx,my)||1;if(!botStep(m,m.x+mx/l*sp*dt,m.y+my/l*sp*dt))m.str=-m.str}
  // vanliga attacker
- if(m.acd<=0){const hs=S.haste||1;if(C.mel&&d<70){const dual=m.cls==='rogue',mult=m.stealth?2:1;if(m.stealth){pop(m.x,m.y-80,'Bakhåll!','#d6d6e6');abStealthBreak(m,'attack')}m.acd=C.cd*(dual?1.4:1)/hs*(D.acd||1);m.swing=dual?.34:.25;m.lunge=.2;abHitP(m,m.base*mult);if(dual)abHitP(m,m.base*.4*mult)}else if(C.rng&&d<460){m.acd=C.cd/hs*(D.acd||1);m.swing=.25;abShot(m,m.cls==='jagare'?'pil':'bolt',m.cls==='jagare'?640:480,m.base*.9,C.col)}}}
+ if(m.acd<=0&&!blind){const hs=S.haste||1;if(C.mel&&d<70){const dual=m.cls==='rogue',mult=m.stealth?2:1;if(m.stealth){pop(m.x,m.y-80,'Bakhåll!','#d6d6e6');abStealthBreak(m,'attack')}m.acd=C.cd*(dual?1.4:1)/hs*(D.acd||1);m.swing=dual?.34:.25;m.lunge=.2;abHitP(m,m.base*mult);if(dual)abHitP(m,m.base*.4*mult)}else if(C.rng&&d<460){m.acd=C.cd/hs*(D.acd||1);m.swing=.25;abShot(m,m.cls==='jagare'?'pil':'bolt',m.cls==='jagare'?640:480,m.base*.9,C.col)}}}
 {const _ai=mobAI;mobAI=function(m,dt){if(m&&m.ai)return arBotAI(m,dt);return _ai.apply(this,arguments)}}
 // spelarens träffar: botten kan parera, blockera och undvika med rullning
 {const _hb=hitMob;hitMob=function(m,d,o){if(m&&m.ai&&m.stealth&&!m.dead&&o&&o.dot)abStealthBreak(m,'damage');if(!m||!m.ai||m.dead||(o&&(o.dot||o.ub)))return _hb.apply(this,arguments);
@@ -1734,7 +1748,7 @@ function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(
 function urLos(a,b){const n=10;for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(solid(x,y))return false}return true}
 function urAggro(m){if(m.aggro)return;m.aggro=1;for(const o of mobs)if(o!==m&&o.vm&&!o.dead&&!o.aggro&&Math.hypot(o.x-m.x,o.y-m.y)<200&&urLos(o,m)){o.aggro=1}}
 {const _ai=mobAI;mobAI=function(m,dt){if(!m||!m.vm||m.ai)return _ai.apply(this,arguments);
- const d=Math.hypot(P.x-m.x,P.y-m.y);if(!m.aggro){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.t<=0)delete m.db[k]}if(P.dead<=0&&d<(P.stealth?60:(m.ub?150:125))&&urLos(m,P))urAggro(m);
+ const d=Math.hypot(P.x-m.x,P.y-m.y);if(!m.aggro){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.t<=0)delete m.db[k]}if(P.dead<=0&&d<(P.stealth?67:(m.ub?150:125))&&urLos(m,P))urAggro(m);
   else{if(m.pat){m.pp=m.pp||0;const tx=m.pp?m.pat[0]:m.hx,ty=m.pp?m.pat[1]:m.hy,dd=Math.hypot(tx-m.x,ty-m.y);if(dd<8)m.pp=1-m.pp;else move(m,(tx-m.x)/dd*m.sp*.35*dt,(ty-m.y)/dd*m.sp*.35*dt,1)}return}}
  if(P.dead>0){m.aggro=0;return _ai.apply(this,arguments)}
  if(m.flyT>0){m.flyT-=dt;return}

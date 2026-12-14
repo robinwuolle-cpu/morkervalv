@@ -35,12 +35,18 @@ function stealthAlly(q){try{if(!q)return false;
  try{if(typeof laEnemy==='function'&&laEnemy(q))return false}catch(e){}
  try{if(typeof gwOn==='function'&&gwOn(q))return false}catch(e){}
  return!!((typeof inParty==='function'&&inParty(q.id))||(q.gn&&hero&&hero.guild&&q.gn===hero.guild.n))}catch(e){return false}}
-function stealthHiddenPeer(q){return!!(q&&q.lk&&q.lk.st&&!q.dead&&!stealthAlly(q))}
-/* upptäckt på nära håll: går man rakt in i ett monster/en motståndare
-   (<40 px) bryts osynligheten. AoE/skada bryter via hurtP som förut. */
+function stealthHiddenPeer(q){if(!(q&&q.lk&&q.lk.st&&!q.dead&&!stealthAlly(q)))return false;
+ /* inom 2 m (~67 px) ses den osynliga ändå (Robin 2026-12-14) — samma
+    radie som bryter osynligheten i stealthTick, så figuren/namnplattan
+    dyker upp direkt även innan motståndarens klient hunnit bryta den. */
+ try{if(Math.hypot(q.x-P.x,q.y-P.y)<67)return false}catch(e){}
+ return true}
+/* upptäckt på nära håll (Robin 2026-12-14): inom 2 m (~67 px, hjälten
+   ~60 px ≈ 1,8 m) ses den osynliga av monster och motståndare och
+   osynligheten bryts. AoE/skada bryter via hurtP som förut. */
 function stealthTick(){if(!P.stealth||P.dead>0)return;
- for(const m of mobs){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-P.x,m.y-P.y)<40){if(stealthBreak('proximity')){pop(P.x,P.y-72,'Upptäckt!','#ffd34d');m.aggro=1}return}}
- for(const q of peers.values()){if(enemyPeer(q)&&Math.hypot(q.x-P.x,q.y-P.y)<40){if(stealthBreak('proximity'))pop(P.x,P.y-72,'Upptäckt!','#ffd34d');return}}}
+ for(const m of mobs){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-P.x,m.y-P.y)<67){if(stealthBreak('proximity')){pop(P.x,P.y-72,'Upptäckt!','#ffd34d');m.aggro=1}return}}
+ for(const q of peers.values()){if(enemyPeer(q)&&Math.hypot(q.x-P.x,q.y-P.y)<67){if(stealthBreak('proximity'))pop(P.x,P.y-72,'Upptäckt!','#ffd34d');return}}}
 function actBreak(){P.lastAct=performance.now();stealthBreak('attack');if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
 function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();
  /* siktad ranged-attack: aimT-markmål (som v177:s aimT-spells) — närmaste fiende vid

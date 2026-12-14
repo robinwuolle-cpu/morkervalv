@@ -17,7 +17,7 @@ function mobAI(m,dt){const b=MT[m.t],db=m.db;m.acd-=dt;m.hit-=dt;m.lunge-=dt;
  if(m.aff==='blod'&&m.hp<m.mhp)m.hp=Math.min(m.mhp,m.hp+m.mhp*.02*dt);
  if(db.stun||db.freeze)return;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,sp=m.sp*(db.slow?.5:1);
  if(db.fear){move(m,-dx/d*sp*dt,-dy/d*sp*dt,1);return}
- const aggroR=P.stealth?90:m.aggro?520:310;
+ const aggroR=P.stealth?67:m.aggro?520:310; /* 2 m: samma upptäcktsradie som stealthTick */
  /* flykt: djur (beast) under 20 % HP springer från dig i stället för att slåss till döden */
  if(b.beast&&!m.boss&&!m.wb&&!m.raidb&&!m.rare&&m.hp<m.mhp*.2&&P.dead<=0&&d<aggroR){move(m,-dx/d*sp*1.3*dt,-dy/d*sp*1.3*dt,1);return}
  /* enrage: bossar/rare/världsbossar under 20 % HP slår 30 % hårdare (en gång) */

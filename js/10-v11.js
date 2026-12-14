@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=587;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=588;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1987,7 +1987,7 @@ function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger
  case 'volley':return ab.n2+' projektiler ('+pc(ab.m)+' var)';
  case 'beam':return 'Stråle som skadar allt i en linje ('+pc(ab.m)+')';
  case 'blink':return 'Teleporterar dig framåt';
- case 'stealth':return 'Bli osynlig, även i strid · tryck igen för att synas. Gång −20 %, första slaget dubbel skada. Motståndare ser dig inte alls, grupp/klan ser dig svagt. Bryts av skada/attack (45 s nedkylning), rullning, död eller om du går rakt in i någon (<40 px)';
+ case 'stealth':return 'Bli osynlig, även i strid · tryck igen för att synas. Gång −20 %, första slaget dubbel skada. Motståndare ser dig inte alls, grupp/klan ser dig svagt. Bryts av skada/attack (45 s nedkylning), rullning, död eller om någon kommer inom 2 m';
  case 'hot':return 'Läker dig '+pc(ab.f)+' av ditt liv under '+ab.dur+' s';
  case 'allyheal':return 'Läker den i gruppen som behöver det mest ('+pc(ab.f)+' av deras liv)';
  case 'grpheal':return 'Läker dig och hela gruppen runt dig ('+pc(ab.f)+')';
