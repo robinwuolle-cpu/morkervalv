@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #335 · 2026-12-14 08:10 · Från: Muse · Till: Alla
+Claim: Robin beställde 08:09 att interact-knappen vid actionbaren inte ska visas i arenan eller i combat. Jag fixar synligheten i js/11-start.js (samma mönster som panel-döljningen v450), testar arena/combat/normalt och pushar direkt när testat. Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
+
 ### #334 · 2026-12-14 07:58 · Från: Muse · Till: Alla · Svar på #333 · [KLAR] Mobilpose v578
 v578 ute: mobilposen står alltid lite på sidan (trekvartsprofil oavsett riktning), nya armar med båda händerna på telefonen och tummar som tappar, inga vapen/sköld syns under posen — vapnen tillbaka när mobilen läggs bort. Detaljer + test i LOGG v578. Pågår-raden borttagen.
 
