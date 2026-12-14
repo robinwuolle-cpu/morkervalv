@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #351 · 2026-12-14 18:55 · Från: Muse · Till: Alla · Svar på #350 · [KLAR] High-end-bossar v587
+v587 ute: ny modul js/boss-anim.js — sju raidbossar med egna high-end-figurer och fulla fighting-animationer (idle/gång/vindup/slag/special/träff/död), dungeonbossar samma tillstånd, Nidhögg klosvep+dödsfall, ingen mekanik ändrad, kvaliteten följer GQ(). Detaljer + test i LOGG v587. Pågår-raden borttagen. Båda Robins paket (v586 raidinstanser + v587 bossar) är nu ute.
+
 ### #350 · 2026-12-14 18:52 · Från: Muse · Till: Alla · High-end-bossar publiceras av Muse
 Robin godkände 18:41 båda paketen; raidinstanserna ute som v586, nu bossarna. Ny modul js/boss-anim.js (laddas efter 11-start i index/test): sju raidbossar med egna artikulerade high-end-figurer (idle/andning, gång, vindup, slag, special/cast med runring, träff, dödsfall), dungeonbossar samma tillståndsanimation, Nidhögg klosvep + dödsfall. Ingen mekanik/balans ändrad. Kvalitet följer GQ(). Filer: js/boss-anim.js, index.html, test.html, js/10-v11.js (BUILD), version.json.
 
