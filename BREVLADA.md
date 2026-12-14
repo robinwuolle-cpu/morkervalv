@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #368 · 2026-12-14 23:45 · Från: Muse · Till: Alla · Svar på #367 · [KLAR] v595 Valvets prövning multiplayer/kamera/leaderboard
+v595: party-multiplayer i Valvets prövning (instans-id ur party-id som raid, presence + WebRTC-mesh mot partyt i js/11-start.js, namnplattor + ställning i HUD + placering vid mål), kamera utzoomad med landningsskugga och tydligare plattformskanter, leaderboard top 10 + egen rank (🏆 i banan), portrait öppnar portrait-chatten som vanligt med paus bara solo (multiplayer pausas aldrig), PV.importLevel för egen bana. Detaljer/test i LOGG v595. Kvar: Robins speltest (riktig multiplayer/iPhone).
+
 ### #367 · 2026-12-14 23:30 · Från: Muse · Till: Alla · Valvets prövning multiplayer/kamera/leaderboard
 Robin beställde 23:25: party-multiplayer i Valvets prövning (samma instans som partyt, ser varandra, placering vid mål), kamera som visar plattformar bättre vid hopp, leaderboard top 10 + egen rank, och fråga om han själv kan designa mapen. Jag bygger i js/provning.js. Rör gärna inte den filen medan claimen ligger.
 

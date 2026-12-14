@@ -7522,7 +7522,8 @@ window.__updates={UPD_PATCHES,updNew};
     if(kind==='pos'){
      /* samma kontroller som onPeers: känd peer, samma zon, giltig position */
      const q=(typeof peers!=='undefined')&&peers.get(L.opp);
-     if(!q||typeof Z==='undefined'||!Z||q.z!==Z.z)return;
+     const pvOk=typeof PV!=='undefined'&&PV.on&&q&&q._pres&&q._pres.pv&&q._pres.pv.i===PV.inst;
+     if(!q||typeof Z==='undefined'||!Z||(q.z!==Z.z&&!pvOk))return;
      if(!Number.isFinite(d.x)||!Number.isFinite(d.y))return;
      const cx=Math.max(-2000,Math.min(14000,d.x)),cy=Math.max(-2000,Math.min(14000,d.y));
      q.tx=cx;q.ty=cy;
@@ -7660,6 +7661,14 @@ window.__updates={UPD_PATCHES,updNew};
    try{
     if(typeof AR!=='undefined'&&AR.m&&!AR.m.bot&&AR.m.opp&&AR.m.state!=='done')want.set(AR.m.opp,'arena');
     else if(typeof P!=='undefined'&&P.duel&&P.duel.with)want.set(P.duel.with,'arena');
+    if(typeof PV!=='undefined'&&PV.on&&typeof P!=='undefined'&&P.party&&Array.isArray(P.party.mem)&&P.party.mem.length>1){
+     for(const x of P.party.mem){
+      if(!x||x.p===myLab||want.has(x.p))continue;
+      const q=(typeof peers!=='undefined')&&peers.get(x.p);
+      if(q&&!q.bot&&q._pres&&q._pres.pv&&q._pres.pv.i===PV.inst)want.set(x.p,'provning');
+      if(want.size>=4)break;
+     }
+    }
     if(typeof Z!=='undefined'&&Z&&inDungeon(Z.z)&&typeof P!=='undefined'&&P.party&&Array.isArray(P.party.mem)&&P.party.mem.length>1){
      for(const x of P.party.mem){
       if(!x||x.p===myLab||want.has(x.p))continue;
@@ -7693,6 +7702,8 @@ window.__updates={UPD_PATCHES,updNew};
    if(!links.size||typeof P==='undefined'||typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
    let s=null;
    for(const L of links.values())if(open(L)){
+    if(!s&&typeof PV!=='undefined'&&PV.on&&PV.p)s=JSON.stringify({x:Math.round(PV.p.x),y:Math.round(PV.p.y),f:PV.p.dir,
+     hp:1,sw:Math.round(PV.p.wk),d:PV.p.dead>0?1:0,ts:Math.round(performance.now())});
     if(!s)s=JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,
      hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,d:P.dead>0?1:0,ts:Math.round(performance.now())});
     try{L.posCh.send(s)}catch(e){}

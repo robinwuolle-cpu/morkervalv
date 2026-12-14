@@ -1,4 +1,8 @@
-/* Mörkervalv · Valvets prövning (v594, Muse)
+/* Mörkervalv · Valvets prövning (v594+, Muse)
+   v595 (Robin 23:25): party-multiplayer (instans-id ur party-id, presence +
+   WebRTC-mesh mot partyt, placering vid mål), kamera utzoomad med
+   landningsskugga och tydligare plattformskanter, leaderboard top 10 +
+   egen rank. Egen bana: LEVELS är datadriven — se PV.importLevel nedan.
    Integrerad 2D-plattformszon. Bygger vidare på ChatGPT:s fristående
    plattformsmotor (valvets-provning.html) men körs inne i spelet:
    portal i Kronstad -> sidovy, befintlig karaktärsrenderare (drawHero),
@@ -11,7 +15,7 @@
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0};
+const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0,inst:'',peers:{},place:0,lb:null,presT:0,view:.82};
 window.PV=PV;
 
 /* ---------- banor (datadrivna, förberedda för fler) ---------- */
@@ -57,6 +61,21 @@ const LEVELS=[{id:'skog',n:'Förtrollade skogen',make:L1},
  {id:'oar',n:'Flytande öar',locked:true},
  {id:'is',n:'Isberget',locked:true}];
 PV.LEVELS=LEVELS;
+/* Egen bana (Robin kan designa): samma format som L1() returnerar.
+   Plattform: {x,y,w,h,kind:'mark|sten|tra|ruin|fall',mv:{dx,dy,per,ph},ox,oy,px,py}
+   plus spikes/axes/rocks/mobs/cps/chests/falls/goal/spawn/len.
+   PV.importLevel(obj) validerar och startar den direkt; lägg den i LEVELS
+   (eller skicka skiss/beskrivning till Baxter) för att göra den permanent.
+   Exempel: PV.importLevel({id:'min',n:'Min bana',len:3000,goal:2600,
+     spawn:{x:80,y:400},plats:[{x:-200,y:470,w:1200,h:90,kind:'mark'},
+     {x:1100,y:380,w:140,h:22,kind:'sten'}],spikes:[],axes:[],rocks:[],
+     mobs:[],cps:[1500],chests:[],falls:[]}) */
+PV.importLevel=function(o){if(!o||!Array.isArray(o.plats)||!o.plats.length)return false;
+ const L=Object.assign({id:'custom',n:'Egen bana',len:3000,goal:2600,spawn:{x:80,y:400},
+  spikes:[],axes:[],rocks:[],mobs:[],cps:[],chests:[],falls:[]},o);
+ L.plats=L.plats.map(q=>Object.assign({h:22,kind:'sten'},q));
+ LEVELS.unshift({id:L.id,n:L.n,make:()=>JSON.parse(JSON.stringify(L))});
+ if(PV.on)pvExit();pvEnter();return true};
 
 /* ---------- progression i hero.pv ---------- */
 function pvData(){if(!hero.pv||typeof hero.pv!=='object')hero.pv={};
@@ -77,16 +96,22 @@ const _tr=travel;travel=function(to,o){if(to==='provning'){pvEnter();return}retu
 function pvEnter(){if(PV.on||!hero)return;
  PV.ret={x:P.x,y:P.y};PV.on=true;PV.level=LEVELS[0].make();
  PV.t=0;PV.deaths=0;PV.cp=0;PV.done=false;PV.winT=0;PV.reward=null;PV.ghostRec=[];PV.ghostT=0;
+ /* multiplayer: samma instans-id för hela partyt (som raid), solo = eget id */
+ PV.inst=(P.party&&P.party.mem&&P.party.mem.length>1)
+  ?'pv#'+hash('party:'+P.party.id).toString(36)
+  :'pv#s'+hash('solo:'+(typeof myLab!=='undefined'?myLab:'me')+':'+Date.now()).toString(36);
+ PV.peers={};PV.place=0;PV.presT=0;pvWriteLB();pvLoadLB();
  const d=pvData();PV.ghost=(d.ghost&&d.ghost[PV.level.id])||[];
  PV.p={x:PV.level.spawn.x,y:PV.level.spawn.y,vx:0,vy:0,w:28,h:52,dir:1,ground:false,
   coyote:0,buf:0,jumps:0,dashT:0,dashCd:0,block:false,inv:0,wk:0,landT:0,dead:0};
  PV.cam.x=0;PV.cam.y=0;PV.parts=[];
  document.body.classList.add('pv-on');pvUI(true);
- try{msg('Valvets prövning · Förtrollade skogen')}catch(e){}
+ try{msg('Valvets prövning · Förtrollade skogen'+(P.party&&P.party.mem.length>1?' · party-instans '+PV.inst.split('#')[1]:''))}catch(e){}
  try{snd('portal')}catch(e){}}
 PV.enter=pvEnter;
-function pvExit(){if(!PV.on)return;PV.on=false;document.body.classList.remove('pv-on');pvUI(false);
+function pvExit(){if(!PV.on)return;PV.on=false;PV.peers={};document.body.classList.remove('pv-on');pvUI(false);
  portalCd=1.2;if(PV.ret){P.x=PV.ret.x;P.y=PV.ret.y+40}
+ try{presT=-1e9;pushPresence(performance.now())}catch(e){} /* presence tillbaka till Kronstad direkt */
  try{msg('Tillbaka i Kronstad')}catch(e){}try{save()}catch(e){}}
 PV.exit=pvExit;
 
@@ -95,11 +120,14 @@ let ui=null;
 function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  ui.innerHTML='<style>#pvUI{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:inherit}'
  +'#pvHud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:rgba(10,24,18,.72);border:1px solid #7dffc866;border-radius:12px;padding:6px 14px;color:#eafff2;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap}'
+ +'#pvLbBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #7dffc8;border-radius:12px;color:#eafff2;padding:10px 14px;font-weight:700}'
+ +'#pvLb{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(10,24,18,.94);border:1px solid #7dffc8;border-radius:14px;padding:10px 18px;color:#eafff2;pointer-events:auto;min-width:min(340px,88vw);max-height:calc(100vh - 70px);overflow:auto;font-size:14px;line-height:1.4}'
  +'#pvExit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #7dffc8;border-radius:12px;color:#eafff2;padding:10px 14px;font-weight:700}'
  +'.pvBtn{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:64px;height:64px;border-radius:50%;background:rgba(10,24,18,.55);border:2px solid #7dffc899;color:#eafff2;font-size:26px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
- +'body.pv-on>*:not(#pvUI):not(#cv){visibility:hidden!important}'
+ +'@media (orientation:portrait){.pvBtn{display:none!important}}'
+ +'body.pv-on>*:not(#pvUI):not(#cv):not(#portraitChat){visibility:hidden!important}'
  +'@media (orientation:portrait){.pvBtn{width:62px;height:62px}#pvHud{left:8px;transform:none;max-width:58vw;white-space:normal;font-size:13px}}'
- +'</style><div id="pvHud"></div><button id="pvExit">✕ Kronstad</button>'
+ +'</style><div id="pvHud"></div><button id="pvLbBtn">🏆 Topplista</button><div id="pvLb" hidden></div><button id="pvExit">✕ Kronstad</button>'
  +'<button class="pvBtn" data-k="left" style="left:14px">◀</button>'
  +'<button class="pvBtn" data-k="right" style="left:92px">▶</button>'
  +'<button class="pvBtn" data-k="block" style="right:164px;font-size:20px">🛡</button>'
@@ -107,6 +135,8 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  +'<button class="pvBtn" data-k="jump" style="right:14px">↑</button>';
  document.body.appendChild(ui);
  ui.querySelector('#pvExit').onclick=()=>pvExit();
+ ui.querySelector('#pvLbBtn').onclick=()=>{const e=ui.querySelector('#pvLb');
+  e.hidden=!e.hidden;if(!e.hidden){pvLoadLB();pvLbRender()}};
  ui.querySelectorAll('.pvBtn').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();PV.touch[k]=true;if(k==='jump')PV.p&&(PV.p.buf=.12)};
   const off=e=>{e.preventDefault();PV.touch[k]=false};
@@ -135,6 +165,56 @@ function padInput(){let gp=null;try{const ps=navigator.getGamepads?navigator.get
  PV.padPrev={jump,dash,block};
  return{dir,jump,dash,block}}
 
+/* ---------- multiplayer (party-instans) + leaderboard ---------- */
+function pvPartyIds(){return (P.party&&P.party.mem)?P.party.mem.map(m=>m.p):[]}
+function pvSendPresence(){const p=PV.p;if(!p||typeof room==='undefined'||!room||!room.presence)return;
+ const now=performance.now();if(now-PV.presT<66)return;PV.presT=now;
+ try{room.presence({z:'provning',ri:PV.inst,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,
+  x:Math.round(p.x),y:Math.round(p.y),f:p.dir,hp:1,sw:Math.round(p.wk),lk:LKF,
+  gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,u:uid||'',
+  pv:{i:PV.inst,lv:PV.level.id,x:Math.round(p.x),y:Math.round(p.y),dir:p.dir,
+   wk:Math.round(p.wk*10)/10,air:p.ground?0:1,dead:p.dead>0?1:0,
+   done:PV.done?1:0,fin:PV.done&&PV.reward?PV.reward.t:0,t:Math.round(PV.t*10)/10,cp:PV.cp}}).catch(()=>{})}catch(e){}}
+function pvSyncPeers(dt){const ids=pvPartyIds(),seen={};
+ if(typeof peers!=='undefined')for(const q of peers.values()){
+  const d=q&&q._pres&&q._pres.pv;if(!d||d.i!==PV.inst||d.lv!==PV.level.id)continue;
+  if(ids.length>1&&!ids.includes(q.id))continue; /* bara partyt, även om id krockar */
+  seen[q.id]=1;let r=PV.peers[q.id];
+  const tx=Number.isFinite(q.tx)?q.tx:d.x,ty=Number.isFinite(q.ty)?q.ty:d.y;
+  if(!r)r=PV.peers[q.id]={x:tx,y:ty,n:q.n,c:q.c,r:q.r,lk:q.lk};
+  r.tx=tx;r.ty=ty;r.dir=d.dir<0?-1:1;r.wk=d.wk||0;r.air=!!d.air;r.dead=!!d.dead;
+  r.done=!!d.done;r.fin=d.fin||0;r.t=d.t||0;r.cp=d.cp||0;r.n=q.n;r.c=q.c;r.r=q.r;r.lk=q.lk;
+  const k=Math.min(1,dt*10);r.x+=(tx-r.x)*k;r.y+=(ty-r.y)*k}
+ for(const id in PV.peers)if(!seen[id])delete PV.peers[id]}
+function pvWriteLB(){try{if(typeof db!=='undefined'&&db&&typeof uid!=='undefined'&&uid&&hero){
+ const d=pvData();db.doc('provning/'+uid+'_'+hero.id).set({n:hero.name,lv:hero.lvl,best:d.best,runs:d.runs,t:Date.now()})}}catch(e){}}
+async function pvLoadLB(){const lv=PV.level?PV.level.id:'skog';
+ try{if(typeof db==='undefined'||!db)throw 0;
+  const s=await db.collection('provning').limit(400).get();
+  const rows=[];let rank=0;
+  for(const doc of s.docs){const d=doc.data()||{},b=d.best&&d.best[lv];
+   if(typeof b==='number'&&b>0)rows.push({id:doc.id,n:String(d.n||'Vandrare').slice(0,16),t:b})}
+  rows.sort((a,b)=>a.t-b.t);
+  const me=(typeof uid!=='undefined'&&uid&&hero)?uid+'_'+hero.id:'';
+  const i=rows.findIndex(r=>r.id===me);rank=i>=0?i+1:0;
+  PV.lb={rows:rows.slice(0,10),rank,total:rows.length,me:me?rows[i]||null:null,lv};
+ }catch(e){PV.lb={rows:[],rank:0,total:0,me:null,lv,err:1}}
+ pvLbRender()}
+PV.loadLB=pvLoadLB;
+function pvLbRender(){const e=ui&&ui.querySelector('#pvLb');if(!e||e.hidden)return;
+ const lb=PV.lb,esc=s=>String(s).replace(/[<>&"]/g,'');
+ if(!lb){e.innerHTML='<b>🏆 Topplista</b><br>Laddar…';return}
+ let h='<b>🏆 Topplista · Förtrollade skogen</b><br>';
+ if(lb.err)h+='Kunde inte läsa topplistan just nu.';
+ else if(!lb.rows.length)h+='Ingen har klarat banan än — bli först!';
+ else h+=lb.rows.map((r,i)=>'<div'+(lb.me&&r.id===lb.me.id?' style="color:#ffe98a;font-weight:800"':'')+'>'
+   +(i+1)+'. '+esc(r.n)+' · '+r.t.toFixed(1)+' s</div>').join('');
+ if(lb.rank>10&&lb.me)h+='<div style="border-top:1px solid #7dffc866;margin-top:6px;padding-top:6px;color:#ffe98a;font-weight:800">'
+  +lb.rank+'. '+esc(lb.me.n)+' (du) · '+lb.me.t.toFixed(1)+' s</div>';
+ else if(lb.rank>0&&lb.rank<=10)h+='<div style="margin-top:6px">Din rank: '+lb.rank+' av '+lb.total+'</div>';
+ else if(!lb.err)h+='<div style="margin-top:6px">Du har ingen tid än — klara banan!</div>';
+ e.innerHTML=h}
+
 /* ---------- fysik ---------- */
 const GRAV=1500,MAXV=275;
 function platPos(pl,t){if(pl.mv){const s=Math.sin(t*6.283/pl.mv.per+pl.mv.ph);
@@ -149,7 +229,13 @@ function pvRespawn(){const p=PV.p,L=PV.level;
  p.x=cx;p.y=300;p.vx=p.vy=0;p.jumps=0;p.inv=1;p.dead=0;
  for(const pl of L.plats)if(pl.kind==='fall'){pl.fall=0;pl.fallY=0;pl.gone=0}
  PV.cam.x=Math.max(0,cx-300)}
+const pvPortrait=()=>innerHeight>innerWidth;
 function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
+ pvSendPresence();pvSyncPeers(dt);
+ /* stående läge öppnar portrait-chatten som vanligt (exempt i pv-on-CSS).
+    Solo pausas banan under chatten; i multiplayer pausas ingenting —
+    banan/tiden fortsätter för alla (Robin 23:31). */
+ if(pvPortrait()&&!(P.party&&P.party.mem&&P.party.mem.length>1))return;
  if(PV.done){PV.winT+=dt;pvParts(dt);return}
  PV.t+=dt;PV.msgT=Math.max(0,PV.msgT-dt);PV.shake=Math.max(0,PV.shake-dt);
  // ghost-inspelning (personligt rekord, förberett för ghost racing)
@@ -225,15 +311,22 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
    else pvDie('monster')}}
  // mål
  if(p.x>=L.goal&&!PV.done)pvFinish();
- // kamera mjuk
- const tx=clamp(p.x-330+ p.dir*60,0,Math.max(0,L.len-700));
+ // kamera (v595): utzoomad (view .82) + mer framför/ovanför så nästa
+ // plattform syns i hoppet; följer snabbare vertikalt vid fall/stigning
+ const vw=W/PV.view,vh=H/PV.view;
+ const tx=clamp(p.x-vw*.38+p.dir*90+p.vx*.32,0,Math.max(0,L.len-vw*.92));
  PV.cam.x+=(tx-PV.cam.x)*Math.min(1,dt*4.5);
- PV.cam.y+=(clamp(p.y-Math.max(300,H*.55),-220,240)-PV.cam.y)*Math.min(1,dt*3.5);
+ PV.cam.y+=(clamp(p.y-vh*.58,-300,260)-PV.cam.y)*Math.min(1,dt*(Math.abs(p.vy)>300?6:3.5));
  pvParts(dt);
  const hud=ui&&ui.querySelector('#pvHud');
  if(hud){const best=d.best[L.id];
-  hud.textContent='🌿 '+L.n+' · ⏱ '+PV.t.toFixed(1)+' s · 💀 '+PV.deaths+
-   (best?' · Rekord '+best.toFixed(1)+' s':'')+' · Checkpoint '+PV.cp+'/3'}}
+  let h='🌿 '+L.n+' · ⏱ '+PV.t.toFixed(1)+' s · 💀 '+PV.deaths+
+   (best?' · Rekord '+best.toFixed(1)+' s':'')+' · Checkpoint '+PV.cp+'/3';
+  const prs=Object.values(PV.peers);
+  if(prs.length){const esc=s=>String(s).replace(/[<>&"]/g,'');
+   const all=[{n:hero.name,x:p.x,done:PV.done,me:1}].concat(prs).sort((a,b)=>(b.done-a.done)||(b.x-a.x));
+   h+='<br>'+all.map((r,i)=>(i+1)+'. '+esc(r.n)+(r.me?' (du)':'')+' '+(r.done?'🏁':Math.round(clamp(r.x/L.goal,0,1)*100)+'%')).join(' · ')}
+  hud.innerHTML=h}}
 function pvFinish(){PV.done=true;PV.winT=0;const L=PV.level,d=pvData();
  const t=Math.round(PV.t*10)/10;d.runs++;d.deaths+=PV.deaths;
  if(!d.first)d.first=Date.now();
@@ -247,11 +340,10 @@ function pvFinish(){PV.done=true;PV.winT=0;const L=PV.level,d=pvData();
   rew={gold,xp};dirty=1}
  if(!hero.unl.includes('ti:valvmastare')){hero.unl.push('ti:valvmastare');
   rew=rew||{};rew.title='Valvmästaren';dirty=1}
- PV.reward={t,isBest,rew};
+ PV.place=1+Object.values(PV.peers).filter(r=>r.done).length;
+ PV.reward={t,isBest,rew,place:PV.place,party:1+Object.keys(PV.peers).length};
  try{snd('lvl')}catch(e){}try{save()}catch(e){}
- // Förberedd topplista: skriver bara egen tid till egen doc om db finns.
- try{if(typeof db!=='undefined'&&db&&typeof uid!=='undefined'&&uid)
-  db.doc('provning/'+uid+'_'+hero.id).set({n:hero.name,lv:hero.lvl,best:d.best,runs:d.runs,t:Date.now()})}catch(e){}}
+ pvWriteLB();setTimeout(pvLoadLB,600)}
 function pvDust(x,y,n){const q=typeof GQ==='function'?GQ():1;if(q<1)return;
  for(let i=0;i<n;i++)PV.parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,t:.5,c:'rgba(220,240,200,'})}
 function pvRing(x,y){for(let i=0;i<10;i++){const a=i/10*6.28;
@@ -261,7 +353,7 @@ function pvParts(dt){for(const q of PV.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.t-=dt}
 
 /* ---------- rendering ---------- */
 function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
- const vw=W,vh=H;g.save();g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);
+ const vw=W/PV.view,vh=H/PV.view;g.save();g.setTransform(DPR*ZOOM*PV.view,0,0,DPR*ZOOM*PV.view,0,0);
  const shx=PV.shake?(Math.random()-.5)*10*PV.shake:0,shy=PV.shake?(Math.random()-.5)*8*PV.shake:0;
  // himmel + solstrimmor
  const sky=g.createLinearGradient(0,0,0,vh);sky.addColorStop(0,'#1d3a4a');
@@ -291,8 +383,10 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
   const body=pl.kind==='tra'?'#6a4a2c':pl.kind==='ruin'?'#5d6258':pl.kind==='fall'?'#7a6a4a':'#4d5a42';
   g.fillStyle=body;pvRound(x,y,pl.w,pl.h,10);g.fill();
   g.fillStyle='rgba(0,0,0,.22)';pvRound(x,y+pl.h*.55,pl.w,pl.h*.45,10);g.fill();
+  if(pl.h<=24){g.fillStyle='rgba(0,0,0,.35)';pvRound(x+3,y+pl.h+3,pl.w,9,5);g.fill()} /* skugga: plattformen lyfter från bakgrunden */
   g.fillStyle='#6fae4e';pvRound(x-2,y-4,pl.w+4,13,7);g.fill();
-  g.fillStyle='#8fd06a';pvRound(x-2,y-6,pl.w+4,7,4);g.fill();
+  g.fillStyle='#a8e07c';pvRound(x-2,y-7,pl.w+4,8,4);g.fill();
+  g.strokeStyle='rgba(230,255,200,.75)';g.lineWidth=2;g.beginPath();g.moveTo(x,y-6);g.lineTo(x+pl.w,y-6);g.stroke();
   g.strokeStyle='#a5d477';g.lineWidth=1.6;
   for(let gx=x+6;gx<x+pl.w-4;gx+=15){const sw=Math.sin(tm*2.2+gx*.05)*2.4;
    g.beginPath();g.moveTo(gx,y-4);g.quadraticCurveTo(gx+sw,y-11,gx+sw*1.6,y-15-(gx%5));g.stroke()}
@@ -350,6 +444,22 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  pvChest(L.goal+30,430,PV.done?Math.min(1,PV.winT*1.4):0,tm,1.7);
  g.strokeStyle='rgba(255,220,130,.8)';g.lineWidth=4;
  g.beginPath();g.arc(L.goal+30,430,86,Math.PI,0);g.stroke();
+ // partymedlemmar i samma instans (multiplayer)
+ for(const id in PV.peers){const r=PV.peers[id];if(r.dead)continue;
+  g.save();g.globalAlpha=.96;
+  const lk=Object.assign({},r.lk);delete lk.mo;delete lk.fo;delete lk.st;delete lk.em;delete lk.cp;
+  drawHero(r.x+14,r.y+52,r.c,r.r,lk,r.dir>0?0:Math.PI,r.air?r.wk+.9:r.wk,0,0,0,0,tm,r);
+  g.restore();
+  g.font='800 13px system-ui';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';
+  const lbl=r.n+(r.done?' 🏁':'');g.strokeText(lbl,r.x+14,r.y-16);
+  g.fillStyle='#b8ffd8';g.fillText(lbl,r.x+14,r.y-16);g.textAlign='left'}
+ // landningsskugga: visar var spelaren landar
+ if(p&&!p.ground&&p.dead<=0){let gy=1e9;for(const pl of L.plats){if(pl.gone)continue;
+   if(p.x+14>pl.cx&&p.x+14<pl.cx+pl.w&&pl.cy>=p.y+p.h-4&&pl.cy<gy)gy=pl.cy}
+  if(gy<1e9){g.fillStyle='rgba(0,0,0,.38)';g.beginPath();
+   g.ellipse(p.x+14,gy+3,20,5,0,0,7);g.fill();
+   g.strokeStyle='rgba(255,255,200,.55)';g.lineWidth=1.6;g.beginPath();
+   g.ellipse(p.x+14,gy+3,20,5,0,0,7);g.stroke()}}
  // ghost (personligt rekord)
  if(PV.ghost&&PV.ghost.length){const gi=Math.min(PV.ghost.length-1,Math.floor(PV.t/.12));
   const gp=PV.ghost[gi];if(gp){g.save();g.globalAlpha=.32;
@@ -419,7 +529,8 @@ function pvWinPanel(vw,vh,tm){const r=PV.reward||{};
  g.textAlign='center';g.fillStyle='#ffe98a';g.font='800 30px Cinzel,serif';
  g.fillText('Prövningen avklarad!',vw/2,y+52);
  g.fillStyle='#eafff2';g.font='700 19px system-ui';
- g.fillText('Tid '+((r.t||0).toFixed(1))+' s'+(r.isBest?' · nytt rekord!':'')+' · Fall '+PV.deaths,vw/2,y+90);
+ g.fillText('Tid '+((r.t||0).toFixed(1))+' s'+(r.isBest?' · nytt rekord!':'')+' · Fall '+PV.deaths+
+  (r.party>1?' · Placering '+r.place+' av '+r.party:''),vw/2,y+90);
  let ly=y+126;
  if(r.rew&&r.rew.gold){g.fillText('Skattkistan: +'+r.rew.gold+' guld · +'+r.rew.xp+' EXP',vw/2,ly);ly+=32}
  else{g.fillStyle='#b8d8c4';g.font='600 16px system-ui';

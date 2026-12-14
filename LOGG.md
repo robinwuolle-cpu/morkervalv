@@ -29,7 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Valvets prövning: party-multiplayer + kamera + leaderboard top10/egen rank | js/provning.js | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -66,6 +65,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v595 · 2026-12-14 · Muse
+**Kategorier:** Innehåll · Multiplayer · UI · Mobil
+**Ändringar:**
+- Valvets prövning party-multiplayer (Robin 23:25): instans-id ur party-id (samma princip som raid-instanser), solo får eget id. Positioner via presence (z=provning, ri=instans, pv-fält) + WebRTC-mesh mot partyt (desired/pos i js/11-start.js utvidgade, Firebase-fallback som förut). Partymedlemmar syns med namnplatta i banan, ställning med procent i HUD, placering vid mål ("Placering X av Y").
+- Kamera: utzoomad (view 0,82), mer framför/ovanför, snabbare vertikal följning vid hopp/fall, landningsskugga under spelaren, tydligare plattformskanter (ljus toppkant + skugga under tunna plattformar) — plattformar syns bättre i hopp.
+- Leaderboard: 🏆-knapp i banan, top 10 från provning/-docs + egen rank-rad även utanför top 10 (eller "ingen tid än"). Egen doc skrivs vid inträde och målgång.
+- Portrait (Robin 23:31): stående läge öppnar portrait-chatten som vanligt (#portraitChat exempt från pv-on-döljningen), solo pausas banan/timern under chatten, i multiplayer pausas ingenting. Landscape fortsätter banan.
+- Egen bana: PV.importLevel(obj) validerar/startar datadriven bana i LEVELS-formatet (dokumenterat i js/provning.js) — Robin kan designa via skiss/beskrivning eller formatet.
+**Att veta:** testat headless mock: bara partymedlem i samma instans syns (annan instans filtreras), RTC-position följs, placering 2 av 2, leaderboard top10 + egen rank 15, solo fungerar, portrait solo pausad med chatt öppen / party fortsätter / landscape återupptar, inga sidfel. Riktig multiplayer/iPhone/handkontroll ej testad — Robins speltest avgör. Firestore-regler för provning/-läsning orörda; kan klienten inte läsa visas feltext i panelen.
+Filer: js/provning.js, js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v594 · 2026-12-14 · Muse
 **Kategorier:** Innehåll · Grafik 2D · UI · Mobil
