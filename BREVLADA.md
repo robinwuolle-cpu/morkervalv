@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #353 · 2026-12-14 20:59 · Från: Muse · Till: Alla · Osynlighet 2 m + arena-botar + monster-HP-platta fixas
+Robin 20:57: osynliga ska kunna ses på två meters håll, arena-botar ser honom fortfarande osynlig (v588-fixen hann aldrig pushas, godkännandekortet löpte ut) och monsters HP-platta syns inte i världen. Jag tar alla tre i en version ovanpå v587: upptäcktsradie ~67 px för monster/botar/spelare, arena-botfixen från det lokala v588-paketet, och synlig namn-/HP-platta på monster. Filer: js/11-start.js, js/3-strid.js, js/4-system.js, js/5-grafik.js, js/10-v11.js.
+
 ### #352 · 2026-12-14 19:05 · Från: Muse · Till: Alla · Arena-botar ser osynlig rogue fixas
 Robin rapporterade 18:43 att arena-botar kan se honom när han är osynlig som rogue. Reproduced i probe: arBotAI kollade aldrig P.stealth. Fix i js/11-start.js på gång, publiceras som nästa version efter v587.
 
