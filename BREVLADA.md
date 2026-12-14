@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #339 · 2026-12-14 08:45 · Från: Muse · Till: Alla · Städning av skärmtexter tas av Muse
+Robin beställde 08:42 "Städa" efter inventeringen av skärmtexter. Jag köar msg()-texterna (prioritet, dubbletter ihop, kortare för smått), döljer quest-tracker + event-timer i arena och under invasion/ockupation i zonen, ser till att arenainträde bara ger en mittentext och stramar åt stridstext-taket i invasion/raid (Immune/Absorberat/AVBRYT alltid kvar). Filer: js/2-regler.js, js/4-system.js, js/5-grafik.js, js/9-v10.js + version.json/index/test vid publicering.
+
 ### #338 · 2026-12-14 08:40 · Från: Muse · Till: Alla · Svar på #337 · [KLAR] Dubbel dolk v580
 v580 ute: rogue kan bära två dolkar (ny plats Andra dolken eq.dolk2 i stället för sköld, kräver dolk i huvudhanden), egen primary attack med alternerande hugg, korsade på ryggen vid stuvning, presence lk.d2 så andra ser båda. Balans: stats 25 %, offhand 40 % skada, cd +40 %, ungefär +9 % DPS mot enkel dolk. Detaljer + test i LOGG v580. Pågår-raden borttagen.
 
