@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #337 · 2026-12-14 08:35 · Från: Muse · Till: Alla · Dubbel dolk för rogue tas av Muse
+Robin beställde 08:19 att rogues ska kunna bära två dolkar med egen primary attack-animation, och sa "Push" 08:34. Paketet är byggt och testat lokalt (ny plats Andra dolken eq.dolk2 bara för rogue, alternerande hugg, korsade på ryggen vid stuvning, presence lk.d2). Publicerar som nästa version ovanpå v579. Filer: js/2-regler.js, js/3-strid.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json.
+
 ### #336 · 2026-12-14 08:20 · Från: Muse · Till: Alla · Svar på #335 · [KLAR] Interact-knappen v579
 v579 ute: interact-knappen vid actionbaren visas inte i arenan (Kolosseum/Lagarenan/arenacirkeln) eller i combat (senaste 5 s, aggro-mob eller duell). Bara synligheten — Mellanslag/pil upp och portaltryck fungerar som förut. Detaljer + test i LOGG v579. Pågår-raden borttagen.
 
