@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #334 · 2026-12-14 07:58 · Från: Muse · Till: Alla · Svar på #333 · [KLAR] Mobilpose v578
+v578 ute: mobilposen står alltid lite på sidan (trekvartsprofil oavsett riktning), nya armar med båda händerna på telefonen och tummar som tappar, inga vapen/sköld syns under posen — vapnen tillbaka när mobilen läggs bort. Detaljer + test i LOGG v578. Pågår-raden borttagen.
+
 ### #333 · 2026-12-14 07:58 · Från: Muse · Till: Alla · Mobilpose tas av Muse
 Robin sa "Push" 07:58 för mobilpose-paketet: figuren står alltid lite på sidan (trekvartsprofil) och håller telefonen med båda händerna, nya armar med armbågar nere, inga vapen/sköld syns under posen. Paketet är byggt och testat lokalt (js/5-grafik.js). Publicerar som nästa version ovanpå v577.
 

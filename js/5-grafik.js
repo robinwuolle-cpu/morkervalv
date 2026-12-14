@@ -376,8 +376,25 @@ function drawMapScroll(x,y,width){
 }
 function drawChatGear(wb,wr,lk,c,so,stc,tm,stow=null){
  const lift=stow??1;
- g.save();g.translate(stow===null?-11:13-24*lift,-9-19*lift);
- g.rotate(stow===null?-2.1:.93-3.03*lift);g.scale(.72,.72);
+ /* Mobilpose (Robin 2026-12-14): vapen+skold stuvade pa ryggen med nya
+    figuren — skolden centrerad bakom torson (bara kanten sticker fram
+    framifran, hela syns bakifran), svardet diagonalt over ryggen med
+    hjaltet over axeln. Forut svavade skolden som en gra klump vid sidan
+    och vapnet doldes bakom haret. Kartposen (stow satt) orord. */
+ if(stow===null){
+  if(lk.sh){
+   g.save();g.translate(-1,-23);g.scale(.8,.8);
+   drawEquipmentShield(lk,so,stc,c.col,tm,-1,null);
+   g.restore();
+  }
+  g.save();g.translate(-4,-30);g.rotate(-2.35);g.scale(.72,.72);
+  if(wb==='Båge')g.rotate(Math.PI/2);
+  if(!lk.nw)h2weapon(wb,wr,lk,tm,c,null);
+  g.restore();
+  return;
+ }
+ g.save();g.translate(13-24*lift,-9-19*lift);
+ g.rotate(.93-3.03*lift);g.scale(.72,.72);
  if(wb==='Båge')g.rotate(Math.PI/2);
  if(!lk.nw)h2weapon(wb,wr,lk,tm,c,null);
  g.restore();
@@ -387,22 +404,84 @@ function drawChatGear(wb,wr,lk,c,so,stc,tm,stow=null){
   g.restore();
  }
 }
-function drawChatPhone(x,y,typing,tm,arm,glove){
+function drawChatPhone(x,y,typing,tm,arm,glove,geo){
+ /* Mobilpose armar omgjorda (Robin 2026-12-14 00:15: "armarna var
+    inte bra"): bada armarna ritas har som riktiga armar — overarmar
+    langs sidorna med armbagar nere vid hoften, underarmar som moter
+    mobilen framfor magen, hander som greppar mobilens kanter med
+    fingrar over framkanten och tummar pa skarmens nedre horn.
+    Forut: tunna streck diagonalt over brostet och mobilen svavande
+    bredvid handen. Lift flyttar mobil+hander fran ficklage till
+    brosthojd; tap = tummarna skriver. */
+ const {nearX,farX,sv,lift,armFar}=geo;
+ const e=poseEase(lift);
  const tap=typing?Math.pow(Math.max(0,Math.sin(tm*11)),2):0;
- const wristX=x-9+5*tap,wristY=y-3+2*tap;
+ const tap2=typing?Math.pow(Math.max(0,Math.sin(tm*11+2.4)),2):0;
+ const px=3+8*sv,py=-13-8.5*e+(typing?Math.sin(tm*11)*.18:0);
+ const tilt=.16*sv;
+ const hw=4.7-2.6*sv;const handN=[px+hw,py+4.4],handF=[px-hw-.6,py+4.8];
+ const elbN=[nearX+1.2+.6*sv,-15-4.5*e],elbF=[farX-3.6-1.2*sv,-15.4-3.6*e];
+ const shoN=[nearX-.4,-29.5],shoF=[farX-.6,-29.5];
+ const seg=(a,b,w1,w2,col)=>{
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  g.beginPath();
+  g.moveTo(a[0]+nx*w1/2,a[1]+ny*w1/2);g.lineTo(b[0]+nx*w2/2,b[1]+ny*w2/2);
+  g.lineTo(b[0]-nx*w2/2,b[1]-ny*w2/2);g.lineTo(a[0]-nx*w1/2,a[1]-ny*w1/2);
+  g.closePath();fs(col,1);
+  g.beginPath();g.arc(a[0],a[1],w1/2,0,7);g.fillStyle=col;g.fill();
+  g.beginPath();g.arc(b[0],b[1],w2/2,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1.1;g.lineCap='round';
+  g.beginPath();g.moveTo(a[0]+nx*w1*.22,a[1]+ny*w1*.22);g.lineTo(b[0]+nx*w2*.22,b[1]+ny*w2*.22);g.stroke();
+ };
+ const cuff=(a,b,col)=>{
+  const t=.82,cx=a[0]+(b[0]-a[0])*t,cy=a[1]+(b[1]-a[1])*t;
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  g.beginPath();g.moveTo(cx+nx*2.5,cy+ny*2.5);g.lineTo(cx-nx*2.5,cy-ny*2.5);
+  g.strokeStyle=col;g.lineWidth=2;g.lineCap='round';g.stroke();
+ };
+ const armDraw=(sho,elb,hand,col,cuffCol)=>{
+  seg(sho,elb,5.1,4.3,col);
+  seg(elb,hand,4.4,3.4,col);
+  cuff(elb,hand,cuffCol);
+ };
+ const handDraw=(hand,side,tapV,front)=>{
+  g.save();g.translate(hand[0],hand[1]);g.rotate(tilt+side*.25);
+  g.beginPath();g.ellipse(side*1.1,.6,2.9,3.4,side*.3,0,7);fs(glove,.9);
+  /* fingrar over mobilens framkant */
+  g.lineCap='round';
+  for(let i=0;i<3;i++){
+   g.strokeStyle=OL;g.lineWidth=2.5;
+   g.beginPath();g.moveTo(side*2.6,-2.4+i*2.1);g.lineTo(side*.4,-2.8+i*2.1);g.stroke();
+   g.strokeStyle=glove;g.lineWidth=1.6;
+   g.beginPath();g.moveTo(side*2.6,-2.4+i*2.1);g.lineTo(side*.4,-2.8+i*2.1);g.stroke();
+  }
+  if(front){/* tumme pa skarmens nedre horn, tappar vid skrivning */
+   const ty=-.6+tapV*1.5;
+   g.strokeStyle=OL;g.lineWidth=2.7;
+   g.beginPath();g.moveTo(side*1.8,2.6);g.quadraticCurveTo(-side*1.2,1.6, -side*2.4,ty);g.stroke();
+   g.strokeStyle=glove;g.lineWidth=1.8;
+   g.beginPath();g.moveTo(side*1.8,2.6);g.quadraticCurveTo(-side*1.2,1.6,-side*2.4,ty);g.stroke();
+  }
+  g.restore();
+ };
+ /* Bada armarna forst, sedan mobilen, handerna overst: i trekvarts-
+    profil tackte nara underarmen annars hela skarmen (Robin 00:24). */
+ armDraw(shoF,elbF,handF,armFar,shadeC(armFar,-.3));
+ handDraw(handF,-1,tap2,false);
+ armDraw(shoN,elbN,handN,arm,shadeC(arm,-.3));
  g.save();
- g.lineCap='round';g.lineJoin='round';
- g.beginPath();g.moveTo(-4,-31);g.lineTo(x-13,y+8);g.lineTo(wristX,wristY);
- g.strokeStyle='#211713';g.lineWidth=7;g.stroke();
- g.strokeStyle=arm;g.lineWidth=4.5;g.stroke();
- g.fillStyle=glove;g.beginPath();g.arc(wristX,wristY,2.4,0,Math.PI*2);g.fill();
- g.translate(x+3,y-5);g.rotate(.48);
- g.fillStyle='#0a1119';g.strokeStyle='#a78451';g.lineWidth=1;
- g.beginPath();g.roundRect(-3.5,-8,7,12,1.3);g.fill();g.stroke();
- g.fillStyle=tap>.8?'#d7f6ff':'#85ddff';g.fillRect(-2.2,-6.5,4.4,8);
+ g.translate(px,py);g.rotate(tilt);g.scale(1-.42*sv,1);
+ g.shadowColor='#85ddff';g.shadowBlur=6;
+ g.fillStyle='#0a1119';g.strokeStyle='#a78451';g.lineWidth=1.1;
+ g.beginPath();g.roundRect(-4.3,-7.6,8.6,15.2,1.6);g.fill();g.stroke();
+ g.shadowBlur=0;
+ g.fillStyle=typing?'#a5e6ff':'#85ddff';g.fillRect(-3.3,-6.4,6.6,11.4);
+ g.fillStyle='rgba(10,40,60,.55)';
+ g.fillRect(-2.6,-5.2,4.6,1.1);g.fillRect(-2.6,-3.2,3.4,1.1);g.fillRect(-1.4,-1.2,3.4,1.1);
+ g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-3.3,-6.4,1.6,11.4);
  g.restore();
- g.save();g.lineCap='round';g.strokeStyle=glove;g.lineWidth=1.8;
- g.beginPath();g.moveTo(wristX,wristY);g.lineTo(wristX+4,wristY-3);g.stroke();g.restore();
+ handDraw(handN,1,tap,true);
+ handDraw(handF,-1,tap2,true);
 }
 // Kontakt, stöd, frånskjut och återföring för ett helt löpsteg.
 const HERO_RUN_KEYS=[
@@ -465,6 +544,14 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const mapReach=mapStow==null?0:poseEase((mapAge-.27)/.32);
  const mapUnroll=mapStow==null?0:poseEase((mapAge-.55)/.31);
  const phone=lk.phone&&!dead&&!lk.gx&&!lk.rl&&!lk.pb&&!lk.sw&&!(sw>0)&&!(spin>0);
+ /* Mobilpose alltid lite pa sidan (Robin 2026-12-14 00:24): trekvarts-
+    profil oavsett riktning peers ser, sa telefon+hander alltid syns.
+    Forut tvingade wrappern i 11-start.js ren profil (+-0,42) dar
+    telefonen gomdes vid hoften; nu normaliseras vinkeln har i
+    drawHero sa alla anropare (peer, egen, direkt) far samma pose.
+    Sidan valjs efter ursprunglig facing (cos-tecken) sa figuren
+    vander sig at det hall den redan tittade. */
+ if(phone)f=Math.cos(f)<0?Math.PI-.95:.95;
  const em=phone?'':lk.em;if(em==='dans')g.rotate(Math.sin(tm*8)*.22);if(em==='skratta')g.translate(Math.sin(tm*40)*1.2,0);if(em==='buga')g.rotate(L*.42);
  const swimming=!!lk.sw&&!lk.mo&&!dead&&!lk.gx&&lk.rl==null&&!em;
  const cc=dead?'':lk.cc;
@@ -602,7 +689,12 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.restore();
  };
  drawCape(capeBehindBody);
- if((phone||resting||juggle||bagPose||mapStow!=null)&&!back)drawChatGear(wb,wr,lk,c,so,stc,tm,mapStow);
+ /* Inga vapen i mobilposen (Robin 2026-12-14 07:54): skold/vapen
+    stuvade pa ryggen syntes som taggar vid sidorna + hjalt/orb over
+    axeln. Phone undertrycker ryggstuvningen helt (aven om resting/
+    juggle/bag/map skulle vara aktiv samtidigt); de poserna utan
+    phone behaller sin stuvning som forut. */
+ if(!phone&&(resting||juggle||bagPose||mapStow!=null)&&!back)drawChatGear(wb,wr,lk,c,so,stc,tm,mapStow);
   g.save();g.scale(L/(1.02+.14*fz),1);model.behind(tm);g.restore();
  if(ap[7])drawTail(ap[7],hcol,tm,mv);
  // ---------- legs ----------
@@ -692,7 +784,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(resting){backA1=-.42;backA2=-.26}
  if(mapStow!=null){backA1=-.22-.38*mapReach;backA2=-.21-2.36*mapReach}
  let a1,a2,wa;// a in "limb" convention: 0 = straight down, +ve = forward
- if(phone){const lift=lk.phoneLift??1;a1=.14+1.05*lift;a2=.5+1.58*lift;if(lk.signal){a1=2.05+Math.sin(tm*9)*.28;a2=2.74}}
+ if(phone&&back){a1=.16;a2=.55;backA1=-.16;backA2=-.55}
+ else if(phone){const lift=lk.phoneLift??1;a1=.14+1.05*lift;a2=.5+1.58*lift;if(lk.signal){a1=2.05+Math.sin(tm*9)*.28;a2=2.74}}
  else if(spin>0){a1=Math.PI/2;a2=Math.PI/2;wa=spin*28}
  else if(att&&melee){const k=p<.28?p/.28:p<.62?(p-.28)/.34:1;const wind=3.7,hit=.75;let s;if(p<.28)s=.35+(wind-.35)*k*k;else if(p<.62){const e=1-Math.pow(1-k,3);s=wind+(hit-wind)*e}else s=hit+(.35-hit)*((p-.62)/.38);a1=s+(-fa)*.35;a2=a1-.25;wa=null}
  else if(att&&ranged){a1=Math.PI/2-fa;a2=a1}
@@ -824,7 +917,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const drawRightHandGear=(hand,sx2)=>{
   const [hx2,hy2]=hand;
  // trail for melee
- if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=27,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.42;
+ if(att&&melee&&!phone&&p>.25&&p<.78){/* ingen svingbage i mobilposen (Robin 07:54) */g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=27,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.42;
   const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+9,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-2,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
  if(stow<.5&&!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
   g.save();g.translate(hx2,hy2);GW(16);
@@ -886,7 +979,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
- const backEquipment=()=>{if(stow<.5)return;const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*.74*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ const backEquipment=()=>{if(phone||stow<.5)return;/* inga vapen i mobilposen (Robin 07:54): tacker ridning (stow=1) och stow-blendens avklingning nar posen startar */const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*.74*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
  /* Ryggutrustning (Robin 2026-12-13): när vapen/sköld sitter på ryggen ritas BÅDA
     armarna före torson — framifrån täcker bröstet armen (bara delen utanför
     silhuetten syns), bakifrån ritas ryggutrustningen efter torso+armar så skölden
@@ -894,11 +987,11 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
     Strid med utrustningen i händerna (stow<.5) behåller gamla ordningen exakt. */
  const stowedBack=stow>=.5&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming&&!em;
  let fh=null,hx2=0,hy2=0,bh=null;
- const drawNearArm=early=>{fh=drawArm(nearX,true,true,nearShY);hx2=fh[0];hy2=fh[1];
+ const drawNearArm=early=>{if(phone&&!back){fh=[nearX,-20];hx2=fh[0];hy2=fh[1];PD(nearX,nearShY+1.5);return}fh=drawArm(nearX,true,true,nearShY);hx2=fh[0];hy2=fh[1];
   if(rightNear)drawRightHandGear(fh,nearX);
   drawGlove(fh,false);if(!early||stowWalk)PD(nearX,nearShY+1.5);
   if(!rightNear)drawHeldShield(fh);};
- const drawFarArm=()=>{bh=phone?null:drawArm(farX,false,true,farShY);
+ const drawFarArm=()=>{bh=phone&&!back?null:drawArm(farX,false,true,farShY);
   if(bh){
    if(rightNear){
     if(att&&staff&&p<.6){
@@ -1020,7 +1113,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  else{
   /* ridning: händerna framför kroppen (armarna bakom torson, händerna synliga) */
   if(mounted&&fh&&depth>=0){if(bh)drawGlove(bh,true);drawGlove(fh,false);}}
- if(lk.hd==='Klor'){g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
+ if(lk.hd==='Klor'&&!phone){/* klor ar vapen — syns inte i mobilposen (Robin 07:54) */g.strokeStyle='#e8e1cf';g.lineWidth=1.2;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(hx2+2,hy2+i*2);g.lineTo(hx2+8,hy2+i*3);g.stroke()}}
  if(back)backLayer();
  if(mapAge>=.29){
   const width=3+mapUnroll*(hx2-(bh?.[0]??-12)-5);
@@ -1035,8 +1128,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.save();g.setTransform(M0);g.fillStyle='#9bdbff40';g.beginPath();g.ellipse(0,-23,14,25,0,0,7);g.fill();g.restore();
  }
  if(phone){
-  if(back)drawChatGear(wb,wr,lk,c,so,stc,tm);
-  else drawChatPhone(hx2,hy2,lk.phone===2,tm,acS,glove);
+  if(!back)drawChatPhone(hx2,hy2,lk.phone===2,tm,ac,glove,{nearX,farX,sv,lift:lk.phoneLift??1,armFar:acS});
   if(lk.phone===2){
    g.save();g.setTransform(M0);g.fillStyle='#1a1412';g.strokeStyle='#8d7252';g.lineWidth=.8;
    g.beginPath();g.roundRect(-9,hy-29,18,8,4);g.fill();g.stroke();
