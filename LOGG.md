@@ -29,7 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Topplista-kategori Valvets prövning + fyrkant block | js/11-start.js, js/provning.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -66,6 +65,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v597 · 2026-12-15 · Muse
+**Kategorier:** UI · Buggfix · Innehåll
+**Ändringar:**
+- Ny kategori i TOPPLISTA-panelen (Robin 00:10, skärmbild): fjärde fliken 🏃 Prövning bredvid Raid/Arena/Spelare. Banorna bläddras med pilar som raidbossarna (karusell, wrap runt), top 10 snabbaste tider per bana i två kolumner utan scroll på mobil landscape, egen rank synlig i underrubriken ("din rank X av Y") plus egen rad under top 10 när man ligger utanför. Data är samma provning/-docs som banans egen 🏆-panel; hämtningen delas nu via PV.fetchLB/PV.lbFor i js/provning.js (cachad 20 s, egen tid räknas även om docen inte hunnit skrivas).
+- Fyrkant är block-knappen på riktigt i Valvets prövning (Robin 00:10). Rotorsak: getGamepads är ommappad av spelet (PADDEF i 11-start) så intern knapp 2 är fysisk LT, inte fyrkant — fysisk fyrkant är intern knapp 10 (parera). padInput läser nu block på intern 10, pil vänster/höger på intern 8/9 (var 14/15 = L3/pil ner fysiskt), X hopp och Cirkel dash oförändrade. Handkontrollen väljs via padPick som i huvudspelet. Block fungerar nu även i luften, sköldbågen tydligare (fylld båge + 🛡), och kontrollraden står i banvalspanelen (✕ hopp · ◯ dash · ▢ block).
+**Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel: flikarna Raid/Arena/Spelare/Prövning, bana 1 top 10 + egen rank 15 synlig utan scroll, pil till bana 2 (egen rank 1), wrap till bana 10 (tom lista-text), Raid/Arena/Spelare oförändrade. Gamepad-mock genom ommappade lagret: fyrkant (intern 10) blockar på marken och i luften och nekar spikskada, intern 2 (LT) blockar inte, X hoppar, Cirkel dashar, D-pad styr. Skärmbilder granskade. node --check grön. Ärligt kvar: fysisk handkontroll och riktig iPhone ej testade — Robins speltest avgör, särskilt att fyrkant känns rätt på hans kontroll. Firestore-regler orörda.
+**Filer:** js/11-start.js, js/provning.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v596 · 2026-12-14 · Muse
 **Kategorier:** Innehåll · Multiplayer · UI

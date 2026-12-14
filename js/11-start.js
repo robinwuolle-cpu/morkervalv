@@ -4273,7 +4273,7 @@ function tlbPaged(L,rowFn){
 {const _rl2=PANELS.raidlb;PANELS.raidlb=function(T2){
  T2.textContent='Topplista';
  const catRow=el('div',{style:'display:flex;gap:6px;margin-bottom:8px'},
-  ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare']].map(([k,n])=>{
+  ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare'],['provning','🏃 Prövning']].map(([k,n])=>{
    const b=Bt(n,()=>{TLB.cat=k;TLB.page=0;renderPnl()},TLB.cat===k?'gold':'');
    b.style.flex='1';b.style.minHeight='40px';return b}));
  const subRow=items=>el('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'},...items);
@@ -4315,7 +4315,7 @@ const TLB_ORDER=['raid_0','raid_1','raid2_b0','raid_2','raid_3','drake','raid2_b
  if(TLB.cat!=='raid')return _rl3.apply(this,arguments);
  T2.textContent='Topplista';
  const catRow=el('div',{style:'display:flex;gap:6px;margin-bottom:10px'},
-  ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare']].map(([k,n])=>{
+  ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare'],['provning','🏃 Prövning']].map(([k,n])=>{
    const b=Bt(n,()=>{TLB.cat=k;TLB.page=0;renderPnl()},TLB.cat===k?'gold':'');
    b.style.flex='1';b.style.minHeight='40px';return b}));
  pnlB.append(catRow);
@@ -4364,7 +4364,70 @@ const TLB_ORDER=['raid_0','raid_1','raid2_b0','raid_2','raid_3','drake','raid2_b
    d.fast&&d.fast.length?'Snabbaste: '+fmtSec(d.fast[0].t):'')]));
  pnlB.append(grid)}}
 
-/* viskningsaviseringar (Robin 17:02): notis på mobilen när någon viskar,
+/* v597 topplista-kategori Valvets prövning (Robin 2026-12-15 00:10):
+   fjärde fliken i TOPPLISTA-panelen. Banorna bläddras med pilar som
+   raidbossarna (v404-karusellen), top 10 tider per bana + egen rank
+   även utanför top 10. Data: samma provning/-docs som banans egen
+   🏆-panel, via PV.fetchLB/PV.lbFor i js/provning.js. */
+TLB.pv=0;
+const PVTLB={docs:null,loading:false,err:false};
+{const _rl4=PANELS.raidlb;PANELS.raidlb=function(T2){
+ if(TLB.cat!=='provning')return _rl4.apply(this,arguments);
+ T2.textContent='Topplista';
+ const catRow=el('div',{style:'display:flex;gap:6px;margin-bottom:6px'},
+  ...[['raid','⚔️ Raid'],['arena','🏟️ Arena'],['spelare','👤 Spelare'],['provning','🏃 Prövning']].map(([k,n])=>{
+   const b=Bt(n,()=>{TLB.cat=k;TLB.page=0;renderPnl()},TLB.cat===k?'gold':'');
+   b.style.flex='1';b.style.minHeight='32px';b.style.padding='2px';return b}));
+ pnlB.append(catRow);
+ const levels=(typeof PV!=='undefined'&&PV.LEVELS?PV.LEVELS.slice(0,10):[])
+  .map(l=>({id:l.id,n:l.n}));
+ if(!levels.length){pnlB.append(Pp('Valvets prövning laddar …','small'));return}
+ const idx=Math.max(0,Math.min(levels.length-1,TLB.pv|0));TLB.pv=idx;
+ const lv=levels[idx];
+ const step=d=>{TLB.pv=(idx+d+levels.length)%levels.length;renderPnl()};
+ const arrow=(txt,d)=>{const b=Bt(txt,()=>step(d));
+  b.style.cssText='min-width:48px;min-height:34px;font-size:20px;flex:none';return b};
+ let ownBest=0;try{ownBest=(hero&&hero.pv&&hero.pv.best&&hero.pv.best[lv.id])||0}catch(e){}
+ pnlB.append(el('div',{style:'display:flex;align-items:center;gap:8px;margin-bottom:4px'},
+  arrow('◀',-1),
+  el('div',{style:'flex:1;text-align:center;min-width:0'},
+   el('div',{textContent:lv.n,style:'font:800 clamp(17px,3.6vw,23px) Cinzel,serif;color:#7dffc8;line-height:1.05'}),
+   el('div',{className:'pvTlbSub',textContent:'Bana '+(idx+1)+' av '+levels.length+' · snabbaste tider'+(ownBest?' · ditt rekord '+ownBest.toFixed(1)+' s':''),
+    style:'color:#c9a86a;font-size:13px;margin-top:2px'})),
+  arrow('▶',1)));
+ if(!db){pnlB.append(Pp('Topplistan kräver inloggning.','small'));return}
+ if(!PVTLB.docs&&!PVTLB.loading&&typeof PV!=='undefined'&&PV.fetchLB){
+  PVTLB.loading=true;PVTLB.err=false;
+  PV.fetchLB().then(docs=>{PVTLB.docs=docs;PVTLB.loading=false;
+   if(pnlK==='raidlb'&&TLB.cat==='provning')renderPnl()})
+  .catch(()=>{PVTLB.loading=false;PVTLB.err=true;
+   if(pnlK==='raidlb'&&TLB.cat==='provning')renderPnl()})}
+ if(PVTLB.err){pnlB.append(Pp('Kunde inte läsa topplistan just nu.','small'));return}
+ if(!PVTLB.docs){pnlB.append(Pp('Hämtar topplistan …','small'));return}
+ const lb=PV.lbFor(lv.id,PVTLB.docs);
+ /* egen rank synlig direkt i underrubriken — raden under top 10 kan
+    hamna under kanten på mobil landscape (ingen scroll, Robin) */
+ try{const sub=pnlB.querySelector('.pvTlbSub');
+  if(sub&&lb.rank>0)sub.textContent+=' · din rank '+lb.rank+' av '+lb.total}catch(e){}
+ if(!lb.rows.length){pnlB.append(Pp('Ingen har klarat banan än — bli först!','small'));return}
+ const row=(r,i,me)=>{const it=LI((i+1)+'. '+r.n+(me?' (du)':''),'',
+   me?'#ffe98a':i<3?['#f2d04a','#d8d2c4','#c97a3a'][i]:'',
+   el('b',{textContent:r.t.toFixed(1)+' s'}));
+  it.style.padding='2px 10px';it.style.margin='0';it.style.fontSize='13px';it.style.lineHeight='1.2';
+  const sm=it.querySelector('small');if(sm)sm.style.display='none';return it};
+ pnlB.append(el('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px'},
+  ...lb.rows.map((r,i)=>row(r,i,lb.me&&r.id===lb.me.id))));
+ if(lb.rank>10&&lb.me)
+  pnlB.append(el('div',{style:'margin-top:6px;border-top:1px solid #5a4a3a;padding-top:6px'},
+   row(lb.me,lb.rank-1,true)));
+ else if(lb.rank>0)
+  pnlB.append(Pp('Din rank: '+lb.rank+' av '+lb.total,'small','margin-top:8px;text-align:center'));
+ else
+  pnlB.append(Pp('Du har ingen tid på banan än — klara den via portalen i Kronstad!','small','margin-top:8px;text-align:center'));
+}}
+
+/* viskningsaviseringar
+ (Robin 17:02): notis på mobilen när någon viskar,
    även när spelet ligger i bakgrunden. Kräver tillstånd (klockan i chatten
    eller Inställningar → Aviseringar). På iPhone krävs att spelet lagts
    till på hemskärmen för att notiser ska fungera. */

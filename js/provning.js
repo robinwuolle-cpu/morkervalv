@@ -1,4 +1,9 @@
 /* Mörkervalv · Valvets prövning (v594+, Muse)
+   v597 (Robin 2026-12-15 00:10): fyrkant är block på riktigt — spelets
+   ommappade getGamepads (PADDEF i 11-start) gör intern knapp 2 till
+   fysisk LT; fysisk fyrkant är intern knapp 10 (parera). D-pad likaså
+   (intern 8/9). Block fungerar även i luften. Leaderboard-data delas
+   med TOPPLISTA-panelens nya Prövning-kategori via PV.fetchLB/lbFor.
    v596 (Robin 23:50): 10 historiebanor som berättar Mörkervalvs historia
    i ordning (Valvet/Lindbyn/Kronstad/djupet/eld/is/invasion/Ärkedemonen/
    Nidhögg). Progression i hero.pv.unlocked/cleared: målgång låser upp
@@ -313,7 +318,7 @@ function pvLevelsRender(){const e=ui&&ui.querySelector('#pvLevels');if(!e)return
  const d=pvData(),hi=pvHighest(),esc=s=>String(s).replace(/[<>&"]/g,'');
  e.innerHTML='<b>📜 Valvets prövning — Mörkervalvs historia</b>'+
   '<div style="margin:4px 0 8px;color:#b8d8c4">Du startar alltid på högsta upplåsta bana ('+
-  (hi+1)+'/10). Klara en bana för att låsa upp nästa; tidigare banor kan spelas om.</div>'+
+  (hi+1)+'/10). Klara en bana för att låsa upp nästa; tidigare banor kan spelas om.<br>Handkontroll: ✕ hopp · ◯ dash · ▢ block. PC: Space hopp · Shift dash · F block.</div>'+
   LEVELS.slice(0,10).map((lv,i)=>{const locked=i>hi,cl=d.cleared[lv.id],best=d.best[lv.id];
    return '<button class="pvLvlRow'+(i===PV.levelIdx?' cur':'')+'" data-i="'+i+'"'+
     (locked?' disabled':'')+'><span>'+(locked?'🔒':cl?'✅':'▶️')+' '+(i+1)+'. '+esc(lv.n)+'</span>'+
@@ -330,12 +335,19 @@ addEventListener('keydown',e=>{if(!PV.on)return;
 addEventListener('keyup',e=>{const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
  if(m[e.code])PV.keys[m[e.code]]=false});
 addEventListener('blur',()=>{PV.keys={};PV.touch={}});
-function padInput(){let gp=null;try{const ps=navigator.getGamepads?navigator.getGamepads():[];
+function padInput(){let gp=null;try{gp=(typeof padPick==='function'?padPick():null)}catch(e){gp=null}
+ if(!gp)try{const ps=navigator.getGamepads?navigator.getGamepads():[];
  for(const q of ps)if(q&&q.connected){gp=q;break}}catch(e){}
  if(!gp)return{dir:0,jump:false,dash:false,block:false};
- const ax=gp.axes[0]||0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
- const dir=(ax>.25||b(15)?1:0)-(ax<-.25||b(14)?1:0);
- const jump=b(0),dash=b(1),block=b(2);
+ const ax=(gp.axes&&gp.axes[0])||0,BT=Array.isArray(gp.buttons)?gp.buttons:[];
+ const b=i=>!!(BT[i]&&BT[i].pressed);
+ /* VIKTIGT: getGamepads är ommappad av spelet (PADDEF i 11-start):
+    intern knapp = åtgärd, inte fysisk knapp. Fysisk fyrkant (2) är
+    intern 10 (parera), fysisk pil vänster/höger (14/15) är intern
+    8/9. Intern 2 vore fysisk LT — det var buggen Robin såg (00:10).
+    X (0) hopp och Cirkel (1) dash råkar vara samma fysiskt. */
+ const dir=(ax>.25||b(9)?1:0)-(ax<-.25||b(8)?1:0);
+ const jump=b(0),dash=b(1),block=b(10);
  if(jump&&!PV.padPrev.jump&&PV.p)PV.p.buf=.12;
  PV.padPrev={jump,dash,block};
  return{dir,jump,dash,block}}
@@ -361,19 +373,39 @@ function pvSyncPeers(dt){const ids=pvPartyIds(),seen={};
   r.done=!!d.done;r.fin=d.fin||0;r.t=d.t||0;r.cp=d.cp||0;r.n=q.n;r.c=q.c;r.r=q.r;r.lk=q.lk;
   const k=Math.min(1,dt*10);r.x+=(tx-r.x)*k;r.y+=(ty-r.y)*k}
  for(const id in PV.peers)if(!seen[id])delete PV.peers[id]}
-function pvWriteLB(){try{if(typeof db!=='undefined'&&db&&typeof uid!=='undefined'&&uid&&hero){
+function pvWriteLB(){pvLbCache=null;try{if(typeof db!=='undefined'&&db&&typeof uid!=='undefined'&&uid&&hero){
  const d=pvData();db.doc('provning/'+uid+'_'+hero.id).set({n:hero.name,lv:hero.lvl,best:d.best,runs:d.runs,t:Date.now()})}}catch(e){}}
-async function pvLoadLB(){const lv=PV.level?PV.level.id:'skog';
- try{if(typeof db==='undefined'||!db)throw 0;
+/* Delad leaderboard-hämtning: banans 🏆-panel och TOPPLISTA-panelens
+   Prövning-kategori (11-start) läser samma provning/-docs, cachat 20 s. */
+let pvLbCache=null,pvLbCacheT=0,pvLbPromise=null;
+async function pvFetchLB(){
+ if(pvLbCache&&performance.now()-pvLbCacheT<20000)return pvLbCache;
+ if(pvLbPromise)return pvLbPromise;
+ pvLbPromise=(async()=>{
+  if(typeof db==='undefined'||!db)throw 0;
   const s=await db.collection('provning').limit(400).get();
-  const rows=[];let rank=0;
-  for(const doc of s.docs){const d=doc.data()||{},b=d.best&&d.best[lv];
-   if(typeof b==='number'&&b>0)rows.push({id:doc.id,n:String(d.n||'Vandrare').slice(0,16),t:b})}
-  rows.sort((a,b)=>a.t-b.t);
-  const me=(typeof uid!=='undefined'&&uid&&hero)?uid+'_'+hero.id:'';
-  const i=rows.findIndex(r=>r.id===me);rank=i>=0?i+1:0;
-  PV.lb={rows:rows.slice(0,10),rank,total:rows.length,me:me?rows[i]||null:null,lv};
- }catch(e){PV.lb={rows:[],rank:0,total:0,me:null,lv,err:1}}
+  pvLbCache=s.docs.map(doc=>({id:doc.id,d:doc.data()||{}}));
+  pvLbCacheT=performance.now();return pvLbCache;
+ })().finally(()=>{pvLbPromise=null});
+ return pvLbPromise}
+PV.fetchLB=pvFetchLB;
+function pvLbFor(lv,docs){
+ const rows=[];
+ for(const doc of docs||[]){const d=doc.d||{},b=d.best&&d.best[lv];
+  if(typeof b==='number'&&b>0)rows.push({id:doc.id,n:String(d.n||'Vandrare').slice(0,16),t:b})}
+ const meId=(typeof uid!=='undefined'&&uid&&typeof hero!=='undefined'&&hero)?uid+'_'+hero.id:'';
+ /* egen tid räknas även om docen inte hunnit skrivas/läsas */
+ try{const own=hero&&hero.pv&&hero.pv.best&&hero.pv.best[lv];
+  if(meId&&typeof own==='number'&&own>0&&!rows.some(r=>r.id===meId))
+   rows.push({id:meId,n:String(hero.name||'Du').slice(0,16),t:own})}catch(e){}
+ rows.sort((a,b)=>a.t-b.t);
+ const i=meId?rows.findIndex(r=>r.id===meId):-1;
+ return{rows:rows.slice(0,10),rank:i>=0?i+1:0,total:rows.length,
+  me:i>=0?rows[i]:null,lv}}
+PV.lbFor=pvLbFor;
+async function pvLoadLB(){const lv=PV.level?PV.level.id:'skog';
+ try{PV.lb=pvLbFor(lv,await pvFetchLB())}
+ catch(e){PV.lb={rows:[],rank:0,total:0,me:null,lv,err:1}}
  pvLbRender()}
 PV.loadLB=pvLoadLB;
 function pvLbRender(){const e=ui&&ui.querySelector('#pvLb');if(!e||e.hidden)return;
@@ -423,7 +455,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  const pad=padInput();
  const dir=((PV.keys.right||PV.touch.right)?1:0)-((PV.keys.left||PV.touch.left)?1:0)||pad.dir;
  const jumpHeld=!!(PV.keys.jump||PV.touch.jump||pad.jump);
- p.block=!!(PV.keys.block||PV.touch.block||pad.block)&&p.ground;
+ p.block=!!(PV.keys.block||PV.touch.block||pad.block)&&p.dashT<=0; /* fyrkant/F/🛡: block även i luften */
  if(dir&&!p.block)p.dir=dir;
  // rörliga plattformar: bär spelaren
  for(const pl of L.plats){const pos=platPos(pl,PV.t);
@@ -431,7 +463,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
    if(p.stand===pl){p.x+=dx;p.y+=dy}pl.px=pos.x;pl.py=pos.y}
   pl.cx=pos.x;pl.cy=pos.y}
  // acceleration/inbromsning
- const target=p.block?0:dir*MAXV,rate=p.ground?(dir?2600:3000):1700;
+ const target=(p.block&&p.ground)?0:dir*MAXV,rate=p.ground?(dir?2600:3000):1700;
  p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);
  // dash/roll
  p.dashCd=Math.max(0,p.dashCd-dt);
@@ -664,8 +696,12 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
   if(p.inv>0&&Math.floor(tm*14)%2)g.globalAlpha=.45;
   pvHero(p.x+14,p.y+p.h,p.dir,p.wk,tm,false);
   g.restore();
-  if(p.block){g.strokeStyle='rgba(160,220,255,.85)';g.lineWidth=3;
-   g.beginPath();g.arc(p.x+14,p.y+26,40,p.dir>0?-.9:Math.PI-.9,p.dir>0?.9:Math.PI+.9);g.stroke()}}
+  if(p.block){const a0=p.dir>0?-.95:Math.PI-.95,a1=p.dir>0?.95:Math.PI+.95;
+   g.fillStyle='rgba(120,200,255,.20)';g.beginPath();g.moveTo(p.x+14,p.y+26);
+   g.arc(p.x+14,p.y+26,42,a0,a1);g.closePath();g.fill();
+   g.strokeStyle='rgba(170,225,255,.95)';g.lineWidth=3.5;
+   g.beginPath();g.arc(p.x+14,p.y+26,42,a0,a1);g.stroke();
+   g.font='800 15px system-ui';g.textAlign='center';g.fillText('🛡',p.x+14+p.dir*40,p.y+30);g.textAlign='left'}}
  // partiklar + eldflugor
  for(const q of PV.parts){g.fillStyle=q.c+Math.max(0,q.t)+')';
   g.beginPath();g.arc(q.x,q.y,3,0,7);g.fill()}
