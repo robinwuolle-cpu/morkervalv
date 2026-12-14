@@ -4,8 +4,8 @@ function targets(){return Z.z==='raid'?(BM.dead?mobs:[BM,...mobs]):mobs}
 const enemyPeer=q=>q.z===Z.z&&!q.dead&&((P.duel&&P.duel.with===q.id)||gwOn(q)||laEnemy(q)||(pvpOn()&&q.pv&&(inArena(P.x,P.y)||arenaZone()||(Z.z==='bg'?bgEnemy(q):q.fa!==FA(hero.race)))));
 const pvpTargets=()=>[...peers.values()].filter(enemyPeer);
 function nearest(range){return closestHostile(range)}
-function closestHostile(range){let b=null,bd=range;for(const m of sphMobs(P.x,P.y,range)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}
- for(const q of sphPeers(P.x,P.y,range)){if(!enemyPeer(q))continue;const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}return b}
+function closestHostile(range){let b=null,bd=range;for(const m of sphMobs(P.x,P.y,range)){if(m.dead||m.stealth)continue;const d=Math.hypot(m.x-P.x,m.y-P.y)-m.r;if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}
+ for(const q of sphPeers(P.x,P.y,range)){if(!enemyPeer(q)||stealthHiddenPeer(q))continue;const d=Math.hypot(q.x-P.x,q.y-P.y)-14;if(d<bd&&losClear(P.x,P.y,q.x,q.y)){bd=d;b=q}}return b}
 function aim(range){const t=nearest(range);if(t)P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;return t}
 const shotLife=1.1;
 function shotSpeed(k){return k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480}
@@ -19,7 +19,29 @@ function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
 const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
 function area(r,mult,col,deb,dd,center=P){fxAdd({k:'ring',x:center.x,y:center.y,r,c:col,t:.4,m:.4});for(const m of sphMobs(center.x,center.y,r))if(!m.dead&&Math.hypot(m.x-center.x,m.y-center.y)<r+m.r&&losClear(center.x,center.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of sphPeers(center.x,center.y,r))if(enemyPeer(q)&&Math.hypot(q.x-center.x,q.y-center.y)<r&&losClear(center.x,center.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
 function cs(){const c=CL[hero.cls];if(hero.cls==='druid'&&P.form===1)return Object.assign({},c,{st:'m',rng:62,cd:.55});if(hero.cls==='druid'&&P.form===2)return Object.assign({},c,{st:'m',rng:54,cd:.3});return c}
-function actBreak(){P.lastAct=performance.now();P.stealth=false;if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
+/* Osynlighet (Robin 2026-12-14): kan kastas i strid (Vanish), men bryts den av
+   skada/attack blir nedkylningen 45 s; bryts den på annat sätt (tryck igen,
+   rullning, död, upptäckt på nära håll) är den korta 2 s som förut.
+   P.stCdUntil är facit även om förmågan flyttas från knappraden; P.acd på
+   knappen sätts också så nedkylningen syns. */
+function stealthCdLeft(){return Math.max(0,((P.stCdUntil||0)-performance.now())/1000)}
+function stealthSetCd(sec){P.stCdUntil=performance.now()+sec*1000;try{const i=abList().findIndex(a=>a&&a.t==='stealth');if(i>=0)P.acd[i]=Math.max(P.acd[i]||0,sec)}catch(e){}}
+function stealthBreak(reason){if(!P.stealth)return false;P.stealth=false;stealthSetCd(reason==='attack'||reason==='damage'?45:2);return true}
+/* allierad = grupp eller klan, men aldrig en aktuell motståndare (duell/arena/
+   klankrig) — motståndare ser ingenting av en osynlig peer, allierade ser
+   figuren svagt (alpha .3 i drawHero) med namnplatta. */
+function stealthAlly(q){try{if(!q)return false;
+ if(P.duel&&P.duel.with===q.id)return false; /* duellmotståndare ser ingenting, även klan/grupp */
+ try{if(typeof laEnemy==='function'&&laEnemy(q))return false}catch(e){}
+ try{if(typeof gwOn==='function'&&gwOn(q))return false}catch(e){}
+ return!!((typeof inParty==='function'&&inParty(q.id))||(q.gn&&hero&&hero.guild&&q.gn===hero.guild.n))}catch(e){return false}}
+function stealthHiddenPeer(q){return!!(q&&q.lk&&q.lk.st&&!q.dead&&!stealthAlly(q))}
+/* upptäckt på nära håll: går man rakt in i ett monster/en motståndare
+   (<40 px) bryts osynligheten. AoE/skada bryter via hurtP som förut. */
+function stealthTick(){if(!P.stealth||P.dead>0)return;
+ for(const m of mobs){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-P.x,m.y-P.y)<40){if(stealthBreak('proximity')){pop(P.x,P.y-72,'Upptäckt!','#ffd34d');m.aggro=1}return}}
+ for(const q of peers.values()){if(enemyPeer(q)&&Math.hypot(q.x-P.x,q.y-P.y)<40){if(stealthBreak('proximity'))pop(P.x,P.y-72,'Upptäckt!','#ffd34d');return}}}
+function actBreak(){P.lastAct=performance.now();stealthBreak('attack');if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
 function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();
  /* siktad ranged-attack: aimT-markmål (som v177:s aimT-spells) — närmaste fiende vid
     siktpunkten eller längs pilens bana dit (nearAimSeg); tom siktpunkt = inget skott,
@@ -93,7 +115,7 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
   const segD=(px,py)=>{const vx=x2-P.x,vy=y2-P.y,l2=vx*vx+vy*vy,tt=Math.max(0,Math.min(1,((px-P.x)*vx+(py-P.y)*vy)/l2));return Math.hypot(P.x+vx*tt-px,P.y+vy*tt-py)};
   const mx=(P.x+x2)/2,my=(P.y+y2)/2,qr=ab.len/2+30;for(const m of sphMobs(mx,my,qr))if(!m.dead&&segD(m.x,m.y)<30+m.r&&losClear(P.x,P.y,m.x,m.y))hitMob(m,D*ab.m);for(const q of sphPeers(mx,my,qr))if(enemyPeer(q)&&segD(q.x,q.y)<30&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*ab.m);return}
  case 'blink':fxAdd({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});for(let i=0;i<11;i++)move(P,Math.cos(P.face)*20,Math.sin(P.face)*20);fxAdd({k:'puff',x:P.x,y:P.y,c:'#9fb8ff',t:.5,m:.5});return;
- case 'stealth':P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fxAdd({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});return;
+ case 'stealth':if(stealthCdLeft()>0){msg('Osynlighet: '+Math.ceil(stealthCdLeft())+' s kvar');return false}P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fxAdd({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});return;
  case 'hot':P.hot={t:ab.dur,f:ab.f*S.healm/ab.dur};fxAdd({k:'ring',x:P.x,y:P.y,r:60,c:'#7dff9a',t:.5,m:.5});return;
  case 'allyheal':{let best=null,bh=.95;for(const q of sphPeers(P.x,P.y,630)){if(q.z!==Z.z||q.dead||enemyPeer(q))continue;if(Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}
   if(best&&room&&(P.hp/S.mhp>bh)){room.emit('heal',{to:best.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:best.x,y2:best.y-20,c:'#7dff9a',t:.5,m:.5});pop(best.x,best.y-70,'Läkt','#7dff9a');cntAdd('heals')}
@@ -127,7 +149,7 @@ function castAimTarget(ab,t){const best=aimedEnemy(ab,t);if(!best){msg('Inget m�
    rakt fram men närmare än siktpunkten räknas också (den ligger på sträckan), så
    quick-tap rakt fram träffar fienden framför dig även när den står nära. */
 function nearAimSeg(tx,ty,rad){let best=null,bd=1e9;const dx=tx-P.x,dy=ty-P.y,L2=dx*dx+dy*dy||1;
- const chk=(m,r)=>{if(m.dead)return;const t=Math.max(0,Math.min(1,((m.x-P.x)*dx+(m.y-P.y)*dy)/L2));const cx=P.x+dx*t,cy=P.y+dy*t;const d=Math.hypot(m.x-cx,m.y-cy)-r;if(d<rad&&d<bd){bd=d;best=m}};
+ const chk=(m,r)=>{if(m.dead||m.stealth||stealthHiddenPeer(m))return;const t=Math.max(0,Math.min(1,((m.x-P.x)*dx+(m.y-P.y)*dy)/L2));const cx=P.x+dx*t,cy=P.y+dy*t;const d=Math.hypot(m.x-cx,m.y-cy)-r;if(d<rad&&d<bd){bd=d;best=m}};
  const mx=(P.x+tx)/2,my=(P.y+ty)/2,qr=Math.hypot(dx,dy)/2+rad;for(const m of sphMobs(mx,my,qr))chk(m,m.r||14);for(const q of sphPeers(mx,my,qr))if(enemyPeer(q))chk(q,14);return best}
 /* ---------- siktad normalattack: aim-läge på attack-knappen ---------- */
 /* får normalattacken siktas just nu? Samma princip som padAimOk för spells: pågående
@@ -223,7 +245,7 @@ function mountDaze(dd){if(!P.mounted||dd<=0||ELEM(hero.mount)||flying())return;c
  pop(P.x,P.y-84,'Dazed!','#ffd34d');msg('Dazed! Du ramlade av riddjuret');fxAdd({k:'ring',x:P.x,y:P.y-30,r:34,c:'#ffd34d',t:.6,m:.6});try{snd('hurt')}catch(e){}landSafe()}
 function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
  if(buffV('immune')){if(d>0&&!P.god)pop(P.x,P.y-54,'Immune','#ffe9a0');return 0}
- if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();P.stealth=false;if(P.em)P.em=null;
+ if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();stealthBreak('damage');if(P.em)P.em=null;
  if(buffV('dodge')||Math.random()<S.dodge){fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}
  let dd=d*(1-S.def/(S.def+60))*(.85+Math.random()*.3);if(S.block&&Math.random()<S.block){dd*=.5;fxMark(P,'block');pop(P.x,P.y-64,'Blockerat','#d9d9d9')}
  if(pvp)dd*=1-S.res/(S.res+80);const dr=buffV('dr');if(dr)dd*=dr;const df=buffV('def');if(df)dd/=df;
@@ -238,7 +260,7 @@ function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
  if(P.duel&&pvp&&src===P.duel.with&&P.hp-dd<=1){P.hp=1;duelLost();return 0}
  mountDaze(dd);P.hp-=dd;dlogT(dd,pvp);P.hurt=.2;pop(P.x,P.y-52,'-'+(dd>0?Math.max(1,Math.round(dd)):0)+' HP','#ff3a3a');snd('hurt');
  if(P.hp<=0){const cape=hero.eq.mantel;if(cape&&cape.imm&&performance.now()>P.immCd){P.immCd=performance.now()+300000;P.hp=S.mhp*.35;fxAdd({k:'ring',x:P.x,y:P.y,r:120,c:'#e7a6ff',t:.9,m:.9});msg('Odödlighetens mantel räddade dig!');return 0}die(pvp);return 1}return 0}
-function die(pvp){P.hp=0;P.dead=3;P.pvpDeath=!!pvp;P.db={};P.cp=null;cancelChan();cntAdd('deaths');let lost=0;if(!pvp&&Z.z!=='raid'&&!isDung(Z.z)){lost=Math.floor(hero.gold*.1);hero.gold-=lost}msg(pvp?'Du blev besegrad':'Du har fallit'+(lost?' och tappat '+lost+' guld':''));dirty=1}
+function die(pvp){stealthBreak('death');P.hp=0;P.dead=3;P.pvpDeath=!!pvp;P.db={};P.cp=null;cancelChan();cntAdd('deaths');let lost=0;if(!pvp&&Z.z!=='raid'&&!isDung(Z.z)){lost=Math.floor(hero.gold*.1);hero.gold-=lost}msg(pvp?'Du blev besegrad':'Du har fallit'+(lost?' och tappat '+lost+' guld':''));dirty=1}
 function respawn(){P.dead=0;if(Z.z==='bg'){const b=Z.base[hash(bgTeam())%2?'h':'a'];P.x=b.x;P.y=b.y}else if(Z.z==='helv'&&P.pvpDeath)travel('stad');else{P.x=Z.sx;P.y=Z.sy}P.hp=S.mhp;P.mp=S.mmp;mobs=mobs.filter(m=>m.cid||m.ev);poolClear('shots',shots); /* Robin 2026-12-13: Mal'Zareth/demonerna försvinner inte när spelaren dör */0;save()}
 function bagAdd(it){if(hero.bag.length>=BAG)return false;hero.bag.push(it);collect(it);return true}
 function collect(it){if(!it||it.s==='pet'||it.s==='ring')return;const k=it.s+'|'+it.b+'|'+it.r;if(!hero.coll.includes(k)){hero.coll.push(k);if(hero.coll.length>400)hero.coll.shift()}}
@@ -391,7 +413,7 @@ function findAct(){if(P.dead>0||chan)return null;if(typeof FG!=='undefined'&&FG&
  for(const n of sphStatic(Z.nodes,P.x,P.y,40))if(now>=n.cd&&Math.hypot(n.x-P.x,n.y-P.y)<40)return{k:'node',n,l:(n.ore?'Bryt ':'Plocka ')+MATN[n.m].toLowerCase()};
  for(const p of sphStatic(Z.plots,P.x,P.y,55))if(p.seller&&Math.hypot(p.x-P.x,p.y-P.y)<55)return{k:'plot',p,l:'Titta i '+p.sn+'s stånd'};
  if(Z.fort&&Math.hypot(Z.fort.x-P.x,Z.fort.y-P.y)<130)return{k:'fort',l:hero.guild?'Erövra Askfortet':'Askfortet (kräver klan)'};
- let bq=null,bd=95;for(const q of sphPeers(P.x,P.y,95)){if(q.z!==Z.z||q.dead||q.dummy||q.bot||q.lk.st)continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;bq=q}}
+ let bq=null,bd=95;for(const q of sphPeers(P.x,P.y,95)){if(q.z!==Z.z||q.dead||q.dummy||q.bot||stealthHiddenPeer(q))continue;const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<bd){bd=d;bq=q}}
  if(bq)return{k:'peer',q:bq,l:bq.n+' · alternativ'};return null}
 function doAct(){const a=ACT;if(!a)return;if(a.k==='mon'){salute();return}if(a.k==='v10'){a.f();return}if(a.k==='st'){if(a.s.k==='qg')qgZone=a.s.zq;openPnl(a.s.k)}else if(a.k==='node')startGather(a.n);else if(a.k==='fish')startFish(a.f);else if(a.k==='reel'){/* håll in via knapp/A/mellanslag (reelHeld) — inget tryck här */}else if(a.k==='chest')openChest(a.c);else if(a.k==='wp')openPnl('wp');
  else if(a.k==='peer'){plrSel=a.q.id;openPnl('plr')}else if(a.k==='npc')npcSay(a.n,performance.now());else if(a.k==='plot'){ahSeller=a.p.seller;ahTab='kop';openPnl('ah')}else if(a.k==='fort')fortStart();else if(a.k==='door')useDoor(a.d);else if(a.k==='boat'){if(typeof boardBoat==='function')boardBoat()}else if(a.k==='boatOff'){if(typeof disembarkBoat==='function')disembarkBoat()}}
@@ -516,7 +538,7 @@ function pTal(){const sp=specOf(),s=hero.st;hero.sk=hero.sk||{};
   pnlB.append(Bt('Återställ talanger · 50 guld',()=>{if(hero.gold<50){msg('Inte nog med guld');return}hero.gold-=50;hero.tal.p={};recalc();dirty=1;renderPnl()},'',hero.gold<50||!talUsed()))}
  pnlB.append(H3('Förmågor'),el('div',{className:'list'},...abList().map((a,i)=>LI((i+1)+'. '+a.n,(hero.lvl<a.lvl?'Låses upp på nivå '+a.lvl+' · ':'')+abDesc(a,i),hero.lvl<a.lvl?'#7a6a5a':'')),LI('Rasförmåga: '+RACIAL[hero.race].n,RACIAL[hero.race].d+' · nedkylning '+RACIAL[hero.race].cd+' s','#f2d04a')))}
 function abDesc(a,i){if(i===0)return CL[hero.cls].d+' · '+a.mp+' mana';if(a.t==='nospec')return 'Välj en specialisering först';const p=a.mp+' mana · '+a.cd+' s';
- const d={buff:{dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'}[a.k]+' i '+a.dur+' s',ring:(a.ground?(a.dur?'Storm du placerar på marken, skadar och saktar ner i '+a.dur+' s':'Placera på marken, skadar alla i området'):'Skadar alla runt dig')+(a.deb?' och gör dem '+DEBN[a.deb].toLowerCase():''),target:'Kraftigt slag mot ett mål'+(a.deb?', '+DEBN[a.deb].toLowerCase():''),dot:'Skada över tid ('+(DEBN[a.deb]||'').toLowerCase()+')',shot:'Kraftig projektil',volley:a.n2+' projektiler',beam:'Skadar allt i en linje',blink:'Teleporterar dig framåt',stealth:'Smyg direkt och tappa fiendernas uppmärksamhet',hot:'Läker dig över tid',allyheal:'Läker den skadade vän som står närmast, annars dig',tame:'Tämj ett skadat vilddjur, eller kalla på ditt djur',summon:'Frammanar en demon som slåss för dig',grpheal:'Läker dig och hela gruppen runt dig'+(a.dr?' och ger dig skydd':'')}[a.t]||'';return d+(a.taunt?' · Hån: fienderna runt dig anfaller dig':'')+' · '+p}
+ const d={buff:{dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'}[a.k]+' i '+a.dur+' s',ring:(a.ground?(a.dur?'Storm du placerar på marken, skadar och saktar ner i '+a.dur+' s':'Placera på marken, skadar alla i området'):'Skadar alla runt dig')+(a.deb?' och gör dem '+DEBN[a.deb].toLowerCase():''),target:'Kraftigt slag mot ett mål'+(a.deb?', '+DEBN[a.deb].toLowerCase():''),dot:'Skada över tid ('+(DEBN[a.deb]||'').toLowerCase()+')',shot:'Kraftig projektil',volley:a.n2+' projektiler',beam:'Skadar allt i en linje',blink:'Teleporterar dig framåt',stealth:'Bli osynlig, även i strid · gång −20 % · första slaget dubbel skada · bryts av skada/attack (45 s nedkylning), rullning eller nära upptäckt',hot:'Läker dig över tid',allyheal:'Läker den skadade vän som står närmast, annars dig',tame:'Tämj ett skadat vilddjur, eller kalla på ditt djur',summon:'Frammanar en demon som slåss för dig',grpheal:'Läker dig och hela gruppen runt dig'+(a.dr?' och ger dig skydd':'')}[a.t]||'';return d+(a.taunt?' · Hån: fienderna runt dig anfaller dig':'')+' · '+p}
 let stShowM=0;
 let stLkF=null;function stilLayout(getLk){stLkF=getLk||null;const mk=pnlB.querySelector('.stmark');if(!mk)return;const left=el('div',{className:'stleft'}),right=el('div',{className:'stright'}),wrap=el('div',{className:'stwrap'},left,right);
  let n=mk.nextSibling;while(n){const nx=n.nextSibling;left.append(n);n=nx}mk.replaceWith(wrap);

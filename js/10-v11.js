@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=582;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=583;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -958,7 +958,7 @@ PANELS.char=T2=>{const sp=specOf();T2.textContent=hero.name+' · nivå '+hero.lv
 addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLowerCase()==='c'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();if(pnlK==='char')closePnl();else{charTab='char';openPnl('char')}}},true);
 
 /* =================== klicka på spelare: meny, inspektera, små förfrågningsrutor =================== */
-function peerAt(wx,wy){let best=null,bd=1e9;for(const q of peers.values()){if(q.z!==Z.z||q.lk&&q.lk.st)continue;const d=Math.hypot(q.x-wx,q.y-26-wy);if(d<30&&d<bd){bd=d;best=q}}return best}
+function peerAt(wx,wy){let best=null,bd=1e9;for(const q of peers.values()){if(q.z!==Z.z||stealthHiddenPeer(q))continue;const d=Math.hypot(q.x-wx,q.y-26-wy);if(d<30&&d<bd){bd=d;best=q}}return best}
 function pmClose(){const m=$('#pmenu');if(m)m.remove()}
 function peerMenu(q,sx,sy){pmClose();if(!q)return;const iv=q.iv||{};
  const B2=(t,f,c)=>{const b=el('button',{type:'button',className:'btn'+(c?' '+c:''),textContent:t});b.onclick=e=>{e.stopPropagation();pmClose();f()};return b};
@@ -1937,7 +1937,7 @@ function nextHealJump(done,cx,cy){
   const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v,ab.n);else{spSend(q,{k:'abs',v,name:ab.n});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fxAdd({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}
  case 'hotally':{const q=spAlly(450,true),v=spHotAmt(ab);if(!q||q.self)spGiveHot(v,ab.dur);else{spSend(q,{k:'hot',v,d:ab.dur});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'+'+v+'/s','#7dff9a')}return}
  case 'nova':area(ab.r,ab.m*S.abm,'#fff3b0');heal(ab.f*S.healm);healParty(ab.f*S.healm,1);return;
- case 'stealth':if(P.stealth){P.stealth=false;pop(P.x,P.y-72,'Synlig','#d6d6e6');return}P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fxAdd({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});pop(P.x,P.y-72,'Osynlig','#d6d6e6');return}
+ case 'stealth':if(P.stealth){stealthBreak('toggle');pop(P.x,P.y-72,'Synlig','#d6d6e6');return}if(stealthCdLeft()>0){msg('Osynlighet: '+Math.ceil(stealthCdLeft())+' s kvar');return false}P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fxAdd({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});pop(P.x,P.y-72,'Osynlig','#d6d6e6');return}
  const r=_caSP.apply(this,arguments);if(r!==false&&ab.heal&&ab.t==='target')heal(ab.heal*S.healm);if(r!==false&&ab.fade)for(const m of mobs)if(m.lth)m.lth*=.3;return r}}
 // osynlighet: rogues smyger inte längre av sig själva
 AB.rogue[1]=Object.assign({},AB.rogue[1],{n:'Osynlighet',cd:2,mp:5});if(ICON['Försvinna'])ICON['Osynlighet']=ICON['Försvinna'];
@@ -1986,7 +1986,7 @@ function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger
  case 'volley':return ab.n2+' projektiler ('+pc(ab.m)+' var)';
  case 'beam':return 'Stråle som skadar allt i en linje ('+pc(ab.m)+')';
  case 'blink':return 'Teleporterar dig framåt';
- case 'stealth':return 'Bli osynlig · tryck igen för att synas. Första slaget ur osynlighet gör dubbel skada';
+ case 'stealth':return 'Bli osynlig, även i strid · tryck igen för att synas. Gång −20 %, första slaget dubbel skada. Motståndare ser dig inte alls, grupp/klan ser dig svagt. Bryts av skada/attack (45 s nedkylning), rullning, död eller om du går rakt in i någon (<40 px)';
  case 'hot':return 'Läker dig '+pc(ab.f)+' av ditt liv under '+ab.dur+' s';
  case 'allyheal':return 'Läker den i gruppen som behöver det mest ('+pc(ab.f)+' av deras liv)';
  case 'grpheal':return 'Läker dig och hela gruppen runt dig ('+pc(ab.f)+')';
@@ -2060,13 +2060,13 @@ function hdWrapEmit(){if(!room||room._hd)return;room._hd=1;const em=room.emit.bi
 /* =================== mål, gruppram, mätare, hemsten, sömlösa kanter, dungeon journal =================== */
 /* ---------- 4: målsystem ---------- */
 let TGT=null;
-const tgtOK=m=>!!m&&!m.dead&&targets().includes(m);
-function mobAt(wx,wy){let best=null,bd=1e9;for(const m of sphMobs(wx,wy,26+sphMaxR())){if(m.dead)continue;const hy=m.y-(m.r||16);const d=Math.hypot(m.x-wx,hy-wy);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
+const tgtOK=m=>!!m&&!m.dead&&!m.stealth&&targets().includes(m);
+function mobAt(wx,wy){let best=null,bd=1e9;for(const m of sphMobs(wx,wy,26+sphMaxR())){if(m.dead||m.stealth)continue;const hy=m.y-(m.r||16);const d=Math.hypot(m.x-wx,hy-wy);if(d<(m.r||16)+26&&d<bd){bd=d;best=m}}return best}
 function setTgt(m){TGT=m||null;tgtUI(true)}
 {const _nrT=nearest;nearest=function(range){if(tgtOK(TGT)&&Math.hypot(TGT.x-P.x,TGT.y-P.y)-(TGT.r||16)<range)return TGT;return _nrT(range)}}
 {const _hmT=hitMob;hitMob=function(m,d,o){const before=m&&m.hp;const r=_hmT(m,d,o);try{if(m&&!(o&&o.dot)&&(!tgtOK(TGT))&&!m.dead)setTgt(m);const dealt=Math.max(0,(before||0)-(m?m.hp:0));if(dealt>0&&!(o&&o.noMeter))mtAdd('d',dealt)}catch(e){}return r}}
 addEventListener('pointerdown',e=>{if(!hero||!Z||e.target!==cv||P.dead>0||(typeof ZE!=='undefined'&&ZE.on))return;const w=gmWorld(e.clientX,e.clientY),m=mobAt(w.x,w.y);if(m)setTgt(m);else if(e.pointerType==='mouse'&&e.button===0&&!e.shiftKey){/* klick på marken behåller målet */}},true);
-addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;const k=e.key.toLowerCase();if(k==='tab'){e.preventDefault();const list=targets().filter(m=>!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<600).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));if(!list.length){setTgt(null);return}const i=list.indexOf(TGT);setTgt(list[(i+1)%list.length])}},true);
+addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;const k=e.key.toLowerCase();if(k==='tab'){e.preventDefault();const list=targets().filter(m=>!m.dead&&!m.stealth&&Math.hypot(m.x-P.x,m.y-P.y)<600).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));if(!list.length){setTgt(null);return}const i=list.indexOf(TGT);setTgt(list[(i+1)%list.length])}},true);
 function tgtName(m){if(m===DM)return 'Nidhögg';if(m.raidb&&m.ri!=null)return RB[m.ri].n;if(m.raidb)return RB[m.st||0]?RB[m.st||0].n:'Boss';if(m.rare)return m.rare;return (m.el?'Mäster-':'')+(MT[m.t]?MT[m.t].n:'Fiende').toLowerCase().replace(/^./,c=>c.toUpperCase())}
 let tgtLast='';function tgtUI(force){let f=$('#tgtF');if(!tgtOK(TGT)){TGT=null;if(f)f.hidden=true;return}
  if(!f){f=el('div',{id:'tgtF'},el('div',{className:'tn'}),el('div',{className:'tb'},el('i'),el('span')),el('div',{className:'td'}),el('button',{type:'button',className:'tx',textContent:'×',on:()=>setTgt(null)}));document.body.append(f)}

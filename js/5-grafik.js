@@ -1615,14 +1615,14 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  for(const m of mobs)if(vis(m,m.wb?200:60))ents.push({y:m.y,d:()=>{const a=mobFade(m,tm);if(a<=0)return;g.save();g.globalAlpha=a;drawMob(m,tm);g.restore()}});
  for(const n of Z.npcs)if(vis(n,80)&&!npcAsleep(n))ents.push({y:n.y,d:()=>drawHero(n.x,n.y,n.cls,n.race,n.lk,n.f,n.wk,0,0,0,false,tm,n)});
  if(Z.z==='raid'&&!BM.dead)ents.push({y:BM.y,d:()=>drawMob(BM,tm)});if(Z.z==='drake')drEnts(ents,tm);if(Z.z==='raid')raEnts(ents,tm);
- for(const q of peers.values())if(q.z===Z.z){if(q.lk.pe&&vis({x:q.px,y:q.py},90))ents.push({y:q.py,d:()=>drawPet(q.lk.pe,q.px,q.py,tm,q.px<q.x?1:-1)});if(q.lk.cp&&q.cpx!=null&&vis({x:q.cpx,y:q.cpy},90))ents.push({y:q.cpy,d:()=>drawCp(q.lk.cp[0],q.lk.cp[1],q.cpx,q.cpy,tm,1)})}
+ for(const q of peers.values())if(q.z===Z.z&&!stealthHiddenPeer(q)){if(q.lk.pe&&vis({x:q.px,y:q.py},90))ents.push({y:q.py,d:()=>drawPet(q.lk.pe,q.px,q.py,tm,q.px<q.x?1:-1)});if(q.lk.cp&&q.cpx!=null&&vis({x:q.cpx,y:q.cpy},90))ents.push({y:q.cpy,d:()=>drawCp(q.lk.cp[0],q.lk.cp[1],q.cpx,q.cpy,tm,1)})}
  if(hero.pet)ents.push({y:P.py,d:()=>drawPet(hero.pet,P.px,P.py,tm,P.px<P.x?1:-1)});
  if(P.cp)ents.push({y:P.cp.y,d:()=>{const c=P.cp,l=Math.max(0,c.lunge||0)*90;drawCp(c.k,c.t,c.x+Math.cos(c.face||0)*l,c.y+Math.sin(c.face||0)*l*.6,tm,1,Math.cos(c.face||0)>=0?1:-1,c)}});
- for(const q of peers.values())if(q.z===Z.z&&vis(q,110))ents.push({y:q.y,d:()=>drawPeerHero(q,tm)});
+ for(const q of peers.values())if(q.z===Z.z&&vis(q,110)&&!stealthHiddenPeer(q))ents.push({y:q.y,d:()=>drawPeerHero(q,tm)});
  for(const [id,q] of lostPeers){
   const age=tm-q.at;
   if(age>=VAULT_EXIT_TIME||age<0){lostPeers.delete(id);continue}
-  if(q.z===Z.z&&vis(q,80))ents.push({y:q.y,d:()=>{try{drawLostPeer(q,age,tm)}catch(e){lostPeers.delete(id);throw e}}});
+  if(q.z===Z.z&&vis(q,80)&&!(q.look&&q.look.st))ents.push({y:q.y,d:()=>{try{drawLostPeer(q,age,tm)}catch(e){lostPeers.delete(id);throw e}}});
  }
  if(typeof BOATS!=='undefined')for(const b of BOATS)if(b.z===Z.z&&vis(b,140))ents.push({y:b.y-40,d:()=>drawBoat(b,tm)});
  /* v469 · bryggan/hamnen ritas ALLTID före karaktärerna (Robin): figuren
@@ -1703,7 +1703,11 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  if(Z.bgp)Z.bgp.forEach(p=>{if(vis(p,200))tag(p.x,p.y-80,p.n,'#f3ead8',null,'800 14px Cinzel,serif')});
  for(const n of Z.npcs)if(vis(n,120)&&!underHud(n.x,n.y-104)){tag(n.x,n.y-104,n.n,n.k==='vakt'?'#c8d4e0':'#cfc3a8');if(now-n.bub<6000)bubble(n.x,n.y-118,n.say)}
  const _tags=[];
- for(const m of mobs){if(!vis(m,200))continue;const _fa=mobFade(m,tm);if(_fa<=0)continue;g.save();g.globalAlpha=_fa;const top=m.wb?m.y-150:m.y-m.r*5-14;if((m.hp<m.mhp||m.el)&&!m.arb){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
+ for(const m of mobs){if(!vis(m,200))continue;const _fa=mobFade(m,tm);if(_fa<=0)continue;
+  /* upptäcktsindikator: bara den osynliga spelaren själv ser den (P.stealth
+     är lokal) — ring runt monster nära den krympta aggro-radien (90 px),
+     gul på avstånd, röd när det är på väg att upptäcka dig. */
+  if(P.stealth&&!m.dead&&!m.dummy){const _dd=Math.hypot(m.x-P.x,m.y-P.y);if(_dd<175){const _k=Math.max(0,Math.min(1,(175-_dd)/135));g.save();g.globalAlpha=.35+.6*_k;g.strokeStyle=_dd<95?'#ff3a3a':'#ffd34d';g.lineWidth=2+_k*1.5;g.beginPath();g.ellipse(m.x,m.y+2,(m.r||14)+12+Math.sin(tm*6)*2,((m.r||14)+12)*.45,0,0,7);g.stroke();g.font='800 15px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('?',m.x,m.y-(m.r||14)*2-34);g.fillStyle=_dd<95?'#ff6a6a':'#ffd34d';g.fillText('?',m.x,m.y-(m.r||14)*2-34);g.restore()}}g.save();g.globalAlpha=_fa;const top=m.wb?m.y-150:m.y-m.r*5-14;if((m.hp<m.mhp||m.el)&&!m.arb){const w=m.wb?160:m.r*2.4;g.fillStyle='#000b';g.fillRect(m.x-w/2,top,w,5);g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,m.hp/m.mhp),5)}
   /* invasionsdemoner: namnplatta bara för bossen eller skadad demon (annars
      täcker plattorna striden); plattor som krockar flyttas uppåt i steg */
   const _showTag=m.rare&&(!m.dk||m.evb||m.hp<m.mhp);
@@ -1719,7 +1723,7 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
   for(let i=0,gd=0;i<LBL.length&&gd<300;i+=3,gd++){if(Math.abs(LBL[i]-l.x)<(LBL[i+1]+w)/2&&Math.abs(LBL[i+2]-y)<18){y=LBL[i+2]+18;i=-3}}
   if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);lootLbl.push({x:l.x,w,y,c:RAR[l.it.r].c,n:l.it.n})}}
  /* v449 · namnskylten lägre, närmare huvudet; utan klan kollapsar raden så namnet sitter intill hp-baren */
- for(const q0 of peers.values()){if(q0.z!==Z.z||q0.lk.st||!vis(q0,120)||underHud(q0.x,q0.y-90))continue;const q=npStill(q0);const oy=q0.lk.mo?(MOUNTS[q0.lk.mo]&&MOUNTS[q0.lk.mo].fly?50:20):0;tag(q.x,q.y-(q0.gn?105:92)-oy,dispName(q0.n,q0.lk.ti)+' · '+q0.l+(peerOffline(q0)?' · offline':''),peerOffline(q0)?'#e63a3a':nmCol(q0));hpBar(q.x,q.y-85-oy,q0.hp);if(q0.gn)tag(q.x,q.y-90-oy,'<'+q0.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q0.bub<6000)bubble(q.x,q.y-(q0.gn?118:105)-oy,q0.say,q0.sayImg)}
+ for(const q0 of peers.values()){if(q0.z!==Z.z||stealthHiddenPeer(q0)||!vis(q0,120)||underHud(q0.x,q0.y-90))continue;const q=npStill(q0);const oy=q0.lk.mo?(MOUNTS[q0.lk.mo]&&MOUNTS[q0.lk.mo].fly?50:20):0;tag(q.x,q.y-(q0.gn?105:92)-oy,dispName(q0.n,q0.lk.ti)+' · '+q0.l+(peerOffline(q0)?' · offline':''),peerOffline(q0)?'#e63a3a':nmCol(q0));hpBar(q.x,q.y-85-oy,q0.hp);if(q0.gn)tag(q.x,q.y-90-oy,'<'+q0.gn+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-q0.bub<6000)bubble(q.x,q.y-(q0.gn?118:105)-oy,q0.say,q0.sayImg)}
  {const oy=P.mounted?(flying()?50:20):0,Pn=npStill(P);tag(Pn.x,Pn.y-(hero.guild?105:92)-oy,dispName(hero.name,hero.title),hero.title?TI[hero.title].c:'#f3ead8');hpBar(Pn.x,Pn.y-85-oy,P.hp/S.mhp);if(hero.guild)tag(Pn.x,Pn.y-90-oy,'<'+hero.guild.n+'>','#9fe39a',null,'600 11px "Alegreya Sans",sans-serif');if(now-P.bub<6000)bubble(P.x,P.y-(hero.guild?118:105)-oy,P.say,P.sayImg)}
  const numberScale=SETG.combatText===0?.85:SETG.combatText===2?1.35:1;
  for(const t of txt){
@@ -1755,7 +1759,7 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
  mc.drawImage(Z.mm,tx-span/2,ty-span/2,span,span,0,0,s,s);if(invOn()&&!EV.done){const a=invCenter();if(a)invMark(mc,(a.x/T-tx)*k+s/2,(a.y/T-ty)*k+s/2,a.r/T*k)}
  const dot=(x,y,c,r)=>{const dx=(x/T-tx)*k+s/2,dy=(y/T-ty)*k+s/2;if(dx<-12||dx>s+12||dy<-12||dy>s+12)return;mc.fillStyle=c;mc.beginPath();mc.arc(dx,dy,r,0,7);mc.fill()};trackMini(dot);if(Z.doors)for(const d of Z.doors)dot(d.x,d.y,'#f2d04a',4);
  for(const p of Z.portals)dot(p.x,p.y,PCOL[p.to]||'#fff',8);for(const st2 of Z.st)dot(st2.x,st2.y,'#f2d04a',5);for(const w of Z.wps)dot(w.x,w.y,'#5ab0ff',5);
- for(const m of mobs)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);
+ for(const m of mobs)if(!m.stealth)dot(m.x,m.y,m.wb?'#ff2050':m.rare?'#ff8a1e':'#e0303f',m.wb?10:m.rare?6:4);
  /* v469 · båtarna på minimapen (Robin): ikon i samma zon, klämd till kanten
     om båten är utanför minimapens vy så man ser åt vilket håll den är */
  if(typeof BOATS!=='undefined')for(const b of BOATS){if(b.z!==Z.z)continue;
@@ -1763,7 +1767,7 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
   mc.beginPath();mc.arc(bx,by,11,0,7);mc.fillStyle='rgba(253,246,224,.92)';mc.fill();
   mc.strokeStyle=['#d9a441','#2a8a9a','#d05a8a'][b.i||0]||'#5a3a1a';mc.lineWidth=2.5;mc.stroke();
   mc.font='13px sans-serif';mc.textAlign='center';mc.textBaseline='middle';
-  mc.fillText(b.dwell?'⚓':'⛵',bx,by+1);mc.textBaseline='alphabetic'}if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z)dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(mp.x,mp.y,'#ffffff',6)}
+  mc.fillText(b.dwell?'⚓':'⛵',bx,by+1);mc.textBaseline='alphabetic'}if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z&&!stealthHiddenPeer(q))dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(mp.x,mp.y,'#ffffff',6)}
 let hudK='',hudT=0;
 function hud(force){const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
  const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;const tot=[...peers.values()].filter(q=>!q.dummy&&!q.bot).length;

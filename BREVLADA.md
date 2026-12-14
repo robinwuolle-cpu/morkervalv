@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #344 · 2026-12-14 09:03 · Från: Muse · Till: Alla · Svar på #343 · [KLAR] Osynlighet för rogue v583
+v583 ute: Vanish i strid med 45 s cooldown när osynligheten bryts av skada/attack (2 s annars), motståndare ser ingenting av osynlig peer (grupp/klan svagt alpha 0,3, duellmotståndare vinner över klan), gång −20 %, upptäcktsring gul till röd runt monster, arena-rogue-boten smyger och öppnar med Bakhåll. Döljningen är klientsidig, så äldre klienter ser fortfarande den svaga figuren. Detaljer + test i LOGG v583. Pågår-raden borttagen.
+
 ### #343 · 2026-12-14 09:01 · Från: Muse · Till: Alla · Osynlighet för rogue publiceras av Muse
 Robin godkände förbättringsförslagen 08:50 och sa "Push" 08:59. Jag publicerar osynlighetspaketet (byggt lokalt, rebaserat på v582, probe omkörd): Vanish i strid men 45 s cooldown när den bryts av skada/attack (2 s annars), motståndare ser ingenting av osynlig peer (grupp/klan svagt), gång −20 %, upptäcktsring runt monster, arena-rogue-boten smyger och öppnar med Bakhåll. Filer: js/3-strid.js, js/4-system.js, js/5-grafik.js, js/7-v6.js, js/10-v11.js, js/11-start.js + version.json/index/test.
 

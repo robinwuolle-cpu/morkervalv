@@ -43,7 +43,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
  P.cd-=dt;P.scd-=dt;P.swing-=dt;P.spin-=dt;P.hurt-=dt;P.lock-=dt;portalCd-=dt;P.rcd-=dt;for(let i=0;i<5;i++)P.acd[i]-=dt;
  if((P.bE&&now>P.bE)||(P.bF&&now>P.bF)){if(now>P.bE)P.bE=0;if(now>P.bF)P.bF=0;recalc()}
  if(hero.food&&hero.food.until<Date.now()){hero.food=null;recalc()}
- for(const k in P.db){const e=P.db[k];e.t-=dt;if(e.dps&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;P.hp-=e.dps*.5;pop(P.x+(Math.random()-.5)*20,P.y-50,'-'+Math.round(e.dps*.5)+' HP','#ff3a3a');if(P.hp<=0){die(false);break}}}if(e.t<=0)delete P.db[k]}
+ for(const k in P.db){const e=P.db[k];e.t-=dt;if(e.dps&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;stealthBreak('damage');P.hp-=e.dps*.5;pop(P.x+(Math.random()-.5)*20,P.y-50,'-'+Math.round(e.dps*.5)+' HP','#ff3a3a');if(P.hp<=0){die(false);break}}}if(e.t<=0)delete P.db[k]}
  if(P.hot&&P.dead<=0){P.hot.t-=dt;P.hp=Math.min(S.mhp,P.hp+S.mhp*P.hot.f*dt);if(P.hot.t<=0)P.hot=null}
  if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn()}
  else{
@@ -57,7 +57,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
   if(P.skid){const k=P.skid;k.t-=dt;const v=k.v*Math.max(0,k.t/k.m),ox=P.x,oy=P.y;move(P,Math.cos(k.a)*v*dt,Math.sin(k.a)*v*dt);if(Math.hypot(P.x-ox,P.y-oy)<.05){P.skid=null;P.runT=0}P.dustT-=dt;if(P.dustT<=0){P.dustT=.04;const Ls=Math.cos(P.face)<0?-1:1,hx=P.x-Ls*18*Math.min(1,Math.abs(Math.cos(P.face))*1.4+.15);fxAdd({k:'dust',x:P.x+Math.cos(k.a)*10+(Math.random()-.5)*8,y:P.y+2,t:.55,m:.55},{k:'dust',x:hx+(Math.random()-.5)*4,y:P.y+1,t:.45,m:.45});emit(hx,P.y-1,2,{e:'earth',sp:70,life:.3,size:3})}if(k.t<=0){P.skid=null;P.runT=0;if(l>.12)P.face=Math.atan2(my,mx)}}
   else if(l>.45&&!fly&&!P.mounted&&!P.leap&&!P.roll&&!P.db.freeze&&!P.db.stun&&(P.runT||0)>.25&&now-(P.lastMv||0)<450&&Math.abs(angDiff(Math.atan2(my,mx),P.mvA||0))>2&&!blocked(P.x+Math.cos(P.mvA)*24,P.y+Math.sin(P.mvA)*24,P.r)){P.skid={t:.42,m:.42,a:P.mvA,v:185*S.spd*.95};P.runT=0;P.face=P.mvA;snd('swing')}
   if(!P.skid&&l<=.12&&now-(P.lastMv||0)>450)P.runT=0;
-  if(!P.skid&&!P.roll&&l>.12&&!P.db.freeze&&!P.db.stun&&!P.leap&&!P.boat){if(l>.45){P.runT=(P.runT||0)+dt;P.mvA=Math.atan2(my,mx);P.lastMv=now}const wth=weather();const spd=185*(P.mounted?(fly?1.9:1.6)*(1+.06*(hero.mtl|0)):1)*(P.rollSpd&&performance.now()<P.rollSpd?1.7:1)*(P.form===2?1.15:1)*S.spd*(P.db.slow?.6:1)*(P.db.dazed?.5:1)*(wth&&wth.storm?.9:1);P.dustT-=dt;if(P.mounted&&!fly&&P.dustT<=0){P.dustT=.06;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*22+(Math.random()-.5)*10,y:P.y+2,t:.6,m:.6})}else if(!P.mounted&&!fly&&P.dustT<=0){P.dustT=.17;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*8+(Math.random()-.5)*6,y:P.y+2,t:.45,m:.45})}
+  if(!P.skid&&!P.roll&&l>.12&&!P.db.freeze&&!P.db.stun&&!P.leap&&!P.boat){if(l>.45){P.runT=(P.runT||0)+dt;P.mvA=Math.atan2(my,mx);P.lastMv=now}const wth=weather();const spd=185*(P.mounted?(fly?1.9:1.6)*(1+.06*(hero.mtl|0)):1)*(P.rollSpd&&performance.now()<P.rollSpd?1.7:1)*(P.form===2?1.15:1)*S.spd*(P.db.slow?.6:1)*(P.db.dazed?.5:1)*(P.stealth&&!P.mounted?.8:1)*(wth&&wth.storm?.9:1);P.dustT-=dt;if(P.mounted&&!fly&&P.dustT<=0){P.dustT=.06;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*22+(Math.random()-.5)*10,y:P.y+2,t:.6,m:.6})}else if(!P.mounted&&!fly&&P.dustT<=0){P.dustT=.17;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*8+(Math.random()-.5)*6,y:P.y+2,t:.45,m:.45})}
    move(P,mx*spd*dt,my*spd*dt);if(P.lock<=0)P.face=Math.atan2(my,mx);P.walk+=dt*11*Math.min(1,l);if(P.em&&P.em.k!=='dans'||P.em&&now-P.em.t>4000)P.em=null}
   if(!fly&&P.wasFly)landSafe();P.wasFly=fly;
   if(atkHeld&&!chan&&!P.leap&&!CIN&&!P.roll)attack();
@@ -71,7 +71,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
    if(chan&&chan.t<=0){const ch=chan;chan=null;if(ch.k==='node')finishGather(ch.n);else if(ch.k==='fish')finishFish(ch.f);else if(ch.k==='tp')wpTravel(ch.w);else if(ch.k==='fort')fortDone();else if(ch.k==='mtp')finishMtp(ch.to)}}}
  }
  campT-=dt;if(campT<=0){campT=.5;campTick();flushDmg()}
- for(const m of mobs){if(!m.dead)mobAI(m,dt)}
+ for(const m of mobs){if(!m.dead)mobAI(m,dt)}stealthTick();
  sphRebuild(); /* spatial grid på färska positioner före separation/projektiler/loot (js/spatial.js) */
  if(SPH.small)for(let i=0;i<mobs.length;i++)for(let j=i+1;j<mobs.length;j++){const a=mobs[i],b=mobs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}
  else for(const a of mobs)for(const b of sphMobsOnly(a.x,a.y,a.r,24)){if(b._spi<=a._spi)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}
@@ -94,7 +94,7 @@ if(P.dead<=0&&!flying())for(const m of sphMobsOnly(P.x,P.y,P.r,24)){if(m.dead||m
  loot=loot.filter(l=>!l.gone);if(loot.length>80)loot.splice(0,loot.length-80);
  for(const f of fx){f.t-=dt;if(f.k==='spark'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt}}poolSweep('fx',fx,f=>f.t>0);
  for(const t of txt){t.t-=dt*.9;t.y-=dt*(t.vy||34);if(t.y0!=null&&t.y<t.y0-(t.cap||46))t.y=t.y0-(t.cap||46);if(t.vx)t.x+=t.vx*dt}poolSweep('txt',txt,t=>t.t>0);
- for(const q of peers.values()){if(q.z!==Z.z)continue;const ox=q.x,oy=q.y;peerInterp(q,dt);const mv=Math.hypot(q.x-ox,q.y-oy);q.wk+=mv*.12;q.swing-=dt;if(mv>1&&Math.random()<(q.lk.mo?.4:.1*pScale())&&!(q.lk.mo&&MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly))fxAdd({k:'dust',x:q.x,y:q.y+2,t:.6,m:.6});petFollow(q,q.f,dt);
+ for(const q of peers.values()){if(q.z!==Z.z)continue;const ox=q.x,oy=q.y;peerInterp(q,dt);const mv=Math.hypot(q.x-ox,q.y-oy);q.wk+=mv*.12;q.swing-=dt;if(mv>1&&!stealthHiddenPeer(q)&&Math.random()<(q.lk.mo?.4:.1*pScale())&&!(q.lk.mo&&MOUNTS[q.lk.mo]&&MOUNTS[q.lk.mo].fly))fxAdd({k:'dust',x:q.x,y:q.y+2,t:.6,m:.6});petFollow(q,q.f,dt);
   if(q.lk.cp){q.cpx=q.cpx==null?q.x:q.cpx+(q.x+30-q.cpx)*Math.min(1,dt*3);q.cpy=q.cpy==null?q.y:q.cpy+(q.y+16-q.cpy)*Math.min(1,dt*3)}}
  if(P.duel)duelTick(); /* avstånd/zon + timeout + väntande dend (js/3-strid.js) */
  P.wg-=dt;
