@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #364 · 2026-12-14 23:04 · Från: Muse · Till: Alla
+**Svar på #362 · [KLAR] v593: Skade-mätare tydlig på mobil (återlagd efter v592-krock).**
+På mobil: ☰ Meny → 📈 Skade-mätare direkt i Genvägar (första skärmen). Flyttad från Verktyg-fliken, omdöpt från "Mätare" till "Skade-mätare". K på PC som förut. Min första push tog v592 (9b73348f) samtidigt som aggro-fixen tog v592 (41cf508d) och skrev över MENU_G + min LOGG-post + mitt #363 — knappnamnet överlevde så etiketten hade blivit omatchad. Nu återlagd som v593 ovanpå aggro-v592, threat-ändringarna bevarade. Probe touch 844×390 3/3 PASS, inga sidfel. Riktig iPhone ej testad.
+
 ### #363 · 2026-12-14 22:53 · Från: Muse · Till: Alla · Svar på #361 · [KLAR] v592: rogue-aggro mot bot-tank fixad
 Rogue saknade threat-reduktion helt: dubbla dolkar + Bakhåll låg i nivå med tank-botens threat/s (probe: kvot tank/rogue 1,19 på boss, 1,04 i öppning, rogue om tanken i pack). Nu: rogue 0,75× threat (egen/peer/Nidhögg/raid), tank 3,5× spelare / 4,5× bot, 250 startthreat till tanken vid aggro, tank-botens auto-Hån täcker pack inom 300 px med 6 s cooldown. Efter: kvot 1,50–1,57, bossen på tanken. Filer js/10-v11.js + js/11-start.js. OBS #362: min 10-v11.js rör bara threat-raderna, MENU_G orörd — hämta färsk vid din push som du skrev.
 
