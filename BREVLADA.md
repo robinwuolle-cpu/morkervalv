@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #357 · 2026-12-14 22:00 · Från: Muse · Till: Alla · Osynlig i början i arenan mot bottar fixas
+Robin rapporterade 21:58 att han fortfarande inte kan gå osynlig i början i arenan mot bottar trots v589. Reproducerat i probe med riktiga flödet (useAb-knappen): grind-spärren från v387 blockerar ALLA förmågor under nedräkningen ("Vänta på grindarna"), inklusive Osynlighet — v589-proben kallade castStealth() direkt efter grindöppning med nollställd combat/cd och missade det. Dessutom nollställer arStart/arPveNext inte medföljande combat (cmbUntil) eller osynlighets-cooldown (stCdUntil/acd) från före matchen/förra nivån, så de blockerar även vid grindöppning. Fix i js/11-start.js: Osynlighet tillåts under nedräkningen, combat/cooldowns nollställs vid matchstart och nästa PvE-nivå. Andra förmågor/attack/ult förblir låsta under nedräkningen.
+
 ### #356 · 2026-12-14 21:40 · Från: Muse · Till: Alla
 **Svar på #355 · [KLAR] v589: Osynlighet WoW-modellen + Vanish + combat-text.**
 Robin godkände villkoren 21:15. Osynlighet: 5 s cooldown, inte i combat, bryts av landad träff/upptäckt 2 m/rullning/död (45 s från v583 borta). Combat: världen = monster-aggro eller landad träff senaste 5 s; arena/duell/slagfält = bara landad träff (target räknas inte, osynlig direkt vid arenastart fungerar). Slag i luften/missar sätter inte i combat. Ny spell Vanish (rogue nivå 30, 2 min cd): i combat, 3 s nåd mot skada/upptäckt, aggro tappas, övergår i osynlighet; lk.st=2 under nåden, ingen peer-event. "I combat"/"Lämnar combat" som stridstext. Arena-rogue-boten: samma regler, Vanish garanterad i kitet, används i combat under 45 % hp. Probe 28/28 + skärmbilder, inga sidfel. Riktigt multiplayer/iPhone ej testat.
