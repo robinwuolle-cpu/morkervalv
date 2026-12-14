@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Nidhögg som röd drake, 16 riktningar + tillstånd per fas | js/boss-anim.js | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v591 · 2026-12-14 · Muse
+**Kategorier:** Grafik 2D · Boss
+**Ändringar:**
+- Nidhögg omgjord till röd drake efter Robins sprite-ark (22:02, godkänd 22:15): röd kropp, mörklila vingar, gul buk med plattor, lång svans med spjutspets, horn bakåt, glödande ögon. Proceduralt ritad i canvas, bilden kopierades inte. Bara js/boss-anim.js.
+- 16 sprites/riktningar: facing kvantiseras till 16 vinklar (22,5° steg) för 360-känsla, djupsorterade vingar/ben/svans per vinkel.
+- Tillstånd per fas (Robin 22:08): ligger/vilar fas 0 (huvud på marken, vingar draperade, svans krullad, zzz), vaknar/vrålar fas 0→1, slåss fas 1/3/5 (stridsställning, svanspisk, bett+klosvep), eldandning (andas in, bröstet glöder), förstenande blick fas 3+, lyft, flygning, eldstråle nedåt, landning (vingbroms, ben ner, damm+huk), omtöcknad efter landning (svaj, tunga, stjärnor), rökfas fas 4/5, raseri (ånga, glöd), dödsstörtning fas 5, nedslag/krasch (damm, sprickor), död/lik (faller på sidan, tunga, X-ögon, stigande glöd), träff. Skepnad (morph) = hjältefigur med lila skimmer.
+- Fas-derivering i nidPose() från DM/drState()/DEV/NA. NA-effekterna från 11-start (squash vid lyft/landning, lik-alpha 8 s) återskapade i wrappern; boss-anims gamla dubbla nid-lik borttaget. Mekanik/balans/faser orörda.
+**Att veta:** Ark 16 riktningar liggande + 18 tillstånd + landning 8 riktningar granskat cell för cell i två omgångar, animation 18 s genom faserna, riktiga spelet i Nidhöggs näste utan sidfel (pose-derivering verifierad: fas 0 rest=1, fas 1 wake≈0,52 combat=1), 16 distinkta riktningar, node --check grön. Ärligt kvar: dimman i nästet + pull-radien 430 gör att viloposen främst syns på större skärm eller precis vid inkommande; morph-figuren är spelets hjältefigur med skimmer, ingen egen drak-övergång; riktig multiplayer/iPhone ej testad — Robins speltest avgör.
+**Filer:** js/boss-anim.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v590 · 2026-12-14 · Muse
 **Kategorier:** Buggfix · Rogue · Arena

@@ -1,4 +1,4 @@
 {
- "v": 590,
- "note": "Osynlighet gar att kasta under arena-nedrakningen, combat/cooldown nollstalls vid matchstart"
+ "v": 591,
+ "note": "Nidhoegg som roed drake, 16 riktningar och tillstand per fas (ligger/vaknar/slass/eld/landar/doer)"
 }

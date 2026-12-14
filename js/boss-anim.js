@@ -8,7 +8,7 @@
      behåller sina figurer men får samma tillståndsanimation som transform:
      andning, gångstuds/lutning, attackutfall med båge, cast-ring + levitation,
      träffknuff, raseri-skakning och dödsfall.
-   - Nidhögg behåller drawNid; här läggs klosvep vid närstrid och dödsfall till.
+   - Nidhögg är omgjord till röd drake i 16 riktningar (drawNidDragon).
    Ingen mekanik/balans ändras: allt läses från befintliga fält
    (lunge, acd, hit, vchan, rage, hp) och EnemyMotion-cues. */
 (function(){
@@ -797,8 +797,7 @@ function pollDeaths(tm){
    const alive=!DM.dead&&DM.mhp>1&&DM.ph>0;
    if(alive)dmWasAlive=true;
    else if(dmWasAlive&&DM.dead){dmWasAlive=false;
-    corpses.push({kind:'nid',x:DM.x,y:DM.y,r:58,t:3,ph:0,hit:0,lunge:0,dead:0,db:{},hp:0,mhp:1,
-     tgx:DM.x+Math.cos(DM.f)*100,aggro:1,born:tm,seed:1,f:DM.f});}
+    /* liket ägs av NA i 11-start (8 s, fade) — inget andra lik här */}
   }
  }catch(e){}
 }
@@ -829,34 +828,417 @@ if(typeof kill==='function'){
   return r;
  };
 }
-/* Nidhögg: klosvep vid närstrid (dödsfallet hanteras i pollDeaths/drawCorpses) */
-if(typeof drawNid==='function'){
- const _nid=drawNid;
- drawNid=function(x,y,f,tm,o){
-  const r=_nid.apply(this,arguments);
-  try{
-   if(o&&o.lunge>0){const p=clamp(1-o.lunge/.3,0,1);
-    if(p>.15&&p<.85){g.save();g.translate(x+Math.cos(f)*86,y-44+Math.sin(f)*40);
-     g.rotate(f);swoosh(0,0,86,-1.5,1.1,'#ff8a3a',Math.sin(Math.PI*(p-.15)/.7));g.restore();}}
-  }catch(e){}
-  return r;
- };
-}
-/* lik för Nidhögg ritas med drawNid */
-const _drawCorpses0=drawCorpses;
-drawCorpses=function(tm){
- for(let i=corpses.length-1;i>=0;i--){const c=corpses[i];
-  if(c.kind!=='nid')continue;
-  const age=tm-c.born;
-  if(age>1.8){corpses.splice(i,1);continue;}
-  const fall=ease(clamp(age/.7,0,1)),fade=1-ease(clamp((age-1)/.8,0,1));
-  g.save();g.globalAlpha*=fade;
-  g.translate(c.x,c.y);g.rotate(fall*.5);g.translate(0,fall*16);g.translate(-c.x,-c.y);
-  if(typeof drawNid==='function')drawNid(c.x,c.y,c.f||0,tm,{alt:0,rage:false,mv:false,hit:0,lunge:0,br:false});
+
+/* ---------- Nidhögg som röd drake, 16 riktningar (Robin 2026-12-14) ----------
+   Procedural canvas-drake efter Robins sprite-ark: röd kropp, mörklila
+   vingar, gul buk. Facing kvantiseras till 16 vinklar (22,5° steg) för
+   sprite-känsla i 360°.
+   Tillstånd per fas (Robin 2026-12-14, utifrån bossens faser i koden):
+   - rest    fas 0: ligger ner och vilar före pull (huvud på marken,
+             vingar draperade, svans krullad, långsam andning, zzz)
+   - wake    fas 0→1: reser sig och vrålar när striden drar igång
+   - combat  fas 1/3/5 mark: låg stridsställning, vingar halvutslagna,
+             svanspisk, bett (lunge) + klosvep
+   - breath  eldandning (cone): reser halsen, andas in, bröstet glöder
+   - gaze    förstenande blick (stun, fas 3+): huvud högt, ögon glöder
+   - takeoff lyft till fas 2/4, flight + eldstråle nedåt (flame)
+   - land    landning fas 2→3 / 4→5: vingar bromsar, ben sträcks ner,
+             damm + huk vid nedslag
+   - daze    omtöcknad efter landning (drakungar fällda, +25 % skada):
+             huvud svajar, tunga ute, stjärnor, vingar hänger
+   - smoke   rökfas (fas 4 i luften, fas 5 på marken): rök virvlar
+   - rage    raseri (enrage): ånga ur näsborrarna, glödande ögon/taggar
+   - dying   dödsstörtning (fas 5, ≤~5 % liv): skriker, störtar i spiral
+             mot mitten med röksvans, crash = nedslaget med damm/sprickor
+   - dead    död/lik: faller på sidan, tunga ute, X-ögon, glöd stiger
+   Skepnad (morph, fas 3+) ritas som hjältefiguren av spelet; här läggs
+   bara ett lila skimmer runt den. Mekanik/balans/faser orörda — allt
+   läses från DM/drState()/DEV/NA som redan finns. */
+let nidLastDir=0;
+function drawNidDragon(x,y,f,tm,o){
+ o=o||{};
+ const step=Math.PI/8;
+ let di=Math.round(f/step)%16; if(di<0)di+=16;
+ nidLastDir=di;
+ const fq=di*step; /* kvantiserad facing: 16 sprites */
+ const alt=clamp(o.alt||0,0,1), mv=!!o.mv, hit=o.hit>0, rage=!!o.rage;
+ const dead=!!o.dead||o.corpse!=null;
+ const deadAmt=dead?ease(clamp((o.deadT==null?9:o.deadT)/.8,0,1)):0;
+ const A=n=>clamp(o[n]||0,0,1);
+ const rest=A('rest')*(1-deadAmt), wake=A('wake'), combat=A('combat'),
+   breath=A('breath'), gaze=A('gaze'), land=A('land'), touch=A('touch'),
+   daze=A('daze'), smoke=A('smoke'), dying=A('dying'), crash=A('crash');
+ const K=(o.k||2.5)*(rage?1.08:1);
+ let spread=ease(clamp(alt*1.15,0,1));           /* 0=ihopfälld, 1=utslagen */
+ spread=Math.max(spread,combat*.38,wake*.9,land,dying*.9,crash);
+ spread=lerp(spread,.07,rest); spread=lerp(spread,.3,daze*.8);
+ spread=lerp(spread,.14,deadAmt);
+ const flying=alt>.55, takeoff=alt>.04&&alt<=.55&&!land;
+ const flapSpd=dying?13:land?5.5:flying?7.5:takeoff?10:1.6;
+ const flapAmp=dying?.85:land?.75:flying?.55:takeoff?.8:wake?.7:combat?.22:.10;
+ const run=mv&&alt<.3&&!rest?tm*8:0;
+ const breathRate=rest?.9:daze?6:rage?3.4:1.7;
+ const bob=dead?0:flying?Math.sin(tm*3.2)*2.2
+   :mv&&alt<.3&&!rest?Math.abs(Math.sin(run))*1.6
+   :Math.sin(tm*breathRate)*(rest?.55:daze?.4:.8);
+ let bh=lerp(21,10.5,rest)-combat*2-daze*4-crash*6-touch*5
+   +wake*Math.sin(clamp(wake,0,1)*Math.PI)*3+bob;
+ bh=lerp(bh,11,deadAmt);
+ const lunge=o.lunge>0?7:0;
+ const recoil=hit?-2.5:0;
+ const body=hit?'#ffb3a0':'#c81e2b', bodyD=hit?'#e07a70':'#7d0f1d';
+ const wing=hit?'#8a6aa8':'#2e1a47', wingL=hit?'#b79ad0':'#4a2566';
+ const belly=hit?'#ffe9b0':'#f2c94c', horn='#f5ead2';
+ const tw=Math.PI/2-fq, sT=Math.sin(tw), cT=Math.cos(tw), Q=.45;
+ g.save();g.translate(x,y);
+ /* markskugga */
+ g.fillStyle='rgba(0,0,0,'+(.45-.22*alt)+')';
+ g.beginPath();g.ellipse(0,7,(86+46*alt+rest*18)*K/2.5,(25+10*alt)*K/2.5,0,0,7);g.fill();
+ if(baQ()>=1&&!dead)glow([0,4],90*K/2.5,'#ff5a1e',.10+.05*Math.sin(tm*2.4));
+ /* damm vid vaknande/landning/nedslag (under kroppen) */
+ const dust=Math.max(wake*.8,touch,crash);
+ if(dust>.03&&baQ()>=1){g.save();
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+Math.sin(i*7.1)*.2,
+    rr=(46+dust*70)*(0.7+((i*37)%10)/22);
+   g.fillStyle='rgba(190,165,135,'+(.42*dust*Math.max(.15,1-rr/170))+')';
+   g.beginPath();g.ellipse(Math.cos(a)*rr*K/2.5,6+Math.sin(a)*rr*.34*K/2.5,
+    (7+dust*13)*K/2.5,(4+dust*6)*K/2.5,0,0,7);g.fill();}
+  if(crash>.1){g.strokeStyle='rgba(30,16,10,'+(.75*crash)+')';g.lineWidth=2.6;
+   for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.4;
+    g.beginPath();g.moveTo(Math.cos(a)*30*K/2.5,6+Math.sin(a)*10*K/2.5);
+    g.lineTo(Math.cos(a)*(110+((i*53)%50))*K/2.5,6+Math.sin(a)*38*K/2.5);g.stroke();}}
+  g.restore();}
+ g.translate(0,-alt*150);g.scale(K,K);
+ if(deadAmt>0)g.rotate(deadAmt*.10*(sT>=0?1:-1));
+ const Pp=(fw,sd,h)=>{const X=(fw+recoil)*sT-sd*cT,D=(fw+recoil)*cT+sd*sT;return[X,-h+D*Q,D]};
+ const parts=[],add=(z,fn)=>parts.push({z,fn});
+ /* huvudpose per tillstånd */
+ const pant=daze*(.45+.3*Math.sin(tm*6));
+ const open=dead?.35:Math.max(o.br&&!breath?1:0,breath*.85,wake,dying,
+   gaze*.3,pant,o.lunge>0?.65:0,rest*.04,.12);
+ const headDip=(o.br&&flying?7:0)+crash*5;
+ let headFw=28+lunge, headH=bh+9-headDip, headSd=0;
+ headFw=lerp(headFw,23,rest);        headH=lerp(headH,bh-1,rest);
+ headFw=lerp(headFw,25,wake);        headH=lerp(headH,bh+21,wake);
+ headFw=lerp(headFw,31,combat);      headH=lerp(headH,bh+6,combat);
+ headFw=lerp(headFw,23,breath);      headH=lerp(headH,bh+22,breath);
+ headFw=lerp(headFw,26,gaze);        headH=lerp(headH,bh+24,gaze);
+ headFw=lerp(headFw,32,land);        headH=lerp(headH,bh+7,land);
+ headFw=lerp(headFw,27,daze);        headH=lerp(headH,bh+2,daze);
+ headSd+=daze*Math.sin(tm*2.2)*4.5+dying*Math.sin(tm*7)*3;
+ headFw=lerp(headFw,26,deadAmt);     headH=lerp(headH,bh+0,deadAmt);
+ headSd+=deadAmt*6;
+ const neckB=Pp(11,0,bh+3);
+ const neckM=Pp(lerp(20+lunge*.5,headFw-7,.55),headSd*.5,
+   lerp(bh+7-headDip*.4,headH-2,.6));
+ const head=Pp(headFw,headSd,headH);
+ const snout=Pp(headFw+13,headSd,headH-3);
+ const jaw=Pp(headFw+11,headSd,headH-8-open*4);
+ /* svans: krullad i vila, piskar i strid, slak omtöcknad, vild i störtdyk */
+ {const n=8,pts=[];
+  const lashSpd=dying?9:combat?4.2:daze?.8:2;
+  const lashAmp=dying?16:combat?13:daze?3:mv?11:7;
+  for(let i=0;i<=n;i++){const u=i/n;
+   const curl=rest*u*u*30+deadAmt*u*u*16;
+   pts.push(Pp(-15-u*46+rest*u*u*40+deadAmt*u*u*22,
+     Math.sin(tm*lashSpd-u*3.2)*u*lashAmp*(1-rest*.8)+curl,
+     bh-1-u*(flying?2:dead?12:14)+Math.sin(u*3)*3
+       +(flying?Math.sin(tm*3.2-u*2)*3:0)-rest*u*6-daze*u*5));}
+  for(let i=0;i<n;i++){const a=pts[i],b=pts[i+1];
+   add((a[2]+b[2])/2-1,()=>{seg(a,b,9.5-i*1.0,i%2?body:shade(body,-.10));
+    if(i%2===0&&!dead){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+     poly([[m[0]-2.4,m[1]-2],[m[0],m[1]-8+i*.5],[m[0]+2.4,m[1]-2]],bodyD,1);}});}
+  const e=pts[n],e2=pts[n-1];
+  add(e[2],()=>{const a=Math.atan2(e[1]-e2[1],e[0]-e2[0]);g.save();g.translate(e[0],e[1]);g.rotate(a);
+   poly([[-2,-4.5],[10,0],[-2,4.5],[1,0]],wing,1.2);g.restore();});}
+ /* ben: invikta i vila, sträckta vid landning, spretiga omtöcknad/död */
+ const legPos=[[10,-7],[10,7],[-12,-8],[-12,8]];
+ legPos.forEach(([fw,sd],i)=>{
+  const ph=mv&&alt<.3&&!rest?Math.sin(run+(i%2?Math.PI:0)+((i>>1)?Math.PI*.9:0))*6:0;
+  const tuck=alt*10*(1-land*.65), dangle=flying?Math.sin(tm*3.2+i*1.4)*2:0;
+  const splay=1+rest*.55+daze*.5+deadAmt*.35+combat*.18;
+  const top=Pp(fw,sd,bh-3);
+  let knee=Pp(fw+ph*.35-2.5-tuck*.5,sd*1.18*splay,bh*.52+tuck*.55);
+  let footFw=fw+ph-tuck*.9+dangle*.4, footSd=sd*1.12*splay,
+    footH=dead?1:Math.max(.5,-ph*.25)+tuck;
+  let foot=Pp(footFw,footSd,footH);
+  if(rest>.03){ /* tassar invikta under kroppen */
+   knee=Pp(lerp(fw+ph*.35-2.5,fw+(i<2?5:-5),rest),sd*lerp(1.18,1.55,rest),
+     lerp(bh*.52,4.5,rest));
+   footFw=lerp(fw+ph,fw+(i<2?11:-11),rest);footSd=sd*lerp(1.12,1.3,rest);footH=1;
+   foot=Pp(footFw,footSd,footH);}
+  if(land>.03){ /* ben rakt ner, redo för nedslag */
+   knee=Pp(lerp(fw-2.5,fw+1,land),sd*1.18,lerp(bh*.52,bh*.45,land));
+   footFw=lerp(fw-tuck*.9,fw+3,land);footSd=sd*1.15;footH=Math.max(.5,tuck*.3);
+   foot=Pp(footFw,footSd,footH);}
+  const col=sd*sT>0?body:bodyD;
+  const swipe=o.lunge>0&&i<2&&sd>0&&!rest;
+  add(foot[2]-.5,()=>{
+   if(swipe){const sp=Pp(fw+16,sd,bh-1);seg(top,sp,7.5,col);
+    for(const c of[-2,0,2])seg(sp,Pp(fw+22,sd+c,bh-7),1.8,horn);}
+   else{seg(top,knee,8,col);seg(knee,foot,6,col);
+    for(const c of[-1.8,0,1.8])seg(foot,
+      Pp(footFw+4,footSd+c,Math.max(.5,footH-1)),1.6,horn);}});});
+ /* vingar: draperade i vila, halvutslagna i strid, bromsar vid landning,
+    hänger omtöcknad/död, flaxar vilt i störtdyk (asymmetriskt) */
+ const droop=Math.max(rest,daze*.85,deadAmt,crash*.7);
+ for(const sd of[-1,1]){
+  const flap=Math.sin(tm*flapSpd+(dying?sd*1.3:0))*flapAmp;
+  const root=Pp(3,sd*6,bh+7);
+  const elbF=Pp(-6,sd*lerp(13,18,droop),bh+lerp(34,7,droop));
+  const elbS=Pp(-6,sd*42,bh+30+flap*22);
+  const elb=[lerp(elbF[0],elbS[0],spread),lerp(elbF[1],elbS[1],spread),lerp(elbF[2],elbS[2],spread)];
+  const tipF=Pp(-22,sd*lerp(15,20,droop),bh+lerp(23,-2,droop));
+  const tipS=Pp(-37,sd*64,bh+13+flap*34);
+  const tip=[lerp(tipF[0],tipS[0],spread),lerp(tipF[1],tipS[1],spread),lerp(tipF[2],tipS[2],spread)];
+  const mem1=Pp(lerp(-24,-53,spread),sd*lerp(lerp(8,13,droop),54,spread),
+    bh+lerp(lerp(1,-3,droop),flap*18,spread));
+  const mem2=Pp(lerp(-20,-43,spread),sd*lerp(lerp(8,12,droop),32,spread),
+    bh+lerp(lerp(-1,-4,droop),-2+flap*9,spread));
+  const mem3=Pp(-13,sd*7,bh-1);
+  const z=(root[2]+tip[2])/2+(sd*sT>0?.4:-.4);
+  add(z,()=>{
+   g.beginPath();g.moveTo(root[0],root[1]);
+   g.quadraticCurveTo((root[0]+elb[0])/2-3,(root[1]+elb[1])/2,elb[0],elb[1]);
+   g.quadraticCurveTo((elb[0]+tip[0])/2,(elb[1]+tip[1])/2-5,tip[0],tip[1]);
+   g.quadraticCurveTo((tip[0]+mem1[0])/2,(tip[1]+mem1[1])/2+13,mem1[0],mem1[1]);
+   g.quadraticCurveTo((mem1[0]+mem2[0])/2,(mem1[1]+mem2[1])/2+11,mem2[0],mem2[1]);
+   g.quadraticCurveTo((mem2[0]+mem3[0])/2,(mem2[1]+mem3[1])/2+7,mem3[0],mem3[1]);
+   g.closePath();
+   const gr=g.createLinearGradient(root[0],root[1],tip[0],tip[1]);
+   gr.addColorStop(0,wingL);gr.addColorStop(.5,wing);gr.addColorStop(1,shade(wing,-.35));
+   g.fillStyle=gr;g.fill();g.strokeStyle=OL;g.lineWidth=1.8;g.lineJoin='round';g.stroke();
+   g.save();g.clip();
+   g.strokeStyle=rage?'rgba(255,90,40,.55)':'rgba(120,70,180,.4)';g.lineWidth=1.3;
+   for(const p of[mem1,mem2,mem3]){g.beginPath();g.moveTo(tip[0],tip[1]);
+    g.quadraticCurveTo((tip[0]+p[0])/2,(tip[1]+p[1])/2+4,p[0],p[1]);g.stroke();}
+   if(baQ()>=1){g.globalCompositeOperation='lighter';
+    const lg=g.createRadialGradient(elb[0],elb[1],2,elb[0],elb[1],44);
+    lg.addColorStop(0,'rgba(150,80,255,.20)');lg.addColorStop(1,'rgba(150,80,255,0)');
+    g.fillStyle=lg;g.fillRect(elb[0]-46,elb[1]-46,92,92);}
+   g.restore();
+   seg(root,elb,4.2,bodyD);seg(elb,tip,2.9,bodyD);
+   poly([[elb[0]-2,elb[1]],[elb[0]+2*sd,elb[1]-7],[elb[0]+2,elb[1]+1]],horn,1);});
+ }
+ /* kropp: lång och låg, gul buk */
+ add(0,()=>{
+  seg(Pp(-15,0,bh),Pp(12,0,bh+2),17,body);
+  seg(Pp(-12,0,bh-6),Pp(11,0,bh-4),10.5,belly);
+  g.save();g.strokeStyle='rgba(120,70,10,.5)';g.lineWidth=1.2;
+  for(let i=-10;i<=10;i+=4){const a=Pp(i,-4.5,bh-8),b=Pp(i,4.5,bh-8);
+   g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+2.5,b[0],b[1]);g.stroke();}
+  g.restore();
+  for(let i=-13;i<=11;i+=4.5){const p=Pp(i,0,bh+9);
+   poly([[p[0]-2.4,p[1]+1],[p[0]+.8,p[1]-(rage?8.5:6.5)],[p[0]+2.4,p[1]+1]],
+     rage?'#ff7a3a':bodyD,1);}
+  if(baQ()>=1&&!dead){const hc=Pp(9,0,bh-2);
+   glow(hc,15+breath*12,'#ff8a2a',
+     .35+.2*Math.sin(tm*breathRate)+(o.br?.3:0)+breath*.45);}
+ });
+ /* hals + huvud */
+ add(head[2]+.6,()=>{
+  seg(neckB,neckM,11,body);seg(neckM,head,9,body);
+  seg(Pp(13,0,bh-2),Pp(headFw-5,headSd*.6,headH-8),7,belly);
+  /* tunga ute omtöcknad/död */
+  if(daze>.1||deadAmt>.1){const tp=Pp(headFw+12,headSd+2,headH-11-open*3);
+   seg(jaw,tp,3.2,'#e56a8a');ball(tp,2.2,'#e56a8a');}
+  seg(head,jaw,5.5,bodyD);
+  if(open>.25){g.fillStyle=horn;
+   for(let k=0;k<4;k++){const tp=Pp(headFw+3+k*2.4,headSd,headH-5.5-open);
+    g.beginPath();g.moveTo(tp[0]-.8,tp[1]-1);g.lineTo(tp[0],tp[1]+2);g.lineTo(tp[0]+.8,tp[1]-1);g.fill();}}
+  seg(head,snout,8,body);ball(head,6.8,body);
+  for(const sd of[-1,1]){
+   const hb=Pp(headFw-3,headSd+sd*3.6,headH+5),ht=Pp(headFw-14,headSd+sd*6,headH+10);
+   g.beginPath();g.moveTo(hb[0]-1.7,hb[1]);
+   g.quadraticCurveTo((hb[0]+ht[0])/2,(hb[1]+ht[1])/2-3,ht[0],ht[1]);
+   g.lineTo(hb[0]+1.7,hb[1]+.8);g.closePath();
+   g.fillStyle=horn;g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke();
+   const fb=Pp(headFw-4,headSd+sd*5,headH),ft=Pp(headFw-11,headSd+sd*10,headH+4);
+   poly([[fb[0],fb[1]],[ft[0],ft[1]],[fb[0]-2,fb[1]+5]],wing,1);}
+  /* ögon: stängda i vila, glödande blick, snurriga omtöcknad, X död */
+  for(const sd of[-1,1]){const e=Pp(headFw+5,headSd+sd*3.8,headH+1);
+   if(e[2]<head[2]-3.2)continue;
+   if(dead){g.strokeStyle='#2a0a0a';g.lineWidth=1.6;
+    g.beginPath();g.moveTo(e[0]-2,e[1]-2);g.lineTo(e[0]+2,e[1]+2);
+    g.moveTo(e[0]+2,e[1]-2);g.lineTo(e[0]-2,e[1]+2);g.stroke();}
+   else if(rest>.5){g.strokeStyle='#2a0a0a';g.lineWidth=1.7;g.lineCap='round';
+    g.beginPath();g.moveTo(e[0]-2.4,e[1]);g.quadraticCurveTo(e[0],e[1]+1.4,e[0]+2.4,e[1]);g.stroke();}
+   else if(daze>.5){g.strokeStyle='#2a0a0a';g.lineWidth=1.3;
+    g.beginPath();for(let k=0;k<=12;k++){const a=k/12*Math.PI*4+tm*3,r=k/12*2.6;
+     const px=e[0]+Math.cos(a)*r,py=e[1]+Math.sin(a)*r*.7;
+     k?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();}
+   else{g.save();g.shadowColor=rage||gaze?'#ff0600':'#ff8a1e';
+    g.shadowBlur=baQ()>=1?12+gaze*16:6;
+    g.fillStyle=rage?'#ff1405':'#ffd34d';
+    g.beginPath();g.ellipse(e[0],e[1],2.1+gaze*1.1,1.4+gaze*.9,0,0,7);g.fill();
+    g.fillStyle='#1a0505';g.beginPath();g.ellipse(e[0]+.5,e[1],.7,1.2,0,0,7);g.fill();
+    g.restore();
+    if(gaze>.1){ /* förstenande blick: blek strålkägla framåt */
+     const t1=Pp(headFw+62,headSd+sd*16,headH-6),t2=Pp(headFw+62,headSd+sd*2,headH+8);
+     g.save();g.globalCompositeOperation='lighter';
+     g.fillStyle='rgba(255,215,90,'+(.13*gaze)+')';
+     g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(t1[0],t1[1]);g.lineTo(t2[0],t2[1]);
+     g.closePath();g.fill();g.restore();}}}
+  const ns=Pp(headFw+15,headSd,headH-2);
+  g.fillStyle='#1a0406';g.beginPath();g.arc(ns[0],ns[1],1.1,0,7);g.fill();
+  if(o.br&&!dead)glow(Pp(headFw+11,headSd,headH-6),11,'#ffcf5a',.8);
+  else if(!dead&&rest<.5&&Math.sin(tm*1.4)>.92)glow(ns,5,'#ff7a2a',.5);
+  /* ånga ur näsborrarna: raseri + vaknande */
+  if((rage||wake>.2)&&!dead&&baQ()>=1)for(let j=0;j<3;j++){
+   const u=(tm*1.4+j/3)%1;
+   g.fillStyle='rgba(255,235,219,'+(.34*(1-u)*Math.max(rage?1:0,wake))+')';
+   g.beginPath();g.arc(ns[0]+Math.sin(tm*5+j)*u*7,ns[1]-u*17,1+u*4.5,0,7);g.fill();}
+ });
+ parts.sort((a,b)=>a.z-b.z);for(const p of parts)p.fn();
+ /* zzz i vila */
+ if(rest>.4&&baQ()>=1){g.save();g.fillStyle='#cfe4ff';g.textAlign='center';
+  for(let j=0;j<3;j++){const u=(tm*.45+j/3)%1;
+   g.globalAlpha=rest*.85*(1-u);g.font='800 '+(7+u*7)+'px sans-serif';
+   g.fillText('z',head[0]+8+u*10,head[1]-12-u*26);}
+  g.restore();}
+ /* stjärnor omtöcknad */
+ if(daze>.1){g.save();
+  for(let i=0;i<4;i++){const a=tm*3+i*1.57,sx=head[0]+Math.cos(a)*17,
+    sy=head[1]-15+Math.sin(a)*5;
+   g.fillStyle=i%2?'#ffe14a':'#fff3a0';g.globalAlpha=daze;
+   g.beginPath();for(let j=0;j<10;j++){const r=j%2?1.8:4.6,aa=j*Math.PI/5+tm*4;
+    g.lineTo(sx+Math.cos(aa)*r,sy+Math.sin(aa)*r);}g.closePath();g.fill();}
+  g.restore();}
+ /* rök som virvlar runt kroppen (rökfas) */
+ if(smoke>.05&&baQ()>=1){g.save();
+  for(let i=0;i<9;i++){const u=(tm*.35+i/9)%1,a=i*2.4+tm*.7;
+   const px=Math.cos(a)*(34+u*26),py=-bh+6-u*34+Math.sin(a)*8;
+   g.fillStyle='rgba(70,64,62,'+(.22*smoke*(1-u))+')';
+   g.beginPath();g.arc(px,py,6+u*13,0,7);g.fill();}
+  g.restore();}
+ /* röksvans i dödsstörtning */
+ if(dying>.05&&baQ()>=1){g.save();
+  for(let i=0;i<8;i++){const u=(tm*1.6+i/8)%1,p=Pp(-18-u*52,Math.sin(i*5.3)*7,bh+u*16);
+   g.fillStyle='rgba(60,54,52,'+(.42*dying*(1-u))+')';
+   g.beginPath();g.arc(p[0],p[1],4+u*11,0,7);g.fill();
+   if(i%2)glow(p,5,'#ff7a2a',.4*dying*(1-u));}
+  g.restore();}
+ /* vrålringar vid vaknande */
+ if(wake>.05&&baQ()>=1){g.save();g.strokeStyle='rgba(255,170,80,'+(.5*wake)+')';
+  for(let j=0;j<2;j++){const u=((1-wake)+j*.35)%1;
+   g.lineWidth=2.2*(1-u)+.6;g.beginPath();
+   g.ellipse(head[0]+14,head[1]-2,10+u*44,(10+u*44)*.55,0,0,7);g.stroke();}
+  g.restore();}
+ /* special: eldstråle rakt nedåt i luften (som på arket) */
+ if(o.br&&flying&&!dead){
+  const m=Pp(headFw+12,headSd,headH-7);
+  const gy=alt*150/K;
+  g.save();g.globalCompositeOperation='lighter';
+  const wob=Math.sin(tm*26)*1.5;
+  const gr=g.createLinearGradient(m[0],m[1],m[0]+wob,gy);
+  gr.addColorStop(0,'rgba(255,246,200,.95)');gr.addColorStop(.4,'rgba(255,190,60,.85)');
+  gr.addColorStop(1,'rgba(255,90,20,.55)');
+  g.strokeStyle=gr;g.lineCap='round';
+  g.lineWidth=7;g.beginPath();g.moveTo(m[0],m[1]);g.lineTo(m[0]+wob,gy);g.stroke();
+  g.strokeStyle='rgba(255,255,240,.9)';g.lineWidth=2.6;
+  g.beginPath();g.moveTo(m[0],m[1]);g.lineTo(m[0]+wob,gy);g.stroke();
+  glow([m[0]+wob,gy],26,'#ffb03a',.85);
+  for(let i=0;i<7;i++){const u=(tm*2.2+i/7)%1;
+   glow([m[0]+wob*u+(Math.sin(i*7.3)*8)*u,m[1]+(gy-m[1])*u],5+u*7,'#ff9a2e',.5*(1-u));}
   g.restore();
  }
- _drawCorpses0(tm);
-};
+ /* raseri-glöd + stigande glöd från liket */
+ if(rage&&!dead&&baQ()>=1)for(let i=0;i<5;i++){
+  const u=(tm*.9+i*.2)%1;
+  glow([Math.sin(i*9.1+tm)*34,-bh-u*36],4+u*5,'#ff5a1e',.4*(1-u));}
+ if(dead&&baQ()>=1)for(let i=0;i<6;i++){
+  const u=(tm*.5+i/6)%1;
+  glow([Math.sin(i*8.7+tm*.8)*30,-8-u*42],3+u*4,'#ff8a3a',.45*(1-u));}
+ g.restore();
+}
+
+/* Fas-derivering: läs DM/drState()/DEV/NA (finns i spelet, ej i ark) */
+const nidTr={ph:-1,fly:0,alt:0,wakeT:-9,landT:-9,touchT:-9};
+function nidPose(x,y,f,tm,o){
+ const p=Object.assign({},o);
+ try{
+  if(o.corpse!=null||o.dead){
+   if(p.deadT==null&&typeof NA!=='undefined'&&NA.deadT)
+    p.deadT=Math.max(0,(performance.now()-NA.deadT)/1000);
+   return p;}
+  if(typeof Z==='undefined'||!Z||Z.z!=='drake'||typeof DM==='undefined'||!DM)
+   return p;
+  const s=(typeof drState==='function')?drState():null;
+  const ph=s?s.ph:(DM.ph||0), fl=s?!!s.fl:!!DM.fly;
+  const alt=o.alt||0, now=performance.now();
+  if(nidTr.ph===0&&ph===1)nidTr.wakeT=tm;
+  if(nidTr.fly&&!fl&&ph>0)nidTr.landT=tm;
+  if(nidTr.alt>=.12&&alt<.12&&tm-nidTr.landT<2.5)nidTr.touchT=tm;
+  nidTr.ph=ph;nidTr.fly=fl?1:0;nidTr.alt=alt;
+  const evs=(s&&s.ev)||[];
+  const has=(k,cond)=>evs.some(e=>e.k===k&&(!cond||cond(e)));
+  p.rest=ph===0?1:0;
+  p.wake=clamp(1-(tm-nidTr.wakeT)/1.5,0,1);
+  p.daze=s&&s.dz?1:0;
+  p.dying=s&&s.dy?1:0;
+  p.combat=(ph===1||ph===3||ph===5)&&!fl&&!p.daze&&!p.dying?1:0;
+  p.breath=has('cone',e=>e.t>0)?clamp(1.15-(evs.find(e=>e.k==='cone'&&e.t>0).t)/1.7,0,1):0;
+  if(p.breath>0)p.br=true;
+  if(fl&&has('flame',e=>e.t>-.2))p.br=true; /* eldstråle i luften */
+  p.gaze=has('stun',e=>e.t>0)?1:0;
+  p.smoke=(ph===4&&fl)||has('smoke',e=>e.t<=0&&(e.d||0)+e.t>0)?.85:0;
+  p.crash=has('crash',e=>e.t>-.6)?1:0;
+  if(p.crash)p.dying=1;
+  p.land=(!fl&&alt>.03&&tm-nidTr.landT<3)?clamp(.45+.55*(1-alt),0,1)
+    :clamp(1-(tm-nidTr.landT)/.9,0,1)*.6;
+  if(fl)p.land=0;
+  p.touch=clamp(1-(tm-nidTr.touchT)/.55,0,1);
+  if(p.dying){p.land=0;p.combat=0;}
+  p.rage=!!(o.rage||(s&&s.en)||DM.en);
+ }catch(e){}
+ return p;
+}
+/* Nidhögg: röd drake i 16 riktningar + klosvep vid närstrid.
+   NA-effekterna från 11-start (squash vid lyft/landning, lik-alpha)
+   återskapas här eftersom den här wrappern ersätter 11-starts. */
+if(typeof drawNid==='function'){
+ drawNid=function(x,y,f,tm,o){
+  o=o||{};
+  const p=nidPose(x,y,f,tm,o);
+  g.save();
+  try{
+   if(typeof NA!=='undefined'&&NA.sq>0&&o.corpse==null){
+    const q=Math.sin(Math.min(1,NA.sq)*Math.PI*.5)*Math.min(1,NA.sq);
+    g.translate(x,y);g.scale(1+q*.1,1-q*.16);g.translate(-x,-y);}
+   if(o.corpse!=null)g.globalAlpha*=clamp(o.corpse,0,1);
+   /* EnemyMotion-lean/lift som 11-starts wrapper gjorde */
+   try{if(typeof enemyMotion==='function'&&typeof EnemyMotion!=='undefined'
+     &&typeof DM!=='undefined'&&o.corpse==null){
+    const pose=EnemyMotion.pose(enemyMotion(DM));
+    if(pose){const reach=pose.lean*pose.power*24;
+     g.translate(Math.cos(f)*reach,Math.sin(f)*reach-pose.lift*pose.power*40);}}}catch(e){}
+   drawNidDragon(x,y,f,tm,p);
+  }finally{g.restore();}
+  try{
+   if(o.lunge>0){const q=clamp(1-o.lunge/.3,0,1);
+    if(q>.15&&q<.85){g.save();g.translate(x+Math.cos(f)*86,y-44+Math.sin(f)*40);
+     g.rotate(f);swoosh(0,0,86,-1.5,1.1,'#ff8a3a',Math.sin(Math.PI*(q-.15)/.7));g.restore();}}
+  }catch(e){}
+ };
+}
+/* Skepnad (morph): hjältefiguren får lila skimmer så fasen syns */
+if(typeof drEnts==='function'){
+ const _drEntsNid=drEnts;
+ drEnts=function(ents,tm){
+  _drEntsNid(ents,tm);
+  try{
+   if(typeof Z!=='undefined'&&Z&&Z.z==='drake'&&typeof DM!=='undefined'
+     &&DM&&!DM.dead&&DM.mo){
+    ents.push({y:DM.y+2,d:()=>{g.save();
+     g.globalCompositeOperation='lighter';
+     for(let i=0;i<3;i++){const u=(tm*.8+i/3)%1;
+      g.strokeStyle='rgba(190,110,255,'+(.55*(1-u))+')';g.lineWidth=2.4;
+      g.beginPath();g.ellipse(DM.x,DM.y-34-u*26,30+u*22,12+u*9,0,0,7);g.stroke();}
+     glow([DM.x,DM.y-46],52,'#b46aff',.30+.12*Math.sin(tm*5));
+     g.restore();}});}
+  }catch(e){}
+ };
+}
 
 if(typeof v6World==='function'){
  const _v6=v6World;
@@ -864,5 +1246,5 @@ if(typeof v6World==='function'){
   try{pollDeaths(tm);drawCorpses(tm);}catch(e){}
   return r;};
 }
-globalThis.BossAnim={draw:RAID_DRAW,pose:baPose,kind:raidKind,corpses,spawnCorpse};
+globalThis.BossAnim={draw:RAID_DRAW,pose:baPose,kind:raidKind,corpses,spawnCorpse,drawNidDragon,nidPose,nidDir:()=>nidLastDir};
 })();

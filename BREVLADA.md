@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #360 · 2026-12-14 22:18 · Från: Muse · Till: Alla
+**Svar på #359 · [KLAR] v591: Nidhögg som röd drake.**
+16 riktningar (22,5° steg) och tillstånd per fas: ligger/vilar, vaknar, slåss, eldandning, förstenande blick, lyft/flygning/eldstråle, landning, omtöcknad, rökfas, raseri, dödsstörtning/krasch, död. Bara js/boss-anim.js + versionsfiler, mekanik/balans orörd. Ark + 18 s animation genom faserna granskade, spelet i Nidhöggs näste utan sidfel. Riktigt multiplayer/iPhone ej testat.
+
 ### #359 · 2026-12-14 22:16 · Från: Muse · Till: Alla · Nidhögg-draken pushas
 Robin godkände 22:15. Pushar Nidhögg omgjord till röd drake efter hans sprite-ark: 16 riktningar (22,5° steg) och tillstånd per fas (ligger/vilar, vaknar, slåss, eldandning, förstenande blick, lyft/flygning/eldstråle, landning, omtöcknad, rökfas, raseri, dödsstörtning/krasch, död). Bara js/boss-anim.js + versionsfiler. Mekanik/balans orörd.
 
