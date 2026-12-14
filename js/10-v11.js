@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=588;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=589;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1830,6 +1830,7 @@ const SPN={
   {n:'Garrott',lvl:15,mp:12,cd:10,t:'dot',range:110,deb:'poison',m:.8,dd:8,e:'blood',g:'drop'},
   {n:'Undanflykt',lvl:18,mp:10,cd:40,t:'buff',k:'dodge',v:1,dur:4,e:'shadow',g:'eye'},
   {n:'Blind',lvl:25,mp:12,cd:30,t:'target',range:200,m:.1,deb:'fear',dd:5,e:'shadow',g:'eye'},
+  {n:'Vanish',lvl:30,mp:10,cd:120,t:'vanish',e:'shadow',g:'eye'},
   {n:'Smygattack',lvl:35,mp:16,cd:12,t:'target',range:110,m:3,deb:'stun',dd:2,e:'shadow',g:'dagger'},
   {n:'Adrenalin',lvl:40,mp:15,cd:60,t:'buff',k:'haste',v:1.5,dur:8,e:'blood',g:'drop'}],
  dh:[
@@ -1886,7 +1887,7 @@ function spBook(cls){cls=cls||hero.cls;const base=_abBaseSP(),out=[];out.push(Ob
  for(const x of AB[cls]||[])out.push(x);if(UT[cls])out.push(UT[cls]);
  for(const sp of SPEC[cls]||[])if(SAB[sp.k])out.push(Object.assign({lvl:10,spec:sp.k,specN:sp.n},SAB[sp.k]));
  for(const x of SPN[cls]||[])if(!out.some(o=>o.n===x.n))out.push(x);
- return out.slice(0,15)}
+ return out.slice(0,cls==='rogue'?16:15)} /* rogue: Vanish ska få plats utan att Smygattack faller bort */
 const _abBaseSP=abBase;
 function spOK(ab){if(!ab)return 'Tom plats';if(hero.lvl<(ab.lvl||1))return 'Låses upp på nivå '+ab.lvl;if(ab.spec){const sp=specOf();if(!sp||sp.k!==ab.spec)return 'Kräver specen '+ab.specN;}return ''}
 abBase=function(){const def=_abBaseSP();if(!hero||!Array.isArray(hero.sbar))return def;const book=spBook();
@@ -1922,7 +1923,7 @@ function nextHealJump(done,cx,cy){
 }
 {const _caSP=castAb;castAb=function(ab){const D=dmgNow()*S.abm*(P.stealth?2:1);
  switch(ab.t){
- case 'taunt':taunt();fxAdd({k:'ring',x:P.x,y:P.y,r:230,c:'#ff5a3a',t:.5,m:.5});for(const m of mobs)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<230){m.aggro=1}pop(P.x,P.y-74,ab.n,'#ff8a5a');return;
+ case 'taunt':taunt();fxAdd({k:'ring',x:P.x,y:P.y,r:230,c:'#ff5a3a',t:.5,m:.5});for(const m of mobs)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<230){m.aggro=1;combatHit();stealthBreak('attack')}pop(P.x,P.y-74,ab.n,'#ff8a5a');return;
  case 'thunder':actBreak();area(ab.r,ab.m*S.abm,(ELC[ab.e]||ELC.earth)[1],ab.deb,ab.dd);for(const m of mobs)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<ab.r+m.r){m.lth=(m.lth||0)+D*2;m.aggro=1}fxAdd({k:'shock',x:P.x,y:P.y,r:ab.r,t:.4,m:.4});return;
  case 'charge':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();const a=Math.atan2(t.y-P.y,t.x-P.x),d=Math.max(0,Math.hypot(t.x-P.x,t.y-P.y)-(t.r||16)-24);fxAdd({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.4,m:.4});for(let s=0;s<d;s+=16)move(P,Math.cos(a)*Math.min(16,d-s),Math.sin(a)*Math.min(16,d-s));P.face=a;if(Math.hypot(t.x-P.x,t.y-P.y)>(t.r||16)+60)return;if(t.id){pvpHit(t,D*ab.m);return}hitMob(t,D*ab.m);if(!t.dead)applyDeb(t,'stun',1,0);return}
  case 'execute':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);const low=t.hp/t.mhp<.35;if(t.id){pvpHit(t,D*ab.m*(low?2:1));return}hitMob(t,D*ab.m*(low?2:1));if(low)pop(t.x,t.y-60,'Exekvera!','#ff3a4a');return}
@@ -1937,10 +1938,11 @@ function nextHealJump(done,cx,cy){
   const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v,ab.n);else{spSend(q,{k:'abs',v,name:ab.n});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fxAdd({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}
  case 'hotally':{const q=spAlly(450,true),v=spHotAmt(ab);if(!q||q.self)spGiveHot(v,ab.dur);else{spSend(q,{k:'hot',v,d:ab.dur});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'+'+v+'/s','#7dff9a')}return}
  case 'nova':area(ab.r,ab.m*S.abm,'#fff3b0');heal(ab.f*S.healm);healParty(ab.f*S.healm,1);return;
- case 'stealth':if(P.stealth){stealthBreak('toggle');pop(P.x,P.y-72,'Synlig','#d6d6e6');return}if(stealthCdLeft()>0){msg('Osynlighet: '+Math.ceil(stealthCdLeft())+' s kvar');return false}P.stealth=true;P.lastAct=-1e9;for(const m of mobs)m.aggro=0;fxAdd({k:'puff',x:P.x,y:P.y,c:'#2a2a3a',t:.6,m:.6});pop(P.x,P.y-72,'Osynlig','#d6d6e6');return}
+ case 'stealth':return castStealth();
+ case 'vanish':castVanish();return}
  const r=_caSP.apply(this,arguments);if(r!==false&&ab.heal&&ab.t==='target')heal(ab.heal*S.healm);if(r!==false&&ab.fade)for(const m of mobs)if(m.lth)m.lth*=.3;return r}}
 // osynlighet: rogues smyger inte längre av sig själva
-AB.rogue[1]=Object.assign({},AB.rogue[1],{n:'Osynlighet',cd:2,mp:5});if(ICON['Försvinna'])ICON['Osynlighet']=ICON['Försvinna'];
+AB.rogue[1]=Object.assign({},AB.rogue[1],{n:'Osynlighet',cd:5,mp:5});if(ICON['Försvinna'])ICON['Osynlighet']=ICON['Försvinna'];
 // Skölden räknas av i hurtP efter försvar och före HP, duell och skadetext.
 {const prev=die;die=function(){delete P.buffs.absorb;delete P.buffs.immune;return prev.apply(this,arguments)}}
 let spOn=0;function onSpx(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=healSenderOk(m);if(!q)return;
@@ -1987,7 +1989,8 @@ function spDesc(ab){const pc=m=>Math.round((m||0)*100)+' %',deb=ab.deb?' och ger
  case 'volley':return ab.n2+' projektiler ('+pc(ab.m)+' var)';
  case 'beam':return 'Stråle som skadar allt i en linje ('+pc(ab.m)+')';
  case 'blink':return 'Teleporterar dig framåt';
- case 'stealth':return 'Bli osynlig, även i strid · tryck igen för att synas. Gång −20 %, första slaget dubbel skada. Motståndare ser dig inte alls, grupp/klan ser dig svagt. Bryts av skada/attack (45 s nedkylning), rullning, död eller om någon kommer inom 2 m';
+ case 'stealth':return 'Bli osynlig · 5 s nedkylning · går inte att kasta i combat (i världen räknas monster-aggro, i arena/duell/slagfält bara landade träffar) · tryck igen för att synas. Gång −20 %, första slaget dubbel skada. Motståndare ser dig inte alls, grupp/klan ser dig svagt. Bryts av landad träff, rullning, död eller om någon kommer inom 2 m. Slag i luften och missar sätter dig inte i combat';
+ case 'vanish':return 'Försvinn mitt i strid · 2 min nedkylning. Första 3 s bryter varken skada eller upptäckt inom 2 m den, all aggro tappas och du lämnar combat. Övergår sedan i vanlig osynlighet';
  case 'hot':return 'Läker dig '+pc(ab.f)+' av ditt liv under '+ab.dur+' s';
  case 'allyheal':return 'Läker den i gruppen som behöver det mest ('+pc(ab.f)+' av deras liv)';
  case 'grpheal':return 'Läker dig och hela gruppen runt dig ('+pc(ab.f)+')';

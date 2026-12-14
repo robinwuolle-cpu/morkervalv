@@ -18,7 +18,7 @@ const PS_VAR={
  'Mordförsök':'mord',
  'Meteor':'meteor','Flamstråle':'flame','Smärta':'pain','Sinnesplåga':'pain2'
 };
-const PS_SKIP={'Osynlighet':1,'Försvinna':1};
+const PS_SKIP={'Osynlighet':1,'Försvinna':1,'Vanish':1};
 let PS_NAMES=null;
 function psNames(){
  if(PS_NAMES)return PS_NAMES;

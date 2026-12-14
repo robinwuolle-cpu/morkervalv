@@ -43,7 +43,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
  P.cd-=dt;P.scd-=dt;P.swing-=dt;P.spin-=dt;P.hurt-=dt;P.lock-=dt;portalCd-=dt;P.rcd-=dt;for(let i=0;i<5;i++)P.acd[i]-=dt;
  if((P.bE&&now>P.bE)||(P.bF&&now>P.bF)){if(now>P.bE)P.bE=0;if(now>P.bF)P.bF=0;recalc()}
  if(hero.food&&hero.food.until<Date.now()){hero.food=null;recalc()}
- for(const k in P.db){const e=P.db[k];e.t-=dt;if(e.dps&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;stealthBreak('damage');P.hp-=e.dps*.5;pop(P.x+(Math.random()-.5)*20,P.y-50,'-'+Math.round(e.dps*.5)+' HP','#ff3a3a');if(P.hp<=0){die(false);break}}}if(e.t<=0)delete P.db[k]}
+ for(const k in P.db){const e=P.db[k];e.t-=dt;if(e.dps&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;combatHit();stealthBreak('damage');P.hp-=e.dps*.5;pop(P.x+(Math.random()-.5)*20,P.y-50,'-'+Math.round(e.dps*.5)+' HP','#ff3a3a');if(P.hp<=0){die(false);break}}}if(e.t<=0)delete P.db[k]}
  if(P.hot&&P.dead<=0){P.hot.t-=dt;P.hp=Math.min(S.mhp,P.hp+S.mhp*P.hot.f*dt);if(P.hot.t<=0)P.hot=null}
  if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn()}
  else{
@@ -71,7 +71,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
    if(chan&&chan.t<=0){const ch=chan;chan=null;if(ch.k==='node')finishGather(ch.n);else if(ch.k==='fish')finishFish(ch.f);else if(ch.k==='tp')wpTravel(ch.w);else if(ch.k==='fort')fortDone();else if(ch.k==='mtp')finishMtp(ch.to)}}}
  }
  campT-=dt;if(campT<=0){campT=.5;campTick();flushDmg()}
- for(const m of mobs){if(!m.dead)mobAI(m,dt)}stealthTick();
+ for(const m of mobs){if(!m.dead)mobAI(m,dt)}stealthTick();combatTick();
  sphRebuild(); /* spatial grid på färska positioner före separation/projektiler/loot (js/spatial.js) */
  if(SPH.small)for(let i=0;i<mobs.length;i++)for(let j=i+1;j<mobs.length;j++){const a=mobs[i],b=mobs[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}
  else for(const a of mobs)for(const b of sphMobsOnly(a.x,a.y,a.r,24)){if(b._spi<=a._spi)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){move(a,-dx/d*o/2,-dy/d*o/2,1);move(b,dx/d*o/2,dy/d*o/2,1)}}

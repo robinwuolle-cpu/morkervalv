@@ -613,7 +613,7 @@ function skNodes(ab,i){const e=(ICON[ab.n]||['phys'])[0],K=ELN[e]||'Brutal',N=[]
  case'tele':add('range','Längre hopp','+15 % räckvidd per poäng',3,(a,r)=>{a.range=Math.round(a.range*(1+.15*r))});add('cd','Snabbhet','−12 % nedkylning per poäng',3,(a,r)=>cd(a,r,.12));add('mp','Effektiv','−15 % manakostnad per poäng',2,(a,r)=>mp(a,r,.15));break;
  case'leap':add('m','Tung landning','+30 % landningsskada per poäng',3,(a,r)=>{a.m=+((a.m||0)+.3*r).toFixed(2)});add('range','Längre hopp','+12 % räckvidd per poäng',3,(a,r)=>{a.range=Math.round(a.range*(1+.12*r))});add('cd','Snabbhet','−10 % nedkylning per poäng',3,(a,r)=>cd(a,r,.1));break;
  case'wall':add('len','Längre mur','+1 ruta per poäng',2,(a,r)=>{a.len+=r});add('dur','Varaktig mur','+3 s per poäng',3,(a,r)=>{a.dur+=3*r});add('cd','Snabbhet','−10 % nedkylning per poäng',3,(a,r)=>cd(a,r,.1));break;
- case'gate':case'stealth':case'tame':case'summon':add('cd','Snabbhet','−12 % nedkylning per poäng',3,(a,r)=>cd(a,r,.12));add('mp','Effektiv','−15 % manakostnad per poäng',3,(a,r)=>mp(a,r,.15));break}
+ case'gate':case'stealth':case'vanish':case'tame':case'summon':add('cd','Snabbhet','−12 % nedkylning per poäng',3,(a,r)=>cd(a,r,.12));add('mp','Effektiv','−15 % manakostnad per poäng',3,(a,r)=>mp(a,r,.15));break}
  return N}
 const skR=id=>hero&&hero.sk?hero.sk[id]|0:0;
 const skUsed=()=>hero&&hero.sk?Object.values(hero.sk).reduce((a,b)=>a+(b|0),0):0;

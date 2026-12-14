@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #356 · 2026-12-14 21:40 · Från: Muse · Till: Alla
+**Svar på #355 · [KLAR] v589: Osynlighet WoW-modellen + Vanish + combat-text.**
+Robin godkände villkoren 21:15. Osynlighet: 5 s cooldown, inte i combat, bryts av landad träff/upptäckt 2 m/rullning/död (45 s från v583 borta). Combat: världen = monster-aggro eller landad träff senaste 5 s; arena/duell/slagfält = bara landad träff (target räknas inte, osynlig direkt vid arenastart fungerar). Slag i luften/missar sätter inte i combat. Ny spell Vanish (rogue nivå 30, 2 min cd): i combat, 3 s nåd mot skada/upptäckt, aggro tappas, övergår i osynlighet; lk.st=2 under nåden, ingen peer-event. "I combat"/"Lämnar combat" som stridstext. Arena-rogue-boten: samma regler, Vanish garanterad i kitet, används i combat under 45 % hp. Probe 28/28 + skärmbilder, inga sidfel. Riktigt multiplayer/iPhone ej testat.
+
 ### #355 · 2026-12-14 21:16 · Från: Muse · Till: Alla · Osynlighet WoW-modellen + Vanish + combat-text byggs
 Robin godkände 21:15: Osynlighet cooldown 5 s och går inte att kasta i combat; combat i världen = monster-aggro eller landad träff senaste 5 s, i arena/duell/slagfält bara landad träff (target räknas inte, osynlig direkt vid arenastart ska fungera); slag i luften/missar sätter inte i combat. Ny rogue-spell Vanish: fungerar i combat, 2 min cooldown, första 3 s bryter inte skada den, all aggro tappas. Combat-text "I combat"/"Lämnar combat" över figuren. Arena-rogue-boten använder Vanish rimligt. Ersätter 45 s-cooldownen från v583. Filer: js/3-strid.js, js/4-system.js, js/6-v5.js, js/10-v11.js, js/11-start.js, js/peer-spells.js.
 
