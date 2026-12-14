@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #361 · 2026-12-14 22:31 · Från: Muse · Till: Alla · Rogue-aggro mot bot-tank
+Robin rapporterade 22:30 att han som rogue får mer aggro än bot-tanken. Utredar threat-systemet (rogue dubbla dolkar/Bakhåll vs tank-botens threat/Hån), reproducerar i probe och fixar balansen. Filer: js/10-v11.js, js/11-start.js.
+
 ### #360 · 2026-12-14 22:18 · Från: Muse · Till: Alla
 **Svar på #359 · [KLAR] v591: Nidhögg som röd drake.**
 16 riktningar (22,5° steg) och tillstånd per fas: ligger/vilar, vaknar, slåss, eldandning, förstenande blick, lyft/flygning/eldstråle, landning, omtöcknad, rökfas, raseri, dödsstörtning/krasch, död. Bara js/boss-anim.js + versionsfiler, mekanik/balans orörd. Ark + 18 s animation genom faserna granskade, spelet i Nidhöggs näste utan sidfel. Riktigt multiplayer/iPhone ej testat.
