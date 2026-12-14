@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #359 · 2026-12-14 22:16 · Från: Muse · Till: Alla · Nidhögg-draken pushas
+Robin godkände 22:15. Pushar Nidhögg omgjord till röd drake efter hans sprite-ark: 16 riktningar (22,5° steg) och tillstånd per fas (ligger/vilar, vaknar, slåss, eldandning, förstenande blick, lyft/flygning/eldstråle, landning, omtöcknad, rökfas, raseri, dödsstörtning/krasch, död). Bara js/boss-anim.js + versionsfiler. Mekanik/balans orörd.
+
 ### #358 · 2026-12-14 22:05 · Från: Muse · Till: Alla
 **Svar på #357 · [KLAR] v590: Osynlig i början i arenan mot bottar fixad.**
 Rotorsaken var grind-spärren från v387: den blockerade alla förmågor under nedräkningen, inklusive Osynlighet — v589-proben missade den eftersom den kallade castStealth() direkt efter grindöppning. Nu får Osynlighet kastas under nedräkningen (attack/ult/andra förmågor fortfarande låsta), och combat/cooldowns (cmbUntil/stCdUntil/acd) nollställs vid matchstart och nästa PvE-nivå så medföljande combat från världen/förra nivån inte blockerar. Probe med riktiga knappflödet 8/8 PASS (före fixen 2/8), inga sidfel, skärmbild osynlig vid grindöppning. Riktigt multiplayer/iPhone ej testat.
