@@ -29,7 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Valvets prövning: 2D-plattformszon integrerad (portal i Kronstad, Förtrollade skogen) | js/provning.js (ny), js/2-regler.js, index.html, test.html | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -66,6 +65,19 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v594 · 2026-12-14 · Muse
+**Kategorier:** Innehåll · Grafik 2D · UI · Mobil
+**Ändringar:**
+- Valvets prövning integrerad som riktig 2D-plattformszon (Robins spec 23:02, bygger vidare på ChatGPT:s valvets-provning.html): animerad portal med skylt i Kronstad, sidovy automatiskt, återvänd med Esc/✕-knapp utan progressionsförlust. Ny modul js/provning.js (datadriven LEVELS[] för framtida banor: ruiner/eldgrottan/flytande öar/isberget/veckoutmaningar/ghost/multiplayer förberedda, ghost mot personligt rekord redan aktiv).
+- Karaktären ritas med befintliga drawHero: utrustning, transmog, frisyr och skägg följer med, vapen/sköld på ryggen, vänder sig åt rörelseriktningen, springanimation + lutning/squash vid hopp/fall/landning.
+- Fysik: springa med mjuk acceleration/inbromsning, hopp + dubbelhopp, dash/roll, block, gravitation, coyote time, jump buffering, variabel hopphöjd, AABB-kollision, rörliga plattformar bär spelaren, fallande plattformar, mjuk kamera med framförhållning.
+- Bana 1 Förtrollade skogen (~12 100 px): parallax i tre lager, stora träd/rötter/mossa/gräs, solstrimmor, eldflugor, vattenfall, ruiner/stenbroar, animerad vegetation, mossiga rundade plattformar (inga nakna fyrkanter). Stup, spikar, rörliga/fallande plattformar, pendlande yxor, fallande stenar, patrullerande monster (trampa eller blocka), hemlig väg med 2 skattkistor, 3 checkpoints, stigande svårighet. Död = respawn vid checkpoint utan förlust av utrustning/progression.
+- Kontroller: handkontroll (vänster spak/D-pad, X hopp/dubbelhopp, Cirkel dash, Fyrkant block), PC (A/D/pilar, Space, Shift dash, F/S block, Esc ut, R om vid mål), mobil (två rörelseknappar vänster, block/dash/hopp höger, portrait + landscape).
+- Progression i hero.pv (sparas med hjältens vanliga save): personligt tidsrekord per bana, antal genomförda banor, dödsfall, första genomförandet, ghost-data; topplista förberedd (egen doc provning/<uid>_<heroId>). Mål: animerad skattkista med guld/EXP en gång per dag (dagstak i hero.pv.rd sparas före utbetalning, kan inte dupliceras genom omladdning), titeln Valvmästaren vid första målgång, stöd för kosmetik/mount förberett i belöningsstrukturen. Inga värdefulla belöningar enbart på klientdata. Firebase-regler orörda.
+- js/2-regler.js: TI.valvmastare + fixHero bevarar/sanerar hero.pv.
+**Att veta:** Probe headless med mock, inga sidfel: portal hittad i Kronstad med skylt, inträde via portalen, spring/hopp/dubbelhopp, rörlig plattform bär spelaren, checkpoint + död/respawn vid checkpoint, block nekar spikskada, mål ger belöning+titel och andra finish samma dag ger 0 extra guld, fixHero-rundtur bevarar hero.pv, Esc tillbaka till Kronstad och ordinarie spel fungerar. Hoppverifiering: 36/37 plattformspar simulerat genomförbara (sista är rörlig plattform man väntar på). AI-genomspelning klarade en kortare version på 53 s; förlängda banan nådde AI:n 8 792 px med 43–139 dödsfall (AI:n väntar dåligt på yxor/stenar — mänsklig svårighet återstår att bedöma, Robins speltest avgör). Gamepad-mock verifierad (spak+X), mobil portrait/landscape skärmbilder granskade. Riktig iPhone/handkontroll/multiplayer ej testad. Partiklar/eldflugor skalas med GQ().
+**Filer:** js/provning.js (ny), js/2-regler.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v593 · 2026-12-14 · Muse
 **Kategorier:** UI · Mobil
