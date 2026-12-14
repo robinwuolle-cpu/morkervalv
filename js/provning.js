@@ -1,4 +1,10 @@
 /* Mörkervalv · Valvets prövning (v594+, Muse)
+   v596 (Robin 23:50): 10 historiebanor som berättar Mörkervalvs historia
+   i ordning (Valvet/Lindbyn/Kronstad/djupet/eld/is/invasion/Ärkedemonen/
+   Nidhögg). Progression i hero.pv.unlocked/cleared: målgång låser upp
+   nästa bana, inträde startar alltid på högsta upplåsta, tidigare banor
+   spelas om via 🗺-banvalet. Berättelsetext vid start (intro) och mål
+   (outro) per bana, eget tema/miljö per bana, stigande svårighet.
    v595 (Robin 23:25): party-multiplayer (instans-id ur party-id, presence +
    WebRTC-mesh mot partyt, placering vid mål), kamera utzoomad med
    landningsskugga och tydligare plattformskanter, leaderboard top 10 +
@@ -15,7 +21,7 @@
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0,inst:'',peers:{},place:0,lb:null,presT:0,view:.82};
+const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0,inst:'',peers:{},place:0,lb:null,presT:0,view:.82,levelIdx:0};
 window.PV=PV;
 
 /* ---------- banor (datadrivna, förberedda för fler) ---------- */
@@ -55,11 +61,137 @@ function L1(){
   chests:[{id:'skog1',x:3380,y:150},{id:'skog2',x:4630,y:140}],
   falls:[900,4200,7100,8800,10750]};
 }
-const LEVELS=[{id:'skog',n:'Förtrollade skogen',make:L1},
- {id:'ruiner',n:'Underjordiska ruiner',locked:true},
- {id:'eld',n:'Eldgrottan',locked:true},
- {id:'oar',n:'Flytande öar',locked:true},
- {id:'is',n:'Isberget',locked:true}];
+/* ---------- 10 historiebanor (v596, Robin 23:50) ----------
+   Berättar Mörkervalvs historia i ordning, efter lore-introt och
+   huvudberättelsen: Valvet och de gamla kungarna -> Lindbyn -> Kronstad
+   -> sigillen spricker -> Valvets djup -> Brandgapet -> Isdrottningen
+   -> demoninvasionen -> Ärkedemonens sal -> Nidhögg. Varje bana har
+   eget tema, intro/outro och stigande svårighet (diff 0..1 styr gap,
+   plattformsbredd, faror och monstertakt). Layouten genereras
+   deterministiskt ur seed så alla spelare (och multiplayer) får samma
+   bana; hoppavstånden hålls inom dubbelhoppets räckvidd (gap <= ~190,
+   stigning <= 140) och verifieras i probe. */
+function pvRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;
+ let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296}}
+function genLevel(cfg){
+ const rnd=pvRng(cfg.seed),diff=cfg.diff,P=[],nodes=[];
+ const add=(x,y,w,h,kind,mv)=>{const pl={x,y,w,h,kind:kind||'sten'};
+  if(mv){pl.mv=mv;pl.ox=x;pl.oy=y;pl.px=x;pl.py=y}
+  if(kind==='fall'){pl.fall=0;pl.oy=y}P.push(pl);nodes.push(pl);return pl};
+ add(-200,470,900,90,'mark');
+ let x=700,y=470,i=0;
+ const kinds=cfg.theme.kinds||['sten','ruin','tra'];
+ while(x<cfg.len-1500){i++;
+  const gap=64+diff*76+rnd()*46;                 /* 64..186 */
+  const w=Math.round(268-diff*104+rnd()*46);      /* 164..314, smalare senare */
+  const dy=Math.round((rnd()*2-1)*(62+diff*66));  /* stigning max ~128 */
+  y=i%4===0?470:clamp(y+dy,238,470); /* regelbunden mark: monster/spikar/checkpoints */
+  const nx=x+gap;
+  if(i%6===3){ /* rörlig plattform: vänta på närmaste läge */
+   const vert=rnd()<.5;
+   add(nx,y,Math.max(118,w-70),20,'tra',
+    vert?{dx:0,dy:-(86+diff*44),per:3.4-diff*.7,ph:(nx%628)/100}
+        :{dx:104+diff*66,dy:0,per:3.6-diff*.7,ph:(nx%628)/100});
+  }else if(i%8===5){ /* fallande kedja om två */
+   add(nx,y,112,18,'fall');
+   add(nx+196,clamp(y-44,238,470),112,18,'fall');
+   x=nx+196+112;y=nodes[nodes.length-1].y;continue;
+  }else if(y>=452){add(nx,470,Math.max(w,300),90,'mark');y=470}
+  else add(nx,y,w,22,kinds[i%kinds.length]);
+  x=nx+nodes[nodes.length-1].w}
+ add(cfg.len-1300,470,1300,90,'mark');
+ /* checkpoints på närmaste plattform vid 30/58/85 % */
+ const cps=[.3,.58,.85].map(f=>{const tx=cfg.len*f;
+  let best=nodes[1];for(const pl of nodes)if(Math.abs(pl.x-tx)<Math.abs(best.x-tx))best=pl;
+  return best.x+30});
+ const spikes=[],axes=[],rocks=[],mobs=[],chests=[];
+ nodes.forEach((pl,j)=>{if(j<2||j>=nodes.length-1)return;
+  const cx=pl.x+pl.w/2;
+  if(pl.h>40&&pl.w>=300){
+   if(rnd()<.34+diff*.4)spikes.push({x:cx-40,y:470,w:80});
+   if(rnd()<.72)mobs.push({x:cx,y:470,a:pl.x+34,b:pl.x+pl.w-34,
+    sp:Math.round(52+diff*62+rnd()*14)});
+  }
+  if(j>3&&rnd()<.10+diff*.18)axes.push({x:cx,y:pl.y-168,len:126,
+   per:Math.round((2.9-diff*.8)*10)/10});
+  if(j>2&&rnd()<.08+diff*.14)rocks.push({x:cx,y:104,per:Math.round((3.6-diff)*10)/10});
+ });
+ /* hemlig väg: två höga plattformar med kista (dubbelhopp upp) */
+ [0.36,0.72].forEach((f,k)=>{const tx=cfg.len*f;
+  let base=nodes[1];for(const pl of nodes)if(Math.abs(pl.x-tx)<Math.abs(base.x-tx))base=pl;
+  const sy=Math.max(120,base.y-152);
+  P.push({x:base.x+16,y:sy,w:124,h:18,kind:'tra'});
+  chests.push({id:cfg.id+(k+1),x:base.x+78,y:sy-38})});
+ return{id:cfg.id,n:cfg.n,len:cfg.len,goal:cfg.len-520,spawn:{x:80,y:400},
+  plats:P,spikes,axes,rocks,mobs,cps,chests,
+  falls:cfg.theme.falls?[.18,.47,.76].map(f=>Math.round(cfg.len*f)):[],
+  theme:cfg.theme,intro:cfg.intro,outro:cfg.outro};
+}
+const TH={
+ skog:{sky:['#1d3a4a','#3d6b5a','#9fc98a'],sun:'#fff0b4',layer:['#2c4f4a','#23443a','#183528'],top:'#6fae4e',top2:'#a8e07c',body:'#4d5a42',accent:'#a5d477',part:'255,238,150',mob:'#3f6b35',falls:1,kinds:['sten','ruin','tra']},
+ natt:{sky:['#0a1026','#1c2a4a','#3a4a6b'],sun:'#e8efff',layer:['#16223c','#101a30','#0a1224'],top:'#3f6b4e',top2:'#6fae7c',body:'#2c3a34',accent:'#7ab88a',part:'200,220,255',mob:'#4a5a7a',stars:1,kinds:['tra','sten','ruin']},
+ vag:{sky:['#3a4a6b','#c98a5a','#f2d49a'],sun:'#ffe9a0',layer:['#5a5a4a','#4a4a3a','#33332a'],top:'#8aa84e',top2:'#c4e07c',body:'#5d5a42',accent:'#c4d477',part:'255,220,150',mob:'#6b5a35',kinds:['sten','tra','ruin']},
+ stad:{shape:'city',sky:['#2a2a3d','#5a4a5d','#c98a6b'],sun:'#ffd9a0',layer:['#3d3548','#2e2838','#201c28'],top:'#8a6a4e',top2:'#c49a6b',body:'#4a4250',accent:'#d4a477',part:'255,200,140',mob:'#5a4a6b',kinds:['ruin','sten','tra']},
+ djup:{shape:'cave',sky:['#050a12','#0d1a24','#16303a'],sun:'#9ad8e8',layer:['#0d2028','#08161e','#050e14'],top:'#2e6b6b',top2:'#5ab8a8',body:'#22343a',accent:'#6ad8c4',part:'150,240,220',mob:'#3a6b6b',falls:1,kinds:['ruin','sten','sten']},
+ eld:{shape:'peak',sky:['#1a0505','#4a1208','#8a2c10'],sun:'#ffb060',layer:['#38100a','#280a06','#180604'],top:'#8a3a1e',top2:'#e07a3a',body:'#3d2018',accent:'#ff9a4a',part:'255,160,80',mob:'#8a3a2a',lava:1,kinds:['sten','ruin','sten']},
+ is:{shape:'peak',sky:['#274a6b','#6ba8c9','#d8f0fa'],sun:'#ffffff',layer:['#4a7a9a','#35607e','#22465e'],top:'#eaf6ff',top2:'#ffffff',body:'#5a7a94',accent:'#bfe8ff',part:'255,255,255',mob:'#7ab8d8',falls:1,kinds:['sten','ruin','sten']},
+ demon:{shape:'peak',sky:['#12061e','#2e0f3d','#5d1a4a'],sun:'#e08aff',layer:['#2a1038','#1c0a28','#12061a'],top:'#6b2e5a',top2:'#b85a9a',body:'#33203a',accent:'#e07ac4',part:'230,150,255',mob:'#7a2e6b',stars:1,kinds:['ruin','sten','ruin']},
+ sal:{shape:'cave',sky:['#160408','#380a10','#6b1420'],sun:'#ff8a5a',layer:['#300a10','#20060a','#140406'],top:'#7a2e2e',top2:'#c45a4a',body:'#3a1e22',accent:'#ff7a5a',part:'255,140,100',mob:'#8a2e3a',lava:1,kinds:['ruin','ruin','sten']},
+ drake:{shape:'peak',sky:['#1c0a14','#4a1428','#a83a3a'],sun:'#ffcf8a',layer:['#3d1420','#2a0e16','#1a080e'],top:'#8a4a3a',top2:'#e09a6b',body:'#40262a',accent:'#ffb07a',part:'255,190,130',mob:'#a83a2e',lava:1,stars:1,kinds:['sten','ruin','tra']}};
+const STORY_LEVELS=[
+ {id:'skog',n:'Förtrollade skogen',make:()=>{const L=L1();L.theme=TH.skog;
+   L.intro=['Kapitel 1 · Långt innan Kronstads murar restes fanns Valvet,',
+    'en port djupt under jorden mellan vår värld och Avgrunden.'];
+   L.outro=['De gamla kungarna byggde gyllene städer ovanpå porten —',
+    'och trodde att sten och guld kunde hålla mörkret borta.'];return L}},
+ {id:'lindnatt',n:'Lindbyns natt',seed:1103,len:8200,diff:.16,theme:TH.natt,
+  intro:['Kapitel 2 · Lindbyn var här före murarna, före portalerna.',
+   'Mormor Astas bröd, Torvalds hammare — och vargar vid staketet.'],
+  outro:['Vargkungen Gråtand föll, och byn sov tryggt igen.',
+   'Men Gamle Ebbe viskade om vingarna under Kronstad.']},
+ {id:'kronvag',n:'Vägen till Kronstad',seed:2207,len:8800,diff:.26,theme:TH.vag,
+  intro:['Kapitel 3 · De överlevande byggde Kronstad på ruinerna.',
+   'Siaren Ilvara svor att hålla vakt över sigillen.'],
+  outro:['Kronstads portar öppnades för dig.',
+   'Ilvara hade kallat — och hon väntade inte förgäves.']},
+ {id:'sigill',n:'Sigillen spricker',seed:3311,len:9300,diff:.36,theme:TH.stad,
+  intro:['Kapitel 4 · Nu har sigillen spruckit. Kylan sprider sig',
+   'från Rimdalen, och demoner kryper upp ur Brandgapet.'],
+  outro:['Glödängarna rensades, men mörkret sipprade vidare.',
+   'Under ängarna väntade Valvets djup.']},
+ {id:'djupet',n:'Valvets djup',seed:4417,len:9900,diff:.46,theme:TH.djup,
+  intro:['Kapitel 5 · Fem våningar ner, förbi Gravkungens tron.',
+   'Varje steg ekade av något som andades längre ner.'],
+  outro:['Gravkungen var bara en väktare.',
+   'Den verkliga kylan kom norrifrån.']},
+ {id:'brand',n:'Brandgapets eld',seed:5521,len:10300,diff:.56,theme:TH.eld,
+  intro:['Kapitel 6 · I Brandgapet smider demonerna vapen åt',
+   'Ärkedemonens armé. Eldfjället vaknade inte av sig självt.'],
+  outro:['Elden släcktes för den här gången.',
+   'Men i norr samlade Isdrottningen sina väktare.']},
+ {id:'isborg',n:'Isdrottningens palats',seed:6637,len:10700,diff:.65,theme:TH.is,
+  intro:['Kapitel 7 · Isdrottningen Skadi lämnade sin kista,',
+   'och evig vinter hotade att frysa hela dalen.'],
+  outro:['Skadi återvände till sin sömn.',
+   'Då öppnades himlen — och demonerna föll över zonerna.']},
+ {id:'invasion',n:'Demoninvasionen',seed:7741,len:11200,diff:.73,theme:TH.demon,
+  intro:['Kapitel 8 · Varje timme öppnades portalen. Mal\'Zareth',
+   'ledde invasionen, och zoner föll i ockupation.'],
+  outro:['Portalen stängdes, zonerna befriades.',
+   'Kvar stod bara väktarna i Ärkedemonens sal.']},
+ {id:'sal',n:'Ärkedemonens sal',seed:8857,len:11700,diff:.83,theme:TH.sal,
+  intro:['Kapitel 9 · Gravvaktaren, Frostdrottningen, Själaslukaren —',
+   'och bakom dem Ärkedemonen, som bröt sigillen.'],
+  outro:['Ärkedemonen föll. Men med honom fallen vaknade',
+   'den sista väktaren, som vaktat porten i tusen år.']},
+ {id:'nid',n:'Nidhöggs näste',seed:9961,len:12400,diff:.93,theme:TH.drake,
+  intro:['Kapitel 10 · Ur askan steg Nidhögg, draken som gnager',
+   'på världens rötter. Nu har hon lämnat porten.'],
+  outro:['Nidhögg är fälld och sigillen håller igen, för den här gången.',
+   'Ditt namn sjungs av barden i hela Kronstad. Tack, hjälte.']}];
+const LEVELS=STORY_LEVELS.map(c=>({id:c.id,n:c.n,
+ make:c.make||(()=>genLevel(c))}));
 PV.LEVELS=LEVELS;
 /* Egen bana (Robin kan designa): samma format som L1() returnerar.
    Plattform: {x,y,w,h,kind:'mark|sten|tra|ruin|fall',mv:{dx,dy,per,ph},ox,oy,px,py}
@@ -74,13 +206,22 @@ PV.importLevel=function(o){if(!o||!Array.isArray(o.plats)||!o.plats.length)retur
  const L=Object.assign({id:'custom',n:'Egen bana',len:3000,goal:2600,spawn:{x:80,y:400},
   spikes:[],axes:[],rocks:[],mobs:[],cps:[],chests:[],falls:[]},o);
  L.plats=L.plats.map(q=>Object.assign({h:22,kind:'sten'},q));
- LEVELS.unshift({id:L.id,n:L.n,make:()=>JSON.parse(JSON.stringify(L))});
- if(PV.on)pvExit();pvEnter();return true};
+ L.theme=L.theme||TH.skog;L.intro=L.intro||['Egen bana'];L.outro=L.outro||[];
+ LEVELS.push({id:L.id,n:L.n,custom:1,make:()=>JSON.parse(JSON.stringify(L))});
+ pvEnter(LEVELS.length-1);return true};
 
 /* ---------- progression i hero.pv ---------- */
 function pvData(){if(!hero.pv||typeof hero.pv!=='object')hero.pv={};
  const d=hero.pv;d.best=d.best||{};d.runs=d.runs||0;d.deaths=d.deaths||0;
- d.first=d.first||0;d.chests=Array.isArray(d.chests)?d.chests:[];d.rd=d.rd||'';return d}
+ d.first=d.first||0;d.chests=Array.isArray(d.chests)?d.chests:[];d.rd=d.rd||'';
+ d.cleared=d.cleared&&typeof d.cleared==='object'?d.cleared:{};
+ d.unlocked=clamp(Math.floor(d.unlocked||0),0,9);
+ /* migrering: klarad bana (rekord finns) låser upp nästa */
+ LEVELS.slice(0,10).forEach((e,i)=>{if(d.best[e.id]>0){d.cleared[e.id]=1;
+  d.unlocked=Math.max(d.unlocked,Math.min(9,i+1))}});
+ return d}
+function pvHighest(){return clamp(pvData().unlocked,0,9)}
+PV.highest=pvHighest;
 PV.data=pvData;
 
 /* ---------- portal i Kronstad + travel-intercept ---------- */
@@ -93,22 +234,32 @@ const _pg=postGen;postGen=function(Zn){const r=_pg.apply(this,arguments);
  return r};
 const _tr=travel;travel=function(to,o){if(to==='provning'){pvEnter();return}return _tr.apply(this,arguments)};
 
-function pvEnter(){if(PV.on||!hero)return;
- PV.ret={x:P.x,y:P.y};PV.on=true;PV.level=LEVELS[0].make();
+function pvEnter(idx){if(!hero)return;
+ const d=pvData(),hi=pvHighest();
+ let li=(typeof idx==='number')?idx:hi;              /* start på högsta upplåsta */
+ if(!(LEVELS[li]&&LEVELS[li].custom))li=clamp(li,0,hi);
+ if(PV.on&&typeof idx!=='number')return;
+ const keepInst=PV.on?PV.inst:'';
+ if(!PV.on)PV.ret={x:P.x,y:P.y};
+ PV.on=true;PV.levelIdx=li;PV.level=LEVELS[li].make();
+ PV.level.idx=li;
  PV.t=0;PV.deaths=0;PV.cp=0;PV.done=false;PV.winT=0;PV.reward=null;PV.ghostRec=[];PV.ghostT=0;
- /* multiplayer: samma instans-id för hela partyt (som raid), solo = eget id */
- PV.inst=(P.party&&P.party.mem&&P.party.mem.length>1)
+ /* multiplayer: samma instans-id för hela partyt (som raid), solo = eget id;
+    banbyte inne i prövningen behåller instansen så partyt kan följa med */
+ PV.inst=keepInst||((P.party&&P.party.mem&&P.party.mem.length>1)
   ?'pv#'+hash('party:'+P.party.id).toString(36)
-  :'pv#s'+hash('solo:'+(typeof myLab!=='undefined'?myLab:'me')+':'+Date.now()).toString(36);
+  :'pv#s'+hash('solo:'+(typeof myLab!=='undefined'?myLab:'me')+':'+Date.now()).toString(36));
  PV.peers={};PV.place=0;PV.presT=0;pvWriteLB();pvLoadLB();
- const d=pvData();PV.ghost=(d.ghost&&d.ghost[PV.level.id])||[];
+ PV.ghost=(d.ghost&&d.ghost[PV.level.id])||[];
  PV.p={x:PV.level.spawn.x,y:PV.level.spawn.y,vx:0,vy:0,w:28,h:52,dir:1,ground:false,
   coyote:0,buf:0,jumps:0,dashT:0,dashCd:0,block:false,inv:0,wk:0,landT:0,dead:0};
- PV.cam.x=0;PV.cam.y=0;PV.parts=[];
- document.body.classList.add('pv-on');pvUI(true);
- try{msg('Valvets prövning · Förtrollade skogen'+(P.party&&P.party.mem.length>1?' · party-instans '+PV.inst.split('#')[1]:''))}catch(e){}
+ PV.cam.x=0;PV.cam.y=0;PV.parts=[];PV.msg='';PV.msgT=0;
+ document.body.classList.add('pv-on');pvUI(true);pvLvlBtn();
+ if(ui){ui.querySelector('#pvLb').hidden=true;ui.querySelector('#pvLevels').hidden=true}
+ try{msg('Valvets prövning · Bana '+(li+1)+'/10 · '+PV.level.n+
+  (P.party&&P.party.mem.length>1?' · party-instans '+PV.inst.split('#')[1]:''))}catch(e){}
  try{snd('portal')}catch(e){}}
-PV.enter=pvEnter;
+PV.enter=pvEnter;PV.startLevel=i=>pvEnter(i);
 function pvExit(){if(!PV.on)return;PV.on=false;PV.peers={};document.body.classList.remove('pv-on');pvUI(false);
  portalCd=1.2;if(PV.ret){P.x=PV.ret.x;P.y=PV.ret.y+40}
  try{presT=-1e9;pushPresence(performance.now())}catch(e){} /* presence tillbaka till Kronstad direkt */
@@ -121,13 +272,18 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  ui.innerHTML='<style>#pvUI{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:inherit}'
  +'#pvHud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:rgba(10,24,18,.72);border:1px solid #7dffc866;border-radius:12px;padding:6px 14px;color:#eafff2;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap}'
  +'#pvLbBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #7dffc8;border-radius:12px;color:#eafff2;padding:10px 14px;font-weight:700}'
+ +'#pvLvlBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 56px);left:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #ffe98a;border-radius:12px;color:#fff6d8;padding:10px 14px;font-weight:700}'
+ +'#pvLevels{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(10,24,18,.95);border:1px solid #ffe98a;border-radius:14px;padding:10px 14px;color:#eafff2;pointer-events:auto;width:min(430px,92vw);max-height:calc(100vh - 70px);overflow:auto;font-size:14px}'
+ +'.pvLvlRow{display:flex;width:100%;justify-content:space-between;gap:8px;background:rgba(255,255,255,.06);border:1px solid #7dffc855;border-radius:10px;color:#eafff2;padding:8px 10px;margin:5px 0;font-weight:700;text-align:left}'
+ +'.pvLvlRow:disabled{opacity:.45}'
+ +'.pvLvlRow.cur{border-color:#ffe98a;background:rgba(255,233,138,.14)}'
  +'#pvLb{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(10,24,18,.94);border:1px solid #7dffc8;border-radius:14px;padding:10px 18px;color:#eafff2;pointer-events:auto;min-width:min(340px,88vw);max-height:calc(100vh - 70px);overflow:auto;font-size:14px;line-height:1.4}'
  +'#pvExit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #7dffc8;border-radius:12px;color:#eafff2;padding:10px 14px;font-weight:700}'
  +'.pvBtn{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:64px;height:64px;border-radius:50%;background:rgba(10,24,18,.55);border:2px solid #7dffc899;color:#eafff2;font-size:26px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
  +'@media (orientation:portrait){.pvBtn{display:none!important}}'
  +'body.pv-on>*:not(#pvUI):not(#cv):not(#portraitChat){visibility:hidden!important}'
  +'@media (orientation:portrait){.pvBtn{width:62px;height:62px}#pvHud{left:8px;transform:none;max-width:58vw;white-space:normal;font-size:13px}}'
- +'</style><div id="pvHud"></div><button id="pvLbBtn">🏆 Topplista</button><div id="pvLb" hidden></div><button id="pvExit">✕ Kronstad</button>'
+ +'</style><div id="pvHud"></div><button id="pvLbBtn">🏆 Topplista</button><button id="pvLvlBtn">🗺 Bana 1/10</button><div id="pvLb" hidden></div><div id="pvLevels" hidden></div><button id="pvExit">✕ Kronstad</button>'
  +'<button class="pvBtn" data-k="left" style="left:14px">◀</button>'
  +'<button class="pvBtn" data-k="right" style="left:92px">▶</button>'
  +'<button class="pvBtn" data-k="block" style="right:164px;font-size:20px">🛡</button>'
@@ -136,7 +292,11 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  document.body.appendChild(ui);
  ui.querySelector('#pvExit').onclick=()=>pvExit();
  ui.querySelector('#pvLbBtn').onclick=()=>{const e=ui.querySelector('#pvLb');
+  ui.querySelector('#pvLevels').hidden=true;
   e.hidden=!e.hidden;if(!e.hidden){pvLoadLB();pvLbRender()}};
+ ui.querySelector('#pvLvlBtn').onclick=()=>{const e=ui.querySelector('#pvLevels');
+  ui.querySelector('#pvLb').hidden=true;
+  e.hidden=!e.hidden;if(!e.hidden)pvLevelsRender()};
  ui.querySelectorAll('.pvBtn').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();PV.touch[k]=true;if(k==='jump')PV.p&&(PV.p.buf=.12)};
   const off=e=>{e.preventDefault();PV.touch[k]=false};
@@ -146,6 +306,21 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  ui.querySelectorAll('.pvBtn').forEach(b=>b.style.display=touch?'':'none');
  }
  ui.style.display=show?'':'none'}
+
+function pvLvlBtn(){const b=ui&&ui.querySelector('#pvLvlBtn');
+ if(b)b.textContent='🗺 Bana '+(PV.levelIdx+1)+'/10'}
+function pvLevelsRender(){const e=ui&&ui.querySelector('#pvLevels');if(!e)return;
+ const d=pvData(),hi=pvHighest(),esc=s=>String(s).replace(/[<>&"]/g,'');
+ e.innerHTML='<b>📜 Valvets prövning — Mörkervalvs historia</b>'+
+  '<div style="margin:4px 0 8px;color:#b8d8c4">Du startar alltid på högsta upplåsta bana ('+
+  (hi+1)+'/10). Klara en bana för att låsa upp nästa; tidigare banor kan spelas om.</div>'+
+  LEVELS.slice(0,10).map((lv,i)=>{const locked=i>hi,cl=d.cleared[lv.id],best=d.best[lv.id];
+   return '<button class="pvLvlRow'+(i===PV.levelIdx?' cur':'')+'" data-i="'+i+'"'+
+    (locked?' disabled':'')+'><span>'+(locked?'🔒':cl?'✅':'▶️')+' '+(i+1)+'. '+esc(lv.n)+'</span>'+
+    '<span>'+(locked?'Låst':best?best.toFixed(1)+' s':'')+'</span></button>'}).join('');
+ e.querySelectorAll('.pvLvlRow').forEach(b=>b.onclick=()=>{
+  e.hidden=true;pvEnter(+b.dataset.i)})}
+PV.levelsRender=pvLevelsRender;
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{if(!PV.on)return;
@@ -204,7 +379,7 @@ PV.loadLB=pvLoadLB;
 function pvLbRender(){const e=ui&&ui.querySelector('#pvLb');if(!e||e.hidden)return;
  const lb=PV.lb,esc=s=>String(s).replace(/[<>&"]/g,'');
  if(!lb){e.innerHTML='<b>🏆 Topplista</b><br>Laddar…';return}
- let h='<b>🏆 Topplista · Förtrollade skogen</b><br>';
+ let h='<b>🏆 Topplista · Bana '+(PV.levelIdx+1)+'/10 '+esc(PV.level?PV.level.n:'')+'</b><br>';
  if(lb.err)h+='Kunde inte läsa topplistan just nu.';
  else if(!lb.rows.length)h+='Ingen har klarat banan än — bli först!';
  else h+=lb.rows.map((r,i)=>'<div'+(lb.me&&r.id===lb.me.id?' style="color:#ffe98a;font-weight:800"':'')+'>'
@@ -226,7 +401,11 @@ function pvDie(why){const p=PV.p;if(p.inv>0||PV.done)return;
 function pvSay(s){PV.msg=s;PV.msgT=2.2}
 function pvRespawn(){const p=PV.p,L=PV.level;
  const cx=PV.cp>0?L.cps[PV.cp-1]:L.spawn.x;
- p.x=cx;p.y=300;p.vx=p.vy=0;p.jumps=0;p.inv=1;p.dead=0;
+ p.x=cx;p.y=300;
+ let gy=1e9;for(const pl of L.plats){if(pl.gone)continue;const px=pl.cx!=null?pl.cx:pl.x,py=pl.cy!=null?pl.cy:pl.y;
+  if(cx+14>px&&cx+14<px+pl.w&&py<gy)gy=py}
+ if(gy<1e9)p.y=gy-p.h-6;
+ p.vx=p.vy=0;p.jumps=0;p.inv=1;p.dead=0;
  for(const pl of L.plats)if(pl.kind==='fall'){pl.fall=0;pl.fallY=0;pl.gone=0}
  PV.cam.x=Math.max(0,cx-300)}
 const pvPortrait=()=>innerHeight>innerWidth;
@@ -320,7 +499,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  pvParts(dt);
  const hud=ui&&ui.querySelector('#pvHud');
  if(hud){const best=d.best[L.id];
-  let h='🌿 '+L.n+' · ⏱ '+PV.t.toFixed(1)+' s · 💀 '+PV.deaths+
+  let h='📜 '+(PV.levelIdx+1)+'/10 '+L.n+' · ⏱ '+PV.t.toFixed(1)+' s · 💀 '+PV.deaths+
    (best?' · Rekord '+best.toFixed(1)+' s':'')+' · Checkpoint '+PV.cp+'/3';
   const prs=Object.values(PV.peers);
   if(prs.length){const esc=s=>String(s).replace(/[<>&"]/g,'');
@@ -330,6 +509,9 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
 function pvFinish(){PV.done=true;PV.winT=0;const L=PV.level,d=pvData();
  const t=Math.round(PV.t*10)/10;d.runs++;d.deaths+=PV.deaths;
  if(!d.first)d.first=Date.now();
+ d.cleared[L.id]=1;
+ const wasUnlocked=d.unlocked;
+ if(PV.levelIdx<10)d.unlocked=Math.max(d.unlocked,Math.min(9,PV.levelIdx+1));
  const isBest=!d.best[L.id]||t<d.best[L.id];
  if(isBest){d.best[L.id]=t;d.ghost=d.ghost||{};d.ghost[L.id]=PV.ghostRec.slice(0,900)}
  // Belöning: liten och dagstakad (en gång/dag) — kan inte dupliceras
@@ -341,7 +523,9 @@ function pvFinish(){PV.done=true;PV.winT=0;const L=PV.level,d=pvData();
  if(!hero.unl.includes('ti:valvmastare')){hero.unl.push('ti:valvmastare');
   rew=rew||{};rew.title='Valvmästaren';dirty=1}
  PV.place=1+Object.values(PV.peers).filter(r=>r.done).length;
- PV.reward={t,isBest,rew,place:PV.place,party:1+Object.keys(PV.peers).length};
+ PV.reward={t,isBest,rew,place:PV.place,party:1+Object.keys(PV.peers).length,
+  idx:PV.levelIdx,next:PV.levelIdx<9?PV.levelIdx+1:-1,
+  unlockedNew:d.unlocked>wasUnlocked,outro:L.outro||[]};
  try{snd('lvl')}catch(e){}try{save()}catch(e){}
  pvWriteLB();setTimeout(pvLoadLB,600)}
 function pvDust(x,y,n){const q=typeof GQ==='function'?GQ():1;if(q<1)return;
@@ -356,16 +540,23 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  const vw=W/PV.view,vh=H/PV.view;g.save();g.setTransform(DPR*ZOOM*PV.view,0,0,DPR*ZOOM*PV.view,0,0);
  const shx=PV.shake?(Math.random()-.5)*10*PV.shake:0,shy=PV.shake?(Math.random()-.5)*8*PV.shake:0;
  // himmel + solstrimmor
- const sky=g.createLinearGradient(0,0,0,vh);sky.addColorStop(0,'#1d3a4a');
- sky.addColorStop(.55,'#3d6b5a');sky.addColorStop(1,'#9fc98a');
+ const THM=L.theme||TH.skog;
+ const sky=g.createLinearGradient(0,0,0,vh);sky.addColorStop(0,THM.sky[0]);
+ sky.addColorStop(.55,THM.sky[1]);sky.addColorStop(1,THM.sky[2]);
  g.fillStyle=sky;g.fillRect(0,0,vw,vh);
- g.fillStyle='rgba(255,240,180,.9)';g.beginPath();g.arc(vw*.78,86,34,0,7);g.fill();
+ if(THM.stars){g.fillStyle='rgba(255,255,255,.8)';
+  for(let i=0;i<70;i++){const sx=(i*137-PV.cam.x*.04)%(vw+20),sy=(i*53)%Math.max(80,vh*.55);
+   g.globalAlpha=.35+.55*Math.abs(Math.sin(tm*1.4+i));g.fillRect(sx<0?sx+vw+20:sx,sy,2,2)}g.globalAlpha=1}
+ g.fillStyle=THM.sun;g.globalAlpha=.92;g.beginPath();g.arc(vw*.78,86,34,0,7);g.fill();g.globalAlpha=1;
+ if(THM.lava){const lg=g.createLinearGradient(0,vh-120,0,vh);
+  lg.addColorStop(0,'rgba(255,90,30,0)');lg.addColorStop(1,'rgba(255,90,30,.4)');
+  g.fillStyle=lg;g.fillRect(0,vh-120,vw,120)}
  g.save();g.globalAlpha=.10;g.fillStyle='#fff3b0';
  for(let i=0;i<5;i++){const x=((i*260-PV.cam.x*.05)%(vw+300)+vw+300)%(vw+300)-150;
   g.beginPath();g.moveTo(x,0);g.lineTo(x+70,0);g.lineTo(x+230,vh);g.lineTo(x+90,vh);g.fill()}
  g.restore();
  // parallax: berg/ruiner, träd i tre lager
- pvLayer(.12,'#2c4f4a',190,1.6,tm);pvLayer(.28,'#23443a',250,1.15,tm);pvLayer(.5,'#183528',320,.8,tm);
+ pvLayer(.12,THM.layer[0],190,1.6,tm);pvLayer(.28,THM.layer[1],250,1.15,tm);pvLayer(.5,THM.layer[2],320,.8,tm);
  // vattenfall
  for(const fx of L.falls){const x=fx-PV.cam.x;if(x<-120||x>vw+120)continue;
   const grd=g.createLinearGradient(x,120,x,470);grd.addColorStop(0,'rgba(180,230,255,.0)');
@@ -380,14 +571,14 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
   if(x+pl.w<PV.cam.x-60||x>PV.cam.x+vw+60)continue;
   const shake=pl.kind==='fall'&&pl.fall&&pl.fall<.55?Math.sin(tm*70)*1.6:0;
   g.save();g.translate(shake,0);
-  const body=pl.kind==='tra'?'#6a4a2c':pl.kind==='ruin'?'#5d6258':pl.kind==='fall'?'#7a6a4a':'#4d5a42';
+  const body=pl.kind==='tra'?'#6a4a2c':pl.kind==='fall'?'#7a6a4a':THM.body;
   g.fillStyle=body;pvRound(x,y,pl.w,pl.h,10);g.fill();
   g.fillStyle='rgba(0,0,0,.22)';pvRound(x,y+pl.h*.55,pl.w,pl.h*.45,10);g.fill();
   if(pl.h<=24){g.fillStyle='rgba(0,0,0,.35)';pvRound(x+3,y+pl.h+3,pl.w,9,5);g.fill()} /* skugga: plattformen lyfter från bakgrunden */
-  g.fillStyle='#6fae4e';pvRound(x-2,y-4,pl.w+4,13,7);g.fill();
-  g.fillStyle='#a8e07c';pvRound(x-2,y-7,pl.w+4,8,4);g.fill();
+  g.fillStyle=THM.top;pvRound(x-2,y-4,pl.w+4,13,7);g.fill();
+  g.fillStyle=THM.top2;pvRound(x-2,y-7,pl.w+4,8,4);g.fill();
   g.strokeStyle='rgba(230,255,200,.75)';g.lineWidth=2;g.beginPath();g.moveTo(x,y-6);g.lineTo(x+pl.w,y-6);g.stroke();
-  g.strokeStyle='#a5d477';g.lineWidth=1.6;
+  g.strokeStyle=THM.accent;g.lineWidth=1.6;
   for(let gx=x+6;gx<x+pl.w-4;gx+=15){const sw=Math.sin(tm*2.2+gx*.05)*2.4;
    g.beginPath();g.moveTo(gx,y-4);g.quadraticCurveTo(gx+sw,y-11,gx+sw*1.6,y-15-(gx%5));g.stroke()}
   if(pl.kind==='ruin'){g.strokeStyle='rgba(30,34,28,.55)';g.lineWidth=2;
@@ -431,8 +622,8 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  for(const m of L.mobs){if(m.dead)continue;const bob=Math.abs(Math.sin(tm*7+m.x*.02))*3;
   g.save();g.translate(m.x,m.y-bob);g.scale(m.dir||1,1);
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,bob,24,5,0,0,7);g.fill();
-  g.fillStyle='#3f6b35';g.beginPath();g.ellipse(0,-24,25,21,0,0,7);g.fill();
-  g.fillStyle='#578a45';g.beginPath();g.ellipse(4,-32,17,14,0,0,7);g.fill();
+  g.fillStyle=THM.mob;g.beginPath();g.ellipse(0,-24,25,21,0,0,7);g.fill();
+  g.fillStyle=THM.top;g.beginPath();g.ellipse(4,-32,17,14,0,0,7);g.fill();
   g.fillStyle='#d8e8b0';for(let i=-1;i<2;i++){g.beginPath();
    g.moveTo(i*11-4,-46);g.lineTo(i*11,-58);g.lineTo(i*11+4,-46);g.fill()}
   g.fillStyle='#fff';g.beginPath();g.arc(11,-34,5,0,7);g.fill();
@@ -482,12 +673,13 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  const q=typeof GQ==='function'?GQ():1,n=q>=2?34:q>=1?20:8;
  for(let i=0;i<n;i++){const x=(i*173-PV.cam.x*.7+Math.sin(tm*.8+i)*22)%(vw+40);
   const y=90+(i*83)%Math.max(120,vh-180)+Math.cos(tm+i)*9;
-  g.fillStyle='rgba(255,238,150,'+(.35+.35*Math.sin(tm*2.4+i))+')';
+  g.fillStyle='rgba('+THM.part+','+(.35+.35*Math.sin(tm*2.4+i))+')';
   g.beginPath();g.arc(x<0?x+vw+40:x,y,2,0,7);g.fill()}
  // meddelande
  if(PV.msgT>0){g.font='800 22px Cinzel,serif';g.textAlign='center';
   g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.65)';
   g.strokeText(PV.msg,vw/2,92);g.fillStyle='#eaffd8';g.fillText(PV.msg,vw/2,92);g.textAlign='left'}
+ if(!PV.done&&PV.t<7&&L.intro)pvStoryCard(vw,vh,L.intro,PV.t);
  if(PV.done)pvWinPanel(vw,vh,tm);
  g.restore()}
 function pvHero(x,feetY,dir,wk,tm,ghost){
@@ -500,13 +692,31 @@ function pvRound(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();
  g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function pvLayer(f,col,baseY,sc,tm){const vw=W,vh=H;g.fillStyle=col;
+ const shape=(PV.level&&PV.level.theme&&PV.level.theme.shape)||'tree';
  const gap=170*sc,off=(PV.cam.x*f)%gap;
  for(let x=-gap-off;x<vw+gap;x+=gap){const i=Math.round((x+PV.cam.x*f)/gap);
-  const h=(150+((i*37)%70))*sc,y=vh*.28+baseY*.55;
-  g.fillRect(x+gap/2-7*sc,y-h*.35,14*sc,vh-y+h*.35);
-  g.beginPath();g.ellipse(x+gap/2,y-h*.42,58*sc,74*sc,0,0,7);g.fill();
-  g.beginPath();g.ellipse(x+gap/2-38*sc,y-h*.3,38*sc,48*sc,0,0,7);g.fill();
-  g.beginPath();g.ellipse(x+gap/2+38*sc,y-h*.3,38*sc,48*sc,0,0,7);g.fill()}}
+  const h=(150+((i*37)%70))*sc,y=vh*.28+baseY*.55,cx=x+gap/2;
+  if(shape==='city'){ /* Kronstad: torn och tak */
+   const bw=gap*.62,bh=h*1.15;
+   g.fillRect(cx-bw/2,y-bh,bw,vh-y+bh);
+   g.beginPath();g.moveTo(cx-bw/2-8,y-bh);g.lineTo(cx,y-bh-44*sc);g.lineTo(cx+bw/2+8,y-bh);g.fill();
+   g.fillRect(cx-7*sc,y-bh-92*sc,14*sc,54*sc);
+   g.beginPath();g.moveTo(cx-13*sc,y-bh-90*sc);g.lineTo(cx,y-bh-126*sc);g.lineTo(cx+13*sc,y-bh-90*sc);g.fill();
+  }else if(shape==='cave'){ /* djup/sal: stalaktiter + pelare */
+   g.beginPath();g.moveTo(cx-gap/2,0);g.lineTo(cx-gap/2+26*sc,h*.9);g.lineTo(cx-gap/2+52*sc,0);g.fill();
+   g.beginPath();g.moveTo(cx+gap/2-52*sc,0);g.lineTo(cx+gap/2-24*sc,h*1.1);g.lineTo(cx+gap/2,0);g.fill();
+   g.fillRect(cx-13*sc,y-h*.2,26*sc,vh-y+h*.2);
+   g.beginPath();g.ellipse(cx,y-h*.22,44*sc,26*sc,0,0,7);g.fill();
+  }else if(shape==='peak'){ /* eld/is/demon/drake: toppar */
+   g.beginPath();g.moveTo(cx-gap*.62,vh);g.lineTo(cx,y-h*1.25);g.lineTo(cx+gap*.62,vh);g.fill();
+   g.beginPath();g.moveTo(cx-20*sc,y-h*1.25+34*sc);g.lineTo(cx,y-h*1.25);
+   g.lineTo(cx+20*sc,y-h*1.25+34*sc);g.lineTo(cx+7*sc,y-h*1.25+24*sc);
+   g.lineTo(cx,y-h*1.25+38*sc);g.lineTo(cx-8*sc,y-h*1.25+23*sc);g.fill();
+  }else{ /* skog/by/väg: träd */
+   g.fillRect(cx-7*sc,y-h*.35,14*sc,vh-y+h*.35);
+   g.beginPath();g.ellipse(cx,y-h*.42,58*sc,74*sc,0,0,7);g.fill();
+   g.beginPath();g.ellipse(cx-38*sc,y-h*.3,38*sc,48*sc,0,0,7);g.fill();
+   g.beginPath();g.ellipse(cx+38*sc,y-h*.3,38*sc,48*sc,0,0,7);g.fill()}}}
 function pvChest(x,y,open,tm,s){s=s||1;g.save();g.translate(x,y);g.scale(s,s);
  if(open>0){const grd=g.createRadialGradient(0,-26,4,0,-26,90);
   grd.addColorStop(0,'rgba(255,230,150,'+(.85*open)+')');grd.addColorStop(1,'rgba(255,230,150,0)');
@@ -521,26 +731,40 @@ function pvChest(x,y,open,tm,s){s=s||1;g.save();g.translate(x,y);g.scale(s,s);
  g.fillStyle='#f3c45d';g.fillRect(-5,-38,10,16);
  g.fillStyle='#fff0aa';g.beginPath();g.arc(0,-29,3.4,0,7);g.fill();
  g.restore()}
+function pvStoryCard(vw,vh,lines,t){const a=t<.5?t*2:t>6?Math.max(0,7-t):1;
+ g.save();g.globalAlpha=a*.96;const w=Math.min(620,vw-28),x=(vw-w)/2,y=100;
+ g.fillStyle='rgba(8,14,20,.78)';pvRound(x,y,w,86,14);g.fill();
+ g.strokeStyle='rgba(255,233,138,.75)';g.lineWidth=1.6;pvRound(x,y,w,86,14);g.stroke();
+ g.textAlign='center';g.fillStyle='#ffe98a';g.font='800 17px Cinzel,serif';
+ g.fillText(lines[0]||'',vw/2,y+34);
+ g.fillStyle='#eafff2';g.font='600 15px system-ui';
+ if(lines[1])g.fillText(lines[1],vw/2,y+60);
+ g.restore();g.textAlign='left'}
 function pvWinPanel(vw,vh,tm){const r=PV.reward||{};
  g.fillStyle='rgba(6,18,12,.66)';g.fillRect(0,0,vw,vh);
- const w=Math.min(480,vw-32),x=(vw-w)/2,y=vh/2-128;
- g.fillStyle='rgba(16,36,26,.94)';pvRound(x,y,w,256,18);g.fill();
- g.strokeStyle='#7dffc8';g.lineWidth=2;pvRound(x,y,w,256,18);g.stroke();
+ const w=Math.min(560,vw-32),x=(vw-w)/2,y=vh/2-150;
+ g.fillStyle='rgba(16,36,26,.94)';pvRound(x,y,w,300,18);g.fill();
+ g.strokeStyle='#7dffc8';g.lineWidth=2;pvRound(x,y,w,300,18);g.stroke();
  g.textAlign='center';g.fillStyle='#ffe98a';g.font='800 30px Cinzel,serif';
- g.fillText('Prövningen avklarad!',vw/2,y+52);
+ g.fillText('Bana '+((r.idx||0)+1)+'/10 avklarad!',vw/2,y+46);
  g.fillStyle='#eafff2';g.font='700 19px system-ui';
  g.fillText('Tid '+((r.t||0).toFixed(1))+' s'+(r.isBest?' · nytt rekord!':'')+' · Fall '+PV.deaths+
-  (r.party>1?' · Placering '+r.place+' av '+r.party:''),vw/2,y+90);
- let ly=y+126;
+  (r.party>1?' · Placering '+r.place+' av '+r.party:''),vw/2,y+84);
+ let ly=y+122;
  if(r.rew&&r.rew.gold){g.fillText('Skattkistan: +'+r.rew.gold+' guld · +'+r.rew.xp+' EXP',vw/2,ly);ly+=32}
  else{g.fillStyle='#b8d8c4';g.font='600 16px system-ui';
   g.fillText('Dagens belöning redan hämtad — kör för rekordet!',vw/2,ly);ly+=32}
  if(r.rew&&r.rew.title){g.fillStyle='#ffe98a';g.font='800 20px Cinzel,serif';
   g.fillText('Ny titel: '+r.rew.title,vw/2,ly);ly+=34}
+ if(r.outro&&r.outro.length){g.fillStyle='#ffe9b8';g.font='italic 600 15px system-ui';
+  r.outro.forEach((ln,i)=>g.fillText(ln,vw/2,ly+i*22));ly+=r.outro.length*22+8}
  g.fillStyle='#b8d8c4';g.font='600 16px system-ui';
- g.fillText('Tryck R för nytt försök · Esc för Kronstad',vw/2,y+228);
+ g.fillText(r.next>=0?('Nästa bana upplåst: tryck N · R spela om · Esc Kronstad')
+  :'Alla 10 banor klara — du är Valvmästare! · R spela om · Esc Kronstad',vw/2,y+272);
  g.textAlign='left'}
-addEventListener('keydown',e=>{if(PV.on&&PV.done&&e.code==='KeyR'){PV.on=false;pvEnter()}});
+addEventListener('keydown',e=>{if(!PV.on||!PV.done)return;
+ if(e.code==='KeyR')pvEnter(PV.levelIdx);
+ else if((e.code==='KeyN'||e.code==='Enter')&&PV.levelIdx<9)pvEnter(PV.levelIdx+1)});
 
 /* ---------- koppla in i spel-loopen ---------- */
 const _upd=update;update=function(dt,now){if(PV.on){pvStep(Math.min(dt,.033));return}

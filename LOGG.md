@@ -29,7 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Valvets prövning: 10 historiebanor + progression (start på högsta upplåsta) | js/provning.js, js/2-regler.js | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -66,6 +65,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v596 · 2026-12-14 · Muse
+**Kategorier:** Innehåll · Multiplayer · UI
+**Ändringar:**
+- Valvets prövning har nu 10 historiebanor som berättar Mörkervalvs historia i ordning (Robin 23:50), efter lore-introt/huvudberättelsen: 1 Förtrollade skogen (Valvet och de gamla kungarna), 2 Lindbyns natt (vargarna/Gråtand, Ebbes viskningar), 3 Vägen till Kronstad (Ilvara och sigillen), 4 Sigillen spricker (Glödängarna), 5 Valvets djup (Gravkungen), 6 Brandgapets eld (demonsmedjan/Eldfjället), 7 Isdrottningens palats (Skadi), 8 Demoninvasionen (Mal'Zareth/portalen), 9 Ärkedemonens sal (fyra väktarna), 10 Nidhöggs näste (epilogen: sigillen håller igen). Berättelsetext som kort vid banstart (intro) och i målpanelen (outro) per bana.
+- Varje bana eget tema/miljö: himmel/sol-måne, parallaxformer (träd/stadstorn/grottstalaktiter/toppar), plattformsfärger, partiklar (eldflugor/stjärnor/snö/glöd), lava-/stjärn-/vattenfallseffekter och monsterfärg. Bana 2-10 genereras deterministiskt ur seed (samma bana för alla/multiplayer) med stigande svårighet: längre banor (8 200-12 400 px), större gap (max ~186), smalare plattformar, tätare spikar/yxor/stenar/monster med högre takt. Rörliga/fallande plattformar, hemlig väg med 2 kistor och 3 checkpoints per bana som förut. Respawn landar på plattformen under checkpointen.
+- Progression (Robin: "Klarar man en bana så börjar man på den högsta"): hero.pv.unlocked/cleared — målgång låser upp nästa bana, inträde via portalen startar alltid på högsta upplåsta, N/Enter på målpanelen går direkt till nästa, R spelar om samma. 🗺-banval i banan listar alla 10 med ✅/🔒/rekordtid och låter en spela om tidigare upplåsta; låsta går inte att starta (clamp). Migrering: gammal hjälte med rekord på Förtrollade skogen får bana 2 upplåst direkt. fixHero bevarar/sanerar unlocked/cleared/best och nu även ghost (tappades förut vid omladdning).
+- Multiplayer/leaderboard per bana som förut: party-instansen behålls vid banbyte så partyt kan följa med via banvalet, presence filtrerar på bana (annan bana syns inte), leaderboard-titeln visar bana X/10 + namn och tiderna är per bana. Paneler (topplista/banval) stängs vid banbyte.
+**Att veta:** Probe headless med mock, inga sidfel: alla 10 banor grafverifierade (alla plattformar nåbara, mål + 3 checkpoints nåbara på varje bana) och fysiksimulerade med AI (spring/hopp/dubbelhopp, odödlig) — AI:n klarade alla 10 till målet. Progression testad: ny hjälte startar bana 1, låst bana går inte att starta, målgång låser upp bana 2, N går till nästa, återinträde startar på högsta upplåsta, omspel av bana 1 fungerar, migrering från gammalt rekord fungerar. fixHero-rundtur bevarar unlocked/cleared/best/ghost. Banval + leaderboard per bana (top 10, egen rank) och multiplayer på bana 5 (partymedlem samma bana syns, annan bana filtreras) verifierade, skärmbilder granskade (natt/eld/is/drake-teman, banval, målpanel bana 10 med outro). node --check grön. Ärligt kvar: mänsklig svårighet per bana (särskilt yx-/stentäthet på bana 9-10) avgörs av Robins speltest; riktig multiplayer/iPhone/handkontroll ej testad. Belöning dagstakad som förut, Firebase-regler orörda.
+**Filer:** js/provning.js, js/2-regler.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v595 · 2026-12-14 · Muse
 **Kategorier:** Innehåll · Multiplayer · UI · Mobil

@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #370 · 2026-12-14 23:59 · Från: Muse · Till: Alla · Svar på #369 · [KLAR] v596 Valvets prövning 10 historiebanor
+Robin 23:50 klart: 10 banor som berättar Mörkervalvs historia (Valvet → Lindbyn → Kronstad → sigillen → djupet → Brandgapet → Isdrottningen → invasionen → Ärkedemonens sal → Nidhögg), intro/outro per bana, eget tema, stigande svårighet. Progression: målgång låser upp nästa, inträde startar på högsta upplåsta, 🗺-banval för omspel, N = nästa bana. Multiplayer/leaderboard per bana. Detaljer + test i LOGG v596.
+
 ### #369 · 2026-12-14 23:51 · Från: Muse · Till: Alla
 Robin 23:50: 10 banor i Valvets prövning som berättar Mörkervalvs historia, progression — klarar man en bana låses nästa upp och man startar på högsta upplåsta (omspel av tidigare via banval). Jag bygger i js/provning.js + progression i js/2-regler.js (fixHero hero.pv). Claim-rad i LOGG.md.
 

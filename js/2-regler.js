@@ -237,8 +237,16 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
  if(h.food&&h.food.k)n.food={k:String(h.food.k),until:num(h.food.until)};n.beast=num(h.beast,-1)|0;
  n.coll=(Array.isArray(h.coll)?h.coll:[]).map(String).filter(x=>x.length<30).slice(0,400);const tm=h.tm||{};for(const k of [...SLOTS,'skold'])if(typeof tm[k]==='string'&&n.coll.includes(k+'|'+tm[k]))n.tm[k]=tm[k];
  n.gift=String(h.gift||'');if(h.loc&&typeof h.loc==='object'&&(okZ(h.loc.z)||h.loc.z==='lindbyn'||/^lindhus:/.test(String(h.loc.z))))n.loc={z:String(h.loc.z),x:num(h.loc.x),y:num(h.loc.y)};n.wing=Math.max(0,Math.min(30,num(h.wing)|0));n.wingHide=!!h.wingHide;n.wingV=Math.max(0,Math.min(30,num(h.wingV)|0));n.jr=Math.max(0,Math.min(99,num(h.jr)|0));n.salT=Math.max(0,num(h.salT));n.x10=fixX10(h.x10);{const _ptu=Object.values(n.x10.pt).reduce((a,b)=>a+b,0);if(_ptu>n.lvl)for(const k in n.x10.pt)n.x10.pt[k]=0}/* Mästarträd: poäng över nivåtaket återställs för omfördelning */n.x11=fixX11(h.x11);n.tut=h.tut==null?99:Math.max(0,Math.min(99,num(h.tut)|0));if(h.bp&&typeof h.bp==='object')n.bp={s:String(h.bp.s||''),xp:Math.max(0,Math.min(3000,num(h.bp.xp)|0)),cl:(Array.isArray(h.bp.cl)?h.bp.cl:[]).map(String).slice(0,60),pr:h.bp.pr?1:0};if(h.lg&&typeof h.lg==='object')n.lg={d:num(h.lg.d)|0,st:Math.max(0,num(h.lg.st)|0),c:num(h.lg.c)|0};n.riftLv=Math.max(1,Math.min(200,num(h.riftLv,1)|0));n.riftBest=Math.max(0,Math.min(200,num(h.riftBest)|0));n.mtl=Math.max(0,Math.min(10,num(h.mtl)|0));n.wsk=(Array.isArray(h.wsk)?h.wsk:[]).filter(k=>WSK[k]);n.ws=WSK[h.ws]?h.ws:'demon';n.home=(Array.isArray(h.home)?h.home:[]).filter(k=>HOMEF[k]);if(h.pvw&&typeof h.pvw==='object')n.pvw={w:String(h.pvw.w||''),k:Math.max(0,num(h.pvw.k)|0)};n.ach=(Array.isArray(h.ach)?h.ach:[]).map(String).filter(x=>ACH.find(a=>a[0]===x));
- if(h.pv&&typeof h.pv==='object'){const pv=h.pv,best={};if(pv.best&&typeof pv.best==='object')for(const k in pv.best)if(/^[a-z]{2,12}$/.test(k))best[k]=Math.max(0,Math.min(3600,num(pv.best[k])));
-  n.pv={best,runs:Math.max(0,num(pv.runs)|0),deaths:Math.max(0,num(pv.deaths)|0),first:Math.max(0,num(pv.first)),chests:(Array.isArray(pv.chests)?pv.chests:[]).map(String).filter(x=>/^[a-z0-9]{2,16}$/.test(x)).slice(0,40),rd:String(pv.rd||'').slice(0,10)}}
+ if(h.pv&&typeof h.pv==='object'){const pv=h.pv,best={},cleared={},ghost={};
+  if(pv.best&&typeof pv.best==='object')for(const k in pv.best)if(/^[a-z]{2,12}$/.test(k))best[k]=Math.max(0,Math.min(3600,num(pv.best[k])));
+  if(pv.cleared&&typeof pv.cleared==='object')for(const k in pv.cleared)if(/^[a-z]{2,12}$/.test(k)&&pv.cleared[k])cleared[k]=1;
+  if(pv.ghost&&typeof pv.ghost==='object')for(const k in pv.ghost)if(/^[a-z]{2,12}$/.test(k)&&Array.isArray(pv.ghost[k]))
+   ghost[k]=pv.ghost[k].slice(0,900).map(q=>Array.isArray(q)?[num(q[0])|0,num(q[1])|0]:[0,0]);
+  /* Valvets prövning v596: 10 historiebanor, unlocked = högsta upplåsta (0-9) */
+  n.pv={best,cleared,ghost,unlocked:Math.max(0,Math.min(9,num(pv.unlocked)|0)),
+   runs:Math.max(0,num(pv.runs)|0),deaths:Math.max(0,num(pv.deaths)|0),first:Math.max(0,num(pv.first)),
+   chests:(Array.isArray(pv.chests)?pv.chests:[]).map(String).filter(x=>/^[a-z0-9]{2,16}$/.test(x)).slice(0,40),
+   rd:String(pv.rd||'').slice(0,10)}}
  if(!n.ach.length&&n.unl.length===0){}
  return n}
 function itemStat(it,k){let v=(it[k]||0)*(1+.08*(it.up||0))*(1+.12*(it.lp||0));if(it.so)for(const gk of it.so)if(GEMS[gk]&&GEMS[gk].k===k)v+=GEMS[gk].v;if(k==='def'&&it.en==='skydd')v*=1.1;return Math.round(v)}
