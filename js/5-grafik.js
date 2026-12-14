@@ -391,6 +391,7 @@ function drawChatGear(wb,wr,lk,c,so,stc,tm,stow=null){
   if(wb==='Båge')g.rotate(Math.PI/2);
   if(!lk.nw)h2weapon(wb,wr,lk,tm,c,null);
   g.restore();
+  if(lk.d2!=null&&wb==='Dolk'&&!lk.nw){g.save();g.translate(4,-30);g.rotate(-.79);g.scale(-.72,.72);h2weapon('Dolk',Math.max(0,lk.d2-1),{...lk,wf:lk.d2f},tm,c,null);g.restore();}
   return;
  }
  g.save();g.translate(13-24*lift,-9-19*lift);
@@ -597,6 +598,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const so=tier?{a:tier.a,t:tier.t,h:tier.h}:lk.set?SETC[lk.set]:null,stc=so?(so.t||c.col):null;
  const gearFlash=hurt>0?'#ffffff':null;
  const wb=lk.w||c.w,wr=lk.w?lk.wr:0,melee=wb!=='Båge'&&wb!=='Stav',ranged=wb==='Båge',staff=wb==='Stav';
+ const dual=lk.d2!=null&&wb==='Dolk'&&cls==='rogue',wr2=dual?Math.max(0,Math.min(5,lk.d2-1)):0; /* dubbla dolkar (Robin 2026-12-14): lk.d2 = andra dolkens rarity+1 */
  const p=sw>0?Math.max(0,Math.min(1,1-sw/.27)):-1,att=p>=0;
  const ph=wk,armBeat=Math.cos(ph);
  const yaw360=Math.PI/2-f,stride=run?1:0,width360=1.08*(1.02+.14*fz),headY=-52,hy=5+.9*(headY-3.4);
@@ -797,6 +799,20 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  else if(run&&melee){a1=.52-armBeat*.26;a2=1.42-armBeat*.16;wa=-1.05+armBeat*.08}
  else if(run){a1=.38-armBeat*.58;a2=a1+1.08}
  else{a1=armSw*-1+.12;a2=a1+(melee?.65:.4);if(ranged){a1=.2+armSw*-.6;a2=.55}if(staff){a1=1.15+armSw*-.4;a2=.95}}
+ /* Dubbla dolkar: egen primary-attack-animation — snabba alternerande
+    hugg, hoger dolk forsta halvan av svinget, vanster andra halvan,
+    den andra armen cockad bakat under tiden. Idle/gang: bada dolkarna
+    redo framfor kroppen, armarna pumpar mot varandra i gang. */
+ if(dual&&!phone&&!swimming&&!spell&&!special&&!cc&&!lk.pb&&!em&&!sk&&!(spin>0)&&!mounted){
+  const wind=3.35-1.15*fz,stab=q=>q<.3?.35+(wind-.35)*(q/.3)*(q/.3):q<.65?wind+(.55-wind)*(1-Math.pow(1-(q-.3)/.35,3)):.55+(2.6-.55)*((q-.65)/.35);
+  if(att&&melee){
+   if(p<.5){a1=stab(p*2);backA1=wind-Math.sin(p*Math.PI)*.2}
+   else{backA1=stab((p-.5)*2);a1=wind-Math.sin((p-.5)*Math.PI)*.2}
+   a1+=(-fa)*.35;backA1+=(-fa)*.35;a2=a1-.25;backA2=backA1-.25;wa=null;
+  }else if(run){a1=1.05-armBeat*.55;a2=a1+.75;backA1=1.05+armBeat*.55;backA2=backA1+.75;wa=-.5}
+  else if(mv){a1=1+armSw*.7;a2=a1+.8;backA1=1-armSw*.7;backA2=backA1+.8;wa=-.35}
+  else{a1=1+Math.sin(tm*2.2)*.04;a2=a1+.85;backA1=1-Math.sin(tm*2.2)*.04;backA2=backA1+.85;wa=-.35}
+ }
  const GX=!dead&&!mounted&&lk.gx?lk.gx:'';let gph=0;
  if(GX==='herb'){a1=.95+Math.sin(tm*7)*.22;a2=a1+.75}
  else if(GX==='mine'){gph=(tm/.65)%1;const s2=gph<.62?.5+3*Math.pow(gph/.62,1.4):gph<.74?3.5-2.5*((gph-.62)/.12):1;a1=s2;a2=s2-.25}
@@ -826,7 +842,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
 
  if(carry){
   a1-=depth*.25;a2-=depth*.38;
-  if(melee)wa=carryAngle+(run?Math.sin(ph)*.09:0);
+  if(melee&&!dual)wa=carryAngle+(run?Math.sin(ph)*.09:0);
  }
  if(stow>0&&!mounted){const mix=(a,b,t)=>a+(b-a)*t;const reach=reachBack*(1-freeBack);const swg=mv&&!run?Math.sin(ph)*.55:0;a1=mix(mix(a1,run?-.35-armBeat*.45:-swg,freeBack),2.6,reach);a2=mix(mix(a2,run?.45-armBeat*.45:.28+Math.max(0,-swg)*.3,freeBack),3.1,reach);backA1=mix(backA1,run?.35+armBeat*.45:swg,freeBack);backA2=mix(backA2,run?.65+armBeat*.45:.28+Math.max(0,swg)*.3,freeBack);}
  // Projektera höger och vänster axel separat från figurens spegling.
@@ -914,10 +930,10 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.restore();
  };
 
- const drawRightHandGear=(hand,sx2)=>{
+ const drawRightHandGear=(hand,sx2,left=false)=>{
   const [hx2,hy2]=hand;
  // trail for melee
- if(att&&melee&&!phone&&p>.25&&p<.78){/* ingen svingbage i mobilposen (Robin 07:54) */g.save();g.globalCompositeOperation='lighter';const tc=lk.wf?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';const r0=27,aS=Math.PI/2-3.7-(-fa)*.35,aN=Math.PI/2-a1;g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.42;
+ const pp=dual?(left?(p-.5)*2:p*2):p;if(att&&melee&&!phone&&pp>.25&&pp<.78){/* ingen svingbage i mobilposen (Robin 07:54) */g.save();g.globalCompositeOperation='lighter';const tc=(left?lk.d2f:lk.wf)?FXC[left?lk.d2f:lk.wf][0]:(left?wr2:wr)>=2?RAR[left?wr2:wr].c:'#e8f0ff';const r0=dual?21:27,aS=Math.PI/2-(dual?2.7:3.7)-(-fa)*.35,aN=Math.PI/2-(left?backA1:a1);g.globalAlpha=Math.sin((pp-.25)/.53*Math.PI)*(dual?.3:.42);
   const gr=g.createRadialGradient(sx2,shY,8,sx2,shY,r0+14);gr.addColorStop(0,tc+'00');gr.addColorStop(.7,tc+'66');gr.addColorStop(1,tc);g.fillStyle=gr;g.beginPath();g.arc(sx2,shY,r0+9,Math.min(aS,aN)-.05,Math.max(aS,aN)+.05,false);g.arc(sx2,shY,r0-2,Math.max(aS,aN)+.05,Math.min(aS,aN)-.05,true);g.closePath();g.fill();g.restore()}
  if(stow<.5&&!lk.nw&&!GX&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming){
   g.save();g.translate(hx2,hy2);GW(16);
@@ -938,6 +954,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   if(mounted)rot=Math.atan2(1,(-.38+rideLag*.5)*sv)+rideTurn*.25;
   else if(ranged)rot=(att?fa:carry?carryAngle*.4:.95*(1-fz)+.15*fz)+Math.PI/2;
   else if(staff)rot=(att?-(Math.PI/2-a1)*.2:carry?-.85+depth*.5:-.85)-Math.PI/2;
+  else if(left)rot=att?-1.1+Math.max(0,pp)*1.4:-.9; /* vanster blad upp-ut, syns utanfor silhuetten fram/bak */
   else rot=wa??(att?-(a2*ka)+Math.PI/2:(-(a2*ka)+Math.PI/2-.25)*(1-fz)+(Math.PI/2+.2)*fz);
   if(!mounted){const original=rot;const rear=poseEase((-depth-.05)/.75);/* Svärd bakom kroppen (Robin 2026-12-13 13:55+14:06, frames 41-56):
    i bakre halvan lutar bladet diagonalt utåt längs sidan (som 57-60)
@@ -962,24 +979,25 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
       rear-vikten gör 37-40 -> 41-56 gradvis. Kroppen täcker
       fortfarande överlappet 41-56; bara bladet utanför silhuetten
       syns, plus svingbågen runt kroppen. */
-   const attTheta=p<.28?-1.15+.6*(p/.28):p<.62?-.55+.75*((p-.28)/.34):.2-.95*((p-.62)/.38);
+   const ap2=dual?(left?(p-.5)*2:p*2):p;const attTheta=ap2<.28?-1.15+.6*(ap2/.28):ap2<.62?-.55+.75*((ap2-.28)/.34):.2-.95*((ap2-.62)/.38);
    /* Korta vapen (Dolk/Glaiv) och bågen försvann helt bakom kroppen
       220-260° med svärdets lutning — större lutning så spetsen/lemmen
       sticker fram utanför silhuetten längs sidan, som svärdsbladet.
       Stavens attack likaså: orben ska synas bredvid huvudet. */
    const leanK=(wb==='Dolk'||wb==='Glaiv')?1.8:ranged?1.5:1;
-   const theta=att?(ranged?-Math.PI/2+lean*1.5+(p<.18?-.18:.22*Math.min(1,(p-.18)*4)):staff?-Math.PI/2+lean*1.6+attTheta*.35:attTheta+((wb==='Dolk'||wb==='Glaiv')?.3:0)):-Math.PI/2+lean*leanK;
+   let theta=att?(ranged?-Math.PI/2+lean*1.5+(p<.18?-.18:.22*Math.min(1,(p-.18)*4)):staff?-Math.PI/2+lean*1.6+attTheta*.35:attTheta+((wb==='Dolk'||wb==='Glaiv')?.3:0)):-Math.PI/2+lean*leanK;
+   if(left)theta=-Math.PI-theta; /* vanster dolk lutar at andra hallet bakifran */
    const safe=Math.atan2(Math.sin(theta),L*Math.cos(theta));const weight=overlayW?rear*(att?.9:1):0;rot=original+Math.atan2(Math.sin(safe-original),Math.cos(safe-original))*weight;}
   g.rotate(rot);
   const bowDraw=ranged&&att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
   // Idle north: the body fully occludes the held sword; reveal smoothly on turning.
   if(!mv&&!att&&!spell&&!special&&!sk&&!lk.pb&&!mounted&&!em&&!(spin>0)&&depth<0)g.globalAlpha*=poseEase((depth+0.995)/0.12);
-  h2weapon(wb,wr,lk,tm,c,gearFlash,bowDraw);
+  h2weapon(left?'Dolk':wb,left?wr2:wr,left?{...lk,wf:lk.d2f}:lk,tm,c,gearFlash,bowDraw);
   g.restore();
  }
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
- const backEquipment=()=>{if(phone||stow<.5)return;/* inga vapen i mobilposen (Robin 07:54): tacker ridning (stow=1) och stow-blendens avklingning nar posen startar */const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*.74*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ const backEquipment=()=>{if(phone||stow<.5)return;/* inga vapen i mobilposen (Robin 07:54): tacker ridning (stow=1) och stow-blendens avklingning nar posen startar */const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(dual){g.save();g.translate(bx+dx*.55,-36);g.rotate(Math.atan2(dy,-dx)-sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon('Dolk',wr2,{...lk,wf:lk.d2f},tm,c,gearFlash);g.restore();}if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*.74*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
  /* Ryggutrustning (Robin 2026-12-13): när vapen/sköld sitter på ryggen ritas BÅDA
     armarna före torson — framifrån täcker bröstet armen (bara delen utanför
     silhuetten syns), bakifrån ritas ryggutrustningen efter torso+armar så skölden
@@ -988,7 +1006,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const stowedBack=stow>=.5&&!dead&&!phone&&!resting&&!juggle&&!bagPose&&mapStow==null&&!swimming&&!em;
  let fh=null,hx2=0,hy2=0,bh=null;
  const drawNearArm=early=>{if(phone&&!back){fh=[nearX,-20];hx2=fh[0];hy2=fh[1];PD(nearX,nearShY+1.5);return}fh=drawArm(nearX,true,true,nearShY);hx2=fh[0];hy2=fh[1];
-  if(rightNear)drawRightHandGear(fh,nearX);
+  if(rightNear)drawRightHandGear(fh,nearX);else if(dual)drawRightHandGear(fh,nearX,true);
   drawGlove(fh,false);if(!early||stowWalk)PD(nearX,nearShY+1.5);
   if(!rightNear)drawHeldShield(fh);};
  const drawFarArm=()=>{bh=phone&&!back?null:drawArm(farX,false,true,farShY);
@@ -998,6 +1016,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
      g.save();g.globalCompositeOperation='lighter';g.globalAlpha=1-p/.6;
      g.drawImage(spr(c.gc||'#8fb0ff'),bh[0]-14,bh[1]-14,28,28);g.restore();
     }
+    if(dual)drawRightHandGear(bh,farX,true);
     drawGlove(bh,true);
    }else{
     drawRightHandGear(bh,farX);

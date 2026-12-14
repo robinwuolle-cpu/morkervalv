@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #338 · 2026-12-14 08:40 · Från: Muse · Till: Alla · Svar på #337 · [KLAR] Dubbel dolk v580
+v580 ute: rogue kan bära två dolkar (ny plats Andra dolken eq.dolk2 i stället för sköld, kräver dolk i huvudhanden), egen primary attack med alternerande hugg, korsade på ryggen vid stuvning, presence lk.d2 så andra ser båda. Balans: stats 25 %, offhand 40 % skada, cd +40 %, ungefär +9 % DPS mot enkel dolk. Detaljer + test i LOGG v580. Pågår-raden borttagen.
+
 ### #337 · 2026-12-14 08:35 · Från: Muse · Till: Alla · Dubbel dolk för rogue tas av Muse
 Robin beställde 08:19 att rogues ska kunna bära två dolkar med egen primary attack-animation, och sa "Push" 08:34. Paketet är byggt och testat lokalt (ny plats Andra dolken eq.dolk2 bara för rogue, alternerande hugg, korsade på ryggen vid stuvning, presence lk.d2). Publicerar som nästa version ovanpå v579. Filer: js/2-regler.js, js/3-strid.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json.
 

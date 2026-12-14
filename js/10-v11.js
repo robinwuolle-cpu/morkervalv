@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=579;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=580;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2006,8 +2006,11 @@ addEventListener('keydown',e=>{if(!hero||typing()||GM.on)return;if(e.key.toLower
 SL.skold=['Rundsköld','Tornsköld','Drakfjällssköld','Riddarsköld','Spiksköld','Skallsköld','Solsköld'];SLN.skold='Sköld';LEG.skold=['Bastionen','Ekovalvet','Gryningsmuren'];
 const TWOH=['Stav','Båge','Glaiv'],shieldCls=()=>!!hero&&(hero.cls==='krigare'||hero.cls==='paladin');
 const shieldOK=()=>shieldCls()&&!!hero.eq.skold&&!(hero.eq.vapen&&TWOH.includes(hero.eq.vapen.b));
-{const _mkSK=mkItem;mkItem=function(lv,boost,cls,slot){if(!slot&&Math.random()<(shieldCls()?.18:.12))slot='skold';return _mkSK(lv,boost,cls,slot)}}
-{const _etSK=equipToggle;equipToggle=function(it){if(it&&it.s==='skold'){const worn=hero.eq.skold&&hero.eq.skold.id===it.id;if(!worn){if(!shieldCls()){msg('Bara Warriors och Paladins kan bära sköld');return}if(hero.eq.vapen&&TWOH.includes(hero.eq.vapen.b)){msg('Du behöver ett enhandsvapen för att bära sköld');return}}
+{const _mkSK=mkItem;mkItem=function(lv,boost,cls,slot){if(!slot&&cls==='rogue'&&Math.random()<.15)slot='dolk2';else if(!slot&&Math.random()<(shieldCls()?.18:.12))slot='skold';return _mkSK(lv,boost,cls,slot)}}
+{const _etSK=equipToggle;equipToggle=function(it){if(it&&it.s==='dolk2'){const worn=hero.eq.dolk2&&hero.eq.dolk2.id===it.id;if(!worn&&hero.cls!=='rogue'){msg('Bara Rogues kan bära en andra dolk');return}
+  if(worn){if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.eq.dolk2=null;hero.bag.push(it)}else{const old=hero.eq.dolk2;hero.eq.dolk2=it;hero.bag=hero.bag.filter(x=>x.id!==it.id);if(old)hero.bag.push(old);try{collect(it)}catch(e){}if(!(hero.eq.vapen&&hero.eq.vapen.b==='Dolk'))msg('Andra dolken aktiveras med en dolk i huvudhanden')}
+  sel=null;recalc();LK=look();LKF=lkFull();dirty=1;renderPnl();return}
+ if(it&&it.s==='skold'){const worn=hero.eq.skold&&hero.eq.skold.id===it.id;if(!worn){if(!shieldCls()){msg('Bara Warriors och Paladins kan bära sköld');return}if(hero.eq.vapen&&TWOH.includes(hero.eq.vapen.b)){msg('Du behöver ett enhandsvapen för att bära sköld');return}}
   if(worn){if(hero.bag.length>=BAG){msg('Väskan är full');return}hero.eq.skold=null;hero.bag.push(it)}else{const old=hero.eq.skold;hero.eq.skold=it;hero.bag=hero.bag.filter(x=>x.id!==it.id);if(old)hero.bag.push(old);try{collect(it)}catch(e){}}
   sel=null;recalc();LK=look();LKF=lkFull();dirty=1;renderPnl();return}
  const r=_etSK(it);if(it&&it.s==='vapen'&&hero.eq.vapen===it&&TWOH.includes(it.b)&&hero.eq.skold){if(hero.bag.length<BAG){hero.bag.push(hero.eq.skold);hero.eq.skold=null;msg('Tvåhandsvapen · skölden lades i väskan');recalc();LKF=lkFull()}}return r}}
@@ -3062,10 +3065,11 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   const sh=PR(sd*10.2,0,50),c1=Math.cos(ab),el=PR(sd*(10.2+Math.sin(ab)*13),Math.sin(u)*13*c1,50-Math.cos(u)*13*c1),u2=u+e,ha=PR(sd*(10.2+Math.sin(ab)*13+Math.sin(ab*.7)*12),Math.sin(u)*13*c1+Math.sin(u2)*12*Math.cos(ab*.7),50-Math.cos(u)*13*c1-Math.cos(u2)*12*Math.cos(ab*.7));
   return{sd,sh,el,ha,D:sh[2]+Math.sin(u)*6*cP+.6,u}};
  const arms=[armP(-1),armP(1)];
- const weaponDraw=(a)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
+ const dual2=lk.d2!=null&&wb==='Dolk'&&cls==='rogue';
+ const weaponDraw=(a,left=false)=>{if(lk.nw||em==='vinka'||GX)return;const dx=a.ha[0]-a.el[0],dy=a.ha[1]-a.el[1];let wa=Math.atan2(dy,dx);
   const oSide=(a.ha[0]-a.sh[0]*.2)>=0?1:-1,kF=Math.max(-1,Math.min(1,sT+oSide*.6*Math.abs(cP)));if(!att&&melee)wa=cbt?-Math.PI/2+.95*sT+.3*oSide*Math.abs(cP):(idleUp&&wkind!=='quick'||run&&Math.abs(cP)>.35&&!mounted&&!sit&&!dead&&!SK&&!em&&!GX)?-Math.PI/2+.42*sT+.42*(a.ha[0]>=0?1:-1)*Math.abs(cP)+(run?Math.sin(tm*12)*.06:0):wa-.85*kF;if(tq>=0&&!att)wa=-Math.PI/2+.12*sT;if(pk==='kon'&&pq>=.35)wa=Math.PI/2-.15*sT;else if(pk==='kon')wa=-Math.PI/2+.2*sT;if(pk==='hl')wa=Math.PI/2-.35*sT;if(pk==='hj')wa=Math.atan2(dy,dx);if(staff&&!att)wa=cbt?-Math.PI/2+.55*sT:-Math.PI/2+(run?.28:.08)*sT;if(ranged&&!att)wa=-Math.PI/2-.2*sT;
   if(att&&melee&&p>.25&&p<.78){g.save();g.globalCompositeOperation='lighter';const tcol=lk.wf&&FXC[lk.wf]?FXC[lk.wf][0]:wr>=2?RAR[wr].c:'#e8f0ff';g.globalAlpha=Math.sin((p-.25)/.53*Math.PI)*.75;g.strokeStyle=tcol;g.lineWidth=9;g.lineCap='round';g.beginPath();const a0=-Math.PI/2-1.2*sT,a1=wa;g.arc(a.sh[0],a.sh[1],44,Math.min(a0,a1),Math.max(a0,a1));g.stroke();g.restore()}
-  g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.08,1.08);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}if(ranged&&Math.sin(wa)*sT<0)g.scale(1,-1);GW(16);h2weapon(wb,wr,lk,tm,c,W);g.shadowBlur=0;g.restore()};
+  g.save();g.translate(a.ha[0],a.ha[1]);g.rotate(wa);g.scale(1.08,1.08);if(ref){const m=g.getTransform(),L=36;ref._tip=[m.a*L+m.e,m.b*L+m.f];ref._wh=[m.e,m.f]}if(ranged&&Math.sin(wa)*sT<0)g.scale(1,-1);GW(16);h2weapon(left?'Dolk':wb,left?Math.max(0,lk.d2-1):wr,left?{...lk,wf:lk.d2f}:lk,tm,c,W);g.shadowBlur=0;g.restore()};
  const shieldDraw=a=>{
   if(!lk.sh||dead)return;
   const os=a.ha[0]>=0?1:-1;
@@ -3088,7 +3092,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if(!W){g.strokeStyle=shadeC(glove,-.35);g.lineWidth=.8;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(3.6,i*1.4);g.lineTo(6.2,i*1.4);g.stroke()}
   g.fillStyle=glove;g.beginPath();g.ellipse(.2,-3,1.7,1.1,-.5,0,7);g.fill();g.strokeStyle=OL;g.lineWidth=1;g.stroke()}
   g.restore();}
-  if(!wpn&&!(pb&&!att&&cP>=0)&&!((shLate||shBack)&&a===farArm))shieldDraw(a);
+  if(!wpn&&dual2)weaponDraw(a,true);else if(!wpn&&!(pb&&!att&&cP>=0)&&!((shLate||shBack)&&a===farArm))shieldDraw(a);
   if(!wpn&&staff&&att&&p>.28&&!W){const k=Math.sin(Math.min(1,(p-.28)/.72)*Math.PI),gc=c.col||'#8fd0ff';g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.85*k;g.drawImage(spr(gc),a.ha[0]-16,a.ha[1]-16,32,32);g.restore();if(typeof gP==='function'&&ref&&Math.random()<.5)gP({x:x+a.ha[0],y:y+a.ha[1],vx:sT*80+(Math.random()-.5)*30,vy:(Math.random()-.5)*30,t:.35,c:gc,s:2.4,glow:1})}
   if(wpn&&!(ranged&&!att))weaponDraw(a);
   if(wpn&&GX){const aS=Math.atan2(a.ha[0]-a.el[0],a.ha[1]-a.el[1]);if(sT<0&&GX!=='mine'){g.save();g.translate(a.ha[0],a.ha[1]);g.scale(-1,1);gxTool(GX,0,0,-aS,tm,gph,lk,GX0);g.restore()}else gxTool(GX,a.ha[0],a.ha[1],aS,tm,gph,lk,GX0)}

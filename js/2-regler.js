@@ -127,16 +127,16 @@ const QMI={vakt:[{lv:2,n:'Väktarens axlar',it:()=>Object.assign(mkItem(30,.99,n
  djup:[{lv:2,n:'Djupets bröstplåt',it:()=>Object.assign(mkItem(40,.99,null,'rustning'),{n:'Djupets bröstplåt',r:3})},{lv:3,n:'Tidvattnets vapen',it:()=>Object.assign(mkItem(50,.99,hero.cls,'vapen'),{n:'Tidvattnets klinga',r:3})},{lv:4,n:'Djuphavsrocka',m:'manta'}]};
 const SLOTS=['vapen','hjalm','axlar','rustning','handskar','stovlar','mantel','ring'];
 const SETSLOTS=['hjalm','axlar','rustning','handskar','stovlar'];
-const SLN={vapen:'Vapen',hjalm:'Huvud',axlar:'Axlar',rustning:'Rustning',handskar:'Händer',stovlar:'Stövlar',mantel:'Mantel',ring:'Smycke',pet:'Husdjur'};
-const SL={vapen:['Svärd','Yxa','Klubba','Dolk','Båge','Stav','Glaiv'],hjalm:['Hjälm','Huva','Spetshatt'],axlar:['Axelskydd','Skallaxlar','Kristallaxlar','Pälskrage'],handskar:['Handskar','Klor'],pet:['Husdjur'],rustning:['Brynja','Läderrustning','Klädnad','Pansar'],stovlar:['Stövlar','Kängor'],mantel:['Mantel','Cape'],ring:['Ring','Amulett','Talisman']};
+const SLN={vapen:'Vapen',hjalm:'Huvud',axlar:'Axlar',rustning:'Rustning',handskar:'Händer',stovlar:'Stövlar',mantel:'Mantel',ring:'Smycke',pet:'Husdjur',dolk2:'Andra dolken'};
+const SL={vapen:['Svärd','Yxa','Klubba','Dolk','Båge','Stav','Glaiv'],hjalm:['Hjälm','Huva','Spetshatt'],axlar:['Axelskydd','Skallaxlar','Kristallaxlar','Pälskrage'],handskar:['Handskar','Klor'],pet:['Husdjur'],rustning:['Brynja','Läderrustning','Klädnad','Pansar'],stovlar:['Stövlar','Kängor'],mantel:['Mantel','Cape'],ring:['Ring','Amulett','Talisman'],dolk2:['Dolk']};
 const CLW={krigare:['Svärd','Yxa','Klubba'],paladin:['Klubba','Svärd','Yxa'],rogue:['Dolk','Svärd'],dh:['Glaiv','Dolk'],jagare:['Båge','Dolk'],magiker:['Stav','Dolk'],warlock:['Stav','Dolk'],druid:['Stav','Klubba']};
 const RAR=[{n:'Common',c:'#c8c8c8',m:1,a:0},{n:'Uncommon',c:'#3ade4a',m:1.3,a:1},{n:'Rare',c:'#38bdf8',m:1.5,a:1},{n:'Epic',c:'#b45cff',m:1.7,a:2},{n:'Legendary',c:'#ff8a1e',m:2.4,a:3},{n:'Mythic',c:'#ff3a3a',m:3,a:4}];
 const PRE=['Kungens','Skuggans','Kråkans','Valvets','Drakens','Häxans','Vargens','Gravens'];
 const SUF=['glöd','frost','ödet','smärta','skuggor','storm'];
-const LEG={vapen:['Gravsång','Själaklyvaren','Nattens tand'],hjalm:['Benkronan','Vaktens visir','Askans huva'],rustning:['Askmanteln','Järnvargens skal','Likvaktarens kåpa'],stovlar:['Skuggsteg','Glödgångarna'],axlar:['Domedagens axlar','Titanens bördor'],handskar:['Själsgreppet','Blodklorna'],mantel:['Kråkvingen','Blodfanan'],ring:['Morgonstjärnan','Ormens öga','Blodstenen']};
+const LEG={vapen:['Gravsång','Själaklyvaren','Nattens tand'],hjalm:['Benkronan','Vaktens visir','Askans huva'],rustning:['Askmanteln','Järnvargens skal','Likvaktarens kåpa'],stovlar:['Skuggsteg','Glödgångarna'],axlar:['Domedagens axlar','Titanens bördor'],handskar:['Själsgreppet','Blodklorna'],mantel:['Kråkvingen','Blodfanan'],ring:['Morgonstjärnan','Ormens öga','Blodstenen'],dolk2:['Nattens tvilling','Skuggans andra tand','Tystnadens eko']};
 const STN={dmg:'skada',def:'försvar',hp:'liv',mp:'mana',res:'PvP-motstånd',crit:'kritisk chans',block:'blockchans',hit:'träffchans',dodge:'undvika'};
 const PCT=['crit','block','hit','dodge'];
-const AFFPOOL={vapen:[['dmg',4],['crit',2],['hit',2],['def',1]],hjalm:[['def',3],['hp',2],['crit',1],['hit',1],['mp',1]],axlar:[['def',3],['hp',2],['crit',1],['hit',1]],rustning:[['def',4],['hp',3],['crit',1],['hit',1]],handskar:[['dmg',2],['def',2],['crit',2],['hit',2],['hp',1]],stovlar:[['def',3],['dodge',2],['hp',1],['hit',1]],mantel:[['def',2],['mp',2],['dodge',2],['hp',1]],ring:[['dmg',2],['crit',2],['hit',2],['hp',1],['mp',1]],skold:[['block',4],['def',3],['hp',2]]};
+const AFFPOOL={vapen:[['dmg',4],['crit',2],['hit',2],['def',1]],hjalm:[['def',3],['hp',2],['crit',1],['hit',1],['mp',1]],axlar:[['def',3],['hp',2],['crit',1],['hit',1]],rustning:[['def',4],['hp',3],['crit',1],['hit',1]],handskar:[['dmg',2],['def',2],['crit',2],['hit',2],['hp',1]],stovlar:[['def',3],['dodge',2],['hp',1],['hit',1]],mantel:[['def',2],['mp',2],['dodge',2],['hp',1]],ring:[['dmg',2],['crit',2],['hit',2],['hp',1],['mp',1]],skold:[['block',4],['def',3],['hp',2]],dolk2:[['dmg',4],['crit',2],['hit',2],['dodge',1]]};
 function pickAff(s){const t=AFFPOOL[s]||AFFPOOL.rustning;let tot=0;for(const [,w] of t)tot+=w;let r=Math.random()*tot;for(const [k,w] of t){r-=w;if(r<=0)return k}return t[0][0]}
 function affRoll(it,k,r){if(PCT.includes(k))it[k]+=1+((Math.random()*(2+r))|0);else it[k]+=Math.round((k==='dmg'?1+it.lv*.8:k==='def'?2+it.lv:4+it.lv*2.5)*(.6+Math.random()*.6))}
 const BAG=24;
@@ -150,6 +150,7 @@ function baseStats(it,q){const lv=it.lv;
  else if(it.s==='handskar'){it.dmg=Math.round((1+lv*.5)*q);it.def=Math.round((1+lv*.6)*q)}
  else if(it.s==='stovlar')it.def=Math.round((1+lv)*q);
  else if(it.s==='mantel'){it.def=Math.round((1+lv*.8)*q);it.mp=Math.round(lv*1.5*q)}
+ else if(it.s==='dolk2')it.dmg=Math.round((2+lv*1.6)*q);
  else if(it.s==='skold'){it.def=Math.round((3+lv*2)*q);it.hp=Math.round(lv*1.2*q)}
  else{it.hp=Math.round((4+lv*3)*q*.6);it.mp=Math.round((3+lv*2)*q*.6)}}
 function value(it){return Math.max(1,Math.round((it.dmg*3+it.def*2+it.hp+it.mp+it.res*2+(it.crit||0)*10+(it.block||0)*10+(it.hit||0)*8+(it.dodge||0)*8)*(1+it.r*.6)/2))}
@@ -199,7 +200,7 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
  if(!h.v||h.v<5){const br=o=>{if(o&&typeof o.r==='number'&&o.r>=2&&o.r<=4)o.r++};for(const k of [...SLOTS,'skold'])br(h.eq&&h.eq[k]);for(const a of [h.bag,h.bank])if(Array.isArray(a))for(const it of a)br(it);
   const bk=s=>{if(typeof s!=='string')return s;const q=s.split('|'),r=+q[q.length-1];if(q.length>=2&&r>=2&&r<=4){q[q.length-1]=String(r+1);return q.join('|')}return s};
   if(Array.isArray(h.coll))h.coll=h.coll.map(bk);if(h.tm&&typeof h.tm==='object')for(const k in h.tm)h.tm[k]=bk(h.tm[k])}
- for(const k of SLOTS){const it=fixItem(h.eq&&h.eq[k]);if(it&&it.s===k)n.eq[k]=it}
+ for(const k of [...SLOTS,'dolk2']){const it=fixItem(h.eq&&h.eq[k]);if(it&&it.s===k)n.eq[k]=it}
  n.lvl=Math.max(1,Math.min(60,num(h.lvl,1)|0));n.xp=Math.max(0,num(h.xp));n.gold=Math.max(0,num(h.gold)|0);n.pots=Math.max(0,num(h.pots)|0);
  // Valvorber och platsnivåer finns i sparfilen sedan v223.
  n.vo=Math.max(0,Math.min(2147483647,Math.floor(num(h.vo))));
@@ -255,8 +256,13 @@ function arBotBuild(cls){const sp=specOf(),role=sp?sp.r:'',list=SPEC[cls]||[];
 function arBotTalR(m,i){return m&&m.tal&&m.tal.p?(m.tal.p[m.tal.spec+':'+i]||0):0}
 function buffV(k){const b=P.buffs[k];return b&&b.until>performance.now()?b.v:0}
 let fortMine=false;
+/* Dubbla dolkar (Robin 2026-12-14): rogue med Dolk i bada handerna.
+   Andra dolkens stats raknas till 25 % och primary attack far en extra
+   offhand-traff pa 40 % skada med 40 % langre cooldown (3-strid) —
+   totalt ungefar +10 % DPS mot enkel dolk, som skoldens forsvar varde. */
+const dualOK=()=>!!hero&&hero.cls==='rogue'&&hero.eq.vapen&&hero.eq.vapen.b==='Dolk'&&hero.eq.dolk2&&hero.eq.dolk2.b==='Dolk';
 function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0,cr=0,bl=0,ht=0,dg=0;
- for(const k of [...SLOTS,'skold']){const it=hero.eq[k];if(k==='skold'&&!(typeof shieldOK==='function'&&shieldOK()))continue;if(it){d+=itemStat(it,'dmg');df+=itemStat(it,'def');hp+=itemStat(it,'hp');mp+=itemStat(it,'mp');res+=itemStat(it,'res');cr+=itemStat(it,'crit');bl+=itemStat(it,'block');ht+=itemStat(it,'hit');dg+=itemStat(it,'dodge')}}
+ for(const k of [...SLOTS,'skold','dolk2']){const it=hero.eq[k];if(k==='skold'&&!(typeof shieldOK==='function'&&shieldOK()))continue;if(k==='dolk2'&&!dualOK())continue;if(it){const f=k==='dolk2'?.25:1;d+=itemStat(it,'dmg')*f;df+=itemStat(it,'def')*f;hp+=itemStat(it,'hp')*f;mp+=itemStat(it,'mp')*f;res+=itemStat(it,'res')*f;cr+=itemStat(it,'crit')*f;bl+=itemStat(it,'block')*f;ht+=itemStat(it,'hit')*f;dg+=itemStat(it,'dodge')*f}}
  const now=performance.now(),sp=specOf(),role=sp?sp.r:'',cl=hero.cls,s=Object.assign({},hero.st),melee=c.st==='m',par=1;if(cl==='krigare')s.str+=5;if(cl==='rogue')s.agi+=10;if(cl==='magiker')s.int+=10;if(cl==='warlock')s.int+=5;
  let dm=(c.dmg+(l-1)*2.2+d+(melee?s.str:s.int)*.35)*(P.bE>now?1.25:1)*(1+.03*talR(0))*(role==='dmg'?1.1:1)*par;
  let de=(df*(P.bF>now?1.25:1))*(1+(role==='tank'?.06*talR(3):0))*(role==='tank'?1.15:1);
@@ -276,9 +282,9 @@ const parNeed=()=>2*need(60);
 function look(){const e=hero.eq,o={};const tm=(k,it)=>{const v=hero.tm[k];if(v){const [b,r]=v.split('|');return{b,r:+r}}return it?{b:it.b,r:it.r}:null};
  let v;if(v=tm('vapen',e.vapen)){o.w=v.b;o.wr=v.r;if(e.vapen&&e.vapen.fx)o.wf=e.vapen.fx;else if(e.vapen&&e.vapen.en==='eld')o.wf='eld';else if(e.vapen&&e.vapen.en==='frost')o.wf='is'}
  if(v=tm('hjalm',e.hjalm)){o.h=v.b;o.hr=v.r;if(e.hjalm?.set==='l'&&!hero.tm.hjalm)o.hs='l'}if(v=tm('rustning',e.rustning)){o.a=v.b;o.ar=v.r}if(v=tm('axlar',e.axlar)){o.x=v.b;o.xr=v.r}if(v=tm('handskar',e.handskar)){o.hd=v.b;o.hdr=v.r}
- if(v=tm('stovlar',e.stovlar))o.b=v.r;if(v=tm('mantel',e.mantel)){o.m=v.r;if(e.mantel&&e.mantel.imm)o.im=1}const s=activeSet();if(s)o.set=s;let gl=0;[['vapen',1],['hjalm',2],['axlar',4],['rustning',8],['handskar',16],['stovlar',32],['mantel',64]].forEach(([k,b])=>{if(e[k]&&e[k].r>=4)gl|=b});if(gl)o.gl=gl;return o}
+ if(dualOK()){o.d2=e.dolk2.r+1;if(e.dolk2.fx)o.d2f=e.dolk2.fx}if(v=tm('stovlar',e.stovlar))o.b=v.r;if(v=tm('mantel',e.mantel)){o.m=v.r;if(e.mantel&&e.mantel.imm)o.im=1}const s=activeSet();if(s)o.set=s;let gl=0;[['vapen',1],['hjalm',2],['axlar',4],['rustning',8],['handskar',16],['stovlar',32],['mantel',64]].forEach(([k,b])=>{if(e[k]&&e[k].r>=4)gl|=b});if(gl)o.gl=gl;return o}
 function fixLook(l){const o={};if(!l||typeof l!=='object')return o;const r=v=>Math.max(0,Math.min(5,num(v)|0));if(SL.vapen.includes(l.w)){o.w=l.w;o.wr=r(l.wr)}if(SL.hjalm.includes(l.h)){o.h=l.h;o.hr=r(l.hr);if(l.hs==='l')o.hs='l'}if(SL.rustning.includes(l.a)){o.a=l.a;o.ar=r(l.ar)}if(l.b!=null)o.b=r(l.b);if(l.m!=null)o.m=r(l.m);if(l.im)o.im=1;
- if(FXN[l.wf])o.wf=l.wf;if(SL.axlar.includes(l.x)){o.x=l.x;o.xr=r(l.xr)}if(SL.handskar.includes(l.hd)){o.hd=l.hd;o.hdr=r(l.hdr)}if(SETS[l.set])o.set=l.set;if(l.gl)o.gl=num(l.gl)&127;if(l.sk)o.sk=1;if(l.sw)o.sw=1;if(l.cc==='stun'||l.cc==='freeze')o.cc=l.cc;if(typeof l.rl==='number')o.rl=Math.max(0,Math.min(1,l.rl));if(l.ml)o.ml=Math.max(1,Math.min(10,num(l.ml)|0));if(WSK[l.ws])o.ws=l.ws;if(l.wt)o.wt=Math.max(1,Math.min(30,num(l.wt)|0));if(AU[l.au])o.au=l.au;if(TI[l.ti])o.ti=l.ti;if(MOUNTS[l.mo])o.mo=l.mo;if(PETS[l.pe])o.pe=l.pe;if(l.fo===1||l.fo===2)o.fo=l.fo;if(l.st)o.st=1;if(l.wg)o.wg=1;if(Array.isArray(l.ap))o.ap=fixAp(l.ap);if(typeof l.sc==='string'&&/^#[0-9a-fA-F]{6}$/.test(l.sc))o.sc=l.sc;
+ if(FXN[l.wf])o.wf=l.wf;if(l.d2!=null)o.d2=Math.max(1,Math.min(6,num(l.d2)|0));if(FXN[l.d2f])o.d2f=l.d2f;if(SL.axlar.includes(l.x)){o.x=l.x;o.xr=r(l.xr)}if(SL.handskar.includes(l.hd)){o.hd=l.hd;o.hdr=r(l.hdr)}if(SETS[l.set])o.set=l.set;if(l.gl)o.gl=num(l.gl)&127;if(l.sk)o.sk=1;if(l.sw)o.sw=1;if(l.cc==='stun'||l.cc==='freeze')o.cc=l.cc;if(typeof l.rl==='number')o.rl=Math.max(0,Math.min(1,l.rl));if(l.ml)o.ml=Math.max(1,Math.min(10,num(l.ml)|0));if(WSK[l.ws])o.ws=l.ws;if(l.wt)o.wt=Math.max(1,Math.min(30,num(l.wt)|0));if(AU[l.au])o.au=l.au;if(TI[l.ti])o.ti=l.ti;if(MOUNTS[l.mo])o.mo=l.mo;if(PETS[l.pe])o.pe=l.pe;if(l.fo===1||l.fo===2)o.fo=l.fo;if(l.st)o.st=1;if(l.wg)o.wg=1;if(Array.isArray(l.ap))o.ap=fixAp(l.ap);if(typeof l.sc==='string'&&/^#[0-9a-fA-F]{6}$/.test(l.sc))o.sc=l.sc;
  if(EMO[l.em])o.em=l.em;if(Array.isArray(l.cp)&&(l.cp[0]==='imp'||l.cp[0]==='beast'||l.cp[0]==='varg'||l.cp[0]==='bjorn'))o.cp=[l.cp[0],Math.max(0,Math.min(MT.length-1,num(l.cp[1])|0))];return o}
 const EMO={dans:'Dansa',vinka:'Vinka',sitt:'Sitta',skratta:'Skratta',buga:'Buga'};
 function lkFull(){const now=performance.now();return Object.assign({},LK,{ap:hero.app,sc:hero.race&&RC[hero.race]?RC[hero.race].skin:undefined,sk:P.skid?1:undefined,rl:P.roll?Math.round(Math.min(1,P.roll.t/P.roll.m)*100)/100:undefined,ml:P.mounted&&hero.mtl?hero.mtl:undefined,ws:hero.ws&&hero.ws!=='demon'?hero.ws:undefined,wt:hero.wing&&!hero.wingHide?(hero.wingV&&hero.wingV<=hero.wing?hero.wingV:hero.wing):undefined,au:hero.aura||undefined,ti:hero.title||undefined,mo:P.mounted&&hero.mount?hero.mount:undefined,pe:hero.pet||undefined,fo:P.form||undefined,st:P.stealth?1:undefined,sw:(typeof swimDeep==='function'&&Z&&swimDeep(P.x,P.y))?1:undefined,cc:(P.db&&P.db.freeze)?'freeze':(P.db&&P.db.stun&&!P.db.stun.dr)?'stun':undefined,wg:P.wg>0||buffV('wings')?1:undefined,em:P.em&&(P.em.k==='sitt'||P.em.k==='sova'||now-P.em.t<4000)?P.em.k:undefined,cp:P.cp?[P.cp.k,P.cp.t]:undefined})}
