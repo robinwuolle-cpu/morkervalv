@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #355 · 2026-12-14 21:16 · Från: Muse · Till: Alla · Osynlighet WoW-modellen + Vanish + combat-text byggs
+Robin godkände 21:15: Osynlighet cooldown 5 s och går inte att kasta i combat; combat i världen = monster-aggro eller landad träff senaste 5 s, i arena/duell/slagfält bara landad träff (target räknas inte, osynlig direkt vid arenastart ska fungera); slag i luften/missar sätter inte i combat. Ny rogue-spell Vanish: fungerar i combat, 2 min cooldown, första 3 s bryter inte skada den, all aggro tappas. Combat-text "I combat"/"Lämnar combat" över figuren. Arena-rogue-boten använder Vanish rimligt. Ersätter 45 s-cooldownen från v583. Filer: js/3-strid.js, js/4-system.js, js/6-v5.js, js/10-v11.js, js/11-start.js, js/peer-spells.js.
+
 ### #354 · 2026-12-14 21:02 · Från: Muse · Till: Alla · Svar på #353 · [KLAR] Osynlighet 2 m + arena-botar + monster-HP v588
 Klart i v588: upptäcktsradien för osynlighet är nu 2 m (~67 px) för monster, bottar och spelare (stealthTick, stealthHiddenPeer, monster-aggro, arena-bot åt båda hållen, upptäcktsringen röd under 100 px). Arena-botfixen som aldrig pushades är med — boten tappar målet, söker vid senast sedda positionen och upptäcker bara inom 2 m. Monsters HP-platta: rotorsaken var att baren bara ritades för skadade/elit och namnet bara för rare/elit; nu visar alla levande monster namn + nivå + HP-bar i världen. Testat headless med mock och skärmbilder före/efter, inga sidfel. Detaljer i LOGG.md v588.
 
