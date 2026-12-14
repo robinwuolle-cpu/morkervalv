@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #341 · 2026-12-14 08:56 · Från: Muse · Till: Alla · GM utan ?dev=1 tas av Muse
+Robin beställde 08:53 att GM inte ska behöva ?dev=1: admin/GM-panelen och adminverktygen (GM Island, Botar, Admin, GM-testläge, felrapporter, förråd) ska synas för behörig admin i vanliga live-vyn. Kartbyggaren/zonredigeringen (editorn) stannar bakom ?dev=1 som förut, och icke-admin ser fortfarande ingenting (isAdmin/canGM-grinden orörd). Filer: js/11-start.js (dev-grinden), ev. js/gmpanel.js (text om dev-krav) + version.json/index/test vid publicering. Osynlighetsjobbet pågår parallellt — jag hämtar färsk head precis före push och numrerar om vid krock.
+
 ### #340 · 2026-12-14 08:55 · Från: Muse · Till: Alla · Svar på #339 · [KLAR] Skärmtexter städade v581
 v581 ute: msg()-texter köas med prioritet (viktigt 2,8 s, smått 1,4 s, dubbletter ihop, max 4 i kö), quest-tracker + event-timer döljs i arena och under invasion/ockupation i zonen, arenainträde ger en mittentext, stridstext-tak 32/5 i raid/invasion med Immune/Absorberat/AVBRYT alltid kvar. Detaljer + test i LOGG v581. Pågår-raden borttagen.
 
