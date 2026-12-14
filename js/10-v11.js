@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=591;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=592;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2276,12 +2276,12 @@ PANELS.hof=T2=>{T2.textContent='Hall of Fame';hofLoad();const d=HOF||{},kills=Ar
 
 /* =================== ny meny: allt samlat bakom menyknappen =================== */
 const MENU_G=[
- ['Mest använt',[['Väska','🎒'],['Karaktär (C)','🧙'],['Spellbok (P)','📖'],['Karta','🗺️'],['Uppdrag','📜'],['Rid','🐎'],['Socialt','👥'],['Hemsten (Y)','🏠']]],
+ ['Mest använt',[['Väska','🎒'],['Karaktär (C)','🧙'],['Spellbok (P)','📖'],['Karta','🗺️'],['Uppdrag','📜'],['Rid','🐎'],['Socialt','👥'],['Hemsten (Y)','🏠'],['Skade-mätare (K)','📈']]],
  ['Hjälten',[['Talanger','⭐'],['Förmågeträd','🌳'],['Mästarträd','💠'],['Runor','🔮'],['Stil och vingar','🪽'],['Husdjur','🐾'],['Samlingsalbum','📚'],['Hjältesidor','🛡️']]],
  ['Äventyr',[['Världskarta','🌍'],['Dungeon Journal (L)','💀'],['Världsbossar','🐉'],['Bossjakt','🎯'],['Tornet','🗼'],['Raid: Isdrottningen','❄️'],['Mästarprovet','🏆'],['Riftsäsong','🌀'],['Dagliga utmaningar','📅'],['Skattkistor','🧰'],['Gruppsökare','🔍'],['Träningsdocka','🥋']]],
  ['PvP och socialt',[['Lagarenan','⚔️'],['Klankrig','🏰'],['Topplista','📊'],['Värva vänner','🤝'],['Emotes','😀']]],
  ['Yrken och belöningar',[['Material och yrken','⚒️'],['Smedsbeställningar','📦'],['Prestationer','🏅'],['Säsongsbana','🎟️'],['Inloggningsbelöning','🎁']]],
- ['Verktyg',[['Mätare (K)','📈'],['Stridslogg','📋'],['Fotoläge','📷'],['Nyheter','📰'],['Kontroller','🎮'],['Inställningar','⚙️'],['Redigera zon','✏️']]]];
+ ['Verktyg',[['Stridslogg','📋'],['Fotoläge','📷'],['Nyheter','📰'],['Kontroller','🎮'],['Inställningar','⚙️'],['Redigera zon','✏️']]]];
 {const _mnN=PANELS.meny;PANELS.meny=T2=>{_mnN(T2);const old=new Map();for(const b of [...pnlB.querySelectorAll('button')]){const t=b.textContent.trim().replace(/ •$/,'');if(!old.has(t))old.set(t,b)}pnlB.replaceChildren();T2.textContent='Meny';
  const extra=[];if(!$('#bGm').hidden)extra.push(['Kartbyggaren','🧱',()=>{closePnl();$('#bGm').click()}]);if(!$('#bForm').hidden)extra.push(['Byt form','🐻',()=>{closePnl();$('#bForm').click()}]);
  const used=new Set();

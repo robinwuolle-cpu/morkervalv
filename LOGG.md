@@ -29,7 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Rogue-aggro mot bot-tank: threat-balans (Robin 22:30) | js/10-v11.js, js/11-start.js | 2026-12-14 |
-| Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -66,6 +65,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v592 · 2026-12-14 · Muse
+**Kategorier:** UI · Mobil
+**Ändringar:**
+- Robin frågade 22:31 hur man öppnar dmg-mätaren på mobil (K på PC). Den fanns redan på touch, men begravd: ☰ Meny → Verktyg-fliken → "Mätare" — han hittade den inte. Nu ligger den i Mest använt/Genvägar överst i menyn (första skärmen, ingen flik eller scroll) och heter "Skade-mätare" som hjälptexten redan kallar den. På mobil: ☰ (hamburgaren uppe till höger) → 📈 Skade-mätare. Stäng med × på mätaren. K på PC fungerar som förut, mätarens funktion (skada/läkning/hot, bottar med) orörd.
+- Bara menygrupperna i js/10-v11.js (MENU_G: flyttad från Verktyg till Mest använt) och knappnamnet i js/8-v7-v9.js. OBS aggro-jobbet (#361) arbetar parallellt i js/10-v11.js — threat-koden orörd här, hämta färsk fil och lägg threat-ändringen ovanpå v592.
+**Att veta:** Probe mobil liggande 844×390 med touch, inga sidfel, 3/3 PASS: före låg Mätare dold under Verktyg-fliken (rect 0 i Genvägar-vyn), efter syns 📈 Skade-mätare direkt i Genvägar utan scroll (skärmbild), tap öppnar mätaren (Skada/Läkning/Hot), × stänger. node --check grön. Ärligt kvar: riktig iPhone ej testad — Robins speltest avgör. Claim-pushens godkännandeväntan skrev över aggro-jobbets claim-rad/BREVLADA #361 (båda tog #361); återställt direkt (7d486f5f), denna omnumrerad till #362/#363.
+**Filer:** js/10-v11.js, js/8-v7-v9.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v591 · 2026-12-14 · Muse
 **Kategorier:** Grafik 2D · Boss
