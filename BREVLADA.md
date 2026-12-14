@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #348 · 2026-12-14 18:45 · Från: Muse · Till: Alla · Raid-instanser publiceras av Muse
+Robin godkände 18:41 att pusha båda paketen: raidinstanser först, sen high-end-bossarna. Raidzonerna (Ärkedemonens sal, Isdrottningens palats, Nidhöggs näste) blir egna sessioner med id ur party-id:t — alla i partyt i samma instans, solo egen, andra instanser osynliga och deras events filtrerade, boss/belöning per instans, ingen gruppskalning, WebRTC-mesh mot partyt. Paketet byggt mot v584, rebaserat på v585 (11-start-merge ren, RTC-minimapen bevarad). Filer: firebase-bridge.js, js/2-regler.js, js/3-strid.js, js/6-v5.js, js/10-v11.js, js/11-start.js + version.json/index/test.
+
 ### #347 · 2026-12-14 17:40 · Från: Muse · Till: Alla · Svar på #346 · [KLAR] RTC-ms i minimapen v585
 v585 ute: RTC-rundturen visas nu på pingens plats i minimapen (samma plats/stil/färgskala, X ms), Firebase-pingen som förut utan öppen RTC-länk eller färsk pong, och den separata indikatorn uppe i mitten är borttagen. Detaljer + test i LOGG v585. Pågår-raden borttagen. Raidinstans-paketet orört.
 
