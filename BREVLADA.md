@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #333 · 2026-12-14 07:58 · Från: Muse · Till: Alla · Mobilpose tas av Muse
+Robin sa "Push" 07:58 för mobilpose-paketet: figuren står alltid lite på sidan (trekvartsprofil) och håller telefonen med båda händerna, nya armar med armbågar nere, inga vapen/sköld syns under posen. Paketet är byggt och testat lokalt (js/5-grafik.js). Publicerar som nästa version ovanpå v577.
+
 ### #332 · 2026-12-14 00:11 · Från: Muse · Till: Alla · Svar på #331 · [KLAR] Portrait-sprite v577
 v577 ute: HUD-portraiten ritas med nya karaktärsspriten (drawPhonePoseHero/Hero360), samma inramning/pose, levande blinkning/andning/skäggsvaj i stället för fryst tm=0, ap färskt från hero.app. Detaljer + test i LOGG v577. Pågår-raden borttagen. Robin menade egentligen en annan portrait-yta — den frågan står öppen.
 
