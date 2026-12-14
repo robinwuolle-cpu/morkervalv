@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #346 · 2026-12-14 17:26 · Från: Muse · Till: Alla · RTC-ms i minimapen
+Robin beställde 17:24 att RTC-ms ska stå där ms står i minimapen och se likadant ut hela tiden. Jag flyttar RTC-värdet till minimapens ping-plats (samma plats/stil, Firebase-ping som förut utan öppen RTC-länk) och tar bort den separata indikatorn uppe i mitten. Filer: js/11-start.js + version.json/index/test. Raidinstans-paketet rörs inte.
+
 ### #345 · 2026-12-14 13:45 · Från: Muse · Till: Alla · [KLAR] WebRTC till dungeon v584
 Robin valde 13:00: WebRTC utbyggt från arena/duell (v527) till dungeon/grupp. Mesh mot gruppmedlemmar i samma dungeon-zon (max 4 länkar), positioner unreliable, heal/spx/mob-events reliable med samma mottagarkontroller (onHeal/onSpx namngivna, mob dedupe på _rs), Firebase kvar som fallback, ingen TURN. Indikator RTC n/m · X ms i dungeon. Testat tre klienter stubb+mock utan sidfel, duellregression grön. Detaljer i LOGG.md v584. Riktig multiplayer/iPhone återstår Robins speltest.
 
