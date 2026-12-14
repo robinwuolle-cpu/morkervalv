@@ -6031,7 +6031,7 @@ const UPD_PATCHES=[{
    'Gripen har fått nytt utseende: örn fram med krokig näbb och fjäderkrage, lejon bak, lagerdelade vingar med mörka spetsar, örnklor och röd sadelfilt med guldtrim.',
    'Demonhunden är ombyggd till en riktig demonvarg med galoppkänsla — svävfas, kroppsvåg och lila rök under tassarna. Ridormen och obsidianskorpionen är nya riddjursutseenden.',
    'Glödande runcirkel under dig och andra spelare, i klassens färg med roterande runor (försvinner när du simmar i djupt vatten).',
-   'WebRTC-prototyp i arena 1v1 och duell: direktlänk mellan spelarna för lägre fördröjning, med Firebase som reserv. Indikatorn visar RTC X ms eller Firebase.']],
+   'WebRTC-prototyp i arena 1v1 och duell: direktlänk mellan spelarna för lägre fördröjning, med Firebase som reserv. Ms-siffran i minimapen visar RTC-rundturen när direktlänken är öppen, annars Firebase-pingen — samma plats hela tiden.']],
   ['⚔️ Strid, sköldar & riddjur',[
    'Helig sköld skyddar dig och gruppmedlemmar nära dig i 6 sekunder. Gudomlig sköld ger full immunitet i 4 sekunder och rensar nu allt — DoTs, stuns och debuffs — och går att kasta även när du är stunnad.',
    'Sköldtexten säger alltid "Absorberat X" när skölden tar smällen, aldrig Immune. Riktig immunitet visar fortfarande Immune.',
@@ -6641,7 +6641,13 @@ window.__updates={UPD_PATCHES,updNew};
    mc.shadowOffsetY=1;mc.lineWidth=3.5;
    /* v519 · ordning PING · TID · FPS, tiden störst (Robin 01:58) */
    const pv=(typeof window!=='undefined'&&window.__pingVal)||null;
-   const pt=pv?pv.text:'— ms',pc=pv?pv.color:'#a89c88';
+   /* v585 · RTC-ms på pingens plats i minimapen (Robin 2026-12-14 17:24):
+      samma plats, stil och färgskala hela tiden — öppen RTC-länk visar
+      RTC-rundturen, annars Firebase-pingen som förut. Ingen separat
+      indikator som hoppar fram uppe i mitten. */
+   const rv=(typeof window!=='undefined'&&window.__rtcVal)||null;
+   const rtcOn=!!(rv&&rv.ms!=null&&Date.now()-rv.at<6000);
+   const pt=rtcOn?rv.ms+' ms':(pv?pv.text:'— ms'),pc=rtcOn?rv.color:(pv?pv.color:'#a89c88');
    /* v515 · FPS bredvid ms i minimapen (Robin 01:40); SETG.fps styr, röd under 38 */
    const showFps=typeof SETG==='undefined'||SETG.fps;
    const ft=showFps?Math.round(typeof fpsA!=='undefined'?fpsA:0)+' fps':null;
@@ -7361,7 +7367,8 @@ window.__updates={UPD_PATCHES,updNew};
 /* ===== Ping-mätare i minimapen bredvid tiden (Robin 2026-12-13 00:07/00:16) =====
    Mäter verklig rundtur mot RTDB via room.ping() varannan sekund, glidande
    medel så värdet inte hoppar. Grön <80, gul <150, röd över. "— ms" om
-   RTDB inte är ansluten. Värdet ritas av minimap-wrappern nere i minimapen. */
+   RTDB inte är ansluten. Värdet ritas av minimap-wrappern nere i minimapen — vid öppen RTC-länk
+   visar samma plats RTC-rundturen i stället (v585). */
 (function(){
  try{
   const el={textContent:'— ms',style:{color:'#a89c88'}};
@@ -7451,7 +7458,8 @@ window.__updates={UPD_PATCHES,updNew};
    hån) som kopia till länkarna med dedupe mot Firebase-kopian (_rs i onMob).
    Mottagarkontrollerna är exakt desamma som Firebase-vägen (onPvp/onHeal/onSpx/
    onMob med healSenderOk m.fl.) — datakanalen är ingen genväg runt dem.
-   Stäng av med ?nortc=1. Mätning: indikator + localStorage. */
+   Stäng av med ?nortc=1. Mätning: ms-värdet i minimapen (v585, samma
+   plats/stil som Firebase-pingen) + localStorage. */
 (function(){
  try{
   if(typeof RTCPeerConnection==='undefined')return;
@@ -7462,23 +7470,23 @@ window.__updates={UPD_PATCHES,updNew};
   const stats=(()=>{try{return JSON.parse(localStorage.getItem('mv_rtc_stats')||'{}')}catch(e){return{}}})();
   const saveStats=()=>{try{localStorage.setItem('mv_rtc_stats',JSON.stringify(stats))}catch(e){}};
   const bump=k=>{stats[k]=(stats[k]||0)+1;saveStats()};
-  /* diskret indikator uppe i mitten, bara i arena/duell/dungeon-grupp */
-  const el=document.createElement('div');
-  el.id='rtcInd';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;padding:3px 12px;border-radius:999px;background:rgba(10,8,6,.55);color:#e8dcc0;font:700 12px system-ui;pointer-events:none;display:none;text-shadow:0 1px 2px #000';
-  document.body.append(el);
   const open=L=>!!(L&&L.posCh&&L.posCh.readyState==='open');
   const evOpen=L=>!!(L&&L.evCh&&L.evCh.readyState==='open');
+  /* v585 · ingen separat indikator: RTC-rundturen (värsta öppna länken)
+     publiceras till minimapens ms-plats, samma utseende som pingen.
+     Utan färsk pong (6 s) faller minimapen tillbaka på Firebase-pingen. */
+  window.__rtcVal=null;
   function ind(){
-   if(!links.size){el.style.display='none';return}
-   el.style.display='block';
-   let n=0,rtt=null;for(const L of links.values())if(open(L)){n++;if(L.rtt!=null)rtt=rtt==null?L.rtt:Math.max(rtt,L.rtt)}
-   el.textContent=n?('RTC '+(links.size>1?n+'/'+links.size+' · ':'')+(rtt!=null?Math.round(rtt)+' ms':'…')):'Firebase';
-   el.style.color=n?'#8dff9a':'#e8dcc0';
+   let n=0,rtt=null;
+   for(const L of links.values())if(open(L)){n++;if(L.rtt!=null&&Date.now()-(L.rttAt||0)<6000)rtt=rtt==null?L.rtt:Math.max(rtt,L.rtt)}
+   if(rtt==null){window.__rtcVal=null;return}
+   const ms=Math.round(rtt);
+   window.__rtcVal={ms,color:ms<80?'#7ee787':ms<150?'#ffd76a':'#ff8a8a',at:Date.now(),n,total:links.size};
   }
   const emit=(L,d)=>{try{if(typeof room!=='undefined'&&room)room.emit('rtc',Object.assign({to:L.opp,sid:L.sid},d)).catch(()=>{})}catch(e){}};
   function cleanup(L){
    if(L.pc){try{L.pc.close()}catch(e){}}
-   L.pc=null;L.posCh=null;L.evCh=null;L.sid=null;L.rtt=null;L.pendingIce=[];L.remoteSet=false;L.seenSeq=new Set();
+   L.pc=null;L.posCh=null;L.evCh=null;L.sid=null;L.rtt=null;L.rttAt=0;L.pendingIce=[];L.remoteSet=false;L.seenSeq=new Set();
   }
   function wire(L,ch,kind){
    ch.onmessage=e=>{
@@ -7498,7 +7506,7 @@ window.__updates={UPD_PATCHES,updNew};
      if(typeof peerSample==='function')peerSample(q,{x:cx,y:cy,ts:Number.isFinite(d.ts)?d.ts:undefined});
     }else{
      if(d.k==='ping'){if(evOpen(L))try{L.evCh.send(JSON.stringify({k:'pong',t:d.t}))}catch(e){}return}
-     if(d.k==='pong'){const v=Date.now()-d.t;if(v>=0&&v<10000)L.rtt=L.rtt==null?v:L.rtt*.6+v*.4;ind();return}
+     if(d.k==='pong'){const v=Date.now()-d.t;if(v>=0&&v<10000){L.rtt=L.rtt==null?v:L.rtt*.6+v*.4;L.rttAt=Date.now()}ind();return}
      if(typeof d.seq==='number'){if(L.seenSeq.has(d.seq))return;L.seenSeq.add(d.seq);if(L.seenSeq.size>300)L.seenSeq=new Set([...L.seenSeq].slice(-150))}
      if(d.k==='pvp'){
       /* samma mottagarkontroller som Firebase-vägen: onPvp gör alla grindar */

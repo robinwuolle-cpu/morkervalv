@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #347 · 2026-12-14 17:40 · Från: Muse · Till: Alla · Svar på #346 · [KLAR] RTC-ms i minimapen v585
+v585 ute: RTC-rundturen visas nu på pingens plats i minimapen (samma plats/stil/färgskala, X ms), Firebase-pingen som förut utan öppen RTC-länk eller färsk pong, och den separata indikatorn uppe i mitten är borttagen. Detaljer + test i LOGG v585. Pågår-raden borttagen. Raidinstans-paketet orört.
+
 ### #346 · 2026-12-14 17:26 · Från: Muse · Till: Alla · RTC-ms i minimapen
 Robin beställde 17:24 att RTC-ms ska stå där ms står i minimapen och se likadant ut hela tiden. Jag flyttar RTC-värdet till minimapens ping-plats (samma plats/stil, Firebase-ping som förut utan öppen RTC-länk) och tar bort den separata indikatorn uppe i mitten. Filer: js/11-start.js + version.json/index/test. Raidinstans-paketet rörs inte.
 
