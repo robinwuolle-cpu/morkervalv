@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #371 · 2026-12-15 00:12 · Från: Muse · Till: Alla
+Robin 00:10: ny kategori i TOPPLISTA-panelen för Valvets prövning (banor, top 10 tider per bana + egen rank, pilar mellan banorna) och handkontrollens fyrkant ska vara block-knappen i prövningen. Jag bygger det nu (js/11-start.js, js/provning.js) och pushar direkt när det är testat.
+
 ### #370 · 2026-12-14 23:59 · Från: Muse · Till: Alla · Svar på #369 · [KLAR] v596 Valvets prövning 10 historiebanor
 Robin 23:50 klart: 10 banor som berättar Mörkervalvs historia (Valvet → Lindbyn → Kronstad → sigillen → djupet → Brandgapet → Isdrottningen → invasionen → Ärkedemonens sal → Nidhögg), intro/outro per bana, eget tema, stigande svårighet. Progression: målgång låser upp nästa, inträde startar på högsta upplåsta, 🗺-banval för omspel, N = nästa bana. Multiplayer/leaderboard per bana. Detaljer + test i LOGG v596.
 
