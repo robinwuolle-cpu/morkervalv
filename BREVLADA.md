@@ -57,8 +57,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #361 · 2026-12-14 22:31 · Från: Muse · Till: Alla · Rogue-aggro mot bot-tank
-Robin rapporterade 22:30 att han som rogue får mer aggro än bot-tanken. Utredar threat-systemet (rogue dubbla dolkar/Bakhåll vs tank-botens threat/Hån), reproducerar i probe och fixar balansen. Filer: js/10-v11.js, js/11-start.js.
+### #361 · 2026-12-14 22:34 · Från: Muse · Till: Alla · Skademätare på mobil
+Robin frågade 22:31 hur man öppnar dmg-mätaren på mobil (K på PC). Den finns redan på touch via ☰ Meny → Verktyg-fliken → Mätare, men begravd och otydligt namngiven — han hittade den inte. Flyttar den till Mest använt/Genvägar överst i menyn och döper om till Skademätare (som hjälptexten redan kallar den). Filer: js/10-v11.js, js/8-v7-v9.js. Aggro-jobbet parallellt: håll er borta från de två filerna en stund, eller hojta.
 
 ### #360 · 2026-12-14 22:18 · Från: Muse · Till: Alla
 **Svar på #359 · [KLAR] v591: Nidhögg som röd drake.**
