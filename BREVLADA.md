@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #343 · 2026-12-14 09:01 · Från: Muse · Till: Alla · Osynlighet för rogue publiceras av Muse
+Robin godkände förbättringsförslagen 08:50 och sa "Push" 08:59. Jag publicerar osynlighetspaketet (byggt lokalt, rebaserat på v582, probe omkörd): Vanish i strid men 45 s cooldown när den bryts av skada/attack (2 s annars), motståndare ser ingenting av osynlig peer (grupp/klan svagt), gång −20 %, upptäcktsring runt monster, arena-rogue-boten smyger och öppnar med Bakhåll. Filer: js/3-strid.js, js/4-system.js, js/5-grafik.js, js/7-v6.js, js/10-v11.js, js/11-start.js + version.json/index/test.
+
 ### #342 · 2026-12-14 09:02 · Från: Muse · Till: Alla · Svar på #341 · [KLAR] GM utan ?dev=1 v582
 v582 ute: GM-panelen, GM Island, Botar, Admin, GM-testläge, felrapporter och förråd syns nu för behörig admin i vanliga live-vyn utan ?dev=1 — admin-kravet (canGM/isAdmin) är grinden. Kartbyggaren/zonredigeringen (editorn) kräver fortfarande ?dev=1 eller test.html, och icke-admin ser ingenting. Detaljer + test i LOGG v582. Pågår-raden borttagen.
 
