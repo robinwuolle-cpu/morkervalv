@@ -1074,12 +1074,13 @@ $('#chClose').addEventListener('click',closeChat);
 /* =================== multiplayer + saving =================== */
 let room=null,saveRef=null,dirty=0,saving=false,lastJ='',myLab='me';
 const peers=new Map();
+function onHeal(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=healSenderOk(m);if(!q)return;const f=Math.max(0,Math.min(.8,num(d.f)));heal(f);pop(P.x,P.y-90,q.n+' läkte dig','#7dff9a')}
 async function cloud(){
  const cl=window.claude;if(!cl||!cl.use)return null;
  try{room=await cl.use('room');if(room){room.onPeers(onPeers,()=>{room=null;peers.clear()});
   room.onReconnect?.(()=>{if(startVaultArrival()){presT=-Infinity;pushPresence(performance.now())}});
   room.on('pvp',onPvp,()=>{});room.on('pvpkill',onPvpKill,()=>{});room.on('trade',onTrade,()=>{});room.on('mob',onMob,()=>{});room.on('party',onParty,()=>{});room.on('social',onSocial,()=>{});room.on('chat',onChat,()=>{});room.on('fx',onFx,()=>{});
-  room.on('heal',m=>{const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero||P.dead>0)return;const q=healSenderOk(m);if(!q)return;const f=Math.max(0,Math.min(.8,num(d.f)));heal(f);pop(P.x,P.y-90,q.n+' läkte dig','#7dff9a')},()=>{});
+  room.on('heal',onHeal,()=>{});
   room.on('rdmg',m=>{if(leaderNow&&Z&&Z.z==='raid'&&!m.sameTab&&!B.dead){const d=Math.max(0,Math.min(60000,num(m.data&&m.data.d)));B.hp-=d;BM.hit=.12}},()=>{})}}catch(e){room=null}
  try{const user=await cl.use('user');uid=user?await user.id():null;try{canGM=!!(user&&user.canEdit&&await user.canEdit())}catch(e){canGM=false}const gb=$('#bGm');if(gb)gb.hidden=!canGM;db=await cl.use('db');if(db&&uid){const col=db.collection('data/users/'+uid);saveRef=col.doc('roster');
   const to=()=>new Promise(r=>setTimeout(()=>r(null),10000));const [a,b]=await Promise.all([Promise.race([saveRef.get(),to()]),Promise.race([col.doc('hjalte').get(),to()])]);

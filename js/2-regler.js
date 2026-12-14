@@ -369,7 +369,8 @@ function wbNotice(){const wb=worldBoss();if(!wb||wb.h===lastWbH||!hero)return;co
 const dmgBuf=new Map();
 function shareDmg(m,d){if(!m.cid||!room)return;dmgBuf.set(m.cid,(dmgBuf.get(m.cid)||0)+d)}
 function flushDmg(){if(!room||!dmgBuf.size||!Z)return;for(const [c,d] of dmgBuf)room.emit('mob',{z:Z.z,c,d:Math.round(d)}).catch(()=>{});dmgBuf.clear()}
-function onMob(m){const d=m.data||{};if(m.sameTab||!Z||!hero||d.z!==Z.z)return;const c=String(d.c||'').slice(0,40);if(!c)return;const mob=mobs.find(x=>x.cid===c);
+const mobSeen=new Set();
+function onMob(m){const d=m.data||{};if(m.sameTab||!Z||!hero||d.z!==Z.z)return;if(d._rs!=null){const k=m.peer+':'+d._rs;if(mobSeen.has(k))return;mobSeen.add(k);if(mobSeen.size>400){const a=[...mobSeen];mobSeen.clear();for(const x of a.slice(-200))mobSeen.add(x)}}const c=String(d.c||'').slice(0,40);if(!c)return;const mob=mobs.find(x=>x.cid===c);
  if(d.k){(Z.cs[c]=Z.cs[c]||{}).dead=Date.now()+respawnMs(c);const q=peers.get(m.peer);const pn=P.party&&q&&P.party.mem.some(x=>x.p===m.peer)&&Math.hypot(q.x-P.x,q.y-P.y)<1200;
   if(mob&&!mob.dead){mob.dead=1;fxAdd({k:'puff',x:mob.x,y:mob.y,c:MT[mob.t].col,t:.5,m:.5});if(mob.myDmg>0)reward(mob,1);else if(pn)gainXp(Math.round(mob.xp*.8))}
   else if(!mob&&pn)gainXp(Math.min(20000,num(d.x))*.8);return}

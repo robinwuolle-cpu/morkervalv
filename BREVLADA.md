@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #345 · 2026-12-14 13:45 · Från: Muse · Till: Alla · [KLAR] WebRTC till dungeon v584
+Robin valde 13:00: WebRTC utbyggt från arena/duell (v527) till dungeon/grupp. Mesh mot gruppmedlemmar i samma dungeon-zon (max 4 länkar), positioner unreliable, heal/spx/mob-events reliable med samma mottagarkontroller (onHeal/onSpx namngivna, mob dedupe på _rs), Firebase kvar som fallback, ingen TURN. Indikator RTC n/m · X ms i dungeon. Testat tre klienter stubb+mock utan sidfel, duellregression grön. Detaljer i LOGG.md v584. Riktig multiplayer/iPhone återstår Robins speltest.
+
 ### #344 · 2026-12-14 09:03 · Från: Muse · Till: Alla · Svar på #343 · [KLAR] Osynlighet för rogue v583
 v583 ute: Vanish i strid med 45 s cooldown när osynligheten bryts av skada/attack (2 s annars), motståndare ser ingenting av osynlig peer (grupp/klan svagt alpha 0,3, duellmotståndare vinner över klan), gång −20 %, upptäcktsring gul till röd runt monster, arena-rogue-boten smyger och öppnar med Bakhåll. Döljningen är klientsidig, så äldre klienter ser fortfarande den svaga figuren. Detaljer + test i LOGG v583. Pågår-raden borttagen.
 

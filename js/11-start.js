@@ -7437,48 +7437,56 @@ window.__updates={UPD_PATCHES,updNew};
  }catch(e){}
 })();
 
-/* ===== WebRTC-prototyp arena 1v1/duell (Robin godkände 2026-12-13) =====
-   Accelerationslager ovanpå Firebase, inte ersättning: positioner + PvP-träffar
+/* ===== WebRTC arena/duell + dungeon/grupp (Robin godkände 2026-12-13, dungeon 2026-12-14) =====
+   Accelerationslager ovanpå Firebase, inte ersättning: positioner + combat-events
    går direkt peer-till-peer när datakanalen fungerar, Firebase-presence/events
    fortsätter parallellt som fallback. Misslyckad länk = dagens lagg, aldrig
-   försvunna spelare. Signaling via Firebase-events (topic 'rtc', identitet via
-   bryggans by-kontroll), gratis STUN, ingen TURN i prototypen (~20-35 % av
-   mobilspelare får då ingen direktlänk och stannar på Firebase).
-   Stäng av med ?nortc=1. Mätning: indikator i arena/duell + localStorage. */
+   försvunna spelare. Arena/duell: 1 länk mot motståndaren. Dungeon: mesh mot
+   gruppmedlemmar (max 5, alltså max 4 länkar) i samma dungeon-zon (Valvets djup
+   dung1-5 inkl. Mytisk+/Rift samt VD-dungeonerna). Signaling via Firebase-events
+   (topic 'rtc', identitet via bryggans by-kontroll), gratis STUN, ingen TURN
+   (~20-35 % av mobilspelare får då ingen direktlänk och stannar på Firebase).
+   Combat-events på reliable-kanalen: PvP-träffar (arena/duell), heal/spx
+   (sköld/HoT) riktade till en länkad gruppmedlem, samt mob-events (skada/kill/
+   hån) som kopia till länkarna med dedupe mot Firebase-kopian (_rs i onMob).
+   Mottagarkontrollerna är exakt desamma som Firebase-vägen (onPvp/onHeal/onSpx/
+   onMob med healSenderOk m.fl.) — datakanalen är ingen genväg runt dem.
+   Stäng av med ?nortc=1. Mätning: indikator + localStorage. */
 (function(){
  try{
   if(typeof RTCPeerConnection==='undefined')return;
   if(/[?&]nortc=1/.test(location.search))return;
   const STUN=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
-  let opp=null,pc=null,posCh=null,evCh=null,sid=null,initiator=false,attached=false;
-  let rtt=null,lastTry=0,lastOffer=0,pendingIce=[],pendingOffer=null,remoteSet=false,seq=0,seenSeq=new Set();
+  const links=new Map(),pendingOffers=new Map();
+  let attached=false,mobSeq=0;
   const stats=(()=>{try{return JSON.parse(localStorage.getItem('mv_rtc_stats')||'{}')}catch(e){return{}}})();
   const saveStats=()=>{try{localStorage.setItem('mv_rtc_stats',JSON.stringify(stats))}catch(e){}};
   const bump=k=>{stats[k]=(stats[k]||0)+1;saveStats()};
-  /* diskret indikator uppe i mitten, bara i arena/duell */
+  /* diskret indikator uppe i mitten, bara i arena/duell/dungeon-grupp */
   const el=document.createElement('div');
   el.id='rtcInd';el.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;padding:3px 12px;border-radius:999px;background:rgba(10,8,6,.55);color:#e8dcc0;font:700 12px system-ui;pointer-events:none;display:none;text-shadow:0 1px 2px #000';
   document.body.append(el);
-  const open=()=>!!(posCh&&posCh.readyState==='open');
-  const evOpen=()=>!!(evCh&&evCh.readyState==='open');
+  const open=L=>!!(L&&L.posCh&&L.posCh.readyState==='open');
+  const evOpen=L=>!!(L&&L.evCh&&L.evCh.readyState==='open');
   function ind(){
-   if(!opp){el.style.display='none';return}
+   if(!links.size){el.style.display='none';return}
    el.style.display='block';
-   el.textContent=open()?('RTC '+(rtt!=null?Math.round(rtt)+' ms':'…')):'Firebase';
-   el.style.color=open()?'#8dff9a':'#e8dcc0';
+   let n=0,rtt=null;for(const L of links.values())if(open(L)){n++;if(L.rtt!=null)rtt=rtt==null?L.rtt:Math.max(rtt,L.rtt)}
+   el.textContent=n?('RTC '+(links.size>1?n+'/'+links.size+' · ':'')+(rtt!=null?Math.round(rtt)+' ms':'…')):'Firebase';
+   el.style.color=n?'#8dff9a':'#e8dcc0';
   }
-  const emit=d=>{try{if(typeof room!=='undefined'&&room)room.emit('rtc',Object.assign({to:opp,sid},d)).catch(()=>{})}catch(e){}};
-  function cleanup(){
-   if(pc){try{pc.close()}catch(e){}}
-   pc=null;posCh=null;evCh=null;sid=null;rtt=null;pendingIce=[];remoteSet=false;seenSeq=new Set();
+  const emit=(L,d)=>{try{if(typeof room!=='undefined'&&room)room.emit('rtc',Object.assign({to:L.opp,sid:L.sid},d)).catch(()=>{})}catch(e){}};
+  function cleanup(L){
+   if(L.pc){try{L.pc.close()}catch(e){}}
+   L.pc=null;L.posCh=null;L.evCh=null;L.sid=null;L.rtt=null;L.pendingIce=[];L.remoteSet=false;L.seenSeq=new Set();
   }
-  function wire(ch,kind){
+  function wire(L,ch,kind){
    ch.onmessage=e=>{
     let d;try{d=JSON.parse(e.data)}catch(err){return}
-    if(!d||!opp)return;
+    if(!d||links.get(L.opp)!==L)return;
     if(kind==='pos'){
      /* samma kontroller som onPeers: känd peer, samma zon, giltig position */
-     const q=(typeof peers!=='undefined')&&peers.get(opp);
+     const q=(typeof peers!=='undefined')&&peers.get(L.opp);
      if(!q||typeof Z==='undefined'||!Z||q.z!==Z.z)return;
      if(!Number.isFinite(d.x)||!Number.isFinite(d.y))return;
      const cx=Math.max(-2000,Math.min(14000,d.x)),cy=Math.max(-2000,Math.min(14000,d.y));
@@ -7489,72 +7497,84 @@ window.__updates={UPD_PATCHES,updNew};
      q.dead=!!d.d;q.seenAt=performance.now();
      if(typeof peerSample==='function')peerSample(q,{x:cx,y:cy,ts:Number.isFinite(d.ts)?d.ts:undefined});
     }else{
-     if(d.k==='ping'){if(evOpen())try{evCh.send(JSON.stringify({k:'pong',t:d.t}))}catch(e){}return}
-     if(d.k==='pong'){const v=Date.now()-d.t;if(v>=0&&v<10000)rtt=rtt==null?v:rtt*.6+v*.4;ind();return}
+     if(d.k==='ping'){if(evOpen(L))try{L.evCh.send(JSON.stringify({k:'pong',t:d.t}))}catch(e){}return}
+     if(d.k==='pong'){const v=Date.now()-d.t;if(v>=0&&v<10000)L.rtt=L.rtt==null?v:L.rtt*.6+v*.4;ind();return}
+     if(typeof d.seq==='number'){if(L.seenSeq.has(d.seq))return;L.seenSeq.add(d.seq);if(L.seenSeq.size>300)L.seenSeq=new Set([...L.seenSeq].slice(-150))}
      if(d.k==='pvp'){
       /* samma mottagarkontroller som Firebase-vägen: onPvp gör alla grindar */
-      if(typeof d.seq==='number'){if(seenSeq.has(d.seq))return;seenSeq.add(d.seq);if(seenSeq.size>200)seenSeq=new Set([...seenSeq].slice(-100))}
-      if(typeof onPvp==='function')onPvp({data:{to:(typeof myLab!=='undefined'?myLab:'me'),d:d.d,shieldReply:d.shieldReply===true},peer:opp,sameTab:false});
+      if(typeof onPvp==='function')onPvp({data:{to:(typeof myLab!=='undefined'?myLab:'me'),d:d.d,shieldReply:d.shieldReply===true},peer:L.opp,sameTab:false});
+     }else if(d.k==='ev'&&d.data&&typeof d.data==='object'){
+      /* identiteten är bunden via signaleringen (bryggans by-kontroll mot
+         peer-noden); by sätts från peer-noden så healSenderOk:s kontroll
+         körs exakt som på Firebase-vägen */
+      const q=(typeof peers!=='undefined')&&peers.get(L.opp);
+      const m={data:d.data,peer:L.opp,sameTab:false,by:q?q.by:undefined};
+      if(d.topic==='heal'&&typeof onHeal==='function')onHeal(m);
+      else if(d.topic==='spx'&&typeof onSpx==='function')onSpx(m);
+      else if(d.topic==='mob'&&typeof onMob==='function')onMob(m);
      }
     }
    };
    ch.onopen=()=>{ind();if(kind==='pos')bump('ok')};
    ch.onclose=()=>ind();
   }
-  async function makeOffer(restart){
-   if(!pc||!initiator)return;
-   lastOffer=Date.now();
+  async function makeOffer(L,restart){
+   if(!L.pc||!L.initiator||links.get(L.opp)!==L)return;
+   L.lastOffer=Date.now();
    try{
-    const offer=await pc.createOffer(restart?{iceRestart:true}:undefined);
-    await pc.setLocalDescription(offer);
-    emit({k:'offer',sdp:pc.localDescription});
+    const offer=await L.pc.createOffer(restart?{iceRestart:true}:undefined);
+    await L.pc.setLocalDescription(offer);
+    emit(L,{k:'offer',sdp:L.pc.localDescription});
    }catch(e){}
   }
-  function start(peerId){
-   cleanup();opp=peerId;lastTry=Date.now();
-   sid=Math.random().toString(36).slice(2,10);
-   initiator=String(typeof myLab!=='undefined'?myLab:'')<String(peerId);
+  function start(peerId,ctx){
+   const old=links.get(peerId);if(old)cleanup(old);
+   const L={opp:peerId,ctx,pc:null,posCh:null,evCh:null,sid:Math.random().toString(36).slice(2,10),
+    initiator:String(typeof myLab!=='undefined'?myLab:'')<String(peerId),
+    rtt:null,lastTry:Date.now(),lastOffer:0,pendingIce:[],remoteSet:false,seq:0,seenSeq:new Set()};
+   links.set(peerId,L);
    bump('try');
-   pc=new RTCPeerConnection({iceServers:STUN});
+   L.pc=new RTCPeerConnection({iceServers:STUN});
    /* kanaler före offer (iOS-krav) — bara initiatorn skapar, svararen får dem */
-   if(initiator){
-    posCh=pc.createDataChannel('pos',{ordered:false,maxRetransmits:0});
-    evCh=pc.createDataChannel('ev',{ordered:true});
-    wire(posCh,'pos');wire(evCh,'ev');
+   if(L.initiator){
+    L.posCh=L.pc.createDataChannel('pos',{ordered:false,maxRetransmits:0});
+    L.evCh=L.pc.createDataChannel('ev',{ordered:true});
+    wire(L,L.posCh,'pos');wire(L,L.evCh,'ev');
    }
-   pc.ondatachannel=e=>{if(e.channel.label==='pos'){posCh=e.channel;wire(posCh,'pos')}else if(e.channel.label==='ev'){evCh=e.channel;wire(evCh,'ev')}ind()};
-   pc.onicecandidate=e=>{if(e.candidate)emit({k:'ice',cand:e.candidate})};
-   pc.oniceconnectionstatechange=()=>{
-    if(!pc)return;
-    const st=pc.iceConnectionState;
-    if(st==='failed'){bump('fail');if(initiator)makeOffer(true)}
-    else if(st==='disconnected'){setTimeout(()=>{if(pc&&pc.iceConnectionState==='disconnected'&&initiator)makeOffer(true)},3000)}
+   L.pc.ondatachannel=e=>{if(e.channel.label==='pos'){L.posCh=e.channel;wire(L,L.posCh,'pos')}else if(e.channel.label==='ev'){L.evCh=e.channel;wire(L,L.evCh,'ev')}ind()};
+   L.pc.onicecandidate=e=>{if(e.candidate)emit(L,{k:'ice',cand:e.candidate})};
+   L.pc.oniceconnectionstatechange=()=>{
+    if(!L.pc||links.get(L.opp)!==L)return;
+    const st=L.pc.iceConnectionState;
+    if(st==='failed'){bump('fail');if(L.initiator)makeOffer(L,true)}
+    else if(st==='disconnected'){setTimeout(()=>{if(L.pc&&L.pc.iceConnectionState==='disconnected'&&L.initiator)makeOffer(L,true)},3000)}
     ind();
    };
-   if(initiator)makeOffer(false);
-   else if(pendingOffer&&pendingOffer.peer===peerId){const m=pendingOffer;pendingOffer=null;onSignal(m)}
+   if(L.initiator)makeOffer(L,false);
+   else if(pendingOffers.has(peerId)){const m=pendingOffers.get(peerId);pendingOffers.delete(peerId);onSignal(m)}
    ind();
   }
   async function onSignal(m){
    const d=m.data||{};
    if(m.sameTab||d.to!==(typeof myLab!=='undefined'?myLab:null))return;
-   if(!opp||m.peer!==opp||!pc){if(d.k==='offer')pendingOffer=m;return}
+   const L=links.get(m.peer);
+   if(!L||!L.pc){if(d.k==='offer')pendingOffers.set(m.peer,m);return}
    try{
-    if(d.k==='offer'&&!initiator){
-     sid=d.sid||sid;
-     await pc.setRemoteDescription(d.sdp);remoteSet=true;
-     for(const c of pendingIce)try{await pc.addIceCandidate(c)}catch(e){}
-     pendingIce=[];
-     const ans=await pc.createAnswer();
-     await pc.setLocalDescription(ans);
-     emit({k:'answer',sdp:pc.localDescription});
-    }else if(d.k==='answer'&&initiator){
-     await pc.setRemoteDescription(d.sdp);remoteSet=true;
-     for(const c of pendingIce)try{await pc.addIceCandidate(c)}catch(e){}
-     pendingIce=[];
+    if(d.k==='offer'&&!L.initiator){
+     L.sid=d.sid||L.sid;
+     await L.pc.setRemoteDescription(d.sdp);L.remoteSet=true;
+     for(const c of L.pendingIce)try{await L.pc.addIceCandidate(c)}catch(e){}
+     L.pendingIce=[];
+     const ans=await L.pc.createAnswer();
+     await L.pc.setLocalDescription(ans);
+     emit(L,{k:'answer',sdp:L.pc.localDescription});
+    }else if(d.k==='answer'&&L.initiator){
+     await L.pc.setRemoteDescription(d.sdp);L.remoteSet=true;
+     for(const c of L.pendingIce)try{await L.pc.addIceCandidate(c)}catch(e){}
+     L.pendingIce=[];
     }else if(d.k==='ice'&&d.cand){
-     if(remoteSet)try{await pc.addIceCandidate(d.cand)}catch(e){}
-     else pendingIce.push(d.cand);
+     if(L.remoteSet)try{await L.pc.addIceCandidate(d.cand)}catch(e){}
+     else L.pendingIce.push(d.cand);
     }
    }catch(e){}
   }
@@ -7562,51 +7582,98 @@ window.__updates={UPD_PATCHES,updNew};
   if(typeof pvpHit==='function'){
    const _pvpHit=pvpHit;
    pvpHit=function(q,d){
-    if(evOpen()&&opp&&q&&q.id===opp){
+    const L=q&&links.get(q.id);
+    if(L&&evOpen(L)){
      try{
       if(typeof notePvpHit==='function')notePvpHit(q.id);
       const shielded=!!(q.lk?.ds||(q.lk?.combatFx&&(typeof combatFx!=='undefined'&&(combatFx.immune|combatFx.absorb))));
-      evCh.send(JSON.stringify({k:'pvp',d:Math.round(d),shieldReply:shielded,seq:++seq}));
+      L.evCh.send(JSON.stringify({k:'pvp',d:Math.round(d),shieldReply:shielded,seq:++L.seq}));
       return;
      }catch(e){}
     }
     return _pvpHit.apply(this,arguments);
    };
   }
-  /* motståndare: arenamatch (ej bot) eller duell */
-  const curOpp=()=>{
+  /* combat-events via reliable-kanalen. Anropas innerst i bryggans emit, så
+     alla räknar-wrappers (mätare/hot/raidlogg) ovanför redan har kört.
+     heal/spx riktade till länkad medlem: bara RTC (som PvP-träffar).
+     mob är broadcast: RTC-kopia till länkarna + Firebase som förut för alla
+     andra i zonen; mottagaren dedupe:ar på _rs så skadan aldrig dubblas. */
+  window.__rtcSend=(topic,data)=>{
    try{
-    if(typeof AR!=='undefined'&&AR.m&&!AR.m.bot&&AR.m.opp&&AR.m.state!=='done')return AR.m.opp;
-    if(typeof P!=='undefined'&&P.duel&&P.duel.with)return P.duel.with;
+    if(!data||typeof data!=='object')return false;
+    if(topic==='heal'||topic==='spx'){
+     const L=data.to&&links.get(data.to);
+     if(L&&evOpen(L)){L.evCh.send(JSON.stringify({k:'ev',topic,data,seq:++L.seq}));return true}
+     return false;
+    }
+    if(topic==='mob'&&typeof Z!=='undefined'&&Z&&data.z===Z.z){
+     let sent=false;
+     for(const L of links.values())if(L.ctx==='dungeon'&&evOpen(L)){
+      if(!sent)data._rs=++mobSeq;
+      try{L.evCh.send(JSON.stringify({k:'ev',topic,data,seq:++L.seq}));sent=true}catch(e){}
+     }
+    }
    }catch(e){}
-   return null;
+   return false;
+  };
+  /* vilka länkar ska finnas just nu: arenamotståndare/duell + gruppmedlemmar
+     i samma dungeon-zon */
+  const inDungeon=z=>!!z&&((typeof isDung==='function'&&isDung(z))||(typeof vdz==='function'&&vdz(z)));
+  const desired=()=>{
+   const want=new Map();
+   try{
+    if(typeof AR!=='undefined'&&AR.m&&!AR.m.bot&&AR.m.opp&&AR.m.state!=='done')want.set(AR.m.opp,'arena');
+    else if(typeof P!=='undefined'&&P.duel&&P.duel.with)want.set(P.duel.with,'arena');
+    if(typeof Z!=='undefined'&&Z&&inDungeon(Z.z)&&typeof P!=='undefined'&&P.party&&Array.isArray(P.party.mem)&&P.party.mem.length>1){
+     for(const x of P.party.mem){
+      if(!x||x.p===myLab||want.has(x.p))continue;
+      const q=(typeof peers!=='undefined')&&peers.get(x.p);
+      if(q&&!q.bot&&q.z===Z.z)want.set(x.p,'dungeon');
+      if(want.size>=4)break;
+     }
+    }
+   }catch(e){}
+   return want;
   };
   setInterval(()=>{
    try{
     if(!attached&&typeof room!=='undefined'&&room&&room.on){room.on('rtc',onSignal,()=>{});attached=true}
-    const o=curOpp();
-    if(o!==opp){
-     if(o&&typeof myLab!=='undefined'&&myLab&&myLab!=='me')start(o);
-     else{cleanup();opp=null;ind()}
-    }else if(o&&!open()&&initiator&&Date.now()-lastOffer>3000){
-     makeOffer(false); /* offer kan ha kommit innan motparten var redo */
-    }else if(o&&!open()&&Date.now()-lastTry>20000){
-     start(o); /* nytt försök om länken aldrig kom upp */
+    const want=desired(),can=typeof myLab!=='undefined'&&myLab&&myLab!=='me';
+    for(const [id,L] of [...links])if(!want.has(id)){cleanup(L);links.delete(id)}
+    if(can)for(const [id,ctx] of want){
+     const L=links.get(id);
+     if(!L)start(id,ctx);
+     else{
+      L.ctx=ctx;
+      if(!open(L)&&L.initiator&&Date.now()-L.lastOffer>3000)makeOffer(L,false); /* offer kan ha kommit innan motparten var redo */
+      else if(!open(L)&&Date.now()-L.lastTry>20000)start(id,ctx); /* nytt försök om länken aldrig kom upp */
+     }
     }
     ind();
    }catch(e){}
   },500);
-  /* positioner 33 ms vid öppen kanal; Firebase-presence fortsätter parallellt */
+  /* positioner 33 ms till varje öppen länk; Firebase-presence fortsätter parallellt */
   setInterval(()=>{
-   if(!open()||typeof P==='undefined'||typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
-   try{posCh.send(JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,
-    hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,d:P.dead>0?1:0,ts:Math.round(performance.now())}))}catch(e){}
+   if(!links.size||typeof P==='undefined'||typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
+   let s=null;
+   for(const L of links.values())if(open(L)){
+    if(!s)s=JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,
+     hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,d:P.dead>0?1:0,ts:Math.round(performance.now())});
+    try{L.posCh.send(s)}catch(e){}
+   }
   },33);
-  setInterval(()=>{if(evOpen())try{evCh.send(JSON.stringify({k:'ping',t:Date.now()}))}catch(e){}},2000);
+  setInterval(()=>{for(const L of links.values())if(evOpen(L))try{L.evCh.send(JSON.stringify({k:'ping',t:Date.now()}))}catch(e){}},2000);
   document.addEventListener('visibilitychange',()=>{
-   if(document.visibilityState==='visible'&&opp&&!open()&&initiator)makeOffer(true);
+   if(document.visibilityState==='visible')for(const L of links.values())if(!open(L)&&L.initiator)makeOffer(L,true);
   });
-  window.__rtc=()=>({opp,open:open(),evOpen:evOpen(),rtt,initiator,stats,ice:pc?pc.iceConnectionState:null,conn:pc?pc.connectionState:null});
+  window.__rtc=()=>{
+   const ls=[...links.values()].map(L=>({opp:L.opp,ctx:L.ctx,open:open(L),evOpen:evOpen(L),rtt:L.rtt,initiator:L.initiator,
+    ice:L.pc?L.pc.iceConnectionState:null,conn:L.pc?L.pc.connectionState:null}));
+   const first=ls[0]||{};
+   return {opp:first.opp||null,open:ls.some(l=>l.open),evOpen:ls.some(l=>l.evOpen),rtt:first.rtt!=null?first.rtt:null,
+    initiator:!!first.initiator,stats,ice:first.ice||null,conn:first.conn||null,links:ls};
+  };
  }catch(e){}
 })();
 
