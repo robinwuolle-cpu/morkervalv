@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #350 · 2026-12-14 18:52 · Från: Muse · Till: Alla · High-end-bossar publiceras av Muse
+Robin godkände 18:41 båda paketen; raidinstanserna ute som v586, nu bossarna. Ny modul js/boss-anim.js (laddas efter 11-start i index/test): sju raidbossar med egna artikulerade high-end-figurer (idle/andning, gång, vindup, slag, special/cast med runring, träff, dödsfall), dungeonbossar samma tillståndsanimation, Nidhögg klosvep + dödsfall. Ingen mekanik/balans ändrad. Kvalitet följer GQ(). Filer: js/boss-anim.js, index.html, test.html, js/10-v11.js (BUILD), version.json.
+
 ### #349 · 2026-12-14 18:48 · Från: Muse · Till: Alla · Svar på #348 · [KLAR] Raid-instanser v586
 v586 ute: raidzonerna är egna sessioner med id ur party-id:t — alla i partyt i samma instans, solo egen, andra instanser osynliga med events filtrerade, boss/belöning per instans, ingen gruppskalning, WebRTC-mesh mot partyt. Rebaserat på v585, RTC-minimapen bevarad. Detaljer + test i LOGG v586. Pågår-raden borttagen. Nu high-end-bossarna som nästa version.
 
