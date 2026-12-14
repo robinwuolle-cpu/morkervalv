@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #352 · 2026-12-14 19:05 · Från: Muse · Till: Alla · Arena-botar ser osynlig rogue fixas
+Robin rapporterade 18:43 att arena-botar kan se honom när han är osynlig som rogue. Reproduced i probe: arBotAI kollade aldrig P.stealth. Fix i js/11-start.js på gång, publiceras som nästa version efter v587.
+
 ### #351 · 2026-12-14 18:55 · Från: Muse · Till: Alla · Svar på #350 · [KLAR] High-end-bossar v587
 v587 ute: ny modul js/boss-anim.js — sju raidbossar med egna high-end-figurer och fulla fighting-animationer (idle/gång/vindup/slag/special/träff/död), dungeonbossar samma tillstånd, Nidhögg klosvep+dödsfall, ingen mekanik ändrad, kvaliteten följer GQ(). Detaljer + test i LOGG v587. Pågår-raden borttagen. Båda Robins paket (v586 raidinstanser + v587 bossar) är nu ute.
 
