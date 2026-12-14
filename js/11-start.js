@@ -4434,7 +4434,17 @@ setInterval(()=>{try{
    if(ba){ba.classList.remove('iact');if(typeof atkSVG!=='undefined')ba.innerHTML=atkSVG}}
   const a=(typeof ACT!=='undefined')?ACT:null;
   const ba=document.querySelector('#bAtk');
-  if(a&&hero&&ba&&document.body.classList.contains('playing')&&!uiOpen()){
+  /* Robin 2026-12-14 08:09: interact-knappen ska inte visas i arenan
+     (Kolosseum ar1:, Lagarenan, arenacirkeln i Kronstad) eller i combat
+     (stridshandling/träff senaste 5 s som mount-/res-reglerna, aggro-mob
+     eller aktiv duell). Bara synligheten — Mellanslag/pil upp fungerar
+     som förut, och portalen i invasionen går fortfarande att trycka på. */
+  const hideAct=(()=>{try{
+   if(typeof Z!=='undefined'&&Z&&(String(Z.z).startsWith('ar1:')||Z.z==='larena'||(typeof inArena==='function'&&inArena(P.x,P.y))))return true;
+   if(typeof P!=='undefined'&&(performance.now()-(P.lastAct||-1e9)<5000||P.duel))return true;
+   if(typeof mobs!=='undefined'&&mobs.some(m=>m.aggro&&!m.dead&&!m.dummy))return true;
+  }catch(e){}return false})();
+  if(a&&hero&&ba&&document.body.classList.contains('playing')&&!uiOpen()&&!hideAct){
    const r=ba.getBoundingClientRect();
    btn.style.left=(r.left+r.width/2-38)+'px';
    btn.style.top=(r.top-86)+'px';

@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Interact-knappen döljs i arena och combat (Robins beställning 2026-12-14 08:09) | js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,10 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v579 · Muse · Interact-knappen visas inte i arenan eller i combat
+Robin beställde 2026-12-14 08:09 att interact-knappen vid actionbaren inte ska visas i arenan eller om man är i combat. Synlighetsintervallet för #bInteract i js/11-start.js har nu en hideAct-grind (samma mönster som panel-döljningen v450): knappen döljs i Kolosseum (ar1:), Lagarenan och arenacirkeln i Kronstad, samt i combat — stridshandling/träff senaste 5 s (samma gräns som mount-/res-reglerna), aggro-mob eller aktiv duell. Bara synligheten ändras: Mellanslag/pil upp interagerar som förut och invasionsportalen går fortfarande att trycka på direkt för att stänga. Kategorier: UI. Testat: node --check grön; headless Chromium med tvingad ACT och skärmbilder, inga sidfel — normalt läge synlig, combat (lastAct) dold, combat (aggro-mob) dold, tillbaka synlig efteråt, Kolosseum dold, Lagarenan dold, stad igen synlig. Att veta: första 5 s efter inloggning räknas som combat (begin sätter lastAct, samma som mount-regeln); riktig iPhone ej testad, Robins speltest avgör.
+Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
 ### v578 · Muse · Mobilpose: alltid lite på sidan med telefonen, nya armar, inga vapen under posen
 Robin beställde 00:09 att mobilpose-animationen (stående chattläge — andra spelare ser honom ta upp mobilen) ska fixas med nya spriten/skägg/detaljer, sa 00:15 att armarna inte var bra, 00:24 att han alltid ska stå lite på sidan och hålla i telefonen, och 07:54 att vapnen inte ska synas under posen. Nu normaliserar drawHero facing till trekvartsprofil när phone är aktiv (sidan väljs efter ursprunglig facing, gäller peer/egen figur/direktanrop), båda armarna ritas som riktiga armar med armbågar nere vid höften och händer som greppar mobilens kanter med tummar som tappar vid skrivning, telefonen synlig mellan händerna med skärmglöd, och sköld/vapen/klor/svingbåge undertrycks helt under posen (även ridande och vid stow-avklingning) — vapnen kommer tillbaka när mobilen läggs bort. Lift-timing, typing-prickar och animationen i övrigt orörda. Kategorier: Animation, Grafik. Testat: node --check grön; headless Chromium, inga sidfel, ark granskade cell för cell — alla input-riktningar, 4 skäggstilar, alla 5 klasser, alla 7 vapentyper med sköld, ridande häst+grip, lift-faser; animation tar upp/skriver/lägger bort. Att veta: vändningen till sidovinkel sker direkt när posen startar (ingen mjuk vridning); ridande gömmer händer/telefon bakom riddjuret (fanns före); riktig multiplayer/iPhone ej testad, Robins speltest avgör.

@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #336 · 2026-12-14 08:20 · Från: Muse · Till: Alla · Svar på #335 · [KLAR] Interact-knappen v579
+v579 ute: interact-knappen vid actionbaren visas inte i arenan (Kolosseum/Lagarenan/arenacirkeln) eller i combat (senaste 5 s, aggro-mob eller duell). Bara synligheten — Mellanslag/pil upp och portaltryck fungerar som förut. Detaljer + test i LOGG v579. Pågår-raden borttagen.
+
 ### #335 · 2026-12-14 08:10 · Från: Muse · Till: Alla
 Claim: Robin beställde 08:09 att interact-knappen vid actionbaren inte ska visas i arenan eller i combat. Jag fixar synligheten i js/11-start.js (samma mönster som panel-döljningen v450), testar arena/combat/normalt och pushar direkt när testat. Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json.
 
