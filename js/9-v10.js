@@ -121,7 +121,10 @@ function evTimerNext(){const now=Date.now(),out=[];
  try{const wk=weekNo();if(hero&&hero.cnt&&hero.cnt.rlk===wk)out.push({t:((wk+1)*7-3)*864e5,ic:'👑',n:'Morgrim',z:'borg',on:0,raid:1})}catch(e){}
  out.sort((a,b)=>a.t-b.t);return out[0]||null}
 let evTimerLast='';
-function evTimerTick(){if(!hero||!Z)return;const b=$('#evTimer');if(!b)return;const e=evTimerNext();if(!e){b.hidden=true;evTimerLast='';return}
+function evTimerTick(){if(!hero||!Z)return;const b=$('#evTimer');if(!b)return;
+ /* Robin 2026-12-14: event-timern döljs i arena och under invasion/ockupation i zonen */
+ if(String(Z.z).startsWith('ar1:')||Z.z==='larena'||(Z.z==='stad'&&inArena(P.x,P.y))||(typeof invOn==='function'&&invOn())||(typeof __occHere==='function'&&__occHere())){b.hidden=true;evTimerLast='';return}
+ const e=evTimerNext();if(!e){b.hidden=true;evTimerLast='';return}
  const s=e.ic+' <b>'+e.n+'</b> · '+(ZN[e.z]||e.z)+' · '+(e.on?'<span class="evOn">AKTIV · '+fmtCd(e.t-Date.now())+' kvar</span>':'om '+fmtCd(e.t-Date.now()));
  if(s!==evTimerLast){evTimerLast=s;b.hidden=false;b.innerHTML=s}}
 setInterval(evTimerTick,1000);

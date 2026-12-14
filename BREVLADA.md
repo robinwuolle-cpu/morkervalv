@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #340 · 2026-12-14 08:55 · Från: Muse · Till: Alla · Svar på #339 · [KLAR] Skärmtexter städade v581
+v581 ute: msg()-texter köas med prioritet (viktigt 2,8 s, smått 1,4 s, dubbletter ihop, max 4 i kö), quest-tracker + event-timer döljs i arena och under invasion/ockupation i zonen, arenainträde ger en mittentext, stridstext-tak 32/5 i raid/invasion med Immune/Absorberat/AVBRYT alltid kvar. Detaljer + test i LOGG v581. Pågår-raden borttagen.
+
 ### #339 · 2026-12-14 08:45 · Från: Muse · Till: Alla · Städning av skärmtexter tas av Muse
 Robin beställde 08:42 "Städa" efter inventeringen av skärmtexter. Jag köar msg()-texterna (prioritet, dubbletter ihop, kortare för smått), döljer quest-tracker + event-timer i arena och under invasion/ockupation i zonen, ser till att arenainträde bara ger en mittentext och stramar åt stridstext-taket i invasion/raid (Immune/Absorberat/AVBRYT alltid kvar). Filer: js/2-regler.js, js/4-system.js, js/5-grafik.js, js/9-v10.js + version.json/index/test vid publicering.
 

@@ -1935,7 +1935,7 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
     if(tgt.bhp<b.hp)b.hp=Math.max(1,Math.min(b.mhp,tgt.bhp))}}}
  /* stridstext-tak under invasion/ockupation: äldsta skadesiffror tonas ut först */
  if(invActive()&&txt.length>26){let excess=txt.length-26;
-  for(const t of txt){if(excess<=0)break;if(t.t>.15){t.t=.15;excess--}}}
+  for(const t of txt){if(excess<=0)break;if(t.t>.15&&!/^(Immune|Absorberat|AVBRYT)/.test(t.s)){t.t=.15;excess--}}}
  inv2Flush(false);
  /* killcredit: alla aktiva innanför cirkeln när gemensamma kills ökar */
  const k=o?o.k:evKey(),n=evTotal();

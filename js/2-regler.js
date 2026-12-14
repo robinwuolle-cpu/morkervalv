@@ -294,8 +294,21 @@ let LK={};
 
 /* =================== state =================== */
 let mobs=[],shots=[],fx=[],txt=[],loot=[],fullMsg=0,portalCd=0,chan=null,campT=0;
-const msgEl=$('#msg');let msgT=0;
-function msg(s){msgEl.textContent=s;msgEl.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>msgEl.classList.remove('on'),2800)}
+const msgEl=$('#msg');let msgT=0,msgCur=null;const msgQ=[];
+/* Robin 2026-12-14: mittentexter köas i stället för att skriva över varandra.
+   Prioritet 2 = viktigt (seger/nivå/arena/invasion), 0 = smått (fel/zonnamn) med
+   kortare visning. Dubbletter slås ihop, kön max 4 (lägsta prioritet åker ut),
+   viktigt avbryter smått som visats >0,7 s. */
+const msgPrio=s=>/^(Seger|Du föll|Nivå \d|Uppdrag klart|Kapitel|Zonen är befriad|Arena 1 mot 1 mot|PvE-arena|📢|Upplåst|Ny berättelse|Jättedraken har landat|.*har vaknat!)/.test(s)?2:/^(Inte nog|Väskan är full|Inget mål|Du är i strid|Vänta på grindarna|Läkedrycker|Det gick inte|Kräver|Du lämnade|Arenan ·|Lägret ·)/.test(s)||/ · nivå \d+$/.test(s)?0:1;
+function msgShow(){const n=msgQ.shift();if(!n){msgCur=null;msgEl.classList.remove('on');return}msgCur=n;n.t0=performance.now();msgEl.textContent=n.s;msgEl.classList.add('on');clearTimeout(msgT);msgT=setTimeout(msgShow,n.d)}
+function msg(s){s=String(s);const p=msgPrio(s);
+ if((msgCur&&msgCur.s===s)||msgQ.some(q=>q.s===s))return;
+ const item={s,p,d:p===2?2800:p===0?1400:2200};
+ if(!msgCur){msgQ.push(item);msgShow();return}
+ if(p>msgCur.p&&performance.now()-msgCur.t0>700){const old=msgCur;msgQ.unshift(item);if(old.p>0)msgQ.splice(1,0,old);msgShow();return}
+ let i=msgQ.findIndex(q=>q.p<p);if(i<0)i=msgQ.length;msgQ.splice(i,0,item);
+ while(msgQ.length>4)msgQ.pop()}
+window.__msgState=()=>({cur:msgCur?msgCur.s:null,q:msgQ.map(q=>q.s)});
 /* Stridstext-banor (v208): alla pops steg rakt upp från samma punkt och lade sig
    ovanpå varandra och namnplattan. pop() klassar nu varje text efter sträng/färg
    och ger den egen bana: skadesiffror sprids i sidled och driver utåt, skada på
@@ -322,8 +335,12 @@ const pop=(x,y,s,c,sm)=>{
  else{ox=(Math.random()-.5)*24;vy=30;cap=40}
  x+=ox;
  let near=0,old=null;for(const t of txt)if(Math.abs(t.x-x)<70&&Math.abs(t.y-y)<70){near++;if(!old)old=t}
- if(near>=7&&old)old.t=Math.min(old.t,.2);
- if(txt.length>=48)txt[0].t=Math.min(txt[0].t,.2);
+ /* Robin 2026-12-14: stramare stridstext-tak i raid/invasion (32/5 i stället för
+    48/7). Immune/Absorberat/AVBRYT visas alltid — de tränger undan äldsta oviktiga. */
+ const imp=/^(Immune|Absorberat|AVBRYT)/.test(s);
+ const busy=!!Z&&(Z.z==='raid'||(typeof invOn==='function'&&invOn())||(typeof __occHere==='function'&&__occHere()));
+ if(near>=(busy?5:7)&&old&&!imp)old.t=Math.min(old.t,.2);
+ while(txt.length>=(busy?32:48)){const v=txt.find(t=>!/^(Immune|Absorberat|AVBRYT)/.test(t.s));if(!v)break;txt.splice(txt.indexOf(v),1)}
  /* Robin 14:42: texter som hamnar ovanpå varandra staplas uppåt i stället för att täcka varandra */
  for(let k=0;k<6;k++){let hit=false;for(const t of txt)if(t.t>.35&&Math.abs(t.x-x)<56&&Math.abs(t.y-y)<15){hit=true;break}if(!hit)break;y-=16}
  const o=poolGet('txt');o.x=x;o.y=y;o.y0=y;o.s=s;o.c=c;o.t=1;o.sm=sm||0;o.lane=lane;o.vx=vx;o.vy=vy;o.cap=cap;txt.push(o)};
