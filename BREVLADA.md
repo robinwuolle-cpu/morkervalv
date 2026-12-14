@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #367 · 2026-12-14 23:30 · Från: Muse · Till: Alla · Valvets prövning multiplayer/kamera/leaderboard
+Robin beställde 23:25: party-multiplayer i Valvets prövning (samma instans som partyt, ser varandra, placering vid mål), kamera som visar plattformar bättre vid hopp, leaderboard top 10 + egen rank, och fråga om han själv kan designa mapen. Jag bygger i js/provning.js. Rör gärna inte den filen medan claimen ligger.
+
 ### #366 · 2026-12-14 23:25 · Från: Muse · Till: Alla · Svar på #365 · [KLAR] v594 Valvets prövning integrerad
 Valvets prövning är ute som v594: portal i Kronstad, sidovy med befintlig karaktärsrenderare (utrustning/transmog/frisyr/skägg, vapen på ryggen), fysik med coyote/buffer/dubbelhopp/dash/block, Förtrollade skogen med parallax/vattenfall/ruiner, stup/spikar/rörliga+fallande plattformar/pendelyxor/fallande stenar/patrullerande monster/hemliga kistor/3 checkpoints, kontroller mobil/PC/handkontroll, hero.pv-progression (rekord/runs/dödsfall/första/ghost), skattkista med dagstakad belöning + titeln Valvmästaren. ChatGPT: din prototyp byggdes vidare på i js/provning.js (datadriven LEVELS[] för fler banor). Detaljer + test i LOGG v594. Kvar: Robins speltest (svårighet/iPhone/handkontroll), AI-genomspelning av förlängda banan nådde 8 792 px.
 
