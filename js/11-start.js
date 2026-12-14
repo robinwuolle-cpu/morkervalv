@@ -1275,7 +1275,7 @@ function arCancel(t,keep){if(AR.pend&&!AR.pend.me&&!keep)arLeave(true);AR.pend=n
 function arTry(){const p=AR.pend;if(!p||!p.me||!p.them)return;AR.pend=null;arClose();AR.q=0;arE('arq',{q:0});arStart({mid:p.mid,opp:p.w,n:p.n,side:p.side})}
 // matchen börjar
 function arStart(o){const key='ar1:'+o.mid;const Zn=arZone(key);const back={z:Z.z,x:P.x,y:P.y};AR.m={mid:o.mid,opp:o.opp,n:o.n,side:o.side,open:performance.now()+30000,state:'wait',back,bot:o.bot||null,gone:0};
- const _sp=o.side?AR_SPAWN_E:AR_SPAWN_W,sx=_sp.x,sy=_sp.y;travel(key,{x:sx,y:sy});if(typeof blocked==='function'&&blocked(P.x,P.y,P.r)){P.x=_sp.x;P.y=_sp.y;}P.hp=S.mhp;P.mp=S.mmp;P.db={};P.face=o.side?Math.PI:0;for(const gt of Zn.gates)for(let y=gt.y0;y<=gt.y1;y++)Zn.fb.add(y*Zn.N+gt.x);
+ const _sp=o.side?AR_SPAWN_E:AR_SPAWN_W,sx=_sp.x,sy=_sp.y;travel(key,{x:sx,y:sy});if(typeof blocked==='function'&&blocked(P.x,P.y,P.r)){P.x=_sp.x;P.y=_sp.y;}P.hp=S.mhp;P.mp=S.mmp;P.db={};P.stealth=false;P.vanishUntil=0;P.stCdUntil=0;P.cmbUntil=0;P._inCombat=false;P.acd=[0,0,0,0,0];P.scd=0;P.face=o.side?Math.PI:0;for(const gt of Zn.gates)for(let y=gt.y0;y<=gt.y1;y++)Zn.fb.add(y*Zn.N+gt.x);
  msg('Arena 1 mot 1 mot '+o.n);if(o.bot)arSpawnBot(Zn,o.bot)}
 function arOpen(){const m=AR.m;if(!m||m.state!=='wait')return;m.state='fight';Z.fb&&Z.gates&&Z.gates.forEach(gt=>{for(let y=gt.y0;y<=gt.y1;y++)Z.fb.delete(y*Z.N+gt.x)});if(!m.bot)P.duel={with:m.opp,n:m.n,ar:1};else for(const b of mobs)if(b.arb){b.aggro=1;b.hx=15*T;b.hy=15*T;b.hold=0}try{snd('boss')}catch(e){}addShake(6)}
 function arEnd(win){const m=AR.m;if(!m||m.state==='done')return;m.state='done';P.duel=null;const r=arRec();if(!m.bot){if(win){r.w++;r.r+=15}else{r.l++;r.r=Math.max(0,r.r-10)}}dirty=1;
@@ -4180,7 +4180,7 @@ function arPveShowBox(title,text,btns){arPveCloseBox();
     prev[i]=pr}},50)}
  const iv=setInterval(()=>{if(!arPveBox){clearInterval(iv);return}if(!AR.m||!arIn()){arPveCloseBox();clearInterval(iv)}},500)}
 function arPveNext(lvl){const m=AR.m;if(!m)return;m.pve=lvl;m.state='wait';m.open=performance.now()+5000;m.gone=0;m.res=null;m.timeout=0;m.deadline=0;
- P.dead=0;P.hp=S.mhp;P.mp=S.mmp;P.db={};P.acd=[0,0,0,0,0];P.x=AR_SPAWN_W.x;P.y=AR_SPAWN_W.y;P.face=0;
+ P.dead=0;P.hp=S.mhp;P.mp=S.mmp;P.db={};P.stealth=false;P.vanishUntil=0;P.stCdUntil=0;P.cmbUntil=0;P._inCombat=false;P.acd=[0,0,0,0,0];P.scd=0;P.x=AR_SPAWN_W.x;P.y=AR_SPAWN_W.y;P.face=0;
  if(Z.gates)for(const gt of Z.gates)for(let y=gt.y0;y<=gt.y1;y++)Z.fb.add(y*Z.N+gt.x);
  mobs=mobs.filter(x=>!x.arb);arSpawnBot(Z,{pve:lvl,cls:arPveCls()});msg('PvE-arena · Nivå '+lvl)}
 function arPveQuit(){const m=AR.m;if(!m)return;const b=m.back;AR.m=null;P.duel=null;mobs=mobs.filter(x=>!x.arb);
@@ -4197,11 +4197,16 @@ function arPveQuit(){const m=AR.m;if(!m)return;const b=m.back;AR.m=null;P.duel=n
   return}
  return _ae.apply(this,arguments)}}
 /* v387 arenaregler (Robin 14:34): tidsgräns 2 min i PvE, inga läkedrycker i arenan,
-   inga förmågor medan nedräkningen pågår och grindarna är stängda. */
+   inga förmågor medan nedräkningen pågår och grindarna är stängda.
+   Undantag (Robin 2026-12-14 21:58): Osynlighet får kastas under nedräkningen —
+   rogues ska kunna stå osynliga när grindarna öppnas (WoW-modellen v589);
+   grind-spärren blockerade den och v589-proben missade det eftersom den
+   kallade castStealth() direkt efter grindöppning. Attack, ult och alla
+   andra förmågor är fortfarande låsta tills grindarna öppnas. */
 {const _ao=arOpen;arOpen=function(){_ao.apply(this,arguments);const m=AR.m;if(m&&m.pve)m.deadline=performance.now()+120000}}
 setInterval(()=>{const m=AR.m;if(m&&m.pve&&m.state==='fight'&&m.deadline&&performance.now()>m.deadline){m.timeout=1;m.deadline=0;arEnd(false)}},250);
 {const _pot=potion;potion=function(){if(AR.m&&arIn()){msg('Läkedrycker är förbjudna i arenan');return}return _pot.apply(this,arguments)}}
-{const _ua=useAb;useAb=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _ua.apply(this,arguments)}}
+{const _ua=useAb;useAb=function(i,tg){if(AR.m&&AR.m.state==='wait'&&arIn()){const ab=abList()[i];if(!ab||ab.t!=='stealth'){msg('Vänta på grindarna');return}}return _ua.apply(this,arguments)}}
 {const _uu=ultUse;ultUse=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _uu.apply(this,arguments)}}
 {const _atk=attack;attack=function(){if(AR.m&&AR.m.state==='wait'&&arIn()){msg('Vänta på grindarna');return}return _atk.apply(this,arguments)}}
 /* v388 arenalistor i topplistan under menyknappen (Robin 14:36): pokalknappen vid

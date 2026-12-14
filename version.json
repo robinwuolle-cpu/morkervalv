@@ -1,4 +1,4 @@
 {
- "v": 589,
- "note": "Osynlighet WoW-modellen, Vanish och combat-text"
+ "v": 590,
+ "note": "Osynlighet gar att kasta under arena-nedrakningen, combat/cooldown nollstalls vid matchstart"
 }

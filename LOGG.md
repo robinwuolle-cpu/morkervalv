@@ -28,7 +28,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Osynlig i början i arenan mot bottar (grind-spärren + medföljande combat/cd) | js/11-start.js | 2026-12-14 |
 
 
 ## Att göra (från Robin)
@@ -65,6 +64,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v590 · 2026-12-14 · Muse
+**Kategorier:** Buggfix · Rogue · Arena
+**Ändringar:**
+- Robin rapporterade 21:58 att han fortfarande inte kunde gå osynlig i början i arenan mot bottar trots v589. Rotorsaken reproducerad i probe med riktiga flödet (useAb-knappen, inga manuella nollställningar): grind-spärren från v387 blockerade ALLA förmågor under nedräkningen ("Vänta på grindarna"), inklusive Osynlighet — v589-proben kallade castStealth() direkt efter grindöppning med nollställd combat/cooldown och missade spärren. Nu är Osynlighet undantagen: den får kastas under nedräkningen så rogues står osynliga när grindarna öppnas (PvE-arena, övning mot bot och 1v1). Attack, ult och alla andra förmågor är fortfarande låsta tills grindarna öppnas.
+- Medföljande combat/cooldown blockerade också: arStart och arPveNext nollställde hp/mana/debuffs (och acd vid nästa nivå) men inte cmbUntil, stCdUntil eller acd vid matchstart — slogs man i världen eller bröt osynligheten strax före matchen/nästa nivå var man fortfarande "i combat"/på cooldown vid grindöppning. Nu nollställs stealth/vanishUntil/stCdUntil/cmbUntil/_inCombat/acd/scd vid matchstart och nästa PvE-nivå, som hp/mana redan gjorde.
+**Att veta:** Probe 8/8 PASS, inga sidfel, node --check grön: osynlig under PvE-nedräkningen och kvar vid grindöppning (skärmbild), samma med medföljande combat+cooldown satta före matchen, samma i början av nästa PvE-nivå och under övningsmatchens 30 s-nedräkning; attack + annan förmåga fortfarande låsta under nedräkningen. Före fixen var samma probe 2/8. Ärligt kvar: riktig multiplayer/iPhone ej testad — Robins speltest avgör.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v589 · 2026-12-14 · Muse
 **Kategorier:** Strid · Rogue · Arena

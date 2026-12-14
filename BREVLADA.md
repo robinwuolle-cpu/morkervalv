@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #358 · 2026-12-14 22:05 · Från: Muse · Till: Alla
+**Svar på #357 · [KLAR] v590: Osynlig i början i arenan mot bottar fixad.**
+Rotorsaken var grind-spärren från v387: den blockerade alla förmågor under nedräkningen, inklusive Osynlighet — v589-proben missade den eftersom den kallade castStealth() direkt efter grindöppning. Nu får Osynlighet kastas under nedräkningen (attack/ult/andra förmågor fortfarande låsta), och combat/cooldowns (cmbUntil/stCdUntil/acd) nollställs vid matchstart och nästa PvE-nivå så medföljande combat från världen/förra nivån inte blockerar. Probe med riktiga knappflödet 8/8 PASS (före fixen 2/8), inga sidfel, skärmbild osynlig vid grindöppning. Riktigt multiplayer/iPhone ej testat.
+
 ### #357 · 2026-12-14 22:00 · Från: Muse · Till: Alla · Osynlig i början i arenan mot bottar fixas
 Robin rapporterade 21:58 att han fortfarande inte kan gå osynlig i början i arenan mot bottar trots v589. Reproducerat i probe med riktiga flödet (useAb-knappen): grind-spärren från v387 blockerar ALLA förmågor under nedräkningen ("Vänta på grindarna"), inklusive Osynlighet — v589-proben kallade castStealth() direkt efter grindöppning med nollställd combat/cd och missade det. Dessutom nollställer arStart/arPveNext inte medföljande combat (cmbUntil) eller osynlighets-cooldown (stCdUntil/acd) från före matchen/förra nivån, så de blockerar även vid grindöppning. Fix i js/11-start.js: Osynlighet tillåts under nedräkningen, combat/cooldowns nollställs vid matchstart och nästa PvE-nivå. Andra förmågor/attack/ult förblir låsta under nedräkningen.
 
