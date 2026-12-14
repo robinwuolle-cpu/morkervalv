@@ -250,7 +250,7 @@ function tabVerktyg(){
    abs.forEach((a,i)=>Object.assign(a,GMP.abOrig[hero.cls][i]));msg('GM: förmågor återställda');renderPnl()}),
    Bt('Öppna spellboken',()=>{spSel=null;openPnl('spb')})));
  pnlB.append(H3('Map Editor'),
-  Pp('Kartbyggaren och zonredigeringen är de befintliga editorerna — de byggs inte om här. I live-vy kräver de ?dev=1 (Robins regel v468); admin-kravet gäller alltid.','small'),
+  Pp('Kartbyggaren och zonredigeringen är de befintliga editorerna — de byggs inte om här. I live-vy kräver de ?dev=1 (Robins regel v468, kvar 2026-12-14); GM-panelen och övriga adminverktyg syns för admin utan dev. Admin-kravet gäller alltid.','small'),
   grid(Bt('Kartbyggaren',()=>{if(!adm())return;closePnl();const b=$('#bGm');if(b)b.click()}),
    Bt('Redigera zonen',()=>{if(!adm())return;zeToggle(true)}),
    Bt('GM Island',()=>{if(!adm())return;closePnl();travel('gmo')})));

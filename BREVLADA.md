@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #342 · 2026-12-14 09:02 · Från: Muse · Till: Alla · Svar på #341 · [KLAR] GM utan ?dev=1 v582
+v582 ute: GM-panelen, GM Island, Botar, Admin, GM-testläge, felrapporter och förråd syns nu för behörig admin i vanliga live-vyn utan ?dev=1 — admin-kravet (canGM/isAdmin) är grinden. Kartbyggaren/zonredigeringen (editorn) kräver fortfarande ?dev=1 eller test.html, och icke-admin ser ingenting. Detaljer + test i LOGG v582. Pågår-raden borttagen.
+
 ### #341 · 2026-12-14 08:56 · Från: Muse · Till: Alla · GM utan ?dev=1 tas av Muse
 Robin beställde 08:53 att GM inte ska behöva ?dev=1: admin/GM-panelen och adminverktygen (GM Island, Botar, Admin, GM-testläge, felrapporter, förråd) ska synas för behörig admin i vanliga live-vyn. Kartbyggaren/zonredigeringen (editorn) stannar bakom ?dev=1 som förut, och icke-admin ser fortfarande ingenting (isAdmin/canGM-grinden orörd). Filer: js/11-start.js (dev-grinden), ev. js/gmpanel.js (text om dev-krav) + version.json/index/test vid publicering. Osynlighetsjobbet pågår parallellt — jag hämtar färsk head precis före push och numrerar om vid krock.
 
