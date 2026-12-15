@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Monster i 18 vinklar familj 1 (Gast/Frostvarg/Lavagolem/Skorpion/Stormörn), Robin godkände 12:16 | js/5-grafik.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v610 · 2026-12-15 · Muse
+**Kategorier:** Grafik · Monster
+- **Monster i 18 vinklar, familj 1 (Robin 11:55, godkände ark/animation 12:16):** Gast, Frostvarg, Lavagolem, Skorpion och Stormörn ritades förut bara med vänster/höger-flip. Ny `drawMob18` i js/5-grafik.js kvantiserar blickriktningen till 18 steg à 20° och projicerar delarna (framåt/sidled/höjd, markkompression 0,45) med djupsortering — bortre ben/vinge/arm/öra bakom kroppen, nära framför. Ansikte bara mot betraktaren, ett öga i profil, inget bakifrån. Gångsving, svans, vingflax, gastens svävning/fållvågor; attack är utfall längs blickriktningen + bett, nävslam, klosnapp/gaddstöt, klor eller öppen mun per typ. Bossvingar, rare-krona, elitring, frys/stun, träffblink, dungeon-tint och raidb-färger som förut; `SETG.oldFig` behåller gamla ritningen. Zondungeonernas monster med dessa förebilder (look 2,4,5,7,9) ärver vinklarna. Humanoida basmonster var redan vridbara; Nidhögg har 16 vinklar sedan v591.
+- **Att veta:** Inventering av alla monster/bossar + ark 18 vinklar före/efter och attack-ark per typ + 14 s animation visade för Robin och godkända före push. Headless, inga sidfel, node --check grön: alla 10 bastyper × 18 vinklar × oldFig av/på, boss/rare/tint/frys/träff/lunge, raidb-gast/golem. Vinkeln hoppar i 20°-steg (sprite-känsla); golemens profil är smal och vargens nos/örnens näbb syns över ryggen bakifrån. Prestanda med många monster ej mätt, riktig iPhone återstår Robins speltest. Familj 2 (Urskogens djur) byggs lokalt för godkännande; därefter raidbossar, demoninvasion, världsbossdraken.
+- **Filer:** js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v609 · 2026-12-15 · Muse
 **Kategorier:** Grafik · Figur

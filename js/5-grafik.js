@@ -1511,11 +1511,197 @@ function drawDragon(m,tm,fl){const L=faceX(m)<m.x?-1:1,w=Math.sin(tm*3);g.save()
  g.fillStyle=c;g.beginPath();g.ellipse(0,-20,50,24,0,0,7);g.fill();g.beginPath();g.moveTo(30,-30);g.quadraticCurveTo(60,-70,80,-62);g.lineTo(96,-56);g.lineTo(80,-46);g.quadraticCurveTo(60,-50,40,-14);g.fill();
  g.strokeStyle=c;g.lineWidth=10;g.beginPath();g.moveTo(-40,-14);g.quadraticCurveTo(-80,0+w*8,-100,-20);g.stroke();g.fillStyle='#ffd34d';g.shadowColor='#ff8a1e';g.shadowBlur=10;g.fillRect(84,-58,4,3);g.shadowBlur=0;
  g.fillStyle='#e8d8b0';g.beginPath();g.moveTo(78,-64);g.lineTo(74,-78);g.lineTo(84,-64);g.fill();if(Math.sin(tm*1.7)>.85){g.fillStyle='rgba(255,140,40,.8)';g.beginPath();g.moveTo(96,-54);g.lineTo(150,-70);g.lineTo(150,-36);g.fill()}g.restore()}
+/* Monster i 18 vinklar (Robin 2026-12-15): icke-humanoida basmonster
+   (gast, frostvarg, lavagolem, skorpion, stormörn) projiceras i 20°-steg
+   med djupsorterade delar i stället för bara vänster/höger-flip.
+   Koordinater: lon = framåt längs blickriktningen, lat = sidled, h = höjd.
+   Skärm: x = lon·cos f − lat·sin f, y = (lon·sin f + lat·cos f)·0,45 − h.
+   Djup D = lon·sin f + lat·cos f (större = närmare betraktaren). */
+function drawMob18(m,tm,col,fl,w){
+ const step=Math.PI/9,f=Math.round(Math.atan2(faceY(m)-m.y,faceX(m)-m.x)/step)*step;
+ const cf=Math.cos(f),sf=Math.sin(f),K=.45;
+ const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*K-h];
+ const D=(lon,lat)=>lon*sf+lat*cf;
+ const F=fl?'#ffffff':col,DK=fl?'#e8e8e8':shadeC(col,-.3),LT=fl?'#ffffff':shadeC(col,.28);
+ const atk=m.lunge>0?1:0,ph=tm*9+(m.ph||0);
+ const parts=[];const part=(d,fn)=>parts.push([d,fn]);
+ const ell=(p,rx,ry,c,rot)=>{g.fillStyle=c;g.beginPath();g.ellipse(p[0],p[1],rx,ry,rot||0,0,7);g.fill()};
+ const circ=(p,r,c)=>ell(p,r,r,c);
+ const seg=(a,b,wd,c)=>{g.strokeStyle=c;g.lineCap='round';g.lineWidth=wd;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+ const tri=(a,b,c2,col2)=>{g.fillStyle=col2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.closePath();g.fill()};
+ /* bossvingar bakom kroppen, projicerade i sidled */
+ if((m.boss&&!m.raidb)||(m.raidb&&m.st===3))for(const sd of [-1,1])part(-9,()=>{
+  g.fillStyle=fl?'#fff':'#3a0610';const a=P(-4,sd*8,30),b=P(-10,sd*36,52+w*3),c2=P(-6,sd*42,20),d=P(-4,sd*24,28);
+  g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill()});
+ if(m.t===2){ /* gast */
+  const hov=-8+w*3,bob=Math.sin(tm*2.4+(m.ph||0))*1.5;
+  g.translate(0,hov+bob);
+  for(const sd of [-1,1])part(D(0,sd*10),()=>{ /* dimmiga armar */
+   g.globalAlpha=.55;seg(P(0,sd*8,19),P(6+atk*5,sd*13,14+Math.sin(ph+sd)*2),4,F);g.globalAlpha=1});
+  part(0,()=>{
+   const hw=11*(.5+.5*Math.abs(sf)),topY=-36,hemY=-3;
+   g.globalAlpha=.78;g.fillStyle=F;g.beginPath();
+   g.moveTo(-hw,hemY);
+   g.lineTo(-hw,topY+hw);
+   g.quadraticCurveTo(-hw,topY,0,topY);
+   g.quadraticCurveTo(hw,topY,hw,topY+hw);
+   g.lineTo(hw,hemY);
+   for(let i=4;i>=0;i--){const x=-hw+i*(hw*2/4);g.lineTo(x,hemY+((i%2)?-3.5:0)+Math.sin(ph+i*1.3)*1.2)}
+   g.closePath();g.fill();g.globalAlpha=1;
+   /* ansikte bara mot betraktaren; i profil ett öga vid framkanten */
+   const ec=m.raidb&&m.st===1?'#ffffff':'#0a1240';
+   if(sf>-.2)for(const sd of [-1,1]){
+    const ex=cf*4.5+sd*3.8*Math.abs(sf);
+    if(Math.abs(ex)<hw-1.5)ell([ex,-25],2.4,3.4,ec)}
+   if(sf>.55)ell([cf*4.5,-19],2,atk?3.2:2.2,ec);
+   if(m.raidb&&m.st===1){g.fillStyle='#bfe8ff';
+    g.beginPath();g.moveTo(-8,topY+4);g.lineTo(-4,topY-7);g.lineTo(0,topY+2);
+    g.lineTo(4,topY-7);g.lineTo(8,topY+4);g.closePath();g.fill()}
+  });
+ }
+ else if(m.t===4){ /* frostvarg */
+  const sw2=Math.sin(ph),lift=Math.max(0,Math.cos(ph));
+  for(const [lon,lat,off] of [[10,-4.5,0],[10,4.5,Math.PI],[-10,-4.5,Math.PI],[-10,4.5,0]])
+   part(D(lon,lat),()=>{const s=Math.sin(ph+off),lf=Math.max(0,Math.cos(ph+off))*3;
+    seg(P(lon,lat,12),P(lon+s*4,lat,lf),3.6,D(lon,lat)<0?DK:F);
+    ell(P(lon+s*4+1.5,lat,lf+.8),2.6,1.4,D(lon,lat)<0?DK:F)});
+  part(D(-16,0),()=>{ /* svans */
+   g.strokeStyle=F;g.lineCap='round';g.lineWidth=4;g.beginPath();
+   const a=P(-14,0,17),b=P(-22,Math.sin(ph*.5)*2,20),c2=P(-24,Math.sin(ph*.5)*3,27);
+   g.moveTo(a[0],a[1]);g.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);g.stroke();
+   circ(c2,2.6,LT)});
+  part(0,()=>{ /* kropp: kapsel bröst–höft + buk */
+   seg(P(-11,0,15),P(11,0,15),15,F);
+   seg(P(-8,0,11),P(9,0,11),8,LT);
+   circ(P(12,0,16),8,F); /* mankfluff */
+   for(let i=0;i<4;i++){const lon=-8+i*5.5; /* frosttaggar längs ryggen */
+    tri(P(lon-2,0,21),P(lon,0,27),P(lon+2.5,0,21),LT)}
+  });
+  const hl=17+atk*4;
+  part(D(hl,0)+.5,()=>{ /* huvud */
+   for(const sd of [-1,1])if(D(hl,sd*3.5)<D(hl,0))tri(P(hl-3,sd*3.5,25),P(hl-1,sd*3.5,32),P(hl+2,sd*3.5,25),DK);
+   circ(P(hl,0,21),6.8,F);
+   ell(P(hl+6,0,19),5,3.6,LT); /* nos */
+   circ(P(hl+10.5,0,20),1.8,'#1a2430');
+   if(atk){g.fillStyle='#7a1a22';const j=P(hl+6,0,15.5);ell(j,4,2.2,'#7a1a22');
+    g.fillStyle='#fff';for(let i=0;i<3;i++){const tp=P(hl+4+i*2.6,0,17.6);tri([tp[0]-1,tp[1]],[tp[0]+1,tp[1]],[tp[0],tp[1]+2.6],'#fff')}}
+   for(const sd of [-1,1])if(D(hl,sd*3.5)>D(hl,0))tri(P(hl-3,sd*3.5,25),P(hl-1,sd*3.5,32),P(hl+2,sd*3.5,25),F);
+   for(const sd of [-1,1])if(D(hl+3,sd*3.8)>2)circ(P(hl+3,sd*3.8,23),1.5,'#4fb6ff');
+  });
+ }
+ else if(m.t===5){ /* lavagolem */
+  for(const sd of [-1,1])part(D(0,sd*6),()=>{ /* ben + fötter */
+   const s=Math.sin(ph+(sd>0?Math.PI:0))*3;
+   seg(P(s,sd*6,13),P(s,sd*6,2),8.5,D(0,sd*6)<0?DK:F);
+   ell(P(s+2,sd*6,1.5),5,2.2,D(0,sd*6)<0?DK:F)});
+  for(const sd of [-1,1])part(D(0,sd*16),()=>{ /* armar med stenknogar */
+   const s=atk?0:Math.sin(ph+(sd>0?0:Math.PI))*3,fl2=atk?9:0,fh=atk?8:14;
+   seg(P(0,sd*14,34),P(s*.5+fl2*.5,sd*17,24),9,D(0,sd*16)<0?DK:F);
+   seg(P(s*.5+fl2*.5,sd*17,24),P(s+fl2,sd*16,fh),8,D(0,sd*16)<0?DK:F);
+   circ(P(s+fl2,sd*16,fh-2),6,D(0,sd*16)<0?DK:F);
+   g.strokeStyle='#ff7a1e';g.lineWidth=1.6;const fp=P(s+fl2,sd*16,fh-2);
+   g.beginPath();g.moveTo(fp[0]-3,fp[1]-2);g.lineTo(fp[0]+1,fp[1]+1);g.lineTo(fp[0]+4,fp[1]-3);g.stroke()});
+  part(0,()=>{ /* torso: bred fram/bak, smal i profil */
+   const hw=14*(.55+.45*Math.abs(sf));
+   const tl=P(0,-14,38),tr=P(0,14,38),br=P(0,11,12),bl=P(0,-11,12);
+   const cx=(tl[0]+tr[0])/2;
+   g.fillStyle=F;g.beginPath();
+   g.moveTo(cx-hw,tl[1]);g.lineTo(cx+hw,tr[1]);g.lineTo(cx+hw*.8,br[1]);g.lineTo(cx-hw*.8,bl[1]);
+   g.closePath();g.fill();
+   g.fillStyle=fl?'#fff':shadeC(col,.14);g.beginPath(); /* axelplatta */
+   g.moveTo(cx-hw,tl[1]);g.lineTo(cx+hw,tl[1]);g.lineTo(cx+hw*.9,tl[1]+5);g.lineTo(cx-hw*.9,tl[1]+5);
+   g.closePath();g.fill();
+   if(Math.abs(sf)>.25){ /* lavsprickor på framsidan, svagare bakifrån */
+    g.strokeStyle=sf>0?'#ff7a1e':'rgba(255,122,30,.45)';g.lineWidth=2;g.beginPath();
+    const cl2=p=>[Math.max(cx-hw*.78,Math.min(cx+hw*.78,p[0])),p[1]];
+    const a=cl2(P(7,-6,32)),b=cl2(P(7,0,24)),c2=cl2(P(7,6,29)),d=cl2(P(7,-3,17)),e=cl2(P(7,4,15));
+    g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);
+    g.moveTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.stroke();
+    circ(b,2.4,'#ffd34d')}
+  });
+  part(D(0,0)+.5,()=>{ /* huvudblock */
+   const hw=8*(.55+.45*Math.abs(sf)),hc=P(atk*2,0,44);
+   g.fillStyle=F;g.beginPath();g.roundRect(hc[0]-hw,hc[1]-7,hw*2,14,3);g.fill();
+   g.fillStyle=DK;g.fillRect(hc[0]-hw,hc[1]-7,hw*2,3.5); /* ögonbrynsskugga */
+   if(sf>-.2)for(const sd of [-1,1]){const ex=hc[0]+cf*4+sd*3.4*Math.abs(sf);
+    if(Math.abs(ex-hc[0])<hw-1.4){g.fillStyle='#ffd34d';g.shadowColor='#ff8a1e';g.shadowBlur=6;
+    g.fillRect(ex-1.6,hc[1]-1.2,3.2,2.4);g.shadowBlur=0}}
+   if(sf>.55){g.strokeStyle='#2a1408';g.lineWidth=2;const mo=P(7,0,40);
+    g.beginPath();g.moveTo(mo[0]-4,mo[1]);g.lineTo(mo[0]+4,mo[1]);g.stroke()}
+  });
+ }
+ else if(m.t===7){ /* skorpion */
+  for(const sd of [-1,1])for(let i=0;i<3;i++){const lon=-8+i*8;
+   part(D(lon,sd*12),()=>{const s=Math.sin(ph+i*2.1+(sd>0?Math.PI:0))*2.5;
+    seg(P(lon,sd*6,8),P(lon+s,sd*13,11),2.6,D(lon,sd*12)<0?DK:F);
+    seg(P(lon+s,sd*13,11),P(lon+s+1,sd*16,0),2.2,D(lon,sd*12)<0?DK:F)})}
+  const tailD=D(-16,0);
+  part(tailD,()=>{ /* svans över ryggen med gadd */
+   const pts=[[-12,10],[-19,15],[-21,24],[-15,32],[-8+(atk?7:0),atk?26:34]];
+   g.strokeStyle=F;g.lineCap='round';
+   for(let i=0;i<pts.length-1;i++){g.lineWidth=5-i*.7;g.beginPath();
+    const a=P(pts[i][0],0,pts[i][1]),b=P(pts[i+1][0],0,pts[i+1][1]);
+    g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+   const tip=P(pts[4][0],0,pts[4][1]);
+   tri([tip[0]-2,tip[1]-2],[tip[0]+2,tip[1]-2],[tip[0]+(atk?5:1),tip[1]+6],'#7dd04a');
+   circ(tip,2.4,'#7dd04a')});
+  part(0,()=>{ /* kropp med segment */
+   seg(P(-12,0,9),P(10,0,9),13,F);
+   seg(P(-9,0,12),P(8,0,12),7,LT);
+   g.strokeStyle=DK;g.lineWidth=1.6;
+   for(let i=0;i<3;i++){const a=P(-6+i*6,-5,13),b=P(-6+i*6,5,13);
+    g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-3,b[0],b[1]);g.stroke()}
+   for(const sd of [-1,1])if(D(12,sd*2.5)>1)circ(P(12,sd*2.5,12),1.3,'#1a1208');
+  });
+  for(const sd of [-1,1])part(D(16,sd*10),()=>{ /* klor */
+   const snap=atk?3:0;
+   seg(P(9,sd*6,9),P(16,sd*10,10),4.5,D(16,sd*10)<0?DK:F);
+   const c0=P(19+snap,sd*11,11);
+   ell(c0,6,4.4,D(16,sd*10)<0?DK:LT,Math.atan2(sf*K,cf));
+   tri(P(23+snap,sd*13,13),P(29+snap,sd*14,15),P(24+snap,sd*11,11),F);
+   tri(P(23+snap,sd*9,9),P(29+snap,sd*8,7),P(24+snap,sd*11,11),F)});
+ }
+ else if(m.t===9){ /* stormörn */
+  const hov=-16+w*4,flap=Math.sin(tm*10+(m.ph||0));
+  g.translate(0,hov);
+  for(const sd of [-1,1])part(D(-2,sd*18),()=>{ /* vingar */
+   const tip=P(-6,sd*31,24+flap*9),mid=P(-2,sd*17,27+flap*6),base=P(2,sd*4,22);
+   g.fillStyle=D(-2,sd*18)<0?DK:F;g.beginPath();
+   g.moveTo(base[0],base[1]);g.quadraticCurveTo(mid[0],mid[1]-6,tip[0],tip[1]);
+   const sc1=P(-8,sd*20,18+flap*5),sc2=P(-6,sd*10,17);
+   g.quadraticCurveTo(sc1[0],sc1[1],sc2[0],sc2[1]);
+   g.quadraticCurveTo(P(-3,sd*5,16)[0],P(-3,sd*5,16)[1],base[0],base[1]);
+   g.closePath();g.fill();
+});
+  part(D(-13,0),()=>{ /* stjärtfjädrar */
+   for(let i=-2;i<=2;i++)tri(P(-8,i*2,20),P(-17,i*4.5,16-Math.abs(i)),P(-9,i*3.4,17),i%2?DK:F)});
+  part(0,()=>{ /* kropp */
+   seg(P(-8,0,20),P(8,0,21),11,F);
+   seg(P(-4,0,17),P(7,0,17),6,LT);
+   if(atk)for(const sd of [-1,1]){ /* klor framåt vid attack */
+    seg(P(4,sd*3,16),P(11,sd*5,10),2.4,'#d9a441');
+    tri(P(11,sd*5,10),P(15,sd*6,7),P(12,sd*4,9),'#2a2018')}
+  });
+  part(D(11,0)+.5,()=>{ /* huvud + näbb + tofs */
+   for(let i=-1;i<=1;i++)tri(P(8,i*2,27),P(5,i*3,33),P(11,i*2,27),LT);
+   circ(P(11,0,24),5.2,F);
+   tri(P(14,-2,25),P(21,0,23),P(14,2,21),'#d9a441');
+   for(const sd of [-1,1])if(D(13,sd*3)>1)circ(P(13,sd*3,25.5),1.4,'#1a1010');
+  });
+ }
+ parts.sort((a,b)=>a[0]-b[0]);for(const [,fn] of parts)fn();
+}
 function drawMob(m,tm){if(m.ev)invSmoke(m.x,m.y,m.r*1.6,tm);if(m.wb){drawDragon(m,tm,m.hit>0);return}const b=MT[m.t],fl=m.hit>0,col=m.tint||(m.raidb?['#e8e1cf','#bfe8ff','#8a5acf','#b3122a'][m.st||0]:b.col);g.save();g.translate(m.x,m.y);const s=m.r/MT[m.t].r*(m.t===3?1.3:1);
  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,2,m.r,m.r*.38,0,0,7);g.fill();
  if(m.el){g.strokeStyle=m.rare?'#ff8a1e':'#f2d04a';g.lineWidth=2;g.beginPath();g.ellipse(0,2,m.r+5,m.r*.45+3,0,0,7);g.stroke()}
  if(m.db&&(m.db.freeze||m.db.stun)){g.strokeStyle=m.db.freeze?'#bfe8ff':'#ffd34d';g.lineWidth=2;g.beginPath();g.ellipse(0,-m.r*1.2,m.r*.9,m.r*1.4,0,0,7);g.stroke()}
- g.scale(s,s);const L=faceX(m)<m.x?-1:1,w=Math.sin(tm*7+m.ph),lg=m.lunge>0?L*6:0;g.translate(lg,0);
+ g.scale(s,s);const L=faceX(m)<m.x?-1:1,w=Math.sin(tm*7+m.ph);
+ const _n18=(m.t===2||m.t===4||m.t===5||m.t===7||m.t===9)&&!(typeof SETG!=='undefined'&&SETG.oldFig);
+ const _f18=_n18?Math.round(Math.atan2(faceY(m)-m.y,faceX(m)-m.x)/(Math.PI/9))*(Math.PI/9):0;
+ const lg=m.lunge>0?(_n18?Math.cos(_f18)*6:L*6):0;g.translate(lg,m.lunge>0&&_n18?Math.sin(_f18)*2.7:0);
+ if(_n18){drawMob18(m,tm,col,fl,w);
+  if(m.rare&&!m.raidb){g.fillStyle='#ffcf3a';g.beginPath();g.moveTo(-6,-58);g.lineTo(-3,-64);g.lineTo(0,-59);g.lineTo(3,-64);g.lineTo(6,-58);g.fill()}
+  g.restore();return}
  if((m.boss&&!m.raidb)||(m.raidb&&m.st===3)){g.fillStyle=fl?'#fff':'#3a0610';for(const sd of [-1,1]){g.beginPath();g.moveTo(sd*8,-30);g.quadraticCurveTo(sd*34,-52+w*3,sd*40,-22);g.lineTo(sd*26,-30);g.lineTo(sd*30,-14);g.closePath();g.fill()}}
  const F=fl?'#fff':col;
  if(m.t===0){g.strokeStyle=F;g.lineWidth=3;g.beginPath();g.moveTo(-4,0);g.lineTo(-3,-12+w);g.moveTo(4,0);g.lineTo(3,-12-w);g.moveTo(0,-12);g.lineTo(0,-28);g.stroke();
