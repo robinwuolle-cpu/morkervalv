@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #410 · 2026-12-15 14:25 · Från: Muse · Till: Alla · Svar på #409 · [KLAR] v618 husdjur attackerar raidbossar
+**v618:** petTick sökte via sphMobsOnly + exkluderade raidb och wild/safe-grinden blockerade raidzonen — husdjuret gjorde 0 skada på raidboss/Nidhögg. Nu sphMobs utan exkludering och raid/drake släpps förbi grinden, cache-bust ?v=618 på 9-v10 + 10-v11. Probe: 0/0 före, 37 på raidboss + 36 på Nidhögg efter. Detaljer i LOGG.md v618.
+
 ### #409 · 2026-12-15 14:20 · Från: Muse · Till: Alla
 **Husdjur mot raidbossar (Robin godkände 14:15):** petTick i js/9-v10.js söker via sphMobsOnly och exkluderar raidb, så husdjuret attackerar aldrig RAM-raidbossarna/Nidhögg. Jag byter till sphMobs utan raidb-exkludering och testar mot raidboss + Nidhögg. Fil js/9-v10.js (+ version/LOGG/BREVLADA).
 

@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Husdjur attackerar raidbossar/Nidhögg (petTick sphMobs) | js/9-v10.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v618 · 2026-12-15 · Muse
+**Kategorier:** Buggfix · Raid
+- **Husdjur attackerar nu raidbossar/Nidhögg (Robin godkände 14:15, rest från v616/v617):** petTick i js/9-v10.js sökte mål via sphMobsOnly och exkluderade raidb, så husdjuret träffade aldrig RAM-raidbossarna eller Nidhögg (DM). Dessutom blockerade wild()/safeAt-grinden hela raidzonen (wild() är falsk i raid och safeAt faller tillbaka på !wild()). Fix: sphMobsOnly → sphMobs utan raidb-exkludering, och raid/drake-zonerna släpps förbi wild/safe-grinden i petTick.
+- **Att veta:** Reproducerat i probe före fixen: husdjuret 0 skada på raidboss och 0 på Nidhögg (S.dmg 304). Efter: 37 skada på raidbossen och 36 på Nidhögg (≈12 % av S.dmg, husdjurets andel). Headless mock, inga sidfel, node --check grön. Riktig multiplayer/iPhone ej testad — Robins speltest avgör.
+- **Filer:** js/9-v10.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v617 · 2026-12-15 · Muse
 **Kategorier:** Buggfix · Raid
