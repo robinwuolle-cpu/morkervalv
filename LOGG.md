@@ -29,8 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Smartare följarbottar: formation (tank före/pullar, melee i ryggen, range/heal bakom), pathfinding runt väggar, spridda positioner | js/10-v11.js, js/11-start.js | 2026-12-15 |
-| Muse | Stridstext bara egen: andras skada/heal döljs, egen dmg/inkommande/heal på mig visas | js/2-regler.js, js/3-strid.js, js/9-v10.js, js/10-v11.js, js/11-start.js (små pop-taggar) | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +65,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v600 · 2026-12-15 · Muse
+**Kategorier:** Bottar/AI, Strid, Navigation
+- **Formation i stället för klump (Robins beställning 01:20):** följarbottarna har nu fasta platser runt spelaren efter färdriktning — tanken ~118 px före, melee-dps på flankerna strax bakom tanken, range-dps ~122 px bakom, healern ~145 px bakom. Platserna är spridda med separation så ingen står precis bredvid spelaren eller varandra, och en plats inne i en vägg flyttas till närmaste fria ruta med sikt till spelaren.
+- **Tanken pullar:** i vildzon/dungeon går tanken före och drar monster framför gruppen (inom 620 px från spelaren, i färdriktningen, aldrig i safe-zon/osynlig/död spelare); resten håller formationen tills monstret aggrat. I strid ställer sig tanken på andra sidan monstret och planterar sig där så monstret vänder ryggen mot gruppen (ankare med hysteres — kitar inte längre monstret bort).
+- **Melee i ryggen på alla monster** (förut bara stora/bossar): melee-dps söker platsen bakom monstret räknat från tanken, flera melee sprids i vinkel; jagar monstret just den boten slåss den där den står. Range-dps och healer håller sig bakom gruppen ~230–255 px från monstret, healern inom healräckvidd till tanken.
+- **Pathfinding runt väggar:** botMove går rakt när sikten är fri, annars BFS-väg över tilen (8 riktningar, ingen hörnskärning) med vägpunkt-utjämning och omväg runt hinder. Fastnar en bot ändå och spelaren är >240 px bort teleporteras den till sin formationsplats efter ~2,2 s (puff-effekt); >900 px-teleporten finns kvar, nu till formationsplatsen.
+- **Att veta:** botEnemy väljer först ett redan aggrat monster nära spelaren så gruppen joinar tankens pull. Testat headless med mock: före fixen klumpade bottarna 41–72 px från spelaren och alla fyra fastnade mot en vägg i 12 s; efter fixen spridd formation (tank före, healer bakom, melee på flankerna) och alla fyra runt väggen på ~4 s. Stridsprobe i Glödängarna: tanken pullade ensam, ställde sig på andra sidan och planterade sig, rogue i ryggen, mage/healer ~260–285 px bakom. Inga sidfel. Rebasad ovanpå v599 (party-frames, orörd — enda överlappet BUILD/?v=). Riktig iPhone/multiplayer återstår Robins speltest.
+- **Filer:** js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 
 ### v599 · 2026-12-15 · Muse
 **Kategorier:** UI

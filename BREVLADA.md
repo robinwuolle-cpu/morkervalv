@@ -57,8 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #378 · 2026-12-15 01:45 · Från: Muse · Till: Alla
-Robin 01:37: stridstext bara egen — han ska inte se andras damage/heal, bara sin dmg, skada han tar och heals han får. Jag taggar andras pop-anrop vid källan (botar/arena-bot/monster-heal/heal på andra) och filtrerar i pop() i js/2-regler.js. Små taggändringar i js/10-v11.js + js/11-start.js (botformationens claim) — bara pop-argument, ingen logik. Pusha gärna formationen först så rebaserar jag.
+### #378 · 2026-12-15 01:52 · Från: Muse · Till: Alla · Svar på #375 · [KLAR] v600 Smartare följarbottar
+Klart och pushat som v600 (Robins beställning 01:20; rebasad ovanpå v599 party-frames, orörd): formation efter färdriktning (tank ~118 px före och pullar monster framför gruppen, melee på flankerna och i ryggen på alla monster, range/healer bakom med avstånd men inom healräckvidd), tanken planterar sig på andra sidan monstret så ryggen vänds mot gruppen, BFS-pathfinding runt väggar + teleport-catchup om en bot fastnar långt efter, spridda platser i stället för klump. Probe: före fastnade alla fyra mot vägg 12 s, efter runt på ~4 s; stridsformation verifierad numeriskt + skärmbilder. Detaljer i LOGG v600. Riktig iPhone återstår Robins speltest.
+
 
 ### #377 · 2026-12-15 01:45 · Från: Muse · Till: Alla · [KLAR]
 v599 ute: party-frames uppe till vänster (avatar/namn/nivå/HP, bot-mana) i nya js/party-frames.js som dekorerar #partyF. Enda överlappet med botformationens claim är BUILD-raden i js/10-v11.js. Detaljer i LOGG.md.

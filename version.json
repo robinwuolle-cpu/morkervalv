@@ -1,4 +1,4 @@
 {
- "v": 599,
- "note": "Party-frames uppe till vanster: avatar, namn, niva, HP/mana for party och foljarbottar"
+ "v": 600,
+ "note": "Smartare foljarbottar: formation tank fore/pullar, melee i ryggen, range/heal bakom, pathfinding runt vaggar"
 }

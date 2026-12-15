@@ -2739,12 +2739,31 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
 {const _btP=botTick;botTick=function(dt){if(!BOTS.length||!hero)return _btP.apply(this,arguments);const snap=BOTS.map(b=>[b.x,b.y]);const r=_btP.apply(this,arguments);
  try{const en=botEnemy();if(en&&!en.dead){const now=performance.now();
   for(let i=0;i<BOTS.length;i++){const b=BOTS[i];if(b.dead||b.dodge>0||(b.role!=='tank'&&b.role!=='dps'))continue;let tx,ty;
-   if(b.role==='tank'){const G=grpCenter(b),dx=en.x-G.x,dy=en.y-G.y,l=Math.hypot(dx,dy)||1,rr=Math.max(8,(en.r||16)+(P.r||14)-4);tx=en.x+dx/l*rr;ty=en.y+dy/l*rr;
+   if(b.role==='tank'){const G=grpCenter(b),dx=en.x-G.x,dy=en.y-G.y,l=Math.hypot(dx,dy)||1,rr=(en.r||16)+34;tx=en.x+dx/l*rr;ty=en.y+dy/l*rr;
+    // plantera sig när monstret redan vänt ryggen mot gruppen — annars kitar tanken
+    // monstret bort från gruppen i jakt på exakt motsatt punkt. Ankaret är fast
+    // (hysteres: släpps först när monstret lämnat ankaret eller bytt mål en stund).
+    {const bx=b.x-en.x,by=b.y-en.y,bl=Math.hypot(bx,by)||1;
+     const planted=b._plantEn===en&&b._plant&&Math.hypot(en.x-b._plant.x,en.y-b._plant.y)<150;
+     if(planted&&(en.tq===b.id||now-(b._plantT||0)<1200)){tx=b._plant.x;ty=b._plant.y;if(en.tq===b.id)b._plantT=now}
+     else if(en.tq===b.id&&bl<rr+34&&(bx*dx+by*dy)/(bl*l)>.4){b._plantEn=en;b._plantT=now;b._plant={x:tx,y:ty}}
+     else b._plantEn=null}
+    if(blocked(tx,ty,12)){for(const rot of[.7,-.7,1.4,-1.4,2.2,-2.2]){const cs=Math.cos(rot),sn=Math.sin(rot),ux=dx/l*cs-dy/l*sn,uy=dx/l*sn+dy/l*cs;if(!blocked(en.x+ux*rr,en.y+uy*rr,12)){tx=en.x+ux*rr;ty=en.y+uy*rr;break}}}
     // hån: dra till sig monster inom 300 px som jagar någon annan (pack, inte bara
     // huvudmålet — rogue-öppning/AoE drog adds som tanken aldrig hånade). Cooldown
     // 6 s per tank-bot så det inte blir gratis taunt-spam; Hån-förmågan (8 s) finns kvar.
     if(!(b._autoTau>now)){let did=0;for(const mm of sphMobsOnly(b.x,b.y,300)){if(mm.dead||mm.dummy||!mm.aggro||mm.tq===b.id||mm.tauntBT>now)continue;if(Math.hypot(mm.x-b.x,mm.y-b.y)>=300)continue;let mx=mm.lth||0;for(const k in mm.bth||{})mx=Math.max(mx,mm.bth[k]);for(const k in mm.pth||{})mx=Math.max(mx,mm.pth[k]);if(mx<=((mm.bth&&mm.bth[b.id])||0))continue;thrBot(mm,b.id,0);mm.bth[b.id]=Math.max(mm.bth[b.id],mx*THR_SW+50);mm.tauntB=b.id;mm.tauntBT=now+3000;did=1}if(did){b._autoTau=now+6000;pop(b.x,b.y-80,'Hån!','#ff8a5a')}}}
-   else{if(!isBig(en)||en.tgx==null||en.tq===b.id)continue;const dx=en.x-en.tgx,dy=en.y-en.tgy,l=Math.hypot(dx,dy)||1,rr=b.c==='magiker'?Math.min(200,(en.r||16)+150):(en.r||16)+28;tx=en.x+dx/l*rr;ty=en.y+dy/l*rr}
+   else{ // melee-dps i ryggen på monstret (Robin 2026-12-15: alla monster, inte bara bossar)
+    if(b.c==='magiker')continue; // range-dps håller sig bakom gruppen (10-v11)
+    if(en.tq===b.id)continue; // monstret tittar på dig — slåss där du står
+    const tb=BOTS.find(x=>x.role==='tank'&&!x.dead);
+    const ax=tb?tb.x:(en.tgx!=null?en.tgx:grpCenter(b).x),ay=tb?tb.y:(en.tgy!=null?en.tgy:grpCenter(b).y);
+    let dx=en.x-ax,dy=en.y-ay;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+    const melee=BOTS.filter(x=>!x.dead&&x.role==='dps'&&x.c!=='magiker');
+    const mi=Math.max(0,melee.indexOf(b)),rot=(mi-(melee.length-1)/2)*.55;
+    const cs=Math.cos(rot),sn=Math.sin(rot),bx=dx*cs-dy*sn,by=dx*sn+dy*cs;
+    const rr=(en.r||16)+30;tx=en.x+bx*rr;ty=en.y+by*rr;
+    if(blocked(tx,ty,12)){const o=openSpot(Z,tx,ty);if(o){tx=o.x;ty=o.y}}}
    b.x=snap[i][0];b.y=snap[i][1];if(!botMove(b,tx,ty,b.role==='tank'?230:200,dt))b.f=Math.atan2(en.y-b.y,en.x-b.x)}}}catch(e){}
  return r}}
 // 7) healer-bottar får threat i strid, och spelarens läkning på andra ger threat (room.emit heal/hot/sköld)

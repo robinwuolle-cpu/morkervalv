@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=599;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=600;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2344,7 +2344,7 @@ function botAdd(role){if(!isAdmin()){msg('Bara admins kan kalla på botar');retu
  BOTS.push(b);botStats();msg(b.n+' går med i din grupp');pfLast=''}
 function botStats(){for(const b of BOTS){let m=S.mhp*(b.role==='tank'?1.8:b.role==='heal'?1.1:1);if(b.role==='tank')m*=1+.04*botTalR(b,1); /* Uthållighet: +4 % liv per rank */ const fr=b.mhp>1?b.hp/b.mhp:1;b.mhp=m;b.hp=m*fr;b.mmp=S.mmp;if(!b.mp)b.mp=b.mmp}}
 function botClear(){BOTS.length=0;for(const k of [...peers.keys()])if(String(k).startsWith('bot:'))peers.delete(k);msg('Botarna har lämnat gruppen');pfLast=''}
-function botsArrive(){for(const [i,b] of BOTS.entries()){const s=openSpot(Z,P.x+((i%2)?50:-50),P.y+40+i*10)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y}}
+function botsArrive(){grpHead=P.face||0;grpPX=P.x;grpPY=P.y;for(const b of BOTS){const slot=botSlot(b),s=openSpot(Z,slot.x,slot.y)||openSpot(Z,P.x,P.y+40)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y;b._path=null}}
 function botPeer(b){return{id:b.id,bot:1,absorb:combatAbsorb(b),absT:b.absT,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',mt:b.mt&&performance.now()-b.mt.last<60000?[Math.round(b.mt.d),Math.round(b.mt.h),Math.round(b.mt.th),Math.round((b.mt.last-b.mt.t0)/100)]:null}}
 function botHurt(b,d){if(b.dead)return;
  if(b.role==='tank'){const r3=botTalR(b,3);if(r3>0&&Math.random()<.02*r3){pop(b.x,b.y-70,'Undvek!','#bfe8ff');return}if(r3>0)d*=1-.06*r3} /* Bastion: +2 % undvika och +6 % försvar per rank */
@@ -2357,8 +2357,109 @@ function botHurt(b,d){if(b.dead)return;
  }
  b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
 function botHeal(b,f,src){if(b.dead)return;const v=b.mhp*f,h0=b.hp;b.hp=Math.min(b.mhp,b.hp+v);if(src)botMtAdd(src,'h',b.hp-h0);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
-function botMove(b,tx,ty,sp,dt){const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d<4)return false;const st=Math.min(d,sp*dt),nx=b.x+dx/d*st,ny=b.y+dy/d*st;if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}else if(!blocked(nx,b.y,10))b.x=nx;else if(!blocked(b.x,ny,10))b.y=ny;else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}b.f=Math.atan2(dy,dx);b.wk+=dt*8;return true}
-function botEnemy(){if(tgtOK(TGT))return TGT;let best=null,bd=420;for(const m of sphMobs(P.x,P.y,420)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
+/* Smartare följarbottar (Robin 2026-12-15): pathfinding runt väggar i stället för
+   raklinje + axelglidning (fastnade för alltid i konkava hörn/långa väggar).
+   BFS på tile-rutnätet (T=48), cachad väg per bot, string-pulling med siktlinje.
+   Direktväg när siktlinjen är fri. Separation så botarna inte klumpar. */
+function botPathFind(b,tx,ty){
+ const N=Z.N,cl=v=>Math.max(0,Math.min(N-1,v));
+ let gx=cl(Math.floor(tx/T)),gy=cl(Math.floor(ty/T));
+ const sx=cl(Math.floor(b.x/T)),sy=cl(Math.floor(b.y/T));
+ if(solidT(gx,gy)){const o=openSpot(Z,tx,ty);if(!o)return null;gx=cl(Math.floor(o.x/T));gy=cl(Math.floor(o.y/T))}
+ if(sx===gx&&sy===gy)return null;
+ const prev=new Int32Array(N*N).fill(-2),q=[sy*N+sx];prev[sy*N+sx]=-1;
+ const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ let head=0,found=false;
+ while(head<q.length){const cur=q[head++],cx=cur%N,cy=(cur/N)|0;
+  if(cx===gx&&cy===gy){found=true;break}
+  for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy;
+   if(nx<0||ny<0||nx>=N||ny>=N)continue;
+   const ni=ny*N+nx;if(prev[ni]!==-2)continue;
+   if(solidT(nx,ny)&&!(nx===gx&&ny===gy))continue;
+   if(dx&&dy&&(solidT(cx+dx,cy)||solidT(cx,cy+dy)))continue; // snedda inte genom vägghörn
+   prev[ni]=cur;q.push(ni)}}
+ if(!found&&prev[gy*N+gx]===-2)return null;
+ const pts=[];let cur=gy*N+gx;
+ while(cur!==-1&&cur!==sy*N+sx){pts.push({x:(cur%N+.5)*T,y:(((cur/N)|0)+.5)*T});cur=prev[cur]}
+ pts.reverse();
+ // förenkla: behåll bara punkter där riktningen ändras
+ const out=[];
+ for(let i=0;i<pts.length;i++){if(i===0||i===pts.length-1){out.push(pts[i]);continue}
+  const a=pts[i-1],c=pts[i],e=pts[i+1];
+  if(Math.sign(c.x-a.x)!==Math.sign(e.x-c.x)||Math.sign(c.y-a.y)!==Math.sign(e.y-c.y))out.push(c)}
+ return out.length?out:null}
+function botMove(b,tx,ty,sp,dt){
+ let dx=tx-b.x,dy=ty-b.y;const d0=Math.hypot(dx,dy);if(d0<4)return false;
+ let gx=tx,gy=ty;
+ if(d0>40&&!losClear(b.x,b.y,tx,ty)){
+  const now=performance.now(),gtx=Math.floor(tx/T),gty=Math.floor(ty/T);
+  if(!b._path||!b._path.length||Math.abs((b._pgx|0)-gtx)>1||Math.abs((b._pgy|0)-gty)>1||now-(b._pathT||0)>2500){
+   if(now-(b._pathTry||0)>250){b._pathTry=now;b._path=botPathFind(b,tx,ty);b._pgx=gtx;b._pgy=gty;b._pathT=now}}
+  if(b._path&&b._path.length){
+   while(b._path.length>1&&losClear(b.x,b.y,b._path[1].x,b._path[1].y))b._path.shift();
+   const w=b._path[0];
+   if(Math.hypot(w.x-b.x,w.y-b.y)<16)b._path.shift();
+   if(b._path.length){gx=b._path[0].x;gy=b._path[0].y}}
+ }else b._path=null;
+ dx=gx-b.x;dy=gy-b.y;let d=Math.hypot(dx,dy);if(d<1){dx=tx-b.x;dy=ty-b.y;d=Math.hypot(dx,dy)||1}
+ let vx=dx/d,vy=dy/d;
+ // separation: håll avstånd till andra botar och spelaren (ingen klump) — men
+ // aldrig så att den knuffar ut en bot ur sin stridsplats nära målet
+ if(d0>50)for(const o of BOTS){if(o===b||o.dead)continue;const ox=b.x-o.x,oy=b.y-o.y,od=Math.hypot(ox,oy);
+  if(od>0&&od<38){vx+=ox/od*(38-od)/38*.9;vy+=oy/od*(38-od)/38*.9}}
+ {const ox=b.x-P.x,oy=b.y-P.y,od=Math.hypot(ox,oy);
+  if(od>0&&od<34&&d0>40){vx+=ox/od*(34-od)/34*.7;vy+=oy/od*(34-od)/34*.7}}
+ const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;
+ const st=Math.min(Math.max(d,sp*dt),sp*dt),nx=b.x+vx*st,ny=b.y+vy*st;
+ if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}
+ else if(!blocked(nx,b.y,10))b.x=nx;
+ else if(!blocked(b.x,ny,10))b.y=ny;
+ else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}
+ else b._path=null; // helt blockerad: räkna om vägen nästa försök
+ b.f=Math.atan2(vy,vx);b.wk+=dt*8;return true}
+function botEnemy(){if(tgtOK(TGT))return TGT;
+ // monster som redan är i strid med gruppen (t.ex. tankens pull) först, även lite längre bort
+ let best=null,bd=720;for(const m of sphMobs(P.x,P.y,720)){if(m.dead||m.dummy||!m.aggro)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
+ if(best)return best;
+ bd=420;for(const m of sphMobs(P.x,P.y,420)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
+/* Formation (Robin 2026-12-15): tanken lite före, melee-dps på flankerna strax
+   bakom tanken, range-dps och healer bakom med avstånd. Slots relativt spelarens
+   rörelseriktning, spridda i stället för klumpade bredvid spelaren. */
+let grpHead=0,grpPX=null,grpPY=null;
+function botMelee(b){return b.role==='tank'||(b.role==='dps'&&b.c!=='magiker')}
+function botSlot(b){
+ const f={x:Math.cos(grpHead),y:Math.sin(grpHead)},r={x:-Math.sin(grpHead),y:Math.cos(grpHead)};
+ const same=BOTS.filter(x=>!x.dead&&x.role===b.role&&(b.role!=='dps'||botMelee(x)===botMelee(b)));
+ const idx=Math.max(0,same.indexOf(b)),spread=(idx-(same.length-1)/2)*70;
+ let fw,lat;
+ if(b.role==='tank'){fw=118;lat=spread}
+ else if(b.role==='heal'){fw=-145;lat=-85+spread}
+ else if(botMelee(b)){fw=38;lat=(idx%2?92:-92)+Math.floor(idx/2)*60*(idx%2?1:-1)}
+ else{fw=-122;lat=88+spread}
+ const sx=P.x+f.x*fw+r.x*lat,sy=P.y+f.y*fw+r.y*lat;
+ if(blocked(sx,sy,12)){ // slot i vägg: närmaste fria ruta på spelarens sida (siktlinje till spelaren)
+  let best=null,bd=1e9;const tx0=Math.floor(sx/T),ty0=Math.floor(sy/T);
+  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const cx=(tx0+dx+.5)*T,cy=(ty0+dy+.5)*T;
+   if(blocked(cx,cy,12)||!losClear(cx,cy,P.x,P.y))continue;
+   const d=Math.hypot(cx-sx,cy-sy);if(d<bd){bd=d;best={x:cx,y:cy}}}
+  if(best)return best;const o=openSpot(Z,sx,sy);if(o)return o}
+ return{x:sx,y:sy}}
+/* Tankens pull: närmaste monster framför gruppen som tanken går och hämtar.
+   Bara i vildmark/dungeon, aldrig när spelaren smyger eller står säkert. */
+function botPullTarget(tank){
+ if(!tank||tank.dead||P.dead>0||P.stealth)return null;
+ if(!wild()||safeAt(P.x,P.y))return null;
+ let best=null,bd=1e9;
+ for(const m of sphMobs(P.x,P.y,640)){
+  if(m.dead||m.dummy||m.aggro)continue;
+  const dP=Math.hypot(m.x-P.x,m.y-P.y),dT=Math.hypot(m.x-tank.x,m.y-tank.y);
+  if(dP>620||dT>460)continue;
+  const dot=((m.x-P.x)*Math.cos(grpHead)+(m.y-P.y)*Math.sin(grpHead))/(dP||1);
+  if(dot<.15&&dP>300)continue; // bara framför gruppen (eller riktigt nära)
+  if(safeAt(m.x,m.y))continue;
+  if(!losClear(tank.x,tank.y,m.x,m.y))continue;
+  if(dT<bd){bd=dT;best=m}}
+ return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
  if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4.5:1)}botMtAdd(b,'d',d);return}
  if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;botMtAdd(b,'d',x?d/raMul(x.n).arm:d);return}
@@ -2518,8 +2619,26 @@ function botCastAb(b,pick,en){
  else if(ab.kind==='healgrp'){const G=grpCenter(b);botGrpHeal(b,G.x,G.y,ab.r,ab.f);if(typeof HZV!=='undefined')HZV.push({x:G.x,y:G.y,r:ab.r,t:.9,m:.9,dur:0,c:'holy'});fxAdd({k:'ring',x:G.x,y:G.y,r:ab.r,c:'#ffe9a0',t:.5,m:.5})}
  else if(ab.kind==='healzone'){const G=grpCenter(b);b.hz={x:G.x,y:G.y,r:ab.r,t:ab.dur,tk:0,f:ab.f};if(typeof HZV!=='undefined')HZV.push({x:G.x,y:G.y,r:ab.r,t:ab.dur,m:ab.dur,dur:1,c:'holy'});if(room)room.emit('spx',{to:'*',k:'hz',z:Z.z,x:Math.round(G.x),y:Math.round(G.y),r:ab.r,d:ab.dur,c:'holy'}).catch(()=>{});fxAdd({k:'ring',x:G.x,y:G.y,r:ab.r,c:'#ffe9a0',t:.5,m:.5})}
 }
+/* Följ formationen: gå till sin slot, snabbare ju längre efter man är.
+   Fastnar boten ändå (ingen väg / väggen vann) och spelaren är långt borta
+   teleporteras den ikapp till sin slot i stället för att stå och skava. */
+function botFollow(b,slot,dt){
+ const d=Math.hypot(slot.x-b.x,slot.y-b.y),dP=Math.hypot(P.x-b.x,P.y-b.y);
+ if(d<17){b.f=grpHead;b._stuck=0;return}
+ const px=b.x,py=b.y;
+ botMove(b,slot.x,slot.y,d>260?345:d>140?275:212,dt);
+ const moved=Math.hypot(b.x-px,b.y-py);
+ if(moved<26*dt&&dP>240){b._stuck=(b._stuck||0)+dt;
+  if(b._stuck>2.2){const sp0=openSpot(Z,slot.x,slot.y)||openSpot(Z,P.x,P.y+30);if(sp0){fxAdd({k:'puff',x:b.x,y:b.y,c:'#9fb8ff',t:.5,m:.5});b.x=sp0.x;b.y=sp0.y;b._path=null;fxAdd({k:'puff',x:b.x,y:b.y,c:'#9fb8ff',t:.5,m:.5})}b._stuck=0}}
+ else b._stuck=0}
 function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();return}
+ // gruppens rörelseriktning (formationen vänder sig med spelaren)
+ if(grpPX==null){grpPX=P.x;grpPY=P.y;grpHead=P.face||0}
+ {const mdx=P.x-grpPX,mdy=P.y-grpPY;
+  if(Math.hypot(mdx,mdy)>26){const want=Math.atan2(mdy,mdx);let dd=want-grpHead;while(dd>Math.PI)dd-=6.2832;while(dd<-Math.PI)dd+=6.2832;grpHead+=dd*Math.min(1,dt*3.5);grpPX=P.x;grpPY=P.y}}
  const en=botEnemy();
+ const tankBot=BOTS.find(b=>b.role==='tank'&&!b.dead);
+ const pull=en?null:botPullTarget(tankBot); // tanken pullar, resten väntar tills monstret är i strid
  for(const [i,b] of BOTS.entries()){b.swing=Math.max(0,b.swing-dt*3);
   if(b.dead){b.resp-=dt;if(typeof raidFight==='function'&&raidFight())b.resp=Math.max(b.resp,1);if(b.resp<=0&&P.dead<=0){b.dead=0;b.hp=b.mhp*.6;const s=openSpot(Z,P.x,P.y+40)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y;msg(b.n+' är tillbaka')}continue}
   if(b.role==='tank'&&b.talLvl!==hero.lvl){b.tal=botTankTal();b.talLvl=hero.lvl} /* talangerna växer med hjältens nivå */
@@ -2528,18 +2647,29 @@ function botTick(dt){if(!BOTS.length||!hero)return;if(!isAdmin()){botClear();ret
   b.mmp=S.mmp;b.mp=Math.min(b.mmp,(b.mp||0)+dt*(2+hero.lvl*.25)); // manaregen (samma som arenaboten)
   if(b.hz){b.hz.t-=dt;b.hz.tk-=dt;if(b.hz.tk<=0){b.hz.tk=1;botGrpHeal(b,b.hz.x,b.hz.y,b.hz.r,b.hz.f)}if(b.hz.t<=0)b.hz=0}
   if(b.dodge>0)continue; // flytta klart innan nästa kast eller autoattack
-  const fx0=P.x+Math.cos(i*1.7+2)*60,fy0=P.y+40+Math.sin(i*1.7+2)*30;
-  if(Math.hypot(P.x-b.x,P.y-b.y)>900){const sp0=blocked(fx0,fy0,12)?(openSpot(Z,P.x,P.y+30)||{x:P.x,y:P.y}):{x:fx0,y:fy0};b.x=sp0.x;b.y=sp0.y}
+  const slot=botSlot(b);
+  if(Math.hypot(P.x-b.x,P.y-b.y)>900){const sp0=openSpot(Z,slot.x,slot.y)||{x:P.x,y:P.y};b.x=sp0.x;b.y=sp0.y;b._path=null}
+  const enB=en||(pull&&b===tankBot?pull:null); // bara tanken går på pull-målet tills det är i strid
   if(b.role==='heal'){
-   if(b.gcd<=0){const pk=botPickAb(b,en);if(pk)botCastAb(b,pk,en)}
-   if(en&&b.cd<=0){b.cd=1.6;b.swing=1;fxAdd({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#ffe9a0',t:.3,m:.3});botHitTarget(b,en,botDmg(b)*.5)}
-   botMove(b,en?P.x-Math.cos(i)*90:fx0,en?P.y+70:fy0,170,dt);continue}
-  if(en){const rng=b.role==='tank'?70+(en.r||16):b.role==='dps'?(b.c==='magiker'?240:40+(en.r||16)):90,d=Math.hypot(en.x-b.x,en.y-b.y);
-   if(d>rng)botMove(b,en.x+(b.x-en.x)/(d||1)*(rng-10),en.y+(b.y-en.y)/(d||1)*(rng-10),b.role==='tank'?230:190,dt);else b.f=Math.atan2(en.y-b.y,en.x-b.x);
-   if(b.gcd<=0){const pk=botPickAb(b,en);if(pk)botCastAb(b,pk,en)}
-   if(d<=rng+20&&b.cd<=0){b.cd=b.role==='dps'?.9:1.1;b.swing=1;if(b.role==='dps')fxAdd({k:'beam',x1:b.x,y1:b.y-20,x2:en.x,y2:en.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,en,botDmg(b)*(b.role==='tank'?.7:1.1));
-    if(b.role==='tank'&&!en.raidb&&!en.drb){en.aggro=1}}}
-  else botMove(b,fx0,fy0,200,dt)}
+   if(b.gcd<=0){const pk=botPickAb(b,enB);if(pk)botCastAb(b,pk,enB)}
+   if(enB&&b.cd<=0){b.cd=1.6;b.swing=1;fxAdd({k:'beam',x1:b.x,y1:b.y-20,x2:enB.x,y2:enB.y-20,c:'#ffe9a0',t:.3,m:.3});botHitTarget(b,enB,botDmg(b)*.5)}
+   if(enB){ // bakom gruppen, avstånd till monstret men inom healräckvidd till tanken
+    const G=grpCenter(b);let dx=G.x-enB.x,dy=G.y-enB.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+    const hx=enB.x+dx*255-dy*75,hy=enB.y+dy*255+dx*75;
+    if(Math.hypot(hx-b.x,hy-b.y)>22)botMove(b,hx,hy,215,dt);else b.f=Math.atan2(enB.y-b.y,enB.x-b.x);
+   }else botFollow(b,slot,dt);
+   continue}
+  if(enB){const rng=b.role==='tank'?70+(enB.r||16):b.role==='dps'?(b.c==='magiker'?240:40+(enB.r||16)):90,d=Math.hypot(enB.x-b.x,enB.y-b.y);
+   if(b.role==='dps'&&b.c==='magiker'){ // range-dps: bakom gruppen, håll avstånd
+    const G=grpCenter(b);let dx=G.x-enB.x,dy=G.y-enB.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+    const rx=enB.x+dx*232+dy*82,ry=enB.y+dy*232-dx*82;
+    if(Math.hypot(rx-b.x,ry-b.y)>24)botMove(b,rx,ry,215,dt);else b.f=Math.atan2(enB.y-b.y,enB.x-b.x);
+   }
+   else if(d>rng)botMove(b,enB.x+(b.x-enB.x)/(d||1)*(rng-10),enB.y+(b.y-enB.y)/(d||1)*(rng-10),b.role==='tank'?238:205,dt);else b.f=Math.atan2(enB.y-b.y,enB.x-b.x);
+   if(b.gcd<=0){const pk=botPickAb(b,enB);if(pk)botCastAb(b,pk,enB)}
+   if(d<=rng+20&&b.cd<=0){b.cd=b.role==='dps'?.9:1.1;b.swing=1;if(b.role==='dps')fxAdd({k:'beam',x1:b.x,y1:b.y-20,x2:enB.x,y2:enB.y-20,c:'#9fd0ff',t:.25,m:.25});botHitTarget(b,enB,botDmg(b)*(b.role==='tank'?.7:1.1));
+    if(b.role==='tank'&&!enB.raidb&&!enB.drb){enB.aggro=1}}}
+  else botFollow(b,slot,dt)}
  // bossar slår på botarna
  if(Z.z==='drake'){const s=drState();if(s&&!s.fl&&!s.dd&&!s.dz&&!s.dy){const b=BOTS.find(x=>x.id===s.tg&&!x.dead);if(b){b.mcd=(b.mcd||0)-dt;if(b.mcd<=0&&Math.hypot(DM.x-b.x,DM.y-b.y)<170){b.mcd=1.8;DM.lunge=.3;b.drSt=Math.min(10,(b.drSt||0)+1);b.drStT=12;botHurt(b,b.mhp*DRP.claw*(1+.2*(b.drSt-1))*(b.role==='tank'?1:2.2));try{drBotSwap(b)}catch(e){}}}}}
  if(Z.z==='raid'){const s=raState();if(s)for(const x of s.bs){const b=BOTS.find(y=>y.id===x.tg&&!y.dead);if(!b)continue;b.mcd=(b.mcd||0)-dt;const m=RAM[x.i];if(m&&b.mcd<=0&&Math.hypot(m.x-b.x,m.y-b.y)<110){b.mcd=1.6;m.lunge=.25;botHurt(b,b.mhp*.06*raMul(x.n).dmg)}}}
