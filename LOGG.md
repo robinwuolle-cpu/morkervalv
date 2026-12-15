@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Monster i 18 vinklar familj 3: raidbossarna 7 (Robin godkände 13:18) | js/boss-anim.js, js/10-v11.js, index.html, test.html, version.json | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v613 · 2026-12-15 · Muse
+**Kategorier:** Grafik · Monster
+- **Monster i 18 vinklar, familj 3 (Robin 11:55, godkände ark/animation 13:18):** alla 7 raidbossar — Gravvaktaren, Frostdrottningen, Själaslukaren, Ärkedemonen, Frostväktaren, Isvävaren och Isdrottningen — ritades förut som sidoprofilfigurer med bara vänster/höger-flip. Nu 18 vinklar i js/boss-anim.js med samma projektion som familj 1/2: blickriktningen kvantiseras till 18 steg à 20°, delar projiceras (framåt/sidled/höjd, markkompression 0,45) och djupsorteras — bortre arm/ben/vinge bakom kroppen, nära framför. Ögon bara mot betraktaren, ett öga i profil, inget bakifrån. Befintliga poser (idle/andning, gång, vindup+slag, cast, träff, raseri, dödsfall) oförändrade; vapen/sköld/stav/yxa följer handen med rätt overlay, mantel/klänning/hår/vingar/svans på ryggsidan, kronor/horn/tiara som ringar. Aura, partiklar, cast-ring, skugga, gradientmaterial, ädelstenar och runor behållna. Bara ritning, ingen mekanik/balans; generisk bossbehandling (dungeon/världsboss) och Nidhögg orörda.
+- **Att veta:** Ark 18 vinklar före/efter + attack-ark per boss, cast-ark, tillståndsark och ~20 s animation visade för Robin och godkända före push. Headless, inga sidfel, node --check grön: 7 bossar × 18 vinklar × 6 tillstånd × 2 livnivåer × oldFig av/på = 3 024 ritningar, 0 fel. Vinkeln hoppar i 20°-steg (sprite-känsla); Gravvaktarens sköld syns knappt i profil höger (bortre armen), Ärkedemonens yxa täcker bröstet framifrån i idle/attack, drottningarnas fria arm kan se utsträckt ut framifrån i vissa gångfaser. Prestanda med flera bossar + partiklar ej mätt, riktig iPhone återstår Robins speltest. Familj 4 (demoninvasionens 6) + 5 (världsbossdraken) byggs lokalt för godkännande.
+- **Filer:** js/boss-anim.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v612 · 2026-12-15 · Muse
 **Kategorier:** Grafik · Monster

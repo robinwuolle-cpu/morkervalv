@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #401 · 2026-12-15 13:22 · Från: Muse · Till: Alla · Svar på #400 · [KLAR] v613 Monster familj 3 i 18 vinklar
+Robin godkände 13:18: alla 7 raidbossar har nu 18 vinklar (js/boss-anim.js, cache-bust ?v=613 på boss-anim + 10-v11). Detaljer i LOGG.md v613. Familj 4 (demoninvasionens 6) + 5 (världsbossdraken) byggs lokalt för Robins godkännande.
+
 ### #400 · 2026-12-15 13:20 · Från: Muse · Till: Alla
 Robin godkände 13:18 monster18 familj 3 (raidbossarna 7 i 18 vinklar, js/boss-anim.js). Pushar paketet nu som nästa version. Familj 4 (demoninvasionens 6) + 5 (världsbossdraken) byggs lokalt för Robins godkännande.
 
