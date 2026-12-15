@@ -1,4 +1,8 @@
 /* Mörkervalv · Valvets prövning (v594+, Muse)
+   v608 (Robin 2026-12-15 11:19): checkpoints står aldrig på rörlig
+   eller fallande mark — pvFixCps flyttar dem till fast mark (helst
+   'mark') i generering, importLevel och vid banstart, och respawn
+   landar aldrig på en rörlig/fallande plattform.
    v597 (Robin 2026-12-15 00:10): fyrkant är block på riktigt — spelets
    ommappade getGamepads (PADDEF i 11-start) gör intern knapp 2 till
    fysisk LT; fysisk fyrkant är intern knapp 10 (parera). D-pad likaså
@@ -62,7 +66,7 @@ function L1(){
   mobs:[{x:1350,y:470,a:1220,b:1620,sp:55},{x:3200,y:470,a:3120,b:3450,sp:70},
         {x:4550,y:470,a:4480,b:4640,sp:80},{x:6150,y:470,a:6080,b:6240,sp:90},
         {x:7600,y:470,a:7480,b:7780,sp:95},{x:9500,y:470,a:9380,b:9600,sp:100},{x:11100,y:470,a:10700,b:11450,sp:105}],
-  cps:[2150,4400,9250],
+  cps:[2150,4320,9250], /* fast mark; 4400 hade hemlig plattform ovanför */
   chests:[{id:'skog1',x:3380,y:150},{id:'skog2',x:4630,y:140}],
   falls:[900,4200,7100,8800,10750]};
 }
@@ -79,6 +83,54 @@ function L1(){
 function pvRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;
  let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
  return((t^t>>>14)>>>0)/4294967296}}
+/* Checkpoint-regel (Robin 2026-12-15 11:19): en checkpoint får aldrig
+   stå på mark som rör sig fram och tillbaka eller faller. Flytta varje
+   checkpoint till närmaste fasta mark (helst kind 'mark', annars annan
+   fast plattform), på en plats utan plattform ovanför (respawn ska
+   landa på marken, inte på en hemlig plattform) och utan spikar. */
+function pvCpSpot(L,target,minX){
+ const plats=L.plats||[],spikes=L.spikes||[],mobs=L.mobs||[],axes=L.axes||[];
+ const fixed=plats.filter(pl=>pl&&!pl.mv&&pl.kind!=='fall'&&pl.w>=90);
+ /* redan på fast mark utan plattform ovanför/spikar: ligg kvar exakt
+    (regeln ska vara idempotent när den körs igen vid banstart) */
+ const cur=fixed.find(pl=>target>=pl.x+20&&target<=pl.x+pl.w-50&&
+  (!L.goal||target<L.goal-100)&&
+  !plats.some(q=>q!==pl&&target+14>q.x&&target+14<q.x+q.w&&q.y<pl.y-10)&&
+  !spikes.some(q=>target+28>q.x&&target<q.x+q.w&&Math.abs(q.y-pl.y)<40));
+ if(cur)return Math.round(target);
+ /* fast mark föredras, men inte till priset av en checkpoint långt
+    från sin plats i banan: icke-mark får 300 px avståndspåslag */
+ const score=pl=>{const d=target<pl.x?pl.x-target:target>pl.x+pl.w?target-(pl.x+pl.w):0;
+  return d+(pl.kind==='mark'?0:300)};
+ const cand=fixed.slice().sort((a,b)=>score(a)-score(b));
+ const bestScore=cand.length?score(cand[0]):0;
+ /* monster/yxa-undvikande får flytta checkpointen högst ~450 px extra;
+    annars vinner närmaste fasta mark (respawn har 1 s osårbarhet) */
+ for(const strict of[2,1,0])for(const pl of cand){
+  if(strict>0&&score(pl)>bestScore+450)continue;
+  const lo=Math.max(pl.x+30,minX);
+  let hi=pl.x+pl.w-60;
+  if(L.goal)hi=Math.min(hi,L.goal-160); /* aldrig förbi målet */
+  if(hi<lo)continue;
+  const tries=[clamp(target,lo,hi),lo,hi];
+  for(let cx=lo;cx<=hi;cx+=20)tries.push(cx);
+  tries.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target));
+  for(const cx of tries){
+   const overhead=plats.some(q=>q!==pl&&cx+14>q.x&&cx+14<q.x+q.w&&q.y<pl.y-10);
+   const spiked=spikes.some(q=>cx+28>q.x&&cx<q.x+q.w&&Math.abs(q.y-pl.y)<40);
+   if(overhead||spiked)continue;
+   if(strict>=1&&mobs.some(m=>cx+14>m.a-50&&cx+14<m.b+50&&Math.abs(m.y-pl.y)<60))continue;
+   if(strict>=2&&axes.some(a=>Math.abs(cx+14-a.x)<90))continue;
+   return Math.round(cx)}}
+ return null}
+function pvFixCps(L){
+ if(!L||!Array.isArray(L.cps))return L?L.cps:[];
+ let prev=-1e9;
+ L.cps=L.cps.slice().sort((a,b)=>a-b).map(cx=>{
+  const fixed=pvCpSpot(L,cx,prev+300);
+  const out=fixed==null?cx:fixed;prev=out;return out});
+ return L.cps}
+PV.fixCps=pvFixCps;
 function genLevel(cfg){
  const rnd=pvRng(cfg.seed),diff=cfg.diff,P=[],nodes=[];
  const add=(x,y,w,h,kind,mv)=>{const pl={x,y,w,h,kind:kind||'sten'};
@@ -106,10 +158,9 @@ function genLevel(cfg){
   else add(nx,y,w,22,kinds[i%kinds.length]);
   x=nx+nodes[nodes.length-1].w}
  add(cfg.len-1300,470,1300,90,'mark');
- /* checkpoints på närmaste plattform vid 30/58/85 % */
- const cps=[.3,.58,.85].map(f=>{const tx=cfg.len*f;
-  let best=nodes[1];for(const pl of nodes)if(Math.abs(pl.x-tx)<Math.abs(best.x-tx))best=pl;
-  return best.x+30});
+ /* checkpoints vid 30/58/85 % — flyttas till fast mark av pvFixCps
+    nedan (aldrig rörlig/fallande plattform, Robin 11:19) */
+ const cps=[.3,.58,.85].map(f=>Math.round(cfg.len*f));
  const spikes=[],axes=[],rocks=[],mobs=[],chests=[];
  nodes.forEach((pl,j)=>{if(j<2||j>=nodes.length-1)return;
   const cx=pl.x+pl.w/2;
@@ -128,10 +179,11 @@ function genLevel(cfg){
   const sy=Math.max(120,base.y-152);
   P.push({x:base.x+16,y:sy,w:124,h:18,kind:'tra'});
   chests.push({id:cfg.id+(k+1),x:base.x+78,y:sy-38})});
- return{id:cfg.id,n:cfg.n,len:cfg.len,goal:cfg.len-520,spawn:{x:80,y:400},
+ const L={id:cfg.id,n:cfg.n,len:cfg.len,goal:cfg.len-520,spawn:{x:80,y:400},
   plats:P,spikes,axes,rocks,mobs,cps,chests,
   falls:cfg.theme.falls?[.18,.47,.76].map(f=>Math.round(cfg.len*f)):[],
   theme:cfg.theme,intro:cfg.intro,outro:cfg.outro};
+ pvFixCps(L);return L;
 }
 const TH={
  skog:{sky:['#1d3a4a','#3d6b5a','#9fc98a'],sun:'#fff0b4',layer:['#2c4f4a','#23443a','#183528'],top:'#6fae4e',top2:'#a8e07c',body:'#4d5a42',accent:'#a5d477',part:'255,238,150',mob:'#3f6b35',falls:1,kinds:['sten','ruin','tra']},
@@ -211,6 +263,7 @@ PV.importLevel=function(o){if(!o||!Array.isArray(o.plats)||!o.plats.length)retur
  const L=Object.assign({id:'custom',n:'Egen bana',len:3000,goal:2600,spawn:{x:80,y:400},
   spikes:[],axes:[],rocks:[],mobs:[],cps:[],chests:[],falls:[]},o);
  L.plats=L.plats.map(q=>Object.assign({h:22,kind:'sten'},q));
+ pvFixCps(L); /* checkpoint aldrig på rörlig/fallande mark (Robin 11:19) */
  L.theme=L.theme||TH.skog;L.intro=L.intro||['Egen bana'];L.outro=L.outro||[];
  LEVELS.push({id:L.id,n:L.n,custom:1,make:()=>JSON.parse(JSON.stringify(L))});
  pvEnter(LEVELS.length-1);return true};
@@ -246,7 +299,7 @@ function pvEnter(idx){if(!hero)return;
  if(PV.on&&typeof idx!=='number')return;
  const keepInst=PV.on?PV.inst:'';
  if(!PV.on)PV.ret={x:P.x,y:P.y};
- PV.on=true;PV.levelIdx=li;PV.level=LEVELS[li].make();
+ PV.on=true;PV.levelIdx=li;PV.level=LEVELS[li].make();pvFixCps(PV.level);
  PV.level.idx=li;
  PV.t=0;PV.deaths=0;PV.cp=0;PV.done=false;PV.winT=0;PV.reward=null;PV.ghostRec=[];PV.ghostT=0;
  /* multiplayer: samma instans-id för hela partyt (som raid), solo = eget id;
@@ -435,8 +488,12 @@ function pvSay(s){PV.msg=s;PV.msgT=2.2}
 function pvRespawn(){const p=PV.p,L=PV.level;
  const cx=PV.cp>0?L.cps[PV.cp-1]:L.spawn.x;
  p.x=cx;p.y=300;
- let gy=1e9;for(const pl of L.plats){if(pl.gone)continue;const px=pl.cx!=null?pl.cx:pl.x,py=pl.cy!=null?pl.cy:pl.y;
-  if(cx+14>px&&cx+14<px+pl.w&&py<gy)gy=py}
+ let gy=1e9; /* landa aldrig på rörlig/fallande plattform om fast mark finns under */
+ for(const pass of[0,1]){for(const pl of L.plats){if(pl.gone)continue;
+   if(pass===0&&(pl.mv||pl.kind==='fall'))continue;
+   const px=pl.cx!=null?pl.cx:pl.x,py=pl.cy!=null?pl.cy:pl.y;
+   if(cx+14>px&&cx+14<px+pl.w&&py<gy)gy=py}
+  if(gy<1e9)break}
  if(gy<1e9)p.y=gy-p.h-6;
  p.vx=p.vy=0;p.jumps=0;p.inv=1;p.dead=0;
  for(const pl of L.plats)if(pl.kind==='fall'){pl.fall=0;pl.fallY=0;pl.gone=0}

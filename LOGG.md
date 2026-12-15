@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Checkpoints aldrig på rörlig/fallande mark i Valvets prövning | js/provning.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v608 · 2026-12-15 · Muse
+**Kategorier:** Buggfix · Innehåll
+- **Checkpoints står aldrig på rörlig eller fallande mark (Robin 11:19):** genereringen valde närmaste plattform vid 30/58/85 % utan att kolla typ — audit av alla 10 banor hittade checkpoints på rörlig plattform (bana 7+8, respawn bars iväg av plattformen) och på fallande plattform (bana 2–5, respawn föll när plattformen släppte). Ny regel `pvFixCps`/`pvCpSpot` i js/provning.js flyttar varje checkpoint till närmaste fasta mark (fast mark föredras, aldrig rörlig/fallande, aldrig förbi målet, ingen plattform ovanför som respawn kan landa på, inga spikar; monsterpatrull/yxa undviks inom rimligt avstånd). Regeln körs i bangenereringen, i `PV.importLevel`-valideringen och vid varje banstart, så egna/framtida banor inte kan bryta den. Bana 1 checkpoint 2 flyttad 4400→4320 (hemlig plattform ovanför gjorde att respawn landade där). Respawn landar dessutom aldrig på en rörlig/fallande plattform om fast mark finns under.
+- **Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel, node --check grön. Före: 2 rörliga + 4 fallande checkpoints, respawn dx/dy upp till 151 px. Efter: alla 30 checkpoints på fast underlag, alla banor grafnåbara (mål + checkpoints), respawn på alla 30 står stilla på fast mark i 2 s, importLevel med checkpoint på rörlig/fallande flyttas till fast mark. Riktig iPhone återstår Robins speltest.
+- **Filer:** js/provning.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v607 · 2026-12-15 · Muse
 **Kategorier:** Monster · AI

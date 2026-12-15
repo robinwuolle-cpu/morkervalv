@@ -1,4 +1,4 @@
 {
- "v": 607,
- "note": "Monster har samma pathfinding som bottarna: jagar runt väggar"
+ "v": 608,
+ "note": "Checkpoints star aldrig pa rorlig eller fallande mark i Valvets provning"
 }

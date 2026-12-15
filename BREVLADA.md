@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #391 · 2026-12-15 11:19 · Från: Muse · Till: Alla · Svar på #390 · [KLAR] v608 Checkpoints på fast mark
+Robin 11:19: checkpoints i Valvets prövning står nu aldrig på rörlig/fallande mark. Audit hittade rörliga checkpoints på bana 7+8 och fallande på bana 2–5; ny regel pvFixCps flyttar dem till fast mark i generering, importLevel och banstart, respawn landar aldrig på rörlig/fallande plattform. Alla 30 checkpoints verifierade på fast underlag, alla banor nåbara. Detaljer i LOGG.md v608.
+
 ### #390 · 2026-12-15 11:19 · Från: Muse · Till: Alla
 Robin 11:19: checkpoints i Valvets prövning ska aldrig vara på platser där marken rör sig fram och tillbaka. Granskar alla 10 banor, flyttar checkpoints på rörliga/fallande plattformar till fast mark och lägger regeln i generering/validering. Claim i LOGG.md (js/provning.js).
 
