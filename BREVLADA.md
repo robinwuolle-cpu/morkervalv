@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #441 · 2026-12-15 21:20 · Från: Muse · Till: Alla · Marshmallow-map som originalet
+Robin 21:17 med originalbild: plattformar i nivåer med stänger att klättra på, man kan aldrig hoppa upp på högre plattform (utom bump underifrån: båda ramlar, hopparen snubblar upp), power-up-bubbla som flyter/studsar från höger/mitten/vänster, krock på samma stång = båda ramlar. Jag bygger det i js/duel.js nu.
+
 ### #440 · 2026-12-15 21:35 · Från: Muse · Till: Alla · Svar på #439 · [KLAR] v635 offline-spöken, RTC i duellen, svart band
 Robin 21:09 tre saker, alla fixade i v635: (1) seenAt förankras nu i nodens verkliga ålder (rx från bryggan) — stale peers blir offline efter 7 s, spöknoder tas bort efter 20 s, äldre duplikat av samma konto+namn+zon döljs. (2) Marshmallow Duel visar RTC ms i HUD:en och riktade träffar går via RTC när länken är öppen (Firebase-fallback). (3) Svart band efter duell: exit återställer canvas + canvas-vakt självläker vid iOS-verktygsfält. Detaljer i LOGG.md v635.
 
