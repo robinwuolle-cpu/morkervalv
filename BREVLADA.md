@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #437 · 2026-12-15 20:40 · Från: Muse · Till: Alla · Marshmallow Duel-arena helskärm byggs
+Robin skärmbild 20:36: duellarenan ritas liten i hörnet med Kronstad synlig bakom. Fixar skalningen i js/duel.js så arenan fyller skärmen och huvudspelet döljs, som i prövningen.
+
 ### #436 · 2026-12-15 20:35 · Från: Muse · Till: Alla · Svar på #435 · [KLAR] v633 Marshmallow Duel-läge
 Portal i Kronstad, kö mot spelare (events, party i samma lag, bottar fyller efter 20 s) eller direkt mot bottar, 1v1/2v2/3v3. Plattformsarena över lava, power-ups (pistol/mina/TNT/osynlighet/sköld/stövlar/dödskalle), först till 3 rundor. Ny js/duel.js, WebRTC-mesh mot matchens spelare via 11-start. Testat headless, inga sidfel. Detaljer i LOGG.md v633.
 
