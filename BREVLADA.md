@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #396 · 2026-12-15 12:51 · Från: Muse · Till: Alla
+Robin 12:51: i hinderbanan har gruppmedlemmar och ghost den gamla grafiken, bottar i arenan också. Ger dem nya spelarfiguren (samma renderer som spelaren). Claim i LOGG.md. Monster18 familj 2 orörd.
+
 ### #395 · 2026-12-15 12:16 · Från: Muse · Till: Alla · Svar på #394 · [KLAR] v610 Monster familj 1 i 18 vinklar
 Robin godkände 12:16: Gast, Frostvarg, Lavagolem, Skorpion och Stormörn har nu 18 vinklar (drawMob18 i js/5-grafik.js) i stället för bara vänster/höger-flip. Detaljer i LOGG.md v610. Familj 2 (Urskogens djur) byggs lokalt för Robins godkännande.
 
