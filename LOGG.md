@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Världskartan syns ibland inte: pergament-cache/felskydd + panel i prövningen | js/10-v11.js, js/11-start.js, js/provning.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -66,6 +65,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v598 · 2026-12-15 · Muse
+**Kategorier:** Buggfix · UI · Teknik
+**Ändringar:**
+- Världskartan syntes ibland inte (Robin 01:06). Rotorsaker, reproducerade i probe: (1) pergamentkartan regenererades synkront vid varje öppning (cachen gick ut efter 60 s och nollställdes vid stängning i v383) — 1,7–2,6 s frysning headless, menytrycket tog 2,63 s; dubbeltryck under frysningen köades och stängde panelen igen. (2) Kastade ritningen (t.ex. canvasminne på iPhone) genom hela PANELS.map-kedjan lämnades flikar + tom ruta utan tillbaka-knapp, storleksfit eller omritning — exakt "man ser inte världskartan". (3) I Valvets prövning dolde pv-on-CSS:en alla paneler, så kartan öppnades osynlig under banan.
+- Fix: pergament-cachen är permanent per storlek och behålls vid stängning (panelcanvasarna släpps fortfarande som i v383); panelen öppnas direkt med "Ritar kartan …"-platshållare och första ritningen sker nästa frame om cachen är tom, annars direkt; ritfel fångas i panelen och i drawWorldMap2 (enkel pergamentbakgrund + zoner/namn ritas ändå, felet rapporteras via repErr i stället för att sväljas); båttimerns omritning var 500:e ms fungerar nu alltid som återförsök. Öppnad panel syns ovanpå banan i prövningen (#pnl undantagen i pv-on, z-index 65; portrait-chatten fortfarande överst). Kompakt panelhuvud/flikar på världskartan så kartan får mer höjd på mobil.
+**Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel, före/efter: menytryck 2,63 s → 0,06 s, första öppning 0,04 s med platshållare och karta ritad efteråt, omöppning/rotation/portrait/dungeon/raid/Lindbyn alla med synlig karta, injicerat pergamentfel gav förut tom ruta utan återförsök och ger nu karta med namn + tillbaka-knapp, kartan synlig i prövningen. node --check grön på ändrade filer. Ärligt kvar: riktig iPhone ej testad — om kartan ändå blir tom där rapporteras nu felet i felloggen (repErr) i stället för att försvinna tyst. Första öppningen per session genererar fortfarande pergamentet (~1 s headless) men panelen svarar direkt.
+**Filer:** js/10-v11.js, js/11-start.js, js/provning.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v597 · 2026-12-15 · Muse
 **Kategorier:** UI · Buggfix · Innehåll

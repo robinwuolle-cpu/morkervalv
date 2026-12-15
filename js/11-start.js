@@ -4122,7 +4122,14 @@ useRacial=function(){};
 /* ---------- v377 världskartan (Robin 11:45): visa hela världen på alla skärmar + tillbaka-knapp till zonen ----------
    Canvasen fick tidigare sin storlek via object-fit/max-height:100dvh, som äldre Safari inte klarar för <canvas> –
    kartan blev för stor och kapades. Nu räknas storleken ut i px så hela världen alltid ryms. */
-{const _m=PANELS.map;PANELS.map=function(T2){_m.apply(this,arguments);if(mapTab!=='varld')return;try{
+{if(!document.getElementById('mapWorldCss')){const st=document.createElement('style');st.id='mapWorldCss';
+ st.textContent='.panel.mapWorld header{margin-bottom:2px}.panel.mapWorld header h2{font-size:17px}'
+ +'.panel.mapWorld .x{width:36px;height:36px}.panel.mapWorld .tabs{margin-bottom:4px}'
+ +'.panel.mapWorld .tabs button{min-height:34px;font-size:13px}';
+ document.head.append(st)}
+const _m=PANELS.map;PANELS.map=function(T2){_m.apply(this,arguments);
+ try{pnl.classList.toggle('mapWorld',mapTab==='varld')}catch(e){}
+ if(mapTab!=='varld')return;try{
  const c=pnlB.querySelector('canvas');if(!c)return;
  const back=Bt('← '+(ZN[Z.z]||'Zonen'),()=>{mapTab='zon';renderPnl()});back.title='Tillbaka till zonen du är i';const tb=pnlB.querySelector('.tabs');if(tb){back.style.marginLeft='auto';tb.append(back)}else c.before(back);
  const hint=c.nextElementSibling;if(hint&&innerHeight<560)hint.remove();
@@ -4133,10 +4140,13 @@ useRacial=function(){};
 /* ---------- v383 karta fryser skärmen på iPhone (Robin 14:06): kartans canvasar (värld 1040x780 +
    pergament-cache + zon 640x640) låg kvar i den dolda panelen efter stängning och höll canvasminne;
    Safari kan då rensa spelcanvasens backing store -> frusen bild tills rotation tvingade resize().
-   Nu släpps kartcanvasarna vid stängning och spelcanvasen allokeras om, som vid rotation. ---------- */
-{const _cp=closePnl;closePnl=function(){const wasMap=pnlK==='map';_cp.apply(this,arguments);if(!wasMap)return;
+   Nu släpps kartcanvasarna vid stängning och spelcanvasen allokeras om, som vid rotation.
+   v598: pergament-cachen (WMP) behålls däremot — att nollställa den gjorde att
+   varje öppning regenererade pergamentet synkront med frysning/tom karta som följd. */
+{const _cp=closePnl;closePnl=function(){const wasMap=pnlK==='map';_cp.apply(this,arguments);
+ try{pnl.classList.remove('mapWorld')}catch(e){}
+ if(!wasMap)return;
  try{pnlB.replaceChildren()}catch(e){}
- try{WMP=null}catch(e){}
  requestAnimationFrame(()=>{try{resize()}catch(e){}try{if(typeof fitHud==='function')fitHud()}catch(e){}})}}
 
 /* ---------- v384 PvE-arena: oändlig stege (Robin 14:13) ----------

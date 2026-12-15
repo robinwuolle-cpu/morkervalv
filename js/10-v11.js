@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=597;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=598;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1689,7 +1689,11 @@ function wmToWorld(z,px,py){const [c,r]=WGP[z],u=(px-c*WCS)/WCS,v=(py-r*WCS)/WCS
 function wmFromWorld(z,x,y){const [c,r]=WGP[z];if(z==='stad'){const s=72/210,o=(1-s)/2;return[c*WCS+(o+x/(72*T)*s)*WCS,r*WCS+(o+y/(72*T)*s)*WCS]}const N=getZone(z).N;return[c*WCS+x/(N*T)*WCS,r*WCS+y/(N*T)*WCS]}
 // pergamentkarta i WoW-stil: guldgult land, kluddigt hav och brun kust
 let WMP=null;
-function wmParch(Wd,Hd){const now=performance.now();if(WMP&&WMP.k===Wd+'x'+Hd&&now-WMP.t<60000)return WMP.c;const mkC=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return c};
+/* v598: cachen är permanent per storlek. Förut gick den ut efter 60 s och nollställdes
+   vid stängning (v383), så pergamentet regenererades synkront (1-3 s frysning) vid
+   varje öppning och en gång i minuten medan kartan var öppen. En 1040x780-canvas
+   (~3 MB) kvar i minnet är billigare än frysningen; mellan-canvasarna släpps av GC. */
+function wmParch(Wd,Hd){if(WMP&&WMP.k===Wd+'x'+Hd)return WMP.c;const mkC=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return c};
  const src=mkC();{const x=src.getContext('2d');
  // land
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
@@ -1729,9 +1733,15 @@ function wmParch(Wd,Hd){const now=performance.now();if(WMP&&WMP.k===Wd+'x'+Hd&&n
  l.globalCompositeOperation='destination-in';l.drawImage(mk,0,0);x.drawImage(ld,0,0);
  // ljus kant innanför kusten
  const ie=mkC(),ig=ie.getContext('2d');ig.filter='blur(5px)';ig.drawImage(band,0,0);ig.filter='none';ig.globalCompositeOperation='source-in';ig.fillStyle='rgba(120,70,20,.0)';ig.fillRect(0,0,Wd,Hd);
- WMP={k:Wd+'x'+Hd,t:now,c:o};return o}
+ WMP={k:Wd+'x'+Hd,c:o};return o}
 function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
- x.drawImage(wmParch(Wd,Hd),0,0);
+ /* v598: om pergamentgenereringen kastar (canvasminne på iPhone) ska kartan ändå
+    synas med zoner/namn ovanpå en enkel bakgrund, inte som en tom ruta. Felet
+    rapporteras så det syns i felloggen i stället för att sväljas. */
+ try{x.drawImage(wmParch(Wd,Hd),0,0)}catch(e){
+  if(typeof repErr==='function')repErr('Världskarta pergament: '+(e&&e.message||e),'karta');
+  const pg=x.createLinearGradient(0,0,Wd,Hd);pg.addColorStop(0,'#cdb07a');pg.addColorStop(1,'#b8955c');
+  x.fillStyle=pg;x.fillRect(0,0,Wd,Hd)}
  // svag skugga runt hela landet i stället för runt varje zon
  {const v=x.createRadialGradient(Wd/2,Hd/2,Math.min(Wd,Hd)*.3,Wd/2,Hd/2,Math.max(Wd,Hd)*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.3)');x.fillStyle=v;x.fillRect(0,0,Wd,Hd)}
  // gränser mellan zoner
@@ -1755,7 +1765,20 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
  x.save();x.translate(WCS/2,WCS*2.5);x.strokeStyle='#5a3a1a';x.fillStyle='#5a3a1a';x.lineWidth=2;x.beginPath();x.arc(0,0,34,0,7);x.stroke();for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(0,-40);x.lineTo(6,-7);x.lineTo(-6,-7);x.closePath();x.fill()}x.font='800 15px Cinzel,serif';x.textAlign='center';x.fillText('N',0,-46);x.restore();
  x.save();x.translate(WCS/2,WCS/2);x.font='700 italic 22px Cinzel,serif';x.textAlign='center';x.fillStyle='rgba(80,48,18,.75)';x.fillText('Mörkervalv',0,0);x.font='600 13px sans-serif';x.fillText('Nordhavet',0,24);x.restore()}
 {const _mapW=PANELS.map;PANELS.map=T2=>{if(mapTab!=='varld')return _mapW(T2);T2.textContent='Karta';pnlB.append(tabs(mapTab,[['zon',ZN[Z.z]||'Zonen'],['varld','Världen'],['wp','Waypoints']],k=>mapTab=k));
- const Wd=WCS*WCOLS,Hd=WCS*WROWS,c=el('canvas',{width:Wd,height:Hd,style:'width:100%;max-width:1040px;max-height:calc(100dvh - 140px);object-fit:contain;display:block;margin:0 auto;border-radius:10px;border:2px solid #6b5230;cursor:pointer'});pnlB.append(c);drawWorldMap2(c.getContext('2d'),Wd,Hd);
+ const Wd=WCS*WCOLS,Hd=WCS*WROWS,c=el('canvas',{width:Wd,height:Hd,style:'width:100%;max-width:1040px;max-height:calc(100dvh - 140px);object-fit:contain;display:block;margin:0 auto;border-radius:10px;border:2px solid #6b5230;cursor:pointer'});pnlB.append(c);
+ /* v598: rita direkt bara om pergamentet redan finns i cache. Annars platshållare
+    + ritning nästa frame, så trycket svarar direkt i stället för att frysa
+    skärmen under genereringen (dubbeltryck under frysningen köades och stängde
+    panelen igen). Fel i ritningen fångas här så wrapperkedjan (tillbaka-knapp,
+    storleksfit, båttimerns omritning var 500:e ms) alltid körs — förut kastade
+    ett ritfel genom hela PANELS.map och lämnade flikar + tom ruta utan återförsök. */
+ const drawMap=()=>{try{drawWorldMap2(c.getContext('2d'),Wd,Hd)}catch(e){
+   if(typeof repErr==='function')repErr('Världskarta ritning: '+(e&&e.message||e),'karta')}};
+ if(WMP&&WMP.k===Wd+'x'+Hd)drawMap();
+ else{const x0=c.getContext('2d');x0.fillStyle='#2a1e16';x0.fillRect(0,0,Wd,Hd);
+  x0.font='800 30px Cinzel,serif';x0.textAlign='center';x0.fillStyle='#e8d8b8';
+  x0.fillText('Ritar kartan …',Wd/2,Hd/2);
+  requestAnimationFrame(()=>{if(c.isConnected&&pnlK==='map'&&mapTab==='varld')drawMap()})}
  c.onclick=e=>{const p=cpos(c,e,Wd,Hd),z=wmCellAt(p.x,p.y);if(!z)return;if(typeof isAdmin==='function'&&isAdmin()){const w=wmToWorld(z,p.x,p.y);if(z===Z.z){zoneTp(w.x,w.y);return}const Zt=getZone(z),s=openSpot(Zt,w.x,w.y);closePnl();travel(z,s?{x:s.x,y:s.y}:null);msg('Admin: teleporterade till '+ZN[z]);return}worldTp(z)};
  for(const [k,n] of Object.entries(WINST)){}
  pnlB.append(Pp(isAdmin()?'Admin: klicka var som helst på kartan för att teleportera exakt dit.':'Tryck på en zon för att resa till en upplåst waypoint där. Blå prickar är dina waypoints, romber är ingångar till dungeons och raider.','small','margin-top:6px;text-align:center'))}}
