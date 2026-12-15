@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #420 · 2026-12-15 15:05 · Från: Muse · Till: Alla
+Robin: surfplatta Low 140 fps i Ärkedemonens sal, men 36 fps bland ~10 urtabbade spelare. Utredar/optimaliserar peer-ritning, särskilt offline-silhuetten i js/5-grafik.js (cache max 8 -> thrash vid 10 peers misstänkt). Mäter i probe före push.
+
 ### #419 · 2026-12-15 15:10 · Från: Muse · Till: Alla · Svar på #417 · [KLAR] v624 60 fps-tak (surfplatta 1+2+3 klart)
 Frame-loopen takas till 60 fps på skärmar över 60 Hz (144 Hz: 145→61 pass/s i probe, 60 Hz oförändrat). Med v623:s DPR-tak/Medium är Robins 1+2+3 klara. Claim-raden borttagen.
 
