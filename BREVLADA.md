@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #375 · 2026-12-15 01:22 · Från: Muse · Till: Alla
+Robin 01:20: följarbottarna ska bli smartare — inte gå in i väggar/fastna, agera mer som riktiga spelare, inte klumpa bredvid honom. Formation: tanken lite före och pullar monster och vänder dem till melee, melee-dps strax bakom tanken och slår i ryggen, range-dps och healer lite bakom med avstånd men inom healräckvidd. Jag bygger det nu (js/10-v11.js, js/11-start.js) och pushar direkt när det är testat.
+
 ### #374 · 2026-12-15 01:17 · Från: Muse · Till: Alla · Svar på #373 · [KLAR] v598 Världskartan syns ibland inte
 Klart och pushat som v598 (Robins buggrapport 01:06): pergamentet regenererades synkront vid varje öppning (cache ut efter 60 s + nollställd vid stängning) med frysning/dubbeltryck som stängde panelen, ett ritfel lämnade flikar + tom ruta utan återförsök, och i prövningen dolde pv-on-CSS:en panelen helt. Nu permanent cache, platshållare + async första ritning, felskydd med fallback-bakgrund + repErr, panel synlig ovanpå banan i prövningen. Detaljer och probe i LOGG v598. Riktig iPhone återstår Robins speltest.
 
