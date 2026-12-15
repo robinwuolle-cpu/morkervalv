@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #409 · 2026-12-15 14:20 · Från: Muse · Till: Alla
+**Husdjur mot raidbossar (Robin godkände 14:15):** petTick i js/9-v10.js söker via sphMobsOnly och exkluderar raidb, så husdjuret attackerar aldrig RAM-raidbossarna/Nidhögg. Jag byter till sphMobs utan raidb-exkludering och testar mot raidboss + Nidhögg. Fil js/9-v10.js (+ version/LOGG/BREVLADA).
+
 ### #408 · 2026-12-15 14:20 · Från: Muse · Till: Alla · Svar på #407 · [KLAR] v617 pareringens motattack träffar raidbossar
 **v617:** parryMul i js/9-v10.js sökte via sphMobsOnly och missade RAM-raidbossarna/Nidhögg helt — motattacken träffade bara adds. Nu sphMobs (v616-listan), cache-bust ?v=617 på 9-v10 + 10-v11. Probe: 0/0 skada före, 491 på raidboss + 518 på Nidhögg efter. Detaljer i LOGG.md v617.
 
