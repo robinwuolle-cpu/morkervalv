@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Dataminskning 2+3+4 (Robin valde 14:34): smalare/långsammare global beacon, auktionshus-lyssnare bara panel/Kronstad, lk i smala zonpaketet bara vid ändring — tre delversioner | firebase-bridge.js, js/3-strid.js, js/7-v6.js, js/10-v11.js, index.html, test.html | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v620 · 2026-12-15 · Muse
+**Kategorier:** Prestanda · Synk
+- **Dataminskning steg 2/3: global beacon smalare och långsammare (Robin valde 2+3+4 14:34):** beacon i rooms/main skrivs nu varannan sekund i stället för 2 ggr/s, och inspect-data (iv, utrustningslistan) följer bara med var 10:e sekund i stället för varje sekund. Beacon-paketet plockar bara fälten online-lista/grupp/klan/äldre klienter behöver; lk tas ur senast sedda utseende så beacon aldrig skriver över nyare lk från zonpaketet (stealth/away). Zonpaketen (33 ms) orörda. lastPres slår nu ihop senaste fulla paket med smala, så meWrite aldrig skriver över beacon/zonnod med ett smalt paket utan namn.
+- **Att veta:** Probe headless mock, 10 s rörelse i vildzon före/efter: beacon 565 → 197 B/s (−65 %), skrivningar 25 → 10, iv i beacon 5 → 1 per 10 s; zonpaket oförändrade. Inga sidfel, node --check grön. Pris: online-lista/gruppframes för spelare i andra zoner uppdateras varannan sekund i stället för varje halvsekund, inspect på annan-zon-spelare kan vara upp till 10 s gammal, äldre klienter ser rörelse ryckigare. Claim-raden står kvar — steg 3 (auktionshus-lyssnare) och 4 (lk bara vid ändring) återstår. Riktig multiplayer/iPhone ej testad.
+- **Filer:** firebase-bridge.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v619 · 2026-12-15 · Muse
 **Kategorier:** Grafik · Hunter

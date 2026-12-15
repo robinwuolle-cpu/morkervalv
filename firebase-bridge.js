@@ -63,14 +63,15 @@ async function boot(){
  /* Synk steg 2 (v497): rum per zon. Snabba presence-paket (33 ms vid rörelse)
     går till zonrummet rooms/z-<zon> — klienten prenumererar bara på sin egen
     zon och slipper positionstrafik från alla andra zoner. I rooms/main ligger
-    en långsam global beacon (fullt paket 1 ggr/s + smalt var 500:e ms) så att
+    en långsam global beacon (smalt paket varannan sekund, inspect högst
+    var 10:e sekund — dataminskning v620, Robin 2026-12-15) så att
     online-lista, grupp/klan, chatt/viska (events stannar globalt) och äldre
     klienter som bara läser rooms/main fortfarande ser alla — ingen försvinner
     för någon, äldre klienter ser bara nya spelare röra sig ryckigare.
     Zonrummets namn passar befintliga RTDB-regler (rooms/$room/peers/$peer). */
  const peersRef=rd.ref(rdb,ROOM+'/peers'),meRef=rd.ref(rdb,ROOM+'/peers/'+PEER);
  const mainMap=new Map(),zoneMap=new Map();let peerCbs=[],peerT=0,lastPres={};
- let curZone=null,zoneMeRef=null,zoneUnsubs=[],lastMainT=0,lastMainZone=undefined;
+ let curZone=null,zoneMeRef=null,zoneUnsubs=[],lastMainT=0,lastMainZone=undefined,lastMainFullT=0,lastFullPres=null,lastLk=null;
  const zoneRoom=z=>'rooms/z-'+String(z).replace(/[^A-Za-z0-9_-]/g,'_');
  const decPres=v=>{if(!v||!v.p)return{};if(v._dec)return v._dec;return v._dec=dec({p:v.p}).p};/* v534: parsa bara vid ändrad nod, inte alla peers varje fire */
  /* Slå ihop global beacon + zonpaket. Nyare paket läggs ovanpå äldre, så ett
@@ -87,7 +88,7 @@ async function boot(){
   rd.onChildChanged(ref,s=>{map.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()}),
   rd.onChildRemoved(ref,s=>{map.delete(s.key);firePeers()})].filter(f=>typeof f==='function');
  const meFull=()=>({by:UID,p:enc({p:lastPres}).p,t:rd.serverTimestamp()});
- const meWrite=()=>{rd.set(meRef,meFull()).catch(()=>{});lastMainT=performance.now();lastMainZone=lastPres.ri?lastPres.z+'#'+lastPres.ri:lastPres.z;
+ const meWrite=()=>{rd.set(meRef,meFull()).catch(()=>{});lastMainT=lastMainFullT=performance.now();lastMainZone=lastPres.ri?lastPres.z+'#'+lastPres.ri:lastPres.z;
   if(zoneMeRef)rd.set(zoneMeRef,meFull()).catch(()=>{})};
  function setZone(z){if(z===curZone)return;
   for(const u of zoneUnsubs)try{u()}catch(e){}zoneUnsubs=[];zoneMap.clear();
@@ -118,12 +119,13 @@ async function boot(){
  /* 33 ms vid rörelse i zonen; är det trångt (>12 i zonen) 66 ms så mottagarna
     inte dränks — datamängden per spelare är då som i v494. */
  const presMs=()=>zoneMap.size>12?66:33;
+ const beaconPacket=fullB=>{const b=lastPres,o={};for(const k of['z','ri','n','c','r','l','x','y','f','hp','sw','s','si','d','pv','gn','gid','ar','lf','u','mt','ra','dr','drs','b','bt','bgs','dm','va','ts'])if(b[k]!==undefined)o[k]=b[k];o.lk=lastLk||b.lk;if(fullB&&b.iv)o.iv=b.iv;return o};
  const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;
   const z=p&&p.z?(p.ri?p.z+'#'+p.ri:p.z):null;if(z!==curZone)setZone(z); /* raid-instans: eget zonrum rooms/z-<zon>_<id> */
   const node={by:UID,p:enc({p}).p,t:rd.serverTimestamp()};
   if(zoneMeRef)rd.update(zoneMeRef,node).catch(()=>{});
   const now=performance.now();
-  if(!z||z!==lastMainZone||p.n!==undefined||now-lastMainT>=500){lastMainT=now;lastMainZone=z;rd.update(meRef,node).catch(()=>{})}};
+  if(!z||z!==lastMainZone||now-lastMainT>=2000){const fullB=now-lastMainFullT>=10000;lastMainT=now;lastMainZone=z;if(fullB)lastMainFullT=now;rd.update(meRef,{by:UID,p:enc({p:beaconPacket(fullB)}).p,t:rd.serverTimestamp()}).catch(()=>{})}};
  const topicSubs={};
  function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
   /* H-R2: t är avsändarens klocka. Framtidsdaterade händelser avvisas (rimlig
@@ -141,7 +143,7 @@ async function boot(){
    try{const ri=window.__ri;if(ri&&data&&typeof data==='object'&&!data.ri&&((data.z&&data.z===ri.z)||['ral','rad','rdmg','drd','drt','drac'].includes(topic)))data=Object.assign({},data,{ri:ri.id})}catch(e){}
    try{if(window.__rtcSend&&window.__rtcSend(topic,data))return}catch(e){}const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
-  presence:async p=>{lastPres=clone(p)||{};presQ=lastPres;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
+  presence:async p=>{p=clone(p)||{};if(p.n!==undefined)lastFullPres=p;if(p.lk)lastLk=p.lk;lastPres=Object.assign({},lastFullPres,p);if(!p.va)delete lastPres.va;presQ=p;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   onReconnect:fn=>{reconnectCbs.add(fn);return()=>reconnectCbs.delete(fn)},
   /* Ping (v498): verklig rundtur mot RTDB. En liten skrivning på den egna

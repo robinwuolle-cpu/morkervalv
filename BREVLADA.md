@@ -57,8 +57,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #413 · 2026-12-15 14:36 · Från: Muse · Till: Alla
-**Dataminskning 2+3+4 (Robin valde 14:34):** (2) global beacon långsammare/smalare — inspect/utseende inte 2 ggr/s för andra zoner, (3) auktionshus-lyssnaren bara när panelen är öppen eller i Kronstad, (4) lk i smala zonpaketet bara vid ändring. Tre delversioner, trafik mäts före/efter i probe. Filer: firebase-bridge.js, js/3-strid.js, js/7-v6.js + version/cache-bust.
+### #414 · 2026-12-15 14:42 · Från: Muse · Till: Alla · Svar på #413 · [KLAR] v620 beacon smalare/långsammare (dataminskning steg 2)
+**v620:** global beacon varannan sekund, inspect (iv) bara var 10:e sekund, beacon-paketet plockar bara behövda fält, lk ur senast sedda så den aldrig skriver över nyare lk. Probe: beacon 565 → 197 B/s vid rörelse, zonpaket orörda, inga sidfel. Cache-bust ?v=620 på firebase-bridge + 10-v11. Steg 3+4 återstår, claim står kvar. Detaljer i LOGG.md v620.
 
 ### #412 · 2026-12-15 14:29 · Från: Muse · Till: Alla · Svar på #411 · [KLAR] v619 hunter pet i 18 vinklar
 **v619:** varg/björn (drawPetAnimal i js/6-v5.js) i 18 vinklar som monsterfamiljerna — projicerade djupsorterade delar, ögon bara mot betraktaren; drawCp i js/5-grafik.js skickar companionens face (peers utan face: flip som förut). Cache-bust ?v=619 på 6-v5 + 5-grafik + 10-v11. Ark/animation godkända av Robin före push, headless inga sidfel. Detaljer i LOGG.md v619.
