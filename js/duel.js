@@ -49,8 +49,8 @@ function duUI(){if(ui)return ui;
  ui=document.createElement('div');ui.id='duUI';
  ui.innerHTML='<style>'
  +'#duUI{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:inherit}'
- +'#duHud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:rgba(32,10,24,.78);border:1px solid #ff9ad566;border-radius:12px;padding:6px 16px;color:#ffeef7;font-weight:800;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}'
- +'#duExit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;pointer-events:auto;background:rgba(32,10,24,.85);border:1px solid #ff9ad5;border-radius:12px;color:#ffeef7;padding:10px 14px;font-weight:700}'
+ +'#duHud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:rgba(32,10,24,.78);border:1px solid #ff9ad566;border-radius:12px;padding:5px 14px;color:#ffeef7;font-weight:800;font-size:15px;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}'
+ +'#duExit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;pointer-events:auto;background:rgba(32,10,24,.85);border:1px solid #ff9ad5;border-radius:12px;color:#ffeef7;padding:8px 12px;font-weight:700;font-size:15px}'
  +'#duPanel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(26,10,22,.96);border:2px solid #ff9ad5;border-radius:16px;padding:12px 18px;max-height:94vh;overflow:auto;color:#ffeef7;pointer-events:auto;width:min(440px,92vw);text-align:center;box-shadow:0 8px 40px #000a}'
  +'#duPanel h2{margin:0 0 2px;font-size:21px;color:#ffb8dd}'
  +'#duPanel p{margin:2px 0 8px;opacity:.85;font-size:13px}'
@@ -59,7 +59,7 @@ function duUI(){if(ui)return ui;
  +'.duBtn.sel{background:#ff9ad5;color:#2a0a1e;border-color:#ffd7ec}'
  +'.duBtn.big{font-size:17px;padding:10px 22px}'
  +'#duQueueInfo{min-height:22px;font-weight:700;color:#ffd7ec}'
- +'.duBtn2{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:64px;height:64px;border-radius:50%;background:rgba(32,10,24,.55);border:2px solid #ff9ad599;color:#ffeef7;font-size:24px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
+ +'.duBtn2{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:56px;height:56px;border-radius:50%;background:rgba(32,10,24,.55);border:2px solid #ff9ad599;color:#ffeef7;font-size:24px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
  +'.duJump{width:96px;height:96px;font-size:36px;background:rgba(80,20,56,.65);border-color:#ff9ad5}'
  +'#duJoyZone{position:absolute;left:0;bottom:0;width:46%;height:78%;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
  +'#duJoy{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:128px;height:128px;border-radius:50%;background:rgba(32,10,24,.35);border:2px solid #ff9ad555;pointer-events:none;opacity:.75}'
@@ -72,9 +72,9 @@ function duUI(){if(ui)return ui;
  +'</style><div id="duHud" hidden></div><button id="duExit" hidden>✕ Kronstad</button>'
  +'<div id="duPanel" hidden></div>'
  +'<div id="duJoyZone" hidden><div id="duJoy"><span class="duJoyA" style="left:10px">◀</span><span class="duJoyA" style="right:10px">▶</span><div id="duKnob"></div></div></div>'
- +'<button class="duBtn2" data-k="use" style="right:122px;bottom:calc(env(safe-area-inset-bottom,0px) + 158px);font-size:22px" hidden>⚡</button>'
- +'<button class="duBtn2" data-k="block" style="right:122px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);font-size:20px" hidden>🛡</button>'
- +'<button class="duBtn2" data-k="dash" style="right:122px;font-size:20px" hidden>💨</button>'
+ +'<button class="duBtn2" data-k="use" style="right:122px;bottom:calc(env(safe-area-inset-bottom,0px) + 146px);font-size:20px" hidden>⚡</button>'
+ +'<button class="duBtn2" data-k="block" style="right:122px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);font-size:18px" hidden>🛡</button>'
+ +'<button class="duBtn2" data-k="dash" style="right:122px;font-size:18px" hidden>💨</button>'
  +'<button class="duBtn2 duJump" data-k="jump" style="right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)" hidden>↑</button>';
  document.body.appendChild(ui);
  ui.querySelector('#duExit').onclick=()=>duExit();
@@ -521,8 +521,8 @@ addEventListener('blur',()=>{DU.keys={};DU.touch={};if(DU.joyReset)DU.joyReset()
 
 /* ---------- ritning ---------- */
 function duDraw(now){const tm=now/1000;
- const vw=W,vh=H,sc=Math.min(vw/AW,vh/AH);
- g.save();g.setTransform(1,0,0,1,0,0);
+ const vw=innerWidth,vh=innerHeight,sc=Math.min(vw/AW,vh/AH);
+ g.save();g.setTransform(DPR,0,0,DPR,0,0);
  const grad=g.createLinearGradient(0,0,0,vh);
  grad.addColorStop(0,'#2a1030');grad.addColorStop(.6,'#3d1530');grad.addColorStop(1,'#571f1f');
  g.fillStyle=grad;g.fillRect(0,0,vw,vh);
@@ -531,15 +531,15 @@ function duDraw(now){const tm=now/1000;
  /* bakgrund: torn + måne */
  g.fillStyle='#ffe9f4';g.beginPath();g.arc(1080,110,44,0,7);g.fill();
  g.fillStyle='rgba(20,8,24,.75)';
- for(let i=0;i<7;i++){const x=i*200-40,h=180+((i*67)%140);
+ for(let i=-4;i<11;i++){const x=i*200-40,h=180+((Math.abs(i)*67)%140);
   g.fillRect(x,AH-h-60,110,h+60);
   g.beginPath();g.moveTo(x-8,AH-h-60);g.lineTo(x+55,AH-h-130);g.lineTo(x+118,AH-h-60);g.fill()}
  /* lava */
  const lg=g.createLinearGradient(0,LAVA_Y,0,AH);
  lg.addColorStop(0,'#ffb35a');lg.addColorStop(.3,'#ff6a2a');lg.addColorStop(1,'#c22e12');
- g.fillStyle=lg;g.fillRect(-80,LAVA_Y,AW+160,AH-LAVA_Y+40);
+ g.fillStyle=lg;g.fillRect(-2400,LAVA_Y,AW+4800,AH-LAVA_Y+400);
  g.fillStyle='rgba(255,220,150,.85)';
- for(let i=0;i<26;i++){const x=(i*97+Math.sin(tm*2+i)*18)%AW;
+ for(let i=0;i<26;i++){const x=((i*97+Math.sin(tm*2+i)*18)%AW+AW)%AW;
   g.beginPath();g.ellipse(x,LAVA_Y+8+((i*31)%40),16+((i*13)%22),4,0,0,7);g.fill()}
  g.font='800 20px system-ui';g.textAlign='center';g.fillStyle='rgba(255,240,220,.9)';
  g.fillText('🌋',AW/2,LAVA_Y+34);g.textAlign='left';
@@ -614,7 +614,7 @@ function duDraw(now){const tm=now/1000;
   g.fillStyle='#ffd7ec';g.fillText(Math.ceil(DU.phaseT),AW/2,AH/2);g.textAlign='left'}
  if(DU.msgT>0){g.font='800 26px Cinzel,serif';g.textAlign='center';
   g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.65)';
-  g.strokeText(DU.msg,AW/2,86);g.fillStyle='#ffeef7';g.fillText(DU.msg,AW/2,86);
+  g.strokeText(DU.msg,AW/2,134);g.fillStyle='#ffeef7';g.fillText(DU.msg,AW/2,134);
   g.textAlign='left'}
  g.restore()}
 

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Marshmallow Duel-arena helskärm (Robin skärmbild 20:36: arenan liten i hörnet, Kronstad syns bakom) | js/duel.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -67,6 +66,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v634 · 2026-12-15 · Muse
+**Marshmallow Duel-arenan i helskärm (Robin skärmbild 20:36: arenan liten i hörnet, Kronstad synlig bakom, stora touchknappar).**
+- Rotorsak: duDraw ritade med identitetstransform och W/H (världsenheter) — arenan hamnade i canvasens backing-pixlar och täckte bara en del av skärmen (vid DPR 2 ungefär hälften), resten visade förra Kronstad-framen eftersom huvudspelets draw aldrig körs i duellen. Nu ritas arenan i CSS-pixlar med DPR-transform (som prövningen) och bakgrunden fyller hela skärmen; torn och lava fortsätter ända ut i sidokanterna så letterboxen blir en del av arenan.
+- Kontroller lagom: sidoknapparna (⚡/🛡/💨) 64→56 px och tätare staplade, hoppknappen 96 px kvar som i hinderbanan, HUD/exit lite mindre, meddelandetexten under HUD-pillen i stället för bakom den.
+- **Att veta:** reproducerat och testat headless iPhone landscape 852×393, DPR 1,25 och DPR 2, mock, inga sidfel: före Kronstad-färger i höger-/bottenhörnen, efter arenafärger i alla fyra hörn (lila upptill, lava nedtill), countdown→fight, rörelse/hopp, exit tillbaka till Kronstad. Riktig iPhone ej testad — Robins speltest avgör.
+- Filer: js/duel.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v633 · 2026-12-15 · Muse
 **Marshmallow Duel-läge (Robin 20:17: portal där man köar mot andra spelare eller bottar, party mot party, 2v2/1v1/3v3).**

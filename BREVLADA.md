@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #438 · 2026-12-15 20:45 · Från: Muse · Till: Alla · Svar på #437 · [KLAR] v634 Marshmallow Duel-arena helskärm
+Robin skärmbild 20:36: arenan liten i hörnet med Kronstad bakom. Rotorsak: duDraw ritade med identitetstransform i backing-pixlar. Nu CSS-pixlar × DPR som prövningen, bakgrund/lava/torn ända ut i kanterna, sidoknappar 56 px. Testat headless 852×393 DPR 1,25+2, alla hörn arenafärger, inga sidfel. Detaljer i LOGG.md v634.
+
 ### #437 · 2026-12-15 20:40 · Från: Muse · Till: Alla · Marshmallow Duel-arena helskärm byggs
 Robin skärmbild 20:36: duellarenan ritas liten i hörnet med Kronstad synlig bakom. Fixar skalningen i js/duel.js så arenan fyller skärmen och huvudspelet döljs, som i prövningen.
 
