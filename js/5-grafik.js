@@ -1324,80 +1324,11 @@ function worldHeroLook(look){
    skickar identisk presence dedupad till hjartslag var 5:e s, sa
    troeskeln maste ligga over 5 s; borttagning sker vid 20 s. */
 function peerOffline(q){return !q.bot&&!q.dummy&&(!!q.lk?.away||(q.seenAt&&performance.now()-q.seenAt>7000))}
-/* v551 · offline-silhuett hugger figuren (Robin 09:33): ingen stor
-   cirkel runt — varningsbandet byggs ur figurens egen alfaform.
-   Figuren renderas till en mask, masken dilateras och mitten
-   stansas ut sa bara ett band tätt runt silhuetten blir kvar;
-   bandet fargas med alternerande roda/gra varningsstreck som
-   marscherar. drawFn ritar figuren vid (x,y) i aktuell g. */
-/* v625 · offline-silhuetten var peer-kostnaden (Robin surfplatta:
-   140 fps ensam i raid, 36 bland ~10 urtabbade). Tre fel: cachen
-   rymde 8 poster, sa vid 10 peers vrakades den och varje peer byggde
-   om masken (figur-render + getImageData + 17 dilate-drawImage pa
-   560x520) VARJE frame; randkompositionen gjordes dessutom om per
-   peer och frame (3 fulla canvasops + ~48 fillRect); ombyggnad var
-   0,3 s synkad for alla. Nu: cache 24 med LRU, 4 forrenderade
-   randfaser per post (per frame bara 2 drawImage av beskuren
-   160x180-yta), ombyggnad ~0,9-1,3 s med spridning per peer och
-   max 1 ombyggnad per frame (foraldad post anvands under tiden),
-   och halv maskupplosning pa Low/Medium. Utseendet ar detsamma:
-   gra toning + marscherande roda/gra varningsstreck tätt runt
-   figuren. */
-const _offCv=[document.createElement('canvas'),document.createElement('canvas'),document.createElement('canvas')];
-_offCv.forEach(c=>{c.width=560;c.height=520});
-const _offCache=new Map();
-let _offBuiltAt=-9;
-function _offHash(k){let h=0;const s=String(k||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
-function drawOfflineSilhouette(x,y,tm,alpha,drawFn,key){
- if(!drawFn)return;
- const tier=(typeof pTier==='function')?pTier():'hi';
- const S=(tier==='lo'||tier==='me')?1:2,W=280,H=260,OX=140,OY=195;
- /* beskuren yta dar figuren faktiskt ar (samma som troskeln forut) */
- const CX=60,CY=70,CW=160,CH=180;
- const [mask,tint,ring]=_offCv,mc=mask.getContext('2d'),tc=tint.getContext('2d'),rc=ring.getContext('2d');
- let ent=key?_offCache.get(key):null;
- if(ent&&key){_offCache.delete(key);_offCache.set(key,ent)} /* LRU-touch */
- const interval=.9+(_offHash(key)%5)*.1;
- const stale=!ent||ent.S!==S||tm-ent.at>interval;
- if(stale&&tm-_offBuiltAt<.016&&ent&&ent.S===S){
-  /* en ombyggnad per frame racker; anvand foraldad post denna frame */
- }else if(stale){
-  if(!ent&&tm-_offBuiltAt<.016)return; /* ny peer: silhuetten kommer nasta frame */
-  _offBuiltAt=tm;
-  for(const c of[mc,tc,rc]){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.clearRect(0,0,560,520)}
-  const mainG=g;g=mc;mc.setTransform(S,0,0,S,0,0);mc.translate(OX-x,OY-y);
-  try{drawFn()}catch(e){}
-  g=mainG;
-  tc.drawImage(mask,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='#fff';tc.fillRect(0,0,CX*S+CW*S,CY*S+CH*S);
-  {const im=tc.getImageData(CX*S,CY*S,CW*S,CH*S),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>205?255:0;tc.putImageData(im,CX*S,CY*S)}
-  const dilate=(r)=>{for(let i=0;i<16;i++){const a=i/16*Math.PI*2;rc.drawImage(tint,CX*S,CY*S,CW*S,CH*S,CX*S+Math.cos(a)*r*S,CY*S+Math.sin(a)*r*S,CW*S,CH*S)}rc.drawImage(tint,CX*S,CY*S,CW*S,CH*S,CX*S,CY*S,CW*S,CH*S)};
-  rc.globalCompositeOperation='source-over';dilate(4.6);
-  rc.globalCompositeOperation='destination-out';rc.drawImage(tint,CX*S,CY*S,CW*S,CH*S,CX*S,CY*S,CW*S,CH*S);
-  tc.globalCompositeOperation='source-in';tc.fillStyle='rgba(140,140,150,.55)';tc.fillRect(CX*S,CY*S,CW*S,CH*S);
-  const mk=(src)=>{const c=document.createElement('canvas');c.width=CW*S;c.height=CH*S;c.getContext('2d').drawImage(src,CX*S,CY*S,CW*S,CH*S,0,0,CW*S,CH*S);return c};
-  ent={at:tm,S,tint:mk(tint),bands:[]};
-  /* 4 randfaser forrenderade: marschen blir ett fasbyte per frame */
-  const bandCv=mk(ring);
-  for(let ph=0;ph<4;ph++){
-   const bc=document.createElement('canvas');bc.width=CW*S;bc.height=CH*S;const b=bc.getContext('2d');
-   b.drawImage(bandCv,0,0);
-   const band=13*S,off=(ph/4*band*2)%(band*2);
-   mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-over';mc.clearRect(0,0,560,520);
-   mc.save();mc.translate(CW*S/2,CH*S/2);mc.rotate(-.6);
-   for(let bx=-620-band*2+off,i=0;bx<620;bx+=band,i++){mc.fillStyle=i%2?'#dcdce2':'#f02b2b';mc.fillRect(bx,-620,band,1240)}
-   mc.restore();
-   b.globalCompositeOperation='source-in';b.drawImage(mask,0,0,CW*S,CH*S,0,0,CW*S,CH*S);
-   ent.bands.push(bc);
-  }
-  if(key){_offCache.set(key,ent);while(_offCache.size>24)_offCache.delete(_offCache.keys().next().value)}
- }
- if(!ent)return;
- g.save();g.globalAlpha=(alpha==null?.97:alpha);
- g.drawImage(ent.tint,x-OX+CX,y-OY+CY,CW,CH);
- const ph=Math.floor(tm*26/13*2)%4; /* samma marschfart som forut (26 px/s) */
- g.drawImage(ent.bands[ph],x-OX+CX,y-OY+CY,CW,CH);
- g.restore();
-}
+/* v626 · offline-randen borttagen helt (Robins val 2026-12-15
+   15:21): ingen varningsrand och ingen gra toning pa offline/
+   urtabbade peers langre, bara "· offline" i namnplattan.
+   Silhuettmasken (v546/v551/v625) ar raderad; peers ritas som
+   vanligt. */
 function drawPeerHeroInner(q,tm){
  const look=worldHeroLook(q.lk);
  const ready=!q.dead&&!look.phone&&!look.map&&!look.fo&&!look.mo&&!look.sw&&!look.cc&&!look.gx&&!look.pb&&!look.sm&&look.rl==null&&!(q.swing>0);
@@ -1413,14 +1344,7 @@ function drawPeerHeroInner(q,tm){
  }
  drawHero(q.x,q.y,q.c,q.r,look,q.f,q.wk,q.swing,q.spin||0,0,q.dead,tm,q);
 }
-function drawPeerHero(q,tm){
- drawPeerHeroInner(q,tm);
- if(peerOffline(q)&&!q.dead){
-  const lk0=q.lk;q.lk={...lk0,au:null,wg:0,pe:null};
-  drawOfflineSilhouette(q.x,q.y,tm,null,()=>drawPeerHeroInner(q,tm),'p'+q.id);
-  q.lk=lk0;
- }
-}
+function drawPeerHero(q,tm){drawPeerHeroInner(q,tm)}
 function drawVaultMouth(opening,age){
  if(opening<=0)return 0;
  const width=29*opening,height=9*opening;
@@ -1495,10 +1419,10 @@ function drawLostPeer(q,age,tm){
  const pull=.26*poseEase((age-.52)/.36)+.74*poseEase((age-1.11)/.55);
  g.save();g.translate(q.x,q.y);
  const height=drawVaultMouth(opening,age);
- drawOfflineSilhouette(0,0,tm,Math.max(0,.95*(1-age/VAULT_EXIT_TIME)),()=>{
-  const lk={...worldHeroLook(q.look),au:null,wg:0,pe:null,away:0};
+ {const lk={...worldHeroLook(q.look),au:null,wg:0,pe:null,away:0};
+  g.save();g.globalAlpha*=Math.max(0,.95*(1-age/VAULT_EXIT_TIME));
   drawHero(0,0,q.cls,q.race,lk,q.face,0,0,0,0,false,tm,null);
- },'lost'+q.at);
+  g.restore();}
  const helmet=q.look.h==='Hjälm',dropAt=1.13;
  const dx=Math.cos(q.face)<0?-1:1;
  const grip=poseEase((age-.42)/.24)*(1-poseEase((age-1.22)/.32));

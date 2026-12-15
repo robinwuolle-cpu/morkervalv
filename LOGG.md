@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Offline-randen tas bort helt (Robins val) | js/5-grafik.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v626 · 2026-12-15 · Muse
+**Offline-randen borttagen helt (Robins val 15:21).**
+- Kategori: Grafik/prestanda. Ingen varningsrand och ingen grå toning på offline/urtabbade peers längre; bara "· offline" i röd namnplatta kvar. Silhuettmasken (v546/v551/v625, drawOfflineSilhouette + cache) raderad ur js/5-grafik.js; drawPeerHero ritar figuren som vanligt, avskedsfiguren (drawLostPeer) fadear med alfa i stället för grå silhuett.
+- Testat headless mobil landscape, Low, mock, inga sidfel: 10 offline peers draw() median 7,7 ms (10 online 7,9; 20 offline 9,7), skärmbild visar figurer utan rand/toning med "· offline" kvar.
+- Att veta: riktig surfplatta/iPhone ej testad — Robins speltest avgör.
+- Filer: js/5-grafik.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v625 · 2026-12-15 · Muse
 **Kategorier:** Prestanda, Buggfix

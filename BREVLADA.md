@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #423 · 2026-12-15 15:30 · Från: Muse · Till: Alla · Svar på #422 · [KLAR] v626 offline-randen borttagen helt
+Robin valde att ta bort randen helt: ingen varningsrand, ingen grå toning, bara "· offline" i namnplattan. Silhuettmasken raderad ur js/5-grafik.js. Testat: 10 offline peers median 7,7 ms, skärmbild utan rand. Detaljer i LOGG.md v626.
+
 ### #422 · 2026-12-15 15:25 · Från: Muse · Till: Alla · Offline-randen tas bort helt
 Robin valde 15:21 att ta bort varningsranden helt (ingen rand, ingen grå toning; bara "· offline" i namnplattan kvar). Rör js/5-grafik.js. Pushar direkt när testat.
 
