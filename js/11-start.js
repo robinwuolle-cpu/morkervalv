@@ -7788,7 +7788,8 @@ window.__updates={UPD_PATCHES,updNew};
      /* samma kontroller som onPeers: känd peer, samma zon, giltig position */
      const q=(typeof peers!=='undefined')&&peers.get(L.opp);
      const pvOk=typeof PV!=='undefined'&&PV.on&&q&&q._pres&&q._pres.pv&&q._pres.pv.i===PV.inst;
-     if(!q||typeof Z==='undefined'||!Z||(q.z!==Z.z&&!pvOk))return;
+     const duOk=typeof DU!=='undefined'&&DU.on&&q&&q._pres&&q._pres.du&&q._pres.du.mid===DU.mid;
+     if(!q||typeof Z==='undefined'||!Z||(q.z!==Z.z&&!pvOk&&!duOk))return;
      if(!Number.isFinite(d.x)||!Number.isFinite(d.y))return;
      const cx=Math.max(-2000,Math.min(14000,d.x)),cy=Math.max(-2000,Math.min(14000,d.y));
      q.tx=cx;q.ty=cy;
@@ -7934,6 +7935,15 @@ window.__updates={UPD_PATCHES,updNew};
       if(want.size>=4)break;
      }
     }
+    /* Marshmallow Duel: mesh mot matchens spelare (max 5 länkar) */
+    if(typeof DU!=='undefined'&&DU.on&&typeof peers!=='undefined'){
+     for(const f of DU.fighters){
+      if(!f.peer||want.has(f.peer))continue;
+      const q=peers.get(f.peer);
+      if(q&&!q.bot&&q._pres&&q._pres.du&&q._pres.du.mid===DU.mid)want.set(f.peer,'duel');
+      if(want.size>=5)break;
+     }
+    }
     if(typeof Z!=='undefined'&&Z&&inDungeon(Z.z)&&typeof P!=='undefined'&&P.party&&Array.isArray(P.party.mem)&&P.party.mem.length>1){
      for(const x of P.party.mem){
       if(!x||x.p===myLab||want.has(x.p))continue;
@@ -7988,6 +7998,9 @@ window.__updates={UPD_PATCHES,updNew};
    if(!links.size||typeof P==='undefined'||typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
    let s=null;
    for(const L of links.values())if(open(L)){
+    if(!s&&typeof DU!=='undefined'&&DU.on){const me=DU.fighters.find(f=>f.me);
+     if(me)s=JSON.stringify({x:Math.round(me.x),y:Math.round(me.y),f:me.dir,
+      hp:Math.max(0,me.hp)/100,sw:Math.round(me.wk),d:me.dead?1:0,ts:Math.round(performance.now())})}
     if(!s&&typeof PV!=='undefined'&&PV.on&&PV.p)s=JSON.stringify({x:Math.round(PV.p.x),y:Math.round(PV.p.y),f:PV.p.dir,
      hp:1,sw:Math.round(PV.p.wk),d:PV.p.dead>0?1:0,ts:Math.round(performance.now())});
     if(!s)s=JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,

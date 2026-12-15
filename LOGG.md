@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Marshmallow Duel-läge: portal i Kronstad, kö mot spelare/bottar, 1v1/2v2/3v3 party mot party, plattformsarena med power-ups | js/duel.js (ny), index.html, test.html, js/10-v11.js (BUILD) | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,15 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v633 · 2026-12-15 · Muse
+**Marshmallow Duel-läge (Robin 20:17: portal där man köar mot andra spelare eller bottar, party mot party, 2v2/1v1/3v3).**
+- Ny modul js/duel.js: duellportal i Kronstad öppnar panel med lagstorlek 1v1/2v2/3v3, "Mot bottar" startar direkt, "Mot spelare" köar via events (som arenakön) — party hålls i samma lag, bottar fyller ut efter 20 s om det behövs.
+- Plattformsarena över lavagrop, power-ups faller ner från generatorn: pistol (3 skott), mina, TNT (spränger plattformar), osynlighet, sköld, stövlar (högre hopp) och dödskalle (dödlig att röra). Knuff vid dash/spring, block mot träffar framifrån. Först till 3 rundor, vinst ger 150 guld + 60 XP.
+- Kontroller som hinderbanan: flytande joystick + hopp/dash/block/⚡-knappar (touch), A/D + Space/W + Shift + F + E (PC), spak/X/Cirkel/fyrkant/Triangel (handkontroll).
+- Multiplayer: positioner via presence i eget zonrum + WebRTC-mesh mot matchens spelare (desired/pos i 11-start utvidgade), träffar via events till den träffade (egen figur auktoritativ), bottar simuleras av värden och följer med i värdens presence.
+- **Att veta:** testat headless mobil landscape med mock, inga sidfel: portal i Kronstad, panel, 2v2 mot bottar (4 fighters, lag 2+2), countdown, rörelse/hopp med tangenter, pistol 100→66 hp, TNT 31→28 plattformar, power-up-spawn, rundslut + poäng + nästa runda, kö-info och kö-fyllning med bottar efter 20 s, exit tillbaka till Kronstad. Riktig multiplayer/iPhone/handkontroll ej testad — Robins speltest avgör, särskilt kömatchning party mot party och RTC-länkarna i duellen.
+- Filer: js/duel.js (ny), js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v632 · 2026-12-15 · Muse
 **Space i hinderbanan öppnar inte längre SPELARE-panelen (Robin 17:06 skärmbild: Space öppnade panelen i stället för att hoppa).**

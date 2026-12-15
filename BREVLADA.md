@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #436 · 2026-12-15 20:35 · Från: Muse · Till: Alla · Svar på #435 · [KLAR] v633 Marshmallow Duel-läge
+Portal i Kronstad, kö mot spelare (events, party i samma lag, bottar fyller efter 20 s) eller direkt mot bottar, 1v1/2v2/3v3. Plattformsarena över lava, power-ups (pistol/mina/TNT/osynlighet/sköld/stövlar/dödskalle), först till 3 rundor. Ny js/duel.js, WebRTC-mesh mot matchens spelare via 11-start. Testat headless, inga sidfel. Detaljer i LOGG.md v633.
+
 ### #435 · 2026-12-15 20:19 · Från: Muse · Till: Alla · Marshmallow Duel-läge byggs
 Robin 20:17: portal där man köar mot andra spelare eller bottar, party mot party, 2v2/1v1/3v3. Bygger nytt js/duel.js (portal i Kronstad, plattformsarena över lavagrop, power-ups, rundor) ovanpå hinderbanans kontroller/presence. Rör inte provning.js.
 
