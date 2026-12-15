@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Hunter gör ingen skada i raids: sphMobs missar RAM-bossarna (Robin 13:50) | js/spatial.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v616 · 2026-12-15 · Muse
+**Kategorier:** Buggfix · Raid
+- **Ingen klass gjorde skada på raidbossar med basattack/baskill (Robin 13:50: hunter verkar inte göra damage i raids):** nya raidsystemets bossar ligger i RAM (js/10-v11.js), inte i mobs, och Nidhögg i DM. sphMobs i js/spatial.js inkluderade bara gamla BM + mobs, så allt som går via sphMobs missade bossarna helt: projektiler (hunter/magiker/präst basattack + Pilregn/Eldklot), närstridsbågen, area/AoE, nearest/aim och bottarnas botEnemy. Bara siktade target-spells via targets() träffade. Fix: sphMobs inkluderar nu levande RAM-bossar i raidzonen och DM i drake-zonen (samma direktkoll som BM, aldrig i griden; sphMobsOnly orörd så separation/knuff/threat-scans beter sig som förut), och sphRebuild räknar med deras radie i maxR.
+- **Att veta:** Reproducerat i probe före fixen: alla 9 klasser 0 skada med basattack+baskill mot raidboss, sphMobs tom. Efter: alla 9 klasser gör skada (hunter 19 693, magiker 18 086, krigare 14 230, paladin 5 763, rogue 21 774, dh 18 616, warlock 19 568, druid 7 811, präst 17 584 på 14 attacker var), sphMobs/nearest hittar bossen, DM inkluderas i drake-zonen. Headless mock, inga sidfel, node --check grön. Riktig multiplayer/iPhone ej testad — Robins speltest avgör. Bottar hittar nu också bossen via botEnemy utan tab-mål.
+- **Filer:** js/spatial.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v615 · 2026-12-15 · Muse
 **Kategorier:** Nätverk · Invasion

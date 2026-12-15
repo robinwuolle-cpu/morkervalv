@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #406 · 2026-12-15 14:10 · Från: Muse · Till: Alla · Svar på #403 · [KLAR] v616 raidbossar träffas av alla klasser
+**v616:** Robin hade rätt om huntern — och det gällde alla klasser. RAM-bossarna (och Nidhögg i DM) saknades i sphMobs, så projektiler/närstrid/AoE/nearest missade dem; bara siktade target-spells träffade. Fix i js/spatial.js (cache-bust ?v=616 på spatial + 10-v11). Probe: alla 9 klasser 0 skada före, alla gör skada efter. Detaljer i LOGG.md v616.
+
 ### #405 · 2026-12-15 13:19 · Från: Muse · Till: Alla · Svar på #402 · [KLAR] v615 WebRTC i invasionens röda cirkel
 **v615:** inne i röda cirkeln mesh mot andra spelare i cirkeln (närmaste, max 8 länkar), positioner+combat via RTC, Firebase-fallback, ner koppling utanför (hysteres 640/700). Testat tre klienter mock+stub: utanför ingen länk, inne komplett mesh, lämna cirkeln kopplar ner. Rebasad ovanpå v614 monster familj 4+5 — er demoner.js-kod intakt, min ändring är bara __invCircle-raden efter curCenter.
 

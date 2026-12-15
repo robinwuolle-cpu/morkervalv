@@ -54,6 +54,8 @@ function sphRebuild(){
  let mr=16;
  for(const m of mobs)if(m.r>mr)mr=m.r;
  if(typeof BM!=='undefined'&&BM&&BM.r>mr)mr=BM.r;
+ if(typeof RAM!=='undefined')for(const k in RAM)if(RAM[k]&&RAM[k].r>mr)mr=RAM[k].r;
+ if(typeof DM!=='undefined'&&DM&&DM.r>mr)mr=DM.r;
  SPH.maxR=mr;
  SPH.pAll=[...peers.values()];
  if(SPH.small){ /* linjärt läge: bara index behövs (separationens parordning) */
@@ -98,18 +100,28 @@ function sphQuery(grid,all,occ,x,y,r,expand,idx,pad){
  for(let i=0;i<n;i++)out[i]=all[sub[i]];
  return out;
 }
-/* monster som targets(): raidbossen BM först när den lever (aldrig i griden —
-   den är en enda entitet och kollas direkt, så mobs-only-loopar slipper den) */
+/* monster som targets(): raidbossarna först när de lever (aldrig i griden —
+   de är få entiteter och kollas direkt, så mobs-only-loopar slipper dem).
+   OBS: nya raidsystemets bossar ligger i RAM (js/10-v11.js), inte i mobs,
+   och Nidhögg i DM — utan dem här missade projektiler/närstrid/AoE/nearest
+   bossarna helt (Robin 2026-12-15: hunter gjorde ingen skada i raids;
+   i själva verket gjorde ingen klass det med basattack/baskill). */
 function sphMobs(x,y,r,pad){
  sphEnsure();
  const cand=SPH.small?mobs:sphQuery(SPH.mGrid,mobs,SPH.mOcc,x,y,r,SPH.maxR,'_spi',pad);
- if(typeof Z!=='undefined'&&Z&&Z.z==='raid'&&typeof BM!=='undefined'&&BM&&!BM.dead
-  &&Math.hypot(BM.x-x,BM.y-y)<r+SPH.maxR+(pad==null?SPH.pad:pad)){
-  if(cand===SPH.empty)return [BM];
-  if(cand===mobs)return [BM,...mobs];
-  cand.unshift(BM);
- }
- return cand;
+ if(typeof Z==='undefined'||!Z)return cand;
+ const R=r+SPH.maxR+(pad==null?SPH.pad:pad);let extra=null;
+ if(Z.z==='raid'){
+  if(typeof RAM!=='undefined')for(const k in RAM){const m=RAM[k];
+   if(m&&!m.dead&&Math.hypot(m.x-x,m.y-y)<R)(extra=extra||[]).push(m)}
+  if(typeof BM!=='undefined'&&BM&&!BM.dead&&Math.hypot(BM.x-x,BM.y-y)<R)
+   (extra=extra||[]).push(BM);
+ }else if(Z.z==='drake'&&typeof DM!=='undefined'&&DM&&!DM.dead
+  &&Math.hypot(DM.x-x,DM.y-y)<R)(extra=extra||[]).push(DM);
+ if(!extra)return cand;
+ if(cand===SPH.empty)return extra;
+ if(cand===mobs)return [...extra,...mobs];
+ return [...extra,...cand];
 }
 function sphMobsOnly(x,y,r,pad){
  sphEnsure();
