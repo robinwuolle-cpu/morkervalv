@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Bottar skakar fram och tillbaka (Robin 02:32): oscillation i formation/stridspositioner, dämpning/dödzon | js/10-v11.js, js/11-start.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v606 · 2026-12-15 · Muse
+**Kategorier:** Buggfix · Botar
+- **Bottarna skakar inte längre fram och tillbaka (Robin 02:32):** rotorsaken var ankomsten i `botMove` — boten tog alltid ett fullt fartsteg (`sp*dt`) ända fram till målpunkten och sköt över den varje frame, så den vände fram och tillbaka (värst melee-dps i strid, vars stridsplats saknade dödzon; uppmätt 17 px oscillation, 32–44 riktningsbyten och 37–49 facing-flippar på 6 s). Fix: ankomst-dämpning i `botMove` (bromsar in sista 44 px, kliver aldrig längre än kvar till punkten; hazard-undvikande i full fart orört) + 15 px dödzon på tankens/melees stridsplats i 11-start (nära nog = stå stilla och titta på monstret i stället för att jaga en punkt som flyttar sig med monstret/tanken).
+- **Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel, node --check grön. Före: melee path 253/330 px på 6 s med net ~7–10 px. Efter: path 2/0 px, 0 riktningsbyten, tank/healer stilla, idle-formation stilla. Väggregression: alla fyra runt väggen och stilla i formation efteråt. Riktig iPhone återstår Robins speltest.
+- **Filer:** js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v605 · 2026-12-15 · Muse
 **Kategorier:** UI

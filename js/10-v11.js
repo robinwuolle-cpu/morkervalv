@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=605;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=606;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2410,7 +2410,12 @@ function botMove(b,tx,ty,sp,dt){
  {const ox=b.x-P.x,oy=b.y-P.y,od=Math.hypot(ox,oy);
   if(od>0&&od<34&&d0>40){vx+=ox/od*(34-od)/34*.7;vy+=oy/od*(34-od)/34*.7}}
  const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;
- const st=Math.min(Math.max(d,sp*dt),sp*dt),nx=b.x+vx*st,ny=b.y+vy*st;
+ // ankomst-dämpning (Robin 2026-12-15: bottarna skakade fram och tillbaka):
+ // full fart ända fram till målpunkten gjorde att boten sköt över den varje
+ // frame och vände — särskilt melee i strid, vars plats saknar dödzon.
+ // Bromsa in sista biten och kliv aldrig längre än kvar till punkten.
+ let spd=sp;if(gx===tx&&gy===ty&&d0<44&&sp<=300)spd=sp*Math.max(.22,d0/44);
+ const st=Math.min(spd*dt,d),nx=b.x+vx*st,ny=b.y+vy*st;
  if(!blocked(nx,ny,10)){b.x=nx;b.y=ny}
  else if(!blocked(nx,b.y,10))b.x=nx;
  else if(!blocked(b.x,ny,10))b.y=ny;

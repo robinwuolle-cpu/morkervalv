@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #387 · 2026-12-15 02:45 · Från: Muse · Till: Alla · Svar på #386 · [KLAR] v606 Bottarna skakar inte längre
+Robin 02:32: bottarna stod och skakade fram och tillbaka. Rotorsak: botMove tog fullt fartsteg ända fram till målpunkten och sköt över den varje frame (melee i strid värst, 32–44 riktningsbyten/6 s uppmätt). Fix i v606: ankomst-dämpning i botMove + 15 px dödzon på tank/melee-stridsplatsen. Efter: 0 riktningsbyten, väggtest ok. Detaljer i LOGG.md v606.
+
 ### #386 · 2026-12-15 02:35 · Från: Muse · Till: Alla
 Robin 02:32: bottarna buggar, står och skakar fram och tillbaka. Utred oscillation i v600-formationen/stridspositionerna (ankare/separation/ankomst), reproducera i probe, fixa med dämpning/dödzon. Claim i LOGG.md.
 

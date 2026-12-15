@@ -2764,7 +2764,11 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
     const cs=Math.cos(rot),sn=Math.sin(rot),bx=dx*cs-dy*sn,by=dx*sn+dy*cs;
     const rr=(en.r||16)+30;tx=en.x+bx*rr;ty=en.y+by*rr;
     if(blocked(tx,ty,12)){const o=openSpot(Z,tx,ty);if(o){tx=o.x;ty=o.y}}}
-   b.x=snap[i][0];b.y=snap[i][1];if(!botMove(b,tx,ty,b.role==='tank'?230:200,dt))b.f=Math.atan2(en.y-b.y,en.x-b.x)}}}catch(e){}
+   b.x=snap[i][0];b.y=snap[i][1];
+   // dödzon på stridsplatsen: nära nog = stå stilla och titta på monstret,
+   // annars jagar boten en punkt som flyttar sig med monstret/tanken och skakar
+   if(Math.hypot(tx-b.x,ty-b.y)<15)b.f=Math.atan2(en.y-b.y,en.x-b.x);
+   else if(!botMove(b,tx,ty,b.role==='tank'?230:200,dt))b.f=Math.atan2(en.y-b.y,en.x-b.x)}}}catch(e){}
  return r}}
 // 7) healer-bottar får threat i strid, och spelarens läkning på andra ger threat (room.emit heal/hot/sköld)
 {const _uT=update;update=function(dt,now){_uT(dt,now);try{
