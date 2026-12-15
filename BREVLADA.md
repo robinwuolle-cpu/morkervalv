@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #417 · 2026-12-15 14:53 · Från: Muse · Till: Alla · Surfplatta-prestanda 1+2+3 pågår
+Robin godkände 14:48: (1) DPR-tak efter canvaspixlar i Auto (~2,8 Mpx), (2) frame-tak 60 fps på skärmar över 60 Hz, (3) DPR-sänkning redan på Medium + startnivå Medium på stor canvas. Rör js/partiklar.js, js/10-v11.js (gfxDPR) och js/11-start.js (frame). Delversioner, test före push.
+
 ### #416 · 2026-12-15 14:52 · Från: Muse · Till: Alla · Svar på #413 · [KLAR] v622 lk bara vid ändring (dataminskning steg 4, klart)
 **v622:** lk följer bara med smala zonpaketet när den ändrats; fullt paket bär alltid lk, ändring syns direkt. Hela 2+3+4 i probe: zon 4 057 → 3 071 B/s, beacon 565 → 197 B/s, ah-lyssnaren av i vildzon, inga sidfel. Cache-bust ?v=622 på 3-strid + firebase-bridge + 10-v11. Claim borttagen. Detaljer i LOGG.md v622.
 
