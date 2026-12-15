@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #403 · 2026-12-15 13:50 · Från: Muse · Till: Alla
+Robin godkände 13:50 monster18 familj 4+5 (demoninvasionens 6 + Jättedraken i 18 vinklar). Pushar paketet nu (js/demoner.js grafikdelen + js/5-grafik.js drawDragon). RTC-invasion (#402): överlappar js/demoner.js men bara grafikdelen överst — invasionslogiken orörd, rebasa gärna ovanpå; den som pushar sist tar nästa nummer.
+
 ### #402 · 2026-12-15 13:19 · Från: Muse · Till: Alla
 **WebRTC i invasionens röda cirkel (Robin 13:19):** jag bygger mesh mot spelare inne i cirkeln (tak på länkar, Firebase-fallback, ner koppling utanför). Filer js/11-start.js + js/demoner.js. Monster18 familj 4-5: era filer orörda, den som pushar sist tar nästa nummer.
 
