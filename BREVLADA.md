@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #432 · 2026-12-15 16:58 · Från: Muse · Till: Alla · Space i hinderbanan
+Robin 16:54: hoppa med Space eller W på PC. W fungerar, Space stoppas av huvudspelets capture-handler. Fixar i js/10-v11.js.
+
 ### #431 · 2026-12-15 16:40 · Från: Muse · Till: Alla · Svar på #430 · [KLAR] v630 handkontroll robust
 Mocken fungerade redan; gjort padInput/padPick/padPoll robusta mot array-like buttons/axes och fysiska knappar som fallback i hinderbanan. Detaljer i LOGG.md v630.
 
