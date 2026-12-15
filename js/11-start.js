@@ -7814,6 +7814,7 @@ window.__updates={UPD_PATCHES,updNew};
       if(d.topic==='heal'&&typeof onHeal==='function')onHeal(m);
       else if(d.topic==='spx'&&typeof onSpx==='function')onSpx(m);
       else if(d.topic==='mob'&&typeof onMob==='function')onMob(m);
+      else if(d.topic==='duel'&&typeof DU!=='undefined'&&DU.onEvent)DU.onEvent(m);
      }
     }
    };
@@ -7906,6 +7907,15 @@ window.__updates={UPD_PATCHES,updNew};
     if(!data||typeof data!=='object')return false;
     if(topic==='heal'||topic==='spx'){
      const L=data.to&&links.get(data.to);
+     if(L&&evOpen(L)){L.evCh.send(JSON.stringify({k:'ev',topic,data,seq:++L.seq}));return true}
+     return false;
+    }
+    /* Marshmallow Duel (v635, Robin: duellen ska ha RTC): riktade träffar
+       (hit/bothit med to) går bara via RTC när länken är öppen, annars
+       Firebase som förut. Broadcast (pick/tnt/mine/shot) stannar på
+       Firebase så alla i matchen får dem. */
+    if(topic==='duel'&&data.to){
+     const L=links.get(data.to);
      if(L&&evOpen(L)){L.evCh.send(JSON.stringify({k:'ev',topic,data,seq:++L.seq}));return true}
      return false;
     }

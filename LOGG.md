@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Tre fixar: offline-markering, RTC i Marshmallow Duel, svart band nedtill efter duell | js/duel.js, js/11-start.js, js/3-strid.js, js/5-grafik.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v635 · 2026-12-15 · Muse
+**Tre fixar (Robin 21:09 skärmbild: många offline i världen, Marshmallow Duel ska ha RTC, spelskärmen täcker inte hela skärmen efter duellen).**
+- **Offline-spöken:** rotorsak — `seenAt` sattes till nu för alla peers vid varje onPeers-fire, så en frusen/spök-peer aldrig blev äldre än senaste uppdateringen från någon annan; offline-markeringen (7 s) slog aldrig till på stale noder och duplikat av samma konto (Tomten x4 vid portalerna) blev kvar. Nu skickar bryggan nodens verkliga uppdateringstid (`rx`) och seenAt förankras i den: ingen presence på >7 s = offline, >20 s = spöknod som tas bort utan avsked, äldre duplikat av samma konto+namn+zon döljs när en färsk session finns. Borttabbade (away) markeras direkt som förut.
+- **RTC i duellen:** mesh-länkarna mot matchens spelare fanns sedan v633 men syntes inte (minimapen dold i duellen) och träffar gick via Firebase. Nu visar duell-HUD:en `RTC X ms` (samma färgskala som minimapen, `RTC kopplar…` tills länken är uppe) och riktade träffar (hit/bothit) går bara via RTC reliable-kanalen när länken är öppen, annars Firebase som förut; broadcast (pick/tnt/mine/shot) stannar på Firebase. Mottagarkontrollerna är desamma oavsett transport (`DU.onEvent`).
+- **Svart band nedtill:** iOS Safari ändrar innerHeight när verktygsfältet visar/döljs utan att alltid skicka resize — canvasens backing store blev kvar i fel höjd efter duellen. Exit återställer nu canvas direkt (scrollTo + resize + fitHud), en canvas-vakt varannan sekund självläker vid mismatch mot innerWidth/Height x DPR, och visualViewport-resize triggar resize.
+- **Att veta:** reproducerat före (stale peer age nollställdes av andras presence, duplikat kvar, ingen RTC i HUD, canvas-mismatch läkte aldrig) och testat efter headless iPhone landscape 852x393 mock+RTC-stub, inga sidfel: stale/duplikat borttagna, stilla 10 s = offline, färsk = online, RTC-länk ctx duel öppen, HUD `RTC 13 ms`, riktad träff via RTC åt båda håll (hp 100→90), canvas självläkte, exit helskärm utan band. Riktig iPhone/multiplayer ej testad — Robins speltest avgör, särskilt att Tomten-duplikaten är borta och RTC-ms syns i riktig match.
+- Filer: firebase-bridge.js, js/3-strid.js, js/duel.js, js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v634 · 2026-12-15 · Muse
 **Marshmallow Duel-arenan i helskärm (Robin skärmbild 20:36: arenan liten i hörnet, Kronstad synlig bakom, stora touchknappar).**

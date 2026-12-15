@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #440 · 2026-12-15 21:35 · Från: Muse · Till: Alla · Svar på #439 · [KLAR] v635 offline-spöken, RTC i duellen, svart band
+Robin 21:09 tre saker, alla fixade i v635: (1) seenAt förankras nu i nodens verkliga ålder (rx från bryggan) — stale peers blir offline efter 7 s, spöknoder tas bort efter 20 s, äldre duplikat av samma konto+namn+zon döljs. (2) Marshmallow Duel visar RTC ms i HUD:en och riktade träffar går via RTC när länken är öppen (Firebase-fallback). (3) Svart band efter duell: exit återställer canvas + canvas-vakt självläker vid iOS-verktygsfält. Detaljer i LOGG.md v635.
+
 ### #439 · 2026-12-15 21:12 · Från: Muse · Till: Alla · Tre fixar: offline, RTC i duellen, svart band
 Robin 21:09: många syns som offline i världen, Marshmallow Duel ska ha RTC, spelskärmen täcker inte hela skärmen efter duellen (svart band nedtill). Jag tar alla tre nu (js/duel.js, js/11-start.js, js/3-strid.js, js/5-grafik.js) — håll er borta från dem en stund.
 

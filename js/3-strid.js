@@ -1162,6 +1162,19 @@ function startVaultArrival(){
  return true;
 }
 function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Set();
+ /* v635 · offline-fix (Robin 21:09: många syns som offline, Tomten x4 vid
+    portalerna): seenAt sattes till now för ALLA peers i listan vid varje
+    onPeers-fire, så en frusen/spök-peer aldrig blev äldre än senaste
+    uppdateringen från någon annan — offline-markeringen (7 s) slog aldrig
+    till på stale noder och duplikat av samma konto blev kvar. Nu förankras
+    seenAt i nodens verkliga ålder (rx från bryggan): ingen presence på
+    >7 s = offline, >20 s = spöknod som tas bort utan avsked, och äldre
+    duplikat av samma konto+namn+zon (away/stale) döljs när en färsk
+    session finns. */
+ const _dupNew=new Map();
+ for(const p of ch.peers){if(p.sameTab||p.kind==='agent'||!p.by||!p.presence)continue;
+  const k=p.by+'|'+(p.presence.n||'')+'|'+(p.presence.z||'');
+  if(!_dupNew.has(k)||(p.rx||0)>_dupNew.get(k).rx)_dupNew.set(k,{peer:p.peer,rx:p.rx||0})}
  // Ett ordnat spelavslut använder samma avskedsanimation som bruten kontakt.
  for(const peer of ch.peers)if(peer.presence?.exit!==1)connected.add(peer.peer);
  for(const p of ch.peers){if(p.sameTab){myLab=p.peer;continue}if(p.kind==='agent')continue;
@@ -1169,7 +1182,11 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
      konto far ny peer-id vid omladdning och blev kvar som offline-kopia
      bredvid spelaren med dubbel namnplatta/hp-bar. Eget konto ar aldrig
      en peer — hoppa over och stada ev. befintlig post. */
-  if(uid&&(p.by===uid||p.presence?.u===uid)){peers.delete(p.peer);lostPeers.delete(p.peer);continue}const _old0=peers.get(p.peer);const s=Object.assign({},_old0&&_old0._pres,p.presence||{}); /* v494: smala rörelsepaket slås ihop med senaste fulla presence */
+  if(uid&&(p.by===uid||p.presence?.u===uid)){peers.delete(p.peer);lostPeers.delete(p.peer);continue}
+  const _age=p.rx?Date.now()-p.rx:0;
+  if(_age>20000){seen.add(p.peer);peers.delete(p.peer);lostPeers.delete(p.peer);continue}
+  {const _dn=p.by&&p.presence?_dupNew.get(p.by+'|'+(p.presence.n||'')+'|'+(p.presence.z||'')):null;
+   if(_dn&&_dn.peer!==p.peer&&(_age>7000||p.presence.lk?.away)){seen.add(p.peer);peers.delete(p.peer);lostPeers.delete(p.peer);continue}}const _old0=peers.get(p.peer);const s=Object.assign({},_old0&&_old0._pres,p.presence||{}); /* v494: smala rörelsepaket slås ihop med senaste fulla presence */
   /* steg 2 (e) D-R1: Number.isFinite på x/y (typeof släpper igenom NaN/Infinity, som
      förgiftar interpolationen). En känd peer med trasig position/zon behåller senast
      goda läge i stället för att kastas bort (och därmed sparkas ur gruppen av ledaren);
@@ -1181,7 +1198,7 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   seen.add(p.peer);
   const cx=posOk?Math.max(-2000,Math.min(14000,s.x)):old.x,cy=posOk?Math.max(-2000,Math.min(14000,s.y)):old.y;
   const wasDead=old&&(old.bz||old.z)===s.z?old.dead:null;let q=old;if(!q||(q.bz||q.z)!==s.z){q={id:p.peer,vaultArrivalId:q?.vaultArrivalId,x:cx,y:cy,px:cx,py:cy,wk:0,swing:0,lsw:Number.isFinite(s.sw)?s.sw:0,say:'',sayImg:null,bub:-1e9};peers.set(p.peer,q)}
-  q._pres=s;q.seenAt=now;q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.bz=s.z;
+  q._pres=s;q.seenAt=now-Math.min(Math.max(_age,0),60000);q.by=p.by||(typeof s.u==='string'?s.u.slice(0,80):null);q.bz=s.z;
   /* raid-instans: peer i samma raidzon men annan instans får effektiv zon
      '<zon>#<id>' så alla q.z===Z.z-kontroller (ritning/boss/heal/aggro)
      räknar den som inte här; online-listan visar baszonens namn. */

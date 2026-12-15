@@ -146,7 +146,11 @@ function duNet(){if(netOn||typeof room==='undefined'||!room||!room.on)return;net
   if(!DU.queue||DU.on||d.size!==DU.size||!Array.isArray(d.roster))return;
   if(!d.roster.some(r=>r.id===myId()))return;
   duStartMatch(String(d.mid||''),d.roster,m.peer)},()=>{});
- room.on('duel',m=>{if(m.sameTab)return;const d=m.data||{};
+ room.on('duel',m=>duOnEvent(m));
+ }catch(e){}}
+/* v635 · samma mottagarkontroller oavsett transport: Firebase-event eller
+   RTC reliable-kanal (11-start skickar riktade träffar via __rtcSend). */
+function duOnEvent(m){if(m.sameTab)return;const d=m.data||{};
   if(!DU.on||d.mid!==DU.mid)return;
   if(d.k==='hit'&&d.to===myId()){const me=duMe();if(me)duApplyHit(me,d)}
   else if(d.k==='bothit'&&DU.host===myId()){const b=DU.fighters[d.bot];
@@ -156,8 +160,8 @@ function duNet(){if(netOn||typeof room==='undefined'||!room||!room.on)return;net
   else if(d.k==='tnt'){duExplode(d.x,d.y,d.team,true)}
   else if(d.k==='mine'){DU.mines.push({x:d.x,y:d.y,team:d.team,arm:.6,from:d.from})}
   else if(d.k==='shot'){DU.shots.push({x:d.x,y:d.y,vx:d.vx,team:d.team,from:d.from,remote:1})}
- },()=>{});
- }catch(e){}}
+ }
+DU.onEvent=duOnEvent;
 function duEmit(k,o){try{if(room&&room.emit)room.emit(k,o).catch(()=>{})}catch(e){}}
 function duJoinQueue(){duNet();DU.queue=true;DU.queueT=Date.now();DU.fillT=performance.now();
  DU.queueInfo='I kön för '+DU.size+'v'+DU.size+'… bottar fyller ut om 20 s om det behövs.';
@@ -252,6 +256,12 @@ function duNewRound(){DU.round++;DU.plats=duArena();DU.items=[];DU.shots=[];DU.m
  say('Runda '+DU.round+' · '+DU.score[0]+' – '+DU.score[1])}
 function duExit(){if(!DU.on){duClosePanel();return}
  DU.on=false;DU.phase='idle';document.body.classList.remove('du-on');duShowFight(false);
+ /* v635 · svart band nedtill efter duellen (Robin skärmbild 21:09): iOS
+    Safari ändrar innerHeight när verktygsfältet visar/döljs utan att alltid
+    skicka resize — canvasens backing store blev kvar i duellhöjden och
+    huvudspelet täckte inte hela skärmen. Återställ direkt vid exit. */
+ try{scrollTo(0,0)}catch(e){}
+ requestAnimationFrame(()=>{try{resize()}catch(e){}try{if(typeof fitHud==='function')fitHud()}catch(e){}});
  portalCd=1.2;if(DU.ret){P.x=DU.ret.x;P.y=DU.ret.y+40}
  try{presT=-1e9;pushPresence(performance.now())}catch(e){}
  try{msg('Tillbaka i Kronstad')}catch(e){}try{save()}catch(e){}}
@@ -494,11 +504,16 @@ function duStep(dt){duNet();duQueueTick();
     try{save()}catch(e){}snd2('pvgoal')}}
   else{DU.phase='roundEnd';DU.phaseT=2.6}}
  duHud()}
+function duRtcHud(){if(!DU.fighters.some(f=>f.peer))return '';
+ const v=window.__rtcVal;
+ if(v&&Date.now()-v.at<6000)return ' · <span style="color:'+v.color+'">RTC '+v.ms+' ms</span>';
+ return ' · <span style="color:#ffd76a">RTC kopplar…</span>'}
 function duHud(){const hud=ui&&ui.querySelector('#duHud');if(!hud)return;
  const me=duMe();
  hud.innerHTML='🍡 '+DU.size+'v'+DU.size+' · Runda '+DU.round+
   ' · <span style="color:#7dd8ff">'+DU.score[0]+'</span> – <span style="color:#ff9a9a">'+DU.score[1]+'</span>'+
   (me&&me.item?' · '+ITEMS[me.item].icon+' '+ITEMS[me.item].n+(me.item==='gun'?' ×'+me.ammo:''):'')+
+  duRtcHud()+
   (DU.phase==='count'?'<br>Startar om '+Math.ceil(DU.phaseT)+'…':'')}
 
 /* ---------- tangenter ---------- */
@@ -624,5 +639,10 @@ const _upd=update;update=function(dt,now){
  return _upd.apply(this,arguments)};
 const _dr=draw;draw=function(now){if(DU.on){duDraw(now);return}
  return _dr.apply(this,arguments)};
-setInterval(()=>{try{duNet();if(DU.queue&&!DU.on)duQueueTick()}catch(e){}},1000);
+setInterval(()=>{try{duNet();if(DU.queue&&!DU.on)duQueueTick()}catch(e){}
+ /* canvas-vakt: backing store ska alltid matcha innerWidth/Height x DPR,
+    annars svart band (iOS verktygsfält/fullskärm utan resize-event) */
+ try{if(typeof cv!=='undefined'&&typeof DPR!=='undefined'&&hero&&
+   (cv.width!==Math.round(innerWidth*DPR)||cv.height!==Math.round(innerHeight*DPR)))resize()}catch(e){}},1000);
+try{if(window.visualViewport)visualViewport.addEventListener('resize',()=>requestAnimationFrame(()=>{try{resize()}catch(e){}}))}catch(e){}
 })();

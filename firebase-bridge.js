@@ -80,8 +80,8 @@ async function boot(){
     zonpost med andras peer-id och kapa identiteten i idOk nedan. */
  const mergedPeer=k=>{const a=mainMap.get(k);let b=zoneMap.get(k);if(a&&b&&a.by&&b.by&&a.by!==b.by)b=null;if(!a&&!b)return null;
   const pres=!a?Object.assign({},decPres(b)):!b?Object.assign({},decPres(a)):(b._rx||0)>=(a._rx||0)?Object.assign({},decPres(a),decPres(b)):Object.assign({},decPres(b),decPres(a));
-  return{peer:k,by:(a&&a.by)||(b&&b.by)||null,kind:'viewer',presence:pres,sameTab:false}};
- const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true},
+  return{peer:k,by:(a&&a.by)||(b&&b.by)||null,kind:'viewer',presence:pres,sameTab:false,rx:Math.max(a&&a._rx||0,b&&b._rx||0)}};
+ const peerList=()=>[{peer:PEER,by:UID,kind:'viewer',presence:lastPres,sameTab:true,rx:Date.now()},
   ...[...new Set([...mainMap.keys(),...zoneMap.keys()])].filter(k=>k!==PEER).map(mergedPeer).filter(Boolean)];
  const firePeers=()=>{if(peerT)return;peerT=setTimeout(()=>{peerT=0;const ch={peers:peerList()};for(const f of peerCbs)try{f(ch)}catch(e){console.error(e)}},16)}; /* v494: mindre mottagarfördröjning (var 60 ms) */
  const subPeers=(ref,map)=>[rd.onChildAdded(ref,s=>{map.set(s.key,Object.assign(s.val()||{},{_rx:Date.now()}));firePeers()}),
