@@ -698,7 +698,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
     phone behaller sin stuvning som forut. */
  if(!phone&&(resting||juggle||bagPose||mapStow!=null)&&!back)drawChatGear(wb,wr,lk,c,so,stc,tm,mapStow);
   g.save();g.scale(L/(1.02+.14*fz),1);model.behind(tm);g.restore();
- if(ap[7])drawTail(ap[7],hcol,tm,mv);
+ const tail360=()=>{if(ap[7]){g.save();g.scale(L,1);drawTail(ap[7],hcol,tm,mv,yaw360);g.restore()}};
+ if(depth>=0)tail360();
  // ---------- legs ----------
  const hipY=-11;
  const drawFoot=(leg,angle,far=false,old=false)=>{
@@ -1076,6 +1077,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  g.restore();
  drawCape(capeOverBody);
+ if(depth<0)tail360(); /* svansen over manteln bakifran, annars dold av den */
  /* Svärd bakom kroppen också (Robin 2026-12-13 14:06, frames 41-56):
     omritningen här lade svärdet över torso+mantel igen (bara bakom
     huvudet). I bärläge med svärd står första ritningen kvar — vapenarm
@@ -1111,6 +1113,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  if(spell)g.rotate(spell.motion.lean*spell.weight*.16*L);
  if(att&&melee)g.rotate((p<.3?-.08:.06)*L);
  if(swimming){g.fillStyle=skin;g.beginPath();g.moveTo(-4.5,14);g.lineTo(4.5,14);g.lineTo(6.5,26);g.lineTo(-6.5,26);g.closePath();g.fill()}
+ if(ap[6]){g.save();g.scale(L*1.65,1.6);g.scale(L,1);drawHorns(ap[6],yaw360,-1);g.restore()}
  model.face(tm);
  if(dawnHelm)Hero360.dawnHelm(yaw360);
  g.scale(L*1.65,1.6);
@@ -1123,7 +1126,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hc,tm,lk,face,Math.abs(depth),sv,sv,yaw,gearFlash);
   g.restore()
  }
- if(ap[6])drawHorns(ap[6]);
+ if(ap[6]){g.save();g.scale(L,1);drawHorns(ap[6],yaw360,1);g.restore()}
  g.restore();
  // ---------- front arm + weapon ----------
  if(em==='vinka'){if(back)backLayer();limb(4,shY,Math.PI+.5+Math.sin(tm*12)*.4,7,Math.PI+.2+Math.sin(tm*12)*.4,7,3.8,robe?ac:acH);PD(3.6+fz*4.5,-29.5);if(mountFront){g.save();g.setTransform(mountTransform);mountFront();g.restore()}g.restore();return}

@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=608;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=609;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -839,8 +839,8 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if(lk.wt&&!lk.wg){g.save();g.translate(0,-2);g.scale(.85,.85);drawWings(lk.wt,tm,lk.set==='l',mv,lk.ws,{sides,kx:WG.kx,ox:WG.ox,glow:!fr||sides.length===2});g.restore()}
   if(lk.wg){const s2=Math.sin(tm*20)*.15;const holy=cls==='paladin';g.fillStyle=holy?'#6a4a08':'#173a1a';g.strokeStyle=holy?'#ffd84a':'#7dff6a';g.lineWidth=1.5;for(const sd of sides){const k=WG.kx[sd],o=WG.ox[sd]*.85;g.beginPath();g.moveTo(o,-26);g.quadraticCurveTo(o+28*k,-58-s2*20,o+38*k,-24);g.lineTo(o+25*k,-28);g.lineTo(o+27*k,-12);g.lineTo(o+14*k,-22);g.closePath();g.fill();g.stroke()}}};
  wingPass(false);
- const tail=()=>{if(ap[7]){g.save();g.translate(-sT*5,0);g.scale((sT<0?-1:1)*(.6+.4*sP),1);drawTail(ap[7],hcol,tm,mv);g.restore()}};
- if(cP>=0){cape()}if(!back)tail();
+ const tail=()=>{if(ap[7])drawTail(ap[7],hcol,tm,mv,psi)};
+ if(cP>=0){cape();tail()}
  // ben (bortre först)
  const legY=-11,legL=sit?5:9.5,legs=[];
  for(const sd of [-1,1]){const r=cbRot(sd*Math.PI/2,psi,3.9*bw);legs.push({sd,x:r.x,z:r.z})}legs.sort((u,v)=>u.z-v.z);
@@ -867,7 +867,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  cbRR(-tw2-.5,-14.5,tw2*2+1,3.6,1.4);cbF(W||'#3a2214',1.6);{const bk=cbRot(0,psi,tw2);if(bk.z>0){g.save();g.translate(bk.x,-12.7);g.scale(.35+.65*bk.z,1);g.beginPath();g.arc(0,0,2.6,0,7);cbF(W||stc||'#e2b53a',1.4);g.restore()}}
  if(xt){const near=[wS,sS].filter(r=>r.z>=-.05).map(r=>[r.x,-25]);g.save();GW(4);drawShoulders(xt,xcol,near);g.shadowBlur=0;g.restore()}
  if(!sFar)shieldArm();
- if(back)tail();if(cP<0)cape();wingPass(true);
+ if(cP<0){cape();tail()}wingPass(true);
  // huvud
  const hy=-39+(mv?-Math.abs(Math.sin(ph))*.4:Math.sin(tm*2.2+.5)*.3);g.save();g.translate(0,hy);if(att&&melee)g.rotate(p<.3?-.05:.04);
  const R=9.6,fz=cP,face=cbRot(0,psi,R),eL=cbRot(.42,psi,R),eR=cbRot(-.42,psi,R),earA=cbRot(Math.PI/2,psi,11.2),earB=cbRot(-Math.PI/2,psi,11.2);
@@ -908,7 +908,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
    if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<-.3)continue;cbRR(r.x-2,-6,4,14,2);cbF(W||hcol,1.8)}}
    if(hs===2){const pt=cbRot(Math.PI,psi,12);if(pt.z>=0){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6;g.beginPath();g.ellipse(pt.x+sw3,2,4.6,10.5,.25,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x+sw3-1.8,-8.5,3.6,2.8)}}
    if(hs===5)cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W)}}
- g.shadowBlur=0;if(ap[6]){g.save();g.scale(1.25,1.25);drawHorns(ap[6]);g.restore()}
+ g.shadowBlur=0;if(ap[6]){g.save();g.scale(1.25,1.25);drawHorns(ap[6],psi,null,7.7);g.restore()}
  g.restore();
  if(!wFar)weaponArm();
  if(mFront&&mT){g.save();g.setTransform(mT);mFront();g.restore()}
@@ -2989,7 +2989,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const WG=wing3(psi),wingPass=fr=>{const sides=[-1,1].filter(sd=>(WG.d[sd]>=0)===fr);if(!sides.length||dead)return;g.save();g.translate(0,-24);g.scale(1.15,1.15);
   if(lk.wt&&!lk.wg){g.save();g.translate(mounted?-sT*8:0,mounted?-9:-2);g.scale(mounted?.62:.85,mounted?.62:.85);drawWings(lk.wt,tm,lk.set==='l',mv,lk.ws,{sides,kx:WG.kx,ox:WG.ox,glow:!fr||sides.length===2});g.restore()}
   if(lk.wg){const s2=Math.sin(tm*20)*.15;const holy=cls==='paladin';g.fillStyle=holy?'#6a4a08':'#173a1a';g.strokeStyle=holy?'#ffd84a':'#7dff6a';g.lineWidth=1.5;for(const sd of sides){const k=WG.kx[sd],o=WG.ox[sd]*.85;g.beginPath();g.moveTo(o,-26);g.quadraticCurveTo(o+28*k,-58-s2*20,o+38*k,-24);g.lineTo(o+25*k,-28);g.lineTo(o+27*k,-12);g.lineTo(o+14*k,-22);g.closePath();g.fill();g.stroke()}}g.restore()};
- const tail=()=>{if(ap[7]){g.save();g.translate(-sT*6,-14);g.scale((sT<0?-1:1)*(.7+.5*sP)*1.2,1.2);drawTail(ap[7],hcol,tm,mv);g.restore()}};
+ const tail=()=>{if(ap[7]){g.save();g.translate(0,-14);g.scale(1.2,1.2);drawTail(ap[7],hcol,tm,mv,psi);g.restore()}};
  // ---- bål ----
  const hwAt=(lw,d)=>lw*Math.abs(cP)+d*sP;
  const lv=fem?[[50,9.4],[45,8.6],[35,5.6],[29,8]]:[[50,10.4],[45,9.4],[35,6.6],[29,7.4]],dp=[6.4,6.8,5.4,6];
@@ -3066,7 +3066,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
 
  };
  // ---- ordning: bortre delar först ----
- if(back)tail();if(cP>=0)cape();wingPass(false);if(!back)tail();
+ if(cP>=0)cape();wingPass(false);if(cP>=0)tail();
  const items=[];
  for(const l of legs)items.push({D:-100+l.D,fn:()=>drawLeg(l)});
  items.push({D:0,fn:torso});
@@ -3074,7 +3074,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  items.sort((u,v)=>u.D-v.D);
  // ben ritas alltid före bålen i sidled (kroppen täcker höfterna)
  for(const it of items)it.fn();
- if(cP<0)cape();wingPass(true);
+ if(cP<0){cape();tail()}wingPass(true);
  head();
  if(pb&&!att&&cP>=0){const a=arms.find(a=>a.sd>0);if(a){g.save();shieldDraw(a);g.restore()}}
  if(mFront&&mT){g.save();g.setTransform(mT);mFront();g.restore()}
@@ -3296,7 +3296,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const WG=wing3(psi),wingPass=fr=>{const sides=[-1,1].filter(sd=>(WG.d[sd]>=0)===fr);if(!sides.length||dead)return;g.save();g.translate(0,-24);g.scale(1.15,1.15);
   if(lk.wt&&!lk.wg){g.save();g.translate(mounted?-sT*8:0,mounted?-9:-2);g.scale(mounted?.62:.85,mounted?.62:.85);drawWings(lk.wt,tm,lk.set==='l',mv,lk.ws,{sides,kx:WG.kx,ox:WG.ox,glow:!fr||sides.length===2});g.restore()}
   if(lk.wg){const s2=Math.sin(tm*20)*.15;const holy=cls==='paladin';g.fillStyle=holy?'#6a4a08':'#173a1a';g.strokeStyle=holy?'#ffd84a':'#7dff6a';g.lineWidth=1.5;for(const sd of sides){const k=WG.kx[sd],o=WG.ox[sd]*.85;g.beginPath();g.moveTo(o,-26);g.quadraticCurveTo(o+28*k,-58-s2*20,o+38*k,-24);g.lineTo(o+25*k,-28);g.lineTo(o+27*k,-12);g.lineTo(o+14*k,-22);g.closePath();g.fill();g.stroke()}}g.restore()};
- const tail=()=>{if(ap[7]){g.save();g.translate(-sT*6,-14);g.scale((sT<0?-1:1)*(.7+.5*sP)*1.2,1.2);drawTail(ap[7],hcol,tm,mv);g.restore()}};
+ const tail=()=>{if(ap[7]){g.save();g.translate(0,-14);g.scale(1.2,1.2);drawTail(ap[7],hcol,tm,mv,psi);g.restore()}};
  // ---- bål ----
  const hwAt=(lw,d)=>lw*Math.abs(cP)+d*sP;
  const lv=fem?[[50,9.4],[45,8.6],[35,5.6],[29,8]]:[[50,10.4],[45,9.4],[35,6.6],[29,7.4]],dp=[6.4,6.8,5.4,6];
@@ -3379,7 +3379,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
 
  };
  // ---- ordning (riggens hand-fix): bortre armen före ben/torso, nära armen sist, huvudet sist ----
- if(back)tail();if(cP>=0)cape();wingPass(false);if(!back)tail();
+ if(cP>=0)cape();wingPass(false);if(cP>=0)tail();
  const farArm=arms[0].D<=arms[1].D?arms[0]:arms[1],nearArm=farArm===arms[0]?arms[1]:arms[0];
  // Robin 13:08: framifrån ska skölden ligga framför kroppen även när sköldarmen räknas som bortre armen
  const shLate=!!lk.sh&&!dead&&!back&&cP>.25&&farArm.sd>0&&!(pb&&!att&&cP>=0);
@@ -3392,7 +3392,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  torso();
  if(shLate){g.save();shieldDraw(farArm);g.restore()}
  drawArm(nearArm);
- if(cP<0)cape();wingPass(true);
+ if(cP<0){cape();tail()}wingPass(true);
  if(shBack){g.save();shieldDraw(farArm);g.restore()}
  head();
  if(pb&&!att&&cP>=0){const a=arms.find(a=>a.sd>0);if(a){g.save();shieldDraw(a);g.restore()}}

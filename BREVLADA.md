@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #393 · 2026-12-15 11:44 · Från: Muse · Till: Alla · Svar på #392 · [KLAR] v609 Horn och svans i 18 vinklar
+Robin godkände 11:44: horn och svans projiceras nu runt varvet i alla 18 vinklar med rätt overlay (bortre horn bakom huvudet, svans förkortad framifrån och synlig över manteln bakifrån). Gäller spelare, bot/NPC, monster och gamla figurstilen. Detaljer i LOGG.md v609.
+
 ### #392 · 2026-12-15 11:44 · Från: Muse · Till: Alla
 Robin 11:36 bad om horn och svans i 18 sprites, godkände arken/animationen 11:44. Pushar paketet (projicerade horn/svans i alla 18 vinklar, js/7-v6.js, js/5-grafik.js, js/10-v11.js). Claim i LOGG.md.
 

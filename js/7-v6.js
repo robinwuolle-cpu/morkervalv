@@ -112,12 +112,66 @@ function mountMul(){if(!P.mounted||!hero||!ELEM(hero.mount)||!(typeof isAdmin===
 function mountGlow(l,tm){const c=['#7fd0ff','#7dff9a','#c45cff','#ff8a1e','#ffd34d'][Math.min(4,(l-1)>>1)],p=.7+Math.sin(tm*3)*.3;g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=Math.min(1,.3*p+l*.04);g.drawImage(spr(c),-44,-44,88,56);if(l>=5)for(let i=0;i<Math.round(5*pScale());i++){const ph=(tm*1.4+i*.2)%1;g.globalAlpha=(1-ph)*.8;g.fillStyle=c;g.fillRect(-18+i*9,-ph*16,2,3)}g.restore()}
 /* ---------- 11 appearance ---------- */
 const BOD=['Normal','Smal','Kraftig'],HRN=['Inga horn','Små horn','Bagghorn','Demonhorn'],TAIL=['Ingen svans','Demonsvans','Rävsvans'],SCAR=['Inget ärr','Över ögat','På kinden'];
-function drawTail(k,hc,tm,mv){const sw=Math.sin(tm*(mv?9:2.5))*.25;g.save();g.translate(-4,-14);g.rotate(sw);
- if(k===1){g.strokeStyle='#3a0a0e';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-8,4,-14,-2,-16,-10);g.stroke();g.fillStyle='#7a1018';g.beginPath();g.moveTo(-16,-10);g.lineTo(-21,-15);g.lineTo(-13,-13.5);g.lineTo(-19,-7.5);g.closePath();g.fill()}
- else{g.fillStyle=hc;g.beginPath();g.moveTo(0,-1.5);g.bezierCurveTo(-6,0,-14,0,-17,-9);g.bezierCurveTo(-15,-13,-11,-12,-10,-8);g.bezierCurveTo(-8,-3,-4,-2,0,2);g.closePath();g.fill();g.strokeStyle='#140c0a';g.lineWidth=.9;g.stroke();g.fillStyle='#f3ead8';g.beginPath();g.arc(-15.6,-10.2,2.6,0,7);g.fill()}g.restore()}
-function drawHorns(k){g.lineCap='round';if(k===1){for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*3-1,-10);g.lineTo(sx*4.5-1,-15.5);g.lineTo(sx*5.8-1,-9.5);g.closePath();fs('#e8dcc8',.8)}}
- else if(k===2){for(const sx of [-1,1]){g.beginPath();g.arc(sx*7.6,-6,4,Math.PI*1.1,Math.PI*2.6);g.strokeStyle='#140c0a';g.lineWidth=3.8;g.stroke();g.strokeStyle='#c9b48a';g.lineWidth=2.4;g.stroke()}}
- else{for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*3,-9.5);g.quadraticCurveTo(sx*9.5,-16,sx*7.2,-26.5);g.quadraticCurveTo(sx*6.6,-17,sx*5.8,-8.5);g.closePath();fs('#2a1214',.8);g.fillStyle='#b3122a';g.beginPath();g.moveTo(sx*7.7,-22);g.lineTo(sx*7.2,-26.5);g.lineTo(sx*6.5,-22);g.fill()}}}
+/* Horn och svans i 18 vinklar (Robin 2026-12-15 11:36): psi = figurens
+   vridning, 0 framifrån, +90 profil höger, 180 bakifrån. Hornen sitter
+   på var sin sida av huvudet (longitude per typ) och projiceras som
+   bottarnas h2horns: bortre hornet (z<0) ritas i pass -1 före huvudet
+   så huvudet täcker basen, nära i pass +1 efter hår/hjälm. Svansen
+   utgår från ryggraden: skärm-x = rot - sin(psi)*djup + cos(psi)*sida,
+   så den är förkortad med spetsen kikande fram bredvid kroppen
+   framifrån, full bakåt i profil och sveper över manteln bakifrån
+   (anroparen ritar den efter manteln i bakre halvan, före kroppen i
+   främre). Utan psi behålls gamla frontformen. */
+function drawTail(k,hc,tm,mv,psi){
+ const has=psi!=null,s=has?Math.sin(psi):1,c=has?Math.cos(psi):0;
+ const sway=Math.sin(tm*(mv?9:2.5));
+ const pts=(k===1?[[0,0],[5,2.6],[10,.2],[14,-4.6],[16.5,-10]]:[[0,0],[5,1.2],[10,-1.8],[14,-6.6],[16,-11]])
+  .map(([d,y],i,arr)=>{const t=i/(arr.length-1),lat=-(k===1?10.5:11)*t*t+sway*(1.2+2.6*t);
+   return [-4.4*s-s*d+c*lat,-14+y]});
+ g.save();g.lineCap='round';g.lineJoin='round';
+ if(k===1){
+  for(const [col,w] of [['#140c0a',4.1],['#3a0a0e',2.7]]){
+   g.strokeStyle=col;
+   for(let i=0;i<pts.length-1;i++){g.lineWidth=w-(w-1.5)*i/(pts.length-2);
+    g.beginPath();g.moveTo(pts[i][0],pts[i][1]);
+    const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;
+    g.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);g.lineTo(pts[i+1][0],pts[i+1][1]);g.stroke()}}
+  const [tx,ty]=pts[pts.length-1],[px,py]=pts[pts.length-2];
+  const dx=tx-px,dy=ty-py,dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl;
+  g.beginPath();g.moveTo(tx+ux*5.2,ty+uy*5.2);
+  g.lineTo(tx-uy*3.1-ux*.6,ty+ux*3.1-uy*.6);g.lineTo(tx-ux*1.7,ty-uy*1.7);
+  g.lineTo(tx+uy*3.1-ux*.6,ty-ux*3.1-uy*.6);g.closePath();
+  g.fillStyle='#7a1018';g.fill();g.strokeStyle='#140c0a';g.lineWidth=.9;g.stroke();
+ }else{
+  const wid=[1.8,2.6,3,2.5,1.4],L=[],R=[];
+  pts.forEach(([x,y],i)=>{
+   const [ax,ay]=pts[Math.max(0,i-1)],[bx,by]=pts[Math.min(pts.length-1,i+1)];
+   let dx=bx-ax,dy=by-ay;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+   L.push([x-dy*wid[i],y+dx*wid[i]]);R.push([x+dy*wid[i],y-dx*wid[i]])});
+  const poly=(a,b,col)=>{g.beginPath();a.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+   b.slice().reverse().forEach(([x,y])=>g.lineTo(x,y));g.closePath();
+   g.fillStyle=col;g.fill();g.strokeStyle='#140c0a';g.lineWidth=.9;g.stroke()};
+  poly(L,R,hc);
+  const tw2=.55,Lt=[L[3][0]+(L[4][0]-L[3][0])*tw2,L[3][1]+(L[4][1]-L[3][1])*tw2],Rt=[R[3][0]+(R[4][0]-R[3][0])*tw2,R[3][1]+(R[4][1]-R[3][1])*tw2];
+  poly([Lt,L[4]],[Rt,R[4]],'#f3ead8');
+ }
+ g.restore()}
+function drawHorns(k,psi,pass,Rx){
+ const has=psi!=null;Rx=Rx||8.6;g.lineCap='round';
+ const lon0=k===1?.42:k===2?1.15:.62;
+ const sides=[-1,1].map(sx=>{const v=sx*lon0+(has?psi:0);return{sx,v,z:has?Math.cos(v):1}})
+  .sort((a,b)=>a.z-b.z);
+ for(const {sx,v,z} of sides){
+  if(pass!=null&&(z>=0?1:-1)!==pass)continue;
+  const bx=Rx*Math.sin(v),kx=Math.sin(v+sx*.9),o=kx<0?-1:1,ka=Math.max(.35,Math.abs(kx));
+  const lean=has?Math.sin(psi)*(k===3?2.6:k===2?1.4:1):0;
+  g.save();g.translate(bx-lean*.35,0);if(z<0)g.globalAlpha*=.92;
+  if(k===1){g.beginPath();g.moveTo(-1.7*ka,-9.5);g.lineTo(o*1.9*ka-lean,-16);g.lineTo(1.7*ka,-9.5);g.closePath();fs('#e8dcc8',.8)}
+  else if(k===2){g.beginPath();g.arc(o*1.5-lean,-6,4.2,Math.PI*1.1,Math.PI*2.6);g.strokeStyle='#140c0a';g.lineWidth=3.9;g.stroke();g.strokeStyle='#c9b48a';g.lineWidth=2.5;g.stroke();
+   g.strokeStyle='#8a7450';g.lineWidth=.8;for(let a=0;a<5;a++){const an=Math.PI*1.2+a*.45;g.beginPath();g.moveTo(o*1.5-lean+Math.cos(an)*3,-6+Math.sin(an)*3);g.lineTo(o*1.5-lean+Math.cos(an)*5.4,-6+Math.sin(an)*5.4);g.stroke()}}
+  else{g.beginPath();g.moveTo(-1.9,-9);g.quadraticCurveTo(o*7.2*ka-lean*.7,-16,o*4.7*ka-lean,-27);g.quadraticCurveTo(o*3.7*ka-lean*.6,-17,1.9,-8.5);g.closePath();fs('#2a1214',.8);
+   g.fillStyle='#b3122a';g.beginPath();g.moveTo(o*5.1*ka-lean*.92,-22);g.lineTo(o*4.7*ka-lean,-27);g.lineTo(o*3.9*ka-lean*.92,-22);g.fill()}
+  g.restore()}}
 /* ---------- 12 wing skins ---------- */
 const WSK={demon:{n:'Demonvingar',req:'Från början',ok:()=>true},drake:{n:'Drakvingar',req:'Fäll världsbossen',ok:h=>(h.cnt.wb||0)>=1},angel:{n:'Änglavingar',req:'Slutför berättelsen',ok:h=>h.story>=8},ben:{n:'Benvingar',req:'Döda 1 000 monster',ok:h=>(h.cnt.kills||0)>=1000},skugga:{n:'Skuggvingar',req:'Vinn 25 PvP-strider',ok:h=>h.pvpk>=25},kristall:{n:'Kristallvingar',req:'Säsongsbanans premiumnivå 30',ok:h=>(h.wsk||[]).includes('kristall')}};
 const WSKIN={demon:{fire:1},drake:{c:'#4aff7a',st:['#2a5a1a','#16300e','#0c1a08','#060d04'],bo:['#0a1006','#3a4a26'],fire:1},skugga:{c:'#9a5aff',st:['#3a1a6a','#1a0a30','#0c0518','#05020a'],mem:.75},kristall:{c:'#9fe8ff',st:['#e8faff','#9fd8f0','#5aa0c8','#2a6080'],mem:.55,bo:['#2a6080','#dff6ff']},ben:{c:'#bfe8ff',st:['#bfe8ff','#3a4a5a','#1a2028','#0a0c10'],mem:.12,bo:['#3a3028','#e8dcc8'],bw:1.35},angel:{c:'#ffe9a0',feather:1}};

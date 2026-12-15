@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Horn och svans i 18 vinklar (Robin godkände 11:44) | js/7-v6.js, js/5-grafik.js, js/10-v11.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v609 · 2026-12-15 · Muse
+**Kategorier:** Grafik · Figur
+- **Horn och svans i 18 vinklar (Robin 11:36, godkände ark/animation 11:44):** spelarfigurens horn var samma frontpar i alla vinklar (i profil två åtskilda horn, bagghornens lockar flöt över ansikte/hår även bakifrån) och svansen stack ut i sidled framifrån och gömdes helt av manteln bakifrån. Nya projicerade `drawHorns`/`drawTail` i js/7-v6.js (anrop i js/5-grafik.js + js/10-v11.js): hornen sitter på var sin sida av huvudet (longitude per typ små/bagg/demon) och projiceras runt varvet med bakåtlut i profil, bortre hornet ritas före huvudet så basen täcks och nära hornet efter hår/hjälm. Svansen utgår från ryggraden och projiceras i djupled — förkortad med spetsen kikande fram bredvid kroppen framifrån, full bakåt i profil, över manteln i bakre halvan så den syns bakifrån (ryggskölden täcker fortfarande roten). Gäller spelare, bot/NPC, monster och gamla figurstilen; bottarnas horn var redan vinkelprojicerade och är orörda. Rävsvansen är nu en avsmalnande form med mindre vit spets i stället för en klump.
+- **Att veta:** Ark 18 vinklar (20°-steg) före/efter för demon, bagg/räv, små horn+gång, bot/NPC och ridning + 9 s animation visade för Robin och godkända före push. Inga sidfel, node --check grön på alla tre ändrade filer. Vid ridning göms svansen mest av riddjur/ryggsköld, bara spetsen kikar fram i vissa vinklar; rävsvansen läses ganska rak fram-/bakifrån av förkortningen. Hjälm+horn, simning och sittande ej arkade separat. Riktig iPhone återstår Robins speltest.
+- **Filer:** js/7-v6.js, js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v608 · 2026-12-15 · Muse
 **Kategorier:** Buggfix · Innehåll
