@@ -30,6 +30,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
+| Muse | Dataminskning 2+3+4 (Robin valde 14:34): smalare/långsammare global beacon, auktionshus-lyssnare bara panel/Kronstad, lk i smala zonpaketet bara vid ändring — tre delversioner | firebase-bridge.js, js/3-strid.js, js/7-v6.js, js/10-v11.js, index.html, test.html | 2026-12-15 |
 
 
 ## Att göra (från Robin)
