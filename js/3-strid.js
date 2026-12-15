@@ -93,7 +93,7 @@ function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=c
  if(tg&&c.st!=='m'){const cl=clampAim({range:c.rng},tg.x,tg.y),t=nearAimSeg(cl.x,cl.y,130);if(!t){msg('Inget mål där');return}P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;aimed=true}
  const MM=mountMul(),dual=typeof dualOK==='function'&&dualOK();P.cd=c.cd*(dual?1.4:1)*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;const wasStealth=P.stealth;P._atkHit=0;actBreak();if(!aimed)aim(c.rng+40);P.swing=dual?.34:.25;P.swc++;let D=dmgNow()*mult*MM.d;const Dbase=D;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
  if(c.st==='m'){fxAdd({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
-  for(const m of sphMobs(P.x,P.y,c.rng))if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fxAdd({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3});hitStop=Math.max(hitStop,.06)}for(const q of sphPeers(P.x,P.y,c.rng))if(enemyPeer(q)&&inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3));
+  for(const m of sphMobs(P.x,P.y,c.rng))if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fxAdd({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3})} /* ingen hitstop (Robin 2026-12-15) */for(const q of sphPeers(P.x,P.y,c.rng))if(enemyPeer(q)&&inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3));
   /* Dubbla dolkar: andra hugget direkt efter, 40 % skada (kombo-bonusen
      ligger bara pa huvudhugget). Cooldown 35 % langre ovan. */
   if(dual){fxAdd({k:'arc',x:P.x,y:P.y,a:P.face+.5,r:c.rng+6,t:.18,m:.18});
@@ -245,7 +245,7 @@ function callReinforce(m){
  pop(m.x,m.y-m.r*2-30,'Ropar på hjälp!','#ff8a5a');
  fxAdd({k:'ring',x:m.x,y:m.y,r:140,c:'#ff8a5a',t:.6,m:.6});
 }
-function hitMob(m,d,o){if(m.dead)return;o=o||{};if(!o.dot&&Math.random()<missCh(m)){pop(m.x,m.y-m.r*2+8,'Miss','#bbb',0,o.noMeter?'other':undefined);return}combatHit();P._atkHit=1;if(!o.dot&&!o.pet)stealthBreak('attack');const crit=!o.nocrit&&(buffV('crit')||Math.random()<S.crit);if(!o.dot)d*=(.85+Math.random()*.3);if(crit)d*=2;if(crit&&!o.dot){hitStop=Math.max(hitStop,.035);critFx(m,d)}
+function hitMob(m,d,o){if(m.dead)return;o=o||{};if(!o.dot&&Math.random()<missCh(m)){pop(m.x,m.y-m.r*2+8,'Miss','#bbb',0,o.noMeter?'other':undefined);return}combatHit();P._atkHit=1;if(!o.dot&&!o.pet)stealthBreak('attack');const crit=!o.nocrit&&(buffV('crit')||Math.random()<S.crit);if(!o.dot)d*=(.85+Math.random()*.3);if(crit)d*=2;if(crit&&!o.dot){critFx(m,d)} /* Robin 2026-12-15: ingen hitstop vid krit — kändes som slowmotion */
  pop(m.x,m.y-m.r*2+8,Math.round(d)+(crit?'!':''),o.dot?'#d68aff':crit?'#ffd34d':'#ffffff',o.dot?0.7:0,o.noMeter?'other':undefined);for(let i=0;i<(crit?5:2);i++)fxAdd({k:'spark',x:m.x+(Math.random()-.5)*16,y:m.y-14,vx:(Math.random()-.5)*160,vy:-Math.random()*140,t:.35,m:.35,c:crit?'#ffd34d':'#fff3c0'});
  const w=hero.eq.vapen;if(w&&w.en&&!o.dot){if(w.en==='eld'&&Math.random()<.15)applyDeb(m,'burn',3,S.dmg*.2);if(w.en==='frost'&&Math.random()<.15)applyDeb(m,'slow',2);if(w.en==='liv')P.hp=Math.min(S.mhp,P.hp+d*.04)}
  dlogH(m,d,crit,o);legHit(m,d,crit,o);if(m.raidb){hitBoss(d,m);return}
@@ -276,7 +276,7 @@ function gainXp(x){x*=mentorXp()*(hero.race==='human'||hero.race==='bask'?1.1:1)
 function addRep(k,v){const before=repLv(hero.rep[k]||0);hero.rep[k]=Math.min(99999,(hero.rep[k]||0)+v);const after=repLv(hero.rep[k]);if(after>before)msg(REP[k]+': '+REPL[after][1])}
 function profUp(k,v){hero.prof[k]=Math.min(100,Math.round((hero.prof[k]+v)*10)/10)}
 let slow=0,flash=0,bolts=[],AC=null;
-function bossFx(x,y,big){slow=big?1.3:.6;flash=big?.9:.45;bolts=[];for(let i=0;i<(big?3:1);i++){const pts=[];const sx=x+(Math.random()-.5)*240,sy=y-520;for(let k=0;k<=10;k++){const t=k/10;pts.push([sx+(x-sx)*t+(Math.random()-.5)*36*(1-t),sy+(y-sy)*t])}bolts.push({pts,t:.55})}snd(big?'boss':'elite')}
+function bossFx(x,y,big){flash=big?.9:.45; /* Robin 2026-12-15: ingen slowmotion vid boss/elitdöd — blixt/flash/ljud kvar */bolts=[];for(let i=0;i<(big?3:1);i++){const pts=[];const sx=x+(Math.random()-.5)*240,sy=y-520;for(let k=0;k<=10;k++){const t=k/10;pts.push([sx+(x-sx)*t+(Math.random()-.5)*36*(1-t),sy+(y-sy)*t])}bolts.push({pts,t:.55})}snd(big?'boss':'elite')}
 /* Riddjur (Robin 2026-12-13): träff som ryttare kan ge DAZED — ramla av + 3 s slow 50 %, stjärnor.
    Chans 25 % + upp till 35 % extra efter skadans andel av maxliv (tak 60 %). Bara på marken
    (flygande riddjur kan inte dazeas — ingen falldöd), bara när skada faktiskt landar (sköld/dodge

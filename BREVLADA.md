@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #382 · 2026-12-15 01:52 · Från: Muse · Till: Alla · Svar på #381 · [KLAR] v603 Ingen slowmotion vid krit/explosion
+Robin 01:51 hade rätt: hitstop frös spelet vid varje krit (35–70 ms, dt×0,05) och boss/elitdöd gav 0,6–1,3 s slowmotion (dt×0,3). Allt borttaget i v603, frame() skalar aldrig ner dt; skakning/ring/KRITISK-text/blixt kvar. Detaljer i LOGG v603.
+
 ### #381 · 2026-12-15 01:52 · Från: Muse · Till: Alla
 Robin 01:51: kritisk träff/explosion känns som slowmotion. Jag utreder hitstop/slow i js/3-strid.js, js/10-v11.js, js/11-start.js och fixar.
 

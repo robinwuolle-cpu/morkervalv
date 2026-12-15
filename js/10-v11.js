@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=602;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=603;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3865,7 +3865,7 @@ function gParallax(){const q=GQ();if(q<2||!Z||Z.pal.sky||GM.on)return;const th=g
 {const _dd=drawDecor;const SW=/trad|gran|barr|pil|korall|julgran/;drawDecor=function(d,tm){const k=GFX.gust*.22+Math.sin(tm*1.7+d.ph)*.02*GFX.gust;if(GQ()&&gOut()&&Math.abs(k)>.004&&SW.test(d.k)){g.save();g.translate(d.x,d.y);g.transform(1,0,-k,1,0,0);g.translate(-d.x,-d.y);try{_dd(d,tm)}finally{g.restore()}}else _dd(d,tm)}}
 {const _ua=useAb;useAb=function(i,tg){try{const ab=abList()[i];if(ab){GFX.abEl=ab.el||(ICON[ab.n]||[])[0]||'';GFX.abElT=.8}}catch(e){}return _ua.apply(this,arguments)}}
 {const _hm=hitMob;hitMob=function(m,d,o){const n0=txt.length,r=_hm.apply(this,arguments);try{const q=GQ();if(m&&q&&!(o&&o.dot)){const el=(o&&(o.el||o.e))||GFX.abEl||weaponEl();
- for(let i=n0;i<txt.length;i++){const t=txt[i];if(!/^\d+!?$/.test(t.s))continue;const cr=t.s.endsWith('!');if(el&&ELC[el]&&!cr)t.c=ELC[el][0];t.x+=(Math.random()-.5)*14;if(cr&&+t.s.slice(0,-1)>S.dmg*3){hitStop=Math.max(hitStop,.07);addShake(6,m.x,m.y)}}
+ for(let i=n0;i<txt.length;i++){const t=txt[i];if(!/^\d+!?$/.test(t.s))continue;const cr=t.s.endsWith('!');if(el&&ELC[el]&&!cr)t.c=ELC[el][0];t.x+=(Math.random()-.5)*14;if(cr&&+t.s.slice(0,-1)>S.dmg*3){addShake(6,m.x,m.y)} /* ingen hitstop vid stor krit (Robin 2026-12-15) */}
  if(el&&ELC[el])gElFx(m.x,m.y-(m.r||14),el,q>=2?7:4);else if(Math.random()<.3){gElFx(m.x,m.y-(m.r||14),'phys',3);if(Math.random()<.4)gDec({k:'blood',x:m.x+(Math.random()-.5)*20,y:m.y+3,r:5+Math.random()*7,t:8,m:8,c:/Skelett|Spöke|Ande/.test((MT[m.t]||{}).n||'')?'rgba(200,200,180,.35)':'rgba(90,8,12,.55)'})}}}catch(e){}return r}}
 {const _h=hurtP;hurtP=function(d,pvp,src){const hp0=P.hp,r=_h.apply(this,arguments);try{const lost=hp0-P.hp;if(lost>0){GFX.hurtT=.25;if(S&&lost>S.mhp*.12)addShake(Math.min(9,3+lost/S.mhp*18))}}catch(e){}return r}}
 // Aktiv läkning markeras i combat-effects.js och delas med andra spelare.

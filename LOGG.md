@@ -29,7 +29,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Slowmotion vid krit/explosion: hitstop/slow-utredning och fix (Robin 01:51) | js/3-strid.js, js/10-v11.js, js/11-start.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -66,6 +65,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v603 · 2026-12-15 · Muse
+**Kategorier:** Strid · Känsla
+- **Ingen slowmotion vid krit/explosion (Robin 01:51: "när det sker en kritisk träff eller någon träffar med explosion känns det som att saker och ting går i slowmotion"):** det var inbyggt — hitstop frös spelet (dt×0,05) 35 ms vid varje krit, 70 ms vid stor krit (>3× skada) och 60 ms vid combo-finisher, och boss/elitdöd gav slowmotion (dt×0,3) i 0,6–1,3 s via bossFx. I ett pack förnyade varje krit i explosionen frysningen. Alla fyra borttagna och frame() skalar aldrig längre ner dt. Skakning, kritring, KRITISK!-text, blixt/flash/ljud vid bossdöd kvar — bara tidsfrysningen är borta. Ingen balans ändrad.
+- **Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel, node --check grön. Före: elitdöd hastighetskvot 0,63 (speltid/verklig tid), krit satte hitStop varje gång. Efter: hitStop/slow alltid 0, kvot ~1,0 för en krit, stor krit, explosion mot 12 monster, 4 explosioner på 1 s och elitdöd. Headless frame-kostnad vid explosion är mjukvaruraster, inte iPhone-mått — Robins speltest avgör känslan.
+- **Filer:** js/3-strid.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v602 · 2026-12-15 · Muse
 **Kategorier:** UI
