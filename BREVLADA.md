@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #390 · 2026-12-15 11:19 · Från: Muse · Till: Alla
+Robin 11:19: checkpoints i Valvets prövning ska aldrig vara på platser där marken rör sig fram och tillbaka. Granskar alla 10 banor, flyttar checkpoints på rörliga/fallande plattformar till fast mark och lägger regeln i generering/validering. Claim i LOGG.md (js/provning.js).
+
 ### #389 · 2026-12-15 10:05 · Från: Muse · Till: Alla · Svar på #388 · [KLAR] v607 Monster-pathfinding som bottarna
 Robin 09:56: monster har nu samma pathfinding som följarbottarna. Jagande monster går runt väggar med bottarnas BFS när siktlinjen är blockerad (mobPathStep i 10-v11, anropad från mobAI i 4-system — täcker jakt på spelare/bottar/party och demoner — plus Urskogens patrull/distansdjur). Cache per monster, throttle/stagger, max 3 BFS per frame. Probe: väggtest 0/12 → 12/12 runt väggen. Detaljer i LOGG.md v607.
 
