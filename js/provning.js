@@ -489,7 +489,8 @@ function pvSendPresence(){const p=PV.p;if(!p||typeof room==='undefined'||!room||
   gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,u:uid||'',
   pv:{i:PV.inst,lv:PV.level.id,x:Math.round(p.x),y:Math.round(p.y),dir:p.dir,
    wk:Math.round(p.wk*10)/10,air:p.ground?0:1,dead:p.dead>0?1:0,
-   done:PV.done?1:0,fin:PV.done&&PV.reward?PV.reward.t:0,t:Math.round(PV.t*10)/10,cp:PV.cp}}).catch(()=>{})}catch(e){}}
+   done:PV.done?1:0,fin:PV.done&&PV.reward?PV.reward.t:0,t:Math.round(PV.t*10)/10,cp:PV.cp,
+   dash:p.dashT>0?1:0,blk:p.block?1:0}}).catch(()=>{})}catch(e){}}
 function pvSyncPeers(dt){const ids=pvPartyIds(),seen={};
  if(typeof peers!=='undefined')for(const q of peers.values()){
   const d=q&&q._pres&&q._pres.pv;if(!d||d.i!==PV.inst||d.lv!==PV.level.id)continue;
@@ -498,7 +499,7 @@ function pvSyncPeers(dt){const ids=pvPartyIds(),seen={};
   const tx=Number.isFinite(q.tx)?q.tx:d.x,ty=Number.isFinite(q.ty)?q.ty:d.y;
   if(!r)r=PV.peers[q.id]={x:tx,y:ty,n:q.n,c:q.c,r:q.r,lk:q.lk,_pvFig:1};
   r.tx=tx;r.ty=ty;r.dir=d.dir<0?-1:1;r.wk=d.wk||0;r.air=!!d.air;r.dead=!!d.dead;
-  r.done=!!d.done;r.fin=d.fin||0;r.t=d.t||0;r.cp=d.cp||0;r.n=q.n;r.c=q.c;r.r=q.r;r.lk=q.lk;
+  r.done=!!d.done;r.fin=d.fin||0;r.t=d.t||0;r.cp=d.cp||0;r.dash=!!d.dash;r.blk=!!d.blk;r.n=q.n;r.c=q.c;r.r=q.r;r.lk=q.lk;
   const k=Math.min(1,dt*10);r.x+=(tx-r.x)*k;r.y+=(ty-r.y)*k}
  for(const id in PV.peers)if(!seen[id])delete PV.peers[id]}
 function pvWriteLB(){pvLbCache=null;try{if(typeof db!=='undefined'&&db&&typeof uid!=='undefined'&&uid&&hero){
@@ -582,7 +583,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  if(PV.done){PV.winT+=dt;pvParts(dt);return}
  PV.t+=dt;PV.msgT=Math.max(0,PV.msgT-dt);PV.shake=Math.max(0,PV.shake-dt);
  // ghost-inspelning (personligt rekord, förberett för ghost racing)
- PV.ghostT+=dt;if(PV.ghostT>.12){PV.ghostT=0;PV.ghostRec.push([Math.round(p.x),Math.round(p.y)])}
+ PV.ghostT+=dt;if(PV.ghostT>.12){PV.ghostT=0;PV.ghostRec.push([Math.round(p.x),Math.round(p.y),p.dashT>0?1:0,p.block?1:0])}
  if(p.dead>0){p.dead-=dt;if(p.dead<=0)pvRespawn();return}
  const pad=padInput();
  const joyX=PV.joy?PV.joy.x:0;
@@ -807,9 +808,12 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  for(const id in PV.peers){const r=PV.peers[id];if(r.dead)continue;
   g.save();g.globalAlpha=.96;
   const lk=Object.assign({},r.lk);delete lk.mo;delete lk.fo;delete lk.st;delete lk.em;delete lk.cp;
-  g.translate(r.x+14,r.y+52);g.scale(1.18,1.18);g.translate(-(r.x+14),-(r.y+52));
+  g.translate(r.x+14,r.y+52);g.scale(1.18,1.18);
+  if(r.dash)g.rotate(r.dir*.5);
+  g.translate(-(r.x+14),-(r.y+52));
   drawHero(r.x+14,r.y+52,r.c,r.r,lk,r.dir>0?0:Math.PI,r.air?r.wk+.9:r.wk,0,0,0,0,tm,r);
   g.restore();
+  if(r.blk)pvBlockArc(r.x+14,r.y+26,r.dir);
   g.font='800 13px system-ui';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';
   const lbl=r.n+(r.done?' 🏁':'');g.strokeText(lbl,r.x+14,r.y-16);
   g.fillStyle='#b8ffd8';g.fillText(lbl,r.x+14,r.y-16);g.textAlign='left'}
@@ -824,8 +828,11 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  if(PV.ghost&&PV.ghost.length){const gi=Math.min(PV.ghost.length-1,Math.floor(PV.t/.12));
   const gp=PV.ghost[gi];if(gp){g.save();g.globalAlpha=.32;
    g.translate(gp[0]+14,gp[1]+52);g.scale(1.18,1.18);g.translate(-(gp[0]+14),-(gp[1]+52));
-   const gn=PV.ghost[gi+1]||gp;
-   pvHero(gp[0]+14,gp[1]+52,gn[0]<gp[0]?-1:1,gn[0]!==gp[0]?PV.t*14:0,tm,true);g.restore()}}
+   const gn=PV.ghost[gi+1]||gp,gdir=gn[0]<gp[0]?-1:1;
+   if(gp[2]){g.translate(gp[0]+14,gp[1]+52);g.rotate(gdir*.5);g.translate(-(gp[0]+14),-(gp[1]+52))}
+   pvHero(gp[0]+14,gp[1]+52,gdir,gn[0]!==gp[0]?PV.t*14:0,tm,true);
+   if(gp[3])pvBlockArc(gp[0]+14,gp[1]+26,gdir);
+   g.restore()}}
  // spelaren: befintlig renderare, utrustning/transmog/frisyr/skägg
  if(p.dead<=0||PV.done){const squash=p.landT>0?.86:1;
   g.save();g.translate(p.x+14,p.y+p.h);g.scale(1.18,1.18*squash);
@@ -835,12 +842,7 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
   if(p.inv>0&&Math.floor(tm*14)%2)g.globalAlpha=.45;
   pvHero(p.x+14,p.y+p.h,p.dir,p.wk,tm,false);
   g.restore();
-  if(p.block){const a0=p.dir>0?-.95:Math.PI-.95,a1=p.dir>0?.95:Math.PI+.95;
-   g.fillStyle='rgba(120,200,255,.20)';g.beginPath();g.moveTo(p.x+14,p.y+26);
-   g.arc(p.x+14,p.y+26,42,a0,a1);g.closePath();g.fill();
-   g.strokeStyle='rgba(170,225,255,.95)';g.lineWidth=3.5;
-   g.beginPath();g.arc(p.x+14,p.y+26,42,a0,a1);g.stroke();
-   g.font='800 15px system-ui';g.textAlign='center';g.fillText('🛡',p.x+14+p.dir*40,p.y+30);g.textAlign='left'}}
+  if(p.block)pvBlockArc(p.x+14,p.y+26,p.dir)}
  // partiklar + eldflugor
  for(const q of PV.parts){g.fillStyle=q.c+Math.max(0,q.t)+')';
   g.beginPath();g.arc(q.x,q.y,3,0,7);g.fill()}
@@ -857,6 +859,12 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  if(!PV.done&&PV.t<7&&L.intro)pvStoryCard(vw,vh,L.intro,PV.t);
  if(PV.done)pvWinPanel(vw,vh,tm);
  g.restore()}
+function pvBlockArc(cx,cy,dir){const a0=dir>0?-.95:Math.PI-.95,a1=dir>0?.95:Math.PI+.95;
+ g.fillStyle='rgba(120,200,255,.20)';g.beginPath();g.moveTo(cx,cy);
+ g.arc(cx,cy,42,a0,a1);g.closePath();g.fill();
+ g.strokeStyle='rgba(170,225,255,.95)';g.lineWidth=3.5;
+ g.beginPath();g.arc(cx,cy,42,a0,a1);g.stroke();
+ g.font='800 15px system-ui';g.textAlign='center';g.fillText('🛡',cx+dir*40,cy+4);g.textAlign='left'}
 const pvGhostRef={_pvFig:1}; /* ghosten ritas med nya spelarfiguren (Robin 2026-12-15) */
 function pvHero(x,feetY,dir,wk,tm,ghost){
  const lk=Object.assign({},LK,{ap:hero.app});delete lk.mo;delete lk.fo;

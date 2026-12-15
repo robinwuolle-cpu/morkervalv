@@ -7694,54 +7694,42 @@ window.__updates={UPD_PATCHES,updNew};
  }catch(e){}
 })();
 
-/* ===== Runcirkel under karaktären + ingen aura vid simning (Robin 2026-12-13 00:38) =====
-   Glödande runring på marken under hjälten (egen + andra spelare), i klassens
-   färg, roterande runor. Förritad sprite per färg (cachad), ritas under
-   figuren men ovanpå marken. Vid simning döljs både runcirkeln och auran
-   (lk.au strippas ur looken) och kommer tillbaka på land. */
+/* ===== Ingen runring (Robin 2026-12-15) + ingen aura vid simning =====
+   Runringen under egen figur och andra spelare (v504) är borttagen på
+   Robins val. Kvar: vid simning döljs auran (lk.au strippas ur looken)
+   och kommer tillbaka på land. */
 (function(){
  try{
-  const cache={};
-  const RUNES='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
-  function sprite(col){
-   if(cache[col])return cache[col];
-   const c=document.createElement('canvas');c.width=c.height=160;
-   const x=c.getContext('2d');x.translate(80,80);
-   x.shadowColor=col;x.shadowBlur=10;
-   x.strokeStyle=col;x.lineWidth=2.4;x.globalAlpha=.95;
-   x.beginPath();x.arc(0,0,66,0,7);x.stroke();
-   x.lineWidth=1.2;x.globalAlpha=.7;
-   x.beginPath();x.arc(0,0,52,0,7);x.stroke();
-   x.beginPath();x.arc(0,0,74,0,7);x.stroke();
-   x.globalAlpha=1;x.fillStyle=col;x.font='700 17px serif';
-   x.textAlign='center';x.textBaseline='middle';
-   for(let i=0;i<12;i++){
-    const a=i/12*Math.PI*2;
-    x.save();x.rotate(a);x.translate(0,-59);x.fillText(RUNES[i*2%RUNES.length],0,0);x.restore();
-   }
-   x.shadowBlur=0;
-   cache[col]=c;return c;
-  }
   const prev=drawHero;
   drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
    const l=lk||{};
-   const swimming=!!l.sw&&!l.mo;
    let look=lk;
-   if(swimming&&l.au){look=Object.assign({},l);delete look.au;}
-   try{
-    if(!dead&&!swimming&&!l.mo&&!l.fo&&!l.mon&&typeof CL!=='undefined'&&CL[cls]&&typeof cv!=='undefined'&&g.canvas===cv){
-     const col=CL[cls].col||'#d9a441';
-     const s=sprite(col);
-     g.save();g.translate(x,y+3);g.scale(1,.42);g.rotate(tm*.45);
-     g.globalCompositeOperation='lighter';
-     g.globalAlpha=.8+.15*Math.sin(tm*2.4);
-     g.drawImage(s,-52,-52,104,104);
-     g.restore();
-    }
-   }catch(e){}
+   if(l.sw&&!l.mo&&l.au){look=Object.assign({},l);delete look.au;}
    return prev.call(this,x,y,cls,race,look,f,wk,sw,spin,hurt,dead,tm,ref);
   };
-  window.__runcirkel=()=>Object.keys(cache);
+ }catch(e){}
+})();
+
+/* ===== Roll/dash synlig för andra spelare (Robin 2026-12-15) =====
+   lk.rl fanns i lkFull men LKF uppdaterades aldrig vid rollstart, så
+   andra spelare såg nästan aldrig rullen. Uppdatera LKF vid start, under
+   rullen (så förloppet syns) och vid slut; presence skickar lk vid
+   ändring. Block/parering syntes redan via lk.pb. */
+(function(){
+ try{
+  const prev=roll;
+  roll=function(){
+   const was=P.roll,r=prev.apply(this,arguments);
+   try{
+    if(!was&&P.roll){
+     LKF=lkFull();
+     const m=(P.roll.m||.38)*1000;
+     [90,180].forEach(d=>{if(d<m)setTimeout(()=>{try{if(hero)LKF=lkFull()}catch(e){}},d)});
+     setTimeout(()=>{try{if(hero)LKF=lkFull()}catch(e){}},m+30);
+    }
+   }catch(e){}
+   return r;
+  };
  }catch(e){}
 })();
 

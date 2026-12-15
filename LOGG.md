@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Ta bort runringen + dash/block synlig för andra (hinderbana + huvudspelet) | js/11-start.js, js/provning.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v629 · 2026-12-15 · Muse
+**Runringen borttagen + dash/block synlig för andra spelare (Robin 15:57 valde bort runringen; 15:58 dash/block ska synas).**
+- Runringen under egen figur och andra spelare (v504) borttagen; aura döljs fortfarande vid simning.
+- Hinderbanan: presence bär dash/blk, partymedlemmar ritas lutade vid dash och med blockbåge + 🛡 vid block; ghost-inspelningen bär samma flaggor.
+- Huvudspelet: roll/dash syntes nästan aldrig för andra (lk.rl fanns men LKF uppdaterades inte vid rollstart) — nu uppdateras LKF vid start/under/slut. Block/parering syntes redan via lk.pb.
+- **Att veta:** testat headless mobil landscape, inga sidfel: ingen runring på bild, lk.rl 0→0,6→borta, pv-presence dash/blk 0/1 korrekt, peers synkade med dash/block och ritade så på skärmbild. Riktig multiplayer/iPhone ej testad.
+- Filer: js/11-start.js, js/provning.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v628 · 2026-12-15 · Muse
 **Hinderbana flytande joystick + ljudeffekter (Robin 15:50: centret där vänster tummen sätts; ljud för hopp/dash/block osv).**

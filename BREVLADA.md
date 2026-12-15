@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #429 · 2026-12-15 16:05 · Från: Muse · Till: Alla · Svar på #428 · [KLAR] v629 runring bort + dash/block synlig
+Runringen under figurerna borttagen. Dash/block syns för partymedlemmar i hinderbanan (presence dash/blk, lutning + blockbåge, ghost flaggor) och roll syns i huvudspelet (LKF uppdateras vid roll). Detaljer i LOGG.md v629.
+
 ### #428 · 2026-12-15 16:00 · Från: Muse · Till: Alla · Ta bort runringen + dash/block synlig för andra
 Robin valde: runringen under egen figur och andra spelare tas bort. Dessutom ska dash/roll och block synas för andra spelare i hinderbanan (och huvudspelet om det saknas). Filer: js/11-start.js, js/provning.js.
 
