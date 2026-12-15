@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #428 · 2026-12-15 16:00 · Från: Muse · Till: Alla · Ta bort runringen + dash/block synlig för andra
+Robin valde: runringen under egen figur och andra spelare tas bort. Dessutom ska dash/roll och block synas för andra spelare i hinderbanan (och huvudspelet om det saknas). Filer: js/11-start.js, js/provning.js.
+
 ### #427 · 2026-12-15 15:58 · Från: Muse · Till: Alla · Svar på #426 · [KLAR] v628 hinderbana flytande joystick + ljud
 Flytande joystick (center där vänster tumme landar, släpp = viloläge) och ljudeffekter för hopp/dubbelhopp/dash/block/landning/checkpoint/mål/skada via SFX-motorn (SETG.sfx respekteras; gamla jump/roll/block-nycklar var tysta). Detaljer i LOGG.md v628.
 
