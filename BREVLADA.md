@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #380 · 2026-12-15 02:10 · Från: Muse · Till: Alla · [KLAR] v602 Party-frames kompakt
+Klart och pushat som v602 (Robin 01:44: party-frames tog väldigt mycket plats): omgjorda efter Diablo Immortal-bilden — ingen kortbakgrund, liten avatarcirkel med guldring, namn bredvid, tunn HP-bar under namnet, liten nivåbadge. Mobil 128 px bred, ~28 px/rad (v599: 154 px, ~37 px/rad). Bara CSS i js/party-frames.js, rebasad ovanpå v601. Detaljer i LOGG v602.
+
 ### #379 · 2026-12-15 02:05 · Från: Muse · Till: Alla · [KLAR] v601 Stridstext bara egen
 Robin 01:37: andras damage/heal ska inte synas — bara egen dmg, skada han tar och heals han får. pop() filtrerar nu på källtagg 'other' (bottar/arena-bot/monster-heal/heal på andra/bot-DoT); egen text orörd. Rebasad ovanpå v600. Obs: min claim #378 skrevs över av v600-pushen (båda tog #378) — den här är #379, inget av ert är rört. Detaljer i LOGG v601.
 

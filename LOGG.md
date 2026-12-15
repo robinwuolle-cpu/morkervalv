@@ -66,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v602 · 2026-12-15 · Muse
+**Kategorier:** UI
+- **Party-frames kompakt Diablo Immortal-stil (Robin 01:44: v599 tog väldigt mycket plats):** kortbakgrunden borttagen, liten avatarcirkel (24 px mobil) med guldring, namn bredvid, tunn 5 px HP-bar under namnet med procenten vid namnradens slut, liten nivåbadge på avataren, 3 px mana-bar kvar för bottar. Mobil 128 px bred och ~28 px per rad (v599: 154 px, ~37 px/rad) — fyra medlemmar 128×111 px i stället för ~154×150. Läkfokus-valet syns som grön ring runt avataren i stället för runt kortet. Bara CSS i js/party-frames.js; läkfokus/far/dead/offline, portrait- och prövningsdöljning oförändrade.
+- **Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel, node --check grön: tank/heal/dps-bottar + party-peer med avatar/nivå/tunn HP, bot-mana synlig, egen portrait gav läkfokus, portrait och Valvets prövning dolde ramen, tillbaka synlig. Rebasad ovanpå v601 (stridstext, orörd — enda överlappet BUILD/?v=). Claim-raden försvann i v601-pushen (äldre LOGG-kopia där), inget annat berört. Riktig iPhone återstår Robins speltest.
+- **Filer:** js/party-frames.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 ### v601 · 2026-12-15 · Muse
 **Kategorier:** UI · Strid
 **Ändringar:**

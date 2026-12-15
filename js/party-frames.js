@@ -1,4 +1,5 @@
-/* Party-frames uppe till vänster (Robin 2026-12-15 01:32, Diablo Immortal-
+/* Party-frames uppe till vänster (Robin 2026-12-15 01:32 + kompakt
+   omgörning 01:44 efter Diablo Immortal-bilden: v599 tog för mycket plats).
    skärmbild): egen frame (.tl med portrait + HP/mana) och under den
    party-medlemmar + följarbottar med avatar, namn, nivå och HP-bar
    (mana där den är känd: bottar; peer-mana synkas inte i presence).
@@ -12,38 +13,48 @@
 'use strict';
 const st=document.createElement('style');
 st.textContent=`
-#partyF{width:190px;gap:5px}
-#partyF .pf{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;
- padding:4px 8px 5px 5px;background:linear-gradient(#20140cd9,#0d0806d9);
- border:1px solid #6b5230;border-radius:11px;box-shadow:0 3px 10px #000a}
+/* Kompakt Diablo Immortal-stil (Robin 2026-12-15 01:44: v599 tog
+   väldigt mycket plats): ingen kortbakgrund, liten avatarcirkel med
+   guldring, namn bredvid, tunn HP-bar under namnet, liten nivåbadge.
+   Mobil: 128 px bred, ~26 px per rad (v599: 154 px, ~37 px/rad). */
+#partyF{width:136px;gap:2px}
+#partyF .pf{display:grid;grid-template-columns:30px 1fr;gap:6px;align-items:center;
+ padding:1px 6px 2px 1px;background:linear-gradient(90deg,#00000073,#00000033 75%,transparent);
+ border:none;border-radius:15px;box-shadow:none}
 #partyF .pf.me{display:none}
-.pfa{position:relative;width:40px;height:40px;border-radius:50%;padding:2px;flex:none;
+#partyF .pf.sel{border:none;box-shadow:none;background:linear-gradient(90deg,#1d3a1d73,#00000026 75%,transparent)}
+#partyF .pf.sel .pfa{box-shadow:0 0 0 1.5px #7dff9a}
+.pfa{position:relative;width:30px;height:30px;border-radius:50%;padding:2px;flex:none;
  background:conic-gradient(from 200deg,#8a6a3a,#f3d58a,#7a5a2a,#e8c070,#8a6a3a);
  box-shadow:0 0 0 1.5px #000}
-.pfa canvas{width:36px;height:36px;border-radius:50%;display:block;
+.pfa canvas{width:26px;height:26px;border-radius:50%;display:block;
  background:radial-gradient(circle at 50% 35%,#4a2a24,#120a0a)}
-.pflv{position:absolute;right:-6px;bottom:-4px;min-width:19px;height:16px;border-radius:8px;
+.pflv{position:absolute;right:-5px;bottom:-3px;min-width:16px;height:13px;border-radius:7px;
  background:linear-gradient(#3a2418,#120a08);border:1px solid #e8c070;
- font:800 9.5px/14px Cinzel,serif;color:#f3d58a;text-align:center;padding:0 3px}
-.pfr{min-width:0;display:grid;gap:2px}
-#partyF .pn{font-size:12.5px}
-#partyF .pb{height:11px;margin-top:0}
-#partyF .pb small{font-size:9.5px;line-height:11px}
-.pmp{height:5px;background:#000a;border-radius:3px;overflow:hidden}
+ font:800 8.5px/11px Cinzel,serif;color:#f3d58a;text-align:center;padding:0 2px}
+.pfr{min-width:0;display:grid;gap:1px}
+#partyF .pn{font-size:11px;line-height:13px;gap:3px;padding-right:26px;text-shadow:0 1px 2px #000}
+#partyF .pn i{display:none}
+#partyF .pb{height:5px;margin-top:0;overflow:visible;background:#000000b3;
+ border:1px solid #00000099;border-radius:3px}
+#partyF .pb b{border-radius:2px}
+#partyF .pb small{position:absolute;right:0;top:-13px;font-size:8.5px;line-height:12px;
+ color:#fff;text-shadow:0 1px 2px #000}
+.pmp{height:3px;background:#000a;border-radius:2px;overflow:hidden}
 .pmp b{display:block;height:100%;background:linear-gradient(#8fb2ff,#2a52c8 55%,#0d1d6a);
  transition:width .2s}
 .pfw{cursor:pointer}
 .pfw.pfsel{box-shadow:0 0 0 2px #7dff9a,0 4px 14px #000c}
 @media (pointer:coarse){
- body:not(.pc) #partyF{width:154px;gap:3px}
- #partyF .pf{grid-template-columns:28px 1fr;gap:6px;padding:2px 6px 3px 4px;border-radius:9px}
- .pfa{width:28px;height:28px}
- .pfa canvas{width:24px;height:24px}
- .pflv{min-width:16px;height:14px;font-size:8.5px;line-height:12px;right:-5px}
- #partyF .pn{font-size:10.5px}
- #partyF .pb{height:8px}
- #partyF .pb small{font-size:8px;line-height:9px}
- .pmp{height:4px}
+ body:not(.pc) #partyF{width:128px;gap:1px}
+ #partyF .pf{grid-template-columns:24px 1fr;gap:5px;padding:1px 5px 2px 1px;border-radius:12px}
+ .pfa{width:24px;height:24px}
+ .pfa canvas{width:20px;height:20px}
+ .pflv{min-width:14px;height:12px;font-size:8px;line-height:10px;right:-4px;bottom:-3px}
+ #partyF .pn{font-size:10px;line-height:12px}
+ #partyF .pb{height:5px}
+ #partyF .pb small{font-size:8px;top:-12px}
+ .pmp{height:3px}
 }
 @media (orientation:portrait){#partyF{display:none!important}}
 body.pv-on #partyF{display:none!important}
