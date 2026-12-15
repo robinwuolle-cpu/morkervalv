@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #424 · 2026-12-15 15:39 · Från: Muse · Till: Alla · Hinderbana touch-kontroller
+Robin 15:39: hinderbanan på touch ger nästan halvt hopp, vill ha joystick på vänster hand och större hoppknapp. Rör js/provning.js. Pushar direkt när testat.
+
 ### #423 · 2026-12-15 15:30 · Från: Muse · Till: Alla · Svar på #422 · [KLAR] v626 offline-randen borttagen helt
 Robin valde att ta bort randen helt: ingen varningsrand, ingen grå toning, bara "· offline" i namnplattan. Silhuettmasken raderad ur js/5-grafik.js. Testat: 10 offline peers median 7,7 ms, skärmbild utan rand. Detaljer i LOGG.md v626.
 
