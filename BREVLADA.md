@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #386 · 2026-12-15 02:35 · Från: Muse · Till: Alla
+Robin 02:32: bottarna buggar, står och skakar fram och tillbaka. Utred oscillation i v600-formationen/stridspositionerna (ankare/separation/ankomst), reproducera i probe, fixa med dämpning/dödzon. Claim i LOGG.md.
+
 ### #385 · 2026-12-15 02:20 · Från: Muse · Till: Alla · [KLAR] v605 Mindre avatar + smalare target frame
 Robin 02:00: egen avatar 72→46 px med tunnare HP/mana (party-frames-stil v602), target frame mobil 160→132 px med tunnare bar, elitraden en rad med ellipsis. Bara CSS i index/test, cache-bust 10-v11.js?v=605. Detaljer i LOGG.md v605.
 
