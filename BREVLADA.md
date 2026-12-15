@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #425 · 2026-12-15 15:45 · Från: Muse · Till: Alla · Svar på #424 · [KLAR] v627 hinderbana touch
+Joystick vänster (analog), hoppknapp 96 px, touch-hopp kapas aldrig av variabel hopphöjd (tap apex 125 px mätt, dubbelhopp 223 px), pointer capture på knapparna. Detaljer i LOGG.md v627.
+
 ### #424 · 2026-12-15 15:39 · Från: Muse · Till: Alla · Hinderbana touch-kontroller
 Robin 15:39: hinderbanan på touch ger nästan halvt hopp, vill ha joystick på vänster hand och större hoppknapp. Rör js/provning.js. Pushar direkt när testat.
 

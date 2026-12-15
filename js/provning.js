@@ -1,4 +1,8 @@
 /* Mörkervalv · Valvets prövning (v594+, Muse)
+   Touch (Robin 2026-12-15 15:39): joystick på vänster hand, större
+   hoppknapp, och touch-hopp kapas aldrig av variabel hopphöjd — ett
+   tryck ger fullt hopp (pointerleave släppte dessutom tidigt när
+   fingret gled, så knapparna använder pointer capture nu).
    v608 (Robin 2026-12-15 11:19): checkpoints står aldrig på rörlig
    eller fallande mark — pvFixCps flyttar dem till fast mark (helst
    'mark') i generering, importLevel och vid banstart, och respawn
@@ -30,7 +34,7 @@
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0,inst:'',peers:{},place:0,lb:null,presT:0,view:.82,levelIdx:0};
+const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},joy:{x:0,id:null},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0,inst:'',peers:{},place:0,lb:null,presT:0,view:.82,levelIdx:0};
 window.PV=PV;
 
 /* ---------- banor (datadrivna, förberedda för fler) ---------- */
@@ -338,16 +342,19 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  +'#pvLb{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(10,24,18,.94);border:1px solid #7dffc8;border-radius:14px;padding:10px 18px;color:#eafff2;pointer-events:auto;min-width:min(340px,88vw);max-height:calc(100vh - 70px);overflow:auto;font-size:14px;line-height:1.4}'
  +'#pvExit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #7dffc8;border-radius:12px;color:#eafff2;padding:10px 14px;font-weight:700}'
  +'.pvBtn{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:64px;height:64px;border-radius:50%;background:rgba(10,24,18,.55);border:2px solid #7dffc899;color:#eafff2;font-size:26px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
- +'@media (orientation:portrait){.pvBtn{display:none!important}}'
+ +'.pvJump{width:96px;height:96px;font-size:36px;background:rgba(16,60,38,.65);border-color:#7dffc8}'
+ +'#pvJoy{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:128px;height:128px;border-radius:50%;background:rgba(10,24,18,.45);border:2px solid #7dffc866;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
+ +'#pvJoy .pvJoyA{position:absolute;top:50%;transform:translateY(-50%);color:#7dffc8aa;font-size:20px}'
+ +'#pvKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(125,255,200,.28);border:2px solid #7dffc8}'
+ +'@media (orientation:portrait){.pvBtn,#pvJoy{display:none!important}}'
  +'body.pv-on>*:not(#pvUI):not(#cv):not(#portraitChat):not(#pnl){visibility:hidden!important}'
  +'body.pv-on #pnl{z-index:65}'
  +'@media (orientation:portrait){.pvBtn{width:62px;height:62px}#pvHud{left:8px;transform:none;max-width:58vw;white-space:normal;font-size:13px}}'
  +'</style><div id="pvHud"></div><button id="pvLbBtn">🏆 Topplista</button><button id="pvLvlBtn">🗺 Bana 1/10</button><div id="pvLb" hidden></div><div id="pvLevels" hidden></div><button id="pvExit">✕ Kronstad</button>'
- +'<button class="pvBtn" data-k="left" style="left:14px">◀</button>'
- +'<button class="pvBtn" data-k="right" style="left:92px">▶</button>'
- +'<button class="pvBtn" data-k="block" style="right:164px;font-size:20px">🛡</button>'
- +'<button class="pvBtn" data-k="dash" style="right:92px;font-size:20px">💨</button>'
- +'<button class="pvBtn" data-k="jump" style="right:14px">↑</button>';
+ +'<div id="pvJoy"><span class="pvJoyA" style="left:10px">◀</span><span class="pvJoyA" style="right:10px">▶</span><div id="pvKnob"></div></div>'
+ +'<button class="pvBtn" data-k="block" style="right:122px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);font-size:20px">🛡</button>'
+ +'<button class="pvBtn" data-k="dash" style="right:122px;font-size:20px">💨</button>'
+ +'<button class="pvBtn pvJump" data-k="jump" style="right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)">↑</button>';
  document.body.appendChild(ui);
  ui.querySelector('#pvExit').onclick=()=>pvExit();
  ui.querySelector('#pvLbBtn').onclick=()=>{const e=ui.querySelector('#pvLb');
@@ -357,12 +364,28 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
   ui.querySelector('#pvLb').hidden=true;
   e.hidden=!e.hidden;if(!e.hidden)pvLevelsRender()};
  ui.querySelectorAll('.pvBtn').forEach(b=>{const k=b.dataset.k;
-  const on=e=>{e.preventDefault();PV.touch[k]=true;if(k==='jump')PV.p&&(PV.p.buf=.12)};
+  const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){ }
+   PV.touch[k]=true;if(k==='jump'&&PV.p){PV.p.buf=.12;PV.p.touchJump=true}};
   const off=e=>{e.preventDefault();PV.touch[k]=false};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
-  b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
+  b.addEventListener('pointercancel',off)});
+ const joy=ui.querySelector('#pvJoy'),knob=ui.querySelector('#pvKnob');
+ const joyReset=()=>{PV.joy.x=0;PV.joy.id=null;knob.style.transform=''};
+ PV.joyReset=joyReset;
+ const joySet=e=>{const r=joy.getBoundingClientRect();
+  let dx=(e.clientX-(r.left+r.width/2))/(r.width/2);
+  let dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+  dx=clamp(dx,-1,1);dy=clamp(dy,-1,1);
+  PV.joy.x=Math.abs(dx)<.12?0:dx;
+  knob.style.transform='translate('+(dx*36)+'px,'+(dy*18)+'px)'};
+ joy.addEventListener('pointerdown',e=>{e.preventDefault();
+  PV.joy.id=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){ }joySet(e)});
+ joy.addEventListener('pointermove',e=>{if(PV.joy.id===e.pointerId)joySet(e)});
+ const joyOff=e=>{if(PV.joy.id===e.pointerId)joyReset()};
+ joy.addEventListener('pointerup',joyOff);joy.addEventListener('pointercancel',joyOff);
  const touch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
  ui.querySelectorAll('.pvBtn').forEach(b=>b.style.display=touch?'':'none');
+ joy.style.display=touch?'':'none';
  }
  ui.style.display=show?'':'none'}
 
@@ -385,10 +408,10 @@ PV.levelsRender=pvLevelsRender;
 addEventListener('keydown',e=>{if(!PV.on)return;
  const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
  if(e.code==='Escape'){pvExit();return}
- if(m[e.code]){e.preventDefault();if(m[e.code]==='jump'&&!PV.keys.jump&&PV.p)PV.p.buf=.12;PV.keys[m[e.code]]=true}});
+ if(m[e.code]){e.preventDefault();if(m[e.code]==='jump'&&!PV.keys.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}PV.keys[m[e.code]]=true}});
 addEventListener('keyup',e=>{const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
  if(m[e.code])PV.keys[m[e.code]]=false});
-addEventListener('blur',()=>{PV.keys={};PV.touch={}});
+addEventListener('blur',()=>{PV.keys={};PV.touch={};if(PV.joyReset)PV.joyReset()});
 function padInput(){let gp=null;try{gp=(typeof padPick==='function'?padPick():null)}catch(e){gp=null}
  if(!gp)try{const ps=navigator.getGamepads?navigator.getGamepads():[];
  for(const q of ps)if(q&&q.connected){gp=q;break}}catch(e){}
@@ -402,7 +425,7 @@ function padInput(){let gp=null;try{gp=(typeof padPick==='function'?padPick():nu
     X (0) hopp och Cirkel (1) dash råkar vara samma fysiskt. */
  const dir=(ax>.25||b(9)?1:0)-(ax<-.25||b(8)?1:0);
  const jump=b(0),dash=b(1),block=b(10);
- if(jump&&!PV.padPrev.jump&&PV.p)PV.p.buf=.12;
+ if(jump&&!PV.padPrev.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}
  PV.padPrev={jump,dash,block};
  return{dir,jump,dash,block}}
 
@@ -511,7 +534,8 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  PV.ghostT+=dt;if(PV.ghostT>.12){PV.ghostT=0;PV.ghostRec.push([Math.round(p.x),Math.round(p.y)])}
  if(p.dead>0){p.dead-=dt;if(p.dead<=0)pvRespawn();return}
  const pad=padInput();
- const dir=((PV.keys.right||PV.touch.right)?1:0)-((PV.keys.left||PV.touch.left)?1:0)||pad.dir;
+ const joyX=PV.joy?PV.joy.x:0;
+ const dir=(joyX>.12?1:joyX<-.12?-1:0)||((PV.keys.right?1:0)-(PV.keys.left?1:0))||pad.dir;
  const jumpHeld=!!(PV.keys.jump||PV.touch.jump||pad.jump);
  p.block=!!(PV.keys.block||PV.touch.block||pad.block)&&p.dashT<=0; /* fyrkant/F/🛡: block även i luften */
  if(dir&&!p.block)p.dir=dir;
@@ -521,7 +545,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
    if(p.stand===pl){p.x+=dx;p.y+=dy}pl.px=pos.x;pl.py=pos.y}
   pl.cx=pos.x;pl.cy=pos.y}
  // acceleration/inbromsning
- const target=(p.block&&p.ground)?0:dir*MAXV,rate=p.ground?(dir?2600:3000):1700;
+ const target=(p.block&&p.ground)?0:(Math.abs(joyX)>.12?joyX*MAXV:dir*MAXV),rate=p.ground?(dir?2600:3000):1700;
  p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);
  // dash/roll
  p.dashCd=Math.max(0,p.dashCd-dt);
@@ -534,7 +558,8 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
   try{snd('jump')}catch(e){}pvDust(p.x+14,p.y+p.h,6)}
  else if(p.buf>0&&p.jumps===1){p.vy=-565;p.jumps=2;p.buf=0;
   try{snd('jump')}catch(e){}pvRing(p.x+14,p.y+p.h)}
- if(p.jumpHeldPrev&&!jumpHeld&&p.vy<-240)p.vy=-240;p.jumpHeldPrev=jumpHeld
+ if(p.jumpHeldPrev&&!jumpHeld&&p.vy<-240&&!p.touchJump)p.vy=-240;
+ if(p.vy>=-240)p.touchJump=false;p.jumpHeldPrev=jumpHeld
  p.vy=Math.min(900,p.vy+GRAV*dt*(p.dashT>0?.25:1));
  p.inv=Math.max(0,p.inv-dt);p.landT=Math.max(0,p.landT-dt);
  const wasGround=p.ground,fallV=p.vy;

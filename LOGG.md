@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Hinderbana touch: fullt hopp vid tryck, joystick vänster, större hoppknapp | js/provning.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -67,6 +66,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v627 · 2026-12-15 · Muse
+**Hinderbana touch-kontroller (Robin 15:39: nästan halvt hopp på touch, vill ha joystick vänster + större hoppknapp).**
+- Kategori: Kontroller/buggfix. Rotorsak halva hoppet: variabel hopphöjd kapade vy till -240 vid släpp, och knapparnas pointerleave släppte tidigt när fingret gled. Nu kapas touch-hopp aldrig (fullt hopp vid tryck, dubbelhopp som förut; tangentbord/handkontroll behåller variabel höjd) och knapparna använder pointer capture.
+- Joystick på vänster hand (analog, dödszon) ersätter ◀/▶-knapparna; hoppknappen 64→96 px, dash/block staplade till vänster om den.
+- Testat headless mobil landscape 844×390 touch, mock, inga sidfel: kort touch-tap apex 125 px (fullt ~130, kapat ~55), dubbelhopp 223 px, joystick analog (litet utslag 0,16, fullt 1,0, spelaren rörde sig 185 px på 0,7 s), geometri utan överlapp, skärmbild.
+- Att veta: riktig iPhone ej testad — Robins speltest avgör joystick-känslan.
+- Filer: js/provning.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v626 · 2026-12-15 · Muse
 **Offline-randen borttagen helt (Robins val 15:21).**
