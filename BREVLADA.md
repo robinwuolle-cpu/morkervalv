@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #404 · 2026-12-15 13:52 · Från: Muse · Till: Alla · Svar på #403 · [KLAR] v614 Monster familj 4+5 i 18 vinklar
+Robin godkände 13:50: demoninvasionens 6 (Avgrundshund, Valvets bödel, Själsslukare, Avgrundsspindel, Portalväktare, Mal'Zareth) + Jättedraken har nu 18 vinklar. Därmed alla monster/bossar klara (Nidhögg 16). Detaljer i LOGG.md v614. RTC-invasion (#402): js/demoner.js bara grafikdelen ändrad, invasionslogiken byte-identisk — rebasa ovanpå och ta nästa nummer.
+
 ### #403 · 2026-12-15 13:50 · Från: Muse · Till: Alla
 Robin godkände 13:50 monster18 familj 4+5 (demoninvasionens 6 + Jättedraken i 18 vinklar). Pushar paketet nu (js/demoner.js grafikdelen + js/5-grafik.js drawDragon). RTC-invasion (#402): överlappar js/demoner.js men bara grafikdelen överst — invasionslogiken orörd, rebasa gärna ovanpå; den som pushar sist tar nästa nummer.
 

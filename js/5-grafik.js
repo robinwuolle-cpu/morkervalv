@@ -1506,11 +1506,82 @@ function drawLostPeer(q,age,tm){
  }
  g.restore();
 }
-function drawDragon(m,tm,fl){const L=faceX(m)<m.x?-1:1,w=Math.sin(tm*3);g.save();g.translate(m.x,m.y);g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,4,70,20,0,0,7);g.fill();g.translate(0,-20+w*4);g.scale(L,1);
- const c=fl?'#fff':'#8a1a2a';g.fillStyle=fl?'#fff':'#5a0e18';for(const sd of [-1,1]){g.beginPath();g.moveTo(0,-30);g.quadraticCurveTo(sd*60,-110-w*20,sd*110,-40);g.lineTo(sd*80,-46);g.lineTo(sd*90,-20);g.lineTo(sd*50,-30);g.closePath();g.fill()}
- g.fillStyle=c;g.beginPath();g.ellipse(0,-20,50,24,0,0,7);g.fill();g.beginPath();g.moveTo(30,-30);g.quadraticCurveTo(60,-70,80,-62);g.lineTo(96,-56);g.lineTo(80,-46);g.quadraticCurveTo(60,-50,40,-14);g.fill();
- g.strokeStyle=c;g.lineWidth=10;g.beginPath();g.moveTo(-40,-14);g.quadraticCurveTo(-80,0+w*8,-100,-20);g.stroke();g.fillStyle='#ffd34d';g.shadowColor='#ff8a1e';g.shadowBlur=10;g.fillRect(84,-58,4,3);g.shadowBlur=0;
- g.fillStyle='#e8d8b0';g.beginPath();g.moveTo(78,-64);g.lineTo(74,-78);g.lineTo(84,-64);g.fill();if(Math.sin(tm*1.7)>.85){g.fillStyle='rgba(255,140,40,.8)';g.beginPath();g.moveTo(96,-54);g.lineTo(150,-70);g.lineTo(150,-36);g.fill()}g.restore()}
+/* Jättedraken (världsboss) i 18 vinklar (Robin 2026-12-15, familj 5):
+   samma projektion som monster familj 1–4 — blickriktningen kvantiseras
+   till 18 steg à 20°, delarna (lon framåt/lat sidled/h höjd, mark-
+   kompression 0,45) djupsorteras, ögon bara mot betraktaren.
+   Svävande som förut (inga ben), vingflax + eldandning behållna. */
+function drawDragon(m,tm,fl){
+ const step=Math.PI/9,f=Math.round(Math.atan2(faceY(m)-m.y,faceX(m)-m.x)/step)*step;
+ const cf=Math.cos(f),sf=Math.sin(f),w=Math.sin(tm*3),hov=w*4;
+ const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*.45-h];
+ const D=(lon,lat)=>lon*sf+lat*cf;
+ const hw=(a,b)=>Math.hypot(a*cf,b*sf);
+ const c=fl?'#fff':'#8a1a2a',cd=fl?'#fff':'#5a0e18',cl=fl?'#fff':'#96222f',bone=fl?'#fff':'#e8d8b0';
+ g.save();g.translate(m.x,m.y);
+ g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(0,4,hw(70,52),18,0,0,7);g.fill();
+ g.translate(0,-hov);
+ const parts=[];const part=(d,fn)=>parts.push([d,fn]);
+ const ell=(p,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(p[0],p[1],Math.abs(rx),Math.abs(ry),0,0,7);g.fill()};
+ const seg=(a,b,wd,col)=>{g.strokeStyle=col;g.lineCap='round';g.lineWidth=wd;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+ const tri=(a,b,c2,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.closePath();g.fill()};
+ /* vingar på ryggsidan: bakom kroppen framifrån, täcker den bakifrån */
+ for(const sd of[-1,1])part(D(-12,sd*55),()=>{
+  const flap=w*16,pts=[[-2,sd*12,58],[-24,sd*62,104+flap],[-42,sd*112,66+flap*.6],
+   [-48,sd*88,62],[-40,sd*96,42],[-46,sd*62,50],[-34,sd*40,40],[-16,sd*16,44]]
+   .map(p=>P(p[0],p[1],p[2]));
+  g.fillStyle=cd;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+  g.quadraticCurveTo(pts[1][0],pts[1][1],pts[2][0],pts[2][1]);
+  for(let i=3;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);
+  g.closePath();g.fill();
+  seg(pts[0],pts[2],5,cd);
+  tri(P(-42,sd*112,66+flap*.6),P(-50,sd*120,80+flap*.6),P(-36,sd*106,64+flap*.6),bone); /* vingklo */
+ });
+ /* svans med spade */
+ part(D(-70,0),()=>{
+  const sway=Math.sin(tm*2.2)*7;
+  seg(P(-42,0,40),P(-76,sway*.6,30+w*5),12,c);
+  seg(P(-76,sway*.6,30+w*5),P(-102,sway,46+w*6),8,c);
+  tri(P(-100,sway,40+w*6),P(-116,sway,52+w*6),P(-98,sway,54+w*6),cd);
+ });
+ /* kropp + buk + ryggtaggar */
+ part(0,()=>{
+  seg(P(-38,0,42),P(34,0,44),47,c);
+  ell(P(30,0,43),hw(24,20),23,c);            /* bringa */
+  ell(P(-34,0,42),hw(22,18),21,c);           /* bakdel */
+  seg(P(-28,0,31),P(28,0,32),17,cl);         /* buk */
+  for(let i=0;i<6;i++){const lon=-36+i*14;   /* ryggtaggar */
+   tri(P(lon-5,0,62),P(lon,0,74),P(lon+6,0,62),cd)}
+ });
+ /* hals + huvud */
+ part(D(70,0)+1,()=>{
+  seg(P(34,0,48),P(70,0,70),33,c);           /* hals */
+  seg(P(44,0,42),P(72,0,62),18,cl);          /* halsbuk */
+  const order=D(76,7)<D(76,-7)?[1,-1]:[-1,1];
+  const hornD=sd=>tri(P(78,sd*6,84),P(64,sd*10,100),P(86,sd*5,82),bone);
+  hornD(order[0]);
+  ell(P(84,0,76),hw(19,14),14,c);            /* skalle */
+  hornD(order[1]);
+  ell(P(99,0,72),hw(12,8.5),8.5,c);          /* nosparti */
+  ell(P(96,0,65),hw(10,6.5),4.5,cd);         /* underkäke */
+  for(const sd of[-1,1]){                    /* betar */
+   tri(P(102,sd*5,68),P(104,sd*5,60),P(106,sd*5,68),bone);
+   tri(P(94,sd*6,64),P(95,sd*6,71),P(97,sd*6,64),bone);}
+  if(D(108,0)>-4)ell(P(108,0,74),hw(3.5,2.6),2.4,'#2a060c'); /* nos */
+  for(const sd of[-1,1])if(D(90,sd*8)>-2){   /* ögon mot betraktaren */
+   const e=P(90,sd*8,80);g.fillStyle='#ffd34d';g.shadowColor='#ff8a1e';g.shadowBlur=10;
+   g.fillRect(e[0]-2,e[1]-1.5,4,3);g.shadowBlur=0;}
+  if(Math.sin(tm*1.7)>.85){                  /* eldandning längs blickriktningen */
+   g.fillStyle='rgba(255,140,40,.8)';g.beginPath();
+   const a=P(106,0,70),b=P(162,-18,86),c2=P(162,18,54);
+   g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.closePath();g.fill();
+   g.fillStyle='rgba(255,210,90,.85)';g.beginPath();
+   const b2=P(146,-9,80),c3=P(146,9,60);
+   g.moveTo(a[0],a[1]);g.lineTo(b2[0],b2[1]);g.lineTo(c3[0],c3[1]);g.closePath();g.fill();}
+ });
+ parts.sort((a,b)=>a[0]-b[0]);for(const[,fn]of parts)fn();
+ g.restore();
+}
 /* Monster i 18 vinklar (Robin 2026-12-15): icke-humanoida basmonster
    (gast, frostvarg, lavagolem, skorpion, stormörn) projiceras i 20°-steg
    med djupsorterade delar i stället för bara vänster/höger-flip.

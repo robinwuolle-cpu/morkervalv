@@ -166,11 +166,88 @@
     var v = (a - 0.55) / 0.45; return 1.15 * (1 - v * v);            // tillbaka till 0
   }
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  // roterar lokal +x mot face, men speglar i stället för att vända upp-och-ner
-  // när demonen går åt vänster (skuggning/rygg förblir uppåt på skärmen)
-  function faceTransform(ctx, face) {
-    if (Math.cos(face) >= 0) ctx.rotate(face);
-    else { ctx.scale(-1, 1); ctx.rotate(Math.PI - face); }
+  // ============================================================
+  //  18 vinklar (Robin 2026-12-15, familj 4): blickriktningen
+  //  kvantiseras till 18 steg à 20° och delarna projiceras ur
+  //  (lon framåt, lat sidled, h höjd) med markkompression 0,45 —
+  //  samma metod som monster familj 1–3. Delar djupsorteras så
+  //  bortre arm/ben/vinge hamnar bakom kroppen; ögon ritas bara
+  //  när de vetter mot betraktaren (ett i profil, inget bakifrån).
+  //  Poser/animationer (idle/gång/attack/träff) är oförändrade,
+  //  bara ritningen. face: 0 = höger (profil), PI/2 = mot kameran.
+  // ============================================================
+  function demonView(face) {
+    var f = Math.round(face / (Math.PI / 9)) * (Math.PI / 9);
+    var cf = Math.cos(f), sf = Math.sin(f), parts = [];
+    return {
+      f: f, cf: cf, sf: sf, front: sf,
+      pt: function (lon, lat, h) { return [lon * cf - lat * sf, (lon * sf + lat * cf) * 0.45 - h]; },
+      D: function (lon, lat) { return lon * sf + lat * cf; },
+      hw: function (a, b) { return Math.hypot(a * cf, b * sf); },
+      part: function (d, fn) { parts.push([d, fn]); },
+      flush: function () {
+        parts.sort(function (a, b) { return a[0] - b[0]; });
+        for (var i = 0; i < parts.length; i++) parts[i][1]();
+      }
+    };
+  }
+  function ellP(ctx, p, rx, ry, col) { ctx.fillStyle = col; ell(ctx, p[0], p[1], rx, ry); }
+  function polyP(ctx, pts, col) {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath(); ctx.fill();
+  }
+  function triP(ctx, a, b, c, col) { polyP(ctx, [a, b, c], col); }
+  function segP(ctx, a, b, w, col) { line(ctx, a[0], a[1], b[0], b[1], w, col); }
+  function limb3(ctx, V, a, m, b, w0, w1, col) {
+    var A = V.pt(a[0], a[1], a[2]), M = V.pt(m[0], m[1], m[2]), B = V.pt(b[0], b[1], b[2]);
+    limb(ctx, A[0], A[1], M[0], M[1], B[0], B[1], w0, w1, col);
+  }
+  function horn3(ctx, V, base, tip, w, bend, col) {
+    var b = V.pt(base[0], base[1], base[2]), t = V.pt(tip[0], tip[1], tip[2]);
+    var dx = t[0] - b[0], dy = t[1] - b[1], len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    horn(ctx, b[0], b[1], Math.atan2(dy, dx), len, w, bend, col);
+  }
+  // öga bara om det vetter mot betraktaren
+  function eye3(ctx, V, lon, lat, h, r, col, tm, ph, minD) {
+    if (V.D(lon, lat) > (minD == null ? 0.5 : minD)) {
+      var p = V.pt(lon, lat, h); eye(ctx, p[0], p[1], r, col, tm, ph);
+    }
+  }
+  // punkt på torsoytan (frontSign +1 bröst, -1 rygg) vid sidled lat
+  function surfP(V, lat, h, depth, latMax, leanLon, frontSign) {
+    var lon = frontSign * depth * Math.sqrt(Math.max(0, 1 - (lat / latMax) * (lat / latMax)));
+    return V.pt(leanLon + lon, lat, h);
+  }
+  // torsosilhuett ur [lat,h]-polygon: bred fram/bak, djup i profil.
+  // lat>0-halvan bär bröstets djup, lat<0 ryggens, så profilen får
+  // både bröst och rygg; Y-tilten dämpas så axellinjen inte lutar.
+  function torsoPoly(ctx, V, verts, depth, latMax, leanLon, col) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    for (var i = 0; i < verts.length; i++) {
+      var lat = verts[i][0], h = verts[i][1];
+      var lon = (lat < 0 ? -1 : 1) * depth * 0.95 *
+        Math.sqrt(Math.max(0, 1 - (lat / latMax) * (lat / latMax)));
+      var p = V.pt(leanLon + lon, lat, h);
+      p[1] -= lon * V.sf * 0.36;
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  // vapen i handen längs riktningen hand->tip (projicerad längd/skala)
+  function weaponAt(ctx, handP, tipP, baseLen, draw) {
+    var dx = tipP[0] - handP[0], dy = tipP[1] - handP[1];
+    var len = Math.max(10, Math.hypot(dx, dy));
+    ctx.save();
+    ctx.translate(handP[0], handP[1]);
+    ctx.rotate(Math.atan2(dy, dx) + Math.PI / 2);
+    var s = Math.max(0.45, Math.min(1.15, len / baseLen));
+    ctx.scale(s, s);
+    draw();
+    ctx.restore();
   }
 
   // ============================================================
@@ -178,124 +255,112 @@
   // ============================================================
   function drawHund(ctx, x, y, sc, face, tm, st) {
     var ph = st.phase || 0;
-    var dir = Math.cos(face) >= 0 ? 1 : -1;
     var move = st.mode === 'move', atk = st.mode === 'attack';
     var run = move ? 1 : 0;
     var bob = Math.sin(tm * (move ? 11 : 2.6) + ph) * (move ? 2.6 : 1.1) * sc;
     var lunge = atk ? atkCurve(clamp01(st.atk || 0)) : 0;
-    var lx = dir * lunge * 26 * sc, ly = -Math.max(0, lunge) * 5 * sc;
     var hurtShake = st.hurt ? Math.sin(tm * 70) * 2 * sc : 0;
+    var V = demonView(face);
 
-    shadow(ctx, x + lx * 0.6, y + 3 * sc, 34 * sc, 9 * sc, 0.5);
+    shadow(ctx, x + Math.cos(face) * lunge * 14 * sc, y + 3 * sc, 34 * sc, 9 * sc, 0.5);
     groundSmoke(ctx, x, y + 2 * sc, sc, tm, ph, 30, 1);
 
     ctx.save();
-    ctx.translate(x + lx + hurtShake, y + bob + ly);
-    ctx.scale(dir * sc, sc);
-    // lokal rymd: +x framåt, marken y=0, kroppen runt y=-26
+    ctx.translate(x + Math.cos(face) * lunge * 20 * sc + hurtShake,
+                  y + bob + Math.sin(face) * lunge * 9 * sc - Math.max(0, lunge) * 5 * sc);
+    ctx.scale(sc, sc);
+    // lokal rymd via V.pt(lon, lat, h): marken h=0, kroppen runt h=31
 
     var gait = tm * 11 + ph;
-    // ben (bakre paret mörkare, ritas först)
-    drawDogLeg(ctx, -17, -22, gait + 3.14, run, atk, OBS, 1);
-    drawDogLeg(ctx, 15, -22, gait + 1.57, run, atk, OBS, 1);
+    // ben: [höft-lon, lat, gångfas]
+    var legs = [[16, 6.5, 4.71], [16, -6.5, 1.57], [-18, 6.5, 0], [-18, -6.5, 3.14]];
+    legs.forEach(function (lg) {
+      var hipLon = lg[0], lat = lg[1], gaitPh = gait + lg[2];
+      V.part(V.D(hipLon, lat), function () {
+        var swing, lift;
+        if (atk) { swing = hipLon > 0 ? 0.85 : -0.8; lift = hipLon > 0 ? 7 : 1; }
+        else if (run) { swing = Math.sin(gaitPh) * 0.95; lift = Math.max(0, Math.cos(gaitPh)) * 8; }
+        else { swing = Math.sin(gaitPh * 0.24) * 0.05; lift = 0; }
+        var footLon = hipLon + swing * 15;
+        var kneeLon = hipLon + swing * 7 + (hipLon > 0 ? 3.5 : -4.5);
+        var col = V.D(hipLon, lat) < 0 ? OBS : OBS3;
+        limb3(ctx, V, [hipLon, lat, 24], [kneeLon, lat, 12], [footLon, lat, lift], 5.2, 3.2, col);
+        triP(ctx, V.pt(footLon - 1, lat, lift), V.pt(footLon + 6.5, lat, lift + 0.6),
+             V.pt(footLon + 1, lat, lift - 2), BONE2);
+      });
+    });
     // svans: lång, piskande, spetsig
     var tw = Math.sin(tm * 3.4 + ph) * 7;
-    ctx.fillStyle = OBS2;
-    ctx.beginPath();
-    ctx.moveTo(-26, -34);
-    ctx.quadraticCurveTo(-44, -40 + tw, -52, -26 + tw * 1.6);
-    ctx.quadraticCurveTo(-40, -28 + tw, -25, -24);
-    ctx.closePath(); ctx.fill();
-    horn(ctx, -51, -27 + tw * 1.6, 2.6, 9, 2.4, 0.4, BONE2); // svansspets
-
-    // kropp: muskulös, sluttande rygg
-    var grad = linGrad(ctx, st.hurt ? 'hundH' : 'hund', 0, -46, 0, -14,
-                       st.hurt ? '#6e3a5e' : OBS3, OBS2, OBS);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(-28, -26);
-    ctx.quadraticCurveTo(-30, -42, -14, -44);   // bakdel
-    ctx.quadraticCurveTo(2, -47, 14, -42);      // rygg
-    ctx.quadraticCurveTo(28, -38, 27, -27);     // bringa
-    ctx.quadraticCurveTo(24, -16, 10, -15);     // mage fram
-    ctx.quadraticCurveTo(-10, -13, -22, -17);
-    ctx.quadraticCurveTo(-29, -19, -28, -26);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(190,150,255,0.5)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-26, -38);
-    ctx.quadraticCurveTo(-6, -47, 16, -42); ctx.stroke();   // ryggljus
-    // ryggpiggar (obsidianplattor)
-    ctx.fillStyle = OBS;
-    for (var i = 0; i < 5; i++) {
-      var px = -20 + i * 9, py = -43 - Math.sin(i * 0.8) * 2.5;
-      poly(ctx, [px - 4, py + 3, px + 1, py - 8 - (i === 2 ? 3 : 0), px + 5, py + 3]);
-    }
-    // glödande sprickor på kroppen
-    crack(ctx, -12, -36, 0.7, 17, 3.1, RED, 1.6);
-    crack(ctx, 6, -40, 1.2, 14, 7.7, RED2, 1.4);
-    crack(ctx, -22, -30, 0.4, 11, 5.3, PUR, 1.3);
-    puff(ctx, 'rgba(239,43,43,0.8)', -4, -32, 15, 0.20 + 0.08 * Math.sin(tm * 4 + ph));
-
-    // främre ben (ljusare)
-    drawDogLeg(ctx, -20, -21, gait, run, atk, OBS3, 0);
-    drawDogLeg(ctx, 18, -21, gait + 4.71, run, atk, OBS3, 0);
-
+    V.part(V.D(-34, 0), function () {
+      segP(ctx, V.pt(-26, 0, 36), V.pt(-40, tw * 0.5, 42 + tw * 0.6), 7.5, OBS2);
+      segP(ctx, V.pt(-40, tw * 0.5, 42 + tw * 0.6), V.pt(-52, tw, 30 + tw), 5, OBS2);
+      horn3(ctx, V, [-50, tw, 31 + tw], [-60, tw * 1.1, 23 + tw], 2.4, 0.4, BONE2);
+    });
+    // kropp
+    V.part(0, function () {
+      var grad = linGrad(ctx, st.hurt ? 'hundH' : 'hund', 0, -46, 0, -14,
+                         st.hurt ? '#6e3a5e' : OBS3, OBS2, OBS);
+      segP(ctx, V.pt(-19, 0, 31), V.pt(15, 0, 33), 31, grad);
+      ellP(ctx, V.pt(14, 0, 31), V.hw(13, 12), 15, grad);   // bringa
+      ellP(ctx, V.pt(-19, 0, 32), V.hw(12, 11), 14, grad);  // bakdel
+      segP(ctx, V.pt(-12, 0, 23), V.pt(12, 0, 24), 15, '#241638'); // mage
+      segP(ctx, V.pt(-24, 0, 44), V.pt(16, 0, 45), 2.5, 'rgba(190,150,255,0.5)'); // ryggljus
+      // ryggpiggar (obsidianplattor)
+      for (var i = 0; i < 5; i++) {
+        var lon = -20 + i * 9;
+        triP(ctx, V.pt(lon - 4, 0, 43), V.pt(lon + 1, 0, 52 + (i === 2 ? 3 : 0)),
+             V.pt(lon + 5, 0, 43), OBS);
+      }
+      // glödande sprickor på sidan mot betraktaren (eller bringa/rygg)
+      if (Math.abs(V.cf) > 0.3) {
+        var sd = V.cf > 0 ? 1 : -1;
+        var c1 = V.pt(-10, sd * 13, 36), c2 = V.pt(6, sd * 13, 40);
+        crack(ctx, c1[0], c1[1], 0.7, 15, 3.1, RED, 1.6);
+        crack(ctx, c2[0], c2[1], 1.2, 12, 7.7, RED2, 1.4);
+        puff(ctx, 'rgba(239,43,43,0.8)', V.pt(-2, sd * 13, 33)[0], V.pt(-2, sd * 13, 33)[1],
+             15, 0.20 + 0.08 * Math.sin(tm * 4 + ph));
+      } else if (V.sf > 0.5) {
+        var c3 = V.pt(26, 0, 34);
+        crack(ctx, c3[0], c3[1], 1.2, 13, 5.3, RED, 1.5);
+      }
+    });
     // huvud: lågt, framåtskjutet; käken öppnas vid attack
     var headDip = atk ? Math.max(0, lunge) * 4 : Math.sin(tm * 2.6 + ph) * 1.4;
-    ctx.save();
-    ctx.translate(27, -36 + headDip);
-    ctx.rotate(atk ? lunge * 0.18 : 0.05 * Math.sin(tm * 1.8 + ph));
-    // horn bakåt
-    horn(ctx, -2, -8, -2.75, 17, 3.4, -0.55, BONE);
-    horn(ctx, 3, -9, -2.45, 13, 2.8, -0.5, BONE2);
-    // skalle
-    ctx.fillStyle = st.hurt ? '#6e3a5e' : OBS2;
-    ctx.beginPath();
-    ctx.moveTo(-9, -6);
-    ctx.quadraticCurveTo(-8, -13, 2, -12);
-    ctx.quadraticCurveTo(12, -11, 17, -5);   // nosrygg
-    ctx.lineTo(19, -1);
-    ctx.quadraticCurveTo(12, 2, 4, 2);
-    ctx.quadraticCurveTo(-7, 2, -9, -6);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = OBS3;
-    ell(ctx, 3, -9, 8, 4.5);                  // pannplatta
-    // öron bakåtstrukna
-    poly(ctx, [-6, -10, -14, -16, -3, -6]);
-    // underkäke
-    var jaw = atk ? clamp01((st.atk || 0) * 2.2) * 0.55 : 0.08 + 0.05 * Math.sin(tm * 3 + ph);
-    ctx.save();
-    ctx.translate(-3, 1); ctx.rotate(jaw);
-    ctx.fillStyle = SKIN;
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(19, -1); ctx.quadraticCurveTo(20, 3, 14, 4);
-    ctx.lineTo(2, 4); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = BONE; // undertänder
-    for (var t = 0; t < 4; t++) poly(ctx, [6 + t * 4, 0, 7.6 + t * 4, -4.6, 9 + t * 4, 0]);
+    V.part(V.D(30, 0) + 1, function () {
+      var hh = 38 - headDip;
+      var jaw = atk ? clamp01((st.atk || 0) * 2.2) * 0.55 : 0.08 + 0.05 * Math.sin(tm * 3 + ph);
+      var order = V.D(24, 5) < V.D(24, -5) ? [1, -1] : [-1, 1]; // bortre horn först
+      var hornDraw = function (sd) {
+        horn3(ctx, V, [24, sd * 5, hh + 7], [9, sd * 10, hh + 17], 3.2, -0.5 * sd, BONE);
+        triP(ctx, V.pt(22, sd * 6, hh + 6), V.pt(13, sd * 9, hh + 12), V.pt(26, sd * 6, hh + 4),
+             st.hurt ? '#6e3a5e' : OBS2); // öra bakåtstruket
+      };
+      hornDraw(order[0]);
+      ellP(ctx, V.pt(29, 0, hh), V.hw(12, 9), 8.5, st.hurt ? '#6e3a5e' : OBS2); // skalle
+      ellP(ctx, V.pt(31, 0, hh + 4), V.hw(8, 7), 4.5, OBS3);                     // pannplatta
+      hornDraw(order[1]);
+      ellP(ctx, V.pt(40, 0, hh - 4), V.hw(9, 6), 5.5, OBS2);                     // nosparti
+      ellP(ctx, V.pt(38, 0, hh - 9 - jaw * 5), V.hw(9, 5.5), 3.5, SKIN);         // underkäke
+      // tänder längs käken (rad framifrån, överlapp i profil)
+      ctx.fillStyle = BONE;
+      for (var t = 0; t < 4; t++) {
+        var lat = -4.5 + t * 3;
+        triP(ctx, V.pt(43, lat, hh - 6), V.pt(44.5, lat, hh - 11.5), V.pt(45.5, lat, hh - 6), BONE);
+        triP(ctx, V.pt(42, lat, hh - 8 - jaw * 5), V.pt(43.2, lat, hh - 4.5 - jaw * 5),
+             V.pt(44, lat, hh - 8 - jaw * 5), BONE);
+      }
+      [-1, 1].forEach(function (sd) { // stora huggtänder
+        triP(ctx, V.pt(44, sd * 5.5, hh - 5), V.pt(46, sd * 5.5, hh - 13),
+             V.pt(47, sd * 5.5, hh - 5), BONE);
+      });
+      if (V.D(48, 0) > -4) ellP(ctx, V.pt(48, 0, hh - 2), V.hw(3, 2.4), 2, '#0a0612'); // nos
+      eye3(ctx, V, 35, -6, hh + 2, 2.1, RED, tm, ph);
+      eye3(ctx, V, 35, 6, hh + 2, 2.1, RED, tm, ph + 2);
+      var c4 = V.pt(27, 0, hh + 7);
+      crack(ctx, c4[0], c4[1], 0.9, 9, 9.2, RED, 1.2);
+    });
+    V.flush();
     ctx.restore();
-    // övertänder
-    ctx.fillStyle = BONE;
-    for (var t2 = 0; t2 < 4; t2++) poly(ctx, [7 + t2 * 3.6, 1, 8.6 + t2 * 3.6, 6, 10 + t2 * 3.6, 1]);
-    poly(ctx, [16.5, 0, 18.4, 8.5, 19.6, 0]); // stor huggtand
-    // nos + öga
-    ctx.fillStyle = '#0a0612'; ell(ctx, 18.4, -2.4, 2.2, 1.8);
-    if (Math.sin(face) > -0.85) eye(ctx, 7, -6, 2.1, RED, tm, ph);
-    crack(ctx, -2, -11, 0.9, 9, 9.2, RED, 1.2);
-    ctx.restore(); // huvud
-    ctx.restore();
-  }
-  function drawDogLeg(ctx, hx, hy, gaitPh, run, atk, color, far) {
-    var swing, lift;
-    if (atk) { swing = hx > 0 ? 0.85 : -0.8; lift = hx > 0 ? 7 : 1; }
-    else if (run) { swing = Math.sin(gaitPh) * 0.95; lift = Math.max(0, Math.cos(gaitPh)) * 8; }
-    else { swing = Math.sin(gaitPh * 0.24) * 0.05; lift = 0; }
-    var fx = hx + swing * 15, fy = -lift;
-    var kx = hx + swing * 7 + (hx > 0 ? 3.5 : -4.5), ky = (hy + fy) / 2 - 1;
-    limb(ctx, hx, hy, kx, ky, fx, fy, far ? 4.6 : 5.4, 3.2, color);
-    // klor
-    ctx.fillStyle = BONE2;
-    poly(ctx, [fx - 1, fy, fx + 6.5, fy + 0.6, fx + 1, fy + 2.4]);
-    poly(ctx, [fx - 2.5, fy, fx + 3.5, fy - 1.6, fx - 0.5, fy + 2]);
   }
 
   // ============================================================
@@ -303,13 +368,13 @@
   // ============================================================
   function drawBodel(ctx, x, y, sc, face, tm, st) {
     var ph = st.phase || 0;
-    var dir = Math.cos(face) >= 0 ? 1 : -1;
     var move = st.mode === 'move', atk = st.mode === 'attack';
     var bob = move ? Math.abs(Math.sin(tm * 7.5 + ph)) * -3 * sc : Math.sin(tm * 2 + ph) * 1.2 * sc;
     var a = atk ? clamp01(st.atk || 0) : 0;
     var curve = atk ? atkCurve(a) : 0;               // -1 windup .. +1.15 slag
-    var lean = atk ? curve * 0.16 : (move ? 0.07 : 0.02 * Math.sin(tm * 2 + ph));
     var hurtShake = st.hurt ? Math.sin(tm * 70) * 2 * sc : 0;
+    var V = demonView(face);
+    var leanLon = atk ? curve * 7 : (move ? 2.5 : 0);
 
     // frontal AoE-telegraf/slagbåge framför
     if (atk && a > 0.3) {
@@ -332,119 +397,135 @@
 
     ctx.save();
     ctx.translate(x + hurtShake, y + bob);
-    ctx.scale(dir * sc, sc);
-    ctx.rotate(lean);
+    ctx.scale(sc, sc);
 
     var step = move ? Math.sin(tm * 7.5 + ph) : 0;
-    // ben: kraftiga, klövfötter
-    limb(ctx, -8, -34, -12 + step * 7, -18, -13 + step * 13, -1, 7.5, 4.5, SKIN);
-    limb(ctx, 8, -34, 12 - step * 7, -18, 13 - step * 13, -1, 7.5, 4.5, SKIN2);
-    ctx.fillStyle = OBS;
-    poly(ctx, [-19 + step * 13, 0, -6 + step * 13, 0, -9 + step * 13, -5, -16 + step * 13, -5]);
-    poly(ctx, [7 - step * 13, 0, 20 - step * 13, 0, 17 - step * 13, -5, 10 - step * 13, -5]);
-    // höftskynke / bälte med skallspänne
-    ctx.fillStyle = '#2a1420';
-    poly(ctx, [-15, -40, 15, -40, 11, -26, 3, -31, -3, -25, -11, -31]);
-    ctx.fillStyle = BONE; ell(ctx, 0, -38, 5, 5.5);
-    ctx.fillStyle = '#1a0d14'; ell(ctx, -2, -38.5, 1.4, 1.7); ell(ctx, 2, -38.5, 1.4, 1.7);
-
-    // bakre arm + yxa (mörkare)
     var armSwing = atk ? curve : (move ? step * 0.4 : Math.sin(tm * 2 + ph) * 0.06);
-    drawBodelArm(ctx, -15, -62, -1, armSwing, tm, ph, true, st.hurt, atk);
+
+    // ben: kraftiga, klövfötter (steg i lon-led)
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(0, sd * 8) * 0.6, function () {
+        var footLon = -sd * step * 13;
+        var lift = move ? Math.max(0, Math.sin(tm * 7.5 + ph + (sd > 0 ? 0 : Math.PI))) * 4 : 0;
+        limb3(ctx, V, [leanLon * 0.4, sd * 8, 36], [footLon * 0.5, sd * 11, 19],
+              [footLon, sd * 12, lift + 2], 7.5, 4.5, V.D(0, sd * 8) < 0 ? SKIN : SKIN2);
+        polyP(ctx, [V.pt(footLon - 7, sd * 12, lift), V.pt(footLon + 9, sd * 12, lift),
+                    V.pt(footLon + 6, sd * 12, lift + 6), V.pt(footLon - 5, sd * 12, lift + 6)], OBS);
+      });
+    });
+    // höftskynke / bälte med skallspänne
+    V.part(0.3, function () {
+      torsoPoly(ctx, V, [[-15, 42], [15, 42], [11, 27], [3, 32], [-3, 26], [-11, 32]],
+                8, 15, leanLon * 0.5, '#2a1420');
+      if (V.sf > 0.25) {
+        var bp = surfP(V, 0, 40, 9, 15, leanLon * 0.5, 1);
+        ellP(ctx, bp, 5, 5.5, BONE);
+        ellP(ctx, [bp[0] - 2, bp[1] - 0.5], 1.4, 1.7, '#1a0d14');
+        ellP(ctx, [bp[0] + 2, bp[1] - 0.5], 1.4, 1.7, '#1a0d14');
+      }
+    });
+    // armar + yxor + axelplattor (bortre armen bakom torso)
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(2, sd * 17), function () {
+        var ang = atk ? -0.55 + armSwing * 1.35 : 1.05 + armSwing * 0.5;
+        var sh = [leanLon, sd * 16, 62];
+        var elb = [leanLon + (atk ? curve * 12 : armSwing * 4), sd * 23, 62 - Math.sin(ang) * 17];
+        var hand = [leanLon + (atk ? curve * 24 : armSwing * 7), sd * (atk ? 21 : 26),
+                    62 - Math.sin(ang - 0.5) * 30];
+        var col = V.D(2, sd * 17) < 0 ? SKIN : (st.hurt ? '#7d4468' : SKIN2);
+        limb3(ctx, V, sh, elb, hand, 8, 5, col);
+        // yxa längs handens riktning
+        var tip = [hand[0] + (atk ? curve * 22 : armSwing * 4), hand[1] + sd * 12,
+                   hand[2] + (atk ? 28 - curve * 30 : 26)];
+        weaponAt(ctx, V.pt(hand[0], hand[1], hand[2]), V.pt(tip[0], tip[1], tip[2]), 27, function () {
+          ctx.fillStyle = '#3a2418';
+          ctx.fillRect(-2, -4, 4, 30);                      // skaft nedåt från handen
+          ctx.fillStyle = BONE2; ell(ctx, 0, 27, 3, 3);     // knopp
+          var bg = linGrad(ctx, 'yxa', -14, 0, 14, 0, STEEL2, STEEL, STEEL2);
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.moveTo(0, -16);
+          ctx.quadraticCurveTo(15, -14, 16, -2);
+          ctx.quadraticCurveTo(9, 2, 0, 1);
+          ctx.quadraticCurveTo(-9, 2, -16, -2);
+          ctx.quadraticCurveTo(-15, -14, 0, -16);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(216,180,254,0.8)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(-15, -3); ctx.quadraticCurveTo(0, -18, 15, -3); ctx.stroke();
+          crack(ctx, -6, -10, 0.5, 9, sd * 3.3, PUR, 1.2);
+        });
+        ellP(ctx, V.pt(hand[0], hand[1], hand[2]), 5.5, 5.5, col); // näve
+        // axelplatta obsidian med piggar
+        ellP(ctx, V.pt(leanLon, sd * 17, 70), V.hw(10, 10), 8, OBS2);
+        triP(ctx, V.pt(leanLon - 7, sd * 16, 74), V.pt(leanLon - 2, sd * 28, 88),
+             V.pt(leanLon + 7, sd * 16, 74), OBS);
+        triP(ctx, V.pt(leanLon - 6, sd * 13, 76), V.pt(leanLon - 1, sd * 19, 90),
+             V.pt(leanLon + 6, sd * 13, 76), OBS);
+      });
+    });
     // torso: enorm bröstkorg
-    var grad = linGrad(ctx, st.hurt ? 'bodelH' : 'bodel', 0, -78, 0, -36,
-                       st.hurt ? '#7d4468' : SKIN2, SKIN, '#2a1626');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(-17, -40);
-    ctx.quadraticCurveTo(-22, -62, -15, -72);
-    ctx.quadraticCurveTo(-6, -79, 4, -78);
-    ctx.quadraticCurveTo(17, -77, 19, -64);
-    ctx.quadraticCurveTo(19, -48, 13, -40);
-    ctx.closePath(); ctx.fill();
-    // bröstmuskler + magrutor (skuggstreck)
-    ctx.strokeStyle = 'rgba(16,6,16,0.55)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-13, -64); ctx.quadraticCurveTo(-4, -58, 3, -64); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(4, -64); ctx.quadraticCurveTo(11, -59, 16, -63); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(1, -58); ctx.lineTo(1, -43); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-7, -51); ctx.lineTo(9, -51); ctx.stroke();
-    // glödande sprickor över bröstet
-    crack(ctx, -8, -70, 1.1, 15, 2.4, RED, 1.7);
-    crack(ctx, 10, -66, 1.9, 12, 6.1, RED2, 1.4);
-    puff(ctx, 'rgba(239,43,43,0.8)', 0, -60, 17, 0.16 + 0.07 * Math.sin(tm * 4.4 + ph));
-    // axelplattor obsidian med piggar
-    ctx.fillStyle = OBS2;
-    ell(ctx, -17, -70, 10, 8); ell(ctx, 17, -70, 10, 8);
-    ctx.fillStyle = OBS;
-    poly(ctx, [-24, -74, -29, -86, -17, -78]);
-    poly(ctx, [24, -74, 29, -86, 17, -78]);
-    poly(ctx, [-18, -77, -19, -89, -11, -78]);
-    poly(ctx, [18, -77, 19, -89, 11, -78]);
-
+    V.part(0.5, function () {
+      var grad = linGrad(ctx, st.hurt ? 'bodelH' : 'bodel', 0, -78, 0, -36,
+                         st.hurt ? '#7d4468' : SKIN2, SKIN, '#2a1626');
+      torsoPoly(ctx, V, [[-17, 40], [-22, 58], [-19, 70], [-10, 77], [6, 78], [17, 75],
+                         [20, 62], [18, 47], [12, 40 ]], 13, 22, leanLon, grad);
+      if (Math.abs(V.sf) > 0.2) {
+        var fs = V.sf > 0 ? 1 : -1;
+        ctx.globalAlpha = Math.min(1, Math.abs(V.sf) * 1.7);
+        if (fs > 0) { // bröstmuskler + magrutor + sprickor
+          ctx.strokeStyle = 'rgba(16,6,16,0.55)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+          [-1, 1].forEach(function (sd) {
+            var p0 = surfP(V, sd * 13, 66, 13, 22, leanLon, 1);
+            var p1 = surfP(V, sd * 3, 61, 13, 22, leanLon, 1);
+            ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+            ctx.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + 3, p1[0], p1[1]); ctx.stroke();
+          });
+          var m0 = surfP(V, 0, 58, 13, 22, leanLon, 1), m1 = surfP(V, 0, 44, 13, 22, leanLon, 1);
+          line(ctx, m0[0], m0[1], m1[0], m1[1], 1.8, 'rgba(16,6,16,0.55)');
+          var c1 = surfP(V, -8, 72, 13, 22, leanLon, 1), c2 = surfP(V, 10, 68, 13, 22, leanLon, 1);
+          crack(ctx, c1[0], c1[1], 1.1, 14, 2.4, RED, 1.7);
+          crack(ctx, c2[0], c2[1], 1.9, 11, 6.1, RED2, 1.4);
+          var gp = surfP(V, 0, 62, 13, 22, leanLon, 1);
+          puff(ctx, 'rgba(239,43,43,0.8)', gp[0], gp[1], 17,
+               (0.16 + 0.07 * Math.sin(tm * 4.4 + ph)) * Math.abs(V.sf));
+        } else { // rygg: ryggradsspricka + skulderblad
+          var s0 = surfP(V, 0, 74, 13, 22, leanLon, -1);
+          crack(ctx, s0[0], s0[1], 1.57, 26, 4.1, RED, 1.8);
+          [-1, 1].forEach(function (sd) {
+            var p0 = surfP(V, sd * 12, 70, 13, 22, leanLon, -1);
+            crack(ctx, p0[0], p0[1], sd > 0 ? 2.2 : 0.9, 13, sd * 3.7, RED2, 1.4);
+          });
+        }
+        ctx.globalAlpha = 1;
+      }
+    });
     // huvud: litet i förhållande till kroppen, stora horn
-    ctx.save();
-    ctx.translate(2, -80 + (atk ? curve * 2.5 : 0));
-    horn(ctx, -5, -6, -2.5, 21, 4, -0.65, BONE);
-    horn(ctx, 7, -6, -0.65, 19, 3.8, 0.65, BONE);
-    ctx.fillStyle = st.hurt ? '#7d4468' : SKIN2;
-    ctx.beginPath();
-    ctx.moveTo(-8, -4); ctx.quadraticCurveTo(-8, -13, 1, -13);
-    ctx.quadraticCurveTo(10, -13, 10, -4);
-    ctx.quadraticCurveTo(10, 3, 5, 6); ctx.lineTo(-3, 6);
-    ctx.quadraticCurveTo(-8, 3, -8, -4);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = SKIN; ell(ctx, 1, -9, 8.5, 4);       // pannvalk
-    if (Math.sin(face) > -0.85) {
-      eye(ctx, -2.5, -5.5, 1.9, RED, tm, ph);
-      eye(ctx, 5.5, -5.5, 1.9, RED, tm, ph + 2);
-      // grin med betar
-      ctx.fillStyle = '#160810';
-      ctx.beginPath(); ctx.moveTo(-4, 1.5); ctx.quadraticCurveTo(2, 5, 8, 1.5);
-      ctx.quadraticCurveTo(2, 3.4, -4, 1.5); ctx.fill();
-      ctx.fillStyle = BONE;
-      poly(ctx, [-3.4, 2.6, -2.2, -2.4, -0.8, 2.8]);
-      poly(ctx, [5.6, 2.8, 6.8, -2.4, 8, 2.6]);
-    }
-    crack(ctx, 0, -12, 1.4, 8, 4.4, RED, 1.2);
+    V.part(V.D(leanLon, 0) + 2, function () {
+      var hh = 86 + (atk ? -curve * 2.5 : 0);
+      var order = V.D(0, 6) < V.D(0, -6) ? [1, -1] : [-1, 1];
+      var hornDraw = function (sd) {
+        horn3(ctx, V, [leanLon - 2, sd * 6, hh + 5], [leanLon - 8, sd * 21, hh + 15],
+              3.8, -0.6 * sd, BONE);
+      };
+      hornDraw(order[0]);
+      ellP(ctx, V.pt(leanLon + 1, 0, hh), V.hw(8.5, 9.5), 10, st.hurt ? '#7d4468' : SKIN2);
+      ellP(ctx, V.pt(leanLon + 2, 0, hh + 4), V.hw(7, 8.5), 4, SKIN); // pannvalk
+      hornDraw(order[1]);
+      eye3(ctx, V, leanLon + 8, -4, hh + 1, 1.9, RED, tm, ph);
+      eye3(ctx, V, leanLon + 8, 4, hh + 1, 1.9, RED, tm, ph + 2);
+      if (V.sf > 0.35) { // grin med betar
+        var mp = surfP(V, 0, hh - 6, 9, 10, leanLon, 1);
+        ellP(ctx, mp, 6 * Math.abs(V.sf), 2.2, '#160810');
+        [-1, 1].forEach(function (sd) {
+          triP(ctx, V.pt(leanLon + 8, sd * 4, hh - 7), V.pt(leanLon + 9, sd * 4.6, hh - 1.5),
+               V.pt(leanLon + 8, sd * 2.4, hh - 7), BONE);
+        });
+      }
+      var c1 = V.pt(leanLon, 0, hh + 9);
+      crack(ctx, c1[0], c1[1], 1.4, 8, 4.4, RED, 1.2);
+    });
+    V.flush();
     ctx.restore();
-
-    // främre arm + yxa
-    drawBodelArm(ctx, 16, -62, 1, armSwing, tm, ph, false, st.hurt, atk);
-    ctx.restore();
-  }
-  function drawBodelArm(ctx, sx, sy, side, swing, tm, ph, far, hurt, atk) {
-    // swing: -1 yxa högt över huvudet (windup), +1.15 yxa nedhuggen framåt;
-    // utan attack hänger armen längs sidan med lätt pendling
-    var ang = atk ? -0.55 + swing * 1.35 : 1.05 + swing * 0.5;
-    var ex = sx + Math.cos(ang) * side * 15 + side * 4;
-    var ey = sy + Math.sin(ang) * 17;
-    var hx = sx + Math.cos(ang - 0.5) * side * 27 + side * 5;
-    var hy = sy + Math.sin(ang - 0.5) * 30;
-    var col = far ? SKIN : (hurt ? '#7d4468' : SKIN2);
-    limb(ctx, sx, sy, ex, ey, hx, hy, far ? 7 : 8, 5, col);
-    // yxa: skaft + dubbelt blad, roterar med hugget
-    ctx.save();
-    ctx.translate(hx, hy);
-    ctx.rotate(side * ((atk ? swing * 1.7 : swing * 0.6) - 0.4) + (side < 0 ? 3.1416 : 0));
-    ctx.fillStyle = '#3a2418';
-    ctx.fillRect(-2, -4, 4, 30);                      // skaft nedåt från handen
-    ctx.fillStyle = BONE2; ell(ctx, 0, 27, 3, 3);     // knopp
-    // blad uppe vid handen
-    var bg = linGrad(ctx, 'yxa', -14, 0, 14, 0, STEEL2, STEEL, STEEL2);
-    ctx.fillStyle = bg;
-    ctx.beginPath();
-    ctx.moveTo(0, -16);
-    ctx.quadraticCurveTo(15, -14, 16, -2);
-    ctx.quadraticCurveTo(9, 2, 0, 1);
-    ctx.quadraticCurveTo(-9, 2, -16, -2);
-    ctx.quadraticCurveTo(-15, -14, 0, -16);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(216,180,254,0.8)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-15, -3); ctx.quadraticCurveTo(0, -18, 15, -3); ctx.stroke();
-    crack(ctx, -6, -10, 0.5, 9, side * 3.3, PUR, 1.2);
-    ctx.restore();
-    // näve
-    ctx.fillStyle = col; ell(ctx, hx, hy, 5.5, 5.5);
   }
 
   // ============================================================
@@ -452,12 +533,13 @@
   // ============================================================
   function drawSjal(ctx, x, y, sc, face, tm, st) {
     var ph = st.phase || 0;
-    var dir = Math.cos(face) >= 0 ? 1 : -1;
     var move = st.mode === 'move', atk = st.mode === 'attack';
     var hover = -9 * sc + Math.sin(tm * 2.2 + ph) * 3.2 * sc;
     var a = atk ? clamp01(st.atk || 0) : 0;
     var beamOn = atk && a > 0.22 && a < 0.92;
     var hurtShake = st.hurt ? Math.sin(tm * 70) * 2 * sc : 0;
+    var V = demonView(face);
+    var reach = atk ? clamp01(a / 0.3) : 0;
 
     // mörk zon under själen
     ctx.fillStyle = 'rgba(24,4,40,0.55)';
@@ -469,9 +551,10 @@
 
     // life-drain-stråle (bakom handen men framför marken)
     if (beamOn) {
-      var bx0 = x + dir * 24 * sc, by0 = y + hover - 46 * sc;
+      var hp0 = V.pt(27 * reach, 21, 48 + reach * 12);
+      var bx0 = x + hp0[0] * sc, by0 = y + hover + hp0[1] * sc;
       var blen = 135 * sc * clamp01((a - 0.22) / 0.18);
-      var bx1 = x + Math.cos(face) * (24 * sc + blen);
+      var bx1 = x + Math.cos(face) * (26 * sc + blen);
       var by1 = y - 40 * sc + Math.sin(face) * blen * 0.55;
       var wob = Math.sin(tm * 26) * 4 * sc;
       ctx.lineCap = 'round';
@@ -483,7 +566,6 @@
       ctx.quadraticCurveTo((bx0 + bx1) / 2, (by0 + by1) / 2 - wob, bx1, by1); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,230,255,0.95)'; ctx.lineWidth = 1.8 * sc;
       ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(bx1, by1); ctx.stroke();
-      // själsfragment som sugs tillbaka mot handen
       for (var i = 0; i < 6; i++) {
         var f = (tm * 1.4 + i * 0.17) % 1;
         var px = bx1 + (bx0 - bx1) * f, py = by1 + (by0 - by1) * f + Math.sin(f * 12 + tm * 9) * 5 * sc;
@@ -496,87 +578,90 @@
     shadow(ctx, x, y + 3 * sc, 24 * sc, 8 * sc, 0.4);
     ctx.save();
     ctx.translate(x + hurtShake, y + hover);
-    ctx.scale(dir * sc, sc);
-    var sway = Math.sin(tm * 1.7 + ph) * 2.5 + (move ? -dir * 0 : 0);
+    ctx.scale(sc, sc);
+    var sway = Math.sin(tm * 1.7 + ph) * 2.5;
 
     // trasig mantel: vågig nederkant, trasor som fladdrar
-    var grad = linGrad(ctx, st.hurt ? 'sjalH' : 'sjal', 0, -78, 0, -6,
-                       st.hurt ? '#5b3a72' : '#2e1c47', '#1d1230', 'rgba(16,8,28,0.92)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(-6 + sway * 0.3, -74);
-    ctx.quadraticCurveTo(-24, -66, -23, -44);
-    // trasig nederkant vänster -> höger
-    var hemY = -12, i2;
-    for (i2 = 0; i2 <= 6; i2++) {
-      var hx = -23 + i2 * 7.6;
-      var hy = hemY - ((i2 % 2) ? 9 : 0) + Math.sin(tm * 3.1 + i2 * 1.4 + ph) * 3.4;
-      ctx.lineTo(hx + sway * (0.4 + i2 * 0.08), hy);
-    }
-    ctx.quadraticCurveTo(25, -40, 20, -62);
-    ctx.quadraticCurveTo(14, -74, 4 + sway * 0.3, -75);
-    ctx.closePath(); ctx.fill();
-    // mantelveck + lila kantglöd
-    ctx.strokeStyle = 'rgba(120,80,190,0.4)'; ctx.lineWidth = 1.6;
-    for (i2 = 0; i2 < 3; i2++) {
-      ctx.beginPath();
-      ctx.moveTo(-12 + i2 * 11, -66);
-      ctx.quadraticCurveTo(-14 + i2 * 12 + sway, -40, -11 + i2 * 11 + sway, -18);
-      ctx.stroke();
-    }
-    crack(ctx, -4, -52, 1.3, 16, 8.8, PUR, 1.5);
-    puff(ctx, 'rgba(124,58,237,0.85)', 0, -44, 20, 0.22 + 0.09 * Math.sin(tm * 3 + ph));
-
+    V.part(0, function () {
+      var grad = linGrad(ctx, st.hurt ? 'sjalH' : 'sjal', 0, -78, 0, -6,
+                         st.hurt ? '#5b3a72' : '#2e1c47', '#1d1230', 'rgba(16,8,28,0.92)');
+      var verts = [[-13, 72], [-23, 44]];
+      for (var i2 = 0; i2 <= 6; i2++) {
+        var lat = -23 + i2 * 7.6;
+        var hh = 12 + ((i2 % 2) ? 9 : 0) - Math.sin(tm * 3.1 + i2 * 1.4 + ph) * 3.4;
+        verts.push([lat + sway * (0.4 + i2 * 0.08) * 0.4, hh]);
+      }
+      verts.push([23, 44], [13, 72], [0, 76]);
+      torsoPoly(ctx, V, verts, 14, 23, 0, grad);
+      // mantelveck + lila kantglöd (sidan mot betraktaren)
+      if (Math.abs(V.sf) > 0.15) {
+        var fs = V.sf > 0 ? 1 : -1;
+        ctx.strokeStyle = 'rgba(120,80,190,0.4)'; ctx.lineWidth = 1.6;
+        for (var i3 = 0; i3 < 3; i3++) {
+          var lat2 = -12 + i3 * 11;
+          var p0 = surfP(V, lat2, 66, 14, 23, 0, fs), p1 = surfP(V, lat2 + sway * 0.5, 20, 14, 23, 0, fs);
+          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+          ctx.quadraticCurveTo((p0[0] + p1[0]) / 2 + sway, (p0[1] + p1[1]) / 2, p1[0], p1[1]); ctx.stroke();
+        }
+        var c1 = surfP(V, -4, 52, 14, 23, 0, fs);
+        crack(ctx, c1[0], c1[1], 1.3, 16, 8.8, PUR, 1.5);
+        var gp = surfP(V, 0, 46, 14, 23, 0, fs);
+        puff(ctx, 'rgba(124,58,237,0.85)', gp[0], gp[1], 20,
+             (0.22 + 0.09 * Math.sin(tm * 3 + ph)) * Math.abs(V.sf));
+      }
+    });
     // långa armar med klor (främre armen sträcks vid attack)
-    var reach = atk ? clamp01(a / 0.3) : 0;
-    drawSjalArm(ctx, -16, -60, -1, tm, ph, 0, st.hurt);
-    drawSjalArm(ctx, 15, -60, 1, tm, ph, reach, st.hurt);
-
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(2, sd * 16), function () {
+        var droop = Math.sin(tm * 2 + ph + sd) * 3;
+        var r = sd > 0 ? reach : 0;
+        var sh = [0, sd * 15, 60];
+        var elb = [r * 10, sd * 24, 46 + droop * 0.5 + r * 6];
+        var hand = r > 0 ? [r * 27, sd * 21, 48 + r * 12] : [2, sd * 22, 34 + droop];
+        limb3(ctx, V, sh, elb, hand, 5.2, 3.4, st.hurt ? '#5b3a72' : '#241540');
+        for (var i = -1; i <= 1; i++) {
+          triP(ctx, V.pt(hand[0], hand[1], hand[2]),
+               V.pt(hand[0] + (r > 0 ? 12 : 4), hand[1] + sd * i * 4.5,
+                    hand[2] + (r > 0 ? i * 4 : -11 + Math.abs(i) * 3)),
+               V.pt(hand[0] + 3, hand[1] + sd * (i * 4.5 + 2), hand[2] - 2), BONE);
+        }
+        if (r > 0.4) {
+          var hp = V.pt(hand[0], hand[1], hand[2]);
+          puff(ctx, 'rgba(168,85,247,0.9)', hp[0], hp[1], 13, 0.55 * r);
+        }
+      });
+    });
     // huva: tomt mörker med glödande ögon
-    ctx.save();
-    ctx.translate(1 + sway * 0.3, -72);
-    ctx.fillStyle = st.hurt ? '#5b3a72' : '#241540';
-    ctx.beginPath();
-    ctx.moveTo(-13, 6);
-    ctx.quadraticCurveTo(-15, -12, -4, -18);
-    ctx.quadraticCurveTo(2, -26, 5, -17);       // huvspets
-    ctx.quadraticCurveTo(14, -12, 13, 6);
-    ctx.quadraticCurveTo(6, 1, 0, 2);
-    ctx.quadraticCurveTo(-7, 1, -13, 6);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#05030c';
-    ell(ctx, 1, -5, 8.5, 10);                    // ansiktsmörker
-    if (Math.sin(face) > -0.85) {
-      eye(ctx, -2.6, -7, 2.5, PUR, tm, ph);
-      eye(ctx, 4.6, -7, 2.5, PUR, tm, ph + 3);
-      // mun: svagt lysande springa som vidgas vid attack
-      ctx.strokeStyle = 'rgba(216,180,254,' + (0.5 + reach * 0.5) + ')';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(1, 1.5, 2.4 + reach * 1.6, 1 + reach * 2.6, 0, 0, 6.2832);
-      ctx.stroke();
-    }
-    // horn som sticker ur huvan
-    horn(ctx, -9, -13, -2.35, 12, 2.6, -0.5, BONE2);
-    horn(ctx, 11, -13, -0.8, 12, 2.6, 0.5, BONE2);
+    V.part(V.D(0, 0) + 2, function () {
+      var order = V.D(0, 10) < V.D(0, -10) ? [1, -1] : [-1, 1];
+      var hornDraw = function (sd) {
+        horn3(ctx, V, [-2, sd * 10, 88], [-7, sd * 19, 99], 2.6, -0.5 * sd, BONE2);
+      };
+      hornDraw(order[0]);
+      ellP(ctx, V.pt(0, 0, 80), V.hw(13, 13.5), 15, st.hurt ? '#5b3a72' : '#241540');
+      triP(ctx, V.pt(-4, 0, 92), V.pt(1, 0, 101), V.pt(6, 0, 91),
+           st.hurt ? '#5b3a72' : '#241540'); // huvspets
+      hornDraw(order[1]);
+      if (V.sf > 0.25) { // ansiktsmörker bara mot betraktaren
+        var fp = surfP(V, 0, 77, 10, 13, 0, 1);
+        ellP(ctx, fp, V.hw(7, 8.5), 10, '#05030c');
+      } else {
+        var c1 = surfP(V, 0, 82, 13, 13, 0, -1);
+        crack(ctx, c1[0], c1[1], 1.4, 12, 6.6, PUR, 1.4);
+      }
+      eye3(ctx, V, 10, -3.8, 80, 2.5, PUR, tm, ph);
+      eye3(ctx, V, 10, 3.8, 80, 2.5, PUR, tm, ph + 3);
+      if (V.sf > 0.35) { // mun: svagt lysande springa som vidgas vid attack
+        var mp = surfP(V, 0, 71, 10, 13, 0, 1);
+        ctx.strokeStyle = 'rgba(216,180,254,' + (0.5 + reach * 0.5) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(mp[0], mp[1], (2.4 + reach * 1.6) * Math.abs(V.sf), 1 + reach * 2.6, 0, 0, 6.2832);
+        ctx.stroke();
+      }
+    });
+    V.flush();
     ctx.restore();
-    ctx.restore();
-  }
-  function drawSjalArm(ctx, sx, sy, side, tm, ph, reach, hurt) {
-    var droop = Math.sin(tm * 2 + ph + side) * 3;
-    var hx, hy;
-    if (reach > 0) { hx = sx + side * (8 + reach * 17); hy = sy + 12 - reach * 14; }
-    else { hx = sx + side * 7; hy = sy + 26 + droop; }
-    var ex = sx + side * 10, ey = sy + 14 + droop * 0.5 - reach * 6;
-    limb(ctx, sx, sy, ex, ey, hx, hy, 5.2, 3.4, hurt ? '#5b3a72' : '#241540');
-    // långa benklor
-    ctx.fillStyle = BONE;
-    for (var i = -1; i <= 1; i++) {
-      var ca = (reach > 0 ? -0.25 : 1.25) + i * 0.42 + (side < 0 ? 0.5 : 0);
-      poly(ctx, [hx, hy, hx + Math.cos(ca) * 11, hy + Math.sin(ca) * 11,
-                 hx + Math.cos(ca + 0.3) * 4, hy + Math.sin(ca + 0.3) * 4]);
-    }
-    if (reach > 0.4) puff(ctx, 'rgba(168,85,247,0.9)', hx, hy, 13, 0.55 * reach);
   }
 
   // ============================================================
@@ -589,6 +674,7 @@
     var rear = atk ? atkCurve(a) : 0;                 // reser sig / hugger fram
     var bob = Math.sin(tm * (move ? 9 : 2.4) + ph) * (move ? 1.8 : 1) * sc;
     var hurtShake = st.hurt ? Math.sin(tm * 70) * 2 * sc : 0;
+    var V = demonView(face);
 
     shadow(ctx, x, y + 4 * sc, 40 * sc, 12 * sc, 0.55);
     groundSmoke(ctx, x, y + 3 * sc, sc, tm, ph, 36, 0.9);
@@ -599,7 +685,6 @@
       var sx0 = x + Math.cos(face) * 30 * sc, sy0 = y - 18 * sc + Math.sin(face) * 14 * sc;
       var tx = x + Math.cos(face) * (30 + 95 * f) * sc;
       var ty = y - 8 * sc + Math.sin(face) * 55 * f * sc;
-      // nätsträngar
       ctx.strokeStyle = 'rgba(220,255,210,' + (0.65 * (1 - a * 0.5)) + ')';
       ctx.lineWidth = 1.4 * sc; ctx.lineCap = 'round';
       for (var s = -2; s <= 2; s++) {
@@ -608,7 +693,6 @@
                              tx + s * 11 * sc, ty + Math.abs(s) * 5 * sc);
         ctx.stroke();
       }
-      // giftklump i spetsen
       puff(ctx, 'rgba(126,232,60,0.9)', tx, ty, 17 * sc, 0.6);
       ctx.fillStyle = GRN; ell(ctx, tx, ty, 5.5 * sc, 4.5 * sc);
       ctx.fillStyle = '#d9ffb0'; ell(ctx, tx - 1.5 * sc, ty - 1.5 * sc, 2 * sc, 1.6 * sc);
@@ -616,100 +700,101 @@
 
     ctx.save();
     ctx.translate(x + hurtShake, y + bob);
-    faceTransform(ctx, face);      // kroppen längs face — fungerar alla riktningar
     ctx.scale(sc, sc);
-    // lokal rymd: +x framåt (huvud), bakkropp åt -x, marken ~y=0, kropp lyft
 
     var gaitSpeed = move ? 10.5 : 2.2;
     var gaitAmp = move ? 1 : 0.22;
     // ben: 4 per sida, gångcykel med fasförskjutning (alternerande tetrapod)
-    var i, side;
-    for (side = -1; side <= 1; side += 2) {
-      for (i = 0; i < 4; i++) {
-        var hipX = 12 - i * 8.5;
-        var hipY = side * 7;
-        var legPh = tm * gaitSpeed + ph + i * 1.65 + (side > 0 ? 3.14 : 0) + (i % 2) * 3.14;
-        var swing = Math.sin(legPh) * 11 * gaitAmp;
-        var lift = Math.max(0, Math.cos(legPh)) * 6 * gaitAmp;
-        if (atk && i === 0) { swing = 13 * Math.max(0, rear); lift = 9 * clamp01(-rear + 0.4); }
-        var spread = 35 + i * 4;
-        var footX = hipX + swing + (1.5 - i) * 7;
-        var footY = side * spread;
-        var kneeX = hipX + swing * 0.45 + (1.5 - i) * 3;
-        var kneeY = side * (spread * 0.62);
-        var kneeLift = 15 + lift;
-        // två segment med högt knä (spindelstil), y-led = sida, höjd via förkortning+skugga
-        ctx.strokeStyle = side < 0 ? OBS2 : OBS3;
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 5.6;
-        ctx.beginPath(); ctx.moveTo(hipX, hipY - 8);
-        ctx.quadraticCurveTo(kneeX, kneeY - kneeLift, footX, footY);
-        ctx.stroke();
-        ctx.lineWidth = 3.4;
-        ctx.strokeStyle = side < 0 ? OBS2 : OBS3;
-        ctx.beginPath(); ctx.moveTo(kneeX, kneeY - kneeLift * 0.72);
-        ctx.lineTo(footX, footY); ctx.stroke();
-        // giftgrön ledknuta + klo
-        ctx.fillStyle = GRN2;
-        ell(ctx, kneeX, kneeY - kneeLift * 0.72, 2.0, 2.0);
-        ctx.fillStyle = BONE2;
-        poly(ctx, [footX, footY, footX + 6, footY + side * 2.5, footX + 1, footY + side * 4]);
+    [-1, 1].forEach(function (side) {
+      for (var i = 0; i < 4; i++) {
+        (function (i) {
+          var hipLon = 12 - i * 8.5;
+          V.part(V.D(hipLon, side * 22), function () {
+            var legPh = tm * gaitSpeed + ph + i * 1.65 + (side > 0 ? 3.14 : 0) + (i % 2) * 3.14;
+            var swing = Math.sin(legPh) * 11 * gaitAmp;
+            var lift = Math.max(0, Math.cos(legPh)) * 6 * gaitAmp;
+            var footH = 0;
+            if (atk && i === 0) {
+              swing = 13 * Math.max(0, rear);
+              footH = 9 * clamp01(-rear + 0.4);
+              lift = footH;
+            }
+            var spread = 35 + i * 4;
+            var footLon = hipLon + swing + (1.5 - i) * 7;
+            var kneeLon = hipLon + swing * 0.45 + (1.5 - i) * 3;
+            var col = V.D(hipLon, side * 22) < 0 ? OBS2 : OBS3;
+            limb3(ctx, V, [hipLon, side * 7, 16], [kneeLon, side * spread * 0.62, 17 + lift],
+                  [footLon, side * spread, footH], 5.4, 2.6, col);
+            var kp = V.pt(kneeLon, side * spread * 0.62, 17 + lift);
+            ellP(ctx, kp, 2.0, 2.0, GRN2); // giftgrön ledknuta
+            triP(ctx, V.pt(footLon, side * spread, footH),
+                 V.pt(footLon + 6, side * (spread + 2.5), footH),
+                 V.pt(footLon + 1, side * (spread + 4), footH - 1), BONE2);
+          });
+        })(i);
       }
-    }
-
+    });
     // bakkropp: stor bepansrad abdomen med gröna giftsäckar
-    var abdLift = -17 - Math.max(0, -rear) * 5;
-    var grad = linGrad(ctx, st.hurt ? 'spindelH' : 'spindel', 0, -37, 0, 1,
-                       st.hurt ? '#6e5080' : OBS4, OBS2, OBS);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.ellipse(-17, abdLift, 23, 17, -0.12, 0, 6.2832);
-    ctx.fill();
-    // pansarplattor (bågar tvärs abdomen)
-    ctx.strokeStyle = 'rgba(10,5,18,0.65)'; ctx.lineWidth = 2.2;
-    for (i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.ellipse(-26 + i * 7.5, abdLift, 5.5, 16.5 - i * 1.6, -0.12, -1.25, 1.25);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(190,150,255,0.55)'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.ellipse(-17, abdLift - 3, 21, 14, -0.12, 3.4, 5.6); ctx.stroke();
-    // giftsäckar som pulserar
-    var pulse = 0.75 + 0.25 * Math.sin(tm * 3.6 + ph);
-    puff(ctx, 'rgba(126,232,60,0.85)', -24, abdLift - 6, 15 * pulse, 0.4);
-    ctx.fillStyle = GRN2; ell(ctx, -27, abdLift - 7, 6.5 * pulse, 5.5 * pulse);
-    ell(ctx, -16, abdLift - 11, 5 * pulse, 4.2 * pulse);
-    ctx.fillStyle = GRN; ell(ctx, -28.5, abdLift - 9, 2.6, 2.2); ell(ctx, -17.5, abdLift - 12.5, 2, 1.7);
-    crack(ctx, -8, abdLift - 4, 2.4, 13, 1.9, GRN, 1.4);
-    // spinneretter + nättråd bakåt vid idle
-    ctx.fillStyle = OBS;
-    poly(ctx, [-39, abdLift - 3, -47, abdLift + 1, -38, abdLift + 5]);
-
+    V.part(V.D(-17, 0), function () {
+      var abdH = 20 + Math.max(0, -rear) * 5;
+      var grad = linGrad(ctx, st.hurt ? 'spindelH' : 'spindel', 0, -37, 0, 1,
+                         st.hurt ? '#6e5080' : OBS4, OBS2, OBS);
+      ellP(ctx, V.pt(-17, 0, abdH), V.hw(23, 17), 17, grad);
+      // pansarplattor (ringar tvärs abdomen)
+      ctx.strokeStyle = 'rgba(10,5,18,0.5)'; ctx.lineWidth = 2.2;
+      for (var i = 0; i < 4; i++) {
+        var cp = V.pt(-27 + i * 7, 0, abdH);
+        ctx.beginPath();
+        ctx.ellipse(cp[0], cp[1], Math.max(2, V.hw(4, 14.5 - i * 1.8)), 15.5 - i * 1.6, 0, 0, 6.2832);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(190,150,255,0.55)'; ctx.lineWidth = 1.8;
+      var hp2 = V.pt(-17, 0, abdH + 3);
+      ctx.beginPath(); ctx.ellipse(hp2[0], hp2[1], V.hw(21, 15), 14, 0, 3.4, 5.6); ctx.stroke();
+      // giftsäckar som pulserar (på ryggen, syns alla vinklar)
+      var pulse = 0.75 + 0.25 * Math.sin(tm * 3.6 + ph);
+      var gp = V.pt(-24, 0, abdH + 11);
+      puff(ctx, 'rgba(126,232,60,0.85)', gp[0], gp[1], 15 * pulse, 0.4);
+      ellP(ctx, V.pt(-27, -5, abdH + 10), 6.5 * pulse, 5.5 * pulse, GRN2);
+      ellP(ctx, V.pt(-16, 5, abdH + 12), 5 * pulse, 4.2 * pulse, GRN2);
+      ellP(ctx, V.pt(-28.5, -5, abdH + 12), 2.6, 2.2, GRN);
+      ellP(ctx, V.pt(-17.5, 5, abdH + 14), 2, 1.7, GRN);
+      var c1 = V.pt(-8, 0, abdH + 6);
+      crack(ctx, c1[0], c1[1], 2.4, 13, 1.9, GRN, 1.4);
+      // spinneretter
+      triP(ctx, V.pt(-38, 0, abdH + 3), V.pt(-47, 0, abdH - 1), V.pt(-38, 0, abdH - 5), OBS);
+    });
     // mellankropp + huvud fram
-    var headX = 13 + Math.max(0, rear) * 9, headY = -15 - Math.max(0, -rear) * 6;
-    ctx.fillStyle = st.hurt ? '#5e4470' : OBS2;
-    ctx.beginPath(); ctx.ellipse(4, -15, 13, 10.5, 0, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = OBS3;
-    ctx.beginPath(); ctx.ellipse(3, -19, 10, 6, 0, 0, 6.2832); ctx.fill();
-    // pedipalper
-    limb(ctx, headX + 4, headY + 4, headX + 13, headY + 9, headX + 19, headY + 6, 3, 2, OBS2);
-    limb(ctx, headX + 4, headY - 3, headX + 13, headY - 8, headX + 19, headY - 5, 3, 2, OBS);
-    // käkar (chelicerer) med giftbetar — öppnas vid attack
-    var jawOpen = atk ? clamp01(a / 0.3) * 7 : 2.5 + Math.sin(tm * 2.8 + ph) * 0.8;
-    ctx.fillStyle = SKIN;
-    ell(ctx, headX + 7, headY - jawOpen * 0.55, 7, 4.6);
-    ell(ctx, headX + 7, headY + jawOpen * 0.55, 7, 4.6);
-    ctx.fillStyle = GRN;
-    poly(ctx, [headX + 12, headY - jawOpen * 0.55, headX + 21, headY - jawOpen * 0.55 - 2.5, headX + 12.5, headY - jawOpen * 0.55 + 3]);
-    poly(ctx, [headX + 12, headY + jawOpen * 0.55, headX + 21, headY + jawOpen * 0.55 + 2.5, headX + 12.5, headY + jawOpen * 0.55 - 3]);
-    if (atk && a > 0.2) puff(ctx, 'rgba(126,232,60,0.9)', headX + 15, headY, 13, 0.5);
-    // ögonkluster: 6 gröna ögon
-    eye(ctx, headX + 6, headY - 5.5, 2.2, GRN, tm, ph);
-    eye(ctx, headX + 6, headY + 5.5, 2.2, GRN, tm, ph + 1);
-    eye(ctx, headX + 9.5, headY - 2.6, 1.6, GRN, tm, ph + 2);
-    eye(ctx, headX + 9.5, headY + 2.6, 1.6, GRN, tm, ph + 3);
-    eye(ctx, headX + 2.5, headY - 7.5, 1.3, GRN2, tm, ph + 4);
-    eye(ctx, headX + 2.5, headY + 7.5, 1.3, GRN2, tm, ph + 5);
+    V.part(V.D(10, 0) + 1, function () {
+      var headLon = 13 + Math.max(0, rear) * 9, headH = 16 + Math.max(0, -rear) * 6;
+      ellP(ctx, V.pt(4, 0, 16), V.hw(13, 11), 10.5, st.hurt ? '#5e4470' : OBS2);
+      ellP(ctx, V.pt(3, 0, 20), V.hw(10, 9), 6, OBS3);
+      // pedipalper
+      [-1, 1].forEach(function (sd) {
+        limb3(ctx, V, [headLon + 4, sd * 5, headH - 2], [headLon + 13, sd * 9, headH - 6],
+              [headLon + 19, sd * 7, headH - 3], 3, 2, sd < 0 ? OBS : OBS2);
+      });
+      // käkar (chelicerer) med giftbetar — öppnas vid attack
+      var jawOpen = atk ? clamp01(a / 0.3) * 7 : 2.5 + Math.sin(tm * 2.8 + ph) * 0.8;
+      [-1, 1].forEach(function (sd) {
+        ellP(ctx, V.pt(headLon + 7, sd * jawOpen, headH), V.hw(7, 5), 4.6, SKIN);
+        triP(ctx, V.pt(headLon + 12, sd * jawOpen, headH + 2),
+             V.pt(headLon + 21, sd * (jawOpen + 2.5), headH),
+             V.pt(headLon + 12.5, sd * jawOpen, headH - 3), GRN);
+      });
+      if (atk && a > 0.2) {
+        var gp = V.pt(headLon + 15, 0, headH);
+        puff(ctx, 'rgba(126,232,60,0.9)', gp[0], gp[1], 13, 0.5);
+      }
+      // ögonkluster: 6 gröna ögon (bara de mot betraktaren)
+      eye3(ctx, V, headLon + 6, -5.5, headH + 4, 2.2, GRN, tm, ph);
+      eye3(ctx, V, headLon + 6, 5.5, headH + 4, 2.2, GRN, tm, ph + 1);
+      eye3(ctx, V, headLon + 9.5, -2.6, headH + 2, 1.6, GRN, tm, ph + 2);
+      eye3(ctx, V, headLon + 9.5, 2.6, headH + 2, 1.6, GRN, tm, ph + 3);
+      eye3(ctx, V, headLon + 2.5, -7.5, headH + 5, 1.3, GRN2, tm, ph + 4);
+      eye3(ctx, V, headLon + 2.5, 7.5, headH + 5, 1.3, GRN2, tm, ph + 5);
+    });
+    V.flush();
     ctx.restore();
   }
 
@@ -718,12 +803,13 @@
   // ============================================================
   function drawVaktare(ctx, x, y, sc, face, tm, st) {
     var ph = st.phase || 0;
-    var dir = Math.cos(face) >= 0 ? 1 : -1;
     var move = st.mode === 'move', atk = st.mode === 'attack';
     var a = atk ? clamp01(st.atk || 0) : 0;
     var curve = atk ? atkCurve(a) : 0;
     var bob = move ? Math.abs(Math.sin(tm * 4.6 + ph)) * -2.4 * sc : Math.sin(tm * 1.4 + ph) * 0.9 * sc;
     var hurtShake = st.hurt ? Math.sin(tm * 70) * 1.6 * sc : 0;
+    var V = demonView(face);
+    var leanLon = atk ? curve * 6 : (move ? 2 : 0);
 
     shadow(ctx, x, y + 4 * sc, 42 * sc, 12 * sc, 0.6);
     groundSmoke(ctx, x, y + 3 * sc, sc, tm, ph, 40, 1.1);
@@ -747,91 +833,129 @@
               'rgba(168,85,247,' + (0.9 * (1 - f * 0.6)) + ')', 2.2 * sc);
       }
       puff(ctx, 'rgba(124,58,237,0.9)', gx, gy, 36 * sc * (0.5 + f), 0.5 * (1 - f));
-      // uppslungade stenar
       ctx.fillStyle = OBS3;
       for (var s2 = 0; s2 < 6; s2++) {
-        var sf = clamp01(f * 1.4 - s2 * 0.06);
-        var sx2 = gx + Math.cos(s2 * 2.4 + ph) * (14 + sf * 42) * sc;
-        var sy2 = gy + Math.sin(s2 * 2.4 + ph) * 12 * sc - Math.sin(sf * 3.1416) * 30 * sc;
+        var sf2 = clamp01(f * 1.4 - s2 * 0.06);
+        var sx2 = gx + Math.cos(s2 * 2.4 + ph) * (14 + sf2 * 42) * sc;
+        var sy2 = gy + Math.sin(s2 * 2.4 + ph) * 12 * sc - Math.sin(sf2 * 3.1416) * 30 * sc;
         poly(ctx, [sx2 - 4 * sc, sy2, sx2, sy2 - 6 * sc, sx2 + 4 * sc, sy2, sx2, sy2 + 3 * sc]);
       }
     }
 
     ctx.save();
     ctx.translate(x + hurtShake, y + bob);
-    ctx.scale(dir * sc, sc);
-    var lean = atk ? curve * 0.13 : (move ? 0.045 : 0);
-    ctx.rotate(lean);
+    ctx.scale(sc, sc);
 
     var step = move ? Math.sin(tm * 4.6 + ph) : 0;
     // ben: pelare av obsidian
-    drawGolemLeg(ctx, -14, step, true, st.hurt);
-    drawGolemLeg(ctx, 14, -step, false, st.hurt);
-
-    // bakre arm (knockback-pose: bakåtsvept vid attack)
-    drawGolemArm(ctx, -30, -74, -1, atk ? -curve * 0.55 : step * 0.25, tm, ph, true, st.hurt, atk);
-
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(0, sd * 14) * 0.6, function () {
+        var footLon = -sd * step * 11;
+        var lift = move ? Math.max(0, Math.sin(tm * 4.6 + ph + (sd > 0 ? 0 : Math.PI))) * 3 : 0;
+        limb3(ctx, V, [leanLon * 0.4, sd * 14, 46], [footLon * 0.5, sd * 15, 24],
+              [footLon, sd * 15, lift + 4], 11, 8, V.D(0, sd * 14) < 0 ? OBS : OBS2);
+        ellP(ctx, V.pt(footLon + 1, sd * 15, lift + 3), V.hw(12, 8), 5,
+             V.D(0, sd * 14) < 0 ? OBS : '#1d1230'); // fotblock
+        var c1 = V.pt(footLon * 0.5, sd * 15, 30);
+        crack(ctx, c1[0], c1[1], 1.4, 11, sd * 14, PUR, 1.4);
+      });
+    });
+    // armar + axelblock (bortre armen bakom torso; främre = jordbävningsslag)
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(2, sd * 31), function () {
+        var swing = atk ? (sd > 0 ? curve : -curve * 0.55) : -sd * step * 0.25;
+        var ang = atk ? -0.05 + swing * 1.45 : 1.12 + swing * 0.45;
+        var sh = [leanLon, sd * 30, 74];
+        var elb = [leanLon + (atk ? swing * 16 : swing * 5), sd * 40, 74 - Math.sin(ang) * 30];
+        var hand = [leanLon + (atk ? swing * 36 : swing * 8), sd * 42,
+                    Math.max(9, 74 - Math.sin(ang - 0.3) * 56)];
+        var col = V.D(2, sd * 31) < 0 ? OBS : (st.hurt ? '#5e4470' : OBS2);
+        limb3(ctx, V, sh, elb, hand, 12.5, 10, col);
+        // näve: stenblock med knogpiggar
+        ellP(ctx, V.pt(hand[0], hand[1], hand[2]), V.hw(11, 11), 10,
+             V.D(2, sd * 31) < 0 ? OBS2 : OBS3);
+        [-5, 3].forEach(function (off) {
+          triP(ctx, V.pt(hand[0] + off - 3, hand[1], hand[2] + 8),
+               V.pt(hand[0] + off, hand[1], hand[2] + 17),
+               V.pt(hand[0] + off + 4, hand[1], hand[2] + 8), OBS);
+        });
+        var c1 = V.pt(hand[0] - 3, hand[1], hand[2] + 3);
+        crack(ctx, c1[0], c1[1], 0.8, 12, sd * 7.1, PUR, 1.6);
+        // axelblock med kristallpiggar
+        ellP(ctx, V.pt(leanLon, sd * 31, 88), V.hw(13, 14), 12, OBS2);
+        triP(ctx, V.pt(leanLon - 8, sd * 32, 95), V.pt(leanLon - 2, sd * 45, 114),
+             V.pt(leanLon + 8, sd * 32, 95), '#3b2158');
+        triP(ctx, V.pt(leanLon - 7, sd * 26, 98), V.pt(leanLon - 1, sd * 31, 118),
+             V.pt(leanLon + 7, sd * 26, 98), '#3b2158');
+        var pp = V.pt(leanLon, sd * 34, 106);
+        puff(ctx, 'rgba(168,85,247,0.8)', pp[0], pp[1], 12, 0.3);
+      });
+    });
     // torso: massivt block med plattor
-    var grad = linGrad(ctx, st.hurt ? 'vaktareH' : 'vaktare', 0, -102, 0, -38,
-                       st.hurt ? '#5e4470' : OBS3, OBS2, OBS);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(-27, -42);
-    ctx.lineTo(-33, -78);
-    ctx.quadraticCurveTo(-30, -96, -14, -100);
-    ctx.lineTo(16, -100);
-    ctx.quadraticCurveTo(32, -96, 33, -78);
-    ctx.lineTo(27, -42);
-    ctx.quadraticCurveTo(0, -34, -27, -42);
-    ctx.closePath(); ctx.fill();
-    // plattfogar
-    ctx.strokeStyle = 'rgba(8,4,16,0.7)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-30, -72); ctx.quadraticCurveTo(0, -64, 31, -72); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-28, -54); ctx.quadraticCurveTo(0, -47, 28, -54); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(1, -99); ctx.lineTo(0, -66); ctx.stroke();
-    // runor på bröstet + kärna
-    var corePulse = 0.8 + 0.2 * Math.sin(tm * 3.2 + ph);
-    puff(ctx, 'rgba(168,85,247,0.95)', 0, -80, 24 * corePulse, 0.55);
-    ctx.fillStyle = PUR; ell(ctx, 0, -80, 6.5, 8);
-    ctx.fillStyle = PUR2; ell(ctx, 0, -80, 3.2, 4.2);
-    ctx.strokeStyle = 'rgba(216,180,254,' + (0.55 + 0.3 * Math.sin(tm * 3.2 + ph)) + ')';
-    ctx.lineWidth = 1.7;
-    ctx.beginPath(); ctx.arc(0, -80, 12.5, tm * 0.7 + ph, tm * 0.7 + ph + 4.4); ctx.stroke();
-    for (var i = 0; i < 5; i++) {
-      var ra = i * 1.2566 + tm * 0.7 + ph;
-      var rx2 = Math.cos(ra) * 12.5, ry2 = -80 + Math.sin(ra) * 12.5;
-      line(ctx, rx2, ry2 - 2.6, rx2, ry2 + 2.6, 1.7, 'rgba(216,180,254,0.8)');
-    }
-    crack(ctx, -20, -92, 1.2, 18, 5.9, PUR, 1.8);
-    crack(ctx, 19, -60, 2.2, 15, 3.3, PUR, 1.6);
-    // axelblock med kristallpiggar
-    ctx.fillStyle = OBS2;
-    ell(ctx, -31, -88, 14, 12); ell(ctx, 31, -88, 14, 12);
-    ctx.fillStyle = '#3b2158';
-    poly(ctx, [-40, -94, -46, -112, -31, -99]);
-    poly(ctx, [40, -94, 46, -112, 31, -99]);
-    poly(ctx, [-30, -99, -31, -116, -21, -100]);
-    poly(ctx, [30, -99, 31, -116, 21, -100]);
-    puff(ctx, 'rgba(168,85,247,0.8)', -34, -104, 12, 0.3);
-    puff(ctx, 'rgba(168,85,247,0.8)', 34, -104, 12, 0.3);
-
+    V.part(0.5, function () {
+      var grad = linGrad(ctx, st.hurt ? 'vaktareH' : 'vaktare', 0, -102, 0, -38,
+                         st.hurt ? '#5e4470' : OBS3, OBS2, OBS);
+      torsoPoly(ctx, V, [[-27, 42], [-33, 72], [-28, 94], [-14, 100], [16, 100],
+                         [32, 92], [33, 72], [27, 42]], 16, 33, leanLon, grad);
+      if (Math.abs(V.sf) > 0.15) {
+        var fs = V.sf > 0 ? 1 : -1;
+        ctx.globalAlpha = Math.min(1, Math.abs(V.sf) * 1.7);
+        // plattfogar
+        ctx.strokeStyle = 'rgba(8,4,16,0.7)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        [72, 54].forEach(function (hh) {
+          var p0 = surfP(V, -29, hh, 16, 33, leanLon, fs);
+          var p1 = surfP(V, 0, hh - 6, 16, 33, leanLon, fs);
+          var p2 = surfP(V, 29, hh, 16, 33, leanLon, fs);
+          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+          ctx.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); ctx.stroke();
+        });
+        if (fs > 0) { // runor på bröstet + kärna
+          var corePulse = 0.8 + 0.2 * Math.sin(tm * 3.2 + ph);
+          var cp = surfP(V, 0, 80, 16, 33, leanLon, 1);
+          puff(ctx, 'rgba(168,85,247,0.95)', cp[0], cp[1], 24 * corePulse, 0.55 * Math.abs(V.sf));
+          ellP(ctx, cp, 6.5 * Math.max(0.35, Math.abs(V.sf)), 8, PUR);
+          ellP(ctx, cp, 3.2 * Math.max(0.35, Math.abs(V.sf)), 4.2, PUR2);
+          ctx.strokeStyle = 'rgba(216,180,254,' + (0.55 + 0.3 * Math.sin(tm * 3.2 + ph)) + ')';
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.ellipse(cp[0], cp[1], 12.5 * Math.max(0.35, Math.abs(V.sf)), 12.5,
+                      0, tm * 0.7 + ph, tm * 0.7 + ph + 4.4);
+          ctx.stroke();
+          for (var i = 0; i < 5; i++) {
+            var ra = i * 1.2566 + tm * 0.7 + ph;
+            var rx2 = cp[0] + Math.cos(ra) * 12.5 * Math.max(0.35, Math.abs(V.sf));
+            var ry2 = cp[1] + Math.sin(ra) * 12.5;
+            line(ctx, rx2, ry2 - 2.6, rx2, ry2 + 2.6, 1.7, 'rgba(216,180,254,0.8)');
+          }
+          var c1 = surfP(V, -20, 92, 16, 33, leanLon, 1), c2 = surfP(V, 19, 62, 16, 33, leanLon, 1);
+          crack(ctx, c1[0], c1[1], 1.2, 18, 5.9, PUR, 1.8);
+          crack(ctx, c2[0], c2[1], 2.2, 15, 3.3, PUR, 1.6);
+        } else { // rygg: stor spricka
+          var s0 = surfP(V, 0, 94, 16, 33, leanLon, -1);
+          crack(ctx, s0[0], s0[1], 1.57, 40, 8.3, PUR, 2);
+          var c3 = surfP(V, -16, 66, 16, 33, leanLon, -1);
+          crack(ctx, c3[0], c3[1], 0.8, 16, 2.9, PUR, 1.6);
+        }
+        ctx.globalAlpha = 1;
+      }
+    });
     // huvud: litet, insjunket mellan axlarna, ett stort öga
-    ctx.save();
-    ctx.translate(1, -104 + (atk ? curve * 3 : 0));
-    ctx.fillStyle = st.hurt ? '#5e4470' : OBS2;
-    poly(ctx, [-11, 4, -12, -9, -5, -15, 7, -15, 12, -8, 11, 4]);
-    ctx.fillStyle = OBS3;
-    poly(ctx, [-12, -9, -5, -15, 7, -15, 12, -8, 4, -10, -6, -10]);
-    if (Math.sin(face) > -0.85) {
-      eye(ctx, 1, -5, 3.4, PUR2, tm, ph);
-      ctx.strokeStyle = 'rgba(168,85,247,0.8)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(-6, 1.5); ctx.lineTo(8, 1.5); ctx.stroke(); // munslits
-      for (var t = 0; t < 4; t++) line(ctx, -4 + t * 3.4, 0, -4 + t * 3.4, 3, 1.3, 'rgba(168,85,247,0.7)');
-    }
-    ctx.restore();
-
-    // främre arm: jordbävningsslag
-    drawGolemArm(ctx, 30, -74, 1, atk ? curve : -step * 0.25, tm, ph, false, st.hurt, atk);
+    V.part(V.D(leanLon, 0) + 2, function () {
+      var hh = 108 - (atk ? curve * 3 : 0);
+      ellP(ctx, V.pt(leanLon + 1, 0, hh), V.hw(10, 12), 11, st.hurt ? '#5e4470' : OBS2);
+      ellP(ctx, V.pt(leanLon + 1, 0, hh + 6), V.hw(9, 11), 5, OBS3); // toppplatta
+      eye3(ctx, V, leanLon + 10, 0, hh + 1, 3.4, PUR2, tm, ph, -2);
+      if (V.sf > 0.3) { // munslits med tänder
+        var m0 = surfP(V, -6, hh - 6, 10, 12, leanLon, 1);
+        var m1 = surfP(V, 7, hh - 6, 10, 12, leanLon, 1);
+        line(ctx, m0[0], m0[1], m1[0], m1[1], 1.6, 'rgba(168,85,247,0.8)');
+        for (var t = 0; t < 4; t++) {
+          var tp = surfP(V, -4 + t * 3.4, hh - 6, 10, 12, leanLon, 1);
+          line(ctx, tp[0], tp[1] - 1, tp[0], tp[1] + 2, 1.3, 'rgba(168,85,247,0.7)');
+        }
+      }
+    });
+    V.flush();
     ctx.restore();
 
     // sköldbubbla (del av idle; tonas ut under attack)
@@ -849,7 +973,6 @@
       var rot = tm * 0.55 + ph;
       ctx.beginPath(); ctx.arc(0, 0, sr, rot, rot + 1.5); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, sr, rot + 3.14, rot + 4.64); ctx.stroke();
-      // hexagonmönster-glitter: små fasetter längs bubblan
       ctx.fillStyle = 'rgba(216,180,254,' + (0.35 * shieldA) + ')';
       for (var h = 0; h < 8; h++) {
         var ha = h * 0.7854 + tm * 0.3 + ph;
@@ -859,57 +982,29 @@
       ctx.restore();
     }
   }
-  function drawGolemLeg(ctx, hx, step, far, hurt) {
-    var fx = hx + step * 11, fy = -Math.max(0, step) * 4;
-    var kx = hx + step * 5;
-    limb(ctx, hx, -44, kx, -23, fx, fy - 2, far ? 10 : 11.5, 8, far ? OBS : OBS2);
-    ctx.fillStyle = far ? OBS : '#1d1230';
-    poly(ctx, [fx - 11, fy, fx + 12, fy, fx + 9, fy - 7, fx - 8, fy - 7]); // fotblock
-    crack(ctx, kx - 3, -30, 1.4, 11, hx, PUR, 1.4);
-  }
-  function drawGolemArm(ctx, sx, sy, side, swing, tm, ph, far, hurt, atk) {
-    // swing -1: näve högt över huvudet (windup); +1.15: näve i marken framför;
-    // utan attack hänger den tunga armen längs sidan
-    var ang = atk ? -0.05 + swing * 1.45 : 1.12 + swing * 0.45;
-    var ex = sx + Math.cos(ang) * side * 26;
-    var ey = sy + Math.sin(ang) * 30;
-    var hx = sx + Math.cos(ang - 0.3) * side * 47;
-    var hy = sy + Math.sin(ang - 0.3) * 56;
-    if (hy > -6) hy = -6;                             // näven når marken, ej under
-    var col = far ? OBS : (hurt ? '#5e4470' : OBS2);
-    limb(ctx, sx, sy, ex, ey, hx, hy, far ? 11 : 13, 10, col);
-    // näve: stenblock med knogpiggar
-    ctx.save();
-    ctx.translate(hx, hy);
-    ctx.rotate(side * swing * 0.5);
-    ctx.fillStyle = far ? OBS2 : OBS3;
-    poly(ctx, [-11, -9, 9, -11, 13, -2, 10, 9, -8, 10, -13, 1]);
-    ctx.fillStyle = OBS;
-    poly(ctx, [-8, -10, -6, -17, -1, -11]);
-    poly(ctx, [1, -11, 4, -18, 8, -11]);
-    crack(ctx, -5, -4, 0.8, 12, side * 7.1, PUR, 1.6);
-    ctx.restore();
-  }
 
   // ============================================================
   //  MALZARETH — STOR boss: 4 armar, 2 svärd, trasiga vingar
   // ============================================================
   function drawMalzareth(ctx, x, y, sc, face, tm, st) {
     var ph = st.phase || 0;
-    var dir = Math.cos(face) >= 0 ? 1 : -1;
     var move = st.mode === 'move', atk = st.mode === 'attack';
     var a = atk ? clamp01(st.atk || 0) : 0;
     var curve = atk ? atkCurve(a) : 0;
     var bob = move ? Math.abs(Math.sin(tm * 5.2 + ph)) * -3.4 * sc
                    : Math.sin(tm * 1.6 + ph) * 1.6 * sc - (atk ? Math.max(0, -curve) * 5 * sc : 0);
     var hurtShake = st.hurt ? Math.sin(tm * 70) * 2 * sc : 0;
+    var V = demonView(face);
+    var spread = atk ? (a < 0.35 ? a / 0.35 : clamp01(1 - (a - 0.62) / 0.38)) : 0; // fear-pose
+    var leanLon = atk ? curve * 6 : (move ? 3 : 0);
+    var step = move ? Math.sin(tm * 5.2 + ph) : 0;
+    var swordSwing = atk ? curve : (move ? step * 0.3 : Math.sin(tm * 1.6 + ph) * 0.07);
 
     shadow(ctx, x, y + 5 * sc, 52 * sc, 15 * sc, 0.65);
     groundSmoke(ctx, x, y + 4 * sc, sc * 1.5, tm, ph, 46, 1.3);
-    // röd aura på marken
     puff(ctx, 'rgba(190,18,60,0.85)', x, y, 62 * sc, 0.30 + 0.10 * Math.sin(tm * 2.8 + ph));
 
-    // fear-vågor vid attack: expanderande röda ringar + skrikbågar
+    // fear-vågor vid attack: expanderande röda ringar
     if (atk && a > 0.35) {
       var f = clamp01((a - 0.35) / 0.6);
       ctx.save();
@@ -926,200 +1021,217 @@
 
     ctx.save();
     ctx.translate(x + hurtShake, y + bob);
-    ctx.scale(dir * sc, sc);
-    var spread = atk ? (a < 0.35 ? a / 0.35 : clamp01(1 - (a - 0.62) / 0.38)) : 0; // fear-pose
-    var lean = atk ? curve * 0.10 : (move ? 0.05 : 0.015 * Math.sin(tm * 1.6 + ph));
-    ctx.rotate(lean);
+    ctx.scale(sc, sc);
 
-    // ---- trasiga vingar bakom kroppen ----
-    drawWing(ctx, -1, tm, ph, spread, st.hurt);
-    drawWing(ctx, 1, tm, ph, spread, st.hurt);
-
-    var step = move ? Math.sin(tm * 5.2 + ph) : 0;
+    // ---- trasiga vingar på ryggsidan (bakom framifrån, täcker bakifrån) ----
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(-14, sd * 42), function () {
+        var flapH = Math.sin(tm * 2.1 + ph + (sd > 0 ? 0.4 : 0)) * 6 + spread * 16;
+        var tipLat = sd * (90 + spread * 10);
+        var pts3 = [
+          [-6, sd * 14, 106], [-12, sd * 50, 138 + flapH], [-18, tipLat, 146 + flapH],
+          [-24, sd * 80, 114 + flapH * 0.5], [-20, sd * 64, 128 + flapH * 0.5],
+          [-26, sd * 54, 98], [-20, sd * 40, 112], [-24, sd * 28, 88], [-14, sd * 16, 94]
+        ];
+        var pts = pts3.map(function (p) { return V.pt(p[0], p[1], p[2]); });
+        polyP(ctx, pts, st.hurt ? 'rgba(122,58,84,0.92)' : 'rgba(52,24,52,0.94)');
+        // vingben
+        segP(ctx, pts[0], pts[2], 5, OBS);
+        segP(ctx, V.pt(-10, sd * 36, 124 + flapH), V.pt(-22, sd * 52, 104), 3.2, OBS);
+        segP(ctx, V.pt(-8, sd * 26, 116 + flapH * 0.7), V.pt(-20, sd * 34, 96), 3.2, OBS);
+        ctx.strokeStyle = 'rgba(239,43,43,0.35)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]); ctx.stroke();
+        var c1 = V.pt(-18, sd * 44, 118 + flapH * 0.5);
+        crack(ctx, c1[0], c1[1], 0.9, 16, sd * 5.5, 'rgba(239,43,43,0.75)', 1.4);
+        horn3(ctx, V, [-18, tipLat, 146 + flapH], [-22, tipLat + sd * 7, 158 + flapH],
+              3, 0.5 * sd, BONE); // vingklo
+      });
+    });
     // ben med klövfötter + kedjor runt anklarna
-    limb(ctx, -13, -52, -18 + step * 9, -27, -19 + step * 16, -2, 10, 6, SKIN);
-    limb(ctx, 13, -52, 18 - step * 9, -27, 19 - step * 16, -2, 10, 6, SKIN2);
-    ctx.fillStyle = OBS;
-    poly(ctx, [-27 + step * 16, 0, -11 + step * 16, 0, -14 + step * 16, -7, -24 + step * 16, -7]);
-    poly(ctx, [11 - step * 16, 0, 27 - step * 16, 0, 24 - step * 16, -7, 14 - step * 16, -7]);
-    drawChain(ctx, -19 + step * 16, -9, -30 + step * 16, 1, 5, tm, ph);
-    drawChain(ctx, 19 - step * 16, -9, 31 - step * 16, 1, 5, tm, ph + 2);
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(0, sd * 13) * 0.6, function () {
+        var footLon = -sd * step * 16;
+        var lift = move ? Math.max(0, Math.sin(tm * 5.2 + ph + (sd > 0 ? 0 : Math.PI))) * 4 : 0;
+        limb3(ctx, V, [leanLon * 0.4, sd * 13, 54], [footLon * 0.5, sd * 16, 28],
+              [footLon, sd * 17, lift + 3], 10, 6, V.D(0, sd * 13) < 0 ? SKIN : SKIN2);
+        ellP(ctx, V.pt(footLon + 1, sd * 17, lift + 3), V.hw(10, 7), 4.5, OBS); // klöv
+        var c0 = V.pt(footLon, sd * 17, lift + 9), c1 = V.pt(footLon - 9, sd * 23, 1);
+        drawChain(ctx, c0[0], c0[1], c1[0], c1[1], 5, tm, ph + sd);
+      });
+    });
     // höftskynke av hud + bälte
-    ctx.fillStyle = '#33101e';
-    poly(ctx, [-21, -62, 21, -62, 15, -38, 5, -46, -1, -36, -8, -46, -15, -38]);
-    ctx.fillStyle = '#571c2e'; ctx.fillRect(-21, -64, 42, 6);
-    ctx.fillStyle = RED; ell(ctx, 0, -61, 4.5, 4.5);
-    puff(ctx, 'rgba(239,43,43,0.9)', 0, -61, 11, 0.5);
-
-    // nedre armar (klor) bakom torso
-    drawMalzArmLow(ctx, -22, -84, -1, spread, curve, tm, ph, true, st.hurt);
-    // torso: enorm, rödglödande sprickor
-    var grad = linGrad(ctx, st.hurt ? 'malzH' : 'malz', 0, -124, 0, -58,
-                       st.hurt ? '#8a4a66' : '#5a2c46', SKIN, '#24101e');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(-22, -60);
-    ctx.quadraticCurveTo(-30, -92, -24, -110);
-    ctx.quadraticCurveTo(-12, -123, 3, -122);
-    ctx.quadraticCurveTo(22, -121, 26, -104);
-    ctx.quadraticCurveTo(28, -80, 20, -60);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(14,4,12,0.6)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-19, -102); ctx.quadraticCurveTo(-7, -94, 3, -102); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(4, -102); ctx.quadraticCurveTo(14, -95, 22, -100); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(2, -95); ctx.lineTo(2, -66); ctx.stroke();
-    // hjärtkärna + spricknät
-    var hp = 0.82 + 0.18 * Math.sin(tm * 4.6 + ph);
-    puff(ctx, 'rgba(239,43,43,0.95)', 2, -96, 26 * hp, 0.6);
-    ctx.fillStyle = RED; ell(ctx, 2, -96, 6, 7.5);
-    ctx.fillStyle = '#ffd9a0'; ell(ctx, 2, -96, 2.8, 3.8);
-    crack(ctx, 2, -96, 2.6, 24, 11.3, RED, 2);
-    crack(ctx, 2, -96, 0.5, 22, 4.9, RED2, 1.8);
-    crack(ctx, 2, -96, 1.6, 20, 8.2, RED, 1.7);
-    crack(ctx, -14, -78, 1.1, 16, 6.6, RED2, 1.5);
-    // axelplattor med långa piggar
-    ctx.fillStyle = OBS2;
-    ell(ctx, -26, -110, 14, 11); ell(ctx, 26, -110, 14, 11);
-    ctx.fillStyle = OBS;
-    poly(ctx, [-36, -114, -48, -132, -27, -120]);
-    poly(ctx, [36, -114, 48, -132, 27, -120]);
-    poly(ctx, [-27, -119, -30, -138, -18, -121]);
-    poly(ctx, [27, -119, 30, -138, 18, -121]);
-    crack(ctx, -30, -114, 1.8, 12, 2.2, RED, 1.5);
-    crack(ctx, 30, -114, 1.3, 12, 9.9, RED, 1.5);
-
-    // nedre främre arm
-    drawMalzArmLow(ctx, 22, -84, 1, spread, curve, tm, ph, false, st.hurt);
-    // övre armar med svärd
-    var swordSwing = atk ? curve : (move ? step * 0.3 : Math.sin(tm * 1.6 + ph) * 0.07);
-    drawMalzArmSword(ctx, -24, -106, -1, swordSwing, spread, tm, ph, true, st.hurt);
-    drawMalzArmSword(ctx, 24, -106, 1, swordSwing, spread, tm, ph, false, st.hurt);
-
-    // huvud: hornkrona, glödande ögon, betar
-    ctx.save();
-    ctx.translate(2, -126 + (atk ? -spread * 4 + Math.max(0, curve) * 3 : 0));
-    horn(ctx, -8, -8, -2.35, 30, 5.5, -0.7, BONE);
-    horn(ctx, 11, -8, -0.8, 28, 5.2, 0.7, BONE);
-    horn(ctx, -3, -12, -1.95, 17, 3.4, -0.45, BONE2);
-    horn(ctx, 7, -12, -1.2, 17, 3.4, 0.45, BONE2);
-    ctx.fillStyle = st.hurt ? '#8a4a66' : '#5a2c46';
-    ctx.beginPath();
-    ctx.moveTo(-12, -5); ctx.quadraticCurveTo(-13, -17, -2, -19);
-    ctx.quadraticCurveTo(11, -19, 13, -7);
-    ctx.quadraticCurveTo(13, 2, 7, 8); ctx.lineTo(-5, 8);
-    ctx.quadraticCurveTo(-12, 3, -12, -5);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = SKIN; ell(ctx, 0, -13, 11.5, 5.5);
-    // eldkrona mellan hornen vid fear-pose
-    if (spread > 0.25) {
-      puff(ctx, 'rgba(239,43,43,0.95)', 1, -22, 20 * spread, 0.65 * spread);
-      ctx.fillStyle = 'rgba(255,122,60,' + (0.85 * spread) + ')';
-      for (var fl = -2; fl <= 2; fl++) {
-        var fh = (13 - Math.abs(fl) * 3) * spread * (0.85 + 0.3 * Math.sin(tm * 13 + fl * 2));
-        poly(ctx, [fl * 5 - 2.6, -17, fl * 5 + Math.sin(tm * 11 + fl) * 2, -17 - fh, fl * 5 + 2.6, -17]);
+    V.part(0.3, function () {
+      torsoPoly(ctx, V, [[-21, 64], [21, 64], [15, 40], [5, 48], [-1, 38], [-8, 48], [-15, 40]],
+                10, 21, leanLon * 0.5, '#33101e');
+      if (Math.abs(V.sf) > 0.2) {
+        var fs = V.sf > 0 ? 1 : -1;
+        var b0 = surfP(V, -20, 62, 10, 21, leanLon * 0.5, fs);
+        var b1 = surfP(V, 20, 62, 10, 21, leanLon * 0.5, fs);
+        line(ctx, b0[0], b0[1], b1[0], b1[1], 5, '#571c2e');
+        if (fs > 0) {
+          var gp = surfP(V, 0, 61, 11, 21, leanLon * 0.5, 1);
+          puff(ctx, 'rgba(239,43,43,0.9)', gp[0], gp[1], 11, 0.5 * Math.abs(V.sf));
+          ellP(ctx, gp, 4.5, 4.5, RED);
+        }
       }
-    }
-    if (Math.sin(face) > -0.85) {
-      eye(ctx, -4, -8, 2.7, RED, tm, ph);
-      eye(ctx, 6.5, -8, 2.7, RED, tm, ph + 2);
-      // mun: öppen vid fear-attack
-      var mouth = 1.5 + spread * 5;
-      ctx.fillStyle = '#1c050c';
-      ctx.beginPath(); ctx.ellipse(1, 2.5, 6.5, mouth, 0, 0, 6.2832); ctx.fill();
-      puff(ctx, 'rgba(239,43,43,0.9)', 1, 2.5, 9 * spread + 3, 0.45 * spread + 0.1);
-      ctx.fillStyle = BONE;
-      poly(ctx, [-5, 0.5, -3.6, 8 + spread * 3, -1.8, 1]);
-      poly(ctx, [4.6, 1, 6.2, 8 + spread * 3, 7.6, 0.5]);
-      for (var t = 0; t < 3; t++) poly(ctx, [-1 + t * 3, 0.8, 0.2 + t * 3, 4.6, 1.6 + t * 3, 0.8]);
-    }
-    crack(ctx, -6, -16, 1.2, 11, 7.4, RED, 1.4);
-    ctx.restore(); // huvud
+    });
+    // nedre armar (klor)
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(0, sd * 24) - 0.5, function () {
+        var out = 0.35 + spread * 1.5 + Math.max(0, curve) * 0.5;
+        var sh = [leanLon, sd * 22, 84];
+        var elb = [leanLon + spread * 8, sd * 34, 70 - spread * 10];
+        var hand = [leanLon + spread * 16 + Math.max(0, curve) * 12,
+                    sd * Math.min(48, 30 + out * 10), 50 + spread * 32];
+        limb3(ctx, V, sh, elb, hand, 8, 5, V.D(0, sd * 24) < 0 ? SKIN : (st.hurt ? '#8a4a66' : '#5a2c46'));
+        for (var i = -1; i <= 1; i++) { // långa klor, spärrade vid fear
+          triP(ctx, V.pt(hand[0], hand[1], hand[2]),
+               V.pt(hand[0] + 12 + spread * 4, hand[1] + sd * i * (5 + spread * 3),
+                    hand[2] - 5 + i * 4),
+               V.pt(hand[0] + 3, hand[1] + sd * (i * 5 + 2), hand[2] - 3), BONE);
+        }
+        var c0 = V.pt(hand[0], hand[1], hand[2]);
+        var c1 = V.pt(hand[0] - 6, hand[1] - sd * 4, Math.max(2, hand[2] - 26));
+        drawChain(ctx, c0[0], c0[1], c1[0], c1[1], 6, tm, ph + sd); // kedja från handleden
+      });
+    });
+    // torso: enorm, rödglödande sprickor
+    V.part(0.5, function () {
+      var grad = linGrad(ctx, st.hurt ? 'malzH' : 'malz', 0, -124, 0, -58,
+                         st.hurt ? '#8a4a66' : '#5a2c46', SKIN, '#24101e');
+      torsoPoly(ctx, V, [[-22, 60], [-29, 88], [-24, 110], [-12, 121], [10, 122],
+                         [24, 112], [27, 88], [20, 60]], 13, 29, leanLon, grad);
+      if (Math.abs(V.sf) > 0.15) {
+        var fs = V.sf > 0 ? 1 : -1;
+        ctx.globalAlpha = Math.min(1, Math.abs(V.sf) * 1.7);
+        if (fs > 0) {
+          ctx.strokeStyle = 'rgba(14,4,12,0.6)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+          [-1, 1].forEach(function (sd) {
+            var p0 = surfP(V, sd * 19, 104, 13, 29, leanLon, 1);
+            var p1 = surfP(V, sd * 3, 98, 13, 29, leanLon, 1);
+            ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+            ctx.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + 3, p1[0], p1[1]); ctx.stroke();
+          });
+          // hjärtkärna + spricknät
+          var hp = 0.82 + 0.18 * Math.sin(tm * 4.6 + ph);
+          var cp = surfP(V, 2, 96, 13, 29, leanLon, 1);
+          puff(ctx, 'rgba(239,43,43,0.95)', cp[0], cp[1], 26 * hp, 0.6 * Math.abs(V.sf));
+          ellP(ctx, cp, 6 * Math.max(0.35, Math.abs(V.sf)), 7.5, RED);
+          ellP(ctx, cp, 2.8 * Math.max(0.35, Math.abs(V.sf)), 3.8, '#ffd9a0');
+          crack(ctx, cp[0], cp[1], 2.6, 24, 11.3, RED, 2);
+          crack(ctx, cp[0], cp[1], 0.5, 22, 4.9, RED2, 1.8);
+          crack(ctx, cp[0], cp[1], 1.6, 20, 8.2, RED, 1.7);
+          var c1 = surfP(V, -14, 78, 13, 29, leanLon, 1);
+          crack(ctx, c1[0], c1[1], 1.1, 16, 6.6, RED2, 1.5);
+        } else { // rygg mellan vingarna: spricka längs ryggraden
+          var s0 = surfP(V, 0, 116, 13, 29, leanLon, -1);
+          crack(ctx, s0[0], s0[1], 1.57, 44, 9.1, RED, 2);
+        }
+        ctx.globalAlpha = 1;
+      }
+    });
+    // övre armar med svärd + axelplattor
+    [-1, 1].forEach(function (sd) {
+      V.part(V.D(2, sd * 26), function () {
+        var raise = spread * 1.15 - swordSwing * 0.55;
+        var ang = 0.85 - raise;
+        var sh = [leanLon, sd * 24, 106];
+        var elb = [leanLon + spread * 8 + swordSwing * 6, sd * 36, 106 - Math.sin(ang) * 24];
+        var hand = [leanLon + (atk ? curve * 20 : swordSwing * 5) + spread * 10,
+                    sd * (42 + spread * 8), 106 - Math.sin(ang - 0.4) * 42];
+        var col = V.D(2, sd * 26) < 0 ? SKIN : (st.hurt ? '#8a4a66' : '#5a2c46');
+        limb3(ctx, V, sh, elb, hand, 9.5, 6, col);
+        var tip = [hand[0] + curve * 16 - spread * 4, hand[1] + sd * 20,
+                   hand[2] + 38 + spread * 16 - Math.max(0, curve) * 34];
+        weaponAt(ctx, V.pt(hand[0], hand[1], hand[2]), V.pt(tip[0], tip[1], tip[2]), 46, function () {
+          ctx.fillStyle = '#2a1420'; ctx.fillRect(-2.4, -3, 4.8, 15);   // grepp
+          ctx.fillStyle = BONE2; ctx.fillRect(-9, -6, 18, 4);          // parerstång
+          var bg = linGrad(ctx, 'svard', 0, -64, 0, 0, '#7a5aa8', '#3a2a58');
+          ctx.fillStyle = bg;
+          poly(ctx, [-4.6, -6, 4.6, -6, 3.2, -52, 0, -66, -3.2, -52]);
+          ctx.strokeStyle = 'rgba(239,43,43,' + (0.65 + 0.35 * Math.sin(tm * 5 + ph)) + ')';
+          ctx.lineWidth = 1.9;
+          ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, -60); ctx.stroke();
+          puff(ctx, 'rgba(239,43,43,0.85)', 0, -38, 15, 0.28);
+        });
+        ellP(ctx, V.pt(hand[0], hand[1], hand[2]), 6.5, 6.5, col);
+        // axelplatta med långa piggar
+        ellP(ctx, V.pt(leanLon, sd * 26, 110), V.hw(12, 14), 11, OBS2);
+        triP(ctx, V.pt(leanLon - 8, sd * 28, 117), V.pt(leanLon - 2, sd * 44, 136),
+             V.pt(leanLon + 8, sd * 28, 117), OBS);
+        triP(ctx, V.pt(leanLon - 7, sd * 22, 120), V.pt(leanLon - 1, sd * 27, 140),
+             V.pt(leanLon + 7, sd * 22, 120), OBS);
+        var c1 = V.pt(leanLon, sd * 30, 114);
+        crack(ctx, c1[0], c1[1], sd > 0 ? 1.3 : 1.8, 12, sd * 5, RED, 1.5);
+      });
+    });
+    // huvud: hornkrona, glödande ögon, betar
+    V.part(V.D(leanLon, 0) + 2, function () {
+      var hh = 134 + (atk ? spread * 4 - Math.max(0, curve) * 3 : 0);
+      var order = V.D(0, 8) < V.D(0, -8) ? [1, -1] : [-1, 1];
+      var hornDraw = function (sd) {
+        horn3(ctx, V, [leanLon - 3, sd * 8, hh + 8], [leanLon - 12, sd * 27, hh + 26],
+              5.2, -0.65 * sd, BONE);
+        horn3(ctx, V, [leanLon - 2, sd * 4, hh + 12], [leanLon - 8, sd * 14, hh + 28],
+              3.4, -0.45 * sd, BONE2);
+      };
+      hornDraw(order[0]);
+      ellP(ctx, V.pt(leanLon + 1, 0, hh), V.hw(11, 13), 13.5, st.hurt ? '#8a4a66' : '#5a2c46');
+      ellP(ctx, V.pt(leanLon + 2, 0, hh + 6), V.hw(9, 11.5), 5.5, SKIN); // pannvalk
+      hornDraw(order[1]);
+      // eldkrona mellan hornen vid fear-pose (syns runt om)
+      if (spread > 0.25) {
+        var fp = V.pt(leanLon - 2, 0, hh + 15);
+        puff(ctx, 'rgba(239,43,43,0.95)', fp[0], fp[1], 20 * spread, 0.65 * spread);
+        ctx.fillStyle = 'rgba(255,122,60,' + (0.85 * spread) + ')';
+        for (var fl = -2; fl <= 2; fl++) {
+          var fh = (13 - Math.abs(fl) * 3) * spread * (0.85 + 0.3 * Math.sin(tm * 13 + fl * 2));
+          var b0 = V.pt(leanLon - 3, fl * 5 - 2.6, hh + 11);
+          var b1 = V.pt(leanLon - 3 + Math.sin(tm * 11 + fl) * 2, fl * 5, hh + 11 + fh);
+          var b2 = V.pt(leanLon - 3, fl * 5 + 2.6, hh + 11);
+          triP(ctx, b0, b1, b2, ctx.fillStyle);
+        }
+      }
+      eye3(ctx, V, leanLon + 11, -5, hh + 2, 2.7, RED, tm, ph);
+      eye3(ctx, V, leanLon + 11, 5, hh + 2, 2.7, RED, tm, ph + 2);
+      if (V.sf > 0.3) { // mun: öppen vid fear-attack
+        var mouth = 1.5 + spread * 5;
+        var mp = surfP(V, 0, hh - 8, 11, 13, leanLon, 1);
+        ellP(ctx, mp, 6.5 * Math.abs(V.sf), mouth, '#1c050c');
+        puff(ctx, 'rgba(239,43,43,0.9)', mp[0], mp[1], 9 * spread + 3,
+             (0.45 * spread + 0.1) * Math.abs(V.sf));
+        [-1, 1].forEach(function (sd) {
+          triP(ctx, V.pt(leanLon + 10, sd * 5, hh - 6),
+               V.pt(leanLon + 11, sd * 5.6, hh - 14 - spread * 3),
+               V.pt(leanLon + 10, sd * 2.6, hh - 6), BONE);
+        });
+        for (var t = 0; t < 3; t++) {
+          var lat = -2 + t * 2.4;
+          triP(ctx, V.pt(leanLon + 10.5, lat, hh - 6), V.pt(leanLon + 11, lat + 0.6, hh - 10),
+               V.pt(leanLon + 10.5, lat + 1.4, hh - 6), BONE);
+        }
+      }
+      var c1 = V.pt(leanLon, 0, hh + 11);
+      crack(ctx, c1[0], c1[1], 1.2, 11, 7.4, RED, 1.4);
+    });
+    V.flush();
     ctx.restore();
 
     // kedjor som piskas framåt vid attack (världskoordinater)
     if (atk && a > 0.3 && a < 0.95) {
-      var cf = clamp01((a - 0.3) / 0.28);
+      var cf2 = clamp01((a - 0.3) / 0.28);
       for (var ch = -1; ch <= 1; ch += 2) {
-        var cx0 = x + dir * 30 * sc, cy0 = y - 84 * sc;
-        var cx1 = x + Math.cos(face) * (30 + 105 * cf) * sc;
-        var cy1 = y - 55 * sc + Math.sin(face) * 60 * cf * sc + ch * 26 * sc * cf;
+        var cx0 = x + Math.cos(face) * 34 * sc, cy0 = y - 84 * sc + Math.sin(face) * 14 * sc;
+        var cx1 = x + Math.cos(face) * (30 + 105 * cf2) * sc;
+        var cy1 = y - 55 * sc + Math.sin(face) * 60 * cf2 * sc + ch * 26 * sc * cf2;
         drawChainWorld(ctx, cx0, cy0, cx1, cy1, 11, sc, tm, ch);
-        // krok i änden
         ctx.strokeStyle = STEEL; ctx.lineWidth = 3 * sc; ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.arc(cx1, cy1, 7 * sc, face + ch * 0.6, face + ch * 0.6 + 4.2);
         ctx.stroke();
       }
     }
-  }
-  function drawWing(ctx, side, tm, ph, spread, hurt) {
-    var flap = Math.sin(tm * 2.1 + ph + (side > 0 ? 0.4 : 0)) * 0.10 + spread * 0.38;
-    ctx.save();
-    ctx.translate(side * 16, -104);
-    ctx.rotate(side * (-0.25 - flap));
-    ctx.scale(side, 1);
-    // vingben
-    ctx.strokeStyle = OBS; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(34, -34, 72, -40); ctx.stroke();
-    ctx.lineWidth = 3.4;
-    ctx.beginPath(); ctx.moveTo(36, -35); ctx.quadraticCurveTo(58, -16, 66, 6); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(20, -24); ctx.quadraticCurveTo(34, -4, 36, 20); ctx.stroke();
-    // trasig membran
-    ctx.fillStyle = hurt ? 'rgba(122,58,84,0.92)' : 'rgba(52,24,52,0.94)';
-    ctx.beginPath();
-    ctx.moveTo(0, 2);
-    ctx.quadraticCurveTo(34, -32, 72, -40);
-    ctx.quadraticCurveTo(64, -22, 67, -6);          // trasig kant
-    ctx.lineTo(54, -14); ctx.lineTo(57, 4);
-    ctx.lineTo(42, -6); ctx.lineTo(38, 16);
-    ctx.lineTo(26, 2); ctx.lineTo(18, 22);
-    ctx.quadraticCurveTo(6, 14, 0, 2);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(239,43,43,0.35)'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(4, 0); ctx.quadraticCurveTo(36, -28, 68, -37); ctx.stroke();
-    crack(ctx, 30, -18, 0.9, 16, side * 5.5, 'rgba(239,43,43,0.75)', 1.4);
-    // vingklor
-    horn(ctx, 72, -40, -0.5, 13, 3, 0.5, BONE);
-    ctx.restore();
-  }
-  function drawMalzArmSword(ctx, sx, sy, side, swing, spread, tm, ph, far, hurt) {
-    var raise = spread * 1.15 - swing * 0.55;         // fear: svärd högt; hugg: svep ned
-    var ang = 0.85 - raise;
-    var ex = sx + Math.cos(ang) * side * 21, ey = sy + Math.sin(ang) * 24;
-    var hx = sx + Math.cos(ang - 0.4) * side * 38, hy = sy + Math.sin(ang - 0.4) * 42;
-    limb(ctx, sx, sy, ex, ey, hx, hy, far ? 8.5 : 9.5, 6, far ? SKIN : (hurt ? '#8a4a66' : '#5a2c46'));
-    // svärd: långt obsidianblad med röd egg
-    ctx.save();
-    ctx.translate(hx, hy);
-    ctx.rotate(side * (raise * 1.15 - 0.5) + (side < 0 ? 3.1416 : 0));
-    ctx.fillStyle = '#2a1420'; ctx.fillRect(-2.4, -3, 4.8, 15);   // grepp
-    ctx.fillStyle = BONE2; ctx.fillRect(-9, -6, 18, 4);          // parerstång
-    var bg = linGrad(ctx, 'svard', 0, -64, 0, 0, '#4e3570', OBS2);
-    ctx.fillStyle = bg;
-    poly(ctx, [-4.6, -6, 4.6, -6, 3.2, -52, 0, -66, -3.2, -52]);
-    ctx.strokeStyle = 'rgba(239,43,43,' + (0.65 + 0.35 * Math.sin(tm * 5 + ph)) + ')';
-    ctx.lineWidth = 1.9;
-    ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(0, -60); ctx.stroke();
-    puff(ctx, 'rgba(239,43,43,0.85)', 0, -38, 15, 0.28);
-    ctx.restore();
-    ctx.fillStyle = far ? SKIN : '#5a2c46'; ell(ctx, hx, hy, 6.5, 6.5);
-  }
-  function drawMalzArmLow(ctx, sx, sy, side, spread, curve, tm, ph, far, hurt) {
-    var out = 0.35 + spread * 1.5 + Math.max(0, curve) * 0.5;
-    var ex = sx + side * (13 + out * 9), ey = sy + 16 - spread * 13;
-    var hx = sx + side * (20 + out * 17), hy = sy + 34 - spread * 30;
-    limb(ctx, sx, sy, ex, ey, hx, hy, far ? 7 : 8, 5, far ? SKIN : (hurt ? '#8a4a66' : '#5a2c46'));
-    // långa klor, spärrade vid fear
-    ctx.fillStyle = BONE;
-    for (var i = -1; i <= 1; i++) {
-      var ca = side * (0.5 + spread * 0.7) + i * (0.38 + spread * 0.25) + (side < 0 ? 3.1416 - 1 : 0);
-      if (side < 0) ca = 3.1416 - (0.5 + spread * 0.7) + i * (0.38 + spread * 0.25);
-      poly(ctx, [hx, hy, hx + Math.cos(ca) * 15, hy + Math.sin(ca) * 15,
-                 hx + Math.cos(ca + 0.28) * 5, hy + Math.sin(ca + 0.28) * 5]);
-    }
-    // kedja från handleden som släpar
-    drawChain(ctx, hx, hy, hx - side * 8, hy + 26 + Math.sin(tm * 2.6 + ph + side) * 4, 6, tm, ph + side);
   }
   // kedja i lokal rymd (länkar = små ringar längs en hängkurva)
   function drawChain(ctx, x0, y0, x1, y1, links, tm, ph) {
@@ -1148,6 +1260,7 @@
     }
     ctx.stroke();
   }
+
 
   // ============================================================
   //  PORTAL — obsidianbåge, runor, lila virvel
