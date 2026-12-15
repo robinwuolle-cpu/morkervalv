@@ -1755,11 +1755,11 @@ function urLos(a,b){const n=10;for(let i=1;i<n;i++){const x=a.x+(b.x-a.x)*i/n,y=
 function urAggro(m){if(m.aggro)return;m.aggro=1;for(const o of mobs)if(o!==m&&o.vm&&!o.dead&&!o.aggro&&Math.hypot(o.x-m.x,o.y-m.y)<200&&urLos(o,m)){o.aggro=1}}
 {const _ai=mobAI;mobAI=function(m,dt){if(!m||!m.vm||m.ai)return _ai.apply(this,arguments);
  const d=Math.hypot(P.x-m.x,P.y-m.y);if(!m.aggro){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.t<=0)delete m.db[k]}if(P.dead<=0&&d<(P.stealth?67:(m.ub?150:125))&&urLos(m,P))urAggro(m);
-  else{if(m.pat){m.pp=m.pp||0;const tx=m.pp?m.pat[0]:m.hx,ty=m.pp?m.pat[1]:m.hy,dd=Math.hypot(tx-m.x,ty-m.y);if(dd<8)m.pp=1-m.pp;else move(m,(tx-m.x)/dd*m.sp*.35*dt,(ty-m.y)/dd*m.sp*.35*dt,1)}return}}
+  else{if(m.pat){m.pp=m.pp||0;const tx=m.pp?m.pat[0]:m.hx,ty=m.pp?m.pat[1]:m.hy,dd=Math.hypot(tx-m.x,ty-m.y);if(dd<8)m.pp=1-m.pp;else mobPathStep(m,tx,ty,m.sp*.35,dt)}return}}
  if(P.dead>0){m.aggro=0;return _ai.apply(this,arguments)}
  if(m.flyT>0){m.flyT-=dt;return}
  if(m.ranged&&!(m.db.stun||m.db.freeze)){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1,noMeter:e.src==='bot'?1:0});if(m.dead)return}}if(e.t<=0)delete m.db[k]}
-  const want=240;if(d<want-50)move(m,-(P.x-m.x)/d*m.sp*.8*dt,-(P.y-m.y)/d*m.sp*.8*dt,1);else if(d>want+80)move(m,(P.x-m.x)/d*m.sp*dt,(P.y-m.y)/d*m.sp*dt,1);
+  const want=240;if(d<want-50)move(m,-(P.x-m.x)/d*m.sp*.8*dt,-(P.y-m.y)/d*m.sp*.8*dt,1);else if(d>want+80)mobPathStep(m,P.x,P.y,m.sp,dt);
   m.cast-=dt;if(m.cast<=0){m.cast=3.2+Math.random()*1.2;m.lunge=.3;urTel({k:'circle',x:P.x,y:P.y,r:70,m:1.3,dmg:m.dmg*1.5})}return}
  _ai.apply(this,arguments);if(m.ub&&!m.dead)urBoss(m,dt,d)}}
 {const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.vm){if(m.flyT>0){pop(m.x,m.y-80,'Utom räckhåll','#c8c8d8');return}urAggro(m)}return _hm.apply(this,arguments)}}

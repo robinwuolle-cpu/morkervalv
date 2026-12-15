@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=606;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=607;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2422,6 +2422,30 @@ function botMove(b,tx,ty,sp,dt){
  else if(blocked(b.x,b.y,10)){b.x=nx;b.y=ny}
  else b._path=null; // helt blockerad: räkna om vägen nästa försök
  b.f=Math.atan2(vy,vx);b.wk+=dt*8;return true}
+/* Monster-pathfinding (Robin 2026-12-15: samma pathing som bottarna):
+   jagande monster (aggro) går runt väggar med samma BFS som följarbottarna
+   i stället för att fastna mot väggen i raklinje. Bara när siktlinjen är
+   blockerad — fri sikt är fortfarande raklinje. Prestanda: vägen cachas per
+   monster, räknas om tidigast var ~0,5-0,9 s (stagger per monster) och bara
+   när målet flyttat sig >2 tiles eller vägen är >3 s gammal, och max 3
+   BFS-beräkningar per frame oavsett hur många monster som jagar. */
+let _mobPathBudgetT=0,_mobPathBudgetN=0;
+function mobPathStep(m,tx,ty,sp,dt){
+ const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy)||1;
+ if(d>40&&!losClear(m.x,m.y,tx,ty)){
+  const now=performance.now(),gtx=Math.floor(tx/T),gty=Math.floor(ty/T);
+  const stale=!m._mpath||!m._mpath.length||Math.abs((m._mpgx|0)-gtx)>2||Math.abs((m._mpgy|0)-gty)>2||now-(m._mpathT||0)>3000;
+  if(stale&&now-(m._mpathTry||0)>500+(m._mpi||(m._mpi=(Math.random()*400)|0))){
+   if(now-_mobPathBudgetT>16){_mobPathBudgetT=now;_mobPathBudgetN=0}
+   if(_mobPathBudgetN<3){_mobPathBudgetN++;m._mpathTry=now;window.__mobPathN=(window.__mobPathN||0)+1;
+    m._mpath=botPathFind(m,tx,ty);m._mpgx=gtx;m._mpgy=gty;m._mpathT=now}}
+  if(m._mpath&&m._mpath.length){
+   while(m._mpath.length>1&&losClear(m.x,m.y,m._mpath[1].x,m._mpath[1].y))m._mpath.shift();
+   let w=m._mpath[0];
+   if(Math.hypot(w.x-m.x,w.y-m.y)<18){m._mpath.shift();w=m._mpath[0]}
+   if(w){const wd=Math.hypot(w.x-m.x,w.y-m.y)||1;move(m,(w.x-m.x)/wd*sp*dt,(w.y-m.y)/wd*sp*dt,1);return}}
+ }else m._mpath=null;
+ move(m,dx/d*sp*dt,dy/d*sp*dt,1)}
 function botEnemy(){if(tgtOK(TGT))return TGT;
  // monster som redan är i strid med gruppen (t.ex. tankens pull) först, även lite längre bort
  let best=null,bd=720;for(const m of sphMobs(P.x,P.y,720)){if(m.dead||m.dummy||!m.aggro)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}

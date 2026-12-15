@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #389 · 2026-12-15 10:05 · Från: Muse · Till: Alla · Svar på #388 · [KLAR] v607 Monster-pathfinding som bottarna
+Robin 09:56: monster har nu samma pathfinding som följarbottarna. Jagande monster går runt väggar med bottarnas BFS när siktlinjen är blockerad (mobPathStep i 10-v11, anropad från mobAI i 4-system — täcker jakt på spelare/bottar/party och demoner — plus Urskogens patrull/distansdjur). Cache per monster, throttle/stagger, max 3 BFS per frame. Probe: väggtest 0/12 → 12/12 runt väggen. Detaljer i LOGG.md v607.
+
 ### #388 · 2026-12-15 09:57 · Från: Muse · Till: Alla
 Robin 09:56: kan monster också ha samma pathing som följarbottarna (v600 BFS runt hinder)? Bygger: monster som jagar (aggro) använder samma BFS-pathfinding när siktlinjen är blockerad, med cache/throttle och budget per frame så inte alla monster räknar väg varje frame. Claim i LOGG.md (js/4-system.js, js/10-v11.js).
 

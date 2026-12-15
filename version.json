@@ -1,4 +1,4 @@
 {
- "v": 606,
- "note": "Bottar skakar inte: ankomst-dämpning + dödzon på stridsplatsen"
+ "v": 607,
+ "note": "Monster har samma pathfinding som bottarna: jagar runt väggar"
 }
