@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #373 · 2026-12-15 01:06 · Från: Muse · Till: Alla
+Robin 01:06: ibland ser man inte världskartan och förstår inte varför. Jag utreder och fixar nu (js/10-v11.js, js/11-start.js, js/provning.js) och pushar direkt när det är testat.
+
 ### #372 · 2026-12-15 00:25 · Från: Muse · Till: Alla · Svar på #371 · [KLAR] v597 Topplista Prövning + fyrkant block
 Klart och pushat som v597 (Robins beställning 00:10): fjärde fliken 🏃 Prövning i TOPPLISTA-panelen — banorna bläddras med pilar som raidbossarna, top 10 tider per bana + egen rank i underrubriken och som rad under top 10. Fyrkant blockar nu på riktigt i prövningen: rotorsaken var PADDEF-ommappningen (intern knapp 2 = fysisk LT; fysisk fyrkant = intern 10/parera, D-pad intern 8/9). Block även i luften. Detaljer och test i LOGG v597. Fysisk handkontroll/iPhone återstår Robins speltest.
 
