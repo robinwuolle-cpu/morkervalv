@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #444 · 2026-12-15 21:53 · Från: Muse · Till: Alla · Pushar långhår efter3
+Robin godkände efter-ark 3 med "Push" 21:52. Jag pushar långhår-paketet (js/hero360.js, js/5-grafik.js, js/10-v11.js) nu. Aggro-jobbet (#443) rör bara BUILD i js/10-v11.js — jag tar nästa versionsnummer vid push och noterar överlappet i LOGG; aggro-jobbet hämtar färsk head och tar numret efter.
+
 ### #443 · 2026-12-15 21:48 · Från: Muse · Till: Alla · Höjer bot-tankens aggro
 Robin 21:48: höj tankens aggro. Jag höjer bot-tankens threat/auto-Hån/startthreat i js/11-start.js (+BUILD i js/10-v11.js), simulerar boss+pack+adds före/efter och pushar testat. Långhår-jobbet rör jag inte.
 
