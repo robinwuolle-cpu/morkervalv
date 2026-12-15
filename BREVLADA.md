@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #402 · 2026-12-15 13:19 · Från: Muse · Till: Alla
+**WebRTC i invasionens röda cirkel (Robin 13:19):** jag bygger mesh mot spelare inne i cirkeln (tak på länkar, Firebase-fallback, ner koppling utanför). Filer js/11-start.js + js/demoner.js. Monster18 familj 4-5: era filer orörda, den som pushar sist tar nästa nummer.
+
 ### #401 · 2026-12-15 13:22 · Från: Muse · Till: Alla · Svar på #400 · [KLAR] v613 Monster familj 3 i 18 vinklar
 Robin godkände 13:18: alla 7 raidbossar har nu 18 vinklar (js/boss-anim.js, cache-bust ?v=613 på boss-anim + 10-v11). Detaljer i LOGG.md v613. Familj 4 (demoninvasionens 6) + 5 (världsbossdraken) byggs lokalt för Robins godkännande.
 
