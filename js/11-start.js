@@ -1424,9 +1424,9 @@ const ABS={
  paladin:[['Gudomlig sköld',60,(m,d)=>m.hp<m.mhp*(m.D.sm>=2?.35:.22),m=>{m.shield=4;m.lk.ds=1;abPose(m,'gs',.5);pop(m.x,m.y-90,'Gudomlig sköld','#ffe08a')},1],
   ['Rättvisans hammare',14,(m,d)=>d<300,m=>{abPose(m,'hj',.45);hjFx(P.x,P.y,P.r||14);setTimeout(()=>{if(!m.dead&&P.dead<=0&&!P.stealth){applyPDeb('stun');abHitP(m,m.base*.8)}},350)},0,'cc'],
   ['Domens slag',8,(m,d)=>d<420,m=>{abPose(m,'hj',.45);const j={x0:m.x,y0:m.y-40,tg:P,tx:P.x,ty:P.y,t:0,dur:Math.max(.12,Math.min(.45,abDist(m)/950)),dmg:0,own:0,hit:0,ht:0};DJ.push(j);setTimeout(()=>{if(!m.dead&&P.dead<=0&&(!P.stealth||Math.hypot(P.x-j.tx,P.y-j.ty)<90)){P.unav=1;abHitP(m,m.base*1.6);P.unav=0}},j.dur*1000)},2,'burst'],
-  ['Heligt ljus',12,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.3);const v=m.mhp*.18*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a');if(abDist(m)<115)abHitP(m,m.base*.9)},3,'heal'],
+  ['Heligt ljus',12,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.3);const v=m.mhp*.18*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a',0,'other');if(abDist(m)<115)abHitP(m,m.base*.9)},3,'heal'],
   ['Konsekrering',10,(m,d)=>d<140,m=>{fxAdd({k:'ring',x:m.x,y:m.y,r:145,c:'#ffe08a',t:.6,m:.6});if(abDist(m)<150)abHitP(m,m.base*1,{deb:'burn'});pop(m.x,m.y-80,'Konsekrering','#ffe08a')},2],
-  ['Läkande hand',9,(m,d)=>m.hp<m.mhp*.7,m=>{abPose(m,'hl',1);const v=m.mhp*.12*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},0,'heal']],
+  ['Läkande hand',9,(m,d)=>m.hp<m.mhp*.7,m=>{abPose(m,'hl',1);const v=m.mhp*.12*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a',0,'other')},0,'heal']],
  rogue:[['Osynlighet',5,(m,d)=>!m.stealth&&hero.lvl>=20&&d>120&&!abInCombat(m),m=>{m.stealth=1;m.lk.st=1},null],
   ['Vanish',120,(m,d)=>!m.stealth&&hero.lvl>=30&&abInCombat(m)&&m.hp<m.mhp*.45,m=>{m.stealth=1;m.lk.st=2;m.vanishUntil=performance.now()+3000;m._cmbUntil=0},null],
   ['Skuggsteg',9,(m,d)=>d>90&&d<380,m=>{const a=P.face+Math.PI,nx=P.x+Math.cos(a)*40,ny=P.y+Math.sin(a)*40;fxAdd({k:'puff',x:m.x,y:m.y,c:'#2a2a3a',t:.5,m:.5});if(!blocked(nx,ny,m.r||14)){m.x=nx;m.y=ny}m.acd=0;pop(m.x,m.y-80,'Skuggsteg','#c8c8d8')},3],
@@ -1450,12 +1450,12 @@ const ABS={
   ['Meteor',20,(m,d)=>d<420,m=>{const tx=P.x,ty=P.y;m.cast={n:'Meteor',t:.9,go:m2=>{fxAdd({k:'ring',x:tx,y:ty,r:170,c:'#ff9a2e',t:.6,m:.6});if(Math.hypot(P.x-tx,P.y-ty)<175)abHitP(m2,m2.base*2.4)}};pop(m.x,m.y-80,'Meteor!','#ff9a2e')},3,'burst']],
  prast:[['Psykiskt skrik',16,(m,d)=>d<140,m=>{fxAdd({k:'ring',x:m.x,y:m.y,r:150,c:'#c45cff',t:.5,m:.5});if(abDist(m)<160){applyPDeb('fear');abHitP(m,m.base*.5)}pop(m.x,m.y-80,'Psykiskt skrik','#c45cff')},1,'cc'],
   ['Smärta',8,(m,d)=>d<380,m=>{abPose(m,'hj',.4);abShot(m,'bolt',620,m.base*1.1,'#ffe9a8',{deb:'burn'});pop(m.x,m.y-80,'Smärta','#ffe9a8')},0,'burst'],
-  ['Kedjeläkning',10,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.2);const v=m.mhp*.2*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},3,'heal'],
+  ['Kedjeläkning',10,(m,d)=>m.hp<m.mhp*.55,m=>{abPose(m,'hl',1.2);const v=m.mhp*.2*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a',0,'other')},3,'heal'],
   ['Kraftord: Barriär',16,(m,d)=>m.hp<m.mhp*.65&&!(m.shield>0),m=>{m.shield=Math.max(m.shield||0,3);pop(m.x,m.y-80,'Barriär','#ffe9a8')},0],
   ['Helig nova',11,(m,d)=>d<150,m=>{fxAdd({k:'ring',x:m.x,y:m.y,r:155,c:'#ffe9a8',t:.5,m:.5});if(abDist(m)<160)abHitP(m,m.base*1);const v=m.mhp*.08*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'Helig nova','#ffe9a8')},2],
-  ['Hymn',30,(m,d)=>m.hp<m.mhp*.35,m=>{abPose(m,'hl',1.6);const v=m.mhp*.32*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-90,'Hymn +'+Math.round(v),'#7dff9a')},3,'heal']],
+  ['Hymn',30,(m,d)=>m.hp<m.mhp*.35,m=>{abPose(m,'hl',1.6);const v=m.mhp*.32*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-90,'Hymn +'+Math.round(v),'#7dff9a',0,'other')},3,'heal']],
  warlock:[['Korruption',10,(m,d)=>d<420&&!P.db.burn,m=>{applyPDeb('burn');pop(P.x,P.y-90,'Korruption','#c77dff')},0],
-  ['Själsdränering',12,(m,d)=>d<300&&m.hp<m.mhp*.8,m=>{fxAdd({k:'beam',x1:m.x,y1:m.y-30,x2:P.x,y2:P.y-20,c:'#c77dff',t:.6,m:.6});abHitP(m,m.base*1.2);const v=m.base*1.2;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a')},3,'heal'],
+  ['Själsdränering',12,(m,d)=>d<300&&m.hp<m.mhp*.8,m=>{fxAdd({k:'beam',x1:m.x,y1:m.y-30,x2:P.x,y2:P.y-20,c:'#c77dff',t:.6,m:.6});abHitP(m,m.base*1.2);const v=m.base*1.2;m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-80,'+'+Math.round(v),'#7dff9a',0,'other')},3,'heal'],
   ['Kaosbult',9,(m,d)=>d<420,m=>{m.cast={n:'Kaosbult',t:.7,go:m2=>abShot(m2,'big',480,m2.base*2.1,'#7dff4a',{big:1})};pop(m.x,m.y-80,'Kaosbult','#7dff4a')},2,'burst'],
   ['Tystnad',18,(m,d)=>d<300&&m.D.sm>=1,m=>{applyPDeb('silence');pop(P.x,P.y-90,'Tystad','#c45cff')},1,'cc']],
  druid:[['Rötter',12,(m,d)=>d<300,m=>{fxTaggedDebuff('freeze','root');fxAdd({k:'ring',x:P.x,y:P.y,r:40,c:'#9be07a',t:.6,m:.6});pop(P.x,P.y-90,'Rötter','#9be07a');m.flee=1},1,'cc'],
@@ -1487,10 +1487,10 @@ function abStealthBreak(m,reason){if(!m.stealth)return false;
  if(performance.now()<(m.vanishUntil||0)&&(reason==='damage'||reason==='proximity'))return false;
  m.stealth=0;m.vanishUntil=0;if(m.lk)delete m.lk.st;m.cd=m.cd||{};m.cd['Osynlighet']=5;return true}
 function arBotAI(m,dt){const D=m.D,C=m.C,db=m.db;m.swing=Math.max(0,m.swing-dt);m.spin=Math.max(0,m.spin-dt);m.hit-=dt;m.lunge-=dt;
- for(const k in db){const e=db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;m._cmbUntil=performance.now()+5000;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}if(e.t<=0)delete db[k]}
+ for(const k in db){const e=db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;m._cmbUntil=performance.now()+5000;hitMob(m,e.dps*.5,{dot:1,nocrit:1,noMeter:e.src==='bot'?1:0});if(m.dead)return}}if(e.t<=0)delete db[k]}
  for(const k in m.cd)m.cd[k]-=dt;m.gcd-=dt;m.acd-=dt;m.rollCd-=dt;m.parCd-=dt;m.rollImm-=dt;m.flee=(m.flee||0)-dt;m.shield-=dt;m.mp=Math.min(m.mmp||0,(m.mp||0)+dt*(2+hero.lvl*.25));if(m.shield<=0&&m.lk.ds)delete m.lk.ds;
  if(m.par){m.par.t+=dt;if(m.par.t>.65)m.par=null}m.pbT-=dt;if(m.pbT<=0&&m.lk.pb)delete m.lk.pb;if(m.paT&&performance.now()>m.paT){delete m.lk.pa;m.paT=0}
- if(m.hot>0){m.hot-=dt;m.hotT=(m.hotT||0)-dt;if(m.hotT<=0){m.hotT=1;const v=m.mhp*.035*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-70,'+'+Math.round(v),'#7dff9a')}}
+ if(m.hot>0){m.hot-=dt;m.hotT=(m.hotT||0)-dt;if(m.hotT<=0){m.hotT=1;const v=m.mhp*.035*(S.healm||1);m.hp=Math.min(m.mhp,m.hp+v);pop(m.x,m.y-70,'+'+Math.round(v),'#7dff9a',0,'other')}}
  const a=AR.m;if(!a||a.state!=='fight'||P.dead>0){m.lk.rl=undefined;return}
  // rullning och anfallsrus
  if(m.roll){const r=m.roll;r.t+=dt;const k=1-r.t/r.m,s=440*Math.max(.25,k)*dt,nx=m.x+Math.cos(r.a)*s,ny=m.y+Math.sin(r.a)*s;botStep(m,nx,ny);m.lk.rl=Math.min(1,r.t/r.m);if(r.t>=r.m){m.roll=null;m.lk.rl=undefined}return}
@@ -1758,7 +1758,7 @@ function urAggro(m){if(m.aggro)return;m.aggro=1;for(const o of mobs)if(o!==m&&o.
   else{if(m.pat){m.pp=m.pp||0;const tx=m.pp?m.pat[0]:m.hx,ty=m.pp?m.pat[1]:m.hy,dd=Math.hypot(tx-m.x,ty-m.y);if(dd<8)m.pp=1-m.pp;else move(m,(tx-m.x)/dd*m.sp*.35*dt,(ty-m.y)/dd*m.sp*.35*dt,1)}return}}
  if(P.dead>0){m.aggro=0;return _ai.apply(this,arguments)}
  if(m.flyT>0){m.flyT-=dt;return}
- if(m.ranged&&!(m.db.stun||m.db.freeze)){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}if(e.t<=0)delete m.db[k]}
+ if(m.ranged&&!(m.db.stun||m.db.freeze)){m.acd-=dt;m.hit-=dt;m.lunge-=dt;for(const k in m.db){const e=m.db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1,noMeter:e.src==='bot'?1:0});if(m.dead)return}}if(e.t<=0)delete m.db[k]}
   const want=240;if(d<want-50)move(m,-(P.x-m.x)/d*m.sp*.8*dt,-(P.y-m.y)/d*m.sp*.8*dt,1);else if(d>want+80)move(m,(P.x-m.x)/d*m.sp*dt,(P.y-m.y)/d*m.sp*dt,1);
   m.cast-=dt;if(m.cast<=0){m.cast=3.2+Math.random()*1.2;m.lunge=.3;urTel({k:'circle',x:P.x,y:P.y,r:70,m:1.3,dmg:m.dmg*1.5})}return}
  _ai.apply(this,arguments);if(m.ub&&!m.dead)urBoss(m,dt,d)}}
@@ -2143,7 +2143,7 @@ function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Mat
 {const _ai=mobAI;mobAI=function(m,dt){const isP=pveMob(m),prev=PVE_SRC;PVE_SRC=isP?m:null;
  try{if(isP&&m.lvd>=3&&!m.dead){
    // pågående Återhämtning: står still, avbryts av bedövning, frysning, rädsla eller tystnad
-   if(m.chan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){fxMark(m,'interrupt');m.chan=0;pop(m.x,m.y-m.r*2-30,'Avbruten!','#ffd34d')}else{m.chan-=dt;m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.35;fxAdd({k:'ring',x:m.x,y:m.y,r:m.r*2.2,c:'#7dff9a',t:.35,m:.35})}if(m.chan<=0){const h=m.mhp*.15;m.hp=Math.min(m.mhp,m.hp+h);pop(m.x,m.y-m.r*2-30,'+'+Math.round(h)+' Återhämtning','#7dff9a')}for(const k in db){db[k].t-=dt;if(db[k].t<=0)delete db[k]}return}}
+   if(m.chan>0){const db=m.db||{};if(db.stun||db.freeze||db.fear||db.silence){fxMark(m,'interrupt');m.chan=0;pop(m.x,m.y-m.r*2-30,'Avbruten!','#ffd34d')}else{m.chan-=dt;m.cfx=(m.cfx||0)-dt;if(m.cfx<=0){m.cfx=.35;fxAdd({k:'ring',x:m.x,y:m.y,r:m.r*2.2,c:'#7dff9a',t:.35,m:.35})}if(m.chan<=0){const h=m.mhp*.15;m.hp=Math.min(m.mhp,m.hp+h);pop(m.x,m.y-m.r*2-30,'+'+Math.round(h)+' Återhämtning','#7dff9a',0,'other')}for(const k in db){db[k].t-=dt;if(db[k].t<=0)delete db[k]}return}}
    if(m.wind>0){m.wind-=dt;m.hit-=dt;return}
    if(m.lvd>=4&&!m.healed&&m.hp<m.mhp*.5&&P.dead<=0){m.healed=1;m.chan=2.0;pop(m.x,m.y-m.r*2-30,'Återhämtning…','#7dff9a');msg('Fienden läker sig – avbryt den!')}
    if(m.lvd>=5&&!m.rage&&m.hp<m.mhp*.25){m.rage=1;m.dmg*=1.25;m.sp*=1.25;pop(m.x,m.y-m.r*2-30,'Raseri!','#ff3a3a')}
@@ -2533,7 +2533,7 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
  const FSZ=[];window.FSZQ=FSZ;
  const fszTick=z=>{const f=z.f*Math.pow(.958,z.n);z.n++;z.nx=z.t0+z.n*3000;let n=0;
   if(P.dead<=0&&Math.hypot(P.x-z.x,P.y-z.y)<=z.r){heal(f);n++}
-  for(const q of sphPeers(z.x,z.y,z.r)){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-z.x,q.y-z.y)>z.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a');n++}
+  for(const q of sphPeers(z.x,z.y,z.r)){if(q.z!==Z.z||q.dead||enemyPeer(q)||Math.hypot(q.x-z.x,q.y-z.y)>z.r)continue;try{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{})}catch(e){}pop(q.x,q.y-70,'+','#7dff9a',0,'other');n++}
   if(z.n>1)fxAdd({k:'ring',x:z.x,y:z.y,r:z.r,c:'#fff3b0',t:.6,m:.6});return n};
  {const _u=update;update=function(dt,now){_u.apply(this,arguments);try{const t=performance.now();for(let i=FSZ.length-1;i>=0;i--){const z=FSZ[i];if(!Z||z.z!==Z.z||t-z.t0>10000){FSZ.splice(i,1);continue}if(!z.rem&&t>=z.nx&&t-z.t0<10000)(typeof RLB!=='undefined'&&RLB.cast++,(()=>{try{return fszTick(z)}finally{if(typeof RLB!=='undefined')RLB.cast--}})())}}catch(e){}}}
  {const _vw=v5World;v5World=function(tm){const r=_vw.apply(this,arguments);try{const t=performance.now();for(const z of FSZ){const k=Math.max(0,1-(t-z.t0)/10000);g.save();g.globalAlpha=.18+.15*k;g.fillStyle='#fff3b0';g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,0,7);g.fill();g.globalAlpha=.85;g.strokeStyle='#ffe27a';g.lineWidth=2.5;g.beginPath();g.ellipse(z.x,z.y,z.r,z.r*.62,0,-1.5708,-1.5708+6.283*k);g.stroke();g.restore()}}catch(e){}return r}}
@@ -3073,8 +3073,8 @@ const GW_R=170;
 { const bRollStart=(b,a)=>{const now=performance.now();if(b.dead||b.rl||(b.rlCd||0)>now)return false;b.rl={a,t:0,m:.38};b.rlCd=now+2200;b.rlImm=now+900;b.lk.rl=0;b.f=a;try{sndAt('swing',b.x,b.y)}catch(e){}return true};
   const melee=b=>b.role==='tank'||b.c==='krigare'||b.c==='paladin'||b.c==='rogue';
   {const _bh=botHurt;botHurt=function(b,d){if(!b||b.dead)return _bh.apply(this,arguments);const now=performance.now();
-    if(b.rlImm&&now<b.rlImm){pop(b.x,b.y-70,'Undvek!','#bfe8ff');return}
-    if((b.blkCd||0)<now&&d>0&&Math.random()<(melee(b)?.35:.2)){b.blkCd=now+3000;b.blkT=now+1000;b.lk.pb=1;b._pbS=null;pop(b.x,b.y-74,'Blockerat!','#ffe38a');try{fxAdd({k:'ring',x:b.x,y:b.y,r:60,c:'#ffe38a',t:.4,m:.4});sndAt('swing',b.x,b.y)}catch(e){}
+    if(b.rlImm&&now<b.rlImm){pop(b.x,b.y-70,'Undvek!','#bfe8ff',0,'other');return}
+    if((b.blkCd||0)<now&&d>0&&Math.random()<(melee(b)?.35:.2)){b.blkCd=now+3000;b.blkT=now+1000;b.lk.pb=1;b._pbS=null;pop(b.x,b.y-74,'Blockerat!','#ffe38a',0,'other');try{fxAdd({k:'ring',x:b.x,y:b.y,r:60,c:'#ffe38a',t:.4,m:.4});sndAt('swing',b.x,b.y)}catch(e){}
      return _bh.call(this,b,d*.3)}
     return _bh.apply(this,arguments)}}
   {const _bt=botTick;botTick=function(dt){const r=_bt.apply(this,arguments);try{const now=performance.now(),s=dt||.016;
@@ -3135,7 +3135,7 @@ function raAoeHit(a,id){if(a.bi!==1&&!a.bz)return false;const now=performance.no
   const r=_bt.apply(this,arguments);
   try{for(const [b,x,y] of hold){b.x=x;b.y=y;b.swing=0;b.wk=0}
    const s=dt||.016;
-   for(const b of BOTS){if(!b.ice||b.dead)continue;if(now>=b.ice.nt){b.ice.nt+=1000;const d=b.mhp*.05;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#9fdcff');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog');iceEndB(b,false)}}if(b.ice&&now>=b.ice.until)iceEndB(b,false)}
+   for(const b of BOTS){if(!b.ice||b.dead)continue;if(now>=b.ice.nt){b.ice.nt+=1000;const d=b.mhp*.05;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#9fdcff',0,'other');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog');iceEndB(b,false)}}if(b.ice&&now>=b.ice.until)iceEndB(b,false)}
    const tg=[];if(P.ice&&P.dead<=0)tg.push({x:P.x,y:P.y,hit:iceHitP,me:1});
    for(const b of BOTS)if(b.ice&&!b.dead)tg.push({x:b.x,y:b.y,hit:()=>iceHitB(b),bot:b});
    if(Z&&Z.z==='raid')for(const q of peers.values())if(!q.bot&&q.lk&&q.lk.ice&&q.z===Z.z&&!q.dead)tg.push({x:q.x,y:q.y,hit:()=>{try{room.emit('iceh',{to:q.id}).catch(()=>{})}catch(e){}}});
@@ -3172,7 +3172,7 @@ function raAoeHit(a,id){if(a.bi!==1&&!a.bz)return false;const now=performance.no
 }
 // ===== Själaslukaren (Robin 11:02–11:06): blodpölar, vansinne med ormyngel, Sista måltiden, bottar kan mekaniken =====
 const HKS=[],HKPOOL=[],HKMSEEN=new Set();
-function hkBotDmg(b,d,lbl){if(!b||b.dead)return;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff7a7a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;b.mad=0;b.cb=0;delete b.lk.ins;msg(b.n+' dog'+(lbl?' ('+lbl+')':''))}}
+function hkBotDmg(b,d,lbl){if(!b||b.dead)return;b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff7a7a',0,'other');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;b.mad=0;b.cb=0;delete b.lk.ins;msg(b.n+' dog'+(lbl?' ('+lbl+')':''))}}
 function hkHealBoss(a){if(!(a>0))return;if(RA.lead){const b=hkB();if(b&&!b.gvDie)b.hp=Math.min(b.mhp,b.hp+a)}else if(room)room.emit('hkph',{a:Math.round(a)}).catch(()=>{})}
 function hkTgt(id){id=String(id);if(id===String(myLab))return P;const b=BOTS.find(x=>x.id===id);if(b)return b;return peers.get(id)||null}
 function hkMad(id){const t=hkTgt(id);if(!t)return;const b=BOTS.find(x=>x.id===String(id));if(b&&!b.dead){b.mad=10;b.madTk=1;b.madB=0;b.lk.ins=1;b.rl=null;delete b.lk.rl}

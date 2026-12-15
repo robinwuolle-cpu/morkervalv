@@ -25,7 +25,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Party-frames kompakt Diablo Immortal-stil (Robin 01:44, tar för mycket plats) | js/party-frames.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -66,6 +65,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v601 · 2026-12-15 · Muse
+**Kategorier:** UI · Strid
+**Ändringar:**
+- Stridstext bara egen (Robin 01:37): han ska inte se vad andra gör för damage eller healar — bara sin dmg, skada han tar och heals han får. pop() i js/2-regler.js tar nu en källtagg; andras skada/heal taggas 'other' vid källan och visas aldrig: följarbottarnas skada (hitMob med noMeter), skada/heal på bottar (botHurt/botHeal inkl. Undvek!/Blockerat!-wrappern), arena-botens självheal, monster-heal (healTick, Återhämtning), heal på andra spelare (Läkt/+/HoT) och bot-DoT-tickar (applyDeb bär nu src). Egen utgående skada, inkommande skada (-X HP), heals på spelaren, Immune/Absorberat på spelaren och feedback på egna attacker (Miss/Blockerat/Immune på arena-boten) orörda. Spellnamn/Hån!/bosslabels kvar som förut.
+**Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel, PASS: egen dmg 512 syns, botens dmg/skada/heal tomt, heal på mig +18 och -31 HP syns, monster-heal tomt, egen DoT syns, bot-DoT tomt, Immune på mig syns; skärmbild visar bara egen 665/+14/-28 HP. node --check grön på alla ändrade filer. Rebasad ovanpå v600 (botformationen); min claim-rad och brevlåda #378 skrevs över av v600-pushen (båda tog #378) — återställt här som #379, v600-posten orörd. Ärligt kvar: riktig iPhone/multiplayer ej testad; peer-skada på monster visades aldrig som siffror och gör det fortfarande inte.
+**Filer:** js/2-regler.js, js/3-strid.js, js/4-system.js, js/9-v10.js, js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v600 · 2026-12-15 · Muse
 **Kategorier:** Bottar/AI, Strid, Navigation

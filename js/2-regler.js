@@ -334,7 +334,7 @@ const popLane=(s,c)=>{
  if(s[0]==='+')return 'loot';
  return 'label'};
 let popSide=0;
-const pop=(x,y,s,c,sm)=>{
+const pop=(x,y,s,c,sm,who)=>{if(who==='other')return; /* Robin 2026-12-15: stridstext bara egen — andras skada/heal taggas 'other' vid källan och visas aldrig; egen dmg, skada på mig och heals på mig orörda */
  const lane=popLane(s,c);let ox=0,vx=0,vy=34,cap=46;
  if(lane==='dmg'){ox=(popSide++%2?1:-1)*(18+Math.random()*12);vx=ox*2;cap=30}
  else if(lane==='hurt'){ox=-30-Math.random()*10;vx=-16;vy=26;cap=40}

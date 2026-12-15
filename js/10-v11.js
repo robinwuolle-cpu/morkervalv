@@ -67,7 +67,7 @@ function af2Tick(dt){for(const m of mobs){if(!m.af2||m.dead)continue;if(m.af2===
 /* ---------- 5 träningsdocka ---------- */
 let DUM=[];
 function dummyTick(){if(Z.z!=='stad'){return}const s=Z.st.find(s=>s.k==='dummy');if(!s)return;let d=mobs.find(m=>m.dummy);if(!d){d=mkMobFrom(0,Math.max(1,hero.lvl),s.x+72,s.y,{local:1});Object.assign(d,{dummy:1,sp:0,dmg:0,xp:0,tint:'#8a6a3a',mhp:1e7,hp:1e7,role:undefined,af:undefined,af2:undefined,night:0});mobs.push(d)}d.x=s.x+72;d.y=s.y;d.aggro=0;d.hp=d.mhp}
-const _mobAI11=mobAI;mobAI=function(m,dt){if(m.dummy){m.hit-=dt;for(const k in m.db){m.db[k].t-=dt;if(m.db[k].dps){m.db[k].tk-=dt;if(m.db[k].tk<=0){m.db[k].tk=.5;hitMob(m,m.db[k].dps*.5,{dot:1,nocrit:1})}}if(m.db[k]&&m.db[k].t<=0)delete m.db[k]}return}return _mobAI11(m,dt)};
+const _mobAI11=mobAI;mobAI=function(m,dt){if(m.dummy){m.hit-=dt;for(const k in m.db){m.db[k].t-=dt;if(m.db[k].dps){m.db[k].tk-=dt;if(m.db[k].tk<=0){m.db[k].tk=.5;hitMob(m,m.db[k].dps*.5,{dot:1,nocrit:1,noMeter:m.db[k].src==='bot'?1:0})}}if(m.db[k]&&m.db[k].t<=0)delete m.db[k]}return}return _mobAI11(m,dt)};
 const dummyDps=()=>{const now=performance.now();DUM=DUM.filter(e=>now-e.t<10000);if(!DUM.length)return 0;const span=Math.max(1,Math.min(10,(now-DUM[0].t)/1000));return Math.round(DUM.reduce((a,e)=>a+e.v,0)/span)};
 PANELS.dummy=T2=>{T2.textContent='Träningsdockan';pnlB.append(Pp('Slå på dockan så ser du din skada per sekund de senaste 10 sekunderna. Dockan går aldrig sönder.',''),kv([['Skada per sekund',dummyDps()]]),el('div',{className:'row'},Bt('Nollställ',()=>{DUM=[];renderPnl()})))};
 /* ---------- 6 raid 2, 7 lagarena, 8 tornet ---------- */
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=600;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=601;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -291,7 +291,7 @@ const _lkFullR=lkFull;lkFull=function(){const o=_lkFullR();if(hero){o.ro=myRole(
 const _fixLookR=fixLook;fixLook=function(l){const o=_fixLookR(l);if(l&&typeof l==='object'){if(ROLN[l.ro])o.ro=l.ro;if(l.sh)o.sh=+l.sh>=1&&+l.sh<=7?+l.sh|0:1}return o};
 /* läkning till gruppen */
 function healParty(f,beam){let n=0;if(room&&P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>630)continue;
- room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});if(beam)fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#fff3b0',t:.45,m:.45});pop(q.x,q.y-70,'Läkt','#7dff9a');n++}if(n)cntAdd('heals');return n}
+ room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});if(beam)fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#fff3b0',t:.45,m:.45});pop(q.x,q.y-70,'Läkt','#7dff9a',0,'other');n++}if(n)cntAdd('heals');return n}
 function lowestAlly(){let best=null,bh=.9;if(P.party)for(const x of P.party.mem){if(x.p===myLab)continue;const q=peers.get(x.p);if(!q||q.z!==Z.z||q.dead||Math.hypot(q.x-P.x,q.y-P.y)>630)continue;if(q.hp<bh){bh=q.hp;best=q}}return best}
 const _castAbR=castAb;castAb=function(ab){
  if(ab.t==='grpheal'){heal(ab.f*S.healm);healParty(ab.f*S.healm,1);if(ab.dr)setBuff('dr',.7,4);fxAdd({k:'ring',x:P.x,y:P.y,r:120,c:'#fff3b0',t:.6,m:.6});pop(P.x,P.y-74,ab.n,'#fff3b0');thrHeal(S.mhp*ab.f*S.healm);return}
@@ -1956,13 +1956,13 @@ function nextHealJump(done,cx,cy){
  case 'chainheal':{let cur=spAlly(450,true);if(!cur){heal(ab.f*S.healm);return}let f=ab.f*S.healm,px=P.x,py=P.y;const done=new Set();
   for(let j=0;j<(ab.jumps||4)&&cur;j++){const cx=cur.self?P.x:cur.x,cy=cur.self?P.y:cur.y;fxAdd({k:'beam',x1:px,y1:py-20,x2:cx,y2:cy-20,c:'#fff3b0',t:.5,m:.5});
    fxAdd({k:'ring',x:cx,y:cy,r:30,c:'#ffe9a0',t:.4,m:.4});try{emit(cx,cy-24,5,{e:'holy',sp:70,life:.5,size:5,up:80,jit:20})}catch(e){}
-   if(cur.self)heal(f);else{room&&room.emit('heal',{to:cur.id,f:Math.min(.8,f)}).catch(()=>{});pop(cx,cy-70,'+','#7dff9a')}done.add(cur.self?'me':cur.id);px=cx;py=cy;f=ab.fseq?(ab.fseq[j+1]||0)*S.healm:f*.7;if(ab.fseq&&!f)break;
+   if(cur.self)heal(f);else{room&&room.emit('heal',{to:cur.id,f:Math.min(.8,f)}).catch(()=>{});pop(cx,cy-70,'+','#7dff9a',0,'other')}done.add(cur.self?'me':cur.id);px=cx;py=cy;f=ab.fseq?(ab.fseq[j+1]||0)*S.healm:f*.7;if(ab.fseq&&!f)break;
    cur=nextHealJump(done,cx,cy)}
   cntAdd('heals');thrHeal&&thrHeal(S.mhp*ab.f*S.healm);return}
  case 'absorb':{
   if(ab.partyShield)return castHolyShield(ab);
   const q=ab.self?null:spAlly(450,true),v=spAbsorbAmt(ab);if(!q||q.self)spGiveAbsorb(v,ab.n);else{spSend(q,{k:'abs',v,name:ab.n});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#ffe9a0',t:.5,m:.5});pop(q.x,q.y-70,'Sköld','#ffe9a0')}fxAdd({k:'ring',x:P.x,y:P.y,r:60,c:'#ffe9a0',t:.5,m:.5});return}
- case 'hotally':{const q=spAlly(450,true),v=spHotAmt(ab);if(!q||q.self)spGiveHot(v,ab.dur);else{spSend(q,{k:'hot',v,d:ab.dur});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'+'+v+'/s','#7dff9a')}return}
+ case 'hotally':{const q=spAlly(450,true),v=spHotAmt(ab);if(!q||q.self)spGiveHot(v,ab.dur);else{spSend(q,{k:'hot',v,d:ab.dur});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'+'+v+'/s','#7dff9a',0,'other')}return}
  case 'nova':area(ab.r,ab.m*S.abm,'#fff3b0');heal(ab.f*S.healm);healParty(ab.f*S.healm,1);return;
  case 'stealth':return castStealth();
  case 'vanish':castVanish();return}
@@ -2059,7 +2059,7 @@ SPN.prast=SPN.prast.filter(x=>x.n!=='Hymn');
 for(const x of SPN.paladin)if(x.n==='Försoning')Object.assign(x,{t:'hz',aim:1,range:400,r:140,f:.25});
 for(const x of SPN.druid)if(x.n==='Vildväxt')Object.assign(x,{t:'hz',aim:1,range:400,r:140,f:.05,dur:6});
 function hzAllies(x,y,r){const a=[];if(Math.hypot(P.x-x,P.y-y)<r&&P.dead<=0)a.push(null);for(const q of peers.values())if(q.z===Z.z&&!q.dead&&!enemyPeer(q)&&Math.hypot(q.x-x,q.y-y)<r)a.push(q);return a}
-function hzHeal(x,y,r,f){let n=0;for(const q of hzAllies(x,y,r)){n++;if(!q)heal(f);else{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});pop(q.x,q.y-70,'+','#7dff9a')}}if(n)cntAdd('heals');try{thrHeal(S.mhp*f*n)}catch(e){}return n}
+function hzHeal(x,y,r,f){let n=0;for(const q of hzAllies(x,y,r)){n++;if(!q)heal(f);else{room&&room.emit('heal',{to:q.id,f:Math.min(.8,f)}).catch(()=>{});pop(q.x,q.y-70,'+','#7dff9a',0,'other')}}if(n)cntAdd('heals');try{thrHeal(S.mhp*f*n)}catch(e){}return n}
 {const _caHZ=castAim;castAim=function(ab,t){if(ab.t!=='hz')return _caHZ(ab,t);const c=clampAim(ab,t.x,t.y),f=ab.f*S.healm;P.face=Math.atan2(c.y-P.y,c.x-P.x);
  const z={x:c.x,y:c.y,r:ab.r,t:ab.dur||.9,m:ab.dur||.9,dur:!!ab.dur,c:hero.cls==='druid'?'nature':'holy'};HZV.push(z);
  if(ab.dur)HZL.push({x:c.x,y:c.y,r:ab.r,t:ab.dur,tk:0,f});else hzHeal(c.x,c.y,ab.r,f);
@@ -2076,9 +2076,9 @@ function hzHeal(x,y,r,f){let n=0;for(const q of hzAllies(x,y,r)){n++;if(!q)heal(
 const HD={id:'__lakdocka',hp:.55,abs:0,hot:null,log:[],burstT:6};
 function hdPeer(){const st=Z.st&&Z.st.find(s=>s.k==='dummy'),bx=st?st.x+110:30*T,by=st?st.y+70:36*T;
  return{id:HD.id,dummy:1,z:'stad',x:bx,y:by,tx:bx,ty:by,px:bx,py:by,n:'Skadad rekryt',c:'krigare',r:'bask',fa:FA(hero.race),l:hero.lvl,hp:HD.hp,lk:{h:'Hjälm',a:'Brynja',w:'Svärd',sh:1,ap:fixAp(defAp('bask'))},f:Math.PI/2,wk:0,swing:0,dead:0,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',sw:0}}
-function hdHeal(f,who){const before=HD.hp;HD.hp=Math.min(1,HD.hp+f);const eff=HD.hp-before;HD.log.push({t:performance.now(),e:eff,o:f-eff});const q=peers.get(HD.id);if(q)pop(q.x,q.y-70,'+'+Math.round(eff*100)+' %','#7dff9a')}
+function hdHeal(f,who){const before=HD.hp;HD.hp=Math.min(1,HD.hp+f);const eff=HD.hp-before;HD.log.push({t:performance.now(),e:eff,o:f-eff});const q=peers.get(HD.id);if(q)pop(q.x,q.y-70,'+'+Math.round(eff*100)+' %','#7dff9a',0,'other')}
 function hdTick(dt){peers.delete(HD.id);return;if(!hero||!Z||Z.z!=='stad'){peers.delete(HD.id);return}
- HD.hp=Math.max(.08,HD.hp-.03*dt);HD.burstT-=dt;if(HD.burstT<=0){HD.burstT=7+Math.random()*4;let d=.22;if(HD.abs>0){const u=Math.min(HD.abs,d);HD.abs-=u;d-=u}HD.hp=Math.max(.05,HD.hp-d);const q0=peers.get(HD.id);if(q0){pop(q0.x,q0.y-60,d>0?'-'+Math.round(d*100)+' %':'Absorberat','#ff6a5a');fxAdd({k:'boom',x:q0.x,y:q0.y,r:40,t:.3,m:.3})}}
+ HD.hp=Math.max(.08,HD.hp-.03*dt);HD.burstT-=dt;if(HD.burstT<=0){HD.burstT=7+Math.random()*4;let d=.22;if(HD.abs>0){const u=Math.min(HD.abs,d);HD.abs-=u;d-=u}HD.hp=Math.max(.05,HD.hp-d);const q0=peers.get(HD.id);if(q0){pop(q0.x,q0.y-60,d>0?'-'+Math.round(d*100)+' %':'Absorberat','#ff6a5a',0,'other');fxAdd({k:'boom',x:q0.x,y:q0.y,r:40,t:.3,m:.3})}}
  if(HD.hot){HD.hot.t-=dt;hdHeal(HD.hot.f*dt);if(HD.hot.t<=0)HD.hot=null}
  const now=performance.now();HD.log=HD.log.filter(x=>now-x.t<10000);const q=hdPeer();q.hp=HD.hp;peers.set(HD.id,q)}
 {const _uHD=update;update=function(dt,now){_uHD(dt,now);try{hdTick(dt);hdWrapEmit()}catch(e){}}}
@@ -2114,7 +2114,7 @@ function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L
  f.replaceChildren(...L.map(x=>{const col=(CL[x.c]||{}).col||'#888',b=el('button',{type:'button',className:'pf'+(allyF===x.id?' sel':'')+(x.far?' far':'')+(x.dead?' dead':''),on:()=>{allyF=allyF===x.id?null:x.id;pfLast='';pfUI();if(allyF)msg('Läkfokus: '+x.n)}},
   el('div',{className:'pn'},el('i',{style:'background:'+col}),el('span',{textContent:x.n}),el('em',{textContent:x.ro==='tank'?'🛡':x.ro==='heal'?'✚':''})),el('div',{className:'pb'},el('b',{style:'width:'+(x.dead?0:Math.max(0,Math.min(1,x.hp))*100)+'%;background:'+(x.hp<.35?'#ff3a3a':x.hp<.7?'#ffb02a':'#3fd07a')}),el('small',{textContent:x.dead?'Död':x.off?'Offline':Math.round(x.hp*100)+' %'})));return b}))}
 {const _saF=spAlly;spAlly=function(range,self){if(allyF){if(allyF==='me')return{self:1,hp:P.hp/S.mhp};const q=peers.get(allyF);if(q&&q.z===Z.z&&!q.dead&&Math.hypot(q.x-P.x,q.y-P.y)<=range)return q}return _saF(range,self)}}
-{const _caF=castAb;castAb=function(ab){if(ab.t==='allyheal'&&allyF){const q=spAlly(450,true);if(q&&q.self){heal(ab.f*S.healm);return}if(q&&room){room.emit('heal',{to:q.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'Läkt','#7dff9a');cntAdd('heals');return}}return _caF.apply(this,arguments)}}
+{const _caF=castAb;castAb=function(ab){if(ab.t==='allyheal'&&allyF){const q=spAlly(450,true);if(q&&q.self){heal(ab.f*S.healm);return}if(q&&room){room.emit('heal',{to:q.id,f:Math.min(.8,ab.f*S.healm)}).catch(()=>{});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:q.x,y2:q.y-20,c:'#7dff9a',t:.5,m:.5});pop(q.x,q.y-70,'Läkt','#7dff9a',0,'other');cntAdd('heals');return}}return _caF.apply(this,arguments)}}
 /* ---------- 6: mätare för skada, läkning och hot ---------- */
 const MTR={d:0,h:0,th:0,t0:0,last:0};let mtTab='d',mtOn=false,mtLast='';
 function mtAdd(k,v){const now=performance.now();if(now-MTR.last>12000){MTR.d=0;MTR.h=0;MTR.th=0;MTR.t0=now}MTR.last=now;MTR[k]+=v;MTR.th+=k==='d'?v*THRM[myRole()]*thrClsMul(hero&&hero.cls):v*.5}
@@ -2347,16 +2347,16 @@ function botClear(){BOTS.length=0;for(const k of [...peers.keys()])if(String(k).
 function botsArrive(){grpHead=P.face||0;grpPX=P.x;grpPY=P.y;for(const b of BOTS){const slot=botSlot(b),s=openSpot(Z,slot.x,slot.y)||openSpot(Z,P.x,P.y+40)||{x:P.x,y:P.y};b.x=s.x;b.y=s.y;b._path=null}}
 function botPeer(b){return{id:b.id,bot:1,absorb:combatAbsorb(b),absT:b.absT,z:Z.z,x:b.x,y:b.y,tx:b.x,ty:b.y,px:b.x,py:b.y,n:b.n,c:b.c,r:b.r,fa:FA(hero.race),l:hero.lvl,hp:b.dead?0:b.hp/b.mhp,dead:b.dead?1:0,lk:b.lk,f:b.f,wk:b.wk,swing:b.swing,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',mt:b.mt&&performance.now()-b.mt.last<60000?[Math.round(b.mt.d),Math.round(b.mt.h),Math.round(b.mt.th),Math.round((b.mt.last-b.mt.t0)/100)]:null}}
 function botHurt(b,d){if(b.dead)return;
- if(b.role==='tank'){const r3=botTalR(b,3);if(r3>0&&Math.random()<.02*r3){pop(b.x,b.y-70,'Undvek!','#bfe8ff');return}if(r3>0)d*=1-.06*r3} /* Bastion: +2 % undvika och +6 % försvar per rank */
+ if(b.role==='tank'){const r3=botTalR(b,3);if(r3>0&&Math.random()<.02*r3){pop(b.x,b.y-70,'Undvek!','#bfe8ff',0,'other');return}if(r3>0)d*=1-.06*r3} /* Bastion: +2 % undvika och +6 % försvar per rank */
  if(b.buff&&b.buff.k==='dr'&&b.buff.t>0)d*=b.buff.v; /* Sköldvägg: tar mindre skada */
  const shield=combatAbsorb(b);
  if(shield>0&&d>0){
   const absorbed=Math.min(shield,d);
-  b.absorb-=absorbed;d-=absorbed;pop(b.x,b.y-82,'Absorberat '+Math.ceil(absorbed),'#ffe9a0');
+  b.absorb-=absorbed;d-=absorbed;pop(b.x,b.y-82,'Absorberat '+Math.ceil(absorbed),'#ffe9a0',0,'other');
   if(d<=0)return;
  }
- b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
-function botHeal(b,f,src){if(b.dead)return;const v=b.mhp*f,h0=b.hp;b.hp=Math.min(b.mhp,b.hp+v);if(src)botMtAdd(src,'h',b.hp-h0);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a')}
+ b.hp-=d;pop(b.x,b.y-70,'-'+Math.round(d),'#ff6a5a',0,'other');if(b.hp<=0){b.hp=0;b.dead=1;b.resp=10;msg(b.n+' dog')}}
+function botHeal(b,f,src){if(b.dead)return;const v=b.mhp*f,h0=b.hp;b.hp=Math.min(b.mhp,b.hp+v);if(src)botMtAdd(src,'h',b.hp-h0);pop(b.x,b.y-70,'+'+Math.round(v),'#7dff9a',0,'other')}
 /* Smartare följarbottar (Robin 2026-12-15): pathfinding runt väggar i stället för
    raklinje + axelglidning (fastnade för alltid i konkava hörn/långa väggar).
    BFS på tile-rutnätet (T=48), cachad väg per bot, string-pulling med siktlinje.
@@ -2460,7 +2460,7 @@ function botPullTarget(tank){
   if(!losClear(tank.x,tank.y,m.x,m.y))continue;
   if(dT<bd){bd=dT;best=m}}
  return best}
-function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d')}} /* Precision: +2 % krit per rank */
+function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d',0,'other')}} /* Precision: +2 % krit per rank */
  if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4.5:1)}botMtAdd(b,'d',d);return}
  if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;botMtAdd(b,'d',x?d/raMul(x.n).arm:d);return}
  const hb=m.hp;hitMob(m,d,{noMeter:1});botMtAdd(b,'d',Math.max(0,(hb||0)-m.hp))}
@@ -2484,7 +2484,7 @@ function botGrpHeal(b,x,y,r,f){let tot=0;
  if(Math.hypot(b.x-x,b.y-y)<r){tot+=Math.min(b.mhp*f,b.mhp-b.hp);botHeal(b,f,b)}
  return tot}
 function botArea(b,r,mult,deb,dd){let n=0;const D=botDmg(b);
- for(const m of botMobsNear(b.x,b.y,r)){botHitTarget(b,m,D*mult);if(deb&&!m.dead)applyDeb(m,deb,dd,D*.25);n++}
+ for(const m of botMobsNear(b.x,b.y,r)){botHitTarget(b,m,D*mult);if(deb&&!m.dead)applyDeb(m,deb,dd,D*.25,'bot');n++}
  return n}
 /* ---------- tankbotten: talanger + Hån ----------
    Talanger: tankbotten har spec Skydd (tank) med samma poäng som spelaren

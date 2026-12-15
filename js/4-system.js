@@ -13,7 +13,7 @@ function toggleForm(){if(!hero||hero.cls!=='druid'||P.dead>0)return;P.form=(P.fo
 $('#bMount').addEventListener('click',()=>toggleMount());$('#bForm').addEventListener('click',()=>toggleForm());
 function landSafe(){if(!blocked(P.x,P.y,P.r))return;for(let r=1;r<20;r++)for(let a=0;a<8;a++){const x=P.x+Math.cos(a*.785)*r*T*.5,y=P.y+Math.sin(a*.785)*r*T*.5;if(!blocked(x,y,P.r)){P.x=x;P.y=y;return}}P.x=Z.sx;P.y=Z.sy}
 function mobAI(m,dt){const b=MT[m.t],db=m.db;m.acd-=dt;m.hit-=dt;m.lunge-=dt;
- for(const k in db){const e=db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}if(e.t<=0)delete db[k]}
+ for(const k in db){const e=db[k];e.t-=dt;if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1,noMeter:e.src==='bot'?1:0});if(m.dead)return}}if(e.t<=0)delete db[k]}
  if(m.aff==='blod'&&m.hp<m.mhp)m.hp=Math.min(m.mhp,m.hp+m.mhp*.02*dt);
  if(db.stun||db.freeze)return;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,sp=m.sp*(db.slow?.5:1);
  if(db.fear){move(m,-dx/d*sp*dt,-dy/d*sp*dt,1);return}
