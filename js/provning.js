@@ -338,7 +338,7 @@ function pvEnter(idx){if(!hero)return;
  if(PV.on&&typeof idx!=='number')return;
  const keepInst=PV.on?PV.inst:'';
  if(!PV.on)PV.ret={x:P.x,y:P.y};
- PV.on=true;PV.levelIdx=li;PV.level=LEVELS[li].make();pvFixCps(PV.level);
+ PV.on=true;try{ACT=null;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}PV.levelIdx=li;PV.level=LEVELS[li].make();pvFixCps(PV.level);
  PV.level.idx=li;
  PV.t=0;PV.deaths=0;PV.cp=0;PV.done=false;PV.winT=0;PV.reward=null;PV.ghostRec=[];PV.ghostT=0;
  /* multiplayer: samma instans-id för hela partyt (som raid), solo = eget id;
@@ -455,12 +455,17 @@ function pvLevelsRender(){const e=ui&&ui.querySelector('#pvLevels');if(!e)return
 PV.levelsRender=pvLevelsRender;
 
 /* ---------- input ---------- */
+/* capture + stopPropagation: huvudspelets tangenthanterare (Space=
+   interagera, F=interagera, Shift=rulla m.fl.) far aldrig se
+   hinderbanans tangenter — Space oppna SPELARE-panelen for Robin
+   2026-12-15 17:06 i stallet for att hoppa. preventDefault pa keyup
+   stoppar ocksa fokuserad knapp fran att aktiveras av Space. */
 addEventListener('keydown',e=>{if(!PV.on)return;
  const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
- if(e.code==='Escape'){pvExit();return}
- if(m[e.code]){e.preventDefault();if(m[e.code]==='jump'&&!PV.keys.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}if(m[e.code]==='dash'&&!PV.keys.dash&&PV.p)PV.p.dashBuf=.12;PV.keys[m[e.code]]=true}});
-addEventListener('keyup',e=>{const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
- if(m[e.code])PV.keys[m[e.code]]=false});
+ if(e.code==='Escape'){e.preventDefault();e.stopPropagation();pvExit();return}
+ if(m[e.code]){e.preventDefault();e.stopPropagation();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(m[e.code]==='jump'&&!PV.keys.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}if(m[e.code]==='dash'&&!PV.keys.dash&&PV.p)PV.p.dashBuf=.12;PV.keys[m[e.code]]=true}},true);
+addEventListener('keyup',e=>{if(!PV.on)return;const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
+ if(m[e.code]){e.preventDefault();e.stopPropagation();PV.keys[m[e.code]]=false}},true);
 addEventListener('blur',()=>{PV.keys={};PV.touch={};if(PV.joyReset)PV.joyReset()});
 function padInput(){let gp=null;try{gp=(typeof padPick==='function'?padPick():null)}catch(e){gp=null}
  if(!gp)try{const ps=navigator.getGamepads?navigator.getGamepads():[];

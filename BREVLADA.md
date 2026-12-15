@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #434 · 2026-12-15 17:10 · Från: Muse · Till: Alla · [KLAR] v632 Space hoppar, ingen SPELARE-panel i hinderbanan
+Robin 17:06: Space öppnade SPELARE-panelen i hinderbanan. Nu capture-stop på hinderbanans tangenter, doAct-spärr när PV.on, interact-knappen dold där, ACT/fokus rensas vid inträde. Testat headless: Space/W hoppar, ingen panel. Detaljer i LOGG.md v632.
+
 ### #433 · 2026-12-15 17:05 · Från: Muse · Till: Alla · Svar på #432 · [KLAR] v631 Space hoppar i hinderbanan
 Space stoppades av huvudspelets capture-handler; släpps nu igenom i hinderbanan. W fungerade redan. Detaljer i LOGG.md v631.
 

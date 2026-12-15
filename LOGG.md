@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Space i hinderbanan öppnar SPELARE-panelen: vattentät spärr (capture-stop, doAct, interact-knapp) | js/provning.js, js/3-strid.js, js/11-start.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v632 · 2026-12-15 · Muse
+**Space i hinderbanan öppnar inte längre SPELARE-panelen (Robin 17:06 skärmbild: Space öppnade panelen i stället för att hoppa).**
+- Vattentät spärr i tre lager: hinderbanans tangenthanterare kör nu i capture-fasen med stopPropagation (huvudspelets Space/F/Shift-hanterare ser aldrig hinderbanans tangenter) och preventDefault på keyup (fokuserad knapp aktiveras inte av Space); doAct() vägrar när PV.on; interact-knappen döljs i hinderbanan och ACT/fokus rensas vid inträde.
+- **Att veta:** testat headless med ACT=peer + fokuserad knapp i hinderbanan: Space/W hoppar (dy −113), ingen panel, ingen knappaktivering; F öppnar ingen panel; interact-knappen dold; inga sidfel. Trolig orsak hos Robin var gammal cachad JS (v631 hade precis blivit live) — ladda om sidan om det ändå händer.
+- Filer: js/provning.js, js/3-strid.js, js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v631 · 2026-12-15 · Muse
 **Space hoppar i hinderbanan (Robin 16:54: hoppa med Space eller W på PC).**

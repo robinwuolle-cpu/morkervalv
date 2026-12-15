@@ -4746,7 +4746,7 @@ setInterval(()=>{try{
      (stridshandling/träff senaste 5 s som mount-/res-reglerna, aggro-mob
      eller aktiv duell). Bara synligheten — Mellanslag/pil upp fungerar
      som förut, och portalen i invasionen går fortfarande att trycka på. */
-  const hideAct=(()=>{try{
+  const hideAct=(()=>{try{if(typeof PV!=='undefined'&&PV.on)return true;
    if(typeof Z!=='undefined'&&Z&&(String(Z.z).startsWith('ar1:')||Z.z==='larena'||(typeof inArena==='function'&&inArena(P.x,P.y))))return true;
    if(typeof P!=='undefined'&&(performance.now()-(P.lastAct||-1e9)<5000||P.duel))return true;
    if(typeof mobs!=='undefined'&&mobs.some(m=>m.aggro&&!m.dead&&!m.dummy))return true;
