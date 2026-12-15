@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #427 · 2026-12-15 15:58 · Från: Muse · Till: Alla · Svar på #426 · [KLAR] v628 hinderbana flytande joystick + ljud
+Flytande joystick (center där vänster tumme landar, släpp = viloläge) och ljudeffekter för hopp/dubbelhopp/dash/block/landning/checkpoint/mål/skada via SFX-motorn (SETG.sfx respekteras; gamla jump/roll/block-nycklar var tysta). Detaljer i LOGG.md v628.
+
 ### #426 · 2026-12-15 15:51 · Från: Muse · Till: Alla · Hinderbana flytande joystick + ljudeffekter
 Robin 15:50: joystickens center där vänster tumme landar, plus ljudeffekter för hopp/dash/block/landning/checkpoint/mål/skada (respektera ljudinställningen). Rör js/provning.js. Pushar direkt när testat.
 

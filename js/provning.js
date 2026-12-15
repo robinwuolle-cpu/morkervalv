@@ -1,4 +1,9 @@
 /* Mörkervalv · Valvets prövning (v594+, Muse)
+   Touch (Robin 2026-12-15 15:50): flytande joystick — centret sätts
+   där vänster tumme landar på vänster sida, släpp återgår till
+   viloläget. Ljudeffekter för hopp/dubbelhopp/dash/block/landning/
+   checkpoint/mål/skada via spelets SFX-motor (respekterar SETG.sfx);
+   gamla snd('jump'/'roll'/'block') var tysta — nycklarna saknades.
    Touch (Robin 2026-12-15 15:39): joystick på vänster hand, större
    hoppknapp, och touch-hopp kapas aldrig av variabel hopphöjd — ett
    tryck ger fullt hopp (pointerleave släppte dessutom tidigt när
@@ -34,8 +39,38 @@
 (function(){
 'use strict';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},joy:{x:0,id:null},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0,inst:'',peers:{},place:0,lb:null,presT:0,view:.82,levelIdx:0};
+const PV={on:false,level:null,p:null,cam:{x:0,y:0},t:0,deaths:0,cp:0,done:false,winT:0,keys:{},touch:{},joy:{x:0,id:null,cx:0,cy:0},padPrev:{},ret:null,parts:[],shake:0,msg:'',msgT:0,reward:null,ghost:[],ghostRec:[],ghostT:0,inst:'',peers:{},place:0,lb:null,presT:0,view:.82,levelIdx:0};
 window.PV=PV;
+
+/* Ljudeffekter (Robin 15:50): egna SFX-nycklar i spelets ljudmotor.
+   sndAt kollar SETG.sfx, så ljudinställningen respekteras. */
+function pvSnd(k,v){try{if(typeof sndAt==='function')sndAt(k,null,null,v?{v}:null);
+ else if(typeof snd==='function')snd(k)}catch(e){}}
+if(typeof SFX!=='undefined'&&typeof aTone==='function'&&typeof aNoise==='function'){
+ SFX.pvjump=t=>{aNoise(t,.16,{f:500,f2:1600,q:1.4,v:.10,a:.02});
+  aTone(t,300,.18,{type:'triangle',v:.07,f2:640})};
+ SFX.pvdjump=t=>{aNoise(t,.18,{f:800,f2:2600,q:1.6,v:.10,a:.015});
+  aTone(t,440,.2,{type:'triangle',v:.07,f2:980});
+  aTone(t+.05,1320,.22,{v:.035,rv:.3})};
+ SFX.pvdash=t=>{aNoise(t,.22,{f:2400,f2:500,q:1.2,v:.16,a:.015});
+  aNoise(t+.03,.16,{f:900,f2:300,q:1,v:.08,a:.01})};
+ SFX.pvblockup=t=>{aNoise(t,.08,{f:1800,f2:900,q:2,v:.05,a:.005});
+  aTone(t,660,.1,{type:'triangle',v:.03,f2:520})};
+ SFX.pvblock=t=>{aNoise(t,.12,{ft:'highpass',f:2400,q:1,v:.14,a:.003});
+  [880,1318,1760].forEach((f,i)=>aTone(t,f,.28-i*.05,{type:'triangle',v:.05,rv:.25}))};
+ SFX.pvland=(t,o)=>{const v=o&&o.v?o.v:1;
+  aNoise(t,.13,{ft:'lowpass',f:420,f2:140,q:.8,v:.22*v,a:.004});
+  aTone(t,95,.14,{v:.13*v,f2:48})};
+ SFX.pvcp=t=>{[0,4,7,12].forEach((n,i)=>aTone(t+i*.07,659*2**(n/12),.5,
+  {type:'triangle',v:.055,rv:.4}))};
+ SFX.pvgoal=t=>{[0,4,7,12,16,19,24].forEach((n,i)=>aTone(t+i*.09,523*2**(n/12),
+  i===6?1.4:.55,{type:'triangle',v:.07,rv:.5}));
+  aNoise(t+.5,.8,{f:6000,q:2,v:.035,a:.15,rv:.5})};
+ SFX.pvstomp=t=>{aNoise(t,.1,{ft:'lowpass',f:900,f2:300,q:.9,v:.2,a:.003});
+  aTone(t,220,.16,{type:'triangle',v:.1,f2:520})};
+ if(typeof GAP!=='undefined')Object.assign(GAP,{pvjump:90,pvdjump:90,
+  pvdash:120,pvblockup:150,pvblock:120,pvland:110,pvcp:300,pvgoal:600,
+  pvstomp:120});}
 
 /* ---------- banor (datadrivna, förberedda för fler) ---------- */
 function L1(){
@@ -332,6 +367,7 @@ PV.exit=pvExit;
 let ui=null;
 function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  ui.innerHTML='<style>#pvUI{position:fixed;inset:0;z-index:60;pointer-events:none;font-family:inherit}'
+ +'#pvLbBtn,#pvLvlBtn,#pvExit,#pvLb,#pvLevels{z-index:2}'
  +'#pvHud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:rgba(10,24,18,.72);border:1px solid #7dffc866;border-radius:12px;padding:6px 14px;color:#eafff2;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap}'
  +'#pvLbBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #7dffc8;border-radius:12px;color:#eafff2;padding:10px 14px;font-weight:700}'
  +'#pvLvlBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 56px);left:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #ffe98a;border-radius:12px;color:#fff6d8;padding:10px 14px;font-weight:700}'
@@ -343,15 +379,17 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
  +'#pvExit{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;pointer-events:auto;background:rgba(10,24,18,.8);border:1px solid #7dffc8;border-radius:12px;color:#eafff2;padding:10px 14px;font-weight:700}'
  +'.pvBtn{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);width:64px;height:64px;border-radius:50%;background:rgba(10,24,18,.55);border:2px solid #7dffc899;color:#eafff2;font-size:26px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
  +'.pvJump{width:96px;height:96px;font-size:36px;background:rgba(16,60,38,.65);border-color:#7dffc8}'
- +'#pvJoy{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:128px;height:128px;border-radius:50%;background:rgba(10,24,18,.45);border:2px solid #7dffc866;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
+ +'#pvJoyZone{position:absolute;left:0;bottom:0;width:46%;height:78%;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}'
+ +'#pvJoy{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:128px;height:128px;border-radius:50%;background:rgba(10,24,18,.35);border:2px solid #7dffc855;pointer-events:none;opacity:.75}'
+ +'#pvJoy.pvJoyOn{background:rgba(10,24,18,.55);border-color:#7dffc8;opacity:1}'
  +'#pvJoy .pvJoyA{position:absolute;top:50%;transform:translateY(-50%);color:#7dffc8aa;font-size:20px}'
  +'#pvKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(125,255,200,.28);border:2px solid #7dffc8}'
- +'@media (orientation:portrait){.pvBtn,#pvJoy{display:none!important}}'
+ +'@media (orientation:portrait){.pvBtn,#pvJoyZone{display:none!important}}'
  +'body.pv-on>*:not(#pvUI):not(#cv):not(#portraitChat):not(#pnl){visibility:hidden!important}'
  +'body.pv-on #pnl{z-index:65}'
  +'@media (orientation:portrait){.pvBtn{width:62px;height:62px}#pvHud{left:8px;transform:none;max-width:58vw;white-space:normal;font-size:13px}}'
  +'</style><div id="pvHud"></div><button id="pvLbBtn">🏆 Topplista</button><button id="pvLvlBtn">🗺 Bana 1/10</button><div id="pvLb" hidden></div><div id="pvLevels" hidden></div><button id="pvExit">✕ Kronstad</button>'
- +'<div id="pvJoy"><span class="pvJoyA" style="left:10px">◀</span><span class="pvJoyA" style="right:10px">▶</span><div id="pvKnob"></div></div>'
+ +'<div id="pvJoyZone"><div id="pvJoy"><span class="pvJoyA" style="left:10px">◀</span><span class="pvJoyA" style="right:10px">▶</span><div id="pvKnob"></div></div></div>'
  +'<button class="pvBtn" data-k="block" style="right:122px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);font-size:20px">🛡</button>'
  +'<button class="pvBtn" data-k="dash" style="right:122px;font-size:20px">💨</button>'
  +'<button class="pvBtn pvJump" data-k="jump" style="right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)">↑</button>';
@@ -365,27 +403,39 @@ function pvUI(show){if(!ui){ui=document.createElement('div');ui.id='pvUI';
   e.hidden=!e.hidden;if(!e.hidden)pvLevelsRender()};
  ui.querySelectorAll('.pvBtn').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){ }
-   PV.touch[k]=true;if(k==='jump'&&PV.p){PV.p.buf=.12;PV.p.touchJump=true}};
+   PV.touch[k]=true;if(k==='jump'&&PV.p){PV.p.buf=.12;PV.p.touchJump=true}
+   if(k==='dash'&&PV.p)PV.p.dashBuf=.12;if(k==='block')pvSnd('pvblockup')};
   const off=e=>{e.preventDefault();PV.touch[k]=false};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
   b.addEventListener('pointercancel',off)});
- const joy=ui.querySelector('#pvJoy'),knob=ui.querySelector('#pvKnob');
- const joyReset=()=>{PV.joy.x=0;PV.joy.id=null;knob.style.transform=''};
+ const zone=ui.querySelector('#pvJoyZone'),joy=ui.querySelector('#pvJoy'),
+  knob=ui.querySelector('#pvKnob');
+ /* Flytande joystick (Robin 15:50): centret där vänster tumme landar
+    på vänster sida (zonen), knob följer, släpp = viloläge nere vänster. */
+ const joyReset=()=>{PV.joy.x=0;PV.joy.id=null;PV.joy.cx=0;PV.joy.cy=0;
+  knob.style.transform='';joy.classList.remove('pvJoyOn');
+  joy.style.left='';joy.style.top='';joy.style.bottom=''};
  PV.joyReset=joyReset;
- const joySet=e=>{const r=joy.getBoundingClientRect();
-  let dx=(e.clientX-(r.left+r.width/2))/(r.width/2);
-  let dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+ const joySet=e=>{let dx=(e.clientX-PV.joy.cx)/64,dy=(e.clientY-PV.joy.cy)/64;
   dx=clamp(dx,-1,1);dy=clamp(dy,-1,1);
   PV.joy.x=Math.abs(dx)<.12?0:dx;
-  knob.style.transform='translate('+(dx*36)+'px,'+(dy*18)+'px)'};
- joy.addEventListener('pointerdown',e=>{e.preventDefault();
-  PV.joy.id=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){ }joySet(e)});
- joy.addEventListener('pointermove',e=>{if(PV.joy.id===e.pointerId)joySet(e)});
+  knob.style.transform='translate('+(dx*36)+'px,'+(dy*24)+'px)'};
+ zone.addEventListener('pointerdown',e=>{if(PV.joy.id!==null)return;
+  e.preventDefault();PV.joy.id=e.pointerId;
+  try{zone.setPointerCapture(e.pointerId)}catch(_){ }
+  const zr=zone.getBoundingClientRect();
+  PV.joy.cx=clamp(e.clientX,68,zr.right-12);
+  PV.joy.cy=clamp(e.clientY,zr.top+68,innerHeight-68);
+  joy.style.left=(PV.joy.cx-zr.left-64)+'px';
+  joy.style.top=(PV.joy.cy-zr.top-64)+'px';joy.style.bottom='auto';
+  joy.classList.add('pvJoyOn');joySet(e)});
+ zone.addEventListener('pointermove',e=>{if(PV.joy.id===e.pointerId)joySet(e)});
  const joyOff=e=>{if(PV.joy.id===e.pointerId)joyReset()};
- joy.addEventListener('pointerup',joyOff);joy.addEventListener('pointercancel',joyOff);
+ zone.addEventListener('pointerup',joyOff);
+ zone.addEventListener('pointercancel',joyOff);
  const touch=('ontouchstart'in window)||navigator.maxTouchPoints>0;
  ui.querySelectorAll('.pvBtn').forEach(b=>b.style.display=touch?'':'none');
- joy.style.display=touch?'':'none';
+ zone.style.display=touch?'':'none';
  }
  ui.style.display=show?'':'none'}
 
@@ -408,7 +458,7 @@ PV.levelsRender=pvLevelsRender;
 addEventListener('keydown',e=>{if(!PV.on)return;
  const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
  if(e.code==='Escape'){pvExit();return}
- if(m[e.code]){e.preventDefault();if(m[e.code]==='jump'&&!PV.keys.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}PV.keys[m[e.code]]=true}});
+ if(m[e.code]){e.preventDefault();if(m[e.code]==='jump'&&!PV.keys.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}if(m[e.code]==='dash'&&!PV.keys.dash&&PV.p)PV.p.dashBuf=.12;PV.keys[m[e.code]]=true}});
 addEventListener('keyup',e=>{const m={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',KeyF:'block',KeyS:'block',ArrowDown:'block'};
  if(m[e.code])PV.keys[m[e.code]]=false});
 addEventListener('blur',()=>{PV.keys={};PV.touch={};if(PV.joyReset)PV.joyReset()});
@@ -426,6 +476,7 @@ function padInput(){let gp=null;try{gp=(typeof padPick==='function'?padPick():nu
  const dir=(ax>.25||b(9)?1:0)-(ax<-.25||b(8)?1:0);
  const jump=b(0),dash=b(1),block=b(10);
  if(jump&&!PV.padPrev.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}
+ if(dash&&!PV.padPrev.dash&&PV.p)PV.p.dashBuf=.12;
  PV.padPrev={jump,dash,block};
  return{dir,jump,dash,block}}
 
@@ -505,8 +556,8 @@ function platPos(pl,t){if(pl.mv){const s=Math.sin(t*6.283/pl.mv.per+pl.mv.ph);
   return{x:pl.ox+pl.mv.dx*s,y:pl.oy+pl.mv.dy*s}}return{x:pl.x,y:pl.y+(pl.fallY||0)}}
 function pvDie(why){const p=PV.p;if(p.inv>0||PV.done)return;
  if(p.block&&why!=='fall'){p.inv=1;p.vx=-p.dir*260;p.vy=-260;PV.shake=.25;
-  try{snd('block')}catch(e){}pvSay('Blockerat!');return}
- PV.deaths++;p.dead=.6;p.vx=p.vy=0;PV.shake=.35;try{snd('hurt')}catch(e){}}
+  pvSnd('pvblock');pvSay('Blockerat!');return}
+ PV.deaths++;p.dead=.6;p.vx=p.vy=0;PV.shake=.35;pvSnd('hurt')}
 function pvSay(s){PV.msg=s;PV.msgT=2.2}
 function pvRespawn(){const p=PV.p,L=PV.level;
  const cx=PV.cp>0?L.cps[PV.cp-1]:L.spawn.x;
@@ -538,6 +589,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  const dir=(joyX>.12?1:joyX<-.12?-1:0)||((PV.keys.right?1:0)-(PV.keys.left?1:0))||pad.dir;
  const jumpHeld=!!(PV.keys.jump||PV.touch.jump||pad.jump);
  p.block=!!(PV.keys.block||PV.touch.block||pad.block)&&p.dashT<=0; /* fyrkant/F/🛡: block även i luften */
+ if(p.block&&!p.blockPrev)pvSnd('pvblockup');p.blockPrev=p.block;
  if(dir&&!p.block)p.dir=dir;
  // rörliga plattformar: bär spelaren
  for(const pl of L.plats){const pos=platPos(pl,PV.t);
@@ -548,16 +600,16 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  const target=(p.block&&p.ground)?0:(Math.abs(joyX)>.12?joyX*MAXV:dir*MAXV),rate=p.ground?(dir?2600:3000):1700;
  p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);
  // dash/roll
- p.dashCd=Math.max(0,p.dashCd-dt);
- if((PV.keys.dash||PV.touch.dash||pad.dash)&&p.dashCd<=0&&p.dashT<=0){
-  p.dashT=.18;p.dashCd=.8;p.vx=p.dir*540;try{snd('roll')}catch(e){}}
+ p.dashCd=Math.max(0,p.dashCd-dt);p.dashBuf=Math.max(0,(p.dashBuf||0)-dt);
+ if((PV.keys.dash||PV.touch.dash||pad.dash||p.dashBuf>0)&&p.dashCd<=0&&p.dashT<=0){
+  p.dashBuf=0;p.dashT=.18;p.dashCd=.8;p.vx=p.dir*540;pvSnd('pvdash')}
  if(p.dashT>0){p.dashT-=dt;p.vy=Math.min(p.vy,60)}
  // hopp: coyote + buffer + dubbelhopp + variabel höjd
  p.coyote=p.ground?.1:Math.max(0,p.coyote-dt);p.buf=Math.max(0,p.buf-dt);
  if(p.buf>0&&(p.ground||p.coyote>0)){p.vy=-625;p.jumps=1;p.ground=false;p.coyote=0;p.buf=0;
-  try{snd('jump')}catch(e){}pvDust(p.x+14,p.y+p.h,6)}
+  pvSnd('pvjump');pvDust(p.x+14,p.y+p.h,6)}
  else if(p.buf>0&&p.jumps===1){p.vy=-565;p.jumps=2;p.buf=0;
-  try{snd('jump')}catch(e){}pvRing(p.x+14,p.y+p.h)}
+  pvSnd('pvdjump');pvRing(p.x+14,p.y+p.h)}
  if(p.jumpHeldPrev&&!jumpHeld&&p.vy<-240&&!p.touchJump)p.vy=-240;
  if(p.vy>=-240)p.touchJump=false;p.jumpHeldPrev=jumpHeld
  p.vy=Math.min(900,p.vy+GRAV*dt*(p.dashT>0?.25:1));
@@ -574,7 +626,8 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  for(const pl of L.plats){if(pl.gone)continue;
   if(p.x+p.w>pl.cx+2&&p.x<pl.cx+pl.w-2){
    if(p.vy>=0&&prevB<=pl.cy+14&&p.y+p.h>=pl.cy){
-    p.y=pl.cy-p.h;if(!wasGround&&fallV>420){p.landT=.18;pvDust(p.x+14,pl.cy,8)}
+    p.y=pl.cy-p.h;if(!wasGround&&fallV>260)pvSnd('pvland',clamp(fallV/900,.35,1));
+    if(!wasGround&&fallV>420){p.landT=.18;pvDust(p.x+14,pl.cy,8)}
     p.vy=0;p.ground=true;p.jumps=0;p.stand=pl;
     if(pl.kind==='fall'&&!pl.fall)pl.fall=.001;
    }else if(p.vy<0&&pl.h>24&&p.y<pl.cy+pl.h&&p.y+p.h>pl.cy+pl.h-14&&prevB-p.h>=pl.cy+pl.h-14){
@@ -585,7 +638,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  if(p.ground)p.wk+=Math.abs(p.vx)*dt*.055;
  // checkpoints
  L.cps.forEach((cx,i)=>{if(p.x>=cx&&PV.cp<i+1){PV.cp=i+1;pvSay('Checkpoint '+(i+1)+' / 3');
-  try{snd('coin')}catch(e){}}});
+  pvSnd('pvcp')}});
  // hemliga kistor (en gång per hjälte)
  const d=pvData();
  for(const c of L.chests){if(!d.chests.includes(c.id)&&Math.abs(p.x+14-c.x)<42&&Math.abs(p.y+26-c.y)<60){
@@ -601,7 +654,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
  for(const m of L.mobs){if(m.dead)continue;
   m.x+=m.sp*(m.dir||1)*dt;if(m.x<m.a){m.x=m.a;m.dir=1}if(m.x>m.b){m.x=m.b;m.dir=-1}
   if(Math.abs(p.x+14-m.x)<34&&p.y+p.h>m.y-44&&p.y<m.y){
-   if(p.vy>180&&p.y+p.h<m.y-18){m.dead=1;p.vy=-520;p.jumps=1;pvSay('Trampad!');try{snd('hit')}catch(e){}}
+   if(p.vy>180&&p.y+p.h<m.y-18){m.dead=1;p.vy=-520;p.jumps=1;pvSay('Trampad!');pvSnd('pvstomp')}
    else pvDie('monster')}}
  // mål
  if(p.x>=L.goal&&!PV.done)pvFinish();
@@ -641,7 +694,7 @@ function pvFinish(){PV.done=true;PV.winT=0;const L=PV.level,d=pvData();
  PV.reward={t,isBest,rew,place:PV.place,party:1+Object.keys(PV.peers).length,
   idx:PV.levelIdx,next:PV.levelIdx<9?PV.levelIdx+1:-1,
   unlockedNew:d.unlocked>wasUnlocked,outro:L.outro||[]};
- try{snd('lvl')}catch(e){}try{save()}catch(e){}
+ pvSnd('pvgoal');try{save()}catch(e){}
  pvWriteLB();setTimeout(pvLoadLB,600)}
 function pvDust(x,y,n){const q=typeof GQ==='function'?GQ():1;if(q<1)return;
  for(let i=0;i<n;i++)PV.parts.push({x,y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,t:.5,c:'rgba(220,240,200,'})}

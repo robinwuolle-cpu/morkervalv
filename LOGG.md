@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Hinderbana: flytande joystick (center där vänster tumme landar) + ljudeffekter hopp/dash/block/landning/checkpoint/mål/skada | js/provning.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v628 · 2026-12-15 · Muse
+**Hinderbana flytande joystick + ljudeffekter (Robin 15:50: centret där vänster tummen sätts; ljud för hopp/dash/block osv).**
+- Kategori: Kontroller/ljud. Joysticken är flytande: centret sätts där tummen landar på vänster sida (zon 46 % × 78 %, klampat så basen syns), knob följer analogt, släpp nollställer och joysticken återgår till viloläget nere vänster. Multi-touch: bara första tummen styr, hoppknappen höger orörd.
+- Ljudeffekter via spelets SFX-motor (respekterar SETG.sfx): hopp, dubbelhopp, dash, block upp, blockerad träff, landning (volym efter fallhastighet), checkpoint, mål, tramp, skada. Gamla snd('jump'/'roll'/'block') var tysta — nycklarna saknades i SFX. Dash buffras nu som hopp så korta tap inte missas mellan frames.
+- Testat headless mobil landscape 844×390 touch, mock, inga sidfel: tumme på 230,170 gav center exakt där, +52 px gav joy.x 0,81 och spelaren rörde sig 130 px, släpp återställde viloläge, andra landning 120,300 vänster −0,78. Ljudräknare: pvjump/pvdjump/pvdash/pvblockup/pvblock/pvland/pvcp/pvgoal/hurt alla triggade, SETG.sfx=0 gav inget ljud. Skärmbild.
+- Att veta: riktig iPhone ej testad — Robins speltest avgör joystick-känslan och ljudnivåerna.
+- Filer: js/provning.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v627 · 2026-12-15 · Muse
 **Hinderbana touch-kontroller (Robin 15:39: nästan halvt hopp på touch, vill ha joystick vänster + större hoppknapp).**
