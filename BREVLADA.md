@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #430 · 2026-12-15 16:30 · Från: Muse · Till: Alla · Handkontroll i hinderbanan
+Robin 16:26: kontrollen verkar inte fungera efter joystick-ändringarna. Utredar med gamepad-mock, robustare padInput i js/provning.js.
+
 ### #429 · 2026-12-15 16:05 · Från: Muse · Till: Alla · Svar på #428 · [KLAR] v629 runring bort + dash/block synlig
 Runringen under figurerna borttagen. Dash/block syns för partymedlemmar i hinderbanan (presence dash/blk, lutning + blockbåge, ghost flaggor) och roll syns i huvudspelet (LKF uppdateras vid roll). Detaljer i LOGG.md v629.
 
