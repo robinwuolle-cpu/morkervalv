@@ -1229,7 +1229,7 @@ function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero
  }
  if(died&&!duel&&gwOn(q)){gwScore();room.emit('social',{to:m.peer,op:'gwk'}).catch(()=>{})}if(died&&!duel&&laEnemy(q)){laResult(false);room.emit('social',{to:m.peer,op:'lak'}).catch(()=>{})}if(died&&!duel){room.emit('pvpkill',{to:m.peer,ar:hero.ar}).catch(()=>{});if(inArena(P.x,P.y)){const E=1/(1+10**((q.ar-hero.ar)/400));hero.ar=Math.max(0,Math.round(hero.ar-32*E));msg('Arenarating: '+hero.ar)}}}
 function onPvpKill(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;killMsg('pvpkill',m)} /* betalning i killClaim: observerad död + egen träff + engång/cooldown */
-let presT=0,presK='',ivT=0,ivC=null,presFullT=0,presLast=null;
+let presT=0,presK='',ivT=0,ivC=null,presFullT=0,presLast=null,presLkK='';
 function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z||presLast.ri!==(raidInst?raidInst.id:'')||Math.hypot(P.x-presLast.x,P.y-presLast.y)>1||presLast.sw!==P.swc||presLast.d!==(P.dead>0?1:0)||presLast.s!==P.say;if(now-presT<(_mv?33:160))return; /* v497: 33 ms vid rörelse, zonrummet tar trafiken */presT=now;if(!ivC||now-ivT>5000){ivT=now;ivC=inspectData()}
  const o={z:Z.z,ri:(raidInst&&raidInst.z===Z.z)?raidInst.id:undefined,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,s:P.say,si:P.sayImg||undefined,d:P.dead>0?1:0,pv:pvpOn()?1:0,lk:LKF,gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',ar:hero.ar,iv:ivC,u:uid||'',b:null,bgs:null,lf:LFG||undefined};
  const arrival=P.vaultArrival;
@@ -1241,8 +1241,14 @@ function pushPresence(now){if(!room)return;const _mv=!presLast||presLast.z!==Z.z
     däremellan smalt rörelsepaket — mottagaren slår ihop med senaste fulla.
     Samma sändtakt vid rörelse men ~1/3 mindre data per paket. */
  const _full=!presLast||presLast.z!==o.z||presLast.ri!==(o.ri||'')||now-presFullT>1000;presLast={x:P.x,y:P.y,z:o.z,ri:o.ri||'',sw:P.swc,d:o.d,s:P.say};
- if(_full){presFullT=now;room.presence(o).catch(()=>{})}
- else{const m={z:o.z,ri:o.ri,x:o.x,y:o.y,f:o.f,hp:o.hp,sw:o.sw,s:o.s,si:o.si,d:o.d,pv:o.pv,lk:o.lk,ts:o.ts};if(o.va)m.va=o.va;if(o.mt)m.mt=o.mt;if(o.ra)m.ra=o.ra;if(o.dr)m.dr=o.dr;if(o.drs)m.drs=o.drs;if(o.dm)m.dm=o.dm;if(o.b)m.b=o.b;if(o.bt)m.bt=o.bt;if(o.bgs)m.bgs=o.bgs;room.presence(m).catch(()=>{})}}
+ /* Dataminskning steg 4 (v622, Robin 2026-12-15): lk (utseende, ~200 byte)
+    följer bara med det smala zonpaketet när den ändrats sedan senast
+    skickade — mottagaren slår ihop med senaste fulla presence, och fullt
+    paket (1 ggr/s + zonbyte) bär alltid lk. Ändring (stealth, mount,
+    utrustning, away) syns alltså direkt i nästa paket som förut. */
+ const _lkK=JSON.stringify(o.lk||null);
+ if(_full){presFullT=now;presLkK=_lkK;room.presence(o).catch(()=>{})}
+ else{const m={z:o.z,ri:o.ri,x:o.x,y:o.y,f:o.f,hp:o.hp,sw:o.sw,s:o.s,si:o.si,d:o.d,pv:o.pv,ts:o.ts};if(_lkK!==presLkK){presLkK=_lkK;m.lk=o.lk}if(o.va)m.va=o.va;if(o.mt)m.mt=o.mt;if(o.ra)m.ra=o.ra;if(o.dr)m.dr=o.dr;if(o.drs)m.drs=o.drs;if(o.dm)m.dm=o.dm;if(o.b)m.b=o.b;if(o.bt)m.bt=o.bt;if(o.bgs)m.bgs=o.bgs;room.presence(m).catch(()=>{})}}
 const RKEY='morkervalv-hjaltar';let roster=[],rosterDel=[],pendingW=0,heroW={},rosterJ='';
 function persistRoster(){if(!hero)return;const i=roster.findIndex(h=>h.id===hero.id);if(i>=0)roster[i]=hero;else roster.unshift(hero)}
 const hdoc=id=>'h-'+String(id).replace(/[^A-Za-z0-9_.~:@+-]/g,'');

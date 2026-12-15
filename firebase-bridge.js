@@ -143,7 +143,7 @@ async function boot(){
    try{const ri=window.__ri;if(ri&&data&&typeof data==='object'&&!data.ri&&((data.z&&data.z===ri.z)||['ral','rad','rdmg','drd','drt','drac'].includes(topic)))data=Object.assign({},data,{ri:ri.id})}catch(e){}
    try{if(window.__rtcSend&&window.__rtcSend(topic,data))return}catch(e){}const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
-  presence:async p=>{p=clone(p)||{};if(p.n!==undefined)lastFullPres=p;if(p.lk)lastLk=p.lk;lastPres=Object.assign({},lastFullPres,p);if(!p.va)delete lastPres.va;presQ=p;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
+  presence:async p=>{p=clone(p)||{};if(p.n!==undefined)lastFullPres=p;if(p.lk)lastLk=p.lk;lastPres=Object.assign({},lastFullPres,p);if(!p.va)delete lastPres.va;if(presQ&&presQ.lk&&!p.lk)p.lk=presQ.lk;presQ=p;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   onReconnect:fn=>{reconnectCbs.add(fn);return()=>reconnectCbs.delete(fn)},
   /* Ping (v498): verklig rundtur mot RTDB. En liten skrivning på den egna

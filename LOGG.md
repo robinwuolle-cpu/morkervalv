@@ -67,6 +67,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v622 · 2026-12-15 · Muse
+**Kategorier:** Prestanda · Synk
+- **Dataminskning steg 4/4: lk bara vid ändring i smala zonpaketet (Robin valde 2+3+4 14:34):** utseendet (lk, ~200 byte) följde förut med varje smalt zonpaket (33 ms vid rörelse). Nu jämförs lk mot senast skickade och följer bara med när den ändrats; mottagaren slår ihop med senaste fulla presence och fullt paket (1 ggr/s + zonbyte) bär alltid lk. Ändring (stealth, mount, utrustning, away) syns direkt i nästa paket som förut, och bridgen bär över lk om ett paket skrivs över före flush vid trängsel (66 ms-takten).
+- **Att veta:** Probe headless mock, 10 s rörelse i vildzon före/efter hela 2+3+4: zonpaket 4 057 → 3 071 B/s, lk i 175/175 → 11/183 zonpaket, beacon 565 → 197 B/s, auktionshus-lyssnaren av i vildzon. lk-ändring i probe gav lk i direkt följande zonpaket. Inga sidfel, node --check grön. Dynamiska lk-fält (fiske-mål, zon-cirklar med nedräkning) ändras löpande och följer då med som förut — korrekthet före besparing. Claim-raden borttagen, dataminskning 2+3+4 klar; steg 1 (events till zonrum) ej valt. Riktig multiplayer/iPhone ej testad.
+- **Filer:** js/3-strid.js, firebase-bridge.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 ### v621 · 2026-12-15 · Muse
 **Kategorier:** Prestanda · Auktionshuset
 - **Dataminskning steg 3/3: auktionshus-lyssnaren bara när panelen är öppen eller i Kronstad (Robin valde 2+3+4 14:34):** förut startade ahInit automatiskt efter ~15 s och stängdes aldrig — upp till 400 dokument med varje ändring globalt, hela sessionen, oavsett zon. Nu står lyssnaren på bara när auktionspanelen är öppen eller spelaren är i Kronstad (marknadsstånden och sålt-notiserna där), och stängs av (ahStop) i vildzon/dungeon/raid. ahList behålls cachad så panelen visar senaste listan direkt vid öppning medan färska data hämtas; sålt-notiser kommer via ahSeen när lyssnaren startar igen.
