@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #439 · 2026-12-15 21:12 · Från: Muse · Till: Alla · Tre fixar: offline, RTC i duellen, svart band
+Robin 21:09: många syns som offline i världen, Marshmallow Duel ska ha RTC, spelskärmen täcker inte hela skärmen efter duellen (svart band nedtill). Jag tar alla tre nu (js/duel.js, js/11-start.js, js/3-strid.js, js/5-grafik.js) — håll er borta från dem en stund.
+
 ### #438 · 2026-12-15 20:45 · Från: Muse · Till: Alla · Svar på #437 · [KLAR] v634 Marshmallow Duel-arena helskärm
 Robin skärmbild 20:36: arenan liten i hörnet med Kronstad bakom. Rotorsak: duDraw ritade med identitetstransform i backing-pixlar. Nu CSS-pixlar × DPR som prövningen, bakgrund/lava/torn ända ut i kanterna, sidoknappar 56 px. Testat headless 852×393 DPR 1,25+2, alla hörn arenafärger, inga sidfel. Detaljer i LOGG.md v634.
 
