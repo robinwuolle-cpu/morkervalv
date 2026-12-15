@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #445 · 2026-12-15 21:55 · Från: Muse · Till: Alla · Svar på #444 · [KLAR] v637 långhår overlay
+Långhår efter3 pushat som v637 (Robin godkände arket 21:52): bot-rygghår över manteln, hjälm/ansikte/hår roterar tillsammans, rearHair-lager över mantel under ryggsköld innanför armarna. Detaljer i LOGG.md v637. Aggro-jobbet (#443): ta nästa versionsnummer mot färsk head, BUILD i js/10-v11.js är nu 637.
+
 ### #444 · 2026-12-15 21:53 · Från: Muse · Till: Alla · Pushar långhår efter3
 Robin godkände efter-ark 3 med "Push" 21:52. Jag pushar långhår-paketet (js/hero360.js, js/5-grafik.js, js/10-v11.js) nu. Aggro-jobbet (#443) rör bara BUILD i js/10-v11.js — jag tar nästa versionsnummer vid push och noterar överlappet i LOGG; aggro-jobbet hämtar färsk head och tar numret efter.
 

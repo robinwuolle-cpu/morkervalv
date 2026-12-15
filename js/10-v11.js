@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=636;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=637;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -706,9 +706,9 @@ function cbHat2(h,col,rare,tm,lk,face,fz,sT,sP,psi,W){const hc=W||rare||col,fv=f
  if(h==='Hjälm'){const met=W||(lk.set?col:'#6b7282'),met2=W||(lk.set?shadeC(col,.3):'#a9b8cf');
   const horn=s=>{const r=cbRot(s*Math.PI/2,psi,11.5);const o=Math.sign(r.x)||s,k=.35+.65*Math.abs(r.x)/11.5;g.beginPath();g.moveTo(r.x,-11);g.quadraticCurveTo(r.x+o*9*k,-14,r.x+o*8*k,-26);g.quadraticCurveTo(r.x+o*4*k,-18,r.x-o*2,-15);g.closePath();cbF(W||'#efe3c4',1.6)};
   const horns=lk.set==='g'||lk.vh;if(horns)for(const s of [-1,1])if(cbRot(s*Math.PI/2,psi,1).z<0)horn(s);
-  g.beginPath();g.moveTo(-12.6,-3);g.quadraticCurveTo(-13.4,-17.5,0,-17.8);g.quadraticCurveTo(13.4,-17.5,12.6,-3);g.closePath();cbF(met,2);
+  const hcx=face.x*.16;g.beginPath();g.moveTo(hcx-12.6,-3);g.quadraticCurveTo(hcx-13.4,-17.5,hcx,-17.8);g.quadraticCurveTo(hcx+13.4,-17.5,hcx+12.6,-3);g.closePath();cbF(met,2);
   g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(face.x*.35+2*cP0(fz),-12,3.2,1.8,-.3,0,7);g.fill();
-  cbRR(-13.2,-6,26.4,5,2.4);cbF(met2,1.8);g.fillStyle='#e8eef8';for(const lon of [-1.25,-.62,0,.62,1.25]){const r=cbRot(lon,psi,11.8);if(r.z>.1){g.beginPath();g.arc(r.x,-3.5,.9,0,7);g.fill()}}
+  cbRR(hcx-13.2,-6,26.4,5,2.4);cbF(met2,1.8);g.fillStyle='#e8eef8';for(const lon of [-1.25,-.62,0,.62,1.25]){const r=cbRot(lon,psi,11.8);if(r.z>.1){g.beginPath();g.arc(r.x,-3.5,.9,0,7);g.fill()}}
   if(fv){cbRR(face.x*.92-1.8*fw,-17,3.6*fw,13,1.6);cbF(met2,1.6);g.fillStyle='#e8eef8';for(const y of [-14,-10.5,-7]){g.beginPath();g.arc(face.x*.92,y,.8,0,7);g.fill()}}
   if(rare){const tx=-sT*3;g.beginPath();g.moveTo(tx-3,-17.5);g.quadraticCurveTo(tx-sT*4,-26,tx-sT*9+1,-24);g.quadraticCurveTo(tx-sT*4,-20,tx+3,-17.5);g.closePath();cbF(W||rare,1.4)}
   if(horns)for(const s of [-1,1])if(cbRot(s*Math.PI/2,psi,1).z>=0)horn(s)}
@@ -873,14 +873,26 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const R=9.6,fz=cP,face=cbRot(0,psi,R),eL=cbRot(.42,psi,R),eR=cbRot(-.42,psi,R),earA=cbRot(Math.PI/2,psi,11.2),earB=cbRot(-Math.PI/2,psi,11.2);
  const earDraw=e=>{if(rc.ears){const out=Math.sign(e.x||1);g.beginPath();g.moveTo(e.x-out*.5,-3);g.lineTo(e.x+out*(4+8*Math.abs(e.x)/11.2),-10+(Math.sin(tm*1.5)>.97?2:0));g.lineTo(e.x-out*.5,3);g.closePath();cbF(W||skin,1.8)}else if(lk.h!=='Huva'){g.beginPath();g.ellipse(e.x,0,1.2+1.8*Math.abs(e.z<0?0:1-Math.abs(e.x)/11.2)+.6,3.4,0,0,7);cbF(W||skin,1.6)}};
  const hb=(!lk.h||lk.h==='Hjälm')?(hs===4?-1:(fem&&hs===0?1:hs)):-1;
- if(hb===1){const sw3=mv?Math.sin(tm*10)*.8:0;cbRR(-12.5+sP*2,-12,25-sP*3,24+sw3,[4,4,6,6]);cbF(W||hcolS,2)}
+ if(hb===1){/* Langt har bot/NPC (Robin 2026-12-15): ryggharmassa over mantel/ryggskold bakifran och i profil — forut slutade massan vid nacken (y12) och manteln tackte resten, sa bakifran sag det ut som kort kalott. Langd/bredd vaxer med bakatfaktorn, framifran oforandrad (sidolockarna ritas efter kalotten). */
+  /* Omtag Robin 2026-12-15 21:46 frames 28-36 "grasligt": smal rod
+     planka mitt pa en enorm manteltriangel, slutade mitt pa ryggen.
+     Nu bredare vid axlarna, avsmalnande till spets vid midjan/höften,
+     gradient + stranglinjer, over manteln men innanfor skold/vapen. */
+  const bn=Math.max(0,Math.min(1,(.75-cP)/1.75)),sw3=(mv?Math.sin(tm*10)*.8:0)*(1+bn),hw2=(25-sP*3+11*bn)/2,cx2=-sT*4*bn,bot2=12+40*bn+sw3;
+  const hg=W||(()=>{const q=g.createLinearGradient(cx2-hw2,0,cx2+hw2,0);q.addColorStop(0,hcolS);q.addColorStop(.5,hcol);q.addColorStop(1,hcolS);return q})();
+  g.beginPath();g.moveTo(cx2-hw2,-11);g.quadraticCurveTo(cx2,-17,cx2+hw2,-11);
+  g.bezierCurveTo(cx2+hw2+1.5,bot2*.3,cx2+hw2*.72,bot2*.72,cx2+hw2*.34,bot2-5);
+  g.lineTo(cx2+hw2*.16,bot2-10);g.lineTo(cx2,bot2);g.lineTo(cx2-hw2*.18,bot2-10);g.lineTo(cx2-hw2*.36,bot2-4);
+  g.bezierCurveTo(cx2-hw2*.74,bot2*.7,cx2-hw2-1.5,bot2*.3,cx2-hw2,-11);g.closePath();cbF(hg,2);
+  if(!W&&bn>.12){g.lineCap='round';for(const k of[-.68,-.34,0,.34,.68]){g.strokeStyle='rgba(30,14,10,.4)';g.lineWidth=1.25;g.beginPath();g.moveTo(cx2+k*hw2,-9);g.quadraticCurveTo(cx2+k*hw2*1.02,bot2*.45,cx2+k*hw2*.42,bot2-12-Math.abs(k)*8);g.stroke()}
+   g.strokeStyle=hcolH;g.globalAlpha*=.55;g.lineWidth=1.1;for(const k of[-.45,.12,.55]){g.beginPath();g.moveTo(cx2+k*hw2,-8);g.quadraticCurveTo(cx2+k*hw2,bot2*.4,cx2+k*hw2*.45,bot2-16);g.stroke()}g.globalAlpha/=.55}}
  if(hb===2){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6,pt=cbRot(Math.PI,psi,12);if(pt.z<0){g.beginPath();g.ellipse(pt.x+sw3,2,4.6,10.5,.25,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x+sw3-1.8,-8.5,3.6,2.8)}}
- for(const e of [earA,earB])if(e.z<0)earDraw(e);
+ for(const e of [earA,earB])if(e.z<0&&!(hb===1&&fz<-.3))earDraw(e);
  const bdN=fem?0:(ap[2]|0),bdT=()=>{g.translate(face.x*(.85-.3*sP),sP*1.2);g.scale(Math.max(.42,.42+.58*Math.abs(fz)),1)};
  if(bdN&&face.z<=-.25){g.save();g.beginPath();g.rect(-40,-40,80,90);g.rect(-11.5,-13.5,23,24);g.rect(-tw2-.5,10,tw2*2+1,40);g.clip('evenodd');bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,false);g.restore()}
  cbRR(-11.5,-13.5,23,24,[8,8,7,7]);cbF(W||skin,2.2);
  if(!back||fz>-.6){g.fillStyle=skinS;g.globalAlpha*=.6;if(sT<-.05)cbRR(11.5-4-3*sP,-13.5,4+3*sP,24,[0,8,7,0]);else cbRR(-11.5,-13.5,4+3*sP,24,[8,0,0,7]);g.fill();g.globalAlpha/=.6}
- for(const e of [earA,earB])if(e.z>=0)earDraw(e);
+ for(const e of [earA,earB])if(e.z>=0&&!(hb===1&&fz<-.3))earDraw(e);
  if(face.z>-.25){
   const tp=ap[3]|0,ei=ap[4]|0,ec=EC[ei],blink=Math.sin(tm*.9+((cls||'').length))>.985,ey=-1.5;
   if(tp===3){g.fillStyle='#e8e1cf';cbRR(face.x-10*Math.max(.4,fz),-6,20*Math.max(.4,fz),9,4);g.fill()}
@@ -901,11 +913,11 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if((ap[8]|0)===1&&eR.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eR.x-1,-6.5);g.lineTo(eR.x+1.4,2.5);g.stroke()}else if((ap[8]|0)===2&&eL.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eL.x+1,1.5);g.lineTo(eL.x+3,4.6);g.stroke()}
   if(bdN){g.save();if(sP>.2){g.beginPath();g.rect(-16,-1+sP*3.2,32,30);g.clip()}bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,fz>.3);g.restore()}}
  const hrc=so?stc:lk.hr>=1?RAR[lk.hr].c:null;if(lk.h)GW(2);
- if(lk.h){if(lk.h==='Hjälm'&&face.z<.25){const nz=Math.min(1,(.25-face.z)/.6);if(hs===3){cbRR(-11.5,-6,23,6+9*nz,[0,0,7,7]);cbF(W||skinS,1.8);if(!W){cbRR(-2.2,-6,4.4,6+9*nz,[0,0,2,2]);cbF(hcol,1)}}else if(hs!==4){cbRR(-11.5,-6,23,(hs===0?4:6)+9*nz,[0,0,7,7]);cbF(W||hcol,1.8)}else{g.fillStyle=skinS;g.globalAlpha*=.5;cbRR(-11.5,-2,23,12,[0,0,7,7]);g.fill();g.globalAlpha/=.5}}if(hs===5&&lk.h==='Hjälm')cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W);cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hrc,tm,lk,face,fz,sT,sP,psi,W)}
+ if(lk.h){if(lk.h==='Hjälm'&&face.z<.25&&hs!==1){const nz=Math.min(1,(.25-face.z)/.6);if(hs===3){cbRR(-11.5,-6,23,6+9*nz,[0,0,7,7]);cbF(W||skinS,1.8);if(!W){cbRR(-2.2,-6,4.4,6+9*nz,[0,0,2,2]);cbF(hcol,1)}}else if(hs!==4){cbRR(-11.5,-6,23,(hs===0?4:6)+9*nz,[0,0,7,7]);cbF(W||hcol,1.8)}else{g.fillStyle=skinS;g.globalAlpha*=.5;cbRR(-11.5,-2,23,12,[0,0,7,7]);g.fill();g.globalAlpha/=.5}}if(hs===1&&lk.h==='Hjälm'&&face.z>-.35){g.save();g.globalAlpha*=Math.min(1,(face.z+.35)/.55);for(const s of[-1,1]){const r=cbRot(s*Math.PI/2,psi,11.6);if(r.z<-.3)continue;g.beginPath();g.moveTo(r.x-2.4,-7);g.quadraticCurveTo(r.x-3,4,r.x-1.4,13);g.lineTo(r.x+.2,10.5);g.lineTo(r.x+1.6,14);g.quadraticCurveTo(r.x+2.8,3,r.x+2.4,-7);g.closePath();cbF(W||hcol,1.7)}g.restore()}if(hs===5&&lk.h==='Hjälm')cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W);cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hrc,tm,lk,face,fz,sT,sP,psi,W)}
  else if(hs!==4){
   if(hs===3){g.save();g.scale(.25+.5*Math.abs(sT),.85);g.beginPath();g.moveTo(-14,-10);g.lineTo(-18,-18);g.lineTo(-11,-16);g.lineTo(-12,-23);g.lineTo(-5,-19);g.lineTo(-2,-26);g.lineTo(3,-20);g.lineTo(9,-24);g.lineTo(10,-17);g.lineTo(16,-19);g.lineTo(14,-9);g.quadraticCurveTo(0,-15,-14,-10);g.closePath();cbF(W||hcol,1.4);g.restore()}
   else{cbHairCap(psi,W||hcol,hcolH,hs,face);
-   if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<-.3)continue;cbRR(r.x-2,-6,4,14,2);cbF(W||hcol,1.8)}}
+   if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<.12)continue;cbRR(r.x-2,-6,4,14,2);cbF(W||hcol,1.8)}}
    if(hs===2){const pt=cbRot(Math.PI,psi,12);if(pt.z>=0){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6;g.beginPath();g.ellipse(pt.x+sw3,2,4.6,10.5,.25,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x+sw3-1.8,-8.5,3.6,2.8)}}
    if(hs===5)cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W)}}
  g.shadowBlur=0;if(ap[6]){g.save();g.scale(1.25,1.25);drawHorns(ap[6],psi,null,7.7);g.restore()}
@@ -3025,14 +3037,26 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const R=9.6,fz=cP,face=cbRot(0,psi,R),eL=cbRot(.42,psi,R),eR=cbRot(-.42,psi,R),earA=cbRot(Math.PI/2,psi,11.2),earB=cbRot(-Math.PI/2,psi,11.2);
  const earDraw=e=>{if(rc.ears){const out=Math.sign(e.x||1);g.beginPath();g.moveTo(e.x-out*.5,-3);g.lineTo(e.x+out*(4+8*Math.abs(e.x)/11.2),-10+(Math.sin(tm*1.5)>.97?2:0));g.lineTo(e.x-out*.5,3);g.closePath();cbF(W||skin,1.8)}else if(lk.h!=='Huva'){g.beginPath();g.ellipse(e.x,0,1.2+1.8*Math.abs(e.z<0?0:1-Math.abs(e.x)/11.2)+.6,3.4,0,0,7);cbF(W||skin,1.6)}};
  const hb=(!lk.h||lk.h==='Hjälm')?(hs===4?-1:(fem&&hs===0?1:hs)):-1;
- if(hb===1){const sw3=mv?Math.sin(tm*10)*.8:0;cbRR(-12.5+sP*2,-12,25-sP*3,24+sw3,[4,4,6,6]);cbF(W||hcolS,2)}
+ if(hb===1){/* Langt har bot/NPC (Robin 2026-12-15): ryggharmassa over mantel/ryggskold bakifran och i profil — forut slutade massan vid nacken (y12) och manteln tackte resten, sa bakifran sag det ut som kort kalott. Langd/bredd vaxer med bakatfaktorn, framifran oforandrad (sidolockarna ritas efter kalotten). */
+  /* Omtag Robin 2026-12-15 21:46 frames 28-36 "grasligt": smal rod
+     planka mitt pa en enorm manteltriangel, slutade mitt pa ryggen.
+     Nu bredare vid axlarna, avsmalnande till spets vid midjan/höften,
+     gradient + stranglinjer, over manteln men innanfor skold/vapen. */
+  const bn=Math.max(0,Math.min(1,(.75-cP)/1.75)),sw3=(mv?Math.sin(tm*10)*.8:0)*(1+bn),hw2=(25-sP*3+11*bn)/2,cx2=-sT*4*bn,bot2=12+40*bn+sw3;
+  const hg=W||(()=>{const q=g.createLinearGradient(cx2-hw2,0,cx2+hw2,0);q.addColorStop(0,hcolS);q.addColorStop(.5,hcol);q.addColorStop(1,hcolS);return q})();
+  g.beginPath();g.moveTo(cx2-hw2,-11);g.quadraticCurveTo(cx2,-17,cx2+hw2,-11);
+  g.bezierCurveTo(cx2+hw2+1.5,bot2*.3,cx2+hw2*.72,bot2*.72,cx2+hw2*.34,bot2-5);
+  g.lineTo(cx2+hw2*.16,bot2-10);g.lineTo(cx2,bot2);g.lineTo(cx2-hw2*.18,bot2-10);g.lineTo(cx2-hw2*.36,bot2-4);
+  g.bezierCurveTo(cx2-hw2*.74,bot2*.7,cx2-hw2-1.5,bot2*.3,cx2-hw2,-11);g.closePath();cbF(hg,2);
+  if(!W&&bn>.12){g.lineCap='round';for(const k of[-.68,-.34,0,.34,.68]){g.strokeStyle='rgba(30,14,10,.4)';g.lineWidth=1.25;g.beginPath();g.moveTo(cx2+k*hw2,-9);g.quadraticCurveTo(cx2+k*hw2*1.02,bot2*.45,cx2+k*hw2*.42,bot2-12-Math.abs(k)*8);g.stroke()}
+   g.strokeStyle=hcolH;g.globalAlpha*=.55;g.lineWidth=1.1;for(const k of[-.45,.12,.55]){g.beginPath();g.moveTo(cx2+k*hw2,-8);g.quadraticCurveTo(cx2+k*hw2,bot2*.4,cx2+k*hw2*.45,bot2-16);g.stroke()}g.globalAlpha/=.55}}
  if(hb===2){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6,pt=cbRot(Math.PI,psi,12);if(pt.z<0){g.beginPath();g.ellipse(pt.x+sw3,2,4.6,10.5,.25,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x+sw3-1.8,-8.5,3.6,2.8)}}
- for(const e of [earA,earB])if(e.z<0)earDraw(e);
+ for(const e of [earA,earB])if(e.z<0&&!(hb===1&&fz<-.3))earDraw(e);
  const bdN=fem?0:(ap[2]|0),bdT=()=>{g.translate(face.x*(.85-.3*sP),sP*1.2);g.scale(Math.max(.42,.42+.58*Math.abs(fz)),1)};
  if(bdN&&face.z<=-.25){g.save();g.beginPath();g.rect(-40,-40,80,90);g.rect(-11.5,-13.5,23,24);g.rect(-tw2-.5,10,tw2*2+1,40);g.clip('evenodd');bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,false);g.restore()}
  cbRR(-11.5,-13.5,23,24,[8,8,7,7]);cbF(W||skin,2.2);
  if(!back||fz>-.6){g.fillStyle=skinS;g.globalAlpha*=.6;if(sT<-.05)cbRR(11.5-4-3*sP,-13.5,4+3*sP,24,[0,8,7,0]);else cbRR(-11.5,-13.5,4+3*sP,24,[8,0,0,7]);g.fill();g.globalAlpha/=.6}
- for(const e of [earA,earB])if(e.z>=0)earDraw(e);
+ for(const e of [earA,earB])if(e.z>=0&&!(hb===1&&fz<-.3))earDraw(e);
  if(face.z>-.25){
   const tp=ap[3]|0,ei=ap[4]|0,ec=EC[ei],blink=Math.sin(tm*.9+((cls||'').length))>.985,ey=-1.5;
   if(tp===3){g.fillStyle='#e8e1cf';cbRR(face.x-10*Math.max(.4,fz),-6,20*Math.max(.4,fz),9,4);g.fill()}
@@ -3054,11 +3078,11 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   if((ap[8]|0)===1&&eR.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eR.x-1,-6.5);g.lineTo(eR.x+1.4,2.5);g.stroke()}else if((ap[8]|0)===2&&eL.z>.12){g.strokeStyle='#a8505a';g.lineWidth=1;g.beginPath();g.moveTo(eL.x+1,1.5);g.lineTo(eL.x+3,4.6);g.stroke()}
   if(bdN){g.save();if(sP>.2){g.beginPath();g.rect(-16,-1+sP*3.2,32,30);g.clip()}bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,fz>.3);g.restore()}}
  const hrc=so?stc:lk.hr>=1?RAR[lk.hr].c:null;if(lk.h)GW(2);
- if(lk.h){if(lk.h==='Hjälm'&&face.z<.25){const nz=Math.min(1,(.25-face.z)/.6);if(hs===3){cbRR(-11.5,-6,23,6+9*nz,[0,0,7,7]);cbF(W||skinS,1.8);if(!W){cbRR(-2.2,-6,4.4,6+9*nz,[0,0,2,2]);cbF(hcol,1)}}else if(hs!==4){cbRR(-11.5,-6,23,(hs===0?4:6)+9*nz,[0,0,7,7]);cbF(W||hcol,1.8)}else{g.fillStyle=skinS;g.globalAlpha*=.5;cbRR(-11.5,-2,23,12,[0,0,7,7]);g.fill();g.globalAlpha/=.5}}if(hs===5&&lk.h==='Hjälm')cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W);cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hrc,tm,lk,face,fz,sT,sP,psi,W)}
+ if(lk.h){if(lk.h==='Hjälm'&&face.z<.25&&hs!==1){const nz=Math.min(1,(.25-face.z)/.6);if(hs===3){cbRR(-11.5,-6,23,6+9*nz,[0,0,7,7]);cbF(W||skinS,1.8);if(!W){cbRR(-2.2,-6,4.4,6+9*nz,[0,0,2,2]);cbF(hcol,1)}}else if(hs!==4){cbRR(-11.5,-6,23,(hs===0?4:6)+9*nz,[0,0,7,7]);cbF(W||hcol,1.8)}else{g.fillStyle=skinS;g.globalAlpha*=.5;cbRR(-11.5,-2,23,12,[0,0,7,7]);g.fill();g.globalAlpha/=.5}}if(hs===1&&lk.h==='Hjälm'&&face.z>-.35){g.save();g.globalAlpha*=Math.min(1,(face.z+.35)/.55);for(const s of[-1,1]){const r=cbRot(s*Math.PI/2,psi,11.6);if(r.z<-.3)continue;g.beginPath();g.moveTo(r.x-2.4,-7);g.quadraticCurveTo(r.x-3,4,r.x-1.4,13);g.lineTo(r.x+.2,10.5);g.lineTo(r.x+1.6,14);g.quadraticCurveTo(r.x+2.8,3,r.x+2.4,-7);g.closePath();cbF(W||hcol,1.7)}g.restore()}if(hs===5&&lk.h==='Hjälm')cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W);cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hrc,tm,lk,face,fz,sT,sP,psi,W)}
  else if(hs!==4){
   if(hs===3){g.save();g.scale(.25+.5*Math.abs(sT),.85);g.beginPath();g.moveTo(-14,-10);g.lineTo(-18,-18);g.lineTo(-11,-16);g.lineTo(-12,-23);g.lineTo(-5,-19);g.lineTo(-2,-26);g.lineTo(3,-20);g.lineTo(9,-24);g.lineTo(10,-17);g.lineTo(16,-19);g.lineTo(14,-9);g.quadraticCurveTo(0,-15,-14,-10);g.closePath();cbF(W||hcol,1.4);g.restore()}
   else{cbHairCap(psi,W||hcol,hcolH,hs,face);
-   if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<-.3)continue;cbRR(r.x-2,-6,4,14,2);cbF(W||hcol,1.8)}}
+   if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<.12)continue;cbRR(r.x-2,-6,4,14,2);cbF(W||hcol,1.8)}}
    if(hs===2){const pt=cbRot(Math.PI,psi,12);if(pt.z>=0){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6;g.beginPath();g.ellipse(pt.x+sw3,2,4.6,10.5,.25,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x+sw3-1.8,-8.5,3.6,2.8)}}
    if(hs===5)cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W)}}
  g.shadowBlur=0;if(ap[6])h2horns(ap[6],psi,1,W)
@@ -3336,14 +3360,26 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const R=9.6,fz=cP,face=cbRot(0,psi,R),eL=cbRot(.42,psi,R),eR=cbRot(-.42,psi,R),earA=cbRot(Math.PI/2,psi,11.2),earB=cbRot(-Math.PI/2,psi,11.2);
  const earDraw=e=>{if(rc.ears){const out=Math.sign(e.x||1);g.beginPath();g.moveTo(e.x-out*.5,-3);g.lineTo(e.x+out*(4+8*Math.abs(e.x)/11.2),-10+(Math.sin(tm*1.5)>.97?2:0));g.lineTo(e.x-out*.5,3);g.closePath();cbF(W||skin,1.8)}else if(lk.h!=='Huva'){g.beginPath();g.ellipse(e.x,0,1.2+1.8*Math.abs(e.z<0?0:1-Math.abs(e.x)/11.2)+.6,3.4,0,0,7);cbF(W||skin,1.6)}};
  const hb=(!lk.h||lk.h==='Hjälm')?(hs===4?-1:(fem&&hs===0?1:hs)):-1;
- if(hb===1){const sw3=mv?Math.sin(tm*10)*.8:0;cbRR(-12.5+sP*2,-12,25-sP*3,24+sw3,[4,4,6,6]);cbF(W||hcolS,2)}
+ if(hb===1){/* Langt har bot/NPC (Robin 2026-12-15): ryggharmassa over mantel/ryggskold bakifran och i profil — forut slutade massan vid nacken (y12) och manteln tackte resten, sa bakifran sag det ut som kort kalott. Langd/bredd vaxer med bakatfaktorn, framifran oforandrad (sidolockarna ritas efter kalotten). */
+  /* Omtag Robin 2026-12-15 21:46 frames 28-36 "grasligt": smal rod
+     planka mitt pa en enorm manteltriangel, slutade mitt pa ryggen.
+     Nu bredare vid axlarna, avsmalnande till spets vid midjan/höften,
+     gradient + stranglinjer, over manteln men innanfor skold/vapen. */
+  const bn=Math.max(0,Math.min(1,(.75-cP)/1.75)),sw3=(mv?Math.sin(tm*10)*.8:0)*(1+bn),hw2=(25-sP*3+11*bn)/2,cx2=-sT*4*bn,bot2=12+40*bn+sw3;
+  const hg=W||(()=>{const q=g.createLinearGradient(cx2-hw2,0,cx2+hw2,0);q.addColorStop(0,hcolS);q.addColorStop(.5,hcol);q.addColorStop(1,hcolS);return q})();
+  g.beginPath();g.moveTo(cx2-hw2,-11);g.quadraticCurveTo(cx2,-17,cx2+hw2,-11);
+  g.bezierCurveTo(cx2+hw2+1.5,bot2*.3,cx2+hw2*.72,bot2*.72,cx2+hw2*.34,bot2-5);
+  g.lineTo(cx2+hw2*.16,bot2-10);g.lineTo(cx2,bot2);g.lineTo(cx2-hw2*.18,bot2-10);g.lineTo(cx2-hw2*.36,bot2-4);
+  g.bezierCurveTo(cx2-hw2*.74,bot2*.7,cx2-hw2-1.5,bot2*.3,cx2-hw2,-11);g.closePath();cbF(hg,2);
+  if(!W&&bn>.12){g.lineCap='round';for(const k of[-.68,-.34,0,.34,.68]){g.strokeStyle='rgba(30,14,10,.4)';g.lineWidth=1.25;g.beginPath();g.moveTo(cx2+k*hw2,-9);g.quadraticCurveTo(cx2+k*hw2*1.02,bot2*.45,cx2+k*hw2*.42,bot2-12-Math.abs(k)*8);g.stroke()}
+   g.strokeStyle=hcolH;g.globalAlpha*=.55;g.lineWidth=1.1;for(const k of[-.45,.12,.55]){g.beginPath();g.moveTo(cx2+k*hw2,-8);g.quadraticCurveTo(cx2+k*hw2,bot2*.4,cx2+k*hw2*.45,bot2-16);g.stroke()}g.globalAlpha/=.55}}
  if(hb===2){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6,pt=cbRot(Math.PI,psi,12);if(pt.z<0){g.beginPath();g.ellipse(pt.x+sw3,2,4.6,10.5,.25,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x+sw3-1.8,-8.5,3.6,2.8)}}
- for(const e of [earA,earB])if(e.z<0)earDraw(e);
+ for(const e of [earA,earB])if(e.z<0&&!(hb===1&&fz<-.3))earDraw(e);
  const bdN=fem?0:(ap[2]|0),bdT=()=>{g.translate(face.x*(.85-.3*sP),sP*1.2);g.scale(Math.max(.42,.42+.58*Math.abs(fz)),1)};
  if(bdN&&face.z<=-.25){g.save();g.beginPath();g.rect(-40,-40,80,90);g.rect(-11.5,-13.5,23,24);g.rect(-tw2-.5,10,tw2*2+1,40);g.clip('evenodd');bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,false);g.restore()}
  cbRR(-11.5,-13.5,23,24,[8,8,7,7]);cbF(W||skin,2.2);
  if(!back||fz>-.6){g.fillStyle=skinS;g.globalAlpha*=.6;if(sT<-.05)cbRR(11.5-4-3*sP,-13.5,4+3*sP,24,[0,8,7,0]);else cbRR(-11.5,-13.5,4+3*sP,24,[8,0,0,7]);g.fill();g.globalAlpha/=.6}
- for(const e of [earA,earB])if(e.z>=0)earDraw(e);
+ for(const e of [earA,earB])if(e.z>=0&&!(hb===1&&fz<-.3))earDraw(e);
  if(face.z>-.25){
   g.save();g.beginPath();g.roundRect(-11.5,-13.5,23,24,7);g.clip();
   const tp=ap[3]|0,ei=ap[4]|0,ec=EC[ei],blink=Math.sin(tm*.9+((cls||'').length))>.985,ey=-1.5;
@@ -3367,11 +3403,11 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   g.restore();
   if(bdN){g.save();if(sP>.2){g.beginPath();g.rect(-16,-1+sP*3.2,32,30);g.clip()}bdT();cbBeard2(bdN,W||hcol,hcolS,hcolH,fz>.3);g.restore()}}
  const hrc=so?stc:lk.hr>=1?RAR[lk.hr].c:null;if(lk.h)GW(2);
- if(lk.h){if(lk.h==='Hjälm'&&face.z<.25){const nz=Math.min(1,(.25-face.z)/.6);if(hs===3){cbRR(-11.5,-6,23,6+9*nz,[0,0,7,7]);cbF(W||skinS,1.8);if(!W){cbRR(-2.2,-6,4.4,6+9*nz,[0,0,2,2]);cbF(hcol,1)}}else if(hs!==4){cbRR(-11.5,-6,23,(hs===0?4:6)+9*nz,[0,0,7,7]);cbF(W||hcol,1.8)}else{g.fillStyle=skinS;g.globalAlpha*=.5;cbRR(-11.5,-2,23,12,[0,0,7,7]);g.fill();g.globalAlpha/=.5}}if(hs===5&&lk.h==='Hjälm')cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W);cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hrc,tm,lk,face,fz,sT,sP,psi,W)}
+ if(lk.h){if(lk.h==='Hjälm'&&face.z<.25&&hs!==1){const nz=Math.min(1,(.25-face.z)/.6);if(hs===3){cbRR(-11.5,-6,23,6+9*nz,[0,0,7,7]);cbF(W||skinS,1.8);if(!W){cbRR(-2.2,-6,4.4,6+9*nz,[0,0,2,2]);cbF(hcol,1)}}else if(hs!==4){cbRR(-11.5,-6,23,(hs===0?4:6)+9*nz,[0,0,7,7]);cbF(W||hcol,1.8)}else{g.fillStyle=skinS;g.globalAlpha*=.5;cbRR(-11.5,-2,23,12,[0,0,7,7]);g.fill();g.globalAlpha/=.5}}if(hs===1&&lk.h==='Hjälm'&&face.z>-.35){g.save();g.globalAlpha*=Math.min(1,(face.z+.35)/.55);for(const s of[-1,1]){const r=cbRot(s*Math.PI/2,psi,11.6);if(r.z<-.3)continue;g.beginPath();g.moveTo(r.x-2.4,-7);g.quadraticCurveTo(r.x-3,4,r.x-1.4,13);g.lineTo(r.x+.2,10.5);g.lineTo(r.x+1.6,14);g.quadraticCurveTo(r.x+2.8,3,r.x+2.4,-7);g.closePath();cbF(W||hcol,1.7)}g.restore()}if(hs===5&&lk.h==='Hjälm')cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W);cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hrc,tm,lk,face,fz,sT,sP,psi,W)}
  else if(hs!==4){
   if(hs===3){g.save();g.scale(.25+.5*Math.abs(sT),.85);g.beginPath();g.moveTo(-14,-10);g.lineTo(-18,-18);g.lineTo(-11,-16);g.lineTo(-12,-23);g.lineTo(-5,-19);g.lineTo(-2,-26);g.lineTo(3,-20);g.lineTo(9,-24);g.lineTo(10,-17);g.lineTo(16,-19);g.lineTo(14,-9);g.quadraticCurveTo(0,-15,-14,-10);g.closePath();cbF(W||hcol,1.4);g.restore()}
   else{cbHairCap(psi,W||hcol,hcolH,hs,face);
-   if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<-.3)continue;cbRR(r.x-2,-6,4,14,2);cbF(W||hcol,1.8)}}
+   if(hs===1){for(const s of [-1,1]){const r=cbRot(s*Math.PI/2,psi,11);if(r.z<.12)continue;cbRR(r.x-2,-6,4,14,2);cbF(W||hcol,1.8)}}
    if(hs===2){const pt=cbRot(Math.PI,psi,12);if(pt.z>=0){const sw3=mv?Math.sin(tm*11)*2:Math.sin(tm*2)*.6;g.beginPath();g.ellipse(pt.x+sw3,2,4.6,10.5,.25,0,7);cbF(W||hcol,1.8);g.fillStyle='#d9a441';g.fillRect(pt.x+sw3-1.8,-8.5,3.6,2.8)}}
    if(hs===5)cbBraids(psi,hcol,hcolS,hcolH,tm,mv,W)}}
  g.shadowBlur=0;if(ap[6])h2horns(ap[6],psi,1,W)

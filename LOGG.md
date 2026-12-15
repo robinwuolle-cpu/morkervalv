@@ -31,7 +31,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
 | Muse | Höj bot-tankens aggro (threat/auto-Hån/startthreat) | js/11-start.js, js/10-v11.js (BUILD) | 2026-12-15 |
-| Muse | Långhår overlay efter3 (Robin godkände 21:52) | js/hero360.js, js/5-grafik.js, js/10-v11.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -68,6 +67,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v637 · 2026-12-15 · Muse
+**Långhår overlay (Robin 21:25, efter-ark 3 godkänt 21:52).**
+- Bot/NPC: långt hår faller nu över mantel/ryggsköld bakifrån och i profil (alla tre figurkopior), bredare vid axlarna och avsmalnande till spets vid höften med gradient + stränglinjer; sidolockar/öron dolda i bakre halvan.
+- Hjälm: ansikte/hår/hjälm vrider sig tillsammans — ansiktsytan smalnar vid vändning, sidolockar projicerade från var sin sida under hjälmen, inget ansikte/hud eller hårband bakifrån (frames 11-18 rent hår under hjälmen).
+- Overlay bakifrån: nytt rearHair-lager — håret över manteln, under ryggsköld/vapen och innanför armarna; lockarket smalare/kortare/avsmalnande med spetsar vid midjan, tornsköld smalare bakifrån vid långt hår så taggarna hamnar innanför hårfallet.
+- **Att veta:** tre omtag efter Robins frame-kommentarer (1-10 ansiktet snurrade inte med håret, 11-18 fel overlay, 28-36 bot bakifrån); efter-ark 3 + animation 360 granskade cell för cell och godkända av Robin före push. Headless mock, inga sidfel, node --check grön. Riktig iPhone/multiplayer ej testad — Robins speltest avgör. Överlapp: aggro-jobbet (#443) har js/10-v11.js (BUILD) claimad parallellt; denna version tog v637 och aggro-jobbet tar nästa nummer mot färsk head.
+- Filer: js/hero360.js, js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v636 · 2026-12-15 · Muse
 **Marshmallow-map som originalet (Robin 21:17 med originalbild: stänger och plattformar i nivåer).**

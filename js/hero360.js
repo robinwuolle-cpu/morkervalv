@@ -25,12 +25,17 @@ function model(ap,skin,lk,a,step,blend,closed,hurt,attacking){
 function locks(a,t){
  const s=sin(a),c=cos(a),style=ap[0]|0;
  if(style!==1&&style!==2)return;
- g.save();g.translate(-s*(style===1?4:14),-49);
- g.rotate(.05*sin(t*2)+blend*.13*sin(step-.6)+s*.18);
+ g.save();g.translate(-s*(style===1?3:14),-49);
+ g.rotate(.05*sin(t*2)+blend*.13*sin(step-.6)+s*.09);
  const brown=grad(-15,0,13,22,...tones);
  if(style===1){
-  g.scale(.8+.12*Math.abs(c),.9);
-  path('M-15 -4 Q-16 14 -21 25 L-16 23 L-12 30 L-8 24 Q-4 29 1 31 L4 25 L11 29 L12 23 L20 26 Q15 14 15 -4 Q0 -15 -15 -4Z',brown);
+  /* Bakifran smalare + avsmalnande + kortare (Robin 2026-12-15 21:46
+     frames 11-18: bred gardin over hela kroppen, armar/skold dolda).
+     Harfallet ligger over manteln men innanfor axlar/armar och under
+     ryggutrustningen (rearHair-lagret i 5-grafik), spetsarna vid midjan. */
+  const rear=ease((-c-.05)/.75);
+  g.scale((.8+.12*Math.abs(c))*(1-.34*rear),.9-.16*rear);
+  path('M-15 -4 Q-16 10 -17 20 L-12 18 L-9 26 L-5 20 Q0 26 4 21 L8 27 L11 19 L16 22 Q15 10 15 -4 Q0 -15 -15 -4Z',brown);
   for(let i=-2;i<=2;i++){
    g.save();g.translate(i*5,0);
    path('M0 5 Q3 19 -1 25',null,'#3b2119aa',1.1);
@@ -134,11 +139,26 @@ function beard(s,c,t){
 }
 function head(a,t){
  const style=lk.h?4:ap[0]|0,bare=style===3||style===4;
+ const helmLong=lk.h==='Hjälm'&&!lk.dawnHelm&&(ap[0]|0)===1;
  const s=sin(a),c=cos(a);
  g.save();g.translate(s*1.1,0);g.rotate(s*.025+sin(step)*blend*.019);
  const hair=grad(-17,-18,14,9,...tones);
  // Bakre hårmassan och öronen har samma mittpunkt vid hela varvet.
- if(bare){
+ if(helmLong){
+  /* Harbaksida under hjalmen (Robin 2026-12-15 frames 1-18): huvudet
+     var barhuvat (style=4) sa ansiktsytan ritades full bredd statiskt
+     och bara ogonen gled — ansiktet snurrade inte med haret. Nu ar
+     huvudformen harfargad ned till axlarna och ansiktsytan nedan
+     smalnar/vrider sig som utan hjalm; bakifran ar hela huvudet har
+     som flyter ihop med lockarket over ryggen, inget separat band. */
+  /* Avsmalnande nedat + stranglinjer: forut rektangulart block ned
+     till axlarna som skar tvarsover ryggskolden (frames 11-18). */
+  path('M-16.5 -6 Q-18 -18 -8 -20 Q0 -21.5 9 -20 Q18 -17 16.5 -5 Q15.5 6 11 14 L7.5 10.5 L4 16 L0 11.5 L-4 16.5 L-7.5 11 L-11 15 Q-15.5 6 -16.5 -6Z',hair);
+  if(c<-.2){g.save();g.globalAlpha*=ease((-c-.2)/.6);
+   for(const k of[-9,-4.5,0,4.5,9])path('M'+k+' -8 Q'+(k*1.08)+' 4 '+(k*.82)+' 13',null,'#2f181655',1.05);
+   for(const k of[-6.5,2,7])path('M'+k+' -7 Q'+(k*1.05)+' 2 '+(k*.85)+' 10',null,'#e0924d33',.9);
+   g.restore()}
+ }else if(bare){
   g.beginPath();g.roundRect(-16,-17,32,30,[15,15,10,10]);
   paint(grad(-14,-4,12,10,dark,skin,light));
   oval(-6,-12,4,1.6,'#ffffff50');
@@ -148,11 +168,35 @@ function head(a,t){
   if(side*s>.18||c<-.55)continue;
   oval(x,3,2.9,3.8,skin,ink,1.3);oval(x,3,1.4,1.9,'#c38365')
  }
+ /* Sidolockar under hjalmen, projicerade fran var sin sida (longitude
+    +-1.5) som flatorna: nara locken foljer kinden runt, bortre locken
+    ritas fore ansiktet och tacks av huvudet nar den vrider sig bakom,
+    i profil syns bara nara locken vid orat/kaken. Forut satt bada
+    symmetriskt fast vid +-14.6 oavsett vinkel (Robin frames 1-10).
+    Hjalmen (ritad efter face()) tacker topparna. */
+ const helmLock=layer=>{
+  if(!helmLong||c<=-.45)return;
+  for(const sd of[-1,1]){
+   const ang=a+sd*1.5,z=cos(ang);
+   if(layer<0!==z<0)continue;
+   const x=15.2*sin(ang),w=2.5+1.5*Math.abs(sin(ang));
+   const tip=x+(x<0?-1:1)*1.1-s*1.6;
+   g.save();g.globalAlpha*=ease((z+.38)/.5)*ease((c+.45)/.6);
+   g.beginPath();g.moveTo(x-w,-9);
+   g.quadraticCurveTo(x-w-1,4,tip-w*.55,17);g.lineTo(tip,13.8);g.lineTo(tip+w*.6,18.6);
+   g.quadraticCurveTo(x+w+.8,5,x+w,-9);g.quadraticCurveTo(x,-12.8,x-w,-9);g.closePath();
+   paint(hair,ink,1.45);
+   g.beginPath();g.moveTo(x-w*.25,-6);g.quadraticCurveTo(x-w*.4,5,tip-w*.15,14);
+   paint(null,'#2f181655',.95);
+   g.restore();
+  }
+ };
+ helmLock(-1);
  // Ansiktsytan blir smalare när kinden vrids bort.
  const f=ease((c+.54)/1.36),left=-16+32*(1-f)*Math.max(0,s),right=16+32*(1-f)*Math.min(0,s);
- if(bare||c>-.54){
+ if((bare&&!helmLong)||c>-.54){
   g.save();g.beginPath();g.roundRect(-16,bare?-17:-14,32,bare?30:27,[13,13,10,10]);g.clip();
-  if(!bare){g.beginPath();g.rect(left,-15,right-left,30);g.clip();
+  if(!bare||helmLong){g.beginPath();g.rect(left,-15,right-left,30);g.clip();
   g.fillStyle=grad(-14,-4,12,10,dark,skin,light);g.fillRect(-18,-16,36,32)}
   const nose=s*15.25;
   if(ap[3]===3)oval(s*8,6,12,6,'#efe6d3');
@@ -160,7 +204,7 @@ function head(a,t){
   if(ap[3]===2)line(nose,-12,nose,2,'#5ab0ff',2.2);
   if(ap[8]===1)line(14*sin(a+.35)-2,-5,14*sin(a+.35)+2,6,'#a8505a',1.3);
   for(let side of [-1,1]){
-   const ang=a+side*.39,vis=ease((cos(ang)+.07)/.48);if(!vis)continue;
+   const ang=a+side*.39,vis=ease(cos(ang)/.38);if(!vis)continue;
    const ex=sin(ang)*14.4;
    g.save();g.translate(ex,1);g.scale(vis*(.73+.27*cos(ang)),1);
    oval(0,4.2,3,1.35,'#eb816844');
@@ -178,6 +222,7 @@ function head(a,t){
   g.save();g.beginPath();g.roundRect(-16,bare?-17:-14,32,bare?30:27,[13,13,10,10]);g.clip();
   g.strokeStyle=ink;g.lineWidth=2.7;g.beginPath();if(!bare){g.roundRect(-16,-14,32,27,[13,13,10,10]);g.stroke()}g.restore()
  }
+ helmLock(1);
  beard(s,c,t);
  if(bare){
   if(style===3){
@@ -218,6 +263,9 @@ function head(a,t){
  g.restore()
 }
 return {
+ rearHair(t){
+  if(style===1&&cos(a)<0&&!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm')){g.save();g.translate(0,52);locks(a,t);g.restore()}
+ },
  behind(t){
   /* Langt har och hastsvans bakom kroppen i framre halvan. Bakifran
      ritas bada i face() over mantel/ryggskold, som pannluggen redan
@@ -236,7 +284,9 @@ return {
      Hastsvansen behaller gamla ordningen: svansen + guldknappen ska ligga
      over huvudharet bakifran, annars forsvinner fastet bakom huvudet. */
   const rearLocks=cos(a)<0&&!lk.dawnHelm&&(!lk.h||lk.h==='Hjälm');
-  if(rearLocks&&style===1){g.save();g.translate(0,52);locks(a,t);g.restore()}
+  /* Langt har bakifran ritas i rearHair() fore armar/axelskydd/
+     ryggutrustning (5-grafik) — har over mantel, under skold/vapen.
+     Har i face() lag det over allt som en gardin (Robin frames 11-18). */
   head(a,t);
   if(hurt>0){g.save();g.globalAlpha*=.28;oval(0,-2,16,15,'#fff');g.restore()}
   if(rearLocks&&style===2){g.save();g.translate(0,46);locks(a,t);g.restore()}

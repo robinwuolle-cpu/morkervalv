@@ -919,7 +919,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   g.translate(x+(ex-x)*.28+L*reach,y+(ey-y)*.28-3);
   g.scale(L,1);
   g.rotate(.09*depth-.12*forwardX+(lk.pb?.12*forwardX:0));
-  if(lk.sh===2)g.scale(.72,.72);
+  if(lk.sh===2)g.scale(hs===1&&depth<0?.54:.72,.72); /* langt har bakifran: tornskoldens taggar innanfor harfallet */
   g.transform(face,-normalX*.10,0,.96,0,0);
   if(Math.abs(rim)>.2){
    g.save();
@@ -998,7 +998,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
- const backEquipment=()=>{if(phone||stow<.5)return;/* inga vapen i mobilposen (Robin 07:54): tacker ridning (stow=1) och stow-blendens avklingning nar posen startar */const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(dual){g.save();g.translate(bx+dx*.55,-36);g.rotate(Math.atan2(dy,-dx)-sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon('Dolk',wr2,{...lk,wf:lk.d2f},tm,c,gearFlash);g.restore();}if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*.74*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ const backEquipment=()=>{if(phone||stow<.5)return;/* inga vapen i mobilposen (Robin 07:54): tacker ridning (stow=1) och stow-blendens avklingning nar posen startar */const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(dual){g.save();g.translate(bx+dx*.55,-36);g.rotate(Math.atan2(dy,-dx)-sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon('Dolk',wr2,{...lk,wf:lk.d2f},tm,c,gearFlash);g.restore();}if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*(hs===1&&depth<0?.52:.74)*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
  /* Ryggutrustning (Robin 2026-12-13): när vapen/sköld sitter på ryggen ritas BÅDA
     armarna före torson — framifrån täcker bröstet armen (bara delen utanför
     silhuetten syns), bakifrån ritas ryggutrustningen efter torso+armar så skölden
@@ -1077,6 +1077,10 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  }
  g.restore();
  drawCape(capeOverBody);
+ /* Langt har bakifran: over manteln, under armar/axelskydd/
+    ryggskold+vapen (Robin 2026-12-15 21:46 frames 11-18 fel overlay:
+    harfallet lag over allt). Samma huvudtransform som face() nedan. */
+ if(depth<0){g.save();g.translate(0,headY);g.scale(L/width360,1/.9);model.rearHair(tm);g.restore()}
  if(depth<0)tail360(); /* svansen over manteln bakifran, annars dold av den */
  /* Svärd bakom kroppen också (Robin 2026-12-13 14:06, frames 41-56):
     omritningen här lade svärdet över torso+mantel igen (bara bakom
@@ -1121,7 +1125,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   GW(2);const hc=so?stc:lk.hr>=1?RAR[lk.hr].c:null;
   const yaw=Math.atan2(sv,depth),face=cbRot(0,yaw,11);
   g.save();g.translate(0,lk.h==='Hjälm'?-1.4:lk.h==='Huva'?.2:1.7);g.scale(lk.h==='Huva'?.72:.88,lk.h==='Huva'?.76:.84);
-  if(lk.h==='Hjälm'&&back){const bandH=hs===1||hs===2||hs===5?12:hs===0?7:9;cbRR(-11.5,-6,23,bandH,[0,0,7,7]);cbF(gearFlash||(hs===3||hs===4?skinS:hcol),1.5);
+  if(lk.h==='Hjälm'&&back&&hs!==1){const bandH=hs===2||hs===5?12:hs===0?7:9;cbRR(-11.5,-6,23,bandH,[0,0,7,7]);cbF(gearFlash||(hs===3||hs===4?skinS:hcol),1.5);
    if(hs===3&&!gearFlash){cbRR(-2.2,-6,4.4,bandH,[0,0,2,2]);cbF(hcol,1)}}
   cbHat2(lk.h,so?so.a:lk.h==='Huva'?'#3a3036':'#5b3fa8',hc,tm,lk,face,Math.abs(depth),sv,sv,yaw,gearFlash);
   g.restore()
