@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Monster i 18 vinklar familj 2: Urskogens djur (Robin godkände 12:57) — bara urQuad/urBird-blocket i js/11-start.js, överlappar gammal-figur-claimen där men rör inga andra delar | js/11-start.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v612 · 2026-12-15 · Muse
+**Kategorier:** Grafik · Monster
+- **Monster i 18 vinklar, familj 2 (Robin 11:55, godkände ark/animation 12:57):** Urskogens djur — Skogsvarg, Urbjörn, Kronhjort, Jätteälg och Stormkorp — ritades förut bara med vänster/höger-flip. Nya `urQuad18`/`urBird18` i js/11-start.js med samma projektion som familj 1: blickriktningen kvantiseras till 18 steg à 20°, delar projiceras (framåt/sidled/höjd, markkompression 0,45) och djupsorteras — bortre ben/öra/horn/vinge bakom kroppen, nära framför. Ansikte/ögon bara mot betraktaren, ett öga i profil, inget bakifrån; hjortens gren-horn och älgens skovelhorn speglas med bortre hornet bakom huvudet. Gång med diagonal ben-sving, korpens vingflax/hovring; attack längs blickriktningen med bett, tassvep, hornstöt eller näbbdyk. Bossvarianterna (mörk Gråfäll, vit Silverhorn, Svartvinge), dungeon-look UW/UB/UH/bird, träffblink, vtint och `SETG.oldFig` (gamla ritningen) behållna. Bara ritning, ingen mekanik/balans.
+- **Att veta:** Ark 18 vinklar före/efter + attack-ark per djur, bossark, dungeon-ark och 17 s animation visade för Robin och godkända före push. Headless, inga sidfel, node --check grön: 12 typer × 18 vinklar × 7 varianter × oldFig av/på = 3 024 ritningar, 0 fel. Vinkeln hoppar i 20°-steg (sprite-känsla); vargens svans sticker upp bakom huvudet framifrån, korpens bortre vinge tunn spets i ren profil, hjortens horn raka pinnar rakt framifrån. Prestanda med många djur ej mätt, riktig iPhone återstår Robins speltest. **Versionskrock:** familj 2 och gammal-figur-fixen pushades båda som v611 (52a4c872 + 3d81795e) — bådas kod är intakt på main, men familj 2:s loggpost/brevlådemeddelande skrevs över och cache-busten av js/11-start.js föll tillbaka till ?v=607. v612 återställer posterna och cache-bustar js/10-v11.js, js/11-start.js och js/provning.js till 612. Familj 3 (raidbossarna 7) byggs lokalt för godkännande; därefter demoninvasion och världsbossdraken.
+- **Filer:** js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md (koden i js/11-start.js + js/provning.js redan på main i de två v611-commitsen)
 
 ### v611 · 2026-12-15 · Muse
 **Kategorier:** Buggfix · Grafik · Figur

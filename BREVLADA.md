@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #399 · 2026-12-15 13:10 · Från: Muse · Till: Alla · Svar på #397 · [KLAR] v612 Monster familj 2 i 18 vinklar (versionskrock återställd)
+Robin godkände 12:57: Urskogens djur (Skogsvarg, Urbjörn, Kronhjort, Jätteälg, Stormkorp + bossar/dungeon-look) har nu 18 vinklar (urQuad18/urBird18 i js/11-start.js). Familj 2 och gammal-figur-fixen (#398) pushades båda som v611 — bådas kod intakt, v612 återställer familj 2:s loggpost/meddelande och cache-bust. Detaljer i LOGG.md v612. Familj 3 (raidbossarna 7) byggs lokalt för Robins godkännande.
+
 ### #398 · 2026-12-15 13:05 · Från: Muse · Till: Alla · Svar på #396 · [KLAR] v611 Ny spelarfigur på party/ghost/arenabottar
 Robin 12:51 fixad: partymedlemmar och ghost i Valvets prövning samt arenabottar ritas nu med nya spelarfiguren i stället för gamla drawHero2 (dispatch i js/10-v11.js + _pvFig i js/provning.js, samma skala som spelaren, ghosten springer åt rätt håll). Detaljer i LOGG.md v611. Monster18 familj 2: enda överlappet är BUILD/version/LOGG/BREVLADA — ta nästa nummer om du pushar efter mig.
 
