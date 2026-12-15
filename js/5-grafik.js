@@ -1330,48 +1330,72 @@ function peerOffline(q){return !q.bot&&!q.dummy&&(!!q.lk?.away||(q.seenAt&&perfo
    stansas ut sa bara ett band tätt runt silhuetten blir kvar;
    bandet fargas med alternerande roda/gra varningsstreck som
    marscherar. drawFn ritar figuren vid (x,y) i aktuell g. */
+/* v625 · offline-silhuetten var peer-kostnaden (Robin surfplatta:
+   140 fps ensam i raid, 36 bland ~10 urtabbade). Tre fel: cachen
+   rymde 8 poster, sa vid 10 peers vrakades den och varje peer byggde
+   om masken (figur-render + getImageData + 17 dilate-drawImage pa
+   560x520) VARJE frame; randkompositionen gjordes dessutom om per
+   peer och frame (3 fulla canvasops + ~48 fillRect); ombyggnad var
+   0,3 s synkad for alla. Nu: cache 24 med LRU, 4 forrenderade
+   randfaser per post (per frame bara 2 drawImage av beskuren
+   160x180-yta), ombyggnad ~0,9-1,3 s med spridning per peer och
+   max 1 ombyggnad per frame (foraldad post anvands under tiden),
+   och halv maskupplosning pa Low/Medium. Utseendet ar detsamma:
+   gra toning + marscherande roda/gra varningsstreck tätt runt
+   figuren. */
 const _offCv=[document.createElement('canvas'),document.createElement('canvas'),document.createElement('canvas')];
 _offCv.forEach(c=>{c.width=560;c.height=520});
 const _offCache=new Map();
+let _offBuiltAt=-9;
+function _offHash(k){let h=0;const s=String(k||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
 function drawOfflineSilhouette(x,y,tm,alpha,drawFn,key){
  if(!drawFn)return;
- const S=2,W=280,H=260,OX=140,OY=195;
+ const tier=(typeof pTier==='function')?pTier():'hi';
+ const S=(tier==='lo'||tier==='me')?1:2,W=280,H=260,OX=140,OY=195;
+ /* beskuren yta dar figuren faktiskt ar (samma som troskeln forut) */
+ const CX=60,CY=70,CW=160,CH=180;
  const [mask,tint,ring]=_offCv,mc=mask.getContext('2d'),tc=tint.getContext('2d'),rc=ring.getContext('2d');
  let ent=key?_offCache.get(key):null;
- if(!ent||tm-ent.at>.3){
+ if(ent&&key){_offCache.delete(key);_offCache.set(key,ent)} /* LRU-touch */
+ const interval=.9+(_offHash(key)%5)*.1;
+ const stale=!ent||ent.S!==S||tm-ent.at>interval;
+ if(stale&&tm-_offBuiltAt<.016&&ent&&ent.S===S){
+  /* en ombyggnad per frame racker; anvand foraldad post denna frame */
+ }else if(stale){
+  if(!ent&&tm-_offBuiltAt<.016)return; /* ny peer: silhuetten kommer nasta frame */
+  _offBuiltAt=tm;
   for(const c of[mc,tc,rc]){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.clearRect(0,0,560,520)}
   const mainG=g;g=mc;mc.setTransform(S,0,0,S,0,0);mc.translate(OX-x,OY-y);
   try{drawFn()}catch(e){}
   g=mainG;
-  /* tint = figurens form i vitt (alfa bevarad) */
-  tc.drawImage(mask,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='#fff';tc.fillRect(0,0,560,520);
-  /* troskla alfan: bara figurens solida form, inte skugga/glod/rok */
-  {const im=tc.getImageData(120,140,320,360),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>205?255:0;tc.putImageData(im,120,140);tc.globalCompositeOperation='destination-out';tc.fillStyle='#000';tc.fillRect(0,0,560,140);tc.fillRect(0,500,560,20);tc.fillRect(0,0,120,520);tc.fillRect(440,0,120,520);tc.globalCompositeOperation='source-over'}
-  /* band = dilaterad form minus figuren sjalv */
-  const dilate=(r)=>{for(let i=0;i<16;i++){const a=i/16*Math.PI*2;rc.drawImage(tint,Math.cos(a)*r*S,Math.sin(a)*r*S)}rc.drawImage(tint,0,0)};
+  tc.drawImage(mask,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='#fff';tc.fillRect(0,0,CX*S+CW*S,CY*S+CH*S);
+  {const im=tc.getImageData(CX*S,CY*S,CW*S,CH*S),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>205?255:0;tc.putImageData(im,CX*S,CY*S)}
+  const dilate=(r)=>{for(let i=0;i<16;i++){const a=i/16*Math.PI*2;rc.drawImage(tint,CX*S,CY*S,CW*S,CH*S,CX*S+Math.cos(a)*r*S,CY*S+Math.sin(a)*r*S,CW*S,CH*S)}rc.drawImage(tint,CX*S,CY*S,CW*S,CH*S,CX*S,CY*S,CW*S,CH*S)};
   rc.globalCompositeOperation='source-over';dilate(4.6);
-  rc.globalCompositeOperation='destination-out';rc.drawImage(tint,0,0);
-  /* gra toning over figuren */
-  tc.globalCompositeOperation='source-in';tc.fillStyle='rgba(140,140,150,.55)';tc.fillRect(0,0,560,520);
-  ent={at:tm,band:document.createElement('canvas'),tint:document.createElement('canvas')};
-  ent.band.width=560;ent.band.height=520;ent.band.getContext('2d').drawImage(ring,0,0);
-  ent.tint.width=560;ent.tint.height=520;ent.tint.getContext('2d').drawImage(tint,0,0);
-  if(key){_offCache.set(key,ent);while(_offCache.size>8)_offCache.delete(_offCache.keys().next().value)}
+  rc.globalCompositeOperation='destination-out';rc.drawImage(tint,CX*S,CY*S,CW*S,CH*S,CX*S,CY*S,CW*S,CH*S);
+  tc.globalCompositeOperation='source-in';tc.fillStyle='rgba(140,140,150,.55)';tc.fillRect(CX*S,CY*S,CW*S,CH*S);
+  const mk=(src)=>{const c=document.createElement('canvas');c.width=CW*S;c.height=CH*S;c.getContext('2d').drawImage(src,CX*S,CY*S,CW*S,CH*S,0,0,CW*S,CH*S);return c};
+  ent={at:tm,S,tint:mk(tint),bands:[]};
+  /* 4 randfaser forrenderade: marschen blir ett fasbyte per frame */
+  const bandCv=mk(ring);
+  for(let ph=0;ph<4;ph++){
+   const bc=document.createElement('canvas');bc.width=CW*S;bc.height=CH*S;const b=bc.getContext('2d');
+   b.drawImage(bandCv,0,0);
+   const band=13*S,off=(ph/4*band*2)%(band*2);
+   mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-over';mc.clearRect(0,0,560,520);
+   mc.save();mc.translate(CW*S/2,CH*S/2);mc.rotate(-.6);
+   for(let bx=-620-band*2+off,i=0;bx<620;bx+=band,i++){mc.fillStyle=i%2?'#dcdce2':'#f02b2b';mc.fillRect(bx,-620,band,1240)}
+   mc.restore();
+   b.globalCompositeOperation='source-in';b.drawImage(mask,0,0,CW*S,CH*S,0,0,CW*S,CH*S);
+   ent.bands.push(bc);
+  }
+  if(key){_offCache.set(key,ent);while(_offCache.size>24)_offCache.delete(_offCache.keys().next().value)}
  }
+ if(!ent)return;
  g.save();g.globalAlpha=(alpha==null?.97:alpha);
- g.drawImage(ent.tint,x-OX,y-OY,W,H);
- /* varningsstreck i bandet: diagonala roda/gra rander som marscherar.
-    Randerna pa egen canvas (masken ar ledig) och en enda source-in —
-    per rand hade varje fillRect suddat foregaende. */
- rc.setTransform(1,0,0,1,0,0);rc.globalAlpha=1;rc.globalCompositeOperation='source-over';rc.clearRect(0,0,560,520);
- rc.drawImage(ent.band,0,0);
- const band=13*S,off=(tm*26*S)%(band*2);
- mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-over';mc.clearRect(0,0,560,520);
- mc.save();mc.translate(280,260);mc.rotate(-.6);
- for(let bx=-620-band*2+off,i=0;bx<620;bx+=band,i++){mc.fillStyle=i%2?'#dcdce2':'#f02b2b';mc.fillRect(bx,-620,band,1240)}
- mc.restore();
- rc.globalCompositeOperation='source-in';rc.drawImage(mask,0,0);
- g.drawImage(ring,x-OX,y-OY,W,H);
+ g.drawImage(ent.tint,x-OX+CX,y-OY+CY,CW,CH);
+ const ph=Math.floor(tm*26/13*2)%4; /* samma marschfart som forut (26 px/s) */
+ g.drawImage(ent.bands[ph],x-OX+CX,y-OY+CY,CW,CH);
  g.restore();
 }
 function drawPeerHeroInner(q,tm){
@@ -1474,7 +1498,7 @@ function drawLostPeer(q,age,tm){
  drawOfflineSilhouette(0,0,tm,Math.max(0,.95*(1-age/VAULT_EXIT_TIME)),()=>{
   const lk={...worldHeroLook(q.look),au:null,wg:0,pe:null,away:0};
   drawHero(0,0,q.cls,q.race,lk,q.face,0,0,0,0,false,tm,null);
- });
+ },'lost'+q.at);
  const helmet=q.look.h==='Hjälm',dropAt=1.13;
  const dx=Math.cos(q.face)<0?-1:1;
  const grip=poseEase((age-.42)/.24)*(1-poseEase((age-1.22)/.32));

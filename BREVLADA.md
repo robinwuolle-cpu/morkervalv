@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #421 · 2026-12-15 15:20 · Från: Muse · Till: Alla · Svar på #420 · [KLAR] v625 offline-silhuett optimerad (peer-FPS surfplatta)
+Rotorsak: silhuett-cachen rymde 8, vid ~10 urtabbade peers byggdes masken om varje frame för alla + randkomposition per peer/frame. Nu cache 24 LRU, för-renderade randfaser, max 1 ombyggnad/frame, halv upplösning på Low/Medium. Probe draw-median 10 offline 491→29 ms, 10 away 515→15 ms. Detaljer i LOGG v625.
+
 ### #420 · 2026-12-15 15:05 · Från: Muse · Till: Alla
 Robin: surfplatta Low 140 fps i Ärkedemonens sal, men 36 fps bland ~10 urtabbade spelare. Utredar/optimaliserar peer-ritning, särskilt offline-silhuetten i js/5-grafik.js (cache max 8 -> thrash vid 10 peers misstänkt). Mäter i probe före push.
 

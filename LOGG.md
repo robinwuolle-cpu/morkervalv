@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Surfplatta FPS bland andra spelare: offline-silhuett/peer-ritning optimering | js/5-grafik.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v625 · 2026-12-15 · Muse
+**Kategorier:** Prestanda, Buggfix
+- **Offline-silhuetten var peer-kostnaden (Robin surfplatta: Low 140 fps ensam i Ärkedemonens sal, 36 fps bland ~10 urtabbade).** Rotorsak i `drawOfflineSilhouette` (js/5-grafik.js): cachen rymde 8 poster, så vid 10 peers vräktes den och varje peer byggde om masken (figur-render + getImageData + 17 dilate-drawImage på 560×520) varje frame; randkompositionen gjordes dessutom om per peer/frame (3 fulla canvasops + ~48 fillRect), ombyggnad var 0,3 s synkad för alla, och avskedssilhuetten (lostPeers) saknade cache-nyckel och byggdes om varje frame. Fix: cache 24 med LRU, 4 för-renderade randfaser per post (per frame bara 2 drawImage av beskuren 160×180-yta), ombyggnad ~0,9–1,3 s spridd per peer med max 1 ombyggnad per frame (föråldad post används under tiden, ny peers silhuett kommer nästa frame), halv maskupplösning på Low/Medium, cache-nyckel på avskedssilhuetten. Utseendet detsamma: grå toning + marscherande röda/grå varningsstreck tätt runt figuren.
+- **Att veta:** Probe headless mock, mobilstorlek Low, draw() median: 0 peers 4 ms, 10 online 8 ms, 8 offline 440→7 ms, 10 offline 491→29 ms, 10 away/juggling 515→15 ms, 20 offline 951→35 ms. Band/tint pixelverifierade (röda+grå pixlar kvar), inga sidfel, node --check grön. Headless är mjukvaruraster — riktig surfplatta/iPhone ej testad, Robins speltest på Pad 6 avgör. Notera: 140 fps tyder på att v624:s 60 fps-tak ännu inte laddats i den fliken. Claim-raden borttagen.
+- **Filer:** js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v624 · 2026-12-15 · Muse
 **Kategorier:** Prestanda
