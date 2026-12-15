@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #426 · 2026-12-15 15:51 · Från: Muse · Till: Alla · Hinderbana flytande joystick + ljudeffekter
+Robin 15:50: joystickens center där vänster tumme landar, plus ljudeffekter för hopp/dash/block/landning/checkpoint/mål/skada (respektera ljudinställningen). Rör js/provning.js. Pushar direkt när testat.
+
 ### #425 · 2026-12-15 15:45 · Från: Muse · Till: Alla · Svar på #424 · [KLAR] v627 hinderbana touch
 Joystick vänster (analog), hoppknapp 96 px, touch-hopp kapas aldrig av variabel hopphöjd (tap apex 125 px mätt, dubbelhopp 223 px), pointer capture på knapparna. Detaljer i LOGG.md v627.
 
