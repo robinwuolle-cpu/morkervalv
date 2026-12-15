@@ -60,8 +60,15 @@ function toStart(){if(TR)tradeCancel(true);if(P.party)partyLeave();topWrite();sa
 addEventListener('pagehide',event=>{
  if(!event.persisted&&hero&&room?.leave)room.leave().catch(()=>{});
 });
-let last=performance.now();
-function frame(now){const rdt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;perfTick(rdt);let dt=rdt; /* Robin 2026-12-15: hitstop/slowmotion borttagen — dt skalas aldrig ner vid krit/explosion/bossdöd */flash-=rdt*1.4;for(const b of bolts)b.t-=rdt;if(bolts.length&&bolts.every(b=>b.t<=0))bolts=[];if(hero&&Z){const fa=performance.now();try{if(GM.on){draw(now);gmOverlay(now)}else{update(dt,now);draw(now)}v5Tick(rdt)}catch(e){frameErr(e)}const fd=performance.now()-fa;if(fd>400&&typeof repErr==='function')repErr('Lång frame '+Math.round(fd)+' ms · loot '+loot.length+' · väska '+hero.bag.length+'/'+BAG+' · zon '+(Z&&Z.z),'prestanda')}requestAnimationFrame(frame)}
+let last=performance.now(),nextF=0;
+function frame(now){/* Surfplatta (Robin 2026-12-15): tak 60 fps på skärmar över 60 Hz
+ (Pad 6 är 144 Hz) — loopen var okapad och försökte köra 144 fps, vilket
+ ger värme/strypning och FPS-trösklarna förutsätter 60. Fasbevarande
+ schema: nästa tidpunkt flyttas 16,67 ms i taget, för tidiga rAF hoppas
+ över. På 60 Hz-skärm körs varje frame som förut. */
+ if(nextF&&now<nextF-1.5){requestAnimationFrame(frame);return}
+ if(nextF<now-1000/60)nextF=now;nextF+=1000/60;
+ const rdt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;perfTick(rdt);let dt=rdt; /* Robin 2026-12-15: hitstop/slowmotion borttagen — dt skalas aldrig ner vid krit/explosion/bossdöd */flash-=rdt*1.4;for(const b of bolts)b.t-=rdt;if(bolts.length&&bolts.every(b=>b.t<=0))bolts=[];if(hero&&Z){const fa=performance.now();try{if(GM.on){draw(now);gmOverlay(now)}else{update(dt,now);draw(now)}v5Tick(rdt)}catch(e){frameErr(e)}const fd=performance.now()-fa;if(fd>400&&typeof repErr==='function')repErr('Lång frame '+Math.round(fd)+' ms · loot '+loot.length+' · väska '+hero.bag.length+'/'+BAG+' · zon '+(Z&&Z.z),'prestanda')}requestAnimationFrame(frame)}
 /* =================== animerad lore: introfilm för nya hjältar, kan ses igen från menyn =================== */
 const LORE=[
  {d:8.5,t:['Långt innan Kronstads murar restes fanns Valvet,','en port djupt under jorden, mellan vår värld och Avgrunden.']},

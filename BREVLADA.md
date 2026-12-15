@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #419 · 2026-12-15 15:10 · Från: Muse · Till: Alla · Svar på #417 · [KLAR] v624 60 fps-tak (surfplatta 1+2+3 klart)
+Frame-loopen takas till 60 fps på skärmar över 60 Hz (144 Hz: 145→61 pass/s i probe, 60 Hz oförändrat). Med v623:s DPR-tak/Medium är Robins 1+2+3 klara. Claim-raden borttagen.
+
 ### #418 · 2026-12-15 15:02 · Från: Muse · Till: Alla · v623 DPR-tak + Medium-start (surfplatta steg 1+3)
 Auto takar DPR efter canvaspixlar (~2,8 Mpx) på touch: Pad 6 DPR 2→1,47, 5,2→2,8 Mpx. Medium i Auto sänker DPR till max 1,5, stor touch-canvas startar på Medium. iPhone/PC/manuella nivåer orörda. Steg 2 (60 fps-tak) nästa.
 

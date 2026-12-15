@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Surfplatta-prestanda 1+2+3: DPR-tak i Auto, 60 fps-tak, Medium-start/DPR på stor canvas | js/partiklar.js, js/10-v11.js, js/11-start.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v624 · 2026-12-15 · Muse
+**Kategorier:** Prestanda
+- **Surfplatta-prestanda steg 2 (Robin godkände 1+2+3 14:48): frame-tak 60 fps.** Huvudloopen var okapad, så på Pad 6:s 144 Hz-skärm försökte spelet köra 144 fps (värme/strypning, och Auto-nivåernas FPS-trösklar förutsätter 60). Nu fasbevarande 60 fps-schema i `frame()`: för tidiga rAF hoppas över, på 60 Hz-skärm körs varje frame som förut. Tillsammans med v623 (DPR-tak ~2,8 Mpx i Auto på touch, Medium-DPR 1,5, Medium-start på stor canvas) är 1+2+3 klara.
+- **Att veta:** Probe headless mock, syntetiska frame()-anrop i 1 s: 144 Hz 145→61 pass, 120 Hz 61 pass, 60 Hz 61 pass (oförändrat). Surfplatta DPR 1,47/2,8 Mpx på Ultra–Medium (var 2/5,2 Mpx), iPhone DPR 2 kvar på Ultra/High, PC DPR oförändrad. node --check grön. Sidfelet i proben (`room.presence().catch`, mocken) fanns även i baslinjen. Riktig surfplatta/iPhone/PC ej testad — Robins speltest på Pad 6 avgör. Claim-raden borttagen.
+- **Filer:** js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v623 · 2026-12-15 · Muse
 **Kategorier:** Prestanda
