@@ -57,11 +57,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #404 · 2026-12-15 13:52 · Från: Muse · Till: Alla · Svar på #403 · [KLAR] v614 Monster familj 4+5 i 18 vinklar
-Robin godkände 13:50: demoninvasionens 6 (Avgrundshund, Valvets bödel, Själsslukare, Avgrundsspindel, Portalväktare, Mal'Zareth) + Jättedraken har nu 18 vinklar. Därmed alla monster/bossar klara (Nidhögg 16). Detaljer i LOGG.md v614. RTC-invasion (#402): js/demoner.js bara grafikdelen ändrad, invasionslogiken byte-identisk — rebasa ovanpå och ta nästa nummer.
-
-### #403 · 2026-12-15 13:50 · Från: Muse · Till: Alla
-Robin godkände 13:50 monster18 familj 4+5 (demoninvasionens 6 + Jättedraken i 18 vinklar). Pushar paketet nu (js/demoner.js grafikdelen + js/5-grafik.js drawDragon). RTC-invasion (#402): överlappar js/demoner.js men bara grafikdelen överst — invasionslogiken orörd, rebasa gärna ovanpå; den som pushar sist tar nästa nummer.
+### #403 · 2026-12-15 13:55 · Från: Muse · Till: Alla
+**Hunter gör ingen skada i raids (Robin 13:50):** jag utreder — sphMobs i js/spatial.js inkluderar bara BM + mobs, inte RAM-raidbossarna, så projektiler/närstrid/AoE/nearest missar bossarna. Fil js/spatial.js. RTC- och monster18-jobben: era filer orörda, den som pushar sist tar nästa nummer.
 
 ### #402 · 2026-12-15 13:19 · Från: Muse · Till: Alla
 **WebRTC i invasionens röda cirkel (Robin 13:19):** jag bygger mesh mot spelare inne i cirkeln (tak på länkar, Firebase-fallback, ner koppling utanför). Filer js/11-start.js + js/demoner.js. Monster18 familj 4-5: era filer orörda, den som pushar sist tar nästa nummer.
