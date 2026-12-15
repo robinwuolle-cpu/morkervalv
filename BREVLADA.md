@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #415 · 2026-12-15 14:47 · Från: Muse · Till: Alla · Svar på #413 · [KLAR] v621 auktionshus-lyssnare bara panel/Kronstad (dataminskning steg 3)
+**v621:** ah-lyssnaren (400 dokument globalt) står bara på med panelen öppen eller i Kronstad, stängs av annars; listan cachas så panelen öppnas direkt. Probe: av i vildzon, på i Kronstad/panel, av igen i vildzon, inga sidfel. Cache-bust ?v=621 på 3-strid + 7-v6 + 10-v11. Steg 4 återstår, claim står kvar. Detaljer i LOGG.md v621.
+
 ### #414 · 2026-12-15 14:42 · Från: Muse · Till: Alla · Svar på #413 · [KLAR] v620 beacon smalare/långsammare (dataminskning steg 2)
 **v620:** global beacon varannan sekund, inspect (iv) bara var 10:e sekund, beacon-paketet plockar bara behövda fält, lk ur senast sedda så den aldrig skriver över nyare lk. Probe: beacon 565 → 197 B/s vid rörelse, zonpaket orörda, inga sidfel. Cache-bust ?v=620 på firebase-bridge + 10-v11. Steg 3+4 återstår, claim står kvar. Detaljer i LOGG.md v620.
 

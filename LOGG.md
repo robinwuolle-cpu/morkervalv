@@ -67,6 +67,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v621 · 2026-12-15 · Muse
+**Kategorier:** Prestanda · Auktionshuset
+- **Dataminskning steg 3/3: auktionshus-lyssnaren bara när panelen är öppen eller i Kronstad (Robin valde 2+3+4 14:34):** förut startade ahInit automatiskt efter ~15 s och stängdes aldrig — upp till 400 dokument med varje ändring globalt, hela sessionen, oavsett zon. Nu står lyssnaren på bara när auktionspanelen är öppen eller spelaren är i Kronstad (marknadsstånden och sålt-notiserna där), och stängs av (ahStop) i vildzon/dungeon/raid. ahList behålls cachad så panelen visar senaste listan direkt vid öppning medan färska data hämtas; sålt-notiser kommer via ahSeen när lyssnaren startar igen.
+- **Att veta:** Probe headless mock före/efter: ahUnsub på överallt förut (vildzon/Kronstad/panel), efter av i vildzon, på i Kronstad och med panelen öppen, av igen tillbaka i vildzon. Inga sidfel, node --check grön. Pris: sålt-notis och marknadsstånd uppdateras först när man kommer till Kronstad eller öppnar panelen. Claim-raden står kvar — steg 4 (lk bara vid ändring) återstår. Riktig multiplayer/iPhone ej testad.
+- **Filer:** js/3-strid.js, js/7-v6.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 ### v620 · 2026-12-15 · Muse
 **Kategorier:** Prestanda · Synk
 - **Dataminskning steg 2/3: global beacon smalare och långsammare (Robin valde 2+3+4 14:34):** beacon i rooms/main skrivs nu varannan sekund i stället för 2 ggr/s, och inspect-data (iv, utrustningslistan) följer bara med var 10:e sekund i stället för varje sekund. Beacon-paketet plockar bara fälten online-lista/grupp/klan/äldre klienter behöver; lk tas ur senast sedda utseende så beacon aldrig skriver över nyare lk från zonpaketet (stealth/away). Zonpaketen (33 ms) orörda. lastPres slår nu ihop senaste fulla paket med smala, så meWrite aldrig skriver över beacon/zonnod med ett smalt paket utan namn.

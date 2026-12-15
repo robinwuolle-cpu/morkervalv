@@ -397,7 +397,7 @@ function v6Update(dt,now){
  for(const m of mobs)if(m.wb&&wbSeen!==m.cid){wbSeen=m.cid;startCin('Jättedraken','Marken skakar när den gamla draken landar…',m.x,m.y,3.2)}
  if(Z.z==='ghall'&&gData&&gData.up&&gData.up.kalla&&P.dead<=0){P.hp=Math.min(S.mhp,P.hp+S.mhp*.08*dt);P.mp=Math.min(S.mmp,P.mp+S.mmp*.08*dt)}
  if(Z.z==='stad'&&Z.mon)monLoad();
- if(db&&uid&&!ahUnsub&&now-(v6Update.ah||0)>15000){v6Update.ah=now;ahInit()}
+ if(db&&uid&&now-(v6Update.ah||0)>1000){v6Update.ah=now;const _ahW=pnlK==='ah'||Z.z==='stad';if(_ahW&&!ahUnsub)ahInit();else if(!_ahW&&ahUnsub)ahStop()}
  const st2=Math.floor(P.walk/Math.PI);if(st2!==stepPh){stepPh=st2;if(!P.mounted&&P.dead<=0)stepSnd()}
  if(hero.pvw&&hero.pvw.w!==weekKey())hero.pvw={w:weekKey(),k:0};
  tutTick(dt);v7Update(dt,now)}

@@ -1005,6 +1005,12 @@ PANELS.soc=T2=>{T2.textContent='Socialt';pnlB.append(tabs(socTab,[['van','Vänne
 
 /* =================== auction house (db) =================== */
 let db=null,uid=null,ahList=[],ahUnsub=null,ahLoad=1,ahKey='',ahMat='jarn';
+/* Dataminskning steg 3 (v621, Robin 2026-12-15): auktionshus-lyssnaren
+   (upp till 400 dokument, varje ändring globalt) står bara på när panelen
+   är öppen eller spelaren är i Kronstad (marknadsstånden + sålt-notiser).
+   ahList behålls cachad så panelen visar senaste listan direkt vid öppning
+   medan färska data hämtas; ahSeen gör att sålt-notiser ändå kommer. */
+function ahStop(){if(ahUnsub){try{ahUnsub()}catch(e){}ahUnsub=null}}
 function ahInit(){if(!db||!uid||ahUnsub)return;ahUnsub=db.collection('ah').limit(400).onSnapshot(s=>{const first=ahLoad;ahLoad=0;if(first)ahKey='-';
  ahList=s.docs.map(d=>{const v=d.data()||{};const mt=v.mt&&MATN[v.mt.m]?{m:v.mt.m,q:Math.max(1,Math.min(999,num(v.mt.q)|0))}:null;return{id:d.id,s:String(v.s||''),sn:clean(v.sn).slice(0,16)||'Någon',it:mt?null:fixItem(v.it),mt,p:Math.max(1,Math.min(1e7,num(v.p,1)|0)),t:num(v.t),sold:!!v.sold}}).filter(l=>l.it||l.mt);ahNotify(first);
  const k=JSON.stringify(ahList);if(k===ahKey)return;ahKey=k;updatePlots();if(pnlK==='ah'&&ahTab!=='salj')renderPnl()},()=>{ahUnsub=null;ahLoad=0;if(pnlK==='ah')renderPnl()})}
