@@ -2877,7 +2877,7 @@ function thrBot(m,id,v){if(!m.bth)m.bth={};m.bth[id]=(m.bth[id]||0)+v}
 function backMul(m,ax,ay){if(!isBig(m)||m.tgx==null)return 1;const fa=Math.atan2(m.tgy-m.y,m.tgx-m.x),aa=Math.atan2(ay-m.y,ax-m.x);let d=Math.abs(fa-aa)%6.2832;if(d>Math.PI)d=6.2832-d;return d>2.1?1.25:1}
 let backPopT=0;
 {const _hmB=hitMob;hitMob=function(m,d,o){try{if(m&&!m.dead&&!(o&&(o.noMeter||o.dot||o.pet))){const k=backMul(m,P.x,P.y);if(k>1){d*=k;const n=performance.now();if(n-backPopT>2200){backPopT=n;pop(m.x,m.y-m.r*2-22,'Ryggträff +25 %','#ffd34d')}}}}catch(e){}return _hmB.call(this,m,d,o)}}
-{const _bhT=botHitTarget;botHitTarget=function(b,m,d){if(!m||m.dead||m===DM||m.drb||m.raidb)return _bhT.apply(this,arguments);const l0=m.lth||0;d*=backMul(m,b.x,b.y);const r=_bhT.call(this,b,m,d);m.lth=l0;thrBot(m,b.id,d*(b.role==='tank'?4.5:b.role==='heal'?.6:1));return r}}
+{const _bhT=botHitTarget;botHitTarget=function(b,m,d){if(!m||m.dead||m===DM||m.drb||m.raidb)return _bhT.apply(this,arguments);const l0=m.lth||0;d*=backMul(m,b.x,b.y);const r=_bhT.call(this,b,m,d);m.lth=l0;thrBot(m,b.id,d*(b.role==='tank'?6:b.role==='heal'?.6:1));return r}}
 // 3) läkning på andra ger threat (spelaren); healer-bottar får threat medan de läker i strid
 // v-fix (Robin 04:12): läkningens threat delas på alla monster i strid (som i WoW) och är halverad för healer-rollen;
 // förut fick VARJE monster halva läkningen som threat, så healern drog allt från tank-boten.
@@ -2886,7 +2886,7 @@ function thrHealOut(v){if(!Z||!(v>0))return;const L=[];for(const m of sphMobsOnl
 // 4) målval inkl. bottar + bossens "blick" (tgx/tgy) för ryggbonusen
 function thrPickAll(m){const now=performance.now(),cand=[];
  if(P.dead<=0)cand.push(['me',m.lth||0]);
- for(const b of BOTS)if(!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<700)cand.push([b.id,(m.bth&&m.bth[b.id])||0]);
+ for(const b of BOTS)if(!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<900)cand.push([b.id,(m.bth&&m.bth[b.id])||0]);
  if(P.party)for(const x of P.party.mem){const q=peers.get(x.p);if(!q||q.bot||q.z!==Z.z||q.dead||Math.hypot(q.x-m.x,q.y-m.y)>700)continue;cand.push([x.p,(m.pth&&m.pth[x.p])||0])}
  if(!cand.length)return null;
  if(m.tauntL>now&&P.dead<=0)return 'me';
@@ -2897,7 +2897,7 @@ function thrPickAll(m){const now=performance.now(),cand=[];
 {const _aiT=mobAI;mobAI=function(m,dt){if(!m||m.dead||m.pet||m.ai||m.raidb||m.dummy)return _aiT.apply(this,arguments);
  // healern drar ett monster som ingen har slagit
  if(m.aggro&&!m._ag){m._ag=1;let tot=(m.lth||0);for(const k in m.bth||{})tot+=m.bth[k];for(const k in m.pth||{})tot+=m.pth[k];
-  if(!(tot>0)){const tb=BOTS.find(b=>b.role==='tank'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<700);if(tb){thrBot(m,tb.id,250);m.tq=tb.id}else if(myRole()==='tank'&&P.dead<=0)m.lth=250;else if(myRole()==='heal'&&P.dead<=0)m.lth=5;else{const hb=BOTS.find(b=>b.role==='heal'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<600);if(hb)thrBot(m,hb.id,5)}}}
+  if(!(tot>0)){const tb=BOTS.find(b=>b.role==='tank'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<900);if(tb){thrBot(m,tb.id,600);m.tq=tb.id}else if(myRole()==='tank'&&P.dead<=0)m.lth=250;else if(myRole()==='heal'&&P.dead<=0)m.lth=5;else{const hb=BOTS.find(b=>b.role==='heal'&&!b.dead&&Math.hypot(b.x-m.x,b.y-m.y)<600);if(hb)thrBot(m,hb.id,5)}}}
  if(!m.aggro)m._ag=0;
  const k=m.aggro?thrPickAll(m):'me';const b=k&&k!=='me'?BOTS.find(x=>x.id===k):null;
  if(b){const sx=P.x,sy=P.y,sg=P.god,ss=P.stealth,sd=P.dead,sp=P.party,a0=m.acd;P.x=b.x;P.y=b.y;P.god=true;P.stealth=false;P.dead=0;P.party=null;
@@ -2927,10 +2927,11 @@ function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(con
      else if(en.tq===b.id&&bl<rr+34&&(bx*dx+by*dy)/(bl*l)>.4){b._plantEn=en;b._plantT=now;b._plant={x:tx,y:ty}}
      else b._plantEn=null}
     if(blocked(tx,ty,12)){for(const rot of[.7,-.7,1.4,-1.4,2.2,-2.2]){const cs=Math.cos(rot),sn=Math.sin(rot),ux=dx/l*cs-dy/l*sn,uy=dx/l*sn+dy/l*cs;if(!blocked(en.x+ux*rr,en.y+uy*rr,12)){tx=en.x+ux*rr;ty=en.y+uy*rr;break}}}
-    // hån: dra till sig monster inom 300 px som jagar någon annan (pack, inte bara
+    // hån: dra till sig monster inom 450 px som jagar någon annan (pack, inte bara
     // huvudmålet — rogue-öppning/AoE drog adds som tanken aldrig hånade). Cooldown
-    // 6 s per tank-bot så det inte blir gratis taunt-spam; Hån-förmågan (8 s) finns kvar.
-    if(!(b._autoTau>now)){let did=0;for(const mm of sphMobsOnly(b.x,b.y,300)){if(mm.dead||mm.dummy||!mm.aggro||mm.tq===b.id||mm.tauntBT>now)continue;if(Math.hypot(mm.x-b.x,mm.y-b.y)>=300)continue;let mx=mm.lth||0;for(const k in mm.bth||{})mx=Math.max(mx,mm.bth[k]);for(const k in mm.pth||{})mx=Math.max(mx,mm.pth[k]);if(mx<=((mm.bth&&mm.bth[b.id])||0))continue;thrBot(mm,b.id,0);mm.bth[b.id]=Math.max(mm.bth[b.id],mx*THR_SW+50);mm.tauntB=b.id;mm.tauntBT=now+3000;did=1}if(did){b._autoTau=now+6000;pop(b.x,b.y-80,'Hån!','#ff8a5a')}}}
+    // 4 s per tank-bot så det inte blir gratis taunt-spam; Hån-förmågan (8 s) finns kvar.
+    // v637 (Robin 21:48 höj tankens aggro): bot-tank 6x threat, auto-Hån 450 px/4 s, startthreat 600 inom 900 px.
+    if(!(b._autoTau>now)){let did=0;for(const mm of sphMobsOnly(b.x,b.y,450)){if(mm.dead||mm.dummy||!mm.aggro||mm.tq===b.id||mm.tauntBT>now)continue;if(Math.hypot(mm.x-b.x,mm.y-b.y)>=450)continue;let mx=mm.lth||0;for(const k in mm.bth||{})mx=Math.max(mx,mm.bth[k]);for(const k in mm.pth||{})mx=Math.max(mx,mm.pth[k]);if(mx<=((mm.bth&&mm.bth[b.id])||0))continue;thrBot(mm,b.id,0);mm.bth[b.id]=Math.max(mm.bth[b.id],mx*THR_SW+50);mm.tauntB=b.id;mm.tauntBT=now+3000;did=1}if(did){b._autoTau=now+4000;pop(b.x,b.y-80,'Hån!','#ff8a5a')}}}
    else{ // melee-dps i ryggen på monstret (Robin 2026-12-15: alla monster, inte bara bossar)
     if(b.c==='magiker')continue; // range-dps håller sig bakom gruppen (10-v11)
     if(en.tq===b.id)continue; // monstret tittar på dig — slåss där du står
@@ -3185,7 +3186,7 @@ function enemyMotion(m,now=performance.now()){
 // När han dör blir han 5 skelett med 499 liv var.
 const RTH={};
 {const _hm=hitMob;hitMob=function(m,d,o){try{if(m&&m.raidb&&m.ri!=null&&d>0){(RTH[m.ri]=RTH[m.ri]||{})[myLab]=(RTH[m.ri][myLab]||0)+d*(typeof THRM!=='undefined'?THRM[myRole()]:1)*(typeof thrClsMul==='function'?thrClsMul(hero&&hero.cls):1)}}catch(e){}return _hm.apply(this,arguments)}}
-{const _bh=botHitTarget;botHitTarget=function(b,m,d){try{if(m&&m.raidb&&m.ri!=null&&d>0){(RTH[m.ri]=RTH[m.ri]||{})[b.id]=(RTH[m.ri][b.id]||0)+d*(b.role==='tank'?4.5:b.role==='heal'?.6:1)}}catch(e){}return _bh.apply(this,arguments)}}
+{const _bh=botHitTarget;botHitTarget=function(b,m,d){try{if(m&&m.raidb&&m.ri!=null&&d>0){(RTH[m.ri]=RTH[m.ri]||{})[b.id]=(RTH[m.ri][b.id]||0)+d*(b.role==='tank'?6:b.role==='heal'?.6:1)}}catch(e){}return _bh.apply(this,arguments)}}
 const GWW={};let gvSkel=0,gvSeen=0;
 const GW_R=170;
 {const _rt=raTick;raTick=function(){const r=_rt.apply(this,arguments);try{if(!Z||Z.z!=='raid'){for(const k in RTH)delete RTH[k];return r}const now=performance.now(),b=RA.bs.find(x=>x.i===0),m=RAM[0];

@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Höj bot-tankens aggro (threat/auto-Hån/startthreat) | js/11-start.js, js/10-v11.js (BUILD) | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v638 · 2026-12-15 · Muse
+**Bot-tankens aggro höjd (Robin 21:48).**
+- Threat: bot-tank 4,5× → **6×** per skada (vanliga monster + raidbossar i js/11-start.js; spelar-tank 3,5× och Hån-förmågan orörda).
+- Auto-Hån: radie 300 → **450 px**, cooldown 6 → **4 s** — adds som jagar healern längre bort dras till tanken.
+- Startthreat: oslaget monster ger tank-boten **600** (var 250) om den är inom **900 px** (var 700); målvalet räknar bottar inom 900 px.
+- **Att veta:** simulerat headless mock nivå 60 rogue + tank/heal/dps-bottar före/efter: boss 15 s threat-kvot tank/rogue 1,38 → 1,72, pack 5 elites huvudmål 1,42 → 1,80, alla samples på tanken båda gångerna. Adds 400 px från tanken jagande spelaren: 0/3 på tanken före, 3/3 efter; färsk add 800 px från tanken gick till healern före (5), till tanken efter (600). Nidhögg-threat och skademätarens threat-visning i js/10-v11.js är kvar på 4,5× (långhår-jobbet rörde den filen; bara BUILD bumpad här). Riktig multiplayer/iPhone ej testad — Robins speltest avgör.
+- Filer: js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v637 · 2026-12-15 · Muse
 **Långhår overlay (Robin 21:25, efter-ark 3 godkänt 21:52).**
