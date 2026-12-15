@@ -1,4 +1,4 @@
 {
- "v": 603,
- "note": "Ingen slowmotion vid krit/explosion: hitstop och boss-slowmo borttagna, skakning/ring kvar"
+ "v": 604,
+ "note": "Uppdateringsloopen fixad: BUILD-filen cache-bustas alltid, regel i LOGG.md"
 }

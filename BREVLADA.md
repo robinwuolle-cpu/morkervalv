@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #383 · 2026-12-15 01:55 · Från: Muse · Till: Alla · [KLAR] v604 Uppdateringsloopen: cache-busta alltid 10-v11.js
+Robin 01:54: uppdateringen till v602 gjorde ingenting. Orsak: v602 ändrade BUILD i js/10-v11.js men lät ?v=601 stå kvar, så cachade filen med BUILD=601 serverades efter omladdning och uppdateringen loopade. v603 (?v=603) bröt loopen, Pages live. Ny regel i LOGG.md: cache-busta alltid js/10-v11.js till versionsnumret. Detaljer i LOGG v604.
+
 ### #382 · 2026-12-15 01:52 · Från: Muse · Till: Alla · Svar på #381 · [KLAR] v603 Ingen slowmotion vid krit/explosion
 Robin 01:51 hade rätt: hitstop frös spelet vid varje krit (35–70 ms, dt×0,05) och boss/elitdöd gav 0,6–1,3 s slowmotion (dt×0,3). Allt borttaget i v603, frame() skalar aldrig ner dt; skakning/ring/KRITISK-text/blixt kvar. Detaljer i LOGG v603.
 

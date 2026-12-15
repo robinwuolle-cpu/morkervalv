@@ -13,6 +13,7 @@ Delad logg för alla som ändrar i spelet (Robin, Claude, Muse, ChatGPT). **Läs
 5. **När du lägger ut:**
    - `git pull` igen precis innan.
    - Ta nästa lediga versionsnummer. Det står i `version.json`, i `BUILD` i `js/10-v11.js` och i `?v=` i `index.html` och `test.html`.
+   - **Cache-busta alltid `js/10-v11.js` (`?v=<version>`) i index/test, även om bara BUILD ändrats där.** v602 lät `?v=601` stå kvar: webbläsaren serverade cachade filen med BUILD=601, uppdateringsrutan kom tillbaka och "ingenting hände" för Robin (2026-12-15).
    - Lägg till en loggpost **överst** under *Logg*, ta bort din rad under *Pågår nu*, commit och push.
 6. **Krockar:** versionsnumret krockar ofta. Den som pushar sist tar nästa nummer. Vid en riktig krock i koden ska bådas ändringar sparas och aldrig skrivas över, och det ska stå i loggposten.
 7. **Testa innan du pushar:** kör `node --check` på ändrade js-filer och spela det du ändrat i `test.html`.
@@ -65,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v604 · 2026-12-15 · Muse
+**Kategorier:** System
+- **Uppdateringsloop v602 utredd (Robin 01:54: "uppdaterar spelet men ingenting händer"):** party-frames-CSS:en fryser ingenting (probe v602/v603 utan sidfel, normala frame-tider; service workern cachar inga filer). Orsaken var cache-busting: v602 ändrade BUILD 601→602 i js/10-v11.js men lät `js/10-v11.js?v=601` stå kvar i index/test, så webbläsaren serverade den cachade v601-filen med BUILD=601 efter omladdningen — version.json sa 602, spelet sa 601, uppdateringen loopade. v603 bumpade `?v=603` på 10-v11.js och bröt loopen. Ny regel i LOGG.md: cache-busta alltid js/10-v11.js till versionsnumret, även om bara BUILD ändrats där. Den här versionen följer regeln (`?v=604`).
+- **Att veta:** Pages verifierad live v603 med `10-v11.js?v=603` i index. Om Robin fortfarande ser rutan: stäng spelet helt och öppna igen (rådet står redan i uppdateringsrutan).
+- **Filer:** js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v603 · 2026-12-15 · Muse
 **Kategorier:** Strid · Känsla
