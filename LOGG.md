@@ -30,7 +30,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Gammal figur på party/ghost i Valvets prövning + arenabottar (Robin 12:51) — nya spelarfiguren där | js/10-v11.js, js/provning.js, js/11-start.js | 2026-12-15 |
+| Muse | Monster i 18 vinklar familj 2: Urskogens djur (Robin godkände 12:57) — bara urQuad/urBird-blocket i js/11-start.js, överlappar gammal-figur-claimen där men rör inga andra delar | js/11-start.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -69,10 +69,10 @@ Varje loggpost får en eller flera kategorier:
 ## Logg
 
 ### v611 · 2026-12-15 · Muse
-**Kategorier:** Grafik · Monster
-- **Monster i 18 vinklar, familj 2 (Robin 11:55, godkände ark/animation 12:57):** Urskogens djur — Skogsvarg, Urbjörn, Kronhjort, Jätteälg och Stormkorp — ritades förut bara med vänster/höger-flip. Nya `urQuad18`/`urBird18` i js/11-start.js med samma projektion som familj 1: blickriktningen kvantiseras till 18 steg à 20°, delar projiceras (framåt/sidled/höjd, markkompression 0,45) och djupsorteras — bortre ben/öra/horn/vinge bakom kroppen, nära framför. Ansikte/ögon bara mot betraktaren, ett öga i profil, inget bakifrån; hjortens gren-horn och älgens skovelhorn speglas med bortre hornet bakom huvudet. Gång med diagonal ben-sving, korpens vingflax/hovring; attack längs blickriktningen med bett, tassvep, hornstöt eller näbbdyk. Bossvarianterna (mörk Gråfäll, vit Silverhorn, Svartvinge), dungeon-look UW/UB/UH/bird, träffblink, vtint och `SETG.oldFig` (gamla ritningen) behållna. Bara ritning, ingen mekanik/balans.
-- **Att veta:** Ark 18 vinklar före/efter + attack-ark per djur, bossark, dungeon-ark och 17 s animation visade för Robin och godkända före push. Headless, inga sidfel, node --check grön: 12 typer × 18 vinklar × 7 varianter × oldFig av/på = 3 024 ritningar, 0 fel. Vinkeln hoppar i 20°-steg (sprite-känsla); vargens svans sticker upp bakom huvudet framifrån, korpens bortre vinge tunn spets i ren profil, hjortens horn raka pinnar rakt framifrån. Prestanda med många djur ej mätt, riktig iPhone återstår Robins speltest. Överlappar gammal-figur-jobbet (#396) i js/11-start.js men rör bara urQuad/urBird-blocket. Familj 3 (raidbossarna 7) byggs lokalt för godkännande; därefter demoninvasion och världsbossdraken.
-- **Filer:** js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
+**Kategorier:** Buggfix · Grafik · Figur
+- **Nya spelarfiguren på party/ghost i Valvets prövning och arenabottar (Robin 12:51):** figur-dispatchen i js/10-v11.js gav nya figuren (drawPhonePoseHero) bara till spelaren och peers i peers-mapen; prövningens partymedlemmar (egen ref-objekt), ghosten (ref=PV.p) och arenabottarna (ref=mob) föll till gamla drawHero2. Nu får även arenabottar (arb/ai, både övningsbot och PvE-arena) och prövningens party/ghost (_pvFig-markering i js/provning.js) samma renderer som spelaren. Party/ghost ritas dessutom i samma skala som spelaren (1.18) och ghosten springer åt rätt håll med springfas ur inspelningen i stället för att glida i idle-pose. NPC:er, följarbottar och humanoida monster (lk.mon) orörda.
+- **Att veta:** Reproducerat och verifierat headless mobil landscape 844×390 med mock, inga sidfel, node --check grön. Före: gamla figuren ritades ~2×/frame i prövningen (party+ghost) och ~1×/frame för arenaboten, skärmbilder före/efter. Efter: 0 anrop till gamla figuren i båda lägena, party/ghost/arenabot syns med nya figuren bredvid spelaren. Riktig multiplayer/iPhone återstår Robins speltest. Monster18 familj 2 (claim ovanpå) orörd — överlappet är bara BUILD/version/LOGG/BREVLADA, den som pushar sist tar nästa nummer.
+- **Filer:** js/10-v11.js, js/provning.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v610 · 2026-12-15 · Muse
 **Kategorier:** Grafik · Monster

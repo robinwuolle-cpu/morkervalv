@@ -422,7 +422,7 @@ function pvSyncPeers(dt){const ids=pvPartyIds(),seen={};
   if(ids.length>1&&!ids.includes(q.id))continue; /* bara partyt, även om id krockar */
   seen[q.id]=1;let r=PV.peers[q.id];
   const tx=Number.isFinite(q.tx)?q.tx:d.x,ty=Number.isFinite(q.ty)?q.ty:d.y;
-  if(!r)r=PV.peers[q.id]={x:tx,y:ty,n:q.n,c:q.c,r:q.r,lk:q.lk};
+  if(!r)r=PV.peers[q.id]={x:tx,y:ty,n:q.n,c:q.c,r:q.r,lk:q.lk,_pvFig:1};
   r.tx=tx;r.ty=ty;r.dir=d.dir<0?-1:1;r.wk=d.wk||0;r.air=!!d.air;r.dead=!!d.dead;
   r.done=!!d.done;r.fin=d.fin||0;r.t=d.t||0;r.cp=d.cp||0;r.n=q.n;r.c=q.c;r.r=q.r;r.lk=q.lk;
   const k=Math.min(1,dt*10);r.x+=(tx-r.x)*k;r.y+=(ty-r.y)*k}
@@ -729,6 +729,7 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  for(const id in PV.peers){const r=PV.peers[id];if(r.dead)continue;
   g.save();g.globalAlpha=.96;
   const lk=Object.assign({},r.lk);delete lk.mo;delete lk.fo;delete lk.st;delete lk.em;delete lk.cp;
+  g.translate(r.x+14,r.y+52);g.scale(1.18,1.18);g.translate(-(r.x+14),-(r.y+52));
   drawHero(r.x+14,r.y+52,r.c,r.r,lk,r.dir>0?0:Math.PI,r.air?r.wk+.9:r.wk,0,0,0,0,tm,r);
   g.restore();
   g.font='800 13px system-ui';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.7)';
@@ -744,7 +745,9 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  // ghost (personligt rekord)
  if(PV.ghost&&PV.ghost.length){const gi=Math.min(PV.ghost.length-1,Math.floor(PV.t/.12));
   const gp=PV.ghost[gi];if(gp){g.save();g.globalAlpha=.32;
-   pvHero(gp[0]+14,gp[1]+52,1,0,tm,true);g.restore()}}
+   g.translate(gp[0]+14,gp[1]+52);g.scale(1.18,1.18);g.translate(-(gp[0]+14),-(gp[1]+52));
+   const gn=PV.ghost[gi+1]||gp;
+   pvHero(gp[0]+14,gp[1]+52,gn[0]<gp[0]?-1:1,gn[0]!==gp[0]?PV.t*14:0,tm,true);g.restore()}}
  // spelaren: befintlig renderare, utrustning/transmog/frisyr/skägg
  if(p.dead<=0||PV.done){const squash=p.landT>0?.86:1;
   g.save();g.translate(p.x+14,p.y+p.h);g.scale(1.18,1.18*squash);
@@ -776,12 +779,13 @@ function pvDraw(now){const L=PV.level,p=PV.p,tm=now/1000;
  if(!PV.done&&PV.t<7&&L.intro)pvStoryCard(vw,vh,L.intro,PV.t);
  if(PV.done)pvWinPanel(vw,vh,tm);
  g.restore()}
+const pvGhostRef={_pvFig:1}; /* ghosten ritas med nya spelarfiguren (Robin 2026-12-15) */
 function pvHero(x,feetY,dir,wk,tm,ghost){
  const lk=Object.assign({},LK,{ap:hero.app});delete lk.mo;delete lk.fo;
  delete lk.st;delete lk.em;delete lk.cp;delete lk.rl;delete lk.sk;delete lk.sw;
  const p=PV.p,air=p&&!p.ground&&!ghost;if(!ghost){P._backAt=tm-10;P._backBlend=1;P._backTick=tm}
  // springanimation via wk; i luften fryst benställning + lutning i pvDraw
- drawHero(x,feetY,hero.cls,hero.race,lk,dir>0?0:Math.PI,air?wk+.9:wk,0,0,0,0,tm,ghost?p:P)}
+ drawHero(x,feetY,hero.cls,hero.race,lk,dir>0?0:Math.PI,air?wk+.9:wk,0,0,0,0,tm,ghost?pvGhostRef:P)}
 function pvRound(x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();
  g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}

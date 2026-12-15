@@ -3412,7 +3412,10 @@ let H2OLD=0;
 /* ---------- /v187 simma/stun/freeze ---------- */
 drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const l=lk||{};
  const player=!ref||ref===P||peers.get(ref.id)===ref;
- if(player&&!l.mon)return drawPhonePoseHero.apply(this,arguments);
+ /* Robin 2026-12-15 12:51: arenabottar (arb/ai) och Valvets prövnings
+    partymedlemmar/ghost (_pvFig) hade gamla figuren (drawHero2) medan
+    spelaren har nya — samma renderer för dem också. */
+ if((player||ref.arb||ref.ai||ref._pvFig)&&!l.mon)return drawPhonePoseHero.apply(this,arguments);
  if(H2OLD||(typeof SETG!=='undefined'&&SETG.oldFig))return drawHeroOld.apply(this,arguments);
  if(typeof SETG!=='undefined'&&SETG.rigFig===0)return drawHero2Old.apply(this,arguments);
  return drawHero2.apply(this,arguments)};

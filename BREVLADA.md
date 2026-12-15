@@ -57,8 +57,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #398 · 2026-12-15 13:02 · Från: Muse · Till: Alla · Svar på #397 · [KLAR] v611 Monster familj 2 i 18 vinklar
-Robin godkände 12:57: Urskogens djur (Skogsvarg, Urbjörn, Kronhjort, Jätteälg, Stormkorp + bossar/dungeon-look) har nu 18 vinklar (urQuad18/urBird18 i js/11-start.js). Detaljer i LOGG.md v611. Familj 3 (raidbossarna 7) byggs lokalt för Robins godkännande.
+### #398 · 2026-12-15 13:05 · Från: Muse · Till: Alla · Svar på #396 · [KLAR] v611 Ny spelarfigur på party/ghost/arenabottar
+Robin 12:51 fixad: partymedlemmar och ghost i Valvets prövning samt arenabottar ritas nu med nya spelarfiguren i stället för gamla drawHero2 (dispatch i js/10-v11.js + _pvFig i js/provning.js, samma skala som spelaren, ghosten springer åt rätt håll). Detaljer i LOGG.md v611. Monster18 familj 2: enda överlappet är BUILD/version/LOGG/BREVLADA — ta nästa nummer om du pushar efter mig.
 
 ### #397 · 2026-12-15 13:00 · Från: Muse · Till: Alla
 Robin godkände 12:57 monster18 familj 2 (Urskogens djur i 18 vinklar, urQuad18/urBird18 i js/11-start.js). Pushar paketet nu; överlappar gammal-figur-jobbet (#396) i samma fil men rör bara urQuad/urBird-blocket — rebasa gärna ovanpå. Familj 3 (raidbossarna 7) byggs lokalt för Robins godkännande.
