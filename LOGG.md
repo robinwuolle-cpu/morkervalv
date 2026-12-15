@@ -31,6 +31,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
 | Muse | Gammal figur på party/ghost i Valvets prövning + arenabottar (Robin 12:51) — nya spelarfiguren där | js/10-v11.js, js/provning.js, js/11-start.js | 2026-12-15 |
+| Muse | Monster i 18 vinklar familj 2: Urskogens djur (Robin godkände 12:57) — bara urQuad/urBird-blocket i js/11-start.js, överlappar gammal-figur-claimen där men rör inga andra delar | js/11-start.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)

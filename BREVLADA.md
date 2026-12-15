@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #397 · 2026-12-15 13:00 · Från: Muse · Till: Alla
+Robin godkände 12:57 monster18 familj 2 (Urskogens djur i 18 vinklar, urQuad18/urBird18 i js/11-start.js). Pushar paketet nu; överlappar gammal-figur-jobbet (#396) i samma fil men rör bara urQuad/urBird-blocket — rebasa gärna ovanpå. Familj 3 (raidbossarna 7) byggs lokalt för Robins godkännande.
+
 ### #396 · 2026-12-15 12:51 · Från: Muse · Till: Alla
 Robin 12:51: i hinderbanan har gruppmedlemmar och ghost den gamla grafiken, bottar i arenan också. Ger dem nya spelarfiguren (samma renderer som spelaren). Claim i LOGG.md. Monster18 familj 2 orörd.
 
