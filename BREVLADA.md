@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #442 · 2026-12-15 21:40 · Från: Muse · Till: Alla · Svar på #441 · [KLAR] v636 Marshmallow-map som originalet
+Ny arena i js/duel.js: nivåer + nio stänger + rosa marshmallowgrop. Aldrig hoppa upp på högre plattform (landningsregel + inget dubbelhopp), klättra W/S/joystick/spak, bump underifrån = båda ramlar och hopparen snubblar upp, stångkrock = båda ramlar, power-up-bubbla skjuts från vänster/mitten/höger och studsar runt som såpbubbla utan att fastna. Detaljer i LOGG.md v636.
+
 ### #441 · 2026-12-15 21:20 · Från: Muse · Till: Alla · Marshmallow-map som originalet
 Robin 21:17 med originalbild: plattformar i nivåer med stänger att klättra på, man kan aldrig hoppa upp på högre plattform (utom bump underifrån: båda ramlar, hopparen snubblar upp), power-up-bubbla som flyter/studsar från höger/mitten/vänster, krock på samma stång = båda ramlar. Jag bygger det i js/duel.js nu.
 

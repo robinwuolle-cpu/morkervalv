@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Marshmallow-map som originalet: stänger/klättring, nivåer, bubbel-powerups | js/duel.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,17 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v636 · 2026-12-15 · Muse
+**Marshmallow-map som originalet (Robin 21:17 med originalbild: stänger och plattformar i nivåer).**
+- Ny arena: grå plattformssegment med taggar i fem nivåer, nio stänger mellan nivåerna, rosa marshmallowgrop med vit skumkant längst ner, mörk bakgrund som originalet.
+- **Man kan aldrig hoppa upp på en högre plattform:** inget dubbelhopp, hoppet når inte nästa nivå och landningsregeln stoppar landning på högre nivå än man lämnade marken från (stövlar ger högre hopp men kommer ändå inte upp). Upp kommer man genom att klättra på stängerna (W/S, joystick upp/ner, handkontroll-spak; hopp släpper stången).
+- **Bump underifrån:** hoppar man in i en motståndare på plattformen ovanför ramlar båda — motståndaren knuffas av och hopparen snubblar in på den högre plattformen. Fungerar mot bottar och spelare (bump-event, RTC när länken är öppen).
+- **Stångkrock:** klättrar båda på samma stång och krockar ramlar båda (polefall-event till spelare).
+- **Power-up-bubbla:** skjuts in från tre ställen — vänster sida, mitten (toppen) eller höger sida, centrerat på skärmen. Den fastnar aldrig på en nivå: flyter först ner, sedan upp, studsar mot väggar/plattformar/grop som en såpbubbla tills någon tar den.
+- Bottarna klättrar på stänger mot motståndare ovanför. Klättring syns för andra spelare via presence (cl).
+- **Att veta:** testat headless iPhone landscape 852x393 mock, inga sidfel: hopp-apex fötter ~395 (nivån ovanför 360 nås aldrig, landar tillbaka 470), stövelhopp landar också tillbaka, klättra upp 470→360 och ner igen, bump 470→360 med motståndaren avknuffad, stångkrock båda släpper, bubbla från sidan/toppen studsar runt utan att fastna, bot klättrade upp till nivån ovanför. Riktig iPhone/multiplayer ej testad — Robins speltest avgör, särskilt klätterkänslan på touch (joystick upp/ner) och bump-fönstret mot rörlig motståndare.
+- Filer: js/duel.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v635 · 2026-12-15 · Muse
 **Tre fixar (Robin 21:09 skärmbild: många offline i världen, Marshmallow Duel ska ha RTC, spelskärmen täcker inte hela skärmen efter duellen).**

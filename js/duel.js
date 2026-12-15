@@ -13,7 +13,7 @@
 'use strict';
 const DU={on:false,queue:false,size:1,mode:'bots',mid:'',host:'',team:0,round:0,score:[0,0],
  phase:'idle',phaseT:0,fighters:[],plats:[],items:[],shots:[],mines:[],parts:[],
- keys:{},touch:{},joy:{x:0,id:null,cx:0,cy:0},padPrev:{},ret:null,msg:'',msgT:0,
+ keys:{},touch:{},joy:{x:0,y:0,id:null,cx:0,cy:0},padPrev:{},ret:null,msg:'',msgT:0,
  presT:0,spawnT:0,rng:1,shake:0,queueT:0,fillT:0,qt:{},started:0};
 window.DU=DU;
 const AW=1280,AH=720,LAVA_Y=640,GRAV=1500,MAXV=280;
@@ -87,13 +87,14 @@ function duUI(){if(ui)return ui;
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);
   b.addEventListener('pointercancel',off)});
  const zone=ui.querySelector('#duJoyZone'),joy=ui.querySelector('#duJoy'),knob=ui.querySelector('#duKnob');
- const joyReset=()=>{DU.joy.x=0;DU.joy.id=null;joy.classList.remove('duJoyOn');
+ const joyReset=()=>{DU.joy.x=0;DU.joy.y=0;DU.joy.id=null;joy.classList.remove('duJoyOn');
   joy.style.left='18px';joy.style.top='auto';joy.style.bottom='calc(env(safe-area-inset-bottom,0px) + 16px)';
   knob.style.transform='translate(0,0)'};
  DU.joyReset=joyReset;
- const joySet=e=>{let dx=(e.clientX-DU.joy.cx)/64;
-  dx=Math.max(-1,Math.min(1,dx));DU.joy.x=Math.abs(dx)<.12?0:dx;
-  knob.style.transform='translate('+(dx*36)+'px,0)'};
+ const joySet=e=>{let dx=(e.clientX-DU.joy.cx)/64,dy=(e.clientY-DU.joy.cy)/64;
+  dx=Math.max(-1,Math.min(1,dx));dy=Math.max(-1,Math.min(1,dy));
+  DU.joy.x=Math.abs(dx)<.12?0:dx;DU.joy.y=Math.abs(dy)<.12?0:dy;
+  knob.style.transform='translate('+(dx*36)+'px,'+(dy*36)+'px)'};
  zone.addEventListener('pointerdown',e=>{if(DU.joy.id!==null)return;
   e.preventDefault();DU.joy.id=e.pointerId;
   const zr=zone.getBoundingClientRect();
@@ -126,7 +127,7 @@ function duRenderPanel(){const p=ui.querySelector('#duPanel');if(!p)return;
  +'<div class="duRow"><button class="duBtn big" id="duBots">🤖 Mot bottar</button>'
  +'<button class="duBtn big" id="duPlayers">'+(DU.queue?'✕ Lämna kön':'⚔️ Mot spelare')+'</button></div>'
  +'<div class="duRow"><button class="duBtn" id="duClose">Stäng</button></div>'
- +'<p style="font-size:12px;opacity:.7">PC: A/D rörelse · Space/W hopp · Shift dash · F block · E använd power-up<br>Handkontroll: spak · X hopp · Cirkel dash · Fyrkant block · Triangel använd</p>';
+ +'<p style="font-size:12px;opacity:.7">Klättra på stängerna mellan nivåerna — det går inte att hoppa upp!<br>PC: A/D rörelse · Space hopp · W/S klättra · Shift dash · F block · E använd power-up<br>Handkontroll: spak · X hopp · Cirkel dash · Fyrkant block · Triangel använd</p>';
  p.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{DU.size=+b.dataset.size;
   if(DU.queue)duLeaveQueue();duRenderPanel()});
  p.querySelector('#duBots').onclick=()=>{duClosePanel();duStartBotMatch()};
@@ -160,6 +161,11 @@ function duOnEvent(m){if(m.sameTab)return;const d=m.data||{};
   else if(d.k==='tnt'){duExplode(d.x,d.y,d.team,true)}
   else if(d.k==='mine'){DU.mines.push({x:d.x,y:d.y,team:d.team,arm:.6,from:d.from})}
   else if(d.k==='shot'){DU.shots.push({x:d.x,y:d.y,vx:d.vx,team:d.team,from:d.from,remote:1})}
+  else if(d.k==='bump'&&d.to===myId()){const me=duMe();
+   if(me&&!me.dead){me.ground=false;me.climb=null;me.vy=-70;me.vx=(d.dir||1)*230;
+    me.airFromY=me.y+me.h;snd2('hurt')}}
+  else if(d.k==='polefall'&&d.to===myId()){const me=duMe();
+   if(me&&me.climb){me.climb=null;me.vy=140;me.vx=(d.dir||1)*170;snd2('hurt')}}
  }
 DU.onEvent=duOnEvent;
 function duEmit(k,o){try{if(room&&room.emit)room.emit(k,o).catch(()=>{})}catch(e){}}
@@ -208,19 +214,30 @@ function duQueueTick(){if(!DU.queue||DU.on)return;
 
 /* ---------- match ---------- */
 const BOT_NAMES=['Sockertopp','Karamell','Segråtta','Mjukis','Fluff','Kola','Lakrits','Vanilj','Jordgubb','Citron'];
+/* v636 · map som originalet (Robin 21:17 + bild): plattformar i nivåer
+   med stänger mellan dem, rosa marshmallowgrop längst ner. Man kan ALDRIG
+   hoppa upp på en högre plattform — klättra på stängerna. Enda undantaget:
+   hoppa in i en motståndare på plattformen ovanför underifrån, då ramlar
+   båda och hopparen snubblar in på den högre plattformen. */
+const DU_POLES=[
+ {x:288,top:470,bot:580},{x:416,top:360,bot:470},{x:384,top:250,bot:360},
+ {x:384,top:140,bot:250},{x:640,top:250,bot:470},
+ {x:896,top:470,bot:580},{x:864,top:360,bot:470},{x:928,top:250,bot:360},
+ {x:896,top:140,bot:250}];
+DU.poles=DU_POLES;
 function duArena(){const plats=[];
- const seg=(x,y,w,ind)=>{for(let i=0;i<w;i+=64)plats.push({x:x+i,y,w:Math.min(64,w-i),h:18,alive:1,ind:ind?1:0})};
- seg(140,560,320);seg(820,560,320);          /* låga sidplattformar */
- seg(480,470,320);                            /* mitten */
- seg(240,360,256);seg(784,360,256);           /* övre sidor */
- seg(512,250,256);                            /* toppen */
- seg(60,640,120,1);seg(1100,640,120,1);       /* fasta kanter vid lavan */
+ const seg=(x,y,w,ind)=>{for(let i=0;i<w;i+=64)plats.push({x:x+i,y,w:Math.min(64,w-i),h:16,alive:1,ind:ind?1:0})};
+ seg(320,140,256);seg(704,140,256);                    /* toppen */
+ seg(160,250,256);seg(512,250,256);seg(864,250,256);
+ seg(224,360,320);seg(736,360,320);
+ seg(160,470,320);seg(576,470,128);seg(800,470,320);
+ seg(224,580,192,1);seg(864,580,192,1);                /* fasta över gropen */
  return plats}
 function duFighter(o){return Object.assign({x:0,y:0,vx:0,vy:0,w:28,h:52,dir:1,team:0,
  name:'?',bot:false,peer:null,dead:false,hp:100,ground:false,jumps:0,coyote:0,buf:0,
  dashT:0,dashCd:0,dashBuf:0,useBuf:0,block:false,inv:0,wk:0,item:null,ammo:0,
  invis:0,shield:0,boots:0,aiT:0,aiDir:0,aiJump:0,tx:0,ty:0,lk:null,c:'krigare',r:'bask',
- touchJump:false,jumpHeldPrev:false,landT:0},o)}
+ touchJump:false,jumpHeldPrev:false,landT:0,climb:null,airFromY:null,stumble:0},o)}
 function duStartBotMatch(){const roster=[{id:myId(),team:0,n:hero?hero.name:'Du'}];
  /* partymedlemmar som är online bjuds inte in automatiskt — bottar fyller;
     mot spelare håller partyt ihop via kön */
@@ -247,12 +264,12 @@ function duStartMatch(mid,roster,host){if(DU.on||!hero)return;
 function duNewRound(){DU.round++;DU.plats=duArena();DU.items=[];DU.shots=[];DU.mines=[];
  DU.parts=[];DU.spawnT=2.5;DU.phase='count';DU.phaseT=3;
  DU.rng=(parseInt(hash(DU.mid+':'+DU.round).toString(36),36)||12345)&0x7fffffff;
- const spawns={0:[220,300,380],1:[1030,950,870]};
+ const spawns={0:[220,300,380],1:[1060,980,900]};
  const cnt={0:0,1:0};
  for(const f of DU.fighters){const i=cnt[f.team]++;
   f.x=spawns[f.team][i%3];f.y=300;f.vx=f.vy=0;f.dir=f.team===0?1:-1;
   f.dead=false;f.hp=100;f.item=null;f.ammo=0;f.invis=0;f.shield=0;f.boots=0;f.inv=1;
-  f.tx=f.x;f.ty=f.y}
+  f.climb=null;f.airFromY=null;f.stumble=0;f.y=418;f.tx=f.x;f.ty=f.y}
  say('Runda '+DU.round+' · '+DU.score[0]+' – '+DU.score[1])}
 function duExit(){if(!DU.on){duClosePanel();return}
  DU.on=false;DU.phase='idle';document.body.classList.remove('du-on');duShowFight(false);
@@ -267,6 +284,17 @@ function duExit(){if(!DU.on){duClosePanel();return}
  try{msg('Tillbaka i Kronstad')}catch(e){}try{save()}catch(e){}}
 DU.exit=duExit;DU.openPanel=duOpenPanel;
 function duMe(){return DU.fighters.find(f=>f.me)||null}
+/* båda klättrar på samma stång och krockar: båda ramlar (v636) */
+function duPoleCrash(f){if(!f.climb)return;
+ for(const o of DU.fighters){
+  if(o===f||o.dead||!o.climb||o.climb.x!==f.climb.x||o.climb.top!==f.climb.top)continue;
+  if(Math.abs(f.y-o.y)<46){
+   const dir=f.x<=o.x?-1:1;
+   f.climb=null;f.vy=140;f.vx=dir*170;
+   if(o.peer)duEmit('duel',{mid:DU.mid,k:'polefall',to:o.peer,dir:-dir});
+   else{o.climb=null;o.vy=140;o.vx=-dir*170}
+   say('Stångkrock — båda ramlar!');snd2('hurt');
+   break}}}
 function duAlive(team){return DU.fighters.filter(f=>f.team===team&&!f.dead).length}
 
 /* ---------- träffar ---------- */
@@ -299,10 +327,15 @@ function duExplode(x,y,team,remote){DU.shake=Math.max(DU.shake,.4);snd2('boom');
  if(!remote)duEmit('duel',{mid:DU.mid,k:'tnt',x:Math.round(x),y:Math.round(y),team})}
 
 /* ---------- power-ups ---------- */
+/* v636 · power-up-bubbla som originalet: skjuts in från vänster sida,
+   mitten (toppen) eller höger sida, centrerat på skärmen. Den fastnar
+   aldrig på en nivå — flyter först ner, sedan upp, och studsar omkring
+   som en såpbubbla tills någon tar den. */
+const DU_LAUNCH=[{x:36,y:360,vx:170,vy:60},{x:640,y:24,vx:0,vy:150},{x:1244,y:360,vx:-170,vy:60}];
 function duSpawnItem(){const kind=ITEM_KEYS[Math.floor(rng()*ITEM_KEYS.length)];
- const x=240+rng()*800;
- DU.items.push({id:DU.round+'_'+Math.round(DU.spawnT*10)+'_'+DU.items.length+'_'+Math.round(x),
-  kind,x,y:-30,vy:60,gone:0,landed:0})}
+ const L=DU_LAUNCH[Math.floor(rng()*3)];
+ DU.items.push({id:DU.round+'_'+Math.round(DU.spawnT*10)+'_'+DU.items.length+'_'+Math.round(L.x),
+  kind,x:L.x,y:L.y,vx:L.vx*(0.8+rng()*0.5),vy:L.vy,gone:0,t:rng()*6})}
 function duUseItem(f){if(!f.item||f.dead)return;const kind=f.item;
  if(kind==='gun'){if(f.ammo<=0){f.item=null;return}f.ammo--;
   const sx=f.x+14+f.dir*24,sy=f.y+24;
@@ -330,7 +363,7 @@ function duPickup(f,it){it.gone=1;
 /* ---------- bottar ---------- */
 function duBotThink(f,dt){f.aiT-=dt;
  const foes=DU.fighters.filter(o=>o.team!==f.team&&!o.dead);
- if(!foes.length)return{dir:0,jump:false,dash:false,block:false,use:false};
+ if(!foes.length)return{dir:0,jump:false,dash:false,block:false,use:false,up:false,down:false};
  const foe=foes.sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];
  let tx=foe.x,ty=foe.y;
  const it=!f.item&&DU.items.find(i=>!i.gone&&i.kind!=='skull'&&Math.abs(i.x-f.x)<340);
@@ -342,18 +375,28 @@ function duBotThink(f,dt){f.aiT-=dt;
    (f.item==='gun'?Math.abs(foe.y-f.y)<60&&Math.sign(foe.x-f.x)===f.dir:true);
   f.aiDash=Math.random()<.16&&Math.abs(foe.x-f.x)<260;
   f.aiBlock=Math.random()<.2&&Math.abs(foe.x-f.x)<150}
- /* undvik lavan: hoppa tillbaka mot mitten */
+ /* undvik gropen: hoppa tillbaka mot mitten */
  if(f.y>540&&f.vy>0){f.aiDir=f.x<AW/2?1:-1;f.aiJump=true}
  const use=f.aiUse;f.aiUse=false;
- return{dir:f.aiDir,jump:f.aiJump,dash:f.aiDash,block:f.aiBlock,use}}
+ /* motståndare ovanför: gå till närmaste stång upp och klättra (v636) */
+ let up=false,down=false;
+ if(f.climb){up=foe.y<=f.y+20;down=!up&&foe.y>f.y+90;
+  return{dir:0,jump:false,dash:false,block:false,use,up,down}}
+ if(foe.y<f.y-70&&f.ground){
+  const feet=f.y+f.h;
+  const poles=DU_POLES.filter(p=>Math.abs(p.bot-feet)<8);
+  if(poles.length){const p=poles.sort((a,b)=>Math.abs(a.x-f.x-14)-Math.abs(b.x-f.x-14))[0];
+   if(Math.abs(p.x-f.x-14)<24){up=true;f.aiDir=Math.sign(p.x-f.x-14)}
+   else f.aiDir=Math.sign(p.x-f.x-14)}}
+ return{dir:f.aiDir,jump:f.aiJump,dash:f.aiDash,block:f.aiBlock,use,up,down}}
 
 /* ---------- fysik per fighter ---------- */
 function duPad(){let gp=null;try{gp=(typeof padPick==='function'?padPick():null)}catch(e){}
  if(!gp)try{const ps=navigator.getGamepads?navigator.getGamepads():[];
   for(const q of ps)if(q&&q.connected){gp=q;break}}catch(e){}
- if(!gp)return{dir:0,ax:0,jump:false,dash:false,block:false,use:false};
+ if(!gp)return{dir:0,ax:0,up:false,down:false,jump:false,dash:false,block:false,use:false};
  const AX=gp.axes&&gp.axes.length!=null?gp.axes:[],BT=gp.buttons&&gp.buttons.length!=null?gp.buttons:[];
- const ax=AX[0]||0,b=i=>!!(BT[i]&&(BT[i].pressed||BT[i].value>.5));
+ const ax=AX[0]||0,ay=AX[1]||0,b=i=>!!(BT[i]&&(BT[i].pressed||BT[i].value>.5));
  const dir=(ax>.2||b(9)||b(15)?1:0)-(ax<-.2||b(8)||b(14)?1:0);
  const jump=b(0),dash=b(1),block=b(10)||b(2),use=b(3)||b(7);
  const me=duMe();
@@ -361,7 +404,7 @@ function duPad(){let gp=null;try{gp=(typeof padPick==='function'?padPick():null)
   if(dash&&!DU.padPrev.dash)me.dashBuf=.12;
   if(use&&!DU.padPrev.use)me.useBuf=.15}
  DU.padPrev={jump,dash,block,use};
- return{dir,ax:Math.abs(ax)>.2?Math.max(-1,Math.min(1,ax)):0,jump,dash,block,use}}
+ return{dir,ax:Math.abs(ax)>.2?Math.max(-1,Math.min(1,ax)):0,up:ay<-.35,down:ay>.35,jump,dash,block,use}}
 function duMove(f,input,dt){
  f.invis=Math.max(0,f.invis-dt);f.shield=Math.max(0,f.shield-dt);
  f.boots=Math.max(0,f.boots-dt);f.inv=Math.max(0,f.inv-dt);
@@ -377,20 +420,58 @@ function duMove(f,input,dt){
  if(f.dashT>0){f.dashT-=dt;f.vy=Math.min(f.vy,60)}
  f.coyote=f.ground?.1:Math.max(0,f.coyote-dt);f.buf=Math.max(0,f.buf-dt);
  if(input.jump&&!f.jumpHeldPrev)f.buf=.12;
- const jumpV=f.boots>0?820:625;
+ /* klättra på stänger (v636): upp/ner vid stång fäster, hopp släpper.
+    Ingen dubbelhopp längre och hoppet når aldrig nästa nivå (90 px mot
+    110 px nivåavstånd; stövlar 118 px men landningsregeln nedan stoppar). */
+ const feetY=f.y+f.h;
+ if(!f.climb&&(input.up||input.down)){
+  for(const p of DU_POLES){
+   if(Math.abs(f.x+14-p.x)<22&&feetY>p.top-6&&feetY<p.bot+26&&
+      (input.up?feetY>p.top+4:feetY<p.bot-4)){f.climb=p;break}}}
+ if(f.climb){
+  const p=f.climb;
+  if(f.buf>0){f.climb=null;f.buf=0;f.vy=-430;f.vx=(input.dir||f.dir)*300;
+   f.airFromY=feetY;if(f.me)snd2('pvjump')}
+  else{
+   f.x=p.x-14;f.vx=0;f.ground=false;f.airFromY=feetY;
+   const cv=(input.down?200:0)-(input.up?200:0);
+   f.y+=cv*dt;f.vy=0;f.wk+=Math.abs(cv)*dt*.04;
+   if(f.y+f.h<=p.top+2){f.y=p.top-f.h;f.climb=null;f.ground=true;f.jumps=0;f.airFromY=p.top}
+   else if(f.y+f.h>=p.bot-2&&input.down){f.y=p.bot-f.h;f.climb=null;f.ground=true;f.jumps=0;f.airFromY=p.bot}
+   f.jumpHeldPrev=!!input.jump;
+   if(f.useBuf>0||input.use){f.useBuf=0;duUseItem(f)}
+   duPoleCrash(f);
+   if(f.y>LAVA_Y-6)duKill(f,'marshmallow');
+   return}}
+ const jumpV=f.boots>0?600:520;
  if(f.buf>0&&(f.ground||f.coyote>0)){f.vy=-jumpV;f.jumps=1;f.ground=false;f.coyote=0;f.buf=0;
   if(f.me)snd2('pvjump')}
- else if(f.buf>0&&f.jumps===1){f.vy=-565;f.jumps=2;f.buf=0;if(f.me)snd2('pvdjump')}
  if(f.jumpHeldPrev&&!input.jump&&f.vy<-240&&!f.touchJump)f.vy=-240;
  if(f.vy>=-240)f.touchJump=false;f.jumpHeldPrev=!!input.jump;
+ if(f.ground)f.airFromY=feetY;
  f.vy=Math.min(950,f.vy+GRAV*dt*(f.dashT>0?.25:1));
  const wasGround=f.ground,fallV=f.vy;
  f.x+=f.vx*dt;f.x=Math.max(-60,Math.min(AW+60-f.w,f.x));
  const prevB=f.y+f.h;f.y+=f.vy*dt;f.ground=false;
- for(const pl of DU.plats){if(!pl.alive)continue;
+ /* bump underifrån (v636): hoppar man in i motståndare på plattformen
+    ovanför ramlar båda — motståndaren knuffas av, hopparen snubblar in
+    på den högre plattformen. Enda sättet att komma upp utan stång. */
+ if(f.vy<0)for(const o of DU.fighters){
+  if(o===f||o.dead||o.team===f.team||o.climb)continue;
+  const oFeet=o.y+o.h;
+  if(Math.abs(f.x-o.x)<42&&f.y<oFeet+14&&f.y>o.y-10&&oFeet<(f.airFromY||1e9)-40&&(o.ground||(o.peer&&!o.air))){
+   const dir=f.x<o.x?1:-1;
+   if(o.peer)duEmit('duel',{mid:DU.mid,k:'bump',to:o.peer,dir});
+   else{o.ground=false;o.vy=-70;o.vx=dir*230;o.airFromY=oFeet}
+   f.y=oFeet-f.h;f.vy=0;f.vx*=.3;f.ground=true;f.jumps=0;f.airFromY=oFeet;
+   f.landT=.3;say(f.name+' snubblar upp!');snd2('pvland');
+   break}}
+ if(!f.ground)for(const pl of DU.plats){if(!pl.alive)continue;
+  /* landningsregel: aldrig landa på högre nivå än man lämnade marken från */
+  if(f.airFromY!=null&&pl.y<f.airFromY-4)continue;
   if(f.x+f.w>pl.x+2&&f.x<pl.x+pl.w-2&&f.vy>=0&&prevB<=pl.y+14&&f.y+f.h>=pl.y){
    f.y=pl.y-f.h;if(!wasGround&&fallV>420){f.landT=.18;if(f.me)snd2('pvland')}
-   f.vy=0;f.ground=true;f.jumps=0}}
+   f.vy=0;f.ground=true;f.jumps=0;f.airFromY=pl.y}}
  if(f.ground)f.wk+=Math.abs(f.vx)*dt*.055;
  if(f.useBuf>0||input.use){f.useBuf=0;duUseItem(f)}
  /* knuff: spring in i motståndare */
@@ -399,7 +480,7 @@ function duMove(f,input,dt){
    const dir=f.x<o.x?1:-1;
    if(Math.abs(f.vx)>240||f.dashT>0)duHitTarget(f,o,6,430,dir);
    else if(f.me||f.bot){o.vx+=dir*60*dt*10}}}
- if(f.y>LAVA_Y-6)duKill(f,'lavan')}
+ if(f.y>LAVA_Y-6)duKill(f,'marshmallow')}
 
 /* ---------- presence ---------- */
 function duSendPresence(){const me=duMe();if(!me||typeof room==='undefined'||!room||!room.presence)return;
@@ -407,7 +488,7 @@ function duSendPresence(){const me=duMe();if(!me||typeof room==='undefined'||!ro
  const bots=DU.host===myId()?DU.fighters.filter(f=>f.bot).map(f=>({
   x:Math.round(f.x),y:Math.round(f.y),dir:f.dir,dead:f.dead?1:0,hp:Math.round(f.hp),
   wk:Math.round(f.wk*10)/10,air:f.ground?0:1,inv:f.invis>0?1:0,sh:f.shield>0?1:0,
-  it:f.item||'',dash:f.dashT>0?1:0,blk:f.block?1:0})):undefined;
+  it:f.item||'',dash:f.dashT>0?1:0,blk:f.block?1:0,cl:f.climb?DU_POLES.indexOf(f.climb):-1})):undefined;
  try{room.presence({z:'duel',ri:DU.mid,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,
   x:Math.round(me.x),y:Math.round(me.y),f:me.dir,hp:Math.max(0,me.hp)/100,
   sw:Math.round(me.wk),lk:LKF,gn:hero.guild?hero.guild.n:'',gid:hero.guild?hero.guild.id:'',
@@ -415,7 +496,7 @@ function duSendPresence(){const me=duMe();if(!me||typeof room==='undefined'||!ro
   du:{mid:DU.mid,team:me.team,x:Math.round(me.x),y:Math.round(me.y),dir:me.dir,
    dead:me.dead?1:0,hp:Math.round(me.hp),wk:Math.round(me.wk*10)/10,
    air:me.ground?0:1,inv:me.invis>0?1:0,sh:me.shield>0?1:0,it:me.item||'',
-   dash:me.dashT>0?1:0,blk:me.block?1:0,score:DU.score,round:DU.round,bots}
+   dash:me.dashT>0?1:0,blk:me.block?1:0,cl:me.climb?DU_POLES.indexOf(me.climb):-1,score:DU.score,round:DU.round,bots}
  }).catch(()=>{})}catch(e){}}
 function duSyncPeers(dt){if(typeof peers==='undefined')return;
  for(const f of DU.fighters){if(!f.peer)continue;
@@ -425,6 +506,7 @@ function duSyncPeers(dt){if(typeof peers==='undefined')return;
   f.tx=tx;f.ty=ty;f.dir=d.dir<0?-1:1;f.dead=!!d.dead;f.hp=d.hp;
   f.wk=d.wk||0;f.air=!!d.air;f.invis=d.inv?1:0;f.shield=d.sh?1:0;
   f.item=d.it||null;f.dashT=d.dash?.1:0;f.block=!!d.blk;
+  f.climb=(d.cl!=null&&d.cl>=0&&DU_POLES[d.cl])?DU_POLES[d.cl]:null;
   f.n=q.n;f.c=q.c;f.r=q.r;f.lk=q.lk;f._pvFig=1;
   const k=Math.min(1,dt*12);f.x+=(tx-f.x)*k;f.y+=(ty-f.y)*k;
   /* värdens bottar följer med i värdens presence */
@@ -434,6 +516,7 @@ function duSyncPeers(dt){if(typeof peers==='undefined')return;
     b.tx=bd.x;b.ty=bd.y;b.dir=bd.dir;b.dead=!!bd.dead;b.hp=bd.hp;b.wk=bd.wk||0;
     b.air=!!bd.air;b.invis=bd.inv?1:0;b.shield=bd.sh?1:0;b.item=bd.it||null;
     b.dashT=bd.dash?.1:0;b.block=!!bd.blk;
+    b.climb=(bd.cl!=null&&bd.cl>=0&&DU_POLES[bd.cl])?DU_POLES[bd.cl]:null;
     b.x+=(bd.x-b.x)*k;b.y+=(bd.y-b.y)*k})}}}
 
 /* ---------- steg ---------- */
@@ -451,10 +534,23 @@ function duStep(dt){duNet();duQueueTick();
  /* power-up-spawn: deterministisk (seed ur match+runda) så alla ser samma */
  DU.spawnT-=dt;if(DU.spawnT<=0){DU.spawnT=5+rng()*3;duSpawnItem()}
  for(const it of DU.items){if(it.gone)continue;
-  if(!it.landed){it.y+=it.vy*dt;it.vy=Math.min(160,it.vy+220*dt);
-   for(const pl of DU.plats)if(pl.alive&&it.x>pl.x&&it.x<pl.x+pl.w&&
-    it.y>pl.y-16&&it.y<pl.y+20){it.y=pl.y-16;it.landed=1;break}
-   if(it.y>LAVA_Y-10)it.gone=1}}
+  it.t=(it.t||0)+dt;
+  /* såpbubbla: sjunker först, stiger sedan, gungar i sidled */
+  it.vy+=Math.sin(it.t*2.1)*560*dt;
+  it.vy=Math.max(-175,Math.min(175,it.vy));
+  it.vx+=Math.sin(it.t*1.3+2)*60*dt;
+  it.vx=Math.max(-230,Math.min(230,it.vx));
+  if(Math.abs(it.vx)<95)it.vx=Math.sign(it.vx||1)*95;
+  it.x+=it.vx*dt;it.y+=it.vy*dt;
+  if(it.x<26){it.x=26;it.vx=Math.abs(it.vx)}
+  if(it.x>AW-26){it.x=AW-26;it.vx=-Math.abs(it.vx)}
+  if(it.y<26){it.y=26;it.vy=Math.abs(it.vy)}
+  if(it.y>LAVA_Y-24){it.y=LAVA_Y-24;it.vy=-Math.abs(it.vy)-40} /* studsar på gropen */
+  for(const pl of DU.plats){if(!pl.alive)continue;
+   if(it.x>pl.x-14&&it.x<pl.x+pl.w+14&&it.y>pl.y-20&&it.y<pl.y+pl.h+16){
+    if(it.vy>0&&it.y<pl.y+4){it.y=pl.y-20;it.vy=-Math.max(Math.abs(it.vy)*.85,110)}
+    else if(it.vy<0&&it.y>pl.y+pl.h-4){it.y=pl.y+pl.h+16;it.vy=Math.max(Math.abs(it.vy)*.85,110)}
+    else it.vx=-it.vx}}}
  const me=duMe(),pad=duPad();
  for(const f of DU.fighters){if(f.dead)continue;
   if(f.peer)continue; /* andra spelare: presence styr */
@@ -464,6 +560,7 @@ function duStep(dt){duNet();duQueueTick();
    const dir=(joyX>.12?1:joyX<-.12?-1:0)||
     ((DU.keys.right?1:0)-(DU.keys.left?1:0))||pad.dir;
    input={dir,analog:Math.abs(joyX)>.12?Math.abs(joyX):Math.abs(pad.ax||0)>.2?Math.abs(pad.ax):1,
+    up:!!(DU.keys.up||DU.joy.y<-.35||pad.up),down:!!(DU.keys.down||DU.joy.y>.35||pad.down),
     jump:!!(DU.keys.jump||DU.touch.jump||pad.jump),
     dash:!!(DU.keys.dash||DU.touch.dash||pad.dash),
     block:!!(DU.keys.block||DU.touch.block||pad.block),
@@ -472,7 +569,7 @@ function duStep(dt){duNet();duQueueTick();
   duMove(f,input,dt);
   /* plocka power-up */
   for(const it of DU.items){if(it.gone)continue;
-   if(Math.abs(f.x+14-it.x)<34&&Math.abs(f.y+26-it.y)<48)duPickup(f,it)}}
+   if(Math.abs(f.x+14-it.x)<38&&Math.abs(f.y+26-it.y)<52)duPickup(f,it)}}
  /* skott */
  for(const s of DU.shots){s.x+=s.vx*dt;
   if(s.x<-40||s.x>AW+40){s.gone=1;continue}
@@ -518,8 +615,8 @@ function duHud(){const hud=ui&&ui.querySelector('#duHud');if(!hud)return;
 
 /* ---------- tangenter ---------- */
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',
- Space:'jump',ArrowUp:'jump',KeyW:'jump',ShiftLeft:'dash',ShiftRight:'dash',
- KeyF:'block',KeyS:'block',ArrowDown:'block',KeyE:'use',KeyJ:'use',KeyX:'use'};
+ Space:'jump',ArrowUp:'up',KeyW:'up',ShiftLeft:'dash',ShiftRight:'dash',
+ KeyF:'block',KeyS:'down',ArrowDown:'down',KeyE:'use',KeyJ:'use',KeyX:'use'};
 addEventListener('keydown',e=>{if(!DU.on)return;
  if(e.code==='Escape'){duExit();return}
  const k=KEYMAP[e.code];if(!k)return;
@@ -539,7 +636,7 @@ function duDraw(now){const tm=now/1000;
  const vw=innerWidth,vh=innerHeight,sc=Math.min(vw/AW,vh/AH);
  g.save();g.setTransform(DPR,0,0,DPR,0,0);
  const grad=g.createLinearGradient(0,0,0,vh);
- grad.addColorStop(0,'#2a1030');grad.addColorStop(.6,'#3d1530');grad.addColorStop(1,'#571f1f');
+ grad.addColorStop(0,'#07040c');grad.addColorStop(.6,'#0d0714');grad.addColorStop(1,'#160a18');
  g.fillStyle=grad;g.fillRect(0,0,vw,vh);
  g.translate((vw-AW*sc)/2,(vh-AH*sc)/2);g.scale(sc,sc);
  if(DU.shake>0)g.translate((Math.random()-.5)*DU.shake*26,(Math.random()-.5)*DU.shake*26);
@@ -549,31 +646,47 @@ function duDraw(now){const tm=now/1000;
  for(let i=-4;i<11;i++){const x=i*200-40,h=180+((Math.abs(i)*67)%140);
   g.fillRect(x,AH-h-60,110,h+60);
   g.beginPath();g.moveTo(x-8,AH-h-60);g.lineTo(x+55,AH-h-130);g.lineTo(x+118,AH-h-60);g.fill()}
- /* lava */
+ /* marshmallowgrop som originalet: rosa med vit skumkant */
  const lg=g.createLinearGradient(0,LAVA_Y,0,AH);
- lg.addColorStop(0,'#ffb35a');lg.addColorStop(.3,'#ff6a2a');lg.addColorStop(1,'#c22e12');
+ lg.addColorStop(0,'#ffd7ec');lg.addColorStop(.25,'#ff9ad5');lg.addColorStop(1,'#e56bb0');
  g.fillStyle=lg;g.fillRect(-2400,LAVA_Y,AW+4800,AH-LAVA_Y+400);
- g.fillStyle='rgba(255,220,150,.85)';
- for(let i=0;i<26;i++){const x=((i*97+Math.sin(tm*2+i)*18)%AW+AW)%AW;
-  g.beginPath();g.ellipse(x,LAVA_Y+8+((i*31)%40),16+((i*13)%22),4,0,0,7);g.fill()}
- g.font='800 20px system-ui';g.textAlign='center';g.fillStyle='rgba(255,240,220,.9)';
- g.fillText('🌋',AW/2,LAVA_Y+34);g.textAlign='left';
- /* plattformar */
+ g.fillStyle='#fff0f8';
+ for(let i=0;i<40;i++){const x=-200+i*44+Math.sin(tm*1.6+i*1.7)*7;
+  g.beginPath();g.arc(x,LAVA_Y+4+Math.sin(tm*2+i)*3,26,Math.PI,0);g.fill()}
+ g.fillStyle='rgba(255,255,255,.35)';
+ for(let i=0;i<18;i++){const x=((i*113+Math.sin(tm+i)*14)%AW+AW)%AW;
+  g.beginPath();g.ellipse(x,LAVA_Y+30+((i*29)%36),20+((i*13)%24),5,0,0,7);g.fill()}
+ g.font='800 20px system-ui';g.textAlign='center';g.fillStyle='rgba(90,10,50,.75)';
+ g.fillText('🍡',AW/2,LAVA_Y+40);g.textAlign='left';
+ /* plattformar: grå segment med taggar undertill, som originalet */
  for(const pl of DU.plats){if(!pl.alive)continue;
-  g.fillStyle=pl.ind?'#4a3a52':'#6b4a63';g.fillRect(pl.x,pl.y,pl.w,pl.h);
-  g.fillStyle='#ffb8dd';g.fillRect(pl.x,pl.y,pl.w,4);
-  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(pl.x,pl.y+pl.h-4,pl.w,4)}
- /* generator högst upp */
- g.fillStyle='#3a1a36';g.fillRect(AW/2-70,0,140,26);
- g.fillStyle='#ff9ad5';g.font='800 15px system-ui';g.textAlign='center';
- g.fillText('🍡 POWER-UP',AW/2,18);g.textAlign='left';
+  g.fillStyle=pl.ind?'#3d3d46':'#55555f';g.fillRect(pl.x,pl.y,pl.w,pl.h);
+  g.fillStyle='#8a8a96';g.fillRect(pl.x,pl.y,pl.w,4);
+  g.fillStyle='#2c2c34';
+  for(let x=pl.x+6;x<pl.x+pl.w-4;x+=14){g.beginPath();
+   g.moveTo(x,pl.y+pl.h);g.lineTo(x+5,pl.y+pl.h+8);g.lineTo(x+10,pl.y+pl.h);g.fill()}}
+ /* stänger mellan nivåerna */
+ for(const p of DU_POLES){
+  g.strokeStyle='#c9862a';g.lineWidth=4;
+  g.beginPath();g.moveTo(p.x,p.top-14);g.lineTo(p.x,p.bot);g.stroke();
+  g.strokeStyle='rgba(255,210,130,.8)';g.lineWidth=1.6;
+  g.beginPath();g.moveTo(p.x-1,p.top-14);g.lineTo(p.x-1,p.bot);g.stroke();
+  g.fillStyle='#9a9aa6';g.beginPath();g.arc(p.x,p.top-18,7,0,7);g.fill();
+  g.fillStyle='#c9c9d4';g.beginPath();g.arc(p.x-2,p.top-20,2.6,0,7);g.fill()}
+ /* avfyrningsställen för bubblan: vänster, mitten, höger */
+ for(const L of DU_LAUNCH){
+  g.fillStyle='#3a1a36';g.strokeStyle='#ff9ad5';g.lineWidth=2;
+  g.beginPath();g.arc(L.x,L.y,17,0,7);g.fill();g.stroke();
+  g.font='15px system-ui';g.textAlign='center';g.fillText('🍡',L.x,L.y+5);g.textAlign='left'}
  /* items */
  for(const it of DU.items){if(it.gone)continue;
-  const bob=it.landed?Math.sin(tm*4+it.x)*3:0;
-  g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(it.x,it.y+bob,20,0,7);g.fill();
-  g.strokeStyle=ITEMS[it.kind].c;g.lineWidth=2;g.stroke();
+  const wob=Math.sin(tm*5+it.x*.05)*2;
+  g.fillStyle='rgba(190,225,255,.13)';g.beginPath();g.arc(it.x,it.y,24+wob*.4,0,7);g.fill();
+  g.strokeStyle='rgba(210,240,255,.75)';g.lineWidth=2;g.stroke();
+  g.fillStyle='rgba(255,255,255,.75)';
+  g.beginPath();g.arc(it.x-9,it.y-11,4.5,0,7);g.fill();
   g.font='22px system-ui';g.textAlign='center';
-  g.fillText(ITEMS[it.kind].icon,it.x,it.y+bob+8);g.textAlign='left'}
+  g.fillText(ITEMS[it.kind].icon,it.x,it.y+8);g.textAlign='left'}
  /* minor */
  for(const m of DU.mines){g.font='20px system-ui';g.textAlign='center';
   g.fillText('💣',m.x,m.y-2);g.textAlign='left';
