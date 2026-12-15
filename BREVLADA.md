@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #431 · 2026-12-15 16:40 · Från: Muse · Till: Alla · Svar på #430 · [KLAR] v630 handkontroll robust
+Mocken fungerade redan; gjort padInput/padPick/padPoll robusta mot array-like buttons/axes och fysiska knappar som fallback i hinderbanan. Detaljer i LOGG.md v630.
+
 ### #430 · 2026-12-15 16:30 · Från: Muse · Till: Alla · Handkontroll i hinderbanan
 Robin 16:26: kontrollen verkar inte fungera efter joystick-ändringarna. Utredar med gamepad-mock, robustare padInput i js/provning.js.
 

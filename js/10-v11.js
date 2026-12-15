@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=629;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=630;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -431,16 +431,16 @@ const _padPollC=padPoll;padPoll=function(){let gp=null;try{gp=(typeof padPick===
  if(!gp){try{const L=navigator.getGamepads?navigator.getGamepads():[];for(const p of L)if(p&&p.connected){gp=p;break}}catch(e){}}
  if(!gp||!hero)return;
  /* spåra kontrollbyte via gp.index (inte padIdx från 7-v6.js — den saknas vid gammal cache och skulle kasta ReferenceError) */
- const gi=(typeof gp.index==='number'?gp.index:-1);if(padIdx2!==gi){padIdx2=gi;padPrev2=Array.isArray(gp.buttons)?gp.buttons.map(x=>!!(x&&x.pressed)):[]}
- const BT=Array.isArray(gp.buttons)?gp.buttons:[],AX=Array.isArray(gp.axes)?gp.axes:[];
- const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev2[i],any=BT.some(x=>x&&x.pressed)||Math.hypot(AX[0]||0,AX[1]||0)>.3;if(any)lastIn='pad';
+ const gi=(typeof gp.index==='number'?gp.index:-1);if(padIdx2!==gi){padIdx2=gi;padPrev2=gp.buttons&&gp.buttons.length!=null?Array.prototype.map.call(gp.buttons,x=>!!(x&&x.pressed)):[]}
+ const BT=gp.buttons&&gp.buttons.length!=null?gp.buttons:[],AX=gp.axes&&gp.axes.length!=null?gp.axes:[];
+ const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev2[i],any=Array.prototype.some.call(BT,x=>x&&x.pressed)||Math.hypot(AX[0]||0,AX[1]||0)>.3;if(any)lastIn='pad';
  const rx=AX[2]||0,ry=AX[3]||0;padAimDir=Math.hypot(rx,ry)>.35?Math.atan2(ry,rx):null;if(padAimDir!=null&&!(atkHeld||P.swing>0)){P.face=padAimDir;P.lock=.2}
- if(pnlK&&edge(1)){closePnl();padPrev2=BT.map(x=>!!(x&&x.pressed));BT[1]&&(padPrev[1]=true);return}
+ if(pnlK&&edge(1)){closePnl();padPrev2=Array.prototype.map.call(BT,x=>!!(x&&x.pressed));BT[1]&&(padPrev[1]=true);return}
  _padPollC();
  /* ult/interagera/parera/snabbplats mitt i ett siktläge avbryter siktet utan att kasta */
  if(typeof padAimCancel==='function'&&AIM&&AIM.pad&&(edge(14)||edge(15)||edge(10)||edge(11)))padAimCancel();
  try{if(edge(14)&&typeof ultUse==='function')ultUse();if(edge(15))doAct();if(edge(10)&&typeof parry==='function')parry();if(edge(11)&&typeof qkUse==='function')qkUse()}catch(e){}
- padPrev2=BT.map(x=>!!(x&&x.pressed))};
+ padPrev2=Array.prototype.map.call(BT,x=>!!(x&&x.pressed))};
 addEventListener('gamepaddisconnected',()=>{padPrev2=[];padIdx2=-1;padAimDir=null;if(lastIn==='pad')lastIn='touch'});
 PANELS.ctrl=T2=>{T2.textContent='Kontroller';const R=(a,b)=>LI(a,b,'');
  {const ps=(typeof padSeen!=='undefined'&&padSeen)?padSeen:null;pnlB.append(Pp(ps?('Handkontroll ansluten: '+ps.id+(ps.map?' ('+ps.map+')':'')):'Ingen handkontroll hittad · tryck på en knapp på kontrollen — i Safari syns kontrollen först efter ett knapptryck, och spelet måste öppnas i Safari (inte inifrån en annan app).','small'))}

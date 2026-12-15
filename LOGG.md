@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Handkontroll i hinderbanan fungerar inte (Robin 16:26) | js/provning.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v630 · 2026-12-15 · Muse
+**Handkontroll robust i hinderbanan + huvudspelet (Robin 16:26: kontrollen verkar inte fungera efter joystick-ändringarna).**
+- Gamepad-mock genom PADDEF-ommappningen fungerade redan (spak/pilar/X/Cirkel/fyrkant i hinderbanan, spak/anfall/rulla/parera/pilar i huvudspelet), så felet är enhetsspecifikt.
+- Robusthet: buttons/axes normaliseras som array-like överallt (padInput, padPick, padPoll) — förut blev BT tom eller .some/.map kastade om Safari/Backbone exponerar dem som array-like, och då dog knapparna/spaken. Hinderbanan accepterar också fysiska fyrkant/pilar som fallback om ommappningen inte är aktiv på enheten, och spaken ger analog fart.
+- **Att veta:** testat headless gamepad-mock i båda lägena (ommappad + icke-ommappad array-like), inga sidfel. I icke-ommappat läge fungerar hinderbanan helt; huvudspelets parera/pilar kräver fortfarande ommappningen. Riktig handkontroll/iPhone ej testad — Robins speltest avgör; om det fortfarande inte fungerar behövs: huvudspelet eller hinderbanan, vilka knappar/spak, Safari eller Chrome.
+- Filer: js/provning.js, js/7-v6.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v629 · 2026-12-15 · Muse
 **Runringen borttagen + dash/block synlig för andra spelare (Robin 15:57 valde bort runringen; 15:58 dash/block ska synas).**

@@ -295,10 +295,10 @@ function padPick(){let best=null,bi=-1;try{const L=navigator.getGamepads?navigat
     (t.ex. en Bluetooth-kontroll på bordet) och Backbone kan ligga på ett annat index.
     Normalisera buttons/axes här också (v138-härdningen): Safari kan exponera en gamepad vars
     buttons/axes saknas eller inte är arrayer — .some()/.map() på dem kastade tidigare och dödade update() */
- for(let i=0;i<L.length;i++){const p=L[i];if(!p||!p.connected)continue;const BT=Array.isArray(p.buttons)?p.buttons:[],AX=Array.isArray(p.axes)?p.axes:[];
-  const act=BT.some(x=>x&&x.pressed)||Math.hypot(AX[0]||0,AX[1]||0)>.3||Math.hypot(AX[2]||0,AX[3]||0)>.3;
+ for(let i=0;i<L.length;i++){const p=L[i];if(!p||!p.connected)continue;const BT=p.buttons&&p.buttons.length!=null?p.buttons:[],AX=p.axes&&p.axes.length!=null?p.axes:[];
+  const act=Array.prototype.some.call(BT,x=>x&&x.pressed)||Math.hypot(AX[0]||0,AX[1]||0)>.3||Math.hypot(AX[2]||0,AX[3]||0)>.3;
   if(act){best=p;bi=i;break}if(bi<0){best=p;bi=i}}}catch(e){}
- if(best&&bi!==padIdx){padIdx=bi;padPrev=Array.isArray(best.buttons)?best.buttons.map(x=>!!(x&&x.pressed)):[];
+ if(best&&bi!==padIdx){padIdx=bi;padPrev=best.buttons&&best.buttons.length!=null?Array.prototype.map.call(best.buttons,x=>!!(x&&x.pressed)):[];
   /* knapp 0 (anfall, nivåstyrd) får inte snapshotsas som nedtryckt: annars sväljs det knapptryck som
      väckte kontrollen och hållen A ger ingen attack förrän man släpper och trycker igen.
      Kantstyrda knappar (B/X/Y/…) snapshotsas däremot som vanligt — annars ger ett byte av kontroll
@@ -327,7 +327,7 @@ function padAimFinish(){if(!AIM||!AIM.pad)return;const a=AIM;AIM=null;padAimHeld
 function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padSeen.idx!==padIdx))padSeen={id:gp.id||'Handkontroll',map:gp.mapping||'',idx:padIdx};
  if(!gp){padClear();return}if(!hero)return;
  /* vissa kontroller (t.ex. Backbone i Safari) saknar knappar/axlar som vanliga arrayer — normalisera så ett udda gamepad-objekt aldrig kastar och dödar update() */
- const BT=Array.isArray(gp.buttons)?gp.buttons:[],AX=Array.isArray(gp.axes)?gp.axes:[];
+ const BT=gp.buttons&&gp.buttons.length!=null?gp.buttons:[],AX=gp.axes&&gp.axes.length!=null?gp.axes:[];
  const ax=AX[0]||0,ay=AX[1]||0,m=Math.hypot(ax,ay);if(m>.2){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
  /* höger spak: spara siktvektorn till v5Update (AIM.v) — spaken sätter annars bara P.face (js/10-v11.js) */
@@ -349,7 +349,7 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  }
  if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
  if(AIM&&AIM.pad)padAimHeldV=!!b(AIM.btn);
- padPrev=BT.map(x=>!!(x&&x.pressed))}
+ padPrev=Array.prototype.map.call(BT,x=>!!(x&&x.pressed))}
 addEventListener('gamepadconnected',()=>{padIdx=-1;msg('Handkontroll ansluten')});
 addEventListener('gamepaddisconnected',()=>{padClear();msg('Handkontrollen kopplades från')});
 addEventListener('offline',()=>msg('Offline · spelet sparas på enheten'));addEventListener('online',()=>{msg('Uppkopplad igen');if(hero)save()});

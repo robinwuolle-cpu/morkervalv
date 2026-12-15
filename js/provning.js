@@ -465,21 +465,24 @@ addEventListener('blur',()=>{PV.keys={};PV.touch={};if(PV.joyReset)PV.joyReset()
 function padInput(){let gp=null;try{gp=(typeof padPick==='function'?padPick():null)}catch(e){gp=null}
  if(!gp)try{const ps=navigator.getGamepads?navigator.getGamepads():[];
  for(const q of ps)if(q&&q.connected){gp=q;break}}catch(e){}
- if(!gp)return{dir:0,jump:false,dash:false,block:false};
- const ax=(gp.axes&&gp.axes[0])||0,BT=Array.isArray(gp.buttons)?gp.buttons:[];
- const b=i=>!!(BT[i]&&BT[i].pressed);
- /* VIKTIGT: getGamepads är ommappad av spelet (PADDEF i 11-start):
-    intern knapp = åtgärd, inte fysisk knapp. Fysisk fyrkant (2) är
-    intern 10 (parera), fysisk pil vänster/höger (14/15) är intern
-    8/9. Intern 2 vore fysisk LT — det var buggen Robin såg (00:10).
-    X (0) hopp och Cirkel (1) dash råkar vara samma fysiskt. */
- const dir=(ax>.25||b(9)?1:0)-(ax<-.25||b(8)?1:0);
- const jump=b(0),dash=b(1),block=b(10);
+ if(!gp)return{dir:0,ax:0,jump:false,dash:false,block:false};
+ /* buttons/axes kan vara array-like (Safari/Backbone) — normalisera,
+    annars blir BT tom och ingen knapp fungerar (Robin 2026-12-15). */
+ const AX=gp.axes&&gp.axes.length!=null?gp.axes:[],BT=gp.buttons&&gp.buttons.length!=null?gp.buttons:[];
+ const ax=AX[0]||0;
+ const b=i=>!!(BT[i]&&(BT[i].pressed||BT[i].value>.5));
+ /* getGamepads är ommappad av spelet (PADDEF i 11-start): intern knapp
+    = åtgärd. Fysisk fyrkant (2) är intern 10 (parera), fysisk pil
+    vänster/höger (14/15) är intern 8/9, X (0) hopp, Cirkel (1) dash.
+    Fysiska knappar accepteras också som fallback om ommappningen av
+    någon anledning inte är aktiv på enheten — då fungerade förut bara
+    spak/X/Cirkel, inte fyrkant/pilar. */
+ const dir=(ax>.2||b(9)||b(15)?1:0)-(ax<-.2||b(8)||b(14)?1:0);
+ const jump=b(0),dash=b(1),block=b(10)||b(2);
  if(jump&&!PV.padPrev.jump&&PV.p){PV.p.buf=.12;PV.p.touchJump=false}
  if(dash&&!PV.padPrev.dash&&PV.p)PV.p.dashBuf=.12;
  PV.padPrev={jump,dash,block};
- return{dir,jump,dash,block}}
-
+ return{dir,ax:Math.abs(ax)>.2?Math.max(-1,Math.min(1,ax)):0,jump,dash,block}}
 /* ---------- multiplayer (party-instans) + leaderboard ---------- */
 function pvPartyIds(){return (P.party&&P.party.mem)?P.party.mem.map(m=>m.p):[]}
 function pvSendPresence(){const p=PV.p;if(!p||typeof room==='undefined'||!room||!room.presence)return;
@@ -598,7 +601,7 @@ function pvStep(dt){const L=PV.level,p=PV.p;if(!L||!p)return;
    if(p.stand===pl){p.x+=dx;p.y+=dy}pl.px=pos.x;pl.py=pos.y}
   pl.cx=pos.x;pl.cy=pos.y}
  // acceleration/inbromsning
- const target=(p.block&&p.ground)?0:(Math.abs(joyX)>.12?joyX*MAXV:dir*MAXV),rate=p.ground?(dir?2600:3000):1700;
+ const target=(p.block&&p.ground)?0:(Math.abs(joyX)>.12?joyX*MAXV:Math.abs(pad.ax||0)>.2?pad.ax*MAXV:dir*MAXV),rate=p.ground?(dir?2600:3000):1700;
  p.vx+=clamp(target-p.vx,-rate*dt,rate*dt);
  // dash/roll
  p.dashCd=Math.max(0,p.dashCd-dt);p.dashBuf=Math.max(0,(p.dashBuf||0)-dt);
