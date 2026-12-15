@@ -16,7 +16,12 @@
    med js/pool.js (poolade objekt skapas bara för partiklar som släpps igenom). */
 const PTIER={lo:{i:0,s:.25,n:'Low'},me:{i:1,s:.5,n:'Medium'},hi:{i:2,s:.75,n:'High'},ul:{i:3,s:1,n:'Ultra'}};
 const PTIER_K=['lo','me','hi','ul'];
-const PADAPT={tier:'ul',scale:1,fps:60,downT:0,upT:0,cool:0,changes:0};
+/* Stor touch-canvas (surfplatta) startar på Medium i stället för Ultra och
+   klättrar gradvis om FPS håller — annars hinner den bli varm/tung innan
+   Auto hunnit sänka. Liten canvas (mobil) startar som förut på Ultra. */
+function pStartTier(){try{return navigator.maxTouchPoints>0&&innerWidth*innerHeight>9e5?'me':'ul'}catch(e){return'ul'}}
+const PADAPT={tier:pStartTier(),scale:0,fps:60,downT:0,upT:0,cool:0,changes:0,_lt:''};
+PADAPT.scale=PTIER[PADAPT.tier].s;
 function pMode(){try{const m=typeof SETG!=='undefined'&&SETG.fxm;return PTIER[m]?m:'auto'}catch(e){return'auto'}}
 function pTier(){const m=pMode();return m==='auto'?PADAPT.tier:m}
 function pScale(){const m=pMode();return m==='auto'?PADAPT.scale:PTIER[m].s}
@@ -25,12 +30,13 @@ function pScale(){const m=pMode();return m==='auto'?PADAPT.scale:PTIER[m].s}
 function pCount(n){const s=pScale();if(s>=1)return n;const v=n*s;return Math.floor(v)+(Math.random()<v%1?1:0)}
 /* Grind för en enstaka kosmetisk partikel. */
 function pKeep(){return Math.random()<pScale()}
-function pReset(){PADAPT.tier='ul';PADAPT.scale=1;PADAPT.downT=0;PADAPT.upT=0;PADAPT.cool=0}
-/* lowfx följer Low-nivån; resize bara vid faktiskt byte (DPR ändras). */
+function pReset(){PADAPT.tier=pStartTier();PADAPT.scale=PTIER[PADAPT.tier].s;PADAPT.downT=0;PADAPT.upT=0;PADAPT.cool=0}
+/* lowfx följer Low-nivån; resize vid nivåbyte (DPR följer nivån i Auto:
+   Medium sänker redan DPR, se gfxDPR i js/10-v11.js). */
 function pSetLow(){
  if(typeof SETG==='undefined')return;
- const lo=pTier()==='lo'?1:0;
- if(SETG.lowfx!==lo){SETG.lowfx=lo;if(typeof resize==='function')try{resize()}catch(e){}}
+ const lo=pTier()==='lo'?1:0,t=pTier();
+ if(SETG.lowfx!==lo||PADAPT._lt!==t){SETG.lowfx=lo;PADAPT._lt=t;if(typeof resize==='function')try{resize()}catch(e){}}
 }
 /* Kallas varje frame från perfTick (js/8-v7-v9.js) med verklig frame-tid och
    momentan FPS. Genomsnittet är ett exponentiellt medelvärde med ~1,5 s

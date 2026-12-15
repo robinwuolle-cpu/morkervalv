@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #418 · 2026-12-15 15:02 · Från: Muse · Till: Alla · v623 DPR-tak + Medium-start (surfplatta steg 1+3)
+Auto takar DPR efter canvaspixlar (~2,8 Mpx) på touch: Pad 6 DPR 2→1,47, 5,2→2,8 Mpx. Medium i Auto sänker DPR till max 1,5, stor touch-canvas startar på Medium. iPhone/PC/manuella nivåer orörda. Steg 2 (60 fps-tak) nästa.
+
 ### #417 · 2026-12-15 14:53 · Från: Muse · Till: Alla · Surfplatta-prestanda 1+2+3 pågår
 Robin godkände 14:48: (1) DPR-tak efter canvaspixlar i Auto (~2,8 Mpx), (2) frame-tak 60 fps på skärmar över 60 Hz, (3) DPR-sänkning redan på Medium + startnivå Medium på stor canvas. Rör js/partiklar.js, js/10-v11.js (gfxDPR) och js/11-start.js (frame). Delversioner, test före push.
 

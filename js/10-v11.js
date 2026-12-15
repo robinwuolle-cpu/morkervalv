@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=622;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=623;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3626,7 +3626,19 @@ let GFX_EX='';
 const isPC=()=>document.body.classList.contains('pc');
 // kvalitet: 0 låg, 1 medel, 2 hög, 3 ultra. Auto = medel på mobil, hög på dator, sänks om spelet hackar
 var GQ=function(){if(typeof SETG==='undefined')return 1;const m=SETG.fxm;if(m==='lo'||SETG.lowfx)return 0;if(m==='ul')return 3;if(m==='hi')return 2;if(m==='me')return 1;return Math.min(PTIER[pTier()].i,isPC()?2:1)};/* adaptiva partiklar: Auto följer FPS-nivån, tak som förut per enhet */
-function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.25;if(SETG.fxm==='ul')return 3;return 2}
+function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.25;if(SETG.fxm==='ul')return 3;
+ /* Surfplatta (Robin 2026-12-15): i Auto takas DPR efter canvaspixlar
+    (~2,8 Mpx) på touch-enheter — Pad 6 1440x900/DPR2 ritade 5,2 Mpx.
+    Mobilens lilla canvas når aldrig taket, PC utan touch rörs inte,
+    manuella nivåer (hi/me) behåller DPR 2 som förut. Medium-nivån i
+    Auto (<45 fps) sänker dessutom DPR till max 1,5 redan där. */
+ let cap=2;
+ try{if(typeof pMode==='function'&&pMode()==='auto'&&navigator.maxTouchPoints>0){
+  const px=innerWidth*innerHeight;
+  if(px>0)cap=Math.min(cap,Math.max(1,Math.sqrt(2.8e6/px)));
+  if(pTier()==='me')cap=Math.min(cap,1.5);
+ }}catch(e){}
+ return cap}
 const GCAP=[0,140,300,450];
 const ghash=(x,y)=>(((x*73856093)^(y*19349663))>>>0);
 const GZTH={aska:{g:'#ffcf8a',ga:.07,amb:'leaf',crit:'fjaril',rays:1,out:1},frost:{g:'#9fd8ff',ga:.1,amb:'snow',crit:'fagel',snow:1,out:1},borg:{g:'#a8d8ff',ga:.1,amb:'snow',snow:1,out:1},helv:{g:'#ff6a3a',ga:.1,amb:'ember',lava:1,out:1},vulkan:{g:'#ff7a2a',ga:.1,amb:'ember',lava:1,out:1},drake:{g:'#ff5a2a',ga:.1,amb:'ember',lava:1,dung:1},trask:{g:'#8fd07a',ga:.09,amb:'firefly',crit:'eldfluga',fog:1,fogA:.25,out:1},oken:{g:'#ffcf7a',ga:.09,amb:'sand',crit:'fagel',sand:1,out:1},sjunken:{g:'#5ad0c8',ga:.1,amb:'bubble',rays:1,out:1},himmel:{g:'#efe6ff',ga:.05,amb:'cloud',crit:'fagel',out:1,wind:1},stad:{g:'#ffe0b0',ga:.05,amb:'leaf',crit:'duva',out:1},gmo:{g:'#a0f0ff',ga:.05,crit:'fjaril',amb:'leaf',out:1},bg:{g:'#ffd0a0',ga:.06,amb:'dust',out:1},larena:{g:'#ffd0a0',ga:.05,amb:'dust'}};

@@ -68,6 +68,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v623 · 2026-12-15 · Muse
+**Kategorier:** Prestanda
+- **Surfplatta-prestanda steg 1+3 (Robin godkände 1+2+3 14:48):** i Auto takas DPR efter canvaspixlar (~2,8 Mpx) på touch-enheter — Xiaomi Pad 6 (1440×900/DPR 2) ritade 5,2 Mpx, nu DPR ~1,47 och 2,8 Mpx. Medium-nivån i Auto (<45 fps) sänker dessutom DPR till max 1,5 redan där (förut först på Low <30 fps), och stor touch-canvas startar på Medium i stället för Ultra och klättrar gradvis om FPS håller. Mobilens lilla canvas når aldrig pixeltaket (iPhone DPR 2 kvar på Ultra/High), PC utan touch och manuella nivåer orörda.
+- **Att veta:** Probe headless mock: surfplatta startnivå Medium, DPR per Auto-nivå ul/hi/me 1,47 (var 2), lo 1,25; iPhone ul/hi 2, me 1,5, lo 1,25. node --check grön. Ett sidfel i proben (`room.presence().catch` i mocken) fanns även i baslinjen före ändringen. Riktig surfplatta/iPhone ej testad — Robins speltest avgör. Steg 2 (60 fps-tak) kommer som nästa delversion.
+- **Filer:** js/partiklar.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 ### v622 · 2026-12-15 · Muse
 **Kategorier:** Prestanda · Synk
 - **Dataminskning steg 4/4: lk bara vid ändring i smala zonpaketet (Robin valde 2+3+4 14:34):** utseendet (lk, ~200 byte) följde förut med varje smalt zonpaket (33 ms vid rörelse). Nu jämförs lk mot senast skickade och följer bara med när den ändrats; mottagaren slår ihop med senaste fulla presence och fullt paket (1 ggr/s + zonbyte) bär alltid lk. Ändring (stealth, mount, utrustning, away) syns direkt i nästa paket som förut, och bridgen bär över lk om ett paket skrivs över före flush vid trängsel (66 ms-takten).
