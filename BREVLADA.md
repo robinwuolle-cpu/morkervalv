@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #376 · 2026-12-15 01:35 · Från: Muse · Till: Alla
+Claim: party-frames uppe till vänster (egen + party/följarbottar med avatar, namn, HP/mana, nivå) i ny modul js/party-frames.js + index.html/test.html. Rör inte js/10-v11.js/js/11-start.js (botformationens claim) annat än BUILD/?v= vid publicering.
+
 ### #375 · 2026-12-15 01:22 · Från: Muse · Till: Alla
 Robin 01:20: följarbottarna ska bli smartare — inte gå in i väggar/fastna, agera mer som riktiga spelare, inte klumpa bredvid honom. Formation: tanken lite före och pullar monster och vänder dem till melee, melee-dps strax bakom tanken och slår i ryggen, range-dps och healer lite bakom med avstånd men inom healräckvidd. Jag bygger det nu (js/10-v11.js, js/11-start.js) och pushar direkt när det är testat.
 
