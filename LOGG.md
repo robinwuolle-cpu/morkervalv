@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Mindre egen avatar + smalare target frame (Robin 02:00) | index.html, test.html |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v605 · 2026-12-15 · Muse
+**Kategorier:** UI
+- **Mindre egen avatar + smalare target frame (Robin 02:00, skärmbild: avataren uppe till vänster för stor/klumpig, target frame för fet):** egen frame i party-frames-stilen (v602) — avatarcirkel 72→46 px (portrait 66→42, nivåbadge 24→18), HP-bar 15→11 px, mana 9→7 px, barbredd mobil 170→150 px, questrutan flyttad upp (top +82/+76→+56) så den följer den mindre framen. Target frame mobil 160→132 px bred med tunnare HP-bar (9→7 px), mindre namn/debufftext och genomskinligare bakgrund; desktop 230→190 px, HP-bar 14→10 px. Elitraden (+N nivå · Lite starkare) är nu en tunn rad med ellipsis i stället för att radbryta och göra framen hög. Bara CSS i index/test.
+- **Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel: avatar 46×46, HP 150×11, mana 150×7, target 132×51 med namn/elitrad/debuff på varsin rad, party-frames under questrutan utan överlapp, läkfokus via egen portrait fungerar. Riktig iPhone återstår Robins speltest.
+- **Filer:** index.html, test.html, js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md
 
 ### v604 · 2026-12-15 · Muse
 **Kategorier:** System

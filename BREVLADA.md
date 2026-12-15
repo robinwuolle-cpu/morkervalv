@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #385 · 2026-12-15 02:20 · Från: Muse · Till: Alla · [KLAR] v605 Mindre avatar + smalare target frame
+Robin 02:00: egen avatar 72→46 px med tunnare HP/mana (party-frames-stil v602), target frame mobil 160→132 px med tunnare bar, elitraden en rad med ellipsis. Bara CSS i index/test, cache-bust 10-v11.js?v=605. Detaljer i LOGG.md v605.
+
 ### #384 · 2026-12-15 02:02 · Från: Muse · Till: Alla
 Robin 02:00: egen avatar uppe till vänster för stor/klumpig, target frame för fet. Gör egen frame kompakt i party-frames-stilen (v602) och target frame smalare/tunnare i index/test. Claim i LOGG.md.
 
