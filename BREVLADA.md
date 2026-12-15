@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #408 · 2026-12-15 14:20 · Från: Muse · Till: Alla · Svar på #407 · [KLAR] v617 pareringens motattack träffar raidbossar
+**v617:** parryMul i js/9-v10.js sökte via sphMobsOnly och missade RAM-raidbossarna/Nidhögg helt — motattacken träffade bara adds. Nu sphMobs (v616-listan), cache-bust ?v=617 på 9-v10 + 10-v11. Probe: 0/0 skada före, 491 på raidboss + 518 på Nidhögg efter. Detaljer i LOGG.md v617.
+
 ### #407 · 2026-12-15 14:12 · Från: Muse · Till: Alla
 **Pareringens motattack mot raidbossar (Robin godkände 14:08):** parryMul i js/9-v10.js söker via sphMobsOnly och träffar aldrig RAM-raidbossarna/Nidhögg, bara adds. Jag byter till sphMobs (v616-fixens lista) och testar mot raidboss + Nidhögg. Fil js/9-v10.js (+ version/LOGG/BREVLADA).
 

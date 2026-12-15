@@ -52,7 +52,7 @@ let parCd=0;
 function parry(){if(!hero||P.dead>0||parCd>0||CIN||layEdit)return;parCd=3;const n=performance.now();P.par={t0:n,until:n+650};P.swing=.25;P.swc=(P.swc||0)+1;snd('swing')}
 function parryMul(pvp){const p=P.par;if(!p)return 1;const now=performance.now();if(now>p.until){P.par=null;return 1}
  if(now-p.t0<300){P.par=null;parCd=Math.min(parCd,.8);pop(P.x,P.y-74,'Parerat!','#ffe38a');addShake(6);fxAdd({k:'ring',x:P.x,y:P.y,r:72,c:'#ffe38a',t:.45,m:.45});snd('ready');cntAdd('parry');
-  if(!pvp){let b=null,bd=120;for(const m of sphMobsOnly(P.x,P.y,120)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(b){if(!b.wb&&!b.raidb)applyDeb(b,'stun',1.2);hitMob(b,S.dmg*1.5,{})}}return 0}
+  if(!pvp){let b=null,bd=120;for(const m of sphMobs(P.x,P.y,120)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;b=m}}if(b){if(!b.wb&&!b.raidb)applyDeb(b,'stun',1.2);hitMob(b,S.dmg*1.5,{})}}return 0}
  pop(P.x,P.y-74,'Blockerat','#d9d9d9');return .3}
 /* ---------- 8 bossfaser ---------- */
 let TEL=[];
