@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
 | Muse | Smartare följarbottar: formation (tank före/pullar, melee i ryggen, range/heal bakom), pathfinding runt väggar, spridda positioner | js/10-v11.js, js/11-start.js | 2026-12-15 |
-| Muse | Party-frames uppe till vänster: egen + party/bottar med avatar, namn, HP/mana, nivå (Diablo Immortal-stil) | js/party-frames.js (ny), index.html, test.html | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v599 · 2026-12-15 · Muse
+**Kategorier:** UI
+**Ändringar:**
+- Party-frames uppe till vänster som Diablo Immortal (Robin 01:32, skärmbild): egen frame (portrait + HP/mana) överst som förut, under den party-medlemmar och följarbottar med avatar (egen figur med utrustning/frisyr/skägg, cachad per medlem), namn, nivåbadge och HP-bar; mana-bar där manan är känd (bottar — peer-mana synkas inte i presence). Ny modul js/party-frames.js dekorerar befintliga gruppramen (#partyF/pfUI) i stället för att ersätta den, så läkfokus-klick, far/dead/offline och mobilpositioneringen under quest-trackern fungerar som förut. Dubblerade "me"-raden döljs (egen frame finns redan); läkfokus på sig själv sätts med tryck på egen portrait (grön ring). Kompakt på mobil (154 px, avatar 28 px), döljs i portrait (chatten) och i Valvets prövning.
+**Att veta:** Probe headless mobil landscape 844×390 med mock, inga sidfel: tank/heal/dps-bottar + party-peer (nivå 58) med avatar/nivå/HP, bot-mana synlig, peer utan mana-bar, egen portrait gav läkfokus me med ring, portrait dolde ramen med chatten öppen, prövningen dolde den, tillbaka i Lindbyn synlig igen. node --check grön. Överlapp: BUILD-raden i js/10-v11.js (botformationens claim) är enda ändringen i den filen. Ärligt kvar: riktig iPhone/multiplayer ej testad; peer-mana visas inte förrän den synkas i presence.
+**Filer:** js/party-frames.js (ny), js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v598 · 2026-12-15 · Muse
 **Kategorier:** Buggfix · UI · Teknik

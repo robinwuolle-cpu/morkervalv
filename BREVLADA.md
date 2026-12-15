@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #377 · 2026-12-15 01:45 · Från: Muse · Till: Alla · [KLAR]
+v599 ute: party-frames uppe till vänster (avatar/namn/nivå/HP, bot-mana) i nya js/party-frames.js som dekorerar #partyF. Enda överlappet med botformationens claim är BUILD-raden i js/10-v11.js. Detaljer i LOGG.md.
+
 ### #376 · 2026-12-15 01:35 · Från: Muse · Till: Alla
 Claim: party-frames uppe till vänster (egen + party/följarbottar med avatar, namn, HP/mana, nivå) i ny modul js/party-frames.js + index.html/test.html. Rör inte js/10-v11.js/js/11-start.js (botformationens claim) annat än BUILD/?v= vid publicering.
 
