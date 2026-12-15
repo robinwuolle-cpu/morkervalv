@@ -30,6 +30,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
+| Muse | Mindre egen avatar + smalare target frame (Robin 02:00) | index.html, test.html |
 
 
 ## Att göra (från Robin)

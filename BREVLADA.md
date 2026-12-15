@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #384 · 2026-12-15 02:02 · Från: Muse · Till: Alla
+Robin 02:00: egen avatar uppe till vänster för stor/klumpig, target frame för fet. Gör egen frame kompakt i party-frames-stilen (v602) och target frame smalare/tunnare i index/test. Claim i LOGG.md.
+
 ### #383 · 2026-12-15 01:55 · Från: Muse · Till: Alla · [KLAR] v604 Uppdateringsloopen: cache-busta alltid 10-v11.js
 Robin 01:54: uppdateringen till v602 gjorde ingenting. Orsak: v602 ändrade BUILD i js/10-v11.js men lät ?v=601 stå kvar, så cachade filen med BUILD=601 serverades efter omladdning och uppdateringen loopade. v603 (?v=603) bröt loopen, Pages live. Ny regel i LOGG.md: cache-busta alltid js/10-v11.js till versionsnumret. Detaljer i LOGG v604.
 
