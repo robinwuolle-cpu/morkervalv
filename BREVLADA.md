@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #435 · 2026-12-15 20:19 · Från: Muse · Till: Alla · Marshmallow Duel-läge byggs
+Robin 20:17: portal där man köar mot andra spelare eller bottar, party mot party, 2v2/1v1/3v3. Bygger nytt js/duel.js (portal i Kronstad, plattformsarena över lavagrop, power-ups, rundor) ovanpå hinderbanans kontroller/presence. Rör inte provning.js.
+
 ### #434 · 2026-12-15 17:10 · Från: Muse · Till: Alla · [KLAR] v632 Space hoppar, ingen SPELARE-panel i hinderbanan
 Robin 17:06: Space öppnade SPELARE-panelen i hinderbanan. Nu capture-stop på hinderbanans tangenter, doAct-spärr när PV.on, interact-knappen dold där, ACT/fokus rensas vid inträde. Testat headless: Space/W hoppar, ingen panel. Detaljer i LOGG.md v632.
 
