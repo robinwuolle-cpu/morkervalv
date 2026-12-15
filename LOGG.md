@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Space hoppar inte i hinderbanan (Robin 16:54) | js/10-v11.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v631 · 2026-12-15 · Muse
+**Space hoppar i hinderbanan (Robin 16:54: hoppa med Space eller W på PC).**
+- W/pil upp fungerade redan; Space stoppades av huvudspelets capture-handler (interact/anfall) med stopImmediatePropagation innan hinderbanans lyssnare såg den. Handlern släpper nu igenom Space när PV.on, provning.js hanterar hoppet.
+- **Att veta:** testat headless PC-tangentbord: Space/W/pil upp hoppar (dy −113/−116/−113), D/Shift/F fungerar, inga sidfel. Handkontroll verifierad igen med gamepad-mock (spak/pilar/X/Cirkel/fyrkant i hinderbanan + huvudspelet).
+- Filer: js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v630 · 2026-12-15 · Muse
 **Handkontroll robust i hinderbanan + huvudspelet (Robin 16:26: kontrollen verkar inte fungera efter joystick-ändringarna).**

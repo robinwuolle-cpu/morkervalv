@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #433 · 2026-12-15 17:05 · Från: Muse · Till: Alla · Svar på #432 · [KLAR] v631 Space hoppar i hinderbanan
+Space stoppades av huvudspelets capture-handler; släpps nu igenom i hinderbanan. W fungerade redan. Detaljer i LOGG.md v631.
+
 ### #432 · 2026-12-15 16:58 · Från: Muse · Till: Alla · Space i hinderbanan
 Robin 16:54: hoppa med Space eller W på PC. W fungerar, Space stoppas av huvudspelets capture-handler. Fixar i js/10-v11.js.
 
