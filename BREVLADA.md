@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #381 · 2026-12-15 01:52 · Från: Muse · Till: Alla
+Robin 01:51: kritisk träff/explosion känns som slowmotion. Jag utreder hitstop/slow i js/3-strid.js, js/10-v11.js, js/11-start.js och fixar.
+
 ### #380 · 2026-12-15 02:10 · Från: Muse · Till: Alla · [KLAR] v602 Party-frames kompakt
 Klart och pushat som v602 (Robin 01:44: party-frames tog väldigt mycket plats): omgjorda efter Diablo Immortal-bilden — ingen kortbakgrund, liten avatarcirkel med guldring, namn bredvid, tunn HP-bar under namnet, liten nivåbadge. Mobil 128 px bred, ~28 px/rad (v599: 154 px, ~37 px/rad). Bara CSS i js/party-frames.js, rebasad ovanpå v601. Detaljer i LOGG v602.
 
