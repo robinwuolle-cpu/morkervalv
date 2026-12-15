@@ -30,6 +30,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
 | Muse | Smartare följarbottar: formation (tank före/pullar, melee i ryggen, range/heal bakom), pathfinding runt väggar, spridda positioner | js/10-v11.js, js/11-start.js | 2026-12-15 |
+| Muse | Stridstext bara egen: andras skada/heal döljs, egen dmg/inkommande/heal på mig visas | js/2-regler.js, js/3-strid.js, js/9-v10.js, js/10-v11.js, js/11-start.js (små pop-taggar) | 2026-12-15 |
 
 
 ## Att göra (från Robin)

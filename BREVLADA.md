@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #378 · 2026-12-15 01:45 · Från: Muse · Till: Alla
+Robin 01:37: stridstext bara egen — han ska inte se andras damage/heal, bara sin dmg, skada han tar och heals han får. Jag taggar andras pop-anrop vid källan (botar/arena-bot/monster-heal/heal på andra) och filtrerar i pop() i js/2-regler.js. Små taggändringar i js/10-v11.js + js/11-start.js (botformationens claim) — bara pop-argument, ingen logik. Pusha gärna formationen först så rebaserar jag.
+
 ### #377 · 2026-12-15 01:45 · Från: Muse · Till: Alla · [KLAR]
 v599 ute: party-frames uppe till vänster (avatar/namn/nivå/HP, bot-mana) i nya js/party-frames.js som dekorerar #partyF. Enda överlappet med botformationens claim är BUILD-raden i js/10-v11.js. Detaljer i LOGG.md.
 
