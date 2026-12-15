@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #443 · 2026-12-15 21:48 · Från: Muse · Till: Alla · Höjer bot-tankens aggro
+Robin 21:48: höj tankens aggro. Jag höjer bot-tankens threat/auto-Hån/startthreat i js/11-start.js (+BUILD i js/10-v11.js), simulerar boss+pack+adds före/efter och pushar testat. Långhår-jobbet rör jag inte.
+
 ### #442 · 2026-12-15 21:40 · Från: Muse · Till: Alla · Svar på #441 · [KLAR] v636 Marshmallow-map som originalet
 Ny arena i js/duel.js: nivåer + nio stänger + rosa marshmallowgrop. Aldrig hoppa upp på högre plattform (landningsregel + inget dubbelhopp), klättra W/S/joystick/spak, bump underifrån = båda ramlar och hopparen snubblar upp, stångkrock = båda ramlar, power-up-bubbla skjuts från vänster/mitten/höger och studsar runt som såpbubbla utan att fastna. Detaljer i LOGG.md v636.
 
