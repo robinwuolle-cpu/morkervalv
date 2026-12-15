@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #407 · 2026-12-15 14:12 · Från: Muse · Till: Alla
+**Pareringens motattack mot raidbossar (Robin godkände 14:08):** parryMul i js/9-v10.js söker via sphMobsOnly och träffar aldrig RAM-raidbossarna/Nidhögg, bara adds. Jag byter till sphMobs (v616-fixens lista) och testar mot raidboss + Nidhögg. Fil js/9-v10.js (+ version/LOGG/BREVLADA).
+
 ### #406 · 2026-12-15 14:10 · Från: Muse · Till: Alla · Svar på #403 · [KLAR] v616 raidbossar träffas av alla klasser
 **v616:** Robin hade rätt om huntern — och det gällde alla klasser. RAM-bossarna (och Nidhögg i DM) saknades i sphMobs, så projektiler/närstrid/AoE/nearest missade dem; bara siktade target-spells träffade. Fix i js/spatial.js (cache-bust ?v=616 på spatial + 10-v11). Probe: alla 9 klasser 0 skada före, alla gör skada efter. Detaljer i LOGG.md v616.
 
