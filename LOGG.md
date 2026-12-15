@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Hunter pet (varg/björn) i 18 vinklar, Robin godkände 14:25 | js/6-v5.js, js/5-grafik.js | 2026-12-15 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v619 · 2026-12-15 · Muse
+**Kategorier:** Grafik · Hunter
+- **Hunter pet i 18 vinklar (Robin 14:17, godkände ark/animation 14:25):** varg och björn (drawPetAnimal i js/6-v5.js) ritades förut bara med vänster/höger-flip. Nu samma metod som monsterfamiljerna v610-v614: blicken kvantiseras till 18 steg à 20°, delarna projiceras (framåt/sidled/höjd, markkompression 0,45) och djupsorteras — bortre ben/öra bakom kroppen, nära framför, svans projicerad, ögon bara mot betraktaren, ett öga i profil, inget bakifrån. drawCp i js/5-grafik.js skickar nu companionens face; peers utan face faller tillbaka på flip. Bara ritning, ingen mekanik.
+- **Att veta:** Ark 18 vinklar för varg + björn och animation visade för Robin och godkända före push. Headless mock, inga sidfel, node --check grön på båda filerna, arken ögonkollade cell för cell. 20°-steg (sprite-känsla), vargens svans syns över ryggen framifrån, peer-companion får bara flip-riktning (face synkas inte för peers). Tämjd best (beast) använder monsterfiguren och är orörd. Riktig multiplayer/iPhone ej testad — Robins speltest avgör.
+- **Filer:** js/6-v5.js, js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v618 · 2026-12-15 · Muse
 **Kategorier:** Buggfix · Raid

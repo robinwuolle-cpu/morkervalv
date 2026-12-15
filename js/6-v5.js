@@ -506,22 +506,51 @@ function aimMouse(i){const ab=abList()[i];if(!ab)return;if(!isAim(ab)){useAb(i);
 function lockLandscape(){if(!matchMedia('(pointer:coarse)').matches)return;try{const de=document.documentElement;const p=de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):null;if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 
 /* ---------- hunter pets: wolf & bear ---------- */
-function drawPetAnimal(k,x,y,tm,dir,mv){const bear=k==='bjorn',sc=bear?1.25:1,ph=tm*(mv?11:2),bob=mv?Math.abs(Math.sin(ph))*2:Math.sin(tm*2)*.6;
- g.save();g.translate(x,y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,2,20*sc,6*sc,0,0,7);g.fill();g.scale(dir*sc,sc);g.translate(0,-bob);
+function drawPetAnimal(k,x,y,tm,dir,mv,face){const bear=k==='bjorn',sc=bear?1.25:1,ph=tm*(mv?11:2),bob=mv?Math.abs(Math.sin(ph))*2:Math.sin(tm*2)*.6;
+ /* 18 vinklar (Robin 2026-12-15): blicken kvantiseras till 18 steg a 20 grader,
+    delarna projiceras (framfor/sidled/hojd, markkompression .45) och djupsorteras
+    som monsterfamiljerna — bortre ben/ora bakom kroppen, nara framfor.
+    Ogon bara mot betraktaren, ett oga i profil, inget bakifran. */
+ const step=Math.PI/9,f=Math.round((face==null?(dir>=0?0:Math.PI):face)/step)*step;
+ const cf=Math.cos(f),sf=Math.sin(f),K=.45;
+ const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*K-h];
+ const D=(lon,lat)=>lon*sf+lat*cf;
+ g.save();g.translate(x,y);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,2,20*sc,6*sc,0,0,7);g.fill();g.scale(sc,sc);g.translate(0,-bob);
  const fur=bear?'#6b4528':'#8a8f98',dark=bear?'#4a2e18':'#5d626b',light=bear?'#8a6040':'#c9ccd2';
- const leg=(lx,o)=>{const a=mv?Math.sin(ph+o)*5:0;g.fillStyle=dark;g.beginPath();g.roundRect(lx+a*.5-3,-12,bear?7:5,12+(bear?0:1),2);g.fill()};
- leg(-11,0);leg(7,Math.PI);
- if(!bear){g.strokeStyle=fur;g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(-15,-17);g.quadraticCurveTo(-26,-20+Math.sin(tm*6)*3,-27,-28+Math.sin(tm*6)*2);g.stroke();g.strokeStyle=light;g.lineWidth=2.5;g.beginPath();g.moveTo(-25,-24+Math.sin(tm*6)*2);g.lineTo(-27,-29+Math.sin(tm*6)*2);g.stroke()}
- else{g.fillStyle=dark;g.beginPath();g.arc(-17,-20,4,0,7);g.fill()}
- g.fillStyle=fur;g.beginPath();g.ellipse(0,-19,bear?19:17,bear?11:8.5,0,0,7);g.fill();
- g.fillStyle=light;g.beginPath();g.ellipse(2,-14,bear?12:10,bear?4:3,0,0,7);g.fill();
- if(bear){g.fillStyle=dark;g.beginPath();g.ellipse(-2,-28,10,5,0,0,7);g.fill()}
- leg(-6,Math.PI*.5);leg(11,Math.PI*1.5);
- const hx=bear?17:16,hy=bear?-26:-25;g.fillStyle=fur;g.beginPath();g.arc(hx,hy,bear?9:7.5,0,7);g.fill();
- if(bear){g.fillStyle=dark;g.beginPath();g.arc(hx-5,hy-8,3.5,0,7);g.arc(hx+4,hy-8.5,3.5,0,7);g.fill();g.fillStyle=light;g.beginPath();g.ellipse(hx+8,hy+2,5,4,0,0,7);g.fill();g.fillStyle='#1a0e08';g.beginPath();g.arc(hx+12,hy+1,2,0,7);g.fill()}
- else{g.fillStyle=fur;g.beginPath();g.moveTo(hx-5,hy-4);g.lineTo(hx-3,hy-14);g.lineTo(hx+1,hy-5);g.moveTo(hx,hy-5);g.lineTo(hx+3,hy-14);g.lineTo(hx+6,hy-4);g.fill();g.fillStyle='#e8b0b0';g.beginPath();g.moveTo(hx-3,hy-6);g.lineTo(hx-2.5,hy-11);g.lineTo(hx-.5,hy-6);g.fill();
-  g.fillStyle=fur;g.beginPath();g.moveTo(hx+3,hy-3);g.lineTo(hx+15,hy+1);g.lineTo(hx+14,hy+4);g.lineTo(hx+3,hy+5);g.fill();g.fillStyle=light;g.beginPath();g.moveTo(hx+3,hy+2);g.lineTo(hx+14,hy+4);g.lineTo(hx+4,hy+6);g.fill();g.fillStyle='#111';g.beginPath();g.arc(hx+14.5,hy+1.5,1.8,0,7);g.fill()}
- g.fillStyle='#ffd34d';g.shadowColor='#ffd34d';g.shadowBlur=4;g.beginPath();g.arc(hx+(bear?3:4),hy-2,1.6,0,7);g.fill();g.shadowBlur=0;
+ const parts=[];const part=(d,fn)=>parts.push([d,fn]);
+ const ell=(p,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(p[0],p[1],rx,ry,0,0,7);g.fill()};
+ const circ=(p,r,c)=>ell(p,r,r,c);
+ const seg=(a,b,wd,c)=>{g.strokeStyle=c;g.lineCap='round';g.lineWidth=wd;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+ const tri=(a,b,c2,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.closePath();g.fill()};
+ for(const [lon,lat,off] of [[10,-4.5,0],[10,4.5,Math.PI],[-10,-4.5,Math.PI],[-10,4.5,0]])
+  part(D(lon,lat),()=>{const sw=mv?Math.sin(ph+off)*4:0,lf=mv?Math.max(0,Math.cos(ph+off))*2.5:0;
+   seg(P(lon,lat,11),P(lon+sw,lat,lf),bear?6.5:4.6,D(lon,lat)<0?dark:fur);
+   ell(P(lon+sw+1.5,lat,lf+.8),2.6,1.4,D(lon,lat)<0?dark:fur)});
+ part(D(-16,0),()=>{ /* svans */
+  if(!bear){const wag=Math.sin(tm*6)*2.5;
+   seg(P(-14,0,17),P(-23,wag,21),4.6,fur);seg(P(-23,wag,21),P(-25,wag*1.2,28),3.4,fur);
+   circ(P(-25,wag*1.2,28),2.2,light)}
+  else circ(P(-17,0,20),4,dark)});
+ part(0,()=>{ /* kropp: kapsel brost-hoft + buk */
+  seg(P(-11,0,19),P(11,0,19),bear?19:15.5,fur);
+  seg(P(-8,0,14.5),P(9,0,14.5),bear?9:7,light);
+  if(bear)ell(P(-2,0,27),9,4.5,dark);
+  else circ(P(12,0,20),7.5,fur)});
+ const hx=bear?16:16,hh=bear?25:24,hr=bear?9:7.5;
+ for(const sd of [-1,1])part(D(hx,sd*4),()=>{ /* oron: bortre bakom huvudet */
+  if(bear)circ(P(hx-3,sd*5,hh+7),3.5,dark);
+  else{tri(P(hx-4,sd*3.5,hh+4),P(hx-2,sd*4.5,hh+13),P(hx+2,sd*3,hh+4),fur);
+   if(D(hx,sd*4)>0)tri(P(hx-2.4,sd*3.6,hh+5.5),P(hx-1.8,sd*4.2,hh+10),P(hx+.6,sd*3.2,hh+5.5),'#e8b0b0')}});
+ part(D(hx,0)+.1,()=>{ /* huvud + nos */
+  circ(P(hx,0,hh),hr,fur);
+  if(bear){ell(P(hx+7,0,hh-3),5,4,light);circ(P(hx+11,0,hh-2),2,'#1a0e08')}
+  else{tri(P(hx+2,0,hh+2),P(hx+15,0,hh-3),P(hx+3,0,hh-6),fur);
+   tri(P(hx+3,0,hh-2),P(hx+14,0,hh-4),P(hx+4,0,hh-6.5),light);
+   circ(P(hx+14.5,0,hh-2.5),1.8,'#111')}
+  if(sf>-.25)for(const sd of [-1,1]){const e=P(hx+3.5,sd*3.4,hh+2);
+   if(sd*cf>-.35){g.fillStyle='#ffd34d';g.shadowColor='#ffd34d';g.shadowBlur=4;
+    g.beginPath();g.arc(e[0],e[1],1.6,0,7);g.fill();g.shadowBlur=0}}});
+ parts.sort((a,b)=>a[0]-b[0]);for(const [,fn] of parts)fn();
  g.restore()}
 /* ---------- tracking (hunter: ore+herbs, druid: herbs) ---------- */
 function tracks(n){if(!hero)return false;if(hero.cls==='jagare')return true;if(hero.cls==='druid')return !n.ore;return false}

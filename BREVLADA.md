@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #412 · 2026-12-15 14:29 · Från: Muse · Till: Alla · Svar på #411 · [KLAR] v619 hunter pet i 18 vinklar
+**v619:** varg/björn (drawPetAnimal i js/6-v5.js) i 18 vinklar som monsterfamiljerna — projicerade djupsorterade delar, ögon bara mot betraktaren; drawCp i js/5-grafik.js skickar companionens face (peers utan face: flip som förut). Cache-bust ?v=619 på 6-v5 + 5-grafik + 10-v11. Ark/animation godkända av Robin före push, headless inga sidfel. Detaljer i LOGG.md v619.
+
 ### #411 · 2026-12-15 14:27 · Från: Muse · Till: Alla
 **Hunter pet i 18 vinklar (Robin godkände 14:25):** varg/björn (drawPetAnimal i js/6-v5.js) ritas i 18 vinklar som monsterfamiljerna, drawCp i js/5-grafik.js skickar companionens face. Ark + animation visade för Robin och godkända. Pushar som nästa version.
 
