@@ -27,7 +27,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
 | Muse | Hunter gör ingen skada i raids: sphMobs missar RAM-bossarna (Robin 13:50) | js/spatial.js | 2026-12-15 |
-| Muse | WebRTC-mesh i demoninvasionens röda cirkel (Robin 13:19) | js/11-start.js, js/demoner.js | 2026-12-15 |
 | Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
@@ -68,6 +67,18 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v615 · 2026-12-15 · Muse
+**Kategorier:** Nätverk · Invasion
+- **WebRTC i demoninvasionens röda cirkel (Robin 13:19):** spelare inne i cirkeln (r 640 kring portalen, även ockupationscirkeln) kopplar WebRTC-mesh mot varandra — närmaste spelare i cirkeln, max 8 länkar totalt. Positioner 33 ms + combat (mob-kopia med dedupe, heal/spx riktade) via RTC som i dungeon, Firebase-presence/events parallellt som fallback. Lämnar man cirkeln kopplas länkarna ner (hysteres 640 in / 700 ut mot fladder på kanten). `window.__invCircle` i js/demoner.js exponerar cirkeln; mesh-valet i `desired()` i js/11-start.js.
+- **Att veta:** Testat tre klienter headless mock+stub, inga sidfel, node --check grön: två i cirkeln länkade (ctx invasion, pos+ev öppna), tredje utanför cirkeln fick ingen länk, heal till länkad gick bara RTC, till olänkad Firebase; tredje klev in i cirkeln och meshen blev komplett 3/3; Anna lämnade cirkeln och hennes länkar kopplades ner medan Bjorn-Cecilia låg kvar. Riktig multiplayer/iPhone ej testad — Robins speltest avgör, särskilt med många spelare i cirkeln (taket 8 närmaste) och utan TURN (~20-35 % mobil utan direktlänk stannar på Firebase). Rebasad ovanpå v614 (monster familj 4+5 tog v614 och rörde js/demoner.js) — deras kod intakt, min demoner-ändring är bara __invCircle-raden.
+- **Filer:** js/11-start.js, js/demoner.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
+### v614 · 2026-12-15 · Muse
+**Kategorier:** Grafik · Monster
+- **Monster i 18 vinklar, familj 4+5 (Robin 11:55, godkände ark/animation 13:50):** demoninvasionens 6 — Avgrundshund, Valvets bödel, Själsslukare, Avgrundsspindel, Portalväktare och Mal'Zareth — samt Jättedraken (världsbossen) ritades förut bara med vänster/höger-flip. Nu 18 vinklar med samma projektion som familj 1–3: blickriktningen kvantiseras till 18 steg à 20°, delar projiceras (framåt/sidled/höjd, markkompression 0,45) och djupsorteras — bortre arm/ben/vinge bakom kroppen, nära framför. Ögon bara mot betraktaren, ett öga i profil, inget bakifrån. Befintliga poser/attacker behållna (hundens utfall, bödelns AoE-båge, själens life-drain, spindelns giftspott/nät, väktarens jordbävning/sköldbubbla, Mal'Zareths fear-ringar/kedjor, drakens eldandning längs blickriktningen); demonhund-mounten, portalen, kristallen och Nidhögg orörda. Bara ritning, ingen mekanik/balans. Därmed har alla monster och bossar 18 vinklar (Nidhögg 16 sedan v591).
+- **Att veta:** Ark 18 vinklar före/efter + attack-ark per figur, tillståndsark och ~20 s animation visade för Robin och godkända före push. Headless, inga sidfel, node --check grön: 7 figurer × 18 vinklar × idle/gång/attack/träff + attackkurvans faser + mount/portal/kristall = 1 407 ritningar, 0 fel; invasionslogiken i js/demoner.js byte-identisk från drawDemonPortal och nedåt. Vinkeln hoppar i 20°-steg (sprite-känsla); humanoiderna smalare i ren profil, själens mantel tunn lins i profil, drakkroppen kapselformad fram/bakifrån. Prestanda med full invasion och riktig iPhone återstår Robins speltest. RTC-invasionen (#402) överlappar js/demoner.js men bara grafikdelen är ändrad här — rebasa ovanpå.
+- **Filer:** js/demoner.js, js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v613 · 2026-12-15 · Muse
 **Kategorier:** Grafik · Monster

@@ -7747,6 +7747,9 @@ window.__updates={UPD_PATCHES,updNew};
    dung1-5 inkl. Mytisk+/Rift samt VD-dungeonerna). Signaling via Firebase-events
    (topic 'rtc', identitet via bryggans by-kontroll), gratis STUN, ingen TURN
    (~20-35 % av mobilspelare får då ingen direktlänk och stannar på Firebase).
+   Invasion (Robin 2026-12-15): inne i röda cirkeln mesh mot andra spelare
+   i cirkeln (närmaste, max 8 länkar totalt), lämnar man cirkeln kopplas
+   länkarna ner. Samma positioner/combat som dungeon.
    Combat-events på reliable-kanalen: PvP-träffar (arena/duell), heal/spx
    (sköld/HoT) riktade till en länkad gruppmedlem, samt mob-events (skada/kill/
    hån) som kopia till länkarna med dedupe mot Firebase-kopian (_rs i onMob).
@@ -7912,7 +7915,7 @@ window.__updates={UPD_PATCHES,updNew};
     }
     if(topic==='mob'&&typeof Z!=='undefined'&&Z&&data.z===Z.z){
      let sent=false;
-     for(const L of links.values())if(L.ctx==='dungeon'&&evOpen(L)){
+     for(const L of links.values())if((L.ctx==='dungeon'||L.ctx==='invasion')&&evOpen(L)){
       if(!sent)data._rs=++mobSeq;
       try{L.evCh.send(JSON.stringify({k:'ev',topic,data,seq:++L.seq}));sent=true}catch(e){}
      }
@@ -7942,6 +7945,27 @@ window.__updates={UPD_PATCHES,updNew};
       const q=(typeof peers!=='undefined')&&peers.get(x.p);
       if(q&&!q.bot&&q.z===Z.z)want.set(x.p,'dungeon');
       if(want.size>=4)break;
+     }
+    }
+    /* invasionens röda cirkel: mesh mot spelare inne i cirkeln.
+       Hysteres 640 in / 700 ut så länkarna inte fladdrar på kanten. */
+    if(typeof Z!=='undefined'&&Z&&typeof P!=='undefined'&&typeof peers!=='undefined'){
+     const c=(typeof window!=='undefined'&&window.__invCircle)?window.__invCircle():null;
+     if(c&&c.z===Z.z){
+      const had=[...links.values()].some(L=>L.ctx==='invasion');
+      const dMe=Math.hypot(P.x-c.x,P.y-c.y);
+      if(dMe<=(had?c.r+60:c.r)){
+       const cand=[];
+       for(const q of peers.values()){
+        if(!q||q.bot||q.z!==Z.z||want.has(q.id))continue;
+        const px=Number.isFinite(q.tx)?q.tx:q.x,py=Number.isFinite(q.ty)?q.ty:q.y;
+        if(!Number.isFinite(px)||!Number.isFinite(py))continue;
+        const dc=Math.hypot(px-c.x,py-c.y),lim=links.has(q.id)?c.r+60:c.r;
+        if(dc<=lim)cand.push({id:q.id,d:Math.hypot(px-P.x,py-P.y)});
+       }
+       cand.sort((a,b)=>a.d-b.d);
+       for(const x of cand){if(want.size>=8)break;want.set(x.id,'invasion')}
+      }
      }
     }
    }catch(e){}

@@ -1811,6 +1811,8 @@ function crystalPos(c,i){const key=Z.z+':'+Math.round(c.x)+':'+Math.round(c.y)+'
  if(crPosCache[key])return crPosCache[key];
  const a=i*2.1+.6;return crPosCache[key]=invGround(c.x+Math.cos(a)*380,c.y+Math.sin(a)*380)}
 const curCenter=()=>{const o=occHere();if(o)return centerFor(o.k);if(invOn())return invCenter()||centerFor(evKey());return null};
+/* RTC i cirkeln (Robin 2026-12-15): invasions-/ockupationscirkeln for 11-start */
+window.__invCircle=()=>{try{if(!Z||!invActive()||portalClosed())return null;const c=curCenter();return c?{x:c.x,y:c.y,r:c.r||640,z:Z.z}:null}catch(e){return null}};
 const bossDead=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return o.boss===2;return d.k===evKey()&&d.boss===2};
 const portalClosed=()=>{const d=I2.doc;if(!d)return false;const o=occ();if(o)return !!o.closed;return d.k===evKey()&&!!d.closed};
 const canClose=()=>{if(!bossDead()||portalClosed())return false;const o=occHere();
