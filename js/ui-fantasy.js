@@ -6,7 +6,7 @@
    Allt görs efter renderPnl (yttersta omslaget), så panelernas egen kod är orörd.
    Undantag: väskan (egen layout) och kartan. Stående mobil behåller flikarna överst. */
 (function(){
-const SKIP=new Set(['inv','map','trade','login','pinv','barber']);
+const SKIP=new Set(['map','trade','login','pinv','barber']);
 const css=document.createElement('style');
 css.textContent=`
 #pnl.panel{background:radial-gradient(120% 140% at 75% 0%,#3d2b18 0%,#1b140d 55%,#0d0a07 100%)}
@@ -44,6 +44,18 @@ css.textContent=`
 #pnlB.uiSide>.uiMain>.mtg>.mt:nth-child(10n+5) i{--uc:#6d3b8e}#pnlB.uiSide>.uiMain>.mtg>.mt:nth-child(10n+6) i{--uc:#9a4a1c}
 #pnlB.uiSide>.uiMain>.mtg>.mt:nth-child(10n+7) i{--uc:#3f6f7a}#pnlB.uiSide>.uiMain>.mtg>.mt:nth-child(10n+8) i{--uc:#5e7a2a}
 #pnlB.uiSide>.uiMain>.mtg>.mt:nth-child(10n+9) i{--uc:#8a2f5c}#pnlB.uiSide>.uiMain>.mtg>.mt:nth-child(10n) i{--uc:#7a5a2a}
+
+/* väskan: flikarna som sidokolumn (CSS-grid, DOM orörd) */
+.panel.bagPnl #pnlB.uiBagSide{display:grid!important;grid-template-columns:clamp(150px,19vw,230px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;column-gap:14px}
+.panel.bagPnl #pnlB.uiBagSide>.tabs{grid-column:1;grid-row:1 / -1;display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;overflow-y:auto;padding:8px;border-radius:14px;background:rgba(14,10,6,.72);border:1px solid rgba(214,166,72,.28);align-self:stretch;margin:0}
+.panel.bagPnl #pnlB.uiBagSide>.tabs button{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:#c4ae84;font:700 14px 'Alegreya Sans',sans-serif;box-shadow:none}
+.panel.bagPnl #pnlB.uiBagSide>.tabs button[aria-pressed=true]{background:linear-gradient(135deg,#c08a2e,#8a5a1c);color:#fff;border-color:#e2b04d;box-shadow:0 6px 18px -8px #c08a2e}
+.panel.bagPnl #pnlB.uiBagSide>:not(.tabs){grid-column:2;min-width:0}
+.panel.bagPnl #pnlB.uiBagSide>.bag2{min-height:0}
+.panel.bagPnl .bagR .grid.bag.uiPaged{overflow:hidden!important}
+.panel.bagPnl .grid.bag>*{border-radius:10px}
+.panel.bagPnl .cslot{border-color:rgba(214,166,72,.45)!important;border-radius:10px}
+.panel.bagPnl .bagL{border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(214,166,72,.18),rgba(0,0,0,0) 70%)}
 /* sidbläddring */
 .uiPg{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0;flex:none}
 .uiPg button{width:48px;height:34px;border-radius:10px;border:1px solid rgba(214,166,72,.45);background:rgba(255,226,170,.06);color:#f4e7c9;font-size:20px;line-height:1;cursor:pointer}
@@ -65,8 +77,11 @@ function navOf(){
  return null;
 }
 function side(){
- pnlB.classList.remove('uiSide');
- const ok=pnlK&&!SKIP.has(pnlK)&&!pnl.classList.contains('bagPnl');pnl.classList.toggle('uiPanel',!!ok);
+ pnlB.classList.remove('uiSide','uiBagSide');
+ const bag=pnl.classList.contains('bagPnl');
+ const ok=pnlK&&!SKIP.has(pnlK)&&!bag;pnl.classList.toggle('uiPanel',!!ok);
+ // väskan (Utrustning): egen fast layout, flikarna läggs i en sidokolumn med CSS-grid utan att flytta något
+ if(bag){if(sideOk()&&pnlB.querySelector(':scope>.tabs'))pnlB.classList.add('uiBagSide');return null}
  if(!ok||!sideOk())return null;
  const t=navOf();if(!t)return null;
  const nav=document.createElement('div');nav.className='uiNav';
@@ -122,12 +137,32 @@ function paginate(box){
  if(!box._uiSw){box._uiSw=1;let sx=null,sy=0;box.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY},{passive:true});
   box.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;const b=box.querySelector(':scope>.uiPg');if(b&&b._pg&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)b._pg(dx<0?1:-1)},{passive:true})}
 }
+function bagPage(){
+ const g=pnl.classList.contains('bagPnl')&&pnlB.querySelector('.bagR .grid.bag');if(!g)return;
+ for(const b of pnlB.querySelectorAll('.uiPgBag'))b.remove();
+ g.classList.remove('uiPaged');const kids=[...g.children];for(const k of kids)k.classList.remove('uiHide');
+ if(g.scrollHeight<=g.clientHeight+2||kids.length<2)return;
+ const cs=getComputedStyle(g),cols=Math.max(1,cs.gridTemplateColumns.split(' ').filter(Boolean).length),gap=parseFloat(cs.rowGap)||4;
+ const cellH=kids[0].offsetHeight||54;
+ g.classList.add('uiPaged');
+ const avail=g.clientHeight-40,rows=Math.max(1,Math.floor((avail+gap)/(cellH+gap))),per=rows*cols,pages=Math.ceil(kids.length/per);
+ if(pages<2){g.classList.remove('uiPaged');return}
+ let pg=Math.min(PG.get('bag')||0,pages-1);
+ const bar=document.createElement('div');bar.className='uiPg uiPgBag';
+ const prev=document.createElement('button'),next=document.createElement('button'),txt=document.createElement('span');
+ prev.type=next.type='button';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','Föregående sida i väskan');next.setAttribute('aria-label','Nästa sida i väskan');txt.className='uiTxt';
+ const show=()=>{kids.forEach((k,j)=>k.classList.toggle('uiHide',Math.floor(j/per)!==pg));prev.disabled=pg<=0;next.disabled=pg>=pages-1;txt.textContent='Sida '+(pg+1)+' av '+pages;PG.set('bag',pg);g.scrollTop=0};
+ prev.onclick=()=>{if(pg>0){pg--;show()}};next.onclick=()=>{if(pg<pages-1){pg++;show()}};
+ bar.append(prev,txt,next);g.after(bar);show();
+ bar._pg=d=>{const n=Math.max(0,Math.min(pages-1,pg+d));if(n!==pg){pg=n;show()}};
+ let sx=null;g.addEventListener('pointerdown',e=>{sx=e.clientX},{passive:true});g.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>70)bar._pg(d<0?1:-1)},{passive:true});
+}
 function apply(){
  if(busy||!pnlK||pnl.hidden)return;busy=1;
  try{
   const main=side();
   requestAnimationFrame(()=>{try{
-   paginate(main||pnlB);
+   if(pnl.classList.contains('bagPnl'))bagPage();else paginate(main||pnlB);
   }catch(e){}});
  }catch(e){console.error(e)}finally{busy=0}
 }

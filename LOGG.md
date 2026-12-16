@@ -54,6 +54,16 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v642 · 2026-12-16 · Claude · Nytt UI steg 2: väskan
+
+**Kategorier:** UI
+
+Robin (03:23, push godkänd 03:25): fortsätt med väskan enligt skissen.
+- **Väskan (Utrustning):** flikarna blir en sidokolumn till vänster i liggande läge och på PC (`#pnlB.uiBagSide`, CSS-grid, DOM orörd så väskans egna `#pnlB>.bag2/.det`-regler gäller). Väskans rutnät bläddras i sidor (`bagPage` i js/ui-fantasy.js: kolumner och rader räknas ur rutnätet, "Sida 1 av 3", svep och piltangenter) i stället för att scrolla. Guldkant på utrustningsplatserna, glöd bakom figuren.
+- **Väskans övriga flikar** (Talanger, Förmågeträd, Material, Uppdrag, Stil, Inställningar) får samma sidomeny och sidbläddring som resten av menyerna (`inv` borttagen ur undantagen).
+- **Test i test.html:** 844×390 och 1280×720, 24 föremål → 3 sidor på mobil, bläddring, val av föremål (jämförelsen öppnas som förut), Talanger-fliken. Inga fel.
+
+
 ### v641 · 2026-12-16 · Claude · Nytt UI: mörk fantasy, steg 1
 
 **Kategorier:** UI
