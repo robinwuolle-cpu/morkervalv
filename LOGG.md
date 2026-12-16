@@ -54,6 +54,11 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v651 · 2026-12-16 · Claude · Den skadade främlingen syns i skogen
+- Quest 16 har `click:'framling'`: en skadad budbärare sitter mot en sten vid (68,105) – röd mantel, förband på benet, blodstänk, budväska med sigill, andas. Namnskylt "Skadad främling".
+- Prata med tryck på honom eller interaktionsknappen "Prata med främlingen"; han berättar om hästen och Gråtand. Efter samtalet får han bandage + ✓, och han är borta när questen är inlämnad.
+- lqDrawStranger + LQCLK.framling i js/11-start.js.
+
 ### v650 · 2026-12-16 · Claude · Den försvunna leveransen syns på marken
 - Quest 12 har `click:'vagn'`: Holgers vagn ritas vid (140,105) – vält vagnskorg, skakel, lossat hjul, utspillda lådor/tunna/mjöl och ben vid vägen. Syns från questen och framåt; efter undersökning försvinner varorna och vagnen får ✓.
 - Undersök med tryck på vagnen eller interaktionsknappen "Undersök vagnen" (räckvidd 140 px, vagnen är stor).

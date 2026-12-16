@@ -5236,7 +5236,7 @@ const LQ=[
  {g:'Smeden Torvald',n:'Torvald smider',ty:'mat',t:'jarn',c:8,obj:'Bryt 8 järnmalm till Torvalds smide',
   txt:'Nu smider jag på allvar. Åtta järnmalm till, så får du ett vapen värdigt en väktare. Astas bröd och min eld — och ditt stål. Byn klarar sig, ska du se.',
   done:'Känn på den balansen! Det där är mitt bästa arbete på år. Bär det väl — Lindbyn räknar med dig nu.'},
- {g:'Jägaren Björn',n:'Den skadade främlingen',ty:'goto',pts:[[68,105]],c:1,obj:'Hitta den skadade mannen västerut i skogen',
+ {g:'Jägaren Björn',n:'Den skadade främlingen',ty:'goto',click:'framling',pts:[[68,105]],c:1,obj:'Hitta den skadade mannen västerut i skogen',
   txt:'...Hörde rop västerut i gryningen. En man, skadad, ensam. Jag vågar inte lämna staketet. Hitta honom. Om han lever — få honom att prata.',
   done:'En budbärare från Kronstad, säger du? Vargarna tog hans häst. Han varnar för att flocken samlas under Gråtand — och att Kronstad behöver väktare. Det är dags, unge.'},
  {g:'Jägaren Björn',n:'Björns jakt',ty:'rare',c:1,obj:'Fäll en sällsynt best i skogen (Morra eller Gråtand)',
@@ -5392,6 +5392,8 @@ const LQCLK={fälla:{lbl:'Kontrollera fällan',hint:'Tryck för att kontrollera'
   say:['Fällan är tom — men orörd.','Tom. Någon har nosat runt den.','Spår i leran runt fällan — stora tassar.']},
  vagn:{lbl:'Undersök vagnen',hint:'Tryck för att undersöka',
   say:['Vagnen ligger på sidan. Varorna är kvar — men kusken är borta. Benrester längs vägen…']},
+ framling:{lbl:'Prata med främlingen',hint:'Tryck för att prata',
+  say:['Främlingen: "…Budbärare… från Kronstad. Vargarna tog min häst vid västra stigen. Flocken samlas — under Gråtand. Säg det till byn…"']},
  spår:{lbl:'Undersök spåren',hint:'Tryck för att undersöka',
   say:['Färska spår, många vargar — de rör sig i flock.','Marken är upptrampad. De har vilat här i natt.','Ett avtryck stort som en tallrik bland de andra…']}};
 let lqTrapFx=[];
@@ -5407,7 +5409,7 @@ function lqTrapNear(r){const q=lqClkQ(),s=lqState();if(!q)return -1;let b=-1,bd=
 /* tryck direkt på saken */
 cv.addEventListener('pointerdown',e=>{try{const q=lqClkQ();if(!q)return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W+camX,wy=(e.clientY-r.top)/r.height*H+camY;
  const s=lqState();q.pts.forEach((p,i)=>{if(s.v>>i&1)return;const tx=(p[0]+.5)*T,ty=(p[1]+.5)*T;
-  if(Math.hypot(wx-tx,wy-ty)<(q.click==='fälla'?34:q.click==='vagn'?64:48)){e.stopPropagation();e.preventDefault();
+  if(Math.hypot(wx-tx,wy-ty)<(q.click==='fälla'?34:q.click==='vagn'?64:q.click==='framling'?44:48)){e.stopPropagation();e.preventDefault();
    if(Math.hypot(P.x-tx,P.y-ty)<(q.click==='vagn'?140:110))lqTrapCheck(i);else msg('Gå närmare')}})}catch(err){}},true);
 function lqDrawTrap(x,y,done,now){g.save();g.translate(x,y);g.scale(1.5,1.5);
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,4,20,7,0,0,Math.PI*2);g.fill();
@@ -5433,6 +5435,33 @@ function lqDrawTracks(x,y,i,done,now){const al=done?.3:.75;
    lqPaw(px,py,Math.atan2(sa*.55,ca),1.45,al*(1-Math.abs(t)/7))}}
  if(i===2){lqPaw(x+10,y-3,.5,2.8,done?.35:.85);lqPaw(x-26,y+6,.5,2.8,done?.3:.75)} /* Gråtands avtryck */
  }
+/* den skadade främlingen: sitter mot en sten, röd mantel, förband på benet, väska bredvid */
+function lqDrawStranger(x,y,done,now){g.save();g.translate(x,y);g.scale(1.75,1.75);
+ const br=Math.sin(now/700)*.6; /* andas */
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(2,10,30,9,0,0,Math.PI*2);g.fill();
+ g.fillStyle='#7d7f86';g.strokeStyle='#4c4e55';g.lineWidth=1.5;g.beginPath();g.ellipse(-10,-4,18,13,0,0,Math.PI*2);g.fill();g.stroke(); /* sten */
+ g.fillStyle='#93959c';g.beginPath();g.ellipse(-14,-9,8,5,-.3,0,Math.PI*2);g.fill();
+ if(!done){g.fillStyle='rgba(140,20,20,.55)';for(const [bx,by,r] of [[16,10,2.2],[22,6,1.6],[10,13,1.4],[27,12,1.2]]){g.beginPath();g.arc(bx,by,r,0,Math.PI*2);g.fill()}}
+ /* ben utsträckta */
+ g.strokeStyle='#4a3a2a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(0,4);g.lineTo(18,8);g.moveTo(0,6);g.lineTo(16,13);g.stroke();
+ g.fillStyle='#2b1f15';g.beginPath();g.ellipse(20,8,3,2.4,0,0,Math.PI*2);g.ellipse(18,13.5,3,2.4,0,0,Math.PI*2);g.fill();
+ g.strokeStyle='#efe9dc';g.lineWidth=5;g.lineCap='butt';g.beginPath();g.moveTo(8,9.6);g.lineTo(12,11.2);g.stroke(); /* förband */
+ g.fillStyle='#b02a2a';g.beginPath();g.arc(10,10.4,1.6,0,Math.PI*2);g.fill();
+ /* kropp + mantel */
+ g.fillStyle='#8e2a24';g.beginPath();g.moveTo(-8,-8);g.quadraticCurveTo(-12,4,-6,8);g.lineTo(6,7);g.quadraticCurveTo(8,-4,2,-10);g.closePath();g.fill();
+ g.fillStyle='#6b5a40';g.fillRect(-4,-9+br*.3,8,13);
+ g.strokeStyle='#3a2a1a';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-1);g.lineTo(4,-1);g.stroke(); /* bälte */
+ g.strokeStyle='#d9b08c';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(3,-6);g.quadraticCurveTo(10,0,9,4);g.stroke(); /* arm håller om sidan */
+ /* huvud */
+ g.fillStyle='#e2b994';g.beginPath();g.arc(-1,-15+br*.3,5.5,0,Math.PI*2);g.fill();
+ g.fillStyle='#4a3020';g.beginPath();g.arc(-1,-17+br*.3,5.6,Math.PI*1.05,Math.PI*1.95);g.fill();
+ g.strokeStyle='#3a2a1a';g.lineWidth=1;g.beginPath();g.moveTo(-3,-15);g.lineTo(-1.5,-15);g.moveTo(1,-15);g.lineTo(2.5,-15);g.stroke(); /* slutna ögon */
+ if(done){g.strokeStyle='#efe9dc';g.lineWidth=2;g.beginPath();g.arc(-1,-16,6,Math.PI*1.1,Math.PI*1.6);g.stroke()} /* bandage på huvudet */
+ /* budväska med sigill */
+ g.fillStyle='#7a5630';g.strokeStyle='#3a2513';g.lineWidth=1.2;g.fillRect(-26,4,11,8);g.strokeRect(-26,4,11,8);
+ g.fillStyle='#c9a24a';g.beginPath();g.arc(-20.5,8,1.8,0,Math.PI*2);g.fill();
+ g.restore();
+ g.save();g.fillStyle='#f3e6c8';g.font='bold 11px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=3;g.fillText('Skadad främling',x,y-62);g.restore()}
 /* Holgers vagn: vält kärra, lossat hjul, utspillda lådor och tunnor, ben vid vägen */
 function lqDrawWagon(x,y,done,now){g.save();g.translate(x,y);g.scale(1.35,1.35);
  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(0,8,44,12,0,0,Math.PI*2);g.fill();
@@ -5463,8 +5492,8 @@ function lqDrawWagon(x,y,done,now){g.save();g.translate(x,y);g.scale(1.35,1.35);
   const act=s.s===qi&&s.a;if(s.s===qi&&!s.a&&q.click==='spår')return;
   q.pts.forEach((p,i)=>{const x=(p[0]+.5)*T-camX,y=(p[1]+.5)*T-camY;if(x<-80||x>W+80||y<-80||y>H+80)return;
    const done=s.s>qi||(act&&(s.v>>i&1));if(s.s>qi&&!done)return;
-   if(q.click==='fälla')lqDrawTrap(x,y,done,now);else if(q.click==='vagn')lqDrawWagon(x,y,done,now);else lqDrawTracks(x,y,i,done,now);
-   if(act&&!done){const pu=.5+.5*Math.sin(now/300),rx=q.click==='fälla'?36:q.click==='vagn'?70:52,ry=q.click==='fälla'?16:q.click==='vagn'?26:22;
+   if(q.click==='fälla')lqDrawTrap(x,y,done,now);else if(q.click==='vagn')lqDrawWagon(x,y,done,now);else if(q.click==='framling'){if(s.s>qi)return;lqDrawStranger(x,y,done,now)}else lqDrawTracks(x,y,i,done,now);
+   if(act&&!done){const pu=.5+.5*Math.sin(now/300),rx=q.click==='fälla'?36:q.click==='vagn'?70:q.click==='framling'?56:52,ry=q.click==='fälla'?16:q.click==='vagn'?26:q.click==='framling'?20:22;
     g.strokeStyle='rgba(255,215,110,'+(.35+.4*pu)+')';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,rx+5*pu,ry+2*pu,0,0,Math.PI*2);g.stroke();
     if(Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T)<(q.click==='vagn'?140:110)){g.fillStyle='#ffe9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;g.fillText(LQCLK[q.click].hint,x,y-ry-14);g.shadowBlur=0}}
    if(done&&act||done&&q.click!=='spår'){g.fillStyle='#7ad06a';g.font='bold 18px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=3;g.fillText('✓',x,y-18);g.shadowBlur=0}})});
