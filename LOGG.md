@@ -54,6 +54,13 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v655 · 2026-12-16 · Claude · Vagn i stället för portaler (Lindbyn ↔ Kronstad)
+- **Lindbyn:** portalen till Kronstad borttagen. När alla 21 uppdrag är klara står häst + vagn + kusken Arvid vid södra utfarten (105.5,116.5) med "!". Prata med kusken → uppdraget "Vagnen till Kronstad" (lqBox) → Acceptera → vagnresa (tonad skärm ~2,5 s) till Kronstad. hero.lq.w=1. Trackern och guldpilen pekar mot vagnen efter quest 21. Efter det: "Åk vagn till Kronstad".
+- **Kronstad:** portalen till Lindbyn (36.5,28.5) ersatt av en vagn, "Åk vagn till Lindbyn". Vagnen vinner över monumentets "Salutera" inom 95 px.
+- **Spärr:** nya hjältar (h.lstart sätts i newHero) kan inte lämna Lindbyn/Lindby-hus via travel (waypoint, karta, portaler m.m.) förrän vagnresan är gjord. Gäller inte befintliga hjältar, GM, eller inloggning/byte av hjälte (begin sätter P._wagon).
+- Quest 21-texten säger nu att kusken väntar med vagnen.
+- Kod: LVAGN, lvRide, lvDialog, lvUse, lvDraw + findAct/travel/lqTarget/lqUi/draw/begin-wrappers sist i js/11-start.js.
+
 ### v654 · 2026-12-16 · Claude · Inloggning i Lindbyn hamnade i Kronstad
 - Lindby-wrappern runt begin läste h.loc EFTER inner-begin. Inner-begin känner inte lindbyn (okZ), kör travel('stad') och sparar, så h.loc var redan Kronstad när wrappern tittade.
 - Nu läses platsen före inner-begin och återställs efteråt → man hamnar där man loggade ut, även inne i ett Lindby-hus (lindhus:N). Testat: före fixen lindbyn → stad, efter lindbyn → lindbyn (120,100) och lindhus:0 → lindhus:0.

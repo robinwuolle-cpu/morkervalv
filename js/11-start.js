@@ -4861,8 +4861,7 @@ GEN11.lindbyn=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=105;
        {k:'vendor',...P2(96,100.5),n:'Mormor Asta'},
        {k:'alch',...P2(86,114.5),n:'Örtkvinnan Ylva'},
        {k:'kock',...P2(115,109.5),n:'Värdshusvärden Holger'}];
- Z.portals=[{...P2(C+.5,C+11.5),to:'stad'}];
- Z.labels.push({x:(C+.5)*T,y:(C+9.5)*T,t:'Portal till Kronstad'});
+ Z.portals=[]; /* Robin 2026-12-16: ingen portal ut – man lämnar byn med vagnen (LVAGN) */
  Z.wps=[{id:'lindbyn',x:(C+4.5)*T,y:(C+.5)*T,z:'lindbyn'}];
  /* Questmål + sällsynta bestar måste gå att nå (Robin 2026-12-16): flera låg i stängd skog.
     BFS från byn, sen skogsstig från närmaste nåbara ruta till varje mål + liten glänta. */
@@ -4918,12 +4917,12 @@ function lindInterior(i){i=Math.max(0,Math.min(LIND_HOUSES.length-1,i|0));
 /* portal i Kronstad till Lindbyn */
 {const _pgL=postGen;postGen=function(Zn){const r=_pgL.apply(this,arguments);
  try{if(Zn&&Zn.z==='stad'&&!Zn.lindP){Zn.lindP=1;
-  Zn.portals.push({x:36.5*T,y:28.5*T,to:'lindbyn'});
-  Zn.labels.push({x:36.5*T,y:26.8*T,t:'Lindbyn · nivå 1-20'})}}catch(e){}
+  /* portalen ersatt av en vagn (Robin 2026-12-16), se LVAGN */
+  Zn.labels.push({x:36.5*T,y:26.4*T,t:'Vagn till Lindbyn · nivå 1-20'})}}catch(e){}
  return r}}
 /* nya hjältar börjar i Lindbyn; befintliga påverkas inte */
 {const _nhL=newHero;newHero=function(){const h=_nhL.apply(this,arguments);
- h.loc={z:'lindbyn',x:105.5*T,y:109.5*T};
+ h.loc={z:'lindbyn',x:105.5*T,y:109.5*T};h.lstart=1; /* lstart: lämnar Lindbyn bara med vagnen tills byn är klar */
  if(!h.wps.includes('lindbyn'))h.wps.push('lindbyn');
  return h}}
 {const _bgL=begin;begin=function(h){
@@ -5255,7 +5254,7 @@ const LQ=[
   txt:'Tre nätter har han ylat, unge. Dagboken säger att väktaren måste möta honom ensam. Ta Ylvas brygd, Torvalds stål och Astas bröd i fickan. Och kom tillbaka. Det är en order från en gammal man.',
   done:'Gråtand är död... och skogen andas igen. Du är Lindbyns väktare nu, på riktigt. Borgmästaren väntar — Kronstad kallar.'},
  {g:'Borgmästare Lind',n:'Till Kronstad',ty:'talk',tgt:'Borgmästare Lind',c:1,obj:'Prata med Borgmästare Lind',
-  txt:'Du kom som främling och blev en av oss. Maja gråter för att du ska åka, Asta har packat bröd för en vecka, och Ebbe säger att Valvet drömmer om dig nu. Portalen till Kronstad är öppen. Lindbyn kommer alltid att vara ditt hem — kom tillbaka när världen blir för stor.',
+  txt:'Du kom som främling och blev en av oss. Maja gråter för att du ska åka, Asta har packat bröd för en vecka, och Ebbe säger att Valvet drömmer om dig nu. Kusken väntar med vagnen vid byns södra utfart. Lindbyn kommer alltid att vara ditt hem — kom tillbaka när världen blir för stor.',
   done:'Gå nu, väktare. Och du — skriv. Asta kommer att fråga varje dag annars.'}];
 function lqState(){if(!hero.lq||typeof hero.lq!=='object')hero.lq={s:0,n:0,a:0,v:0};return hero.lq}
 function lqCur(){const s=lqState();return s.s<LQ.length?LQ[s.s]:null}
@@ -8609,3 +8608,88 @@ function drawEldMark(z,tm){
 }
 {const _flEM=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_flEM.apply(this,arguments);
  try{for(const z of EM)if(z.t>0&&Z&&z.z===Z.z)drawEldMark(z,tm)}catch(e){}}}
+
+/* ================= Vagnen (Robin 2026-12-16) =================
+   Lindbyn har ingen portal. När byns 21 uppdrag är klara kommer en häst och vagn till södra utfarten;
+   kusken ger sista uppdraget "Vagnen till Kronstad" och kör dig dit när du accepterar. Efter det går vagnen
+   fram och tillbaka. I Kronstad står en vagn (där portalen var) som kör till Lindbyn.
+   Hjältar som börjar i Lindbyn (lstart) kan inte lämna byn på annat sätt förrän vagnresan är gjord. */
+const LVAGN={lind:()=>[105.5*T,116.5*T],stad:()=>[36.5*T,28.5*T]};
+function lvDone(){return hero&&hero.lq&&hero.lq.s>=LQ.length}
+function lvRode(){return hero&&hero.lq&&hero.lq.w===1}
+function lvHere(){if(!Z)return null;if(Z.z==='lindbyn'&&lvDone())return LVAGN.lind();if(Z.z==='stad')return LVAGN.stad();return null}
+function lvLocked(){return hero&&hero.lstart&&!lvRode()}
+let lvRiding=0;
+function lvRide(to){if(lvRiding)return;lvRiding=1;
+ const ov=document.createElement('div');ov.id='lvRide';
+ ov.style.cssText='position:fixed;inset:0;z-index:9500;background:#120c05;opacity:0;transition:opacity .6s;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#f3e6c8;font:700 20px Georgia,serif;text-align:center;pointer-events:all';
+ ov.innerHTML='<div style="font-size:46px;margin-bottom:10px">🐴🛒</div><div>'+(to==='stad'?'Vagnen skramlar ut ur Lindbyn…<br><span style="font-size:15px;color:#cbb98a">mot Kronstad</span>':'Vagnen rullar genom skogen…<br><span style="font-size:15px;color:#cbb98a">mot Lindbyn</span>')+'</div>';
+ document.body.append(ov);requestAnimationFrame(()=>ov.style.opacity='1');try{snd('quest')}catch(e){}
+ setTimeout(()=>{try{P._wagon=1;const d=to==='stad'?LVAGN.stad():LVAGN.lind();travel(to,{x:d[0]+70,y:d[1]+40});P._wagon=0;dirty=1;save()}catch(e){P._wagon=0}
+  setTimeout(()=>{ov.style.opacity='0';setTimeout(()=>{ov.remove();lvRiding=0;msg(to==='stad'?'Välkommen till Kronstad! Vagnen tar dig tillbaka till Lindbyn när du vill.':'Välkommen tillbaka till Lindbyn.')},650)},500)},1500)}
+function lvDialog(){if(!lqBox){lqDialog('__none__')}
+ if(!lqBox){lqBox=document.createElement('div');lqBox.id='lqBox';document.body.appendChild(lqBox)}
+ lqBox.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9000;max-height:92vh;overflow:auto;box-sizing:border-box;width:min(560px,92vw);background:rgba(24,18,10,.96);border:2px solid #d9a441;border-radius:14px;padding:16px 18px;color:#f3e6c8;font-family:inherit;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+ lqBox.innerHTML='<div style="font-size:13px;color:#d9a441;letter-spacing:.06em">UPPDRAG · LINDBYN – AVSKED</div>'
+  +'<div style="font-size:19px;font-weight:700;margin:2px 0">Vagnen till Kronstad</div><div style="font-size:13px;color:#cbb98a;margin-bottom:8px">Kusken Arvid</div>'
+  +'<div style="font-size:15px;line-height:1.45">Hoppa upp, väktare! Borgmästaren har betalat resan. Det är en halv dags färd genom skogen till Kronstad — vargarna håller sig undan nu när Gråtand är borta. Vagnen går tillbaka hit när du vill hälsa på.</div>'
+  +'<div style="margin-top:10px;font-size:14px;color:#ffe9a8">🎯 Åk vagnen till Kronstad</div>'
+  +'<div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">'
+  +'<button id="lqClose" style="min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid #8a6a34;background:#3a2c16;color:#f3e6c8;font-size:15px">Inte än</button>'
+  +'<button id="lqOk" style="min-height:46px;min-width:140px;padding:10px 22px;border-radius:10px;border:0;background:#d9a441;color:#2a1c05;font-weight:700;font-size:15px">Acceptera</button></div>';
+ lqBox.style.display='block';
+ lqBox.querySelector('#lqClose').onclick=()=>{lqBox.style.display='none'};
+ lqBox.querySelector('#lqOk').onclick=()=>{lqBox.style.display='none';hero.lq.w=1;dirty=1;save();msg('Uppdrag klart: Vagnen till Kronstad');lvRide('stad')}}
+function lvUse(){if(!Z)return;if(Z.z==='stad'){lvRide('lindbyn');return}
+ if(Z.z==='lindbyn'){if(!lvRode())lvDialog();else lvRide('stad')}}
+/* interaktion vid vagnen */
+{const _faV=findAct;findAct=function(){const a=_faV.apply(this,arguments);try{if(P.dead>0)return a;const v=lvHere();
+ if(v&&Math.hypot(P.x-v[0],P.y-v[1])<(a&&a.k==='mon'?95:120))return{k:'v10',lqc:1,l:Z.z==='stad'?'Åk vagn till Lindbyn':lvRode()?'Åk vagn till Kronstad':'Prata med kusken',f:lvUse}}catch(e){}return a}}
+cv.addEventListener('pointerdown',e=>{try{const v=lvHere();if(!v||lvRiding)return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W+camX,wy=(e.clientY-r.top)/r.height*H+camY;
+ if(Math.hypot(wx-v[0],wy-v[1])<60){e.stopPropagation();e.preventDefault();if(Math.hypot(P.x-v[0],P.y-v[1])<160)lvUse();else msg('Gå fram till vagnen')}}catch(err){}},true);
+/* inga andra vägar ut ur Lindbyn för nya hjältar förrän vagnresan är gjord */
+{const _trV=travel;travel=function(to,o){try{if(Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))&&lvLocked()&&!P._wagon&&!(typeof GM!=='undefined'&&GM.on)
+  &&!(to==='lindbyn'||String(to).startsWith('lindhus:'))){msg(lvDone()?'Kusken väntar vid vagnen — prata med honom för att åka till Kronstad.':'Du lämnar Lindbyn med vagnen när byns uppdrag är klara.');return}}catch(e){}
+ return _trV.apply(this,arguments)}}
+/* questtracker + pil: efter de 21 uppdragen pekar de mot vagnen */
+{const _ltV=lqTarget;lqTarget=function(){if(!lqCur()&&Z&&Z.z==='lindbyn'&&lvDone()&&!lvRode())return LVAGN.lind();return _ltV.apply(this,arguments)}}
+{const _luV=lqUi;lqUi=function(){_luV.apply(this,arguments);try{if(!hero||!Z||lqCur()||!lqTrack)return;
+ const uiOpen=(typeof pnlK!=='undefined'&&pnlK)||(lqBox&&lqBox.style.display==='block');
+ if(Z.z!=='lindbyn'||!lvDone()||lvRode()||uiOpen){return}
+ const v=LVAGN.lind(),dx=v[0]-P.x,dy=v[1]-P.y,d=Math.hypot(dx,dy);lqTrack.style.display='block';
+ lqTrack.innerHTML='<b style="color:#d9a441">🌿 Lindbyn · avsked</b><br>Vagnen till Kronstad<br><span style="color:#ffe9a8">Prata med kusken vid vagnen (södra utfarten)</span><br>'
+  +(d<110?'<span style="color:#7ad06a">● Du är framme</span>':'<span style="display:inline-block;color:#7ad06a;font-size:16px;transform:rotate('+Math.atan2(dy,dx).toFixed(2)+'rad)">➜</span> <span style="color:#cbb98a">'+Math.round(d/T)+' m</span>')}catch(e){}}}
+/* rita häst + vagn + kusk */
+function lvDraw(x,y,now,kusk){g.save();g.translate(x,y);g.scale(1.5,1.5);const bob=Math.sin(now/500)*.8,tail=Math.sin(now/380)*.25;
+ g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(-4,12,52,10,0,0,Math.PI*2);g.fill();
+ /* häst (vänster) */
+ g.save();g.translate(-34,0);
+ g.strokeStyle='#4a2f1a';g.lineWidth=3.2;g.lineCap='round';
+ for(const [lx,ph] of [[-10,0],[-5,1],[7,.5],[11,1.5]]){g.beginPath();g.moveTo(lx,0);g.lineTo(lx+Math.sin(now/600+ph)*.6,11);g.stroke()}
+ g.fillStyle='#7a4a26';g.beginPath();g.ellipse(0,-3+bob*.3,15,8,0,0,Math.PI*2);g.fill();
+ g.beginPath();g.moveTo(-10,-6);g.quadraticCurveTo(-16,-14,-20,-20+bob);g.lineTo(-14,-22+bob);g.quadraticCurveTo(-8,-14,-4,-9);g.closePath();g.fill(); /* hals */
+ g.beginPath();g.ellipse(-21,-20+bob,7,4,-.5,0,Math.PI*2);g.fill(); /* huvud */
+ g.fillStyle='#2b1a0e';g.beginPath();g.arc(-21,-22+bob,1,0,Math.PI*2);g.fill();
+ g.strokeStyle='#2b1a0e';g.lineWidth=2.5;g.beginPath();g.moveTo(-16,-22+bob);g.quadraticCurveTo(-10,-16,-6,-10);g.stroke(); /* man */
+ g.save();g.translate(14,-5);g.rotate(.6+tail);g.fillStyle='#2b1a0e';g.beginPath();g.ellipse(4,0,6,2,0,0,Math.PI*2);g.fill();g.restore(); /* svans */
+ g.strokeStyle='#8a5a30';g.lineWidth=1.4;g.beginPath();g.moveTo(4,-6);g.lineTo(26,-6);g.stroke(); /* skakel/sele */
+ g.restore();
+ /* vagn */
+ g.fillStyle='#8a5a30';g.strokeStyle='#3a2513';g.lineWidth=2;g.fillRect(-10,-20,40,18);g.strokeRect(-10,-20,40,18);
+ g.strokeStyle='#5a3a1e';g.lineWidth=1.3;for(let k=-2;k<30;k+=8){g.beginPath();g.moveTo(k,-20);g.lineTo(k,-2);g.stroke()}
+ g.fillStyle='#e9dcc0';g.beginPath();g.moveTo(-8,-20);g.quadraticCurveTo(10,-40,28,-20);g.closePath();g.fill();g.strokeStyle='#b8a88a';g.lineWidth=1.2;g.stroke(); /* kapell */
+ const wheel=(wx,r)=>{g.strokeStyle='#3a2513';g.lineWidth=2.6;g.beginPath();g.arc(wx,2,r,0,Math.PI*2);g.stroke();g.lineWidth=1.3;for(let k=0;k<6;k++){const a=k/6*Math.PI*2;g.beginPath();g.moveTo(wx,2);g.lineTo(wx+Math.cos(a)*r,2+Math.sin(a)*r);g.stroke()}};
+ wheel(-2,8);wheel(24,8);
+ if(kusk){ /* kusk på bocken */
+  g.fillStyle='#3e5a7a';g.fillRect(-15,-26,8,10);g.fillStyle='#e2b994';g.beginPath();g.arc(-11,-30,4,0,Math.PI*2);g.fill();
+  g.fillStyle='#5a3a1e';g.beginPath();g.ellipse(-11,-33,6,1.8,0,0,Math.PI*2);g.fill();g.fillRect(-14,-37,6,4); /* hatt */
+  g.strokeStyle='#6b4a2a';g.lineWidth=1;g.beginPath();g.moveTo(-14,-22);g.lineTo(-40,-16);g.stroke()} /* tömmar */
+ g.restore()}
+{const _dV=draw;draw=function(now){_dV(now);try{const v=lvHere();if(!v||!hero)return;const x=v[0]-camX,y=v[1]-camY;if(x<-120||x>W+120||y<-120||y>H+120)return;
+ g.save();g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);lvDraw(x,y,now,1);
+ if(Z.z==='lindbyn'&&!lvRode()){const pu=.5+.5*Math.sin(now/260);g.fillStyle='#ffe14d';g.font='900 30px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;g.fillText('!',x-16,y-70-4*pu);g.shadowBlur=0}
+ if(Math.hypot(P.x-v[0],P.y-v[1])<140){g.fillStyle='#ffe9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;
+  g.fillText(Z.z==='stad'?'Vagn till Lindbyn':lvRode()?'Vagn till Kronstad':'Kusken Arvid',x,y+40);g.shadowBlur=0}
+ g.restore()}catch(e){}}}
+/* inloggning/byte av hjälte får alltid resa (spärren gäller bara när man spelar) */
+{const _bgV=begin;begin=function(){P._wagon=1;try{return _bgV.apply(this,arguments)}finally{P._wagon=0}}}
