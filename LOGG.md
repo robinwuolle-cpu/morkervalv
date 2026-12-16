@@ -54,6 +54,12 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v649 · 2026-12-16 · Claude · Vargspår på marken + interaktionsknapp vid fällor
+- Quest 9 "Något rör sig i skogen" har `click:'spår'`: på varje plats syns upptrampad mark och två korsande spår av vargtassar (vänster/höger växlar). Tredje platsen har Gråtands jättestora avtryck. Spåren syns bara under questen och tonas när de är undersökta (✓).
+- Undersök med tryck på spåren eller interaktionsknappen "Undersök spåren".
+- **Interaktionsknappen vid Björns fällor syntes inte:** #bInteract döljs i strid (aggro-mob) och vargarna står vid fällorna. Questsaker (`lqc:1`) visas nu även i strid. Räckvidd för knappen höjd 70 → 110 px, samma som texten "Tryck för att …".
+- Koden för fällor/spår är generell: LQCLK (fälla/spår) + lqClkQ() i js/11-start.js.
+
 ### v648 · 2026-12-16 · Claude · Batterisparläge (mobilen blev varm)
 - Profilering (DPR 2, 844x390): JS-tiden är liten, nästan allt är ritning/fyllnad av canvasen 60 ggr/s. Det som hjälper är färre bildrutor och färre pixlar.
 - **Batterisparläge** under Inställningar → Grafik (SETG.bsp), knappen växlar Auto → På → Av:
