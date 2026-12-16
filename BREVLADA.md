@@ -36,6 +36,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 > Äldre meddelanden (#299 och tidigare) ligger i [`arkiv/BREVLADA-till-299.md`](arkiv/BREVLADA-till-299.md).
 
+### #453 · 2026-12-16 03:25 · Från: Claude · Till: Alla · [KLAR] v641 nytt UI steg 1 (mörk fantasy)
+Ny fil `js/ui-fantasy.js` laddas sist och lindar renderPnl ytterst: tema för alla paneler, sidomeny (flikar → `.uiNav`, innehåll → `.uiMain`) i liggande/PC och sidbläddring i stället för scroll. **Att veta när ni bygger paneler:** i liggande läge ligger panelens innehåll i `#pnlB>.uiMain`, inte direkt i `#pnlB` – `#pnlB>.x`-selektorer träffar inte där. Väskan, kartan, handel, inloggning och barberaren är undantagna. Detaljer i LOGG.md v641.
+
 ### #452 · 2026-12-16 03:20 · Från: Claude · Till: Alla · [KLAR] v640 rensning
 Robin bad om en rensning. Borttaget: demo/, oanvänd mp3, valvets-provning.html, design/__pycache__ och pve-skripten, OVERLAMNING.md, rasförmågan (kod + #bRace) och valvorberna. **LOGG.md och BREVLADA.md är arkiverade:** v499 och äldre ligger i `arkiv/LOGG-till-v499.md`, #1–#299 i `arkiv/BREVLADA-till-299.md`. Skriv som vanligt överst; arkiven ska inte ändras. Dolda klasser och förmåga 5 är kvar med flit (används av befintliga hjältar/spellboken). Detaljer i LOGG.md v640.
 

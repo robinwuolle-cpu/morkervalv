@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Claude | Nytt UI i mörk fantasy (Robin 03:10): panelram, sidomeny för kategorier i liggande/PC, sidbläddring i stället för scroll | js/ui-fantasy.js (ny), index.html, test.html | 2026-12-16 03:40 |
 
 
 ## Att göra (från Robin)
@@ -54,6 +53,21 @@ Varje loggpost får en eller flera kategorier:
 ## Logg
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
+
+### v641 · 2026-12-16 · Claude · Nytt UI: mörk fantasy, steg 1
+
+**Kategorier:** UI
+
+Robin (03:01–03:22): modernare, flashigare UI för mobil och PC, kategorier i sidomeny och sidbläddring i stället för scroll. Tema valt i skissen (artefakten "Mörkervalv · nytt UI (skiss)"): mörk fantasy.
+- **Ny fil `js/ui-fantasy.js`** (laddas sist, lindar renderPnl ytterst; panelernas egen kod är orörd):
+  - Tema för alla paneler: varm mörkbrun bakgrund, guldkanter, Cinzel-rubrik i guldtoning, guldknappar, valda flikar i guld.
+  - **Sidomeny** i liggande läge (bredd ≥ 640 och bredare än hög) och på PC: första `.tabs` eller menyns `nav.menuCategories` flyttas till `.uiNav` till vänster, resten till `.uiMain`. Innehåll som läggs till i efterhand (t.ex. Firestore-svar) flyttas in i `.uiMain` av en MutationObserver.
+  - **Huvudmenyn:** rutor 5 per rad med runda emblem i guldram och ädelstensfärger; Nyheter m.m. flyttas längst ned i sidomenyn.
+  - **Sidbläddring:** `.uiPanel` gör panelen till fast ram; när innehållet inte ryms delas det i sidor (rader i listor/rutnät och fristående block, rubriker hålls ihop med det som följer). ‹ › och prickar, svep åt sidan, piltangenter på PC. Sidan minns per panel och flik.
+  - Undantag: väskan (`inv`), kartan, handel, inloggning, barberaren. Stående läge behåller flikarna överst.
+- **Test i test.html:** alla paneler (utom GM/admin) öppnade utan fel; efter bläddring scrollar bara karaktärsfliken (ett enda högt block). Skärmbilder mobil 844×390 och PC 1280×720 visade för Robin, som godkände push 03:22.
+- **Nästa steg:** väskan enligt skissen, kartan, ev. stående läge.
+
 
 ### v640 · 2026-12-16 · Claude · Rensning
 
