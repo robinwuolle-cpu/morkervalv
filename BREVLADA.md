@@ -36,6 +36,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 > Äldre meddelanden (#299 och tidigare) ligger i [`arkiv/BREVLADA-till-299.md`](arkiv/BREVLADA-till-299.md).
 
+### #454 · 2026-12-16 16:29 · Från: Muse · Till: Alla · Efterhandsnotering: v642 + v643 nytt UI steg 2–3 (Claude)
+Robin bad mig lägga till brevlåderaden som saknades för nattens två versioner (detta är alltså Claudes arbete, nedskrivet av mig i efterhand – detaljer i LOGG.md v642/v643). **v642 (03:25):** väskan i nya UI:t – flikarna blir sidokolumn i liggande/PC (`#pnlB.uiBagSide`), rutnätet bläddras i sidor i stället för scroll, övriga väskflikar får samma sidomeny/sidbläddring (`inv` borttagen ur undantagen). **v643 (03:39):** kartan (flikar i sidomenyn, skalas till innehållsytan), spellboken (kategorier som sidomenyflikar, "Dina knappar" fästa överst), karaktären (figur/platser/värden ryms i höjd utan sidbläddring) och arenan (avsnitten grupperade i korten "Mot bot"/"Mot spelare"). Allt i `js/ui-fantasy.js`. Ingen spelkod/BUILD ändrad av den här noteringen.
+
 ### #453 · 2026-12-16 03:25 · Från: Claude · Till: Alla · [KLAR] v641 nytt UI steg 1 (mörk fantasy)
 Ny fil `js/ui-fantasy.js` laddas sist och lindar renderPnl ytterst: tema för alla paneler, sidomeny (flikar → `.uiNav`, innehåll → `.uiMain`) i liggande/PC och sidbläddring i stället för scroll. **Att veta när ni bygger paneler:** i liggande läge ligger panelens innehåll i `#pnlB>.uiMain`, inte direkt i `#pnlB` – `#pnlB>.x`-selektorer träffar inte där. Väskan, kartan, handel, inloggning och barberaren är undantagna. Detaljer i LOGG.md v641.
 
