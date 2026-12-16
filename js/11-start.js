@@ -4926,8 +4926,11 @@ function lindInterior(i){i=Math.max(0,Math.min(LIND_HOUSES.length-1,i|0));
  h.loc={z:'lindbyn',x:105.5*T,y:109.5*T};
  if(!h.wps.includes('lindbyn'))h.wps.push('lindbyn');
  return h}}
-{const _bgL=begin;begin=function(h){const r=_bgL.apply(this,arguments);
- try{const l=h&&h.loc;
+{const _bgL=begin;begin=function(h){
+ /* Robin 2026-12-16: platsen måste läsas FÖRE inner-begin – den kör travel('stad') + save() som skriver över h.loc */
+ const l0=h&&h.loc?{z:h.loc.z,x:h.loc.x,y:h.loc.y}:null;
+ const r=_bgL.apply(this,arguments);
+ try{const l=l0;if(l&&h)h.loc=l;
   if(l&&(l.z==='lindbyn'||String(l.z).startsWith('lindhus:'))&&Z&&Z.z!==l.z)
    travel(l.z,{x:num(l.x,105.5*T),y:num(l.y,109.5*T)})}catch(e){}
  return r}}
