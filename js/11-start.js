@@ -5307,6 +5307,8 @@ function lqTarget(){const q=lqCur(),s=lqState();if(!q||!Z)return null;
  if(q.ty==='goto')return near(q.pts.filter((_,i)=>!(s.v>>i&1)).map(p=>[(p[0]+.5)*T,(p[1]+.5)*T]));
  if(q.ty==='rare')return near(Z.camps.filter(c=>c.rare&&(!q.rn||c.rare===q.rn)).map(c=>[c.x,c.y]));
  if(q.ty==='mat'&&q.t==='gadda')return near(Z.fish.map(f=>[f.x,f.y]));
+ if(q.ty==='mat'){const now=performance.now();return near(Z.nodes.filter(n=>n.m===q.t&&now>=n.cd).map(n=>[n.x,n.y]))||near(Z.nodes.filter(n=>n.m===q.t).map(n=>[n.x,n.y]))}
+ if(q.ty==='kill')return near(Z.camps.filter(c=>!c.rare&&c.t===q.t).map(c=>[c.x,c.y]));
  return null}
 /* tracker + markörer */
 let lqTrack=null,lqMarks=[];
@@ -5358,6 +5360,26 @@ let LQTAP=0,lqSeen='';
 setInterval(()=>{try{if(!hero||!Z||Z.z!=='lindbyn'||(typeof pnl!=='undefined'&&!pnl.hidden)||(lqBox&&lqBox.style.display==='block'))return;
  const q=lqCur(),s=lqState();if(!q||(s.a&&!lqReady()))return;const n=Z.npcs.find(x=>x.n===q.g);if(!n||Math.hypot(P.x-n.x,P.y-n.y)>100)return;
  const k=s.s+'|'+s.a+'|'+lqReady();if(k===lqSeen)return;lqSeen=k;lqDialog(q.g)}catch(e){}},300);
+/* pil vid hjälten mot nästa questmål + ljuspelare vid målet (Robin 2026-12-16) */
+let lqTgC=null,lqTgT=0;
+{const _dq=draw;draw=function(now){_dq(now);try{
+ if(!hero||!Z||Z.z!=='lindbyn'||P.dead>0||(typeof pnlK!=='undefined'&&pnlK)||(lqBox&&lqBox.style.display==='block'))return;
+ if(now-lqTgT>200){lqTgT=now;lqTgC=lqTarget()}const tg=lqTgC;if(!tg)return;
+ const px=P.x-camX,py=P.y-camY,dx=tg[0]-P.x,dy=tg[1]-P.y,d=Math.hypot(dx,dy);
+ g.save();g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);
+ const tx=tg[0]-camX,ty=tg[1]-camY,pu=.5+.5*Math.sin(now/260);
+ if(tx>-40&&tx<W+40&&ty>-40&&ty<H+40){ /* ljuspelare + ring vid målet */
+  const gr=g.createLinearGradient(0,ty-120,0,ty);gr.addColorStop(0,'rgba(255,215,110,0)');gr.addColorStop(1,'rgba(255,215,110,'+(.35+.2*pu)+')');
+  g.fillStyle=gr;g.fillRect(tx-10,ty-120,20,120);
+  g.strokeStyle='rgba(255,215,110,'+(.55+.35*pu)+')';g.lineWidth=3;g.beginPath();g.ellipse(tx,ty,22+6*pu,9+3*pu,0,0,Math.PI*2);g.stroke()}
+ if(d>90){const a=Math.atan2(dy,dx),R=54+4*pu;
+  g.translate(px+Math.cos(a)*R,py-14+Math.sin(a)*R);g.rotate(a);
+  g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=6;
+  g.fillStyle='#ffd76e';g.strokeStyle='#3a2408';g.lineWidth=2.5;
+  g.beginPath();g.moveTo(22,0);g.lineTo(-10,-15);g.lineTo(-3,0);g.lineTo(-10,15);g.closePath();g.stroke();g.fill()}
+ g.restore()}catch(e){}}}
+/* gick man ifrån uppdragsgivaren öppnas rutan igen när man kommer tillbaka */
+setInterval(()=>{try{if(!hero||!Z||Z.z!=='lindbyn'||!lqSeen)return;const q=lqCur();if(!q)return;const n=Z.npcs.find(x=>x.n===q.g);if(n&&Math.hypot(P.x-n.x,P.y-n.y)>220)lqSeen=''}catch(e){}},500);
 /* uppdragsgivare/mål i Lindbyn går att prata med på lite längre håll (de vandrar) */
 {const _fa=findAct;findAct=function(){const a=_fa.apply(this,arguments);try{if(Z&&Z.z==='lindbyn'&&(!a||a.k!=='npc')&&!(P.dead>0)){const q=lqCur(),s=lqState();if(q){
   const want=new Set([q.g]);if(s.a&&q.ty==='talk')want.add(q.tgt);if(s.a&&q.ty==='talkmulti')q.tgt.forEach(t=>want.add(t));

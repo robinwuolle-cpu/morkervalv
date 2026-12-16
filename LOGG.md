@@ -54,6 +54,11 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v646 · 2026-12-16 · Claude · Questpil vid hjälten i Lindbyn
+- **Pil:** guldpil runt hjälten pekar mot nästa questmål, quest för quest (draw-wrapper i js/11-start.js). Vid målet: ljuspelare + pulserande ring. Döljs när man är framme, död eller har en meny/questrutan öppen.
+- `lqTarget()` täcker nu alla questtyper: uppdragsgivare (acceptera/lämna in), prata-mål, gå-till-punkter, sällsynt best, närmaste malm/ört-nod för mat-quester, gäddvatten, närmaste läger med rätt mobtyp för kill-quester.
+- **Lämna in:** testat med touch-tryck på iPhone-storlek – acceptera och lämna in fungerar. Rutan öppnas nu igen automatiskt om man stängt den, gått iväg (>220 px) och kommer tillbaka till uppdragsgivaren.
+
 ### v645 · 2026-12-16 · Claude · Lättare att acceptera quester i Lindbyn
 - **Buggen:** npcUpdate anropar npcSay själv inom 420 px. Lindby-hooken öppnade då questrutan, och eftersom n.ns aldrig nollställdes byggdes rutan om varje bildruta → knapparna byttes ut under fingret och tryck missade.
 - **Nu (js/11-start.js):** rutan öppnas när man trycker Prata (doAct sätter LQTAP) eller automatiskt en gång när man kommer inom 100 px från uppdragsgivaren (lqSeen per steg). Bakgrundspratet går som vanligt.
