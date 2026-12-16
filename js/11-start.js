@@ -5500,6 +5500,19 @@ function lqDrawWagon(x,y,done,now){g.save();g.translate(x,y);g.scale(1.35,1.35);
  lqTrapFx=lqTrapFx.filter(f=>now-f.t<900);for(const f of lqTrapFx){const p=LQ[f.q].pts[f.i],k=(now-f.t)/900,x=(p[0]+.5)*T-camX,y=(p[1]+.5)*T-camY;
   g.strokeStyle='rgba(255,230,140,'+(1-k)+')';g.lineWidth=3;g.beginPath();g.ellipse(x,y,20+40*k,8+16*k,0,0,Math.PI*2);g.stroke()}
  g.restore()}catch(e){}}}
+/* Sällsynt best för questen saknades (Robin 2026-12-16 "finns ingen vargkung här"): lägrets best har 10 min
+   respawn och kan vara dödad av en själv (Björns jakt) eller av någon annan. Under en rare-quest får man nu en
+   egen best vid lägret när den riktiga inte finns där. */
+let lqRareT=0;
+setInterval(()=>{try{if(!hero||!Z||Z.z!=='lindbyn'||P.dead>0)return;const q=lqCur(),s=lqState();
+ if(!q||q.ty!=='rare'||!s.a||lqReady())return;
+ const cs=Z.camps.filter(c=>c.rare&&(!q.rn||c.rare===q.rn));
+ for(const c of cs){if(Math.hypot(c.x-P.x,c.y-P.y)>520)continue;
+  if(mobs.some(m=>!m.dead&&m.rare===c.rare&&Math.hypot(m.x-c.x,m.y-c.y)<900))return;
+  if(Date.now()-lqRareT<4000)return;lqRareT=Date.now();
+  const m=mkMobFrom(c.t,c.lv||lvAt(c.x,c.y),c.x,c.y,{rare:c.rare,local:1});m.lqRare=1;mobs.push(m);
+  msg(c.rare+' kliver fram ur skogen!');try{fxAdd({k:'ring',x:c.x,y:c.y,r:120,c:'#ffd76e',t:.6,m:.6})}catch(e){}
+  return}}catch(e){}},700);
 /* gick man ifrån uppdragsgivaren öppnas rutan igen när man kommer tillbaka */
 setInterval(()=>{try{if(!hero||!Z||Z.z!=='lindbyn'||!lqSeen)return;const q=lqCur();if(!q)return;const n=Z.npcs.find(x=>x.n===q.g);if(n&&Math.hypot(P.x-n.x,P.y-n.y)>220)lqSeen=''}catch(e){}},500);
 /* uppdragsgivare/mål i Lindbyn går att prata med på lite längre håll (de vandrar) */

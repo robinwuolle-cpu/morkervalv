@@ -54,6 +54,10 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v653 · 2026-12-16 · Claude · Vargkungen Gråtand saknades
+- Robin stod vid Gråtands läger med quest 20 och ingen best fanns: rare-läger har 10 min respawn (`:r\d` i respawnMs) och kan vara dödade av en själv i "Björns jakt" (quest 17, valfri sällsynt best) eller av någon annan.
+- Under en aktiv rare-quest i Lindbyn: står man inom 520 px från lägret och besten inte finns får man en egen (lokal, utan cid – rör inte lägrets timer). Meddelande "… kliver fram ur skogen!" + ring. Kill räknas som vanligt i questKill. Gäller quest 17 och 20.
+
 ### v652 · 2026-12-16 · Claude · Gäddor i Lindbyn + slag i luften ger inte strid
 - **Inga gäddor:** vildfisket (wildFish, js/3-strid.js) skapar fiskeställen på strandrutan där man står och gick före dammens gäddställen; i Lindbyn gav det djuphavsfisk. Nu ger det gädda i Lindbyn (som i Kronstad), så "Ylvas brygd" går att klara.
 - **Strid:** P.lastAct (som mount, teleport, res, waypoints, interaktionsknappen och stridsmusiken läser som "i strid") sattes av varje slag och rullning, även i luften. Nu sätts P.lastAct bara när man träffar någon (combatHit) eller tar skada. Slag/rullning sätter P.swingT, som bara används till ansiktsuttryck (gfxExpr) och demoninvasionens aktivitetskoll.
