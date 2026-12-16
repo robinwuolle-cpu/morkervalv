@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Nytt UI i mörk fantasy (Robin 03:10): panelram, sidomeny för kategorier i liggande/PC, sidbläddring i stället för scroll | js/ui-fantasy.js (ny), index.html, test.html | 2026-12-16 03:40 |
 
 
 ## Att göra (från Robin)
