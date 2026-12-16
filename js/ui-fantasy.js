@@ -6,7 +6,8 @@
    Allt görs efter renderPnl (yttersta omslaget), så panelernas egen kod är orörd.
    Undantag: väskan (egen layout) och kartan. Stående mobil behåller flikarna överst. */
 (function(){
-const SKIP=new Set(['map','trade','login','pinv','barber']);
+const SKIP=new Set(['trade','login','pinv','barber']);
+let spbCat=0;
 const css=document.createElement('style');
 css.textContent=`
 #pnl.panel{background:radial-gradient(120% 140% at 75% 0%,#3d2b18 0%,#1b140d 55%,#0d0a07 100%)}
@@ -56,6 +57,41 @@ css.textContent=`
 .panel.bagPnl .grid.bag>*{border-radius:10px}
 .panel.bagPnl .cslot{border-color:rgba(214,166,72,.45)!important;border-radius:10px}
 .panel.bagPnl .bagL{border-radius:14px;background:radial-gradient(circle at 50% 35%,rgba(214,166,72,.18),rgba(0,0,0,0) 70%)}
+
+/* karaktären i sidomenyläge: figuren och värdena får plats utan bläddring */
+#pnlB.uiSide>.uiMain:has(>.cwin){overflow:hidden}
+#pnlB.uiSide>.uiMain>.cwin{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1.15fr) minmax(210px,1fr);gap:10px}
+#pnlB.uiSide>.uiMain>.cwin>.cpaper{grid-template-columns:clamp(38px,6vw,52px) minmax(0,1fr) clamp(38px,6vw,52px);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:4px;padding:6px;min-height:0;border-color:rgba(214,166,72,.4);background:radial-gradient(circle at 50% 40%,rgba(214,166,72,.2),#0d0808 75%)}
+#pnlB.uiSide .cpaper .ccol{grid-template-rows:repeat(5,minmax(0,1fr));gap:4px;min-height:0}
+#pnlB.uiSide .cpaper .cslot{min-height:0!important;padding:0;display:grid;place-items:center;border-color:rgba(214,166,72,.45)!important;border-radius:10px;font-size:10px;overflow:hidden}
+#pnlB.uiSide .cpaper .cslot:has(.cslotIcon)>*{display:none}
+#pnlB.uiSide .cpaper .cslot>.cslotIcon{display:block;font-size:clamp(14px,4.5dvh,24px);line-height:1}
+#pnlB.uiSide .cpaper .cmid{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;gap:3px;min-height:0;min-width:0}
+#pnlB.uiSide .cpaper .cmid canvas{height:100%;width:100%;min-height:0;object-fit:contain}
+#pnlB.uiSide>.uiMain>.cwin>.cstats{overflow-y:auto;overscroll-behavior:contain;min-height:0;align-content:start}
+#pnlB.uiSide>.uiMain:has(>.cwin)>p.small{display:none}
+/* spellboken: knapparna alltid överst, kategorierna i sidomenyn */
+#pnlB.uiSide>.uiMain>.spbar{position:sticky;top:0;z-index:2;background:rgba(20,13,8,.92);border:1px solid rgba(214,166,72,.4);border-radius:12px;padding:6px;gap:6px}
+#pnlB.uiSide>.uiMain>.spbar .spslot{border-color:rgba(214,166,72,.5);border-radius:10px;min-height:48px}
+#pnlB.uiSide .spgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+#pnlB.uiSide .spcard{padding:8px 10px}
+#pnlB.uiSide .spcard .spd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.7em;line-height:1.35}
+#pnlB.uiSide>.uiMain>p.small:first-child{margin:0}
+#pnlB.uiSide>.uiMain:has(>.spbar)>p.small:first-child,#pnlB.uiSide>.uiMain:has(>.spbar)>h3:not(.uiCat):not(.uiPin){display:none}
+#pnlB.uiSide .spcard .spm{font-size:11px}
+/* arenan: mot bot och mot spelare bredvid varandra */
+#pnl.uiPanel>#pnlB:has(>.uiArena){display:flex;flex-direction:column}
+.uiArena{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1 1 auto!important;min-height:0}
+.uiArena>section{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;border:1px solid rgba(214,166,72,.4);background:linear-gradient(160deg,rgba(255,226,170,.08),rgba(0,0,0,.25));min-height:0;overflow-y:auto}
+.uiArena>section>h2{margin:0;font:800 16px Cinzel,serif;color:#f2cf7a}
+.uiArena>section h3{margin:4px 0 0}
+.uiArena>section p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.uiArena>section .row{justify-content:flex-start;margin:0}
+.uiArena .kv{margin:0}
+@media (max-width:560px){.uiArena{grid-template-columns:1fr}}
+/* kartan: flikarna i sidomenyn, kartan fyller resten */
+#pnlB.uiSide .uiNav button[title="Tillbaka till zonen du är i"]{display:none}
+#pnlB.uiSide>.uiMain:has(>canvas){overflow:hidden;align-items:center}
 /* sidbläddring */
 .uiPg{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0;flex:none}
 .uiPg button{width:48px;height:34px;border-radius:10px;border:1px solid rgba(214,166,72,.45);background:rgba(255,226,170,.06);color:#f4e7c9;font-size:20px;line-height:1;cursor:pointer}
@@ -64,7 +100,7 @@ css.textContent=`
 .uiPg .uiDots span{width:7px;height:7px;border-radius:4px;background:rgba(244,231,201,.3)}
 .uiPg .uiDots span.on{width:18px;background:#e2b04d}
 .uiPg .uiTxt{font-size:12px;color:#a99474;min-width:52px;text-align:center}
-.uiHide{display:none!important}
+.uiHide,.uiCat{display:none!important}
 `;
 document.head.append(css);
 
@@ -82,7 +118,9 @@ function side(){
  const ok=pnlK&&!SKIP.has(pnlK)&&!bag;pnl.classList.toggle('uiPanel',!!ok);
  // väskan (Utrustning): egen fast layout, flikarna läggs i en sidokolumn med CSS-grid utan att flytta något
  if(bag){if(sideOk()&&pnlB.querySelector(':scope>.tabs'))pnlB.classList.add('uiBagSide');return null}
+ if(ok&&pnlK==='ar1')arena();
  if(!ok||!sideOk())return null;
+ if(pnlK==='spb')spbNav();
  const t=navOf();if(!t)return null;
  const nav=document.createElement('div');nav.className='uiNav';
  const main=document.createElement('div');main.className='uiMain';
@@ -94,26 +132,27 @@ function side(){
  return main;
 }
 function key(){const p=pnlB.querySelector('.uiNav [aria-pressed=true], .tabs [aria-pressed=true]');return pnlK+'|'+(p?p.textContent:'')}
-const LISTSEL='.list, .mtg, .grid:not(.bag)';
+const LISTSEL='.list, .mtg, .spgrid, .kv, .grid:not(.bag)';
 const vis=e=>e.nodeType===1&&!e.classList.contains('uiPg')&&getComputedStyle(e).display!=='none';
 function items(box){
  const out=[];
- for(const c of box.children){if(!vis(c))continue;
+ for(const c of box.children){if(!vis(c)||c.classList.contains('uiPin'))continue;
   if(c.matches(LISTSEL)&&c.children.length>=2){let row=null,top=null;
    for(const k of c.children){if(!vis(k))continue;const r=k.getBoundingClientRect();if(top===null||Math.abs(r.top-top)>2){row={els:[k],top:r.top,bot:r.bottom,box:c};out.push(row);top=r.top}else{row.els.push(k);row.bot=Math.max(row.bot,r.bottom)}}}
   else{const r=c.getBoundingClientRect();out.push({els:[c],top:r.top,bot:r.bottom,head:/^H[1-6]$/.test(c.tagName)||c.classList.contains('mg')})}}
  return out;
 }
-function paginate(box){
- if(!box)return;
+function paginate(box,extra){
+ if(!box)return;extra=extra||0;
  for(const e of box.querySelectorAll('.uiHide'))e.classList.remove('uiHide');
  for(const b of box.querySelectorAll('.uiPg'))b.remove();
  if(box.scrollHeight<=box.clientHeight+2)return;
  const its=items(box);if(its.length<2)return;
- const avail=box.clientHeight-50;if(avail<80)return;
+ const pinH=[...box.children].filter(c=>c.classList.contains('uiPin')&&vis(c)).reduce((a,c)=>a+c.offsetHeight+8,0);
+ const avail=Math.max(60,box.clientHeight-54-pinH-extra);
  const pages=[];let cur=[],start=null;
  for(const it of its){if(start===null)start=it.top;
-  if(cur.length&&it.bot-start>avail){
+  if(cur.length&&it.bot-start>avail&&!cur.every(x=>x.head)){
    // en rubrik ska inte stå ensam sist på en sida
    const moved=[];while(cur.length>1&&cur[cur.length-1].head)moved.unshift(cur.pop());
    pages.push(cur);cur=[...moved];start=(moved[0]||it).top}
@@ -134,8 +173,41 @@ function paginate(box){
  for(const l of lists)for(const c of l.children)c.classList.remove('uiHide');
  show();
  bar._pg=d=>{const n=Math.max(0,Math.min(pages.length-1,pg+d));if(n!==pg){pg=n;show()}};
+ // en andra gång om sidan ändå inte ryms (marginaler/mellanrum som inte syns i mätningen)
+ const ov=box.scrollHeight-box.clientHeight;if(ov>2&&!extra){paginate(box,ov+4);return}
  if(!box._uiSw){box._uiSw=1;let sx=null,sy=0;box.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY},{passive:true});
   box.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;const b=box.querySelector(':scope>.uiPg');if(b&&b._pg&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)b._pg(dx<0?1:-1)},{passive:true})}
+}
+// arenan: "mot bot" och "mot spelare" som två kort sida vid sida (rubrikerna avgör var avsnitten hamnar)
+function arena(){
+ if(pnlB.querySelector('.uiArena'))return;
+ const secs=[];let cur=null;
+ for(const c of [...pnlB.children]){if(c.tagName==='H3'){cur={h:c.textContent,els:[c]};secs.push(cur)}else if(cur)cur.els.push(c)}
+ if(secs.length<2)return;
+ const bot=document.createElement('section'),pvp=document.createElement('section');
+ bot.innerHTML='<h2>Mot bot</h2>';pvp.innerHTML='<h2>Mot spelare</h2>';
+ for(const x of secs){const isBot=/pve|bot|öva/i.test(x.h);(isBot?bot:pvp).append(...x.els)}
+ const g=document.createElement('div');g.className='uiArena';g.append(bot,pvp);
+ const first=pnlB.querySelector(':scope>h3');pnlB.insertBefore(g,first||null);
+}
+// spellboken: kategorierna (Healing, Damage …) blir flikar i sidomenyn, en kategori visas i taget
+function spbNav(){
+ const heads=[...pnlB.children].filter(c=>c.tagName==='H3'&&c.nextElementSibling&&c.nextElementSibling.classList.contains('spgrid'));
+ if(heads.length<2)return;
+ for(const h of pnlB.querySelectorAll(':scope>h3'))if(/^Alla förmågor$/.test(h.textContent))h.remove();
+ if(spbCat>=heads.length)spbCat=0;
+ const nav=document.createElement('div');nav.className='tabs';
+ heads.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.textContent=h.textContent+' ('+h.nextElementSibling.children.length+')';b.setAttribute('aria-pressed',String(i===spbCat));
+  b.onclick=()=>{spbCat=i;renderPnl()};nav.append(b);
+  h.classList.toggle('uiCat',i!==spbCat);h.nextElementSibling.classList.toggle('uiCat',i!==spbCat)});
+ pnlB.prepend(nav);
+}
+function pinSpb(box){const bar=box.querySelector(':scope>.spbar');if(!bar)return;bar.classList.add('uiPin');const h=bar.previousElementSibling;if(h&&h.tagName==='H3')h.classList.add('uiPin');const f=box.firstElementChild;if(f&&f.tagName==='P')f.classList.add('uiPin');const l=box.lastElementChild;const nav=pnlB.querySelector(':scope>.uiNav');if(l&&l.classList.contains('row')){if(nav){const sp=document.createElement('div');sp.style.cssText='flex:1 1 auto;min-height:8px';l.classList.add('uiNavExtra');nav.append(sp,l)}else l.classList.add('uiPin')}}
+function mapFit(main){
+ const c=main&&main.querySelector(':scope>canvas');if(!c||!c.width)return;
+ const other=[...main.children].filter(x=>x!==c&&getComputedStyle(x).display!=='none').reduce((a,x)=>a+x.offsetHeight+8,0);
+ const W=main.clientWidth-4,H=main.clientHeight-other-4,k=Math.min(W/c.width,H/c.height);if(!(k>0))return;
+ c.style.objectFit='';c.style.maxWidth='none';c.style.maxHeight='none';c.style.width=Math.floor(c.width*k)+'px';c.style.height=Math.floor(c.height*k)+'px';c.style.flex='none';
 }
 function bagPage(){
  const g=pnl.classList.contains('bagPnl')&&pnlB.querySelector('.bagR .grid.bag');if(!g)return;
@@ -162,7 +234,7 @@ function apply(){
  try{
   const main=side();
   requestAnimationFrame(()=>{try{
-   if(pnl.classList.contains('bagPnl'))bagPage();else paginate(main||pnlB);
+   if(pnl.classList.contains('bagPnl'))bagPage();else if(pnlK==='map'){mapFit(main);if(!main)paginate(pnlB)}else if(!(main&&main.querySelector(':scope>.cwin'))){if(pnlK==='spb')pinSpb(main||pnlB);paginate(main||pnlB)}
   }catch(e){}});
  }catch(e){console.error(e)}finally{busy=0}
 }

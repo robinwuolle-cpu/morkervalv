@@ -54,6 +54,19 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v643 · 2026-12-16 · Claude · Nytt UI steg 3: kartan, spellboken, karaktären, arenan
+
+**Kategorier:** UI
+
+Robin (03:29, push godkänd 03:39). Allt i js/ui-fantasy.js.
+- **Kartan** (`map` borttagen ur undantagen): flikarna i sidomenyn, kartan skalas så den fyller innehållsytan (`mapFit`). v377:s "← zon"-knapp döljs i sidomenyläge (zonfliken finns ju där).
+- **Spellboken:** kategorirubrikerna (Healing/Damage/Protection/Övrigt) blir flikar i sidomenyn med antal (`spbNav`, en kategori i taget, minns valet). "Dina knappar" är fästa överst (`uiPin`, räknas bort från sidhöjden) så knapparna alltid syns när man väljer förmåga. "Återställ standard" flyttas till sidomenyns botten. Kompaktare kort (2 rader beskrivning).
+- **Karaktären:** i sidomenyläge får figuren och platserna plats i höjd (samma kompakta grid som väskans paper doll), värdena i en egen kolumn som scrollar inuti vid behov; ingen sidbläddring.
+- **Arenan (`ar1`):** avsnitten grupperas efter rubrik i två kort bredvid varandra, "Mot bot" (PvE + Öva mot bot) och "Mot spelare" (PvP-kön), beskrivningar max 3 rader; under 560 px bredd ett kort per rad.
+- **Sidbläddringen:** `.spgrid` och `.kv` räknas som listor; en rubrik blir aldrig ensam på en sida; en enda omräkning om sidan ändå inte ryms (förut ingen).
+- **Test i test.html:** 844×390, alla paneler utan fel (bara Nyheter bläddras), 20 öppningar av Kontroller 234 ms.
+
+
 ### v642 · 2026-12-16 · Claude · Nytt UI steg 2: väskan
 
 **Kategorier:** UI
