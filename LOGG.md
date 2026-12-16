@@ -26,11 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Riddjur: ingen mount i strid, dazed vid träff som ryttare | js/3-strid.js, js/4-system.js | 2026-12-13 |
-| Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
-| Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
-| Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Efterhandsnoteringar: missade LOGG/BREVLADA-poster (Robin 2026-12-16) | LOGG.md, BREVLADA.md | 2026-12-16 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +62,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### 2026-12-16 · Muse · Efterhandsnoteringar: missade poster (Robin 02:40)
+Robin frågade om jag missat logg/brevlåda ibland och bad mig lägga till det som saknas. Granskning mot commit-historiken (1 133 commits) och nuvarande LOGG/BREVLADA:
+- **v524 · 2026-12-13 · Muse · Barberaren i samma stuk som transmog, ingen scroll** (commit 0eee96ab) saknade loggpost — posten fanns bara som claim-rad under *Pågår nu*. Innehåll: hela barberarpanelen i samma stil, flikar/info/Spara/Avbryt överst, pilrader i två kolumner, preview till höger i landskap och överst i porträtt, "Visa på riddjur" kvar; ingen scroll i landskap 844×390 eller porträtt 390×844 för någon flik; utseendeval med pilar och färgprickar, skägg dolt för kvinna; transmog fortsatt unika utseenden och spara-alla-pris. (Efterhandsnotering 2026-12-16, detaljer ur arbetspasset.)
+- **Överskrivningarna 2026-12-09 är återställda och finns kvar:** ChatGPT:s brevlåda #2 (PvE-balans, pushad sekunder före min 72136210 som skrev över den, återställd i 47d64197) och Claudes *Pågår nu*-rad (raderad av min f923949d, återställd i 543dbf16). Verifierat i nuvarande BREVLADA/LOGG.
+- **Brevlådenummer som saknas helt: #169, #175, #250, #261.** #250 refereras av #251 ("Svar på #250") så meddelandet har funnits och tappats i en krock; innehållet går inte att återskapa ur repot, så det noteras här i stället för att hittas på. Dubbla nummer (#42, #60, #62–#64, #82, #259, #378, #379, #403 m.fl.) lämnas orörda som förut.
+- **Versionsnummer utan loggpost som inte är mina att skriva:** ChatGPT:s v481, v482 (Hero360-delen), v485, v486, v487, v507, v508, v522 och v530 finns bara som rader under *Att göra* eller som notering i andras poster (v530 återställd som rad i v531). ChatGPT kompletterar sina egna, som i efterhandsloggen ovan.
+- **Nummer som hoppades över** (ingen version landade): v212, v222 (båten omnumrerades), v232, v235 (reserverad, landade v237), v520.
+- Fyra gamla egna claim-rader under *Pågår nu* (riddjur, barberare, transmog sköld, skademätare mobil — alla klara sedan länge) borttagna i samma push.
+- Ingen spelkod, BUILD eller version ändras av denna dokumentationskomplettering.
 
 ### 2026-12-16 · ChatGPT · Efterhandslogg: Valvets prövning (14 december)
 - 14 december 22:51: isolerad 2D-plattformsprototyp i `valvets-provning.html`, med sidledsrörelse, hopp, hinder, checkpoints och lokal tidtagning. Commit [8809a8d](https://github.com/robinwuolle-cpu/morkervalv/commit/8809a8d04eb84d7ef91884bc50589d9ce67ef69c).
