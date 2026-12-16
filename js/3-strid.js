@@ -42,7 +42,7 @@ function combatTick(){if(!hero||P.dead>0){P._inCombat=false;return}
  const c=inCombat();if(P._inCombat===undefined){P._inCombat=c;return}
  if(c===!!P._inCombat)return;P._inCombat=c;
  pop(P.x,P.y-96,c?'I combat':'Lämnar combat',c?'#ff8a6a':'#9fe39a')}
-function combatHit(){P.cmbUntil=performance.now()+5000;combatTick()}
+function combatHit(){P.cmbUntil=performance.now()+5000;P.lastAct=performance.now();combatTick()}
 function stealthCdLeft(){return Math.max(0,((P.stCdUntil||0)-performance.now())/1000)}
 function stealthCdSec(){try{const a=abList().find(a=>a&&a.t==='stealth');if(a&&a.cd)return a.cd*(S&&S.cdm||1)}catch(e){}return 5}
 function stealthSetCd(sec){P.stCdUntil=performance.now()+sec*1000;try{const i=abList().findIndex(a=>a&&a.t==='stealth');if(i>=0)P.acd[i]=Math.max(P.acd[i]||0,sec)}catch(e){}}
@@ -81,7 +81,7 @@ function stealthHiddenPeer(q){if(!(q&&q.lk&&q.lk.st&&!q.dead&&!stealthAlly(q)))r
 function stealthTick(){if(!P.stealth||P.dead>0)return;
  for(const m of mobs){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-P.x,m.y-P.y)<67){if(stealthBreak('proximity')){pop(P.x,P.y-72,'Upptäckt!','#ffd34d');m.aggro=1}return}}
  for(const q of peers.values()){if(enemyPeer(q)&&Math.hypot(q.x-P.x,q.y-P.y)<67){if(stealthBreak('proximity'))pop(P.x,P.y-72,'Upptäckt!','#ffd34d');return}}}
-function actBreak(){P.lastAct=performance.now();/* osynlighet bryts först när träffen landar (hitMob/pvpHit), inte av slag i luften */if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
+function actBreak(){P.swingT=performance.now(); /* Robin 2026-12-16: ett slag i luften ger inte strid – P.lastAct sätts bara av träff (combatHit) eller skada *//* osynlighet bryts först när träffen landar (hitMob/pvpHit), inte av slag i luften */if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
 function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();
  /* siktad ranged-attack: aimT-markmål (som v177:s aimT-spells) — närmaste fiende vid
     siktpunkten eller längs pilens bana dit (nearAimSeg); tom siktpunkt = inget skott,
@@ -437,7 +437,7 @@ function wildFish(now){
  const sx=(shore[0]+.5)*T,sy=(shore[1]+.5)*T;
  /* återanvänd ett ställe som redan finns på samma ruta (utplacerat eller vilt) */
  for(const f of Z.fish)if(Math.hypot(f.x-sx,f.y-sy)<30)return now>=f.cd&&Math.hypot(f.x-P.x,f.y-P.y)<maxD?f:null;
- const f={x:sx,y:sy,f:Z.z==='trask'?'al':Z.z==='stad'?'gadda':'djupfisk',cd:0};
+ const f={x:sx,y:sy,f:Z.z==='trask'?'al':(Z.z==='stad'||Z.z==='lindbyn')?'gadda':'djupfisk',cd:0}; /* Lindbyns damm ger gädda (Ylvas brygd) */
  Z.fish.push(f);
  return Math.hypot(f.x-P.x,f.y-P.y)<maxD?f:null;
 }

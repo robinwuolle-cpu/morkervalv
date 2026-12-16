@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=651;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=652;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3951,7 +3951,7 @@ function gParallax(){const q=GQ();if(q<2||!Z||Z.pal.sky||GM.on)return;const th=g
 // Aktiv läkning markeras i combat-effects.js och delas med andra spelare.
 if(typeof drFire==='function'){const _df=drFire;drFire=function(e){_df(e);try{if(Math.hypot(P.x-e.x,P.y-e.y)<500){const k={ring:4,ice:3,cone:6,penta:4,adds:2}[e.k];if(k)addShake(k,e.x,e.y)}}catch(er){}}}
 // figurer: lutning i fart, andning, träffreaktion, galopp, uttryck, glimtar, legendariska vapen, setrunor
-function gfxExpr(ref){if(ref===P){if(GFX.lvlT>0)return'glad';if(P.dead<=0&&performance.now()-(P.lastAct||-1e9)<2500)return'arg';return(LKF&&(LKF.em==='skratta'||LKF.em==='jubla'||LKF.em==='dans'))?'glad':''}
+function gfxExpr(ref){if(ref===P){if(GFX.lvlT>0)return'glad';if(P.dead<=0&&performance.now()-Math.max(P.lastAct||-1e9,P.swingT||-1e9)<2500)return'arg';return(LKF&&(LKF.em==='skratta'||LKF.em==='jubla'||LKF.em==='dans'))?'glad':''}
  if(ref&&ref.lk){if(ref.lk.em==='skratta'||ref.lk.em==='jubla'||ref.lk.em==='dans')return'glad';if(ref.swing>-1.5)return'arg'}return''}
 function gRunes(x,y,set,tm){const so=SETC[set];if(!so)return;const c=so.t||so.a;g.save();g.translate(x,y+2);g.scale(1,.42);g.globalCompositeOperation='lighter';g.globalAlpha=.35+.15*Math.sin(tm*3);g.strokeStyle=c;g.lineWidth=2.4;g.beginPath();g.arc(0,0,30,0,7);g.stroke();g.lineWidth=1.2;g.beginPath();g.arc(0,0,22,0,7);g.stroke();
  g.fillStyle=c;for(let i=0;i<6;i++){const a=i/6*6.28+tm*.8;g.save();g.translate(Math.cos(a)*26,Math.sin(a)*26);g.rotate(a);g.fillRect(-2,-4,4,8);g.fillRect(-4,-1,8,2);g.restore()}g.restore()}

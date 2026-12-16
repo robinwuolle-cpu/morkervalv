@@ -2001,7 +2001,7 @@ function inv2Tick(dt,now){inv2Sub();if(!hero||!Z)return;
  if(I2.implode>0)I2.implode-=dt;
  /* aktivitetsspårning (AFK-skydd) */
  if(Math.hypot(P.x-I2.lastX,P.y-I2.lastY)>26){I2.lastX=P.x;I2.lastY=P.y;I2.moveT=now}
- const active=now-I2.moveT<15000||now-(P.lastAct||0)<15000;
+ const active=now-I2.moveT<15000||now-Math.max(P.lastAct||0,P.swingT||0)<15000;
  if(active)I2.lastActive=Date.now();
  /* fear: drivs bakåt */
  if(I2.fearT>0){I2.fearT-=dt;move(P,Math.cos(I2.fearA)*230*dt,Math.sin(I2.fearA)*230*dt)}

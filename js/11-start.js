@@ -3731,7 +3731,7 @@ try{GZTH.raid=Object.assign({g:'#8a9aff',ga:.08,amb:'dust',dung:1,fog:1},GZTH.ra
   if((P.rch|0)<1){P.rchBad=performance.now();return}
   let mx=0,my=0;if(joy){mx=joy.dx;my=joy.dy}if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
   const a=Math.hypot(mx,my)>.1?Math.atan2(my,mx):P.face,now=performance.now();P.skid=null;P.roll={t:0,m:.28,a,sp:600};P.rollCd=.3;P.rch--;if(P.rchT<=0)P.rchT=GL_T;
-  P.face=a;P.rollImm=now+250;P.rollSpd=now+500;if(P.db.slow||P.db.freeze)fxMark(P,'clean');delete P.db.slow;delete P.db.freeze;P.lastAct=now;stealthBreak('roll');if(P.em&&P.em.k==='sitt')P.em=null;snd('swing');
+  P.face=a;P.rollImm=now+250;P.rollSpd=now+500;if(P.db.slow||P.db.freeze)fxMark(P,'clean');delete P.db.slow;delete P.db.freeze;P.swingT=now;stealthBreak('roll');if(P.em&&P.em.k==='sitt')P.em=null;snd('swing');
   emit(P.x,P.y-6,6,{e:'earth',sp:70,life:.35,size:6,smoke:1,add:false,flat:1})};
  const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(hero&&(P.rch|0)<GL_N){P.rchT-=dt||0;if(P.rchT<=0){P.rch=(P.rch|0)+1;P.rchT=P.rch<GL_N?GL_T:0}}}catch(e){}return r};
  // efterbilder och blått skimmer runt den som glider (alla figurer med lk.rl)

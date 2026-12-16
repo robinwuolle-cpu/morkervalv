@@ -54,6 +54,11 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v652 · 2026-12-16 · Claude · Gäddor i Lindbyn + slag i luften ger inte strid
+- **Inga gäddor:** vildfisket (wildFish, js/3-strid.js) skapar fiskeställen på strandrutan där man står och gick före dammens gäddställen; i Lindbyn gav det djuphavsfisk. Nu ger det gädda i Lindbyn (som i Kronstad), så "Ylvas brygd" går att klara.
+- **Strid:** P.lastAct (som mount, teleport, res, waypoints, interaktionsknappen och stridsmusiken läser som "i strid") sattes av varje slag och rullning, även i luften. Nu sätts P.lastAct bara när man träffar någon (combatHit) eller tar skada. Slag/rullning sätter P.swingT, som bara används till ansiktsuttryck (gfxExpr) och demoninvasionens aktivitetskoll.
+- Filer: js/3-strid.js, js/7-v6.js, js/10-v11.js, js/11-start.js, js/demoner.js.
+
 ### v651 · 2026-12-16 · Claude · Den skadade främlingen syns i skogen
 - Quest 16 har `click:'framling'`: en skadad budbärare sitter mot en sten vid (68,105) – röd mantel, förband på benet, blodstänk, budväska med sigill, andas. Namnskylt "Skadad främling".
 - Prata med tryck på honom eller interaktionsknappen "Prata med främlingen"; han berättar om hästen och Gråtand. Efter samtalet får han bandage + ✓, och han är borta när questen är inlämnad.
