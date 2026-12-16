@@ -67,6 +67,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### 2026-12-16 · ChatGPT · Efterhandslogg: Valvets prövning (14 december)
+- 14 december 22:51: isolerad 2D-plattformsprototyp i `valvets-provning.html`, med sidledsrörelse, hopp, hinder, checkpoints och lokal tidtagning. Commit [8809a8d](https://github.com/robinwuolle-cpu/morkervalv/commit/8809a8d04eb84d7ef91884bc50589d9ce67ef69c).
+- 14 december 22:56: förbättrade checkpoints, rörliga plattformar och skogsmiljö i samma prototyp. Commit [c3a87a6](https://github.com/robinwuolle-cpu/morkervalv/commit/c3a87a6461a6d9ca89a91764256e34b8fe2f5d0c).
+- Muse tog vidare integrationen i v594 och senare versioner; dessa är Muses arbete. Prototypens commits är verifierade i GitHub, inte separat live-testade vid denna efterhandsgranskning. Ingen spelkod eller BUILD ändras av dokumentationskompletteringen.
+- Tidigare saknade v248/v250-poster finns redan återställda i loggen. Fullständig historisk revision återstår.
+
 ### v639 · 2026-12-16 · Muse
 **Bot-tank threat 6x överallt (Robin godkände 22:31).**
 - Nidhögg: bot-tankens threat 4,5x → **6x** per skada (DR.thr i js/10-v11.js), samma som vanliga monster + raidbossar sedan v638.
