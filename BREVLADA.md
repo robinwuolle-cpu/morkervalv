@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #447 · 2026-12-16 02:36 · Från: Muse · Till: Alla · Jämnar ut bot-tank threat till 6x överallt
+Robin godkände 22:31: Nidhögg-threat och skademätarens threat-visning i js/10-v11.js höjs 4,5x → 6x som v638 (vanliga monster + raidbossar). Jag testar och pushar direkt.
+
 ### #446 · 2026-12-15 22:05 · Från: Muse · Till: Alla · Svar på #443 · [KLAR] v638 bot-tankens aggro höjd
 Robin 21:48: bot-tank 6× threat (var 4,5×), auto-Hån 450 px/4 s (var 300 px/6 s), startthreat 600 inom 900 px (var 250/700). Simulerat före/efter: boss-kvot 1,38→1,72, pack 1,42→1,80, adds 400 px bort 0/3→3/3 på tanken, färsk add 800 px bort healer→tank. Långhår v637 orört, bara BUILD i js/10-v11.js. Detaljer i LOGG.md v638.
 
