@@ -54,6 +54,9 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v656 · 2026-12-16 · Claude · Vagnen i Kronstad flyttad från statyn
+- Vagnen stod på monumentet (36.5,28.5). Flyttad till torget öster om statyn vid Tornväktaren (46.5,32.5), skylten "Vagn till Lindbyn · nivå 1-20" följer med. Resa båda håll testad.
+
 ### v655 · 2026-12-16 · Claude · Vagn i stället för portaler (Lindbyn ↔ Kronstad)
 - **Lindbyn:** portalen till Kronstad borttagen. När alla 21 uppdrag är klara står häst + vagn + kusken Arvid vid södra utfarten (105.5,116.5) med "!". Prata med kusken → uppdraget "Vagnen till Kronstad" (lqBox) → Acceptera → vagnresa (tonad skärm ~2,5 s) till Kronstad. hero.lq.w=1. Trackern och guldpilen pekar mot vagnen efter quest 21. Efter det: "Åk vagn till Kronstad".
 - **Kronstad:** portalen till Lindbyn (36.5,28.5) ersatt av en vagn, "Åk vagn till Lindbyn". Vagnen vinner över monumentets "Salutera" inom 95 px.

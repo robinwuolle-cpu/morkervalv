@@ -4918,7 +4918,7 @@ function lindInterior(i){i=Math.max(0,Math.min(LIND_HOUSES.length-1,i|0));
 {const _pgL=postGen;postGen=function(Zn){const r=_pgL.apply(this,arguments);
  try{if(Zn&&Zn.z==='stad'&&!Zn.lindP){Zn.lindP=1;
   /* portalen ersatt av en vagn (Robin 2026-12-16), se LVAGN */
-  Zn.labels.push({x:36.5*T,y:26.4*T,t:'Vagn till Lindbyn · nivå 1-20'})}}catch(e){}
+  Zn.labels.push({x:46.5*T,y:30.4*T,t:'Vagn till Lindbyn · nivå 1-20'})}}catch(e){}
  return r}}
 /* nya hjältar börjar i Lindbyn; befintliga påverkas inte */
 {const _nhL=newHero;newHero=function(){const h=_nhL.apply(this,arguments);
@@ -8614,7 +8614,7 @@ function drawEldMark(z,tm){
    kusken ger sista uppdraget "Vagnen till Kronstad" och kör dig dit när du accepterar. Efter det går vagnen
    fram och tillbaka. I Kronstad står en vagn (där portalen var) som kör till Lindbyn.
    Hjältar som börjar i Lindbyn (lstart) kan inte lämna byn på annat sätt förrän vagnresan är gjord. */
-const LVAGN={lind:()=>[105.5*T,116.5*T],stad:()=>[36.5*T,28.5*T]};
+const LVAGN={lind:()=>[105.5*T,116.5*T],stad:()=>[46.5*T,32.5*T]} /* flyttad från statyn (Robin 2026-12-16) */;
 function lvDone(){return hero&&hero.lq&&hero.lq.s>=LQ.length}
 function lvRode(){return hero&&hero.lq&&hero.lq.w===1}
 function lvHere(){if(!Z)return null;if(Z.z==='lindbyn'&&lvDone())return LVAGN.lind();if(Z.z==='stad')return LVAGN.stad();return null}
