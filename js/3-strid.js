@@ -207,9 +207,7 @@ function atkAimCancel(){if(!AIM||!AIM.atk)return;AIM=null;if(typeof bAtk!=='unde
 function atkAimFire(a){const c=cs();if(c.st==='m')return;if(typeof chan!=='undefined'&&chan)return;if(typeof CIN!=='undefined'&&CIN)return;if(P.roll)return;const ab={range:c.rng},v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);attack(t)}
 /* cone: riktningskona — förmågan kastas i siktets riktning (P.face sätts från siktpunkten, inget auto-sikte) */
 function castCone(ab,t){const c=clampAim(ab,t.x,t.y);P.face=Math.atan2(c.y-P.y,c.x-P.x);P.lock=.35;return castAb(ab)}
-function useRacial(){if(!hero||P.dead>0)return;if(P.rcd>0){msg(RACIAL[hero.race].n+' är inte redo');return}const r=hero.race;P.rcd=RACIAL[r].cd;
- if(Object.keys(P.db).length)fxMark(P,'clean');P.db={};
- fxAdd({k:'ring',x:P.x,y:P.y,r:80,c:'#f2d04a',t:.6,m:.6});pop(P.x,P.y-74,RACIAL[r].n,'#f2d04a')}
+/* Rasförmågan borttagen 2026-12-16 (rensning; dold sedan v376). */
 function applyDeb(m,k,dur,dps,src){if(m.dead||m.wb&&(k==='stun'||k==='freeze'||k==='fear'))return;m.db=m.db||{};m.db[k]={t:dur,dps:dps||0,tk:.5,src:src||''}}
 function applyPDeb(k){if(P.dead>0||buffV('pimm')||buffV('immune')||rollImm()||CIN)return;const d={poison:[5,.025],burn:[3,.04],slow:[3,0],freeze:[1.2,0],silence:[3,0],stun:[1,0]}[k];if(!d)return;combatHit();stealthBreak('damage');P.db[k]={t:d[0],dps:d[1]*S.mhp,tk:.5};pop(P.x,P.y-84,DEBN[k],DEBC[k])}
 function potion(){if(P.dead>0)return;if(hero.pots<=0){msg('Inga läkedrycker kvar');return}if(P.hp>=S.mhp){msg('Du har redan fullt liv');return}
@@ -355,7 +353,7 @@ const keys=new Set();let joy=null,atkHeld=0,atkPtr=null;
    namnfältet) påverkas inte. Samma fälla slog ut ALLA enkel-tangenter (P/C/L/U/m.fl.) — de delar typing(). */
 const typing=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&a.isConnected&&a.getClientRects().length)};
 addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();keys.add(k);
- if(k==='j'&&!e.repeat&&!atkAimStartKb())atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='t')useRacial();if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
+ if(k==='j'&&!e.repeat&&!atkAimStartKb())atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j'){if(AIM&&AIM.atk&&AIM.kb){const a=AIM;AIM=null;atkAimFire(a)}atkHeld=0}});
 /* v215 · B/I stänger väskan ALLTID (Robins buggrapport 22:00: varken B eller ✕ stängde live):
    B/I-grenen körs nu före fokus-grinden — väskan stängs oavsett var fokus ligger, även i chatten
@@ -402,7 +400,6 @@ function updAtkBtn(){if(!hero||!bAtk)return;let mode='atk',lab='',ico='';
  else{bAtk.classList.add(mode==='kick'?'ikick':'iact');bAtk.classList.remove(mode==='kick'?'iact':'ikick');
   bAtk.replaceChildren(el('span',{className:'ai',textContent:ico}),el('span',{className:'al',textContent:lab}));
   bAtk.setAttribute('aria-label',lab);bAtk.title=lab;if(typeof KBK!=='undefined')KBK.bAtk=mode==='kick'?'6':mode==='skip'?'A':'F'}}
-$('#bRace').addEventListener('pointerdown',e=>{e.preventDefault();useRacial()});
 $('#bPot').addEventListener('pointerdown',e=>{e.preventDefault();potion()});
 $('#bBag').addEventListener('click',()=>toggleInv());$('#bSoc').addEventListener('click',()=>pnlK==='soc'?closePnl():openPnl('soc'));$('#bMap').addEventListener('click',()=>pnlK==='map'?closePnl():openPnl('map'));
 
@@ -581,7 +578,7 @@ function pTal(){const sp=specOf(),s=hero.st;hero.sk=hero.sk||{};
  if(sp){const left=talPts()-talUsed();pnlB.append(H3('Talanger · '+left+' poäng kvar (1 var femte nivå)'));
   const L=[...TALT,TAL4[sp.r]];pnlB.append(el('div',{className:'list'},...L.map((t,i)=>{const r=talR(i);return LI(sp.n+': '+t.n+' '+r+'/3',t.d,'',Bt('+1',()=>{if(talPts()-talUsed()<1||r>=3)return;hero.tal.p[sp.k+':'+i]=r+1;recalc();dirty=1;renderPnl()},'',left<1||r>=3))})));
   pnlB.append(Bt('Återställ talanger · 50 guld',()=>{if(hero.gold<50){msg('Inte nog med guld');return}hero.gold-=50;hero.tal.p={};recalc();dirty=1;renderPnl()},'',hero.gold<50||!talUsed()))}
- pnlB.append(H3('Förmågor'),el('div',{className:'list'},...abList().map((a,i)=>LI((i+1)+'. '+a.n,(hero.lvl<a.lvl?'Låses upp på nivå '+a.lvl+' · ':'')+abDesc(a,i),hero.lvl<a.lvl?'#7a6a5a':'')),LI('Rasförmåga: '+RACIAL[hero.race].n,RACIAL[hero.race].d+' · nedkylning '+RACIAL[hero.race].cd+' s','#f2d04a')))}
+ pnlB.append(H3('Förmågor'),el('div',{className:'list'},...abList().map((a,i)=>LI((i+1)+'. '+a.n,(hero.lvl<a.lvl?'Låses upp på nivå '+a.lvl+' · ':'')+abDesc(a,i),hero.lvl<a.lvl?'#7a6a5a':''))))}
 function abDesc(a,i){if(i===0)return CL[hero.cls].d+' · '+a.mp+' mana';if(a.t==='nospec')return 'Välj en specialisering först';const p=a.mp+' mana · '+a.cd+' s';
  const d={buff:{dmg:'Mer skada',haste:'Snabbare attacker',dr:'Tar mindre skada',immune:'Immun mot all skada',dodge:'Undviker alla attacker',crit:'Alla träffar blir kritiska'}[a.k]+' i '+a.dur+' s',ring:(a.ground?(a.dur?'Storm du placerar på marken, skadar och saktar ner i '+a.dur+' s':'Placera på marken, skadar alla i området'):'Skadar alla runt dig')+(a.deb?' och gör dem '+DEBN[a.deb].toLowerCase():''),target:'Kraftigt slag mot ett mål'+(a.deb?', '+DEBN[a.deb].toLowerCase():''),dot:'Skada över tid ('+(DEBN[a.deb]||'').toLowerCase()+')',shot:'Kraftig projektil',volley:a.n2+' projektiler',beam:'Skadar allt i en linje',blink:'Teleporterar dig framåt',stealth:'Bli osynlig · 5 s nedkylning · går inte att kasta i combat · gång −20 % · första slaget dubbel skada · bryts av landad träff, rullning eller upptäckt inom 2 m',vanish:'Försvinn mitt i strid · 2 min nedkylning · första 3 s bryter inte skada den · all aggro tappas · övergår i osynlighet',hot:'Läker dig över tid',allyheal:'Läker den skadade vän som står närmast, annars dig',tame:'Tämj ett skadat vilddjur, eller kalla på ditt djur',summon:'Frammanar en demon som slåss för dig',grpheal:'Läker dig och hela gruppen runt dig'+(a.dr?' och ger dig skydd':'')}[a.t]||'';return d+(a.taunt?' · Hån: fienderna runt dig anfaller dig':'')+' · '+p}
 let stShowM=0;

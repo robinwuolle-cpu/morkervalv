@@ -4,7 +4,7 @@ Det här är ett designförslag. Ingen kod ändras av det här dokumentet.
 
 - **(T)** = testvärde. Det är ett förslag som ska provas och justeras i spelet.
 - **(K)** = värdet finns i koden idag. Källan står bredvid.
-- Alla tal går att räkna om med `design/pve_modell.py` (balanstabellen) och `design/pve_strid_skicklig.py` / `design/pve_strid_passiv.py` (striderna). Ändra ett värde där och kör `python3 pve_modell.py`.
+- Skripten som räknade fram talen (`design/pve_*.py`) togs bort 2026-12-16 (rensning) eftersom spelet har ändrats; de finns kvar i git-historiken.
 
 ---
 

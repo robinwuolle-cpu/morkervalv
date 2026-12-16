@@ -347,7 +347,7 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
    padAimFinish();
   }
  }
- if(edge(6))useRacial();if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
+ if(edge(13))potion();if(edge(9))toggleInv();if(edge(8))pnlK==='map'?closePnl():openPnl('map');if(edge(12))toggleMount();
  if(AIM&&AIM.pad)padAimHeldV=!!b(AIM.btn);
  padPrev=Array.prototype.map.call(BT,x=>!!(x&&x.pressed))}
 addEventListener('gamepadconnected',()=>{padIdx=-1;msg('Handkontroll ansluten')});

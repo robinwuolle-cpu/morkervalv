@@ -367,7 +367,6 @@ body.pc.layedit .chw{pointer-events:auto}
 #bA2{right:72px;bottom:123px;width:56px;height:56px}
 #bA3{right:12px;bottom:134px;width:56px;height:56px}
 #bA4{right:194px;bottom:76px;width:52px;height:52px;border-color:#5ab0ff}
-#bRace{right:145px;bottom:159px;width:38px;height:38px;border-color:#d9a441}
 #bPot{right:203px;bottom:17px;width:38px;height:38px;border-color:#d94a3f}
 /* v200 · DI: rulla är en diamant (som dodgen i Diablo Immortal). Rotationen ligger på knappen,
    ikonen motroteras; LAY.s (style.scale) och dragningen (right/bottom) påverkas inte.
@@ -386,7 +385,7 @@ body.pc #chat select,body.pc #chat input{min-height:30px;height:30px;font-size:1
 body.pc.playing #pad{left:50%;right:auto;transform:translateX(-50%);bottom:10px;width:358px;height:auto;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:0}
 body.pc.playing:has(#chat:not([hidden])) #pad{display:flex}
 body.pc #pad .rb{position:relative!important;right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;width:46px!important;height:46px!important;flex:0 0 46px;margin:0}
-body.pc #pad #bAtk{order:1}body.pc #pad #bUlt{order:2}body.pc #pad #bPot{order:3}body.pc #pad #bQk{order:4}body.pc #pad #bRoll{order:5}body.pc #pad #bPar{order:6}body.pc #pad #bRace{order:7}body.pc #pad #bA0{order:8}body.pc #pad #bA1{order:9}body.pc #pad #bA2{order:10}body.pc #pad #bA3{order:11}body.pc #pad #bA4{order:12}
+body.pc #pad #bAtk{order:1}body.pc #pad #bUlt{order:2}body.pc #pad #bPot{order:3}body.pc #pad #bQk{order:4}body.pc #pad #bRoll{order:5}body.pc #pad #bPar{order:6}body.pc #pad #bA0{order:8}body.pc #pad #bA1{order:9}body.pc #pad #bA2{order:10}body.pc #pad #bA3{order:11}body.pc #pad #bA4{order:12}
 body.pc #pad #bA0,body.pc #pad #bA1,body.pc #pad #bA2,body.pc #pad #bA3,body.pc #pad #bA4{border-radius:8px}
 body.pc #pad .kb{position:absolute;top:2px;bottom:auto;left:2px;right:auto;transform:none;min-width:14px;height:14px;padding:0 3px;font-size:10px;line-height:12px}
 /* v219: #bChat:s tangenthint "Enter" (.kb) hamnade nere i mitten av skärmen, halvt avklippt:
@@ -721,7 +720,6 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
  <button id="bA2" class="rb ab" aria-label="Förmåga 3"><span></span></button>
  <button id="bA3" class="rb ab" aria-label="Förmåga 4"><span></span></button>
  <button id="bA4" class="rb ab ut" aria-label="Förmåga 5"><span></span></button>
- <button id="bRace" class="rb ab" aria-label="Rasförmåga"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"/></svg></button>
  <button id="bRoll" class="rb ab" aria-label="Rulla undan" title="Rulla undan (Shift)"><svg viewBox="0 0 24 24"><path d="M5 14a7 7 0 1 0 2-8M5 3v5h5"/></svg></button>
  <button id="bPar" class="rb ab" aria-label="Parera" title="Parera (R)"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 11l2 2 4-4"/></svg></button>
  <button id="bUlt" class="rb ab" aria-label="Ultimat förmåga" title="Ultimat förmåga (U)"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></button>
@@ -751,20 +749,20 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/spatial.js?v=616"></script>
 <script src="js/partiklar.js?v=623"></script>
 <script src="js/kamera.js?v=570"></script>
-<script src="js/2-regler.js?v=601"></script>
-<script src="js/3-strid.js?v=635"></script>
-<script src="js/4-system.js?v=607"></script>
+<script src="js/2-regler.js?v=640"></script>
+<script src="js/3-strid.js?v=640"></script>
+<script src="js/4-system.js?v=640"></script>
 <script src="js/hero360.js?v=637"></script>
-<script src="js/5-grafik.js?v=637"></script>
+<script src="js/5-grafik.js?v=640"></script>
 <script src="js/6-v5.js?v=619"></script>
-<script src="js/7-v6.js?v=630"></script>
+<script src="js/7-v6.js?v=640"></script>
 <script src="js/8-v7-v9.js?v=593"></script>
-<script src="js/9-v10.js?v=618"></script>
+<script src="js/9-v10.js?v=640"></script>
 <script src="js/spell-motion.js?v=530"></script>
-<script src="js/10-v11.js?v=639"></script>
-<script src="js/11-start.js?v=638"></script>
+<script src="js/10-v11.js?v=640"></script>
+<script src="js/11-start.js?v=640"></script>
 <script src="js/boss-anim.js?v=613"></script>
-<script src="js/provning.js?v=632"></script>
+<script src="js/provning.js?v=640"></script>
 <script src="js/duel.js?v=636"></script>
 <script src="js/skill-aim.js?v=530"></script>
 <script src="js/combat-effects.js?v=530"></script>

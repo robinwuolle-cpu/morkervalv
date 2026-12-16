@@ -28,7 +28,7 @@
    landningsskugga och tydligare plattformskanter, leaderboard top 10 +
    egen rank. Egen bana: LEVELS är datadriven — se PV.importLevel nedan.
    Integrerad 2D-plattformszon. Bygger vidare på ChatGPT:s fristående
-   plattformsmotor (valvets-provning.html) men körs inne i spelet:
+   plattformsmotor (fristående prototyp, borttagen 2026-12-16) men körs inne i spelet:
    portal i Kronstad -> sidovy, befintlig karaktärsrenderare (drawHero),
    progression i hero.pv (sparas med hjältens vanliga save/Firebase).
    Arkitektur: LEVELS[] är datadriven — nya banor (ruiner, eldgrottan,

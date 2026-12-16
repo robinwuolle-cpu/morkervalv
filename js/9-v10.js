@@ -247,7 +247,7 @@ function mentorInfo(){if(!P.party)return null;let lo=hero.lvl,hi=hero.lvl,n=0;fo
 const mentorXp=()=>{if(!hero||!P||!P.party)return 1;const i=mentorInfo();return i&&i.hi-hero.lvl>=15?1.3:1};
 function mentorKill(){const i=mentorInfo();if(!i||hero.lvl-i.lo<15)return;const x=X10();x.mp++;if(x.mp%100===0){gainMat('orb',1);msg('Mentorbelöning: +1 legendarisk orb ('+x.mp+' mentorpoäng)')}}
 /* ---------- 33 flytta och skala knappar ---------- */
-const PADIDS=['bAtk','bA0','bA1','bA2','bA3','bA4','bRace','bRoll','bPot','bPar','bQk'];
+const PADIDS=['bAtk','bA0','bA1','bA2','bA3','bA4','bRoll','bPot','bPar','bQk'];
 let LAY={};try{LAY=JSON.parse(localStorage.getItem('mv_lay')||'{}')||{}}catch(e){LAY={}}
 let layEdit=false;
 function applyLay(){const s=num(LAY.s,1)||1;for(const id of PADIDS){const b=$('#'+id);if(!b)continue;const p=LAY[id];b.style.right=Array.isArray(p)?p[0]+'px':'';b.style.bottom=Array.isArray(p)?p[1]+'px':'';b.style.scale=s===1?'':String(s)}}

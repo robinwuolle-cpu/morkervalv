@@ -40,7 +40,7 @@ function cpUpdate(dt){if(hero&&hero.cls==='jagare'&&!P.cp&&P.dead<=0&&!GM.on){co
 function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/felaktigt gamepad-objekt (t.ex. Backbone i Safari) kastade tidigare här och stoppade all rörelse, all strid och arenans nedräkning — felet loggas i stället (repErr) och spelet fortsätter */
  try{padPoll()}catch(e){if(typeof repErr==='function')repErr('padPoll: '+(e&&e.message||e),'walk')}v10Upd(dt,now);v11Upd(dt);
  const c=CL[hero.cls];
- P.cd-=dt;P.scd-=dt;P.swing-=dt;P.spin-=dt;P.hurt-=dt;P.lock-=dt;portalCd-=dt;P.rcd-=dt;for(let i=0;i<5;i++)P.acd[i]-=dt;
+ P.cd-=dt;P.scd-=dt;P.swing-=dt;P.spin-=dt;P.hurt-=dt;P.lock-=dt;portalCd-=dt;for(let i=0;i<5;i++)P.acd[i]-=dt;
  if((P.bE&&now>P.bE)||(P.bF&&now>P.bF)){if(now>P.bE)P.bE=0;if(now>P.bF)P.bF=0;recalc()}
  if(hero.food&&hero.food.until<Date.now()){hero.food=null;recalc()}
  for(const k in P.db){const e=P.db[k];e.t-=dt;if(e.dps&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;combatHit();stealthBreak('damage');P.hp-=e.dps*.5;pop(P.x+(Math.random()-.5)*20,P.y-50,'-'+Math.round(e.dps*.5)+' HP','#ff3a3a');if(P.hp<=0){die(false);break}}}if(e.t<=0)delete P.db[k]}

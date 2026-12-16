@@ -53,7 +53,7 @@ $('#bNew').onclick=()=>{if(roster.length>=8){msg('Du har redan 8 hjältar');retu
 $('#bOut').hidden=!window.MV_FIREBASE;$('#bOut').onclick=async()=>{try{const u=await window.claude.use('user');if(u&&u.signOut)await u.signOut();else location.reload()}catch(e){location.reload()}};
 cloud().then(r=>{rReady=1;if(r)setRoster(mergeR(roster,r.list),r.del);if(!hero&&!$('#start').classList.contains('mk')){renderRoster()}},()=>{rReady=1;if(!hero&&!$('#start').classList.contains('mk'))renderRoster()});
 $('#newF').addEventListener('submit',e=>{e.preventDefault();const n=clean($('#nm').value).slice(0,16);if(!n){$('#nm').focus();return}if(roster.length>=8){msg('Du har redan 8 hjältar');return}$('#nm').value='';const h=newHero(n,cls,race);h.app=fixAp(app);begin(h)});
-function begin(h){hero=h;P.lastAct=-1e9;P.bE=0;P.bF=0;P.dead=0;P.immCd=0;P.form=0;P.mounted=false;P.stealth=false;P.stCdUntil=0;P.vanishUntil=0;P.cmbUntil=0;P._inCombat=false;P.wg=0;P.buffs={};P.db={};P.acd=[0,0,0,0,0];P.rcd=0;P.cp=null;P.duel=null;P.party=null;P.dm=null;P.hot=null;P.em=null;P.lastAct=performance.now();lastK=null;gData=null;fortD=null;$('#bForm').hidden=h.cls!=='druid';try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();music()}catch(e){}ensureDaily();guildSub();fortLoad();if(hero.cls==='warlock'&&hero.tal.spec==='demono')P.cp={k:'imp',t:0,x:0,y:0,acd:0};LK=look();S=st();P.hp=S.mhp;P.mp=S.mmp;$('#start').hidden=true;document.body.classList.add('playing');lockLandscape();$('#bGm').hidden=!canGM;pfK='';P.leap=null;P.lh=0;P.gate=null;AIM=null;resize();lastJ='';{const l=hero.loc;if(l&&okZ(l.z)){const zn=getZone(l.z),zx=Math.max(T*1.5,Math.min((zn.N-1.5)*T,num(l.x))),zy=Math.max(T*1.5,Math.min((zn.N-1.5)*T,num(l.y)));travel(l.z,{x:zx,y:zy});if(blocked(P.x,P.y,P.r))landSafe()}else travel('stad')}P.px=P.x;P.py=P.y;if(P.cp){P.cp.x=P.x;P.cp.y=P.y}LKF=lkFull();P.roll=null;P.auto=null;CIN=null;startVaultArrival();loginCheck();checkUnlocks();save();msg('Välkommen tillbaka, '+hero.name+' · '+(ZN[Z.z]||'Kronstad'));
+function begin(h){hero=h;P.lastAct=-1e9;P.bE=0;P.bF=0;P.dead=0;P.immCd=0;P.form=0;P.mounted=false;P.stealth=false;P.stCdUntil=0;P.vanishUntil=0;P.cmbUntil=0;P._inCombat=false;P.wg=0;P.buffs={};P.db={};P.acd=[0,0,0,0,0];P.cp=null;P.duel=null;P.party=null;P.dm=null;P.hot=null;P.em=null;P.lastAct=performance.now();lastK=null;gData=null;fortD=null;$('#bForm').hidden=h.cls!=='druid';try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume();music()}catch(e){}ensureDaily();guildSub();fortLoad();if(hero.cls==='warlock'&&hero.tal.spec==='demono')P.cp={k:'imp',t:0,x:0,y:0,acd:0};LK=look();S=st();P.hp=S.mhp;P.mp=S.mmp;$('#start').hidden=true;document.body.classList.add('playing');lockLandscape();$('#bGm').hidden=!canGM;pfK='';P.leap=null;P.lh=0;P.gate=null;AIM=null;resize();lastJ='';{const l=hero.loc;if(l&&okZ(l.z)){const zn=getZone(l.z),zx=Math.max(T*1.5,Math.min((zn.N-1.5)*T,num(l.x))),zy=Math.max(T*1.5,Math.min((zn.N-1.5)*T,num(l.y)));travel(l.z,{x:zx,y:zy});if(blocked(P.x,P.y,P.r))landSafe()}else travel('stad')}P.px=P.x;P.py=P.y;if(P.cp){P.cp.x=P.x;P.cp.y=P.y}LKF=lkFull();P.roll=null;P.auto=null;CIN=null;startVaultArrival();loginCheck();checkUnlocks();save();msg('Välkommen tillbaka, '+hero.name+' · '+(ZN[Z.z]||'Kronstad'));
  try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function toStart(){if(TR)tradeCancel(true);if(P.party)partyLeave();topWrite();save();closePnl();if(gUnsub){gUnsub();gUnsub=null}hero=null;Z=null;mobs=[];poolClear('shots',shots);loot=[];document.body.classList.remove('playing');$('#start').hidden=false;showMk(0);
  if(room)room.presence({z:null,x:null,y:null,b:null,exit:1}).catch(()=>{});presK=''}
@@ -2550,7 +2550,6 @@ requestAnimationFrame(frame);
   for(const [id,p,size] of [
    ['bRoll',place(cx,cy,defenseRadius,180,defenseSize),defenseSize],
    ['bPar',place(cx,cy,defenseRadius,130,defenseSize),defenseSize],
-   ['bRace',place(cx,cy,R2,130,D),D],
   ])css.push(`#pad #${id}{right:${p.r}px;bottom:${p.b}px;width:${size}px;height:${size}px}`);
   // Lägg ult och mat längs bågens vänsterkant, ovanför chatten.
   const utilitySize=Math.max(42,Math.round(44*k));
@@ -2560,7 +2559,7 @@ requestAnimationFrame(frame);
    const bottom=Math.round(145*k+i*(utilitySize+8)-utilitySize/2);
    css.push(`#pad #${id}{right:${utilityRight}px;bottom:${bottom}px;width:${utilitySize}px;height:${utilitySize}px}`);
   });
-  css.push(`#pad #bPar{border-color:#e8e1cf}#pad #bRoll{border-color:#7fd0ff}#pad #bRace{border-color:#d9a441}`);
+  css.push(`#pad #bPar{border-color:#e8e1cf}#pad #bRoll{border-color:#7fd0ff}`);
   st.textContent=css.join('\n');
  };
  build();addEventListener('resize',build);addEventListener('orientationchange',()=>setTimeout(build,200));
@@ -2569,7 +2568,7 @@ requestAnimationFrame(frame);
 }
 
 // ===== v223 · Nytt stat-system (Robin 23:26, #64): föremål ger inga stats – styrkan kommer från level
-// och från uppgraderingar per plats som betalas med valvorber från dungeons och raids. Litet tak (+12,5 %). =====
+// och från uppgraderingar per plats som betalas med Raidessens från raidbossar (förut valvorber). Litet tak (+12,5 %). =====
 const VO_MAX=50,VO_STEP=.0025,VO_SLOTS=[...SLOTS,'skold'];
 const voCost=u=>1+Math.floor(u/20); // v329: Raidessens för nivå u→u+1 (90 per plats, ~810 totalt ≈ 3 mån på Normal)
 const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handskar:'Handskar',stovlar:'Stövlar',mantel:'Mantel',ring:'Ring',skold:'Sköld'};
@@ -2586,45 +2585,8 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
   vcK=key;vcE=e;return e};
  {const _st=st;st=function(){if(!hero||!hero.eq)return _st.apply(this,arguments);const real=hero.eq;hero.eq=virtEq();try{return _st.apply(this,arguments)}finally{hero.eq=real}}}
  {const _sl=statLines;statLines=function(it){if(it&&!it.vg){const o=[];if(it.fx&&FXN[it.fx])o.push(FXN[it.fx]+'-effekt');if(it.ru&&RUNES[it.ru])o.push(RUNES[it.ru].n+': '+RUNES[it.ru].d);if(it.pvp)o.push('PvP-motstånd');if(VO_SLOTS.includes(it.s))o.push('Platsnivå '+((hero.vu||{})[it.s]|0));return o}return _sl.apply(this,arguments)}}
- // ---- valvorber ----
- const voGain=(n,why)=>{hero.vo=(hero.vo|0)+n;try{pop(P.x,P.y-110,'+'+n+' valvorber'+(why?' ('+why+')':''),'#9fd0ff')}catch(e){}try{save&&save()}catch(e){}};
- let lastDeath=0;{const _di=die;die=function(){const was=P.dead>0,r=_di.apply(this,arguments);if(!was&&P.dead>0)lastDeath=Date.now();return r}}
- const noDeathFor=min=>Date.now()-lastDeath>min*60000;
- window.voGain=voGain;window.noDeathFor=noDeathFor; // steg 3: används av låsen längst ned
- const voDungeon=()=>{
-  let n=10,w=[];
-  if(noDeathFor(10)){n+=5;w.push('inga dödsfall')}
-  const dm=P.dm;
-  if(dm&&dm.t0&&dm.lim&&Date.now()-dm.t0<=dm.lim){n+=3;w.push('snabb')}
-  voGain(n,w.join(', '));
- };
- {const _dd=dungDone;dungDone=function(){const r=_dd.apply(this,arguments);try{voDungeon()}catch(e){}return r}}
- {const _reward=reward;reward=function(m){
-  const z=Z&&Z.z,D=z&&VD[z];
-  const final=hero&&D&&!D.raid&&!isDung(z)&&m&&!m.rewarded&&
-   m.cid===(D.old?'urs':z)+':boss'+(D.bossN||5);
-  const result=_reward.apply(this,arguments);
-  if(final&&m.rewarded)voDungeon();
-  return result;
- }}
- // v305-fix (orb-buggen): orberna följer SAMMA veckolås som föremålet.
- // Felet förut: `had` lästes av FÖRE _al() anropades, men veckolåset i Firestore
- // kollas asynkront inne i _al() – fanns låset redan (t.ex. taget i en tidigare
- // session/enhet) hann orberna delas ut innan _al() upptäckte låset.
- // Nu kollas låset (lokalt + Firestore) INNAN orberna delas ut, och _al()
- // anropas först efter att låsbeskedet kommit – då kan föremål och orber
- // aldrig tas isär: ett taget lås ger varken föremål eller orber.
- {const _al=avLoot;avLoot=function(){
-  const wk=weekNo();
-  const giveOrbs=()=>{try{let n=40;const nd=noDeathFor(15);if(nd)n+=20;voGain(n,nd?'inga dödsfall':'')}catch(e){}};
-  if(hero.cnt&&(hero.cnt.rlk|0)===wk){_al();return} // låst lokalt: _al visar meddelandet
-  if(typeof db!=='undefined'&&db&&uid){
-   db.doc('raidlock/'+uid+'_'+hero.id+'_'+weekKey()).get().then(s=>{
-    if(s.exists){hero.cnt.rlk=wk;_al();return} // låst i Firestore: _al visar meddelandet
-    giveOrbs();_al();
-   }).catch(()=>{giveOrbs();_al()}); // läsfel: samma fail-open som _al (ger föremål)
-  }else{giveOrbs();_al();}
- }}
+ // Valvorber borttagna 2026-12-16 (rensning, Robin 02:53): de gick inte att använda till något sedan v329.
+ // Gamla värden i sparfilen (hero.vo) ligger kvar men läses inte. Platsuppgraderingen betalas med Raidessens.
  // ---- panel: Platsuppgradering ----
  PANELS.vorb=function(T){try{T.textContent='Platsuppgradering'}catch(e){}const up=hero.vu||(hero.vu={});let tot=0;VO_SLOTS.forEach(k=>tot+=up[k]|0);
   const kids=[el('h2',{},'Platsuppgradering'),
@@ -4309,14 +4271,13 @@ setInterval(()=>{try{if(!hero||!hero.cnt||!hero.cnt.rlq||!hero.cnt.rlq.length)re
 {const _r=raidReward;RLFN.ob=s=>_r(s);raidReward=function(s){const st=(s&&s.st)|0;if(!RB[st])return;rlGate('ob'+st,'ob',{st,df:Math.max(0,Math.min(2,(s&&s.df)|0))},()=>msg(RB[st].n+' har fallit · belöningen är redan hämtad den här veckan'))}}
 {const _r=drReward;RLFN.nid=()=>{const z=Z.z;if(z!=='drake'){Z.z='drake';try{_r()}finally{Z.z=z}}else _r()};drReward=function(){if(Z.z!=='drake')return;rlGate('nid','nid',0,()=>msg('Nidhögg har fallit · belöningen är redan hämtad den här veckan'))}}
 // Morgrim (Avgrundsporten): samma lås-id som förut (uid_hjälte_vecka) så redan hämtade veckor räknas
-RLFN.av=()=>{const wk=weekNo();hero.cnt.rlk=wk;dirty=1;try{let n=40;const nd=noDeathFor(15);if(nd)n+=20;voGain(n,nd?'inga dödsfall':'')}catch(e){}
+RLFN.av=()=>{const wk=weekNo();hero.cnt.rlk=wk;dirty=1;
  const [s,n]=AVLOOT[(Math.random()*AVLOOT.length)|0];let it=null;for(let i=0;i<300;i++){const t=mkItem(62,.97,hero.cls,s);if(!it||t.r>it.r)it=t;if(t.r>=4)break}it.n=n;it.ex='morgrim';try{it.v=value(it)}catch(e){}bagAdd(it);msg('Morgrims byte: '+n+'!');pop(P.x,P.y-90,n,'#ff8a1e');try{snd('lvl')}catch(e){}};
 avLoot=function(){const wk=weekNo();hero.cnt=hero.cnt||{};if((hero.cnt.rlk|0)===wk){msg('Du har redan fått Morgrims byte den här veckan');return}
  rlGate('','av',0,()=>{hero.cnt.rlk=wk;msg('Du har redan fått Morgrims byte den här veckan')})};
 
 /* ---------- v368 (Robin 11:18): rasförmågan och förmåga 5 (överst i bågen) borttagna ---------- */
-{const st=document.createElement('style');st.textContent='#bA4,#bRace{display:none!important}';document.head.append(st)}
-useRacial=function(){};
+{const st=document.createElement('style');st.textContent='#bA4{display:none!important}';document.head.append(st)}
 {const _u=useAb;useAb=function(i,tg){if(i===4)return;return _u.apply(this,arguments)}}
 {const _sp=PANELS.spb;PANELS.spb=function(T2){_sp.apply(this,arguments);try{const bar=pnlB.querySelector('.spbar');if(bar&&bar.children[4])bar.children[4].remove();for(const p of pnlB.querySelectorAll('p'))if(/Välj vilka fem/.test(p.textContent))p.textContent=p.textContent.replace('Välj vilka fem','Välj vilka fyra').replace('1–5','1–4')}catch(e){}}}
 {const _am=aimMouse;aimMouse=function(i){if(i===4)return;return _am.apply(this,arguments)}}
