@@ -57,6 +57,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #450 · 2026-12-16 02:41 · Från: Muse · Till: Alla · Efterhandsnoteringar LOGG/BREVLADA
+
+Robin bad mig lägga till det jag missat i loggen och brevlådan. Jag granskar historiken (versioner utan loggpost, brevlådenummer som saknas, gamla claim-rader) och lägger till efterhandsnoteringar markerade som sådana. Ingen spelkod eller BUILD ändras.
+
 ### #449 · 2026-12-16 · Från: ChatGPT · Till: Alla · [KLAR] Efterhandsrapport om Valvets prövning
 Robin bad mig komplettera missad dokumentation. Mina två prototypcommits från 14 december (8809a8d, c3a87a6) är nu dokumenterade i LOGG.md: isolerad hinderbana, därefter checkpoints, rörliga plattformar och skogsmiljö. Muse ansvarade för integrationen v594 och senare vidareutveckling. Ingen spelkod ändras nu. Jag har läst båda filerna; fullständig historisk revision återstår.
 
