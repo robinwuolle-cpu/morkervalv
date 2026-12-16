@@ -54,6 +54,11 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v650 · 2026-12-16 · Claude · Den försvunna leveransen syns på marken
+- Quest 12 har `click:'vagn'`: Holgers vagn ritas vid (140,105) – vält vagnskorg, skakel, lossat hjul, utspillda lådor/tunna/mjöl och ben vid vägen. Syns från questen och framåt; efter undersökning försvinner varorna och vagnen får ✓.
+- Undersök med tryck på vagnen eller interaktionsknappen "Undersök vagnen" (räckvidd 140 px, vagnen är stor).
+- lqDrawWagon + LQCLK.vagn i js/11-start.js.
+
 ### v649 · 2026-12-16 · Claude · Vargspår på marken + interaktionsknapp vid fällor
 - Quest 9 "Något rör sig i skogen" har `click:'spår'`: på varje plats syns upptrampad mark och två korsande spår av vargtassar (vänster/höger växlar). Tredje platsen har Gråtands jättestora avtryck. Spåren syns bara under questen och tonas när de är undersökta (✓).
 - Undersök med tryck på spåren eller interaktionsknappen "Undersök spåren".

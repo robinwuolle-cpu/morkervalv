@@ -5224,7 +5224,7 @@ const LQ=[
  {g:'Gamle Ebbe',n:'Ebbes berättelse',ty:'talk',tgt:'Gamle Ebbe',c:1,obj:'Lyssna på Ebbe vid brunnen',
   txt:'Under Kronstad sover Valvet, och i Valvet sover Nidhögg. Lindbyn var här före allt det där — vi är väktarnas by, fast de flesta glömt det. Asta bakar, Torvald smider, Björn vaktar skogen. Och nu du. Ta väktarens gamla utrustning ur min kista — den väntar på rätt händer.',
   done:'Den passar dig. Som den väntade. Nu är du en av väktarna, vare sig du vill eller inte.'},
- {g:'Värdshusvärden Holger',n:'Den försvunna leveransen',ty:'goto',pts:[[140,105]],c:1,obj:'Hitta Holgers vagn österut i skogen',
+ {g:'Värdshusvärden Holger',n:'Den försvunna leveransen',ty:'goto',click:'vagn',pts:[[140,105]],c:1,obj:'Hitta Holgers vagn österut i skogen',
   txt:'Min leverans från Kronstad skulle kommit igår! Vagnen sågs österut i skogen, men kusken kom aldrig fram. Hitta vagnen åt mig — och var försiktig, det luktar oråd.',
   done:'Vagnen hittad, varorna kvar, kusken flydde till fots. Skelett på vägen, säger du? Det här är värre än vargar. Borgmästaren måste få veta.'},
  {g:'Borgmästare Lind',n:'Vargflocken växer',ty:'kill',t:4,c:10,obj:'Döda 10 vargar längre ut i skogen',
@@ -5390,6 +5390,8 @@ let lqTgC=null,lqTgT=0;
 /* Saker man ska undersöka syns och kräver ett tryck (Robin 2026-12-16): Björns fällor (quest 8), vargspåren (quest 9) */
 const LQCLK={fälla:{lbl:'Kontrollera fällan',hint:'Tryck för att kontrollera',
   say:['Fällan är tom — men orörd.','Tom. Någon har nosat runt den.','Spår i leran runt fällan — stora tassar.']},
+ vagn:{lbl:'Undersök vagnen',hint:'Tryck för att undersöka',
+  say:['Vagnen ligger på sidan. Varorna är kvar — men kusken är borta. Benrester längs vägen…']},
  spår:{lbl:'Undersök spåren',hint:'Tryck för att undersöka',
   say:['Färska spår, många vargar — de rör sig i flock.','Marken är upptrampad. De har vilat här i natt.','Ett avtryck stort som en tallrik bland de andra…']}};
 let lqTrapFx=[];
@@ -5401,12 +5403,12 @@ function lqTrapCheck(i){const q=lqClkQ(),s=lqState();if(!q||s.v>>i&1)return;cons
  dirty=1;lqTgT=0;lqUi()}
 function lqTrapNear(r){const q=lqClkQ(),s=lqState();if(!q)return -1;let b=-1,bd=r;
  q.pts.forEach((p,i)=>{if(s.v>>i&1)return;const d=Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T);if(d<bd){bd=d;b=i}});return b}
-{const _fa2=findAct;findAct=function(){const a=_fa2.apply(this,arguments);try{if(!(P.dead>0)){const i=lqTrapNear(110);if(i>=0&&(!a||a.k!=='mon'))return{k:'v10',lqc:1,l:LQCLK[lqCur().click].lbl,f:()=>lqTrapCheck(i)}}}catch(e){}return a}}
+{const _fa2=findAct;findAct=function(){const a=_fa2.apply(this,arguments);try{if(!(P.dead>0)){const i=lqTrapNear(lqCur()&&lqCur().click==='vagn'?140:110);if(i>=0&&(!a||a.k!=='mon'))return{k:'v10',lqc:1,l:LQCLK[lqCur().click].lbl,f:()=>lqTrapCheck(i)}}}catch(e){}return a}}
 /* tryck direkt på saken */
 cv.addEventListener('pointerdown',e=>{try{const q=lqClkQ();if(!q)return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W+camX,wy=(e.clientY-r.top)/r.height*H+camY;
  const s=lqState();q.pts.forEach((p,i)=>{if(s.v>>i&1)return;const tx=(p[0]+.5)*T,ty=(p[1]+.5)*T;
-  if(Math.hypot(wx-tx,wy-ty)<(q.click==='spår'?48:34)){e.stopPropagation();e.preventDefault();
-   if(Math.hypot(P.x-tx,P.y-ty)<110)lqTrapCheck(i);else msg('Gå närmare')}})}catch(err){}},true);
+  if(Math.hypot(wx-tx,wy-ty)<(q.click==='fälla'?34:q.click==='vagn'?64:48)){e.stopPropagation();e.preventDefault();
+   if(Math.hypot(P.x-tx,P.y-ty)<(q.click==='vagn'?140:110))lqTrapCheck(i);else msg('Gå närmare')}})}catch(err){}},true);
 function lqDrawTrap(x,y,done,now){g.save();g.translate(x,y);g.scale(1.5,1.5);
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,4,20,7,0,0,Math.PI*2);g.fill();
  g.strokeStyle='#6b5a44';g.lineWidth=2;g.beginPath();g.moveTo(14,2);g.quadraticCurveTo(24,10,30,4);g.stroke(); /* kedja */
@@ -5431,17 +5433,41 @@ function lqDrawTracks(x,y,i,done,now){const al=done?.3:.75;
    lqPaw(px,py,Math.atan2(sa*.55,ca),1.45,al*(1-Math.abs(t)/7))}}
  if(i===2){lqPaw(x+10,y-3,.5,2.8,done?.35:.85);lqPaw(x-26,y+6,.5,2.8,done?.3:.75)} /* Gråtands avtryck */
  }
+/* Holgers vagn: vält kärra, lossat hjul, utspillda lådor och tunnor, ben vid vägen */
+function lqDrawWagon(x,y,done,now){g.save();g.translate(x,y);g.scale(1.35,1.35);
+ g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(0,8,44,12,0,0,Math.PI*2);g.fill();
+ g.fillStyle='rgba(90,66,40,.22)';g.beginPath();g.ellipse(-6,10,50,9,0,0,Math.PI*2);g.fill(); /* hjulspår */
+ g.save();g.rotate(-.32); /* vagnskorgen på sidan */
+ g.fillStyle='#6e4a2a';g.strokeStyle='#3a2513';g.lineWidth=2;g.fillRect(-30,-16,52,22);g.strokeRect(-30,-16,52,22);
+ g.strokeStyle='#4f331b';g.lineWidth=1.5;for(let k=-22;k<20;k+=10){g.beginPath();g.moveTo(k,-16);g.lineTo(k,6);g.stroke()}
+ g.fillStyle='#8a6038';g.fillRect(-30,-19,52,4); /* kant */
+ g.strokeStyle='#5a3c20';g.lineWidth=3;g.beginPath();g.moveTo(22,-4);g.lineTo(44,-12);g.stroke(); /* skakel */
+ g.restore();
+ const wheel=(wx,wy,r)=>{g.strokeStyle='#3a2513';g.lineWidth=3;g.beginPath();g.ellipse(wx,wy,r,r*.85,0,0,Math.PI*2);g.stroke();
+  g.lineWidth=1.6;for(let k=0;k<6;k++){const a=k/6*Math.PI*2;g.beginPath();g.moveTo(wx,wy);g.lineTo(wx+Math.cos(a)*r,wy+Math.sin(a)*r*.85);g.stroke()}
+  g.fillStyle='#5a3c20';g.beginPath();g.arc(wx,wy,2.5,0,Math.PI*2);g.fill()};
+ wheel(-14,6,9);wheel(30,10,10); /* lossat hjul bredvid */
+ if(!done){ /* utspillda varor */
+  const crate=(cx,cy)=>{g.fillStyle='#a77a45';g.strokeStyle='#5a3c20';g.lineWidth=1.5;g.fillRect(cx-6,cy-6,12,10);g.strokeRect(cx-6,cy-6,12,10);g.beginPath();g.moveTo(cx-6,cy-6);g.lineTo(cx+6,cy+4);g.stroke()};
+  crate(-40,8);crate(-30,14);
+  g.fillStyle='#7b5230';g.beginPath();g.ellipse(14,16,8,5,.3,0,Math.PI*2);g.fill();g.strokeStyle='#3a2513';g.lineWidth=1.2;g.stroke(); /* tunna */
+  g.fillStyle='#e8dcc0';g.beginPath();g.ellipse(-44,18,3,2,0,0,Math.PI*2);g.fill(); /* mjölsäck/spill */
+ }
+ g.strokeStyle='#e8e2d0';g.lineWidth=2.2;g.lineCap='round'; /* ben */
+ g.beginPath();g.moveTo(40,20);g.lineTo(52,16);g.moveTo(44,24);g.lineTo(50,26);g.stroke();
+ g.fillStyle='#ece6d4';g.beginPath();g.arc(56,20,3.4,0,Math.PI*2);g.fill();
+ g.restore()}
 {const _dt=draw;draw=function(now){_dt(now);try{if(!hero||!Z||Z.z!=='lindbyn')return;const s=lqState();
  g.save();g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);
  LQ.forEach((q,qi)=>{if(!q.click||s.s<qi)return;if(q.click==='spår'&&s.s>qi)return; /* spåren försvinner efter questen */
   const act=s.s===qi&&s.a;if(s.s===qi&&!s.a&&q.click==='spår')return;
   q.pts.forEach((p,i)=>{const x=(p[0]+.5)*T-camX,y=(p[1]+.5)*T-camY;if(x<-80||x>W+80||y<-80||y>H+80)return;
    const done=s.s>qi||(act&&(s.v>>i&1));if(s.s>qi&&!done)return;
-   if(q.click==='fälla')lqDrawTrap(x,y,done,now);else lqDrawTracks(x,y,i,done,now);
-   if(act&&!done){const pu=.5+.5*Math.sin(now/300),rx=q.click==='spår'?52:36,ry=q.click==='spår'?22:16;
+   if(q.click==='fälla')lqDrawTrap(x,y,done,now);else if(q.click==='vagn')lqDrawWagon(x,y,done,now);else lqDrawTracks(x,y,i,done,now);
+   if(act&&!done){const pu=.5+.5*Math.sin(now/300),rx=q.click==='fälla'?36:q.click==='vagn'?70:52,ry=q.click==='fälla'?16:q.click==='vagn'?26:22;
     g.strokeStyle='rgba(255,215,110,'+(.35+.4*pu)+')';g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,rx+5*pu,ry+2*pu,0,0,Math.PI*2);g.stroke();
-    if(Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T)<110){g.fillStyle='#ffe9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;g.fillText(LQCLK[q.click].hint,x,y-ry-14);g.shadowBlur=0}}
-   if(done&&act||done&&q.click==='fälla'){g.fillStyle='#7ad06a';g.font='bold 18px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=3;g.fillText('✓',x,y-18);g.shadowBlur=0}})});
+    if(Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T)<(q.click==='vagn'?140:110)){g.fillStyle='#ffe9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;g.fillText(LQCLK[q.click].hint,x,y-ry-14);g.shadowBlur=0}}
+   if(done&&act||done&&q.click!=='spår'){g.fillStyle='#7ad06a';g.font='bold 18px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=3;g.fillText('✓',x,y-18);g.shadowBlur=0}})});
  lqTrapFx=lqTrapFx.filter(f=>now-f.t<900);for(const f of lqTrapFx){const p=LQ[f.q].pts[f.i],k=(now-f.t)/900,x=(p[0]+.5)*T-camX,y=(p[1]+.5)*T-camY;
   g.strokeStyle='rgba(255,230,140,'+(1-k)+')';g.lineWidth=3;g.beginPath();g.ellipse(x,y,20+40*k,8+16*k,0,0,Math.PI*2);g.stroke()}
  g.restore()}catch(e){}}}
