@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Claude | Rensning (Robin 02:53): demo/, oanvända filer, arkivera gammal LOGG/BREVLADA, dolda klasser (DH/Jägare/Warlock/Druid), rasförmågor, förmåga 5, valvorber | demo/, lore/, design/, LOGG.md, BREVLADA.md, js/1-grund.js, js/2-regler.js, js/3-strid.js, js/10-v11.js, js/11-start.js | 2026-12-16 02:55 |
 
 
 ## Att göra (från Robin)
