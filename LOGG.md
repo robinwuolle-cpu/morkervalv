@@ -54,6 +54,12 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v647 · 2026-12-16 · Claude · Björns fällor syns och måste kontrolleras
+- Quest 8 "Björns fällor" har `click:'fälla'`: inget automatiskt avbockande när man går förbi.
+- Tre ritade björnfällor (gap med tänder, kedja, påle) i skogen från quest 8 och framåt. Okontrollerad: guldring som pulserar + "Tryck för att kontrollera" inom 110 px. Kontrollerad: hopslagen fälla med ✓.
+- Kontrollera: tryck direkt på fällan (inom 110 px), eller interagera-knappen "Kontrollera fällan" inom 70 px. Ger ring-effekt, ljud och en rad om vad man hittade.
+- Kod: LQTRAP, lqTrapCheck, lqTrapNear, lqDrawTrap + draw/findAct-wrappers i js/11-start.js.
+
 ### v646 · 2026-12-16 · Claude · Questpil vid hjälten i Lindbyn
 - **Pil:** guldpil runt hjälten pekar mot nästa questmål, quest för quest (draw-wrapper i js/11-start.js). Vid målet: ljuspelare + pulserande ring. Döljs när man är framme, död eller har en meny/questrutan öppen.
 - `lqTarget()` täcker nu alla questtyper: uppdragsgivare (acceptera/lämna in), prata-mål, gå-till-punkter, sällsynt best, närmaste malm/ört-nod för mat-quester, gäddvatten, närmaste läger med rätt mobtyp för kill-quester.

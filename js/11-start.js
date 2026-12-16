@@ -5203,7 +5203,7 @@ const LQ=[
  {g:'Värdshusvärden Holger',n:'Råttor i stugan',ty:'kill',t:0,c:6,obj:'Döda 6 skelett i skogen',
   txt:'Du, det kryper och knakar i den övergivna stugan söderut om nätterna. Gästerna klagar! Ebbe säger att det är gamla ben som vaknat. Benen har spritt sig ut i skogen runt byn. Rensa upp — sex av dem, minst — så bjuder jag på soppa.',
   done:'Tyst i stugan igen! Du är värd varenda sked soppa. Ebbe muttrar att du störde de döda, men han muttrar om allt.'},
- {g:'Jägaren Björn',n:'Björns fällor',ty:'goto',pts:[[80,80],[130,80],[105,140]],c:3,obj:'Kontrollera Björns 3 fällor i skogen',
+ {g:'Jägaren Björn',n:'Björns fällor',ty:'goto',click:'fälla',pts:[[80,80],[130,80],[105,140]],c:3,obj:'Kontrollera Björns 3 fällor i skogen',
   txt:'...Du går tyst. Bra. Mina fällor behöver ses till — nordväst, nordost och söderut. Vargflocken växer och jag kan inte vara överallt. Gå försiktigt. Lämna fällorna som de är.',
   done:'Alla tre kontrollerade. Två tomma, en med spår runt. Flocken rör sig söderut. ...Tack.'},
  {g:'Jägaren Björn',n:'Något rör sig i skogen',ty:'goto',pts:[[85,72],[125,72],[105,58]],c:3,obj:'Undersök vargspåren norrut (3 platser)',
@@ -5339,7 +5339,7 @@ function lqUi(){if(!hero)return;const q=lqCur(),s=lqState();
   document.body.appendChild(d);lqMarks.push(d)}}
 setInterval(()=>{try{if(hero&&Z){lqUi();
  const q=lqCur(),s=lqState();
- if(q&&s.a&&q.ty==='goto'&&Z.z==='lindbyn'){q.pts.forEach((p,i)=>{
+ if(q&&s.a&&q.ty==='goto'&&!q.click&&Z.z==='lindbyn'){q.pts.forEach((p,i)=>{
   if(s.v>>i&1)return;
   if(Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T)<110){s.v|=1<<i;s.n=q.pts.filter((_,j)=>s.v>>j&1).length;
    msg(q.n+': '+s.n+'/'+q.c+(lqReady()?' — tillbaka till '+q.g:''));dirty=1;lqUi()}})}
@@ -5377,6 +5377,43 @@ let lqTgC=null,lqTgT=0;
   g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=6;
   g.fillStyle='#ffd76e';g.strokeStyle='#3a2408';g.lineWidth=2.5;
   g.beginPath();g.moveTo(22,0);g.lineTo(-10,-15);g.lineTo(-3,0);g.lineTo(-10,15);g.closePath();g.stroke();g.fill()}
+ g.restore()}catch(e){}}}
+/* Björns fällor syns i skogen och måste kontrolleras med ett tryck (Robin 2026-12-16) */
+const LQTRAP=LQ.findIndex(q=>q.click==='fälla');let lqTrapFx=[];
+function lqTrapOn(){const s=lqState();return Z&&Z.z==='lindbyn'&&s.s===LQTRAP&&s.a}
+function lqTrapCheck(i){const q=LQ[LQTRAP],s=lqState();if(!lqTrapOn()||s.v>>i&1)return;
+ s.v|=1<<i;s.n=q.pts.filter((_,j)=>s.v>>j&1).length;
+ lqTrapFx.push({i,t:performance.now()});try{snd('quest')}catch(e){}
+ msg(['Fällan är tom — men orörd.','Tom. Någon har nosat runt den.','Spår i leran runt fällan — stora tassar.'][i%3]+' ('+s.n+'/'+q.c+')'+(lqReady()?' — tillbaka till '+q.g:''));
+ dirty=1;lqTgT=0;lqUi()}
+function lqTrapNear(r){if(!lqTrapOn())return -1;const q=LQ[LQTRAP],s=lqState();let b=-1,bd=r;
+ q.pts.forEach((p,i)=>{if(s.v>>i&1)return;const d=Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T);if(d<bd){bd=d;b=i}});return b}
+{const _fa2=findAct;findAct=function(){const a=_fa2.apply(this,arguments);try{if(!(P.dead>0)){const i=lqTrapNear(70);if(i>=0&&(!a||a.k!=='mon'))return{k:'v10',l:'Kontrollera fällan',f:()=>lqTrapCheck(i)}}}catch(e){}return a}}
+/* tryck direkt på fällan */
+cv.addEventListener('pointerdown',e=>{try{if(!lqTrapOn())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W+camX,wy=(e.clientY-r.top)/r.height*H+camY;
+ const q=LQ[LQTRAP],s=lqState();q.pts.forEach((p,i)=>{if(s.v>>i&1)return;const tx=(p[0]+.5)*T,ty=(p[1]+.5)*T;
+  if(Math.hypot(wx-tx,wy-ty)<34){e.stopPropagation();e.preventDefault();
+   if(Math.hypot(P.x-tx,P.y-ty)<110)lqTrapCheck(i);else msg('Gå närmare fällan')}})}catch(err){}},true);
+function lqDrawTrap(x,y,done,now){g.save();g.translate(x,y);g.scale(1.5,1.5);
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,4,20,7,0,0,Math.PI*2);g.fill();
+ g.strokeStyle='#6b5a44';g.lineWidth=2;g.beginPath();g.moveTo(14,2);g.quadraticCurveTo(24,10,30,4);g.stroke(); /* kedja */
+ g.fillStyle='#4a3a28';g.fillRect(28,0,4,8);
+ g.strokeStyle=done?'#8c8c86':'#b9b9b0';g.lineWidth=3;g.beginPath();g.ellipse(0,0,16,7,0,0,Math.PI*2);g.stroke();
+ g.fillStyle=done?'#7d7d77':'#d8d8cf';
+ for(let k=0;k<10;k++){const a=k/10*Math.PI*2,cx=Math.cos(a)*16,cy=Math.sin(a)*7;g.beginPath();
+  if(done){g.moveTo(cx-2,cy);g.lineTo(cx*.55,cy*.55-3);g.lineTo(cx+2,cy)}else{g.moveTo(cx-2.5,cy);g.lineTo(cx,cy-6);g.lineTo(cx+2.5,cy)}g.fill()}
+ g.fillStyle='#5a4a36';g.beginPath();g.ellipse(0,0,5,2.5,0,0,Math.PI*2);g.fill();
+ if(!done){const pu=.5+.5*Math.sin(now/300);g.strokeStyle='rgba(255,215,110,'+(.35+.4*pu)+')';g.lineWidth=2;g.beginPath();g.ellipse(0,0,24+4*pu,11+2*pu,0,0,Math.PI*2);g.stroke()}
+ else{g.fillStyle='#7ad06a';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText('✓',0,-12)}
+ g.restore()}
+{const _dt=draw;draw=function(now){_dt(now);try{if(!hero||!Z||Z.z!=='lindbyn')return;const s=lqState();if(s.s<LQTRAP)return;
+ const q=LQ[LQTRAP];g.save();g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);
+ q.pts.forEach((p,i)=>{const x=(p[0]+.5)*T-camX,y=(p[1]+.5)*T-camY;if(x<-60||x>W+60||y<-60||y>H+60)return;
+  const done=s.s>LQTRAP||(s.a&&(s.v>>i&1));if(s.s>LQTRAP&&!done)return;
+  lqDrawTrap(x,y,done,now);
+  if(!done&&lqTrapOn()&&Math.hypot(P.x-(p[0]+.5)*T,P.y-(p[1]+.5)*T)<110){g.fillStyle='#ffe9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=4;g.fillText('Tryck för att kontrollera',x,y-22);g.shadowBlur=0}});
+ lqTrapFx=lqTrapFx.filter(f=>now-f.t<900);for(const f of lqTrapFx){const p=q.pts[f.i],k=(now-f.t)/900,x=(p[0]+.5)*T-camX,y=(p[1]+.5)*T-camY;
+  g.strokeStyle='rgba(255,230,140,'+(1-k)+')';g.lineWidth=3;g.beginPath();g.ellipse(x,y,20+40*k,8+16*k,0,0,Math.PI*2);g.stroke()}
  g.restore()}catch(e){}}}
 /* gick man ifrån uppdragsgivaren öppnas rutan igen när man kommer tillbaka */
 setInterval(()=>{try{if(!hero||!Z||Z.z!=='lindbyn'||!lqSeen)return;const q=lqCur();if(!q)return;const n=Z.npcs.find(x=>x.n===q.g);if(n&&Math.hypot(P.x-n.x,P.y-n.y)>220)lqSeen=''}catch(e){}},500);
