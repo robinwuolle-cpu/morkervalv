@@ -54,6 +54,11 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v645 · 2026-12-16 · Claude · Lättare att acceptera quester i Lindbyn
+- **Buggen:** npcUpdate anropar npcSay själv inom 420 px. Lindby-hooken öppnade då questrutan, och eftersom n.ns aldrig nollställdes byggdes rutan om varje bildruta → knapparna byttes ut under fingret och tryck missade.
+- **Nu (js/11-start.js):** rutan öppnas när man trycker Prata (doAct sätter LQTAP) eller automatiskt en gång när man kommer inom 100 px från uppdragsgivaren (lqSeen per steg). Bakgrundspratet går som vanligt.
+- Uppdragsgivare och mål i Lindbyn går att prata med inom 110 px (de vandrar). Rutan ligger mitt på skärmen ovanför knapparna, större knappar, Enter = acceptera/lämna in, Esc = stäng.
+
 ### v644 · 2026-12-16 · Claude · Lindbyns questkedja genomgången + spellbokens kategorier
 - **Quester (js/11-start.js):** alla 21 simulerade från nivå 1 till 20 (acceptera → mål → lämna in), alla går igenom.
   - Fixat: 4 gå-till-mål (Björns fällor NV, spår NO, Holgers vagn, den skadade främlingen) och båda sällsynta bestarna (Morra, Gråtand) låg i stängd skog och gick inte att nå. GEN11.lindbyn hugger nu en stig + glänta till varje mål (BFS från byn).

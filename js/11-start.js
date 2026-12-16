@@ -5277,7 +5277,7 @@ function lqDialog(npcName){const q=lqCur(),s=lqState();if(!q)return false;
    msg(npcName+': redo ('+s.n+'/'+q.c+')');dirty=1}}
  if(!isGiver)return true;
  if(!lqBox){lqBox=document.createElement('div');lqBox.id='lqBox';
-  lqBox.style.cssText='position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:60;max-width:min(560px,92vw);background:rgba(24,18,10,.94);border:2px solid #d9a441;border-radius:14px;padding:16px 18px;color:#f3e6c8;font-family:inherit;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+  lqBox.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9000;max-height:92vh;overflow:auto;box-sizing:border-box;width:min(560px,92vw);background:rgba(24,18,10,.96);border:2px solid #d9a441;border-radius:14px;padding:16px 18px;color:#f3e6c8;font-family:inherit;box-shadow:0 8px 30px rgba(0,0,0,.6)';
   document.body.appendChild(lqBox)}
  const ready=lqReady();
  lqBox.innerHTML='<div style="font-size:13px;color:#d9a441;letter-spacing:.06em">'+(ready?'UPPDRAG KLART':'UPPDRAG · LINDBYN '+(s.s+1)+'/'+LQ.length)+'</div>'
@@ -5287,9 +5287,9 @@ function lqDialog(npcName){const q=lqCur(),s=lqState();if(!q)return false;
   +'<div style="margin-top:10px;font-size:14px;color:#ffe9a8">🎯 '+q.obj+(s.a?' · '+lqProg()+'/'+q.c:'')+'</div>'
   +'<div style="margin-top:8px;font-size:13px;color:#cbb98a">Belöning: '+lqXp(s.s)+' XP · '+(25*(s.s+1))+' guld</div>'
   +'<div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">'
-  +'<button id="lqClose" style="padding:10px 16px;border-radius:10px;border:1px solid #8a6a34;background:#3a2c16;color:#f3e6c8;font-size:15px">Stäng</button>'
-  +(!s.a?'<button id="lqOk" style="padding:10px 20px;border-radius:10px;border:0;background:#d9a441;color:#2a1c05;font-weight:700;font-size:15px">Acceptera</button>':'')
-  +(ready?'<button id="lqOk" style="padding:10px 20px;border-radius:10px;border:0;background:#7ad06a;color:#12260a;font-weight:700;font-size:15px">Lämna in</button>':'')
+  +'<button id="lqClose" style="min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid #8a6a34;background:#3a2c16;color:#f3e6c8;font-size:15px">Stäng</button>'
+  +(!s.a?'<button id="lqOk" style="min-height:46px;min-width:140px;padding:10px 22px;border-radius:10px;border:0;background:#d9a441;color:#2a1c05;font-weight:700;font-size:15px">Acceptera</button>':'')
+  +(ready?'<button id="lqOk" style="min-height:46px;min-width:140px;padding:10px 22px;border-radius:10px;border:0;background:#7ad06a;color:#12260a;font-weight:700;font-size:15px">Lämna in</button>':'')
   +'</div>';
  lqBox.style.display='block';
  lqBox.querySelector('#lqClose').onclick=()=>{lqBox.style.display='none'};
@@ -5343,8 +5343,28 @@ setInterval(()=>{try{if(hero&&Z){lqUi();
    msg(q.n+': '+s.n+'/'+q.c+(lqReady()?' — tillbaka till '+q.g:''));dirty=1;lqUi()}})}
  }}catch(e){}},250);
 /* hooks */
-{const _ns=npcSay;npcSay=function(n,now){try{if(hero&&Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))&&lqDialog(n.n))return}catch(e){}
+/* Svårt att acceptera (Robin 2026-12-16): npcUpdate anropar npcSay av sig själv inom 420 px, och eftersom
+   lqDialog returnerade true nollställdes aldrig n.ns → rutan byggdes om varje bildruta och knapparna byttes ut
+   under fingret. Nu: rutan öppnas bara när man pratar (interagera-knappen) eller en gång när man går fram till
+   uppdragsgivaren (<100 px); bakgrundspratet går som vanligt. */
+let LQTAP=0,lqSeen='';
+{const _d=doAct;doAct=function(){LQTAP=1;try{return _d.apply(this,arguments)}finally{LQTAP=0}}}
+{const _ns=npcSay;npcSay=function(n,now){try{if(hero&&Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))){
+  if(LQTAP){if(lqDialog(n.n))return}
+  else{const q=lqCur(),s=lqState();
+   if(q&&Math.hypot(P.x-n.x,P.y-n.y)<160){
+    if(s.a&&n.n!==q.g)lqDialog(n.n)}}}}catch(e){}
  return _ns.apply(this,arguments)}}
+setInterval(()=>{try{if(!hero||!Z||Z.z!=='lindbyn'||(typeof pnl!=='undefined'&&!pnl.hidden)||(lqBox&&lqBox.style.display==='block'))return;
+ const q=lqCur(),s=lqState();if(!q||(s.a&&!lqReady()))return;const n=Z.npcs.find(x=>x.n===q.g);if(!n||Math.hypot(P.x-n.x,P.y-n.y)>100)return;
+ const k=s.s+'|'+s.a+'|'+lqReady();if(k===lqSeen)return;lqSeen=k;lqDialog(q.g)}catch(e){}},300);
+/* uppdragsgivare/mål i Lindbyn går att prata med på lite längre håll (de vandrar) */
+{const _fa=findAct;findAct=function(){const a=_fa.apply(this,arguments);try{if(Z&&Z.z==='lindbyn'&&(!a||a.k!=='npc')&&!(P.dead>0)){const q=lqCur(),s=lqState();if(q){
+  const want=new Set([q.g]);if(s.a&&q.ty==='talk')want.add(q.tgt);if(s.a&&q.ty==='talkmulti')q.tgt.forEach(t=>want.add(t));
+  let b=null,bd=110;for(const n of Z.npcs){if(!want.has(n.n))continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n}}
+  if(b&&(!a||a.k==='peer'))return{k:'npc',n:b,l:'Prata med '+b.n}}}}catch(e){}return a}}
+/* Enter/E bekräftar rutan på PC */
+addEventListener('keydown',e=>{if(!lqBox||lqBox.style.display!=='block')return;if(e.key==='Enter'){const b=lqBox.querySelector('#lqOk');if(b){e.preventDefault();b.click()}}else if(e.key==='Escape')lqBox.style.display='none'});
 {const _qk=questKill;questKill=function(m){const r=_qk.apply(this,arguments);
  try{const q=lqCur();if(q&&lqState().a&&Z&&Z.z==='lindbyn'){
   if(q.ty==='kill'&&(q.t<0||q.t===m.t))lqBump(1);
