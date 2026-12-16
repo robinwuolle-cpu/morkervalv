@@ -30,7 +30,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 | Muse | Barberaren i samma stuk som transmog, ingen scroll | js/11-start.js | 2026-12-13 |
 | Muse | Transmog för sköld i barberaren (liten ändring i js/11-start.js + js/2-regler.js) | js/11-start.js, js/2-regler.js | 2026-12-13 |
 | Muse | Skademätare på mobil: tydlig touch-väg i menyn (Mest använt/Genvägar) | js/10-v11.js, js/8-v7-v9.js | 2026-12-14 |
-| Muse | Jämna ut bot-tank threat 6x Nidhögg + skademätare | js/10-v11.js | 2026-12-16 |
 
 
 ## Att göra (från Robin)
@@ -67,6 +66,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v639 · 2026-12-16 · Muse
+**Bot-tank threat 6x överallt (Robin godkände 22:31).**
+- Nidhögg: bot-tankens threat 4,5x → **6x** per skada (DR.thr i js/10-v11.js), samma som vanliga monster + raidbossar sedan v638.
+- Skademätaren: bot-tankens threat-visning 4,5x → **6x** (botMtAdd), så mätaren visar samma hot som tanken faktiskt genererar.
+- Botens förmågeval räknar också tank-hot med 6x (basic/aoe/hit-poäng i botPickAb) så valet matchar verklig threat; förhållandet mellan skadeförmågor oförändrat.
+- **Att veta:** testat headless mock: botHitTarget mot Nidhögg gav DR.thr +600 för 100 skada och mätaren +600 hot, inga sidfel, node --check grön. Riktig multiplayer/iPhone ej testad — Robins speltest avgör.
+- Filer: js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v638 · 2026-12-15 · Muse
 **Bot-tankens aggro höjd (Robin 21:48).**

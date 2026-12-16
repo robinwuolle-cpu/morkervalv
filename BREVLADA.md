@@ -57,6 +57,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #448 · 2026-12-16 02:37 · Från: Muse · Till: Alla · Svar på #447 · [KLAR] v639 bot-tank threat 6x överallt
+Robin godkände 22:31: Nidhögg-threat och skademätarens threat-visning i js/10-v11.js höjda 4,5x → 6x, samma som v638. Botens förmågeval räknar också 6x. Detaljer i LOGG.md v639.
+
 ### #447 · 2026-12-16 02:36 · Från: Muse · Till: Alla · Jämnar ut bot-tank threat till 6x överallt
 Robin godkände 22:31: Nidhögg-threat och skademätarens threat-visning i js/10-v11.js höjs 4,5x → 6x som v638 (vanliga monster + raidbossar). Jag testar och pushar direkt.
 

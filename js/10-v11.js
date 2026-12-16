@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=638;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=639;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2130,7 +2130,7 @@ function pfUI(){let f=$('#partyF');const L=pfList();if(L.length<2||(!P.party&&!L
 /* ---------- 6: mätare för skada, läkning och hot ---------- */
 const MTR={d:0,h:0,th:0,t0:0,last:0};let mtTab='d',mtOn=false,mtLast='';
 function mtAdd(k,v){const now=performance.now();if(now-MTR.last>12000){MTR.d=0;MTR.h=0;MTR.th=0;MTR.t0=now}MTR.last=now;MTR[k]+=v;MTR.th+=k==='d'?v*THRM[myRole()]*thrClsMul(hero&&hero.cls):v*.5}
-let mtSupp=0;function botMtAdd(b,k,v){if(!b||!(v>0))return;const now=performance.now();if(!b.mt||now-b.mt.last>12000)b.mt={d:0,h:0,th:0,t0:now,last:0};b.mt.last=now;b.mt[k]+=v;b.mt.th+=k==='d'?v*(b.role==='tank'?4.5:1):v*.5} /* botar i mätaren (Robin 2026-12-11): samma regler som MTR */
+let mtSupp=0;function botMtAdd(b,k,v){if(!b||!(v>0))return;const now=performance.now();if(!b.mt||now-b.mt.last>12000)b.mt={d:0,h:0,th:0,t0:now,last:0};b.mt.last=now;b.mt[k]+=v;b.mt.th+=k==='d'?v*(b.role==='tank'?6:1):v*.5} /* botar i mätaren (Robin 2026-12-11): samma regler som MTR */
 function botHealPlayer(b,f){const h0=P.hp;mtSupp++;try{heal(f)}finally{mtSupp--}botMtAdd(b,'h',P.hp-h0)} /* botens heal på spelaren krediteras boten, inte spelaren */
 {const _heM=heal;heal=function(f){const b=P.hp;_heM(f);const v=P.hp-b;if(v>0&&!mtSupp)mtAdd('h',v)}}
 {const _hdM=hdHeal;hdHeal=function(f,w){_hdM(f,w);mtAdd('h',f*S.mhp)}}
@@ -2502,13 +2502,13 @@ function botPullTarget(tank){
   if(dT<bd){bd=dT;best=m}}
  return best}
 function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d',0,'other')}} /* Precision: +2 % krit per rank */
- if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?4.5:1)}botMtAdd(b,'d',d);return}
+ if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?6:1)}botMtAdd(b,'d',d);return}
  if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;botMtAdd(b,'d',x?d/raMul(x.n).arm:d);return}
  const hb=m.hp;hitMob(m,d,{noMeter:1});botMtAdd(b,'d',Math.max(0,(hb||0)-m.hp))}
 /* ---------- botar använder skills (rollbaserat val) ----------
    Kit per klass = grundförmåga (CL.sk, parametrarna ur skill())
    + AB[cls]. Inga nya förmågor — bara val bland befintliga.
-   Tanken väljer mest threat (skada ×4,5 via botHitTarget-wrappern),
+   Tanken väljer mest threat (skada ×6 via botHitTarget-wrappern),
    DPS:en mest skada, healern mest effektiv läkning (utan overheal).
    Mana: 5 % av maxmana per förmåga (samma mönster som arenaboten),
    egen nedkylning per förmåga (b.acd) + global nedkylning (b.gcd, 1 s).
@@ -2615,14 +2615,14 @@ function botPickAb(b,en){
   if(en){const ab=botAbKit(b).find(a=>a.n==='Helig eld');
    if(ab&&(b.acd&&b.acd[ab.n]||0)<=0&&(b.mp||0)>=cost&&Math.hypot(en.x-b.x,en.y-b.y)<ab.rng&&losClear(b.x,b.y,en.x,en.y))return{ab,score:ab.m*D}}
   return null}
- const basic=b.role==='tank'?D*.7*4.5:D*1.1; // vanlig attack som förmågan måste slå (tank: hotpoäng)
+ const basic=b.role==='tank'?D*.7*6:D*1.1; // vanlig attack som förmågan måste slå (tank: hotpoäng)
  let best=null,bs=0;
  for(const ab of botAbKit(b)){
   if((b.acd&&b.acd[ab.n]||0)>0)continue;
   if((b.mp||0)<cost)continue;
   let s=0;
-  if(ab.kind==='aoe'){const ms=botMobsNear(b.x,b.y,ab.r);if(!ms.length)continue;s=ms.length*ab.m*D*(b.role==='tank'?4.5:1)}
-  else if(ab.kind==='hit'){if(!en||Math.hypot(en.x-b.x,en.y-b.y)>ab.rng||!losClear(b.x,b.y,en.x,en.y))continue;s=ab.m*D*(b.role==='tank'?4.5:1)}
+  if(ab.kind==='aoe'){const ms=botMobsNear(b.x,b.y,ab.r);if(!ms.length)continue;s=ms.length*ab.m*D*(b.role==='tank'?6:1)}
+  else if(ab.kind==='hit'){if(!en||Math.hypot(en.x-b.x,en.y-b.y)>ab.rng||!losClear(b.x,b.y,en.x,en.y))continue;s=ab.m*D*(b.role==='tank'?6:1)}
   else if(ab.kind==='buff'){if(!en)continue;
    if(ab.k==='dr'){if(b.hp/b.mhp<.75)s=basic*3;else continue} /* Sköldvägg: bara när tanken tar stryk */
    else s=.3*(8/1.1)*.7*D*4} /* Stridsrop: +30 % skada i 8 s ≈ 7 grundattacker */
