@@ -2643,13 +2643,25 @@ const voN={vapen:'Vapen',hjalm:'Hjälm',axlar:'Axlar',rustning:'Rustning',handsk
 }
 // ===== Spellboken grupperad (Robin 23:50): Healing, Damage, Protection, Övrigt =====
 {
- const CAT=[['Healing',/läker|läkning|liv per sekund|återställer liv/i],['Protection',/sköld|immun|mindre skada|mur\b|barriär|skydd|bubbl|absorber/i],['Damage',/skada|slag|skadar|brinner|bränner|träffar/i]];
- const catOf=t=>{for(const [n,rx] of CAT)if(rx.test(t))return n;return 'Övrigt'};
+ /* Kategorier efter förmågans data (Robin 2026-12-16): Damage, Healing, Tank & skydd, CC, Mobilitet, Förstärkning, Övrigt */
+ const ORD=['Damage','Healing','Tank & skydd','CC','Mobilitet','Förstärkning','Övrigt'];
+ const HEAL=/^(allyheal|chainheal|hotally|hz|hot|grpheal|nova)$/,MOB=/^(leap|charge|tele|blink|gate|vanish|stealth)$/,
+  DMG=/^(basic|target|ring|shot|dot|volley|thunder|beam|execute)$/,CCD=/^(stun|fear|freeze|slow|root|silence|sleep)$/;
+ const catAb=a=>{if(!a)return 'Övrigt';const t=a.t||'';
+  if(HEAL.test(t))return 'Healing';
+  if(t==='taunt'||a.taunt||t==='absorb'||t==='wall'||(t==='buff'&&/^(dr|immune|dodge)$/.test(a.k||'')))return 'Tank & skydd';
+  if(MOB.test(t))return 'Mobilitet';
+  if(CCD.test(a.deb||''))return 'CC';
+  if(DMG.test(t)||a.m>0)return 'Damage';
+  if(t==='buff')return 'Förstärkning';
+  return 'Övrigt'};
+ window.spCatAb=catAb;
  {const _rp=renderPnl;renderPnl=function(){const r=_rp.apply(this,arguments);try{const g=pnlB.querySelector('.spgrid:not(.spcat)');if(!g)return r;const h=g.previousElementSibling;if(!h||!/Alla förmågor/.test(h.textContent))return r;
-  const groups={Healing:[],Protection:[],Damage:[],Övrigt:[]};
-  [...g.children].forEach(c=>{const d=c.querySelector('p,.spd')||c;const txt=(c.textContent||'').replace(/På knapp/,'');groups[catOf(d===c?txt:d.textContent+' '+txt)].push(c)});
+  const groups={};ORD.forEach(k=>groups[k]=[]);
+  const book=spBook(),kids=[...g.children];
+  kids.forEach((c,i)=>{const ab=book.length===kids.length?book[i]:book.find(x=>(c.textContent||'').indexOf(x.n)>=0);groups[catAb(ab)].push(c)});
   const frag=document.createDocumentFragment();
-  for(const k of ['Healing','Damage','Protection','Övrigt']){if(!groups[k].length)continue;frag.append(H3(k),el('div',{className:'spgrid spcat'},...groups[k]))}
+  for(const k of ORD){if(!groups[k].length)continue;frag.append(H3(k),el('div',{className:'spgrid spcat'},...groups[k]))}
   h.textContent='Alla förmågor';h.after(frag);g.remove()}catch(e){}return r}}
 }
 // ===== Förmågor nerfade/komprimerade (Robin 23:51): stora multiplikatorer krymps.
@@ -4843,6 +4855,17 @@ GEN11.lindbyn=(Z,R,carve,P2)=>{const N=Z.N,M=Z.M,C=105;
  Z.portals=[{...P2(C+.5,C+11.5),to:'stad'}];
  Z.labels.push({x:(C+.5)*T,y:(C+9.5)*T,t:'Portal till Kronstad'});
  Z.wps=[{id:'lindbyn',x:(C+4.5)*T,y:(C+.5)*T,z:'lindbyn'}];
+ /* Questmål + sällsynta bestar måste gå att nå (Robin 2026-12-16): flera låg i stängd skog.
+    BFS från byn, sen skogsstig från närmaste nåbara ruta till varje mål + liten glänta. */
+ {const tg=[[80,80],[130,80],[105,140],[85,72],[125,72],[105,58],[88,118],[112,130],[140,105],[68,105]];
+  for(const c of Z.camps)if(c.rare)tg.push([Math.floor(c.x/T),Math.floor(c.y/T)]);
+  const reach=()=>{const R2=new Uint8Array(N*N),st=[C*N+C];R2[st[0]]=1;
+   while(st.length){const i=st.pop();for(const j of [i-1,i+1,i-N,i+N]){const x=j%N,y=j/N|0;
+    if(x<1||y<1||x>=N-1||y>=N-1||R2[j]||M[j]!==0)continue;R2[j]=1;st.push(j)}}return R2};
+  for(const [tx,ty] of tg){const R2=reach();if(R2[ty*N+tx]&&M[ty*N+tx]===0)continue;
+   let bx=C,by=C,bd=1e9;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++)if(R2[y*N+x]){const d=(x-tx)**2+(y-ty)**2;if(d<bd){bd=d;bx=x;by=y}}
+   const L=Math.ceil(Math.hypot(tx-bx,ty-by));for(let k=0;k<=L;k++)carve(Math.round(bx+(tx-bx)*k/L),Math.round(by+(ty-by)*k/L),1);
+   carve(tx,ty,3)}}
  Z.sx=(C+.5)*T;Z.sy=(C+4.5)*T;Z.safe={x:C+.5,y:C+.5,r:26};
 };
 /* husinteriörer: samma mekanik som Kronstads hus, eget innehåll */
@@ -5177,8 +5200,8 @@ const LQ=[
  {g:'Örtkvinnan Ylva',n:'Ylvas örter',ty:'mat',t:'lakeort',c:8,obj:'Plocka 8 läkeört',
   txt:'Skogen prövar dig varsamt än så länge, resenär. Men vargarna blir fler och mina förråd tommare. Plocka åtta läkeört där solen når mellan träden — försiktigt, så rötterna får leva.',
   done:'Vackert plockat. Med dessa kan jag brygga åt hela byn. Skogen litar på dig, det känner jag.'},
- {g:'Värdshusvärden Holger',n:'Råttor i stugan',ty:'kill',t:0,c:6,obj:'Döda 6 skelett vid den övergivna stugan (söder)',
-  txt:'Du, det kryper och knakar i den övergivna stugan söderut om nätterna. Gästerna klagar! Ebbe säger att det är gamla ben som vaknat. Gå dit och rensa upp — sex av dem, minst — så bjuder jag på soppa.',
+ {g:'Värdshusvärden Holger',n:'Råttor i stugan',ty:'kill',t:0,c:6,obj:'Döda 6 skelett i skogen',
+  txt:'Du, det kryper och knakar i den övergivna stugan söderut om nätterna. Gästerna klagar! Ebbe säger att det är gamla ben som vaknat. Benen har spritt sig ut i skogen runt byn. Rensa upp — sex av dem, minst — så bjuder jag på soppa.',
   done:'Tyst i stugan igen! Du är värd varenda sked soppa. Ebbe muttrar att du störde de döda, men han muttrar om allt.'},
  {g:'Jägaren Björn',n:'Björns fällor',ty:'goto',pts:[[80,80],[130,80],[105,140]],c:3,obj:'Kontrollera Björns 3 fällor i skogen',
   txt:'...Du går tyst. Bra. Mina fällor behöver ses till — nordväst, nordost och söderut. Vargflocken växer och jag kan inte vara överallt. Gå försiktigt. Lämna fällorna som de är.',
@@ -5216,7 +5239,7 @@ const LQ=[
  {g:'Borgmästare Lind',n:'Vargarnas natt',ty:'kill',t:4,c:8,obj:'Försvara byn: döda 8 vargar',
   txt:'De kommer! Vid brunnen, alla! Håll vägarna — åtta vargar minst måste falla innan flocken viker. Lindbyn faller inte i natt!',
   done:'Flocken viker! Men Gråtand står kvar i skogsbrynet och stirrar på dig. Det här är mellan er två nu.'},
- {g:'Gamle Ebbe',n:'Vargkungen Gråtand',ty:'rare',c:1,obj:'Fäll Vargkungen Gråtand',
+ {g:'Gamle Ebbe',n:'Vargkungen Gråtand',ty:'rare',rn:'Vargkungen Gråtand',c:1,obj:'Fäll Vargkungen Gråtand',
   txt:'Tre nätter har han ylat, unge. Dagboken säger att väktaren måste möta honom ensam. Ta Ylvas brygd, Torvalds stål och Astas bröd i fickan. Och kom tillbaka. Det är en order från en gammal man.',
   done:'Gråtand är död... och skogen andas igen. Du är Lindbyns väktare nu, på riktigt. Borgmästaren väntar — Kronstad kallar.'},
  {g:'Borgmästare Lind',n:'Till Kronstad',ty:'talk',tgt:'Borgmästare Lind',c:1,obj:'Prata med Borgmästare Lind',
@@ -5250,7 +5273,7 @@ function lqDialog(npcName){const q=lqCur(),s=lqState();if(!q)return false;
  if(s.a&&!isGiver&&!(q.ty==='talk'&&npcName===q.tgt)&&!(q.ty==='talkmulti'&&q.tgt.includes(npcName)))return false;
  if(s.a&&q.ty==='talk'&&npcName===q.tgt&&npcName!==q.g&&s.n<1){s.n=1;msg(q.n+': mål klart — tillbaka till '+q.g);dirty=1}
  if(s.a&&q.ty==='talkmulti'&&q.tgt.includes(npcName)){const ix=q.tgt.indexOf(npcName);
-  if(!(s.v>>ix&1)){s.v|=1<<ix;s.n=Object.keys(q.tgt.filter((_,j)=>s.v>>j&1)).length;
+  if(!(s.v>>ix&1)){s.v|=1<<ix;s.n=q.tgt.filter((_,j)=>s.v>>j&1).length;
    msg(npcName+': redo ('+s.n+'/'+q.c+')');dirty=1}}
  if(!isGiver)return true;
  if(!lqBox){lqBox=document.createElement('div');lqBox.id='lqBox';
@@ -5274,6 +5297,17 @@ function lqDialog(npcName){const q=lqCur(),s=lqState();if(!q)return false;
  if(ok)ok.onclick=()=>{if(lqReady())lqComplete();else lqAccept();
   const nq=lqCur();if(nq&&nq.g===npcName&&(!lqState().a||lqReady()))lqDialog(npcName);else lqBox.style.display='none';lqUi()};
  return true}
+/* vart ska man? (Robin 2026-12-16): pil + avstånd i trackern mot nästa mål */
+function lqTarget(){const q=lqCur(),s=lqState();if(!q||!Z)return null;
+ const npcAt=nm=>{const n=Z.npcs.find(x=>x.n===nm);return n?[n.x,n.y]:null};
+ const near=a=>{let b=null,bd=1e18;for(const p of a){if(!p)continue;const d=(p[0]-P.x)**2+(p[1]-P.y)**2;if(d<bd){bd=d;b=p}}return b};
+ if(!s.a||lqReady())return npcAt(q.g);
+ if(q.ty==='talk')return npcAt(q.tgt);
+ if(q.ty==='talkmulti')return near(q.tgt.filter((_,i)=>!(s.v>>i&1)).map(npcAt));
+ if(q.ty==='goto')return near(q.pts.filter((_,i)=>!(s.v>>i&1)).map(p=>[(p[0]+.5)*T,(p[1]+.5)*T]));
+ if(q.ty==='rare')return near(Z.camps.filter(c=>c.rare&&(!q.rn||c.rare===q.rn)).map(c=>[c.x,c.y]));
+ if(q.ty==='mat'&&q.t==='gadda')return near(Z.fish.map(f=>[f.x,f.y]));
+ return null}
 /* tracker + markörer */
 let lqTrack=null,lqMarks=[];
 function lqUi(){if(!hero)return;const q=lqCur(),s=lqState();
@@ -5283,7 +5317,10 @@ function lqUi(){if(!hero)return;const q=lqCur(),s=lqState();
  const uiOpen=(typeof pnlK!=='undefined'&&pnlK)||(lqBox&&lqBox.style.display&&lqBox.style.display!=='none');
  if(!q||!Z||uiOpen||!(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))){lqTrack.style.display='none'}
  else{lqTrack.style.display='block';
-  lqTrack.innerHTML='<b style="color:#d9a441">🌿 Lindbyn '+(s.s+1)+'/'+LQ.length+'</b><br>'+q.n+'<br><span style="color:#ffe9a8">'+(s.a?q.obj+' · '+lqProg()+'/'+q.c:'Prata med '+q.g+' (!)')+'</span>'}
+  const tg=Z.z==='lindbyn'?lqTarget():null;let ar='';
+  if(tg){const dx=tg[0]-P.x,dy=tg[1]-P.y,d=Math.hypot(dx,dy);
+   ar=d<90?'<br><span style="color:#7ad06a">● Du är framme</span>':'<br><span style="display:inline-block;color:#7ad06a;font-size:16px;transform:rotate('+Math.atan2(dy,dx).toFixed(2)+'rad)">➜</span> <span style="color:#cbb98a">'+Math.round(d/T)+' m</span>'}
+  lqTrack.innerHTML='<b style="color:#d9a441">🌿 Lindbyn '+(s.s+1)+'/'+LQ.length+'</b><br>'+q.n+'<br><span style="color:#ffe9a8">'+(s.a?q.obj+' · '+lqProg()+'/'+q.c:'Prata med '+q.g+' (!)')+'</span>'+ar}
  for(const m of lqMarks)m.remove();lqMarks=[];
  if(!q||!Z||uiOpen||Z.z!=='lindbyn')return;
  const cv=document.querySelector('canvas');if(!cv)return;const r=cv.getBoundingClientRect();
@@ -5311,7 +5348,7 @@ setInterval(()=>{try{if(hero&&Z){lqUi();
 {const _qk=questKill;questKill=function(m){const r=_qk.apply(this,arguments);
  try{const q=lqCur();if(q&&lqState().a&&Z&&Z.z==='lindbyn'){
   if(q.ty==='kill'&&(q.t<0||q.t===m.t))lqBump(1);
-  else if(q.ty==='rare'&&m.rare)lqBump(1)}}catch(e){}return r}}
+  else if(q.ty==='rare'&&m.rare&&(!q.rn||m.rare===q.rn))lqBump(1)}}catch(e){}return r}}
 {const _qm=questMat;questMat=function(k,v){const r=_qm.apply(this,arguments);
  try{const q=lqCur();if(q&&lqState().a&&q.ty==='mat'&&q.t===k){msg(q.n+': '+lqProg()+'/'+q.c);lqUi()}}catch(e){}return r}}
 

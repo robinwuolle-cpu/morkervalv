@@ -54,6 +54,15 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v644 · 2026-12-16 · Claude · Lindbyns questkedja genomgången + spellbokens kategorier
+- **Quester (js/11-start.js):** alla 21 simulerade från nivå 1 till 20 (acceptera → mål → lämna in), alla går igenom.
+  - Fixat: 4 gå-till-mål (Björns fällor NV, spår NO, Holgers vagn, den skadade främlingen) och båda sällsynta bestarna (Morra, Gråtand) låg i stängd skog och gick inte att nå. GEN11.lindbyn hugger nu en stig + glänta till varje mål (BFS från byn).
+  - Fixat: steg 20 "Vargkungen Gråtand" räknade vilken sällsynt best som helst (Morra) – nu bara Gråtand (`rn`).
+  - Steg 7: texten sa "vid den övergivna stugan" men skeletten finns i skogen – texten ändrad.
+  - Nytt: trackern visar en pil + avstånd i meter mot nästa mål (NPC, punkt, best, gäddvatten) – `lqTarget()`.
+- **Spellboken:** kategorier efter förmågans data i stället för textmatchning: Damage, Healing, Tank & skydd, CC, Mobilitet, Förstärkning, Övrigt (`spCatAb`).
+- **ui-fantasy.js:** sidomenyn krymper knapparna (uiTight/uiTight2) när flikarna inte får plats.
+
 ### v643 · 2026-12-16 · Claude · Nytt UI steg 3: kartan, spellboken, karaktären, arenan
 
 **Kategorier:** UI

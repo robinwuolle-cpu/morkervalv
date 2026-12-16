@@ -28,6 +28,7 @@ css.textContent=`
 #pnlB.uiSide>.uiNav{flex:0 0 clamp(150px,19vw,230px);display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;padding:8px;border-radius:14px;background:rgba(14,10,6,.72);border:1px solid rgba(214,166,72,.28);box-sizing:border-box}
 #pnlB.uiSide>.uiNav>.tabs,#pnlB.uiSide>.uiNav>.menuCategories{display:flex!important;flex-direction:column;flex-wrap:nowrap;gap:4px;position:static;padding:0;background:none;margin:0}
 #pnlB.uiSide>.uiNav button{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:#c4ae84;font:700 14px 'Alegreya Sans',sans-serif;box-shadow:none}
+#pnlB.uiSide>.uiNav.uiTight{gap:2px;padding:6px}#pnlB.uiSide>.uiNav.uiTight button{min-height:34px;font-size:13px}#pnlB.uiSide>.uiNav.uiTight2 button{min-height:27px;font-size:12.5px;padding:0 10px}
 #pnlB.uiSide>.uiNav button:hover{border-color:rgba(214,166,72,.35);color:#f4e7c9}
 #pnlB.uiSide>.uiNav button[aria-pressed=true]{background:linear-gradient(135deg,#c08a2e,#8a5a1c);color:#fff;border-color:#e2b04d;box-shadow:0 6px 18px -8px #c08a2e}
 #pnlB.uiSide>.uiMain{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
@@ -229,12 +230,17 @@ function bagPage(){
  bar._pg=d=>{const n=Math.max(0,Math.min(pages-1,pg+d));if(n!==pg){pg=n;show()}};
  let sx=null;g.addEventListener('pointerdown',e=>{sx=e.clientX},{passive:true});g.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>70)bar._pg(d<0?1:-1)},{passive:true});
 }
+/* många flikar i sidomenyn (t.ex. spellbokens kategorier): krymp knapparna så alla syns */
+function tight(){const n=pnlB.querySelector(':scope>.uiNav');if(!n)return;n.classList.remove('uiTight','uiTight2');
+ const ov=()=>[n,...n.children].some(e=>e.scrollHeight>e.clientHeight+2);
+ if(ov()){n.classList.add('uiTight');if(ov())n.classList.add('uiTight2')}}
 function apply(){
  if(busy||!pnlK||pnl.hidden)return;busy=1;
  try{
   const main=side();
   requestAnimationFrame(()=>{try{
    if(pnl.classList.contains('bagPnl'))bagPage();else if(pnlK==='map'){mapFit(main);if(!main)paginate(pnlB)}else if(!(main&&main.querySelector(':scope>.cwin'))){if(pnlK==='spb')pinSpb(main||pnlB);paginate(main||pnlB)}
+   tight();
   }catch(e){}});
  }catch(e){console.error(e)}finally{busy=0}
 }
