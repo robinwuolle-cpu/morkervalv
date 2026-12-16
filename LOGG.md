@@ -54,6 +54,15 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v648 · 2026-12-16 · Claude · Batterisparläge (mobilen blev varm)
+- Profilering (DPR 2, 844x390): JS-tiden är liten, nästan allt är ritning/fyllnad av canvasen 60 ggr/s. Det som hjälper är färre bildrutor och färre pixlar.
+- **Batterisparläge** under Inställningar → Grafik (SETG.bsp), knappen växlar Auto → På → Av:
+  - **Auto** (standard): på pekskärm 60 fps när man rör sig, slåss, kanaliserar eller nyss gjort det (2,5 s), annars 30 fps; 30 fps när en meny eller questrutan är öppen. PC utan pekskärm: oförändrat 60.
+  - **På:** alltid 30 fps + DPR 1,5.
+  - **Av:** alltid 60 fps som förut.
+- perfTick matas bara vid 60 fps-läge, så auto-partikelnivån sjunker inte för att spelet medvetet kör 30.
+- Filer: js/11-start.js (frameIv/bspMode i frame), js/10-v11.js (gfxDPR), js/3-strid.js (knappen).
+
 ### v647 · 2026-12-16 · Claude · Björns fällor syns och måste kontrolleras
 - Quest 8 "Björns fällor" har `click:'fälla'`: inget automatiskt avbockande när man går förbi.
 - Tre ritade björnfällor (gap med tänder, kedja, påle) i skogen från quest 8 och framåt. Okontrollerad: guldring som pulserar + "Tryck för att kontrollera" inom 110 px. Kontrollerad: hopslagen fälla med ✓.

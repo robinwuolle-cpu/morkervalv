@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=647;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=648;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3662,7 +3662,7 @@ let GFX_EX='';
 const isPC=()=>document.body.classList.contains('pc');
 // kvalitet: 0 låg, 1 medel, 2 hög, 3 ultra. Auto = medel på mobil, hög på dator, sänks om spelet hackar
 var GQ=function(){if(typeof SETG==='undefined')return 1;const m=SETG.fxm;if(m==='lo'||SETG.lowfx)return 0;if(m==='ul')return 3;if(m==='hi')return 2;if(m==='me')return 1;return Math.min(PTIER[pTier()].i,isPC()?2:1)};/* adaptiva partiklar: Auto följer FPS-nivån, tak som förut per enhet */
-function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.25;if(SETG.fxm==='ul')return 3;
+function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.25;if(SETG.bsp==='pa')return 1.5;if(SETG.fxm==='ul')return 3;
  /* Surfplatta (Robin 2026-12-15): i Auto takas DPR efter canvaspixlar
     (~2,8 Mpx) på touch-enheter — Pad 6 1440x900/DPR2 ritade 5,2 Mpx.
     Mobilens lilla canvas når aldrig taket, PC utan touch rörs inte,
