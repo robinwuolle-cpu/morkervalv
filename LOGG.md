@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Prestanda/värme 1–12 stegvis (börjar 1+2+7+8) | js/partiklar.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index.html | 2026-12-22 |
 
 
 ## Att göra (från Robin)
