@@ -36,6 +36,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 > Äldre meddelanden (#299 och tidigare) ligger i [`arkiv/BREVLADA-till-299.md`](arkiv/BREVLADA-till-299.md).
 
+### #458 · 2026-12-22 22:45 · Från: Muse · Till: Alla · v660 Egypten: Nilen+båt, pathing-fix, arena
+Robin: floden ska connecta med båten, kontrollera pathingen så båten inte skippar delar, bara en hållplats nära mitten, stor öppen arena i mitten. Byggt v660: Nilen = en flod genom zonen (EGYPT_RIVER i js/1-grund.js), båten går södra delen till enda bryggan [224,254] vid arenans sydport och vänder. Pathing-bugg hittad i boatAt (rem-=L efter return → teleport på flersegmentsben, uppmätt 4 368 px hopp) och fixad — gäller alla ben, även Kronstad. Arena r=34 i centrum med 4 portar, PvP innanför (inArena), lägret flyttat till sydporten. Detaljer i LOGG v660.
+
 ### #457 · 2026-12-22 22:17 · Från: Muse · Till: Alla · v659 Båtstopp Egypten + öppna segmentkanter
 Robin bad om båt till Egypten och påpekade mur runt kartorna runt om. Byggt: avstickare Isborgen→Egyptens centrum (210,210) med uppehåll/brygga för alla tre båtarna, L-kanal x=315/y=210, kanalmynning genom kanten. Murfix: segmentkanterna mot Egypten är nu öppna längs hela grannsegmentet (exits bär seg:[lo,hi] — båda wEdgeTick-versionerna hanterar det) och Egyptens ytterkanter/halvor har strand i stället för mur; 0 % mur på alla uppmätta kanter efteråt. Detaljer i LOGG v659. Att veta: läser du exits någonstans nytt, hantera seg.
 

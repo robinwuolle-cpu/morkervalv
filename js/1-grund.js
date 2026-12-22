@@ -54,6 +54,12 @@ const ZN_N=210,ZS=ZN_N/150,ZA=ZS*ZS,ZLD=68*ZS;
    ut från centrum har dw=8 — båten stannar bara vid varje zons centrum
    (de gröna cirklarna på kartan) och vid Dammen i Kronstad. */
 const BOAT_EPOCH=Date.UTC(2026,11,9),BOAT_SPEED=220;
+/* v660 · Nilen genom Egypten (Robin): EN flod norr→söder som båten går i.
+   Södra delen (bryggan vid arenans sydport → södra kanten x=315 mot
+   Isborgen) är båtrutten; norra delen är samma flod vidare genom zonen.
+   Båten vänder vid bryggan — enda hållplatsen i Egypten, nära mitten. */
+const EGYPT_RIVER=[[150,0],[162,60],[148,125],[165,180],[162,208],[175,238],[200,255],[224,254],[262,286],[300,330],[315,375],[315,419]];
+const EGYPT_BOAT=EGYPT_RIVER.slice(7).reverse(); /* in: södra kanten [315,419] → bryggan [224,254] */
 const BOAT_LEGS=[
   {z:'stad',pts:[[51,64],[51,69],[36,69],[36,71]],dw:8},
   {z:'aska',pts:[[105,1],[105,105]],dw:0},
@@ -64,8 +70,8 @@ const BOAT_LEGS=[
   {z:'vulkan',pts:[[105,105],[0,105]],dw:8},
   {z:'borg',pts:[[209,105],[105,105]],dw:0},
   {z:'borg',pts:[[105,105],[105,0]],dw:8},
-  {z:'egypt',pts:[[315,419],[315,210],[210,210]],dw:0},
-  {z:'egypt',pts:[[210,210],[315,210],[315,419]],dw:8},
+  {z:'egypt',pts:EGYPT_BOAT,dw:0},
+  {z:'egypt',pts:[...EGYPT_BOAT].reverse(),dw:8},
   {z:'borg',pts:[[105,0],[105,105]],dw:0},
   {z:'borg',pts:[[105,105],[209,105]],dw:0},
   {z:'vulkan',pts:[[0,105],[105,105]],dw:0},
@@ -83,11 +89,9 @@ const BOAT_LEGS=[
   {z:'aska',pts:[[209,105],[105,105]],dw:0},
   {z:'aska',pts:[[105,105],[105,1]],dw:8},
   {z:'stad',pts:[[36,71],[36,69],[51,69],[51,64]],dw:0}];
-/* v659 · Egypten-stopp (Robin): avstickare från Isborgen norrut genom
-   segmentgrinden (borg x=105 ↔ egypt x=315) till Egyptens centrum
-   (210,210), uppehåll där, tillbaka samma väg — samma mönster som
-   Isborgen-detouren. Kanalen går L-format (x=315 norrut, sedan västerut
-   längs y=210) så den möter grinden rakt. Alla tre båtarna stannar. */
+/* v660 · Egypten-stopp (Robin): båten går i Nilen från södra kanten
+   (borg x=105 ↔ egypt x=315) upp till bryggan vid arenan [224,254],
+   enda hållplatsen i Egypten, och vänder tillbaka samma väg i floden. */
 /* v469 · Tre båtar (Robin): alla tre går SAMMA världsrutt (Skyttelns loop
    Dammen → Glödängarna → Rimdalen → Eldfjället → Isborgen → Egypten → Isborgen → Molntopparna →
    Djupviken → Sandhavet → Dimmyren → Brandgapet → Glödängarna → Dammen,
@@ -118,8 +122,12 @@ function canalTiles(pts,N){const out=new Set();for(let s=0;s<pts.length-1;s++){c
 function boatAt(t,bi){const R=BOAT_ROUTES[bi||0];let tt=((t-BOAT_EPOCH)/1000+(R.off||0)*R.cycle)%R.cycle;if(tt<0)tt+=R.cycle;
  for(const l of R.legs){if(tt<l.dw)return{z:l.z,x:(l.pts[0][0]+.5)*T,y:(l.pts[0][1]+.5)*T,hd:Math.atan2(l.pts[1][1]-l.pts[0][1],l.pts[1][0]-l.pts[0][0]),dwell:true};
   tt-=l.dw;const d=tt*BOAT_SPEED;if(d<l.len){let rem=d;
+   /* v660 · rem måste räknas ner per segment — förut låg rem-=L efter
+      return inne i if:en, så på ben med flera segment teleportade båten
+      och skippade delar av rutten (Robin: kontrollera pathingen) */
    for(let s=0;s<l.pts.length-1;s++){const[a,b]=[l.pts[s],l.pts[s+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1])*T;
-    if(rem<=L){const f=rem/L;return{z:l.z,x:(a[0]+(b[0]-a[0])*f+.5)*T,y:(a[1]+(b[1]-a[1])*f+.5)*T,hd:Math.atan2(b[1]-a[1],b[0]-a[0]),dwell:false};rem-=L}}
+    if(rem<=L){const f=L?rem/L:0;return{z:l.z,x:(a[0]+(b[0]-a[0])*f+.5)*T,y:(a[1]+(b[1]-a[1])*f+.5)*T,hd:Math.atan2(b[1]-a[1],b[0]-a[0]),dwell:false}}
+    rem-=L}
    return{z:l.z,x:(l.pts[l.pts.length-1][0]+.5)*T,y:(l.pts[l.pts.length-1][1]+.5)*T,hd:0,dwell:false}}
   tt-=l.len/BOAT_SPEED}
  const l=R.legs[0];return{z:l.z,x:(l.pts[0][0]+.5)*T,y:(l.pts[0][1]+.5)*T,hd:0,dwell:true}}
@@ -194,12 +202,12 @@ function genZone(z){
   if(p.wat){for(let k=0;k<30*ZA2;k++){const q=floorSpot(12,C,C);if(q)carve(q[0],q[1],2+R()*3|0,3)}}
   const nx=NXT[z];
   if(nx){const [dx,dy]=NXD[z],ex=C+dx*(C-11),ey=C+dy*(C-11);const ns=Math.round(60*ZS);for(let s=0;s<=ns;s++){const t=s/ns;carve(Math.round(C+(ex-C)*t+Math.sin(t*9)*3),Math.round(C+(ey-C)*t+Math.cos(t*7)*3),1)}carve(ex,ey,4);Z.portals.push({...P2(ex+.5,ey+.5),to:nx})}
-  Z.portals.push({...P2(C+.5,C-1.5),to:'stad'});
+  Z.portals.push({...P2(z==='egypt'?C-6.5:C+.5,z==='egypt'?C+42.5:C-1.5),to:'stad'});
   if(z==='aska'){carve(C-6,C+4,2);Z.portals.push({...P2(C-6+.5,C+4+.5),to:'dung1'})}
   if(z==='helv'){carve(C,C-30,5);Z.fort={x:(C+.5)*T,y:(C-30+.5)*T}}
   /* v222 · kanalen: vatten längs färjans rutt (före facklor/noder/fiske/läger så de undviker vattnet) */
   if(BOAT_CANAL[z]){Z.canal=new Set();for(const pts of BOAT_CANAL[z])for(const k of canalTiles(pts,N)){M[k]=3;Z.canal.add(k)}}
-  for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.5;Z.torches.push({x:(C+.5+Math.cos(a)*5)*T,y:(C+.5+Math.sin(a)*5)*T,post:1})}
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.5,cy=z==='egypt'?C+42.5:C+.5;Z.torches.push({x:(C+.5+Math.cos(a)*5)*T,y:(cy+Math.sin(a)*5)*T,post:1})}
   if(!p.sky)for(let k=0;k<300*ZA2;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1)===1&&Math.hypot(x-C,y-C)>8)Z.torches.push({x:x*T+T/2,y:y*T+4})}
   const tier=ZTIER[z];
   for(let k=0,tries=0;k<70*ZA2&&tries<8000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<10)continue;const ore=k%2===0;Z.nodes.push({x:(x+.5)*T,y:(y+.5)*T,ore,m:ore?ORE[tier]:HERB[tier],tier,cd:0,v:R()*6});k++}
@@ -208,7 +216,7 @@ function genZone(z){
   addCamps(Math.round(170*ZA2),C,C,9,ZMOB[z],lvf,RARES[z]);
   if(z==='aska'&&JUL){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:krampus',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:3,lv:10,rare:'Krampus',ev:1})}
   if(z==='aska'&&HALLOWEEN){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:pumpkung',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:1,lv:12,rare:'Pumpkungen',ev:1})}
-  Z.wps.push({id:z+':0',x:(C+3.5)*T,y:(C+.5)*T,z});for(let i=1;i<(z==='egypt'?11:5);i++){const q=floorSpot(35*ZS2,C,C);if(q)Z.wps.push({id:z+':'+i,x:(q[0]+.5)*T,y:(q[1]+.5)*T,z})}
+  Z.wps.push({id:z+':0',x:(C+(z==='egypt'?4.5:3.5))*T,y:(z==='egypt'?C+42.5:C+.5)*T,z});for(let i=1;i<(z==='egypt'?11:5);i++){const q=floorSpot(35*ZS2,C,C);if(q)Z.wps.push({id:z+':'+i,x:(q[0]+.5)*T,y:(q[1]+.5)*T,z})}
   for(let i=0,tries=0;i<(z==='egypt'?30:9)&&tries<27000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<25)continue;let w=0;for(let j=-1;j<=1;j++)for(let k2=-1;k2<=1;k2++)w+=at0(x+k2,y+j)===1;if(w>=5){Z.chests.push({id:z+':c'+i,x:(x+.5)*T,y:(y+.5)*T,lv:lvf(x,y)});i++}}
   addDecor(Math.round(160*ZA2),8,C,C);
   if(z==='egypt'){ /* pyramider + sfinx som landmärken, farao som boss-läger */
@@ -217,13 +225,39 @@ function genZone(z){
    carve(210,120,10);Z.decor.push({x:210.5*T,y:124*T,k:'sfinx',s:3.4,ph:0});Z.labels.push({x:210.5*T,y:108*T,t:'Sfinxen'});
    carve(210,300,9);Z.camps.push({id:'egypt:farao',x:210.5*T,y:300.5*T,t:12,lv:62,rare:'Farao Amun-Ra',boss:1});
    Z.labels.push({x:210.5*T,y:288*T,t:'Faraons tron'});
-   /* Nilen: vattenband genom zonen med fiske */
-   for(let y=8;y<N-8;y++){const nx=Math.round(150+Math.sin(y*.02)*22);for(let dx=-2;dx<=2;dx++)if(M[y*N+nx+dx]!==2)M[y*N+nx+dx]=3;
-    if(y%28===0)Z.fish.push({x:(nx+3.5)*T,y:(y+.5)*T,f:'djupfisk',cd:0})}
-   carve(C,C,7);
+   /* v660 · Nilen: samma flod som båten går i (EGYPT_RIVER), norr→söder
+      genom hela zonen, runt arenan och ut vid södra kanten mot Isborgen */
+   for(const k of canalTiles(EGYPT_RIVER,N)){M[k]=3;Z.canal=(Z.canal||new Set()).add(k)}
+   for(let i=0;i<EGYPT_RIVER.length-1;i++){const[a,b]=[EGYPT_RIVER[i],EGYPT_RIVER[i+1]];
+    for(let d=.25;d<1;d+=.25){const fx=a[0]+(b[0]-a[0])*d,fy=a[1]+(b[1]-a[1])*d;
+     Z.fish.push({x:(fx+3.5)*T,y:(fy+.5)*T,f:'djupfisk',cd:0})}}
+   Z.labels.push({x:150.5*T,y:95*T,t:'Nilen'});
+   /* v660 · stor öppen arena i mitten (Robin): mur-ring r=34 med fyra
+      portar (N/Ö/S/V), öppen sandplan innanför, obelisker + facklor runt.
+      PvP innanför ringen (inArena). Lägret/portalen/bryggan ligger vid
+      sydporten utanför muren. Inget läger/nod/dekor inne i arenan. */
+   const AC=210,AR=34;
+   for(let y=AC-AR-3;y<=AC+AR+3;y++)for(let x=AC-AR-3;x<=AC+AR+3;x++){
+    const d=Math.hypot(x-AC,y-AC),gate=(Math.abs(x-AC)<4||Math.abs(y-AC)<4);
+    if(d<AR-1){M[y*N+x]=0;V[y*N+x]=(x+y)%2}
+    else if(d<AR+1.4)M[y*N+x]=gate?0:1}
+   carve(210,252,9); /* lägerplats vid sydporten */
+   for(const k of canalTiles(EGYPT_BOAT,N)){M[k]=3;(Z.canal=Z.canal||new Set()).add(k)} /* floden vinner över lägerkarvningen */
+   const inAr=o=>Math.hypot(o.x/T-AC,o.y/T-AC)<AR+3;
+   Z.camps=Z.camps.filter(o=>!inAr(o)&&Math.hypot(o.x/T-224,o.y/T-254)>13&&Math.hypot(o.x/T-210,o.y/T-252)>13);
+   Z.nodes=Z.nodes.filter(o=>!inAr(o));Z.chests=Z.chests.filter(o=>!inAr(o));
+   Z.decor=Z.decor.filter(o=>!inAr(o));
+   Z.wps=Z.wps.filter((o,i)=>i===0||!inAr(o));
+   Z.fish=Z.fish.filter(o=>!inAr(o));
+   for(let k=0;k<24;k++){const a=k/24*Math.PI*2;if(Math.abs(Math.sin(2*a))<.35)continue;
+    Z.decor.push({x:(AC+.5+Math.cos(a)*(AR+3.5))*T,y:(AC+.5+Math.sin(a)*(AR+3.5))*T,k:'obelisk',s:1.7,ph:k})}
+   for(let k=0;k<4;k++){const a=k/4*Math.PI*2;
+    for(const sgn of[-1,1])Z.torches.push({x:(AC+.5+Math.cos(a)*(AR-3)-Math.sin(a)*5*sgn)*T,y:(AC+.5+Math.sin(a)*(AR-3)+Math.cos(a)*5*sgn)*T,post:1})}
+   Z.labels.push({x:210.5*T,y:(AC-AR-4)*T,t:'Egyptens arena · PvP'});
+   Z.egyptArena={x:AC+.5,y:AC+.5,r:AR-1};
   }
-  Z.st.push({k:'qg',...P2(C+3.5,C+3.5),n:{aska:'Spejaren Edda',frost:'Jägaren Halvar',helv:'Demonjägaren Vex',trask:'Häxan Murk',oken:'Karavanledaren Sefa',sjunken:'Dykaren Tor',himmel:'Stormprästen Aira',vulkan:'Smeden Brand',borg:'Riddaren Frej',egypt:'Översteprästen Kha'}[z],zq:z});
-  Z.sx=(C+.5)*T;Z.sy=(C+2.5)*T;Z.safe={x:C+.5,y:C+.5,r:7.5};
+  Z.st.push({k:'qg',...P2(z==='egypt'?C+7.5:C+3.5,z==='egypt'?C+44.5:C+3.5),n:{aska:'Spejaren Edda',frost:'Jägaren Halvar',helv:'Demonjägaren Vex',trask:'Häxan Murk',oken:'Karavanledaren Sefa',sjunken:'Dykaren Tor',himmel:'Stormprästen Aira',vulkan:'Smeden Brand',borg:'Riddaren Frej',egypt:'Översteprästen Kha'}[z],zq:z});
+  Z.sx=(C+.5)*T;Z.sy=(z==='egypt'?C+42.5:C+2.5)*T;Z.safe={x:C+.5,y:z==='egypt'?C+42.5:C+.5,r:7.5};
  }
  for(let i=0;i<N;i++){M[i]=M[i]===3?1:M[i]||1;M[(N-1)*N+i]=M[(N-1)*N+i]||1;M[i*N]=M[i*N]||1;M[i*N+N-1]=M[i*N+N-1]||1}
  const mm=document.createElement('canvas');mm.width=mm.height=N;const c=mm.getContext('2d'),d=c.createImageData(N,N);
@@ -294,7 +328,7 @@ const blocked=(x,y,r)=>blockedN(x,y,r)>0;
 function losClear(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/12));for(let i=1;i<n;i++){const t=i/n;if(solidT(Math.floor((x0+(x1-x0)*t)/T),Math.floor((y0+(y1-y0)*t)/T)))return false}return true}
 const wild=()=>!!ZLV[Z.z]||isDung(Z.z)||!!Z.gm||invOn();
 const safeAt=(x,y)=>Z.safe?Math.hypot(x/T-Z.safe.x,y/T-Z.safe.y)<Z.safe.r:invOn()?Math.hypot(x/T-36.5,y/T-36.5)<7:!wild();
-const inArena=(x,y)=>Z.z==='stad'&&Math.hypot(x/T-36.5,y/T-57.5)<9;
+const inArena=(x,y)=>(Z.z==='stad'&&Math.hypot(x/T-36.5,y/T-57.5)<9)||(Z.z==='egypt'&&!!Z.egyptArena&&Math.hypot(x/T-Z.egyptArena.x,y/T-Z.egyptArena.y)<Z.egyptArena.r);
 const FA=r=>['human','bask'].includes(r)?'a':'h';
 const FAN={a:'Alliansen',h:'Horden'};
 const arenaZone=()=>String(Z.z).startsWith('ar1:'); /* Kolosseum (arena 1v1) är PvP-zon */

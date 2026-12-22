@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=659;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=660;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1687,6 +1687,13 @@ function boatCarve(Zn){if(!Zn||!Zn.M)return;const N=Zn.N,M=Zn.M;Zn.canal=Zn.cana
    if(q[1]>=N-1)wet(q[0]-2,q[0]+2,N-3,N-1);else if(q[1]<=0)wet(q[0]-2,q[0]+2,0,2);
    else if(q[0]>=N-1)wet(N-3,N-1,q[1]-2,q[1]+2);else if(q[0]<=0)wet(0,2,q[1]-2,q[1]+2)}}
  for(const i of Zn.canal)M[i]=3;
+ /* v660 · Egyptens arena-ring återställs sist (postGen-karvningar och
+    floden får inte öppna luckor i muren; portarna N/Ö/S/V förblir öppna) */
+ if(Zn.z==='egypt'&&Zn.egyptArena){const AC=210,AR=34;
+  for(let y=AC-AR-2;y<=AC+AR+2;y++)for(let x=AC-AR-2;x<=AC+AR+2;x++){
+   const d=Math.hypot(x-AC,y-AC),gate=Math.abs(x-AC)<4||Math.abs(y-AC)<4;
+   if(d<AR-1&&M[y*N+x]===3)M[y*N+x]=0;
+   else if(d>=AR-1&&d<AR+1.4&&!gate)M[y*N+x]=1}}
  /* bryggor + skyltar bara vid ben med uppehåll (dw>0) — det är stoppen. Idempotent: körs den igen
     (eller har något redan lagt in en bryggskylt) blir det ändå bara en brygga per stopp. */
  Zn.docks=[];Zn.labels=Zn.labels.filter(l=>!(l.t&&l.t.indexOf('Brygga · ')===0));

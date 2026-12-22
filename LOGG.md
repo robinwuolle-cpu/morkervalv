@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Egypten: flod+båt-pathing, en hållplats nära mitten, stor öppen arena i mitten | js/1-grund.js, js/5-grafik.js, js/10-v11.js, index/test, version.json, LOGG/BREVLADA | 2026-12-22 |
 
 
 ## Att göra (från Robin)
@@ -54,6 +53,14 @@ Varje loggpost får en eller flera kategorier:
 ## Logg
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
+
+### v660 · 2026-12-22 · Muse · Egypten: Nilen+båt, pathing-fix, stor arena i mitten · Innehåll/Buggfix
+- **Flod + båt (Robin):** Nilen är nu EN flod norr→söder genom hela Egypten (EGYPT_RIVER) som går runt arenan och ut vid södra kanten mot Isborgen. Båtarna går i flodens södra del upp till bryggan vid arenans sydport [224,254] — **enda hållplatsen i Egypten, nära mitten** — och vänder tillbaka samma väg. Gamla L-kanalen (x=315/y=210) och gamla Nilen-bandet (x≈150) är ersatta av den sammanhängande floden med fiskeplatser längs den.
+- **Pathing (Robin: kontrollera så båten inte skippar delar):** hittat och fixat en riktig bugg i boatAt — `rem-=L` låg efter `return` inne i if:en, så på ben med flera segment teleportade båten och skippade delar av rutten (uppmätt hopp 4 368 px i Egypten-benet; gällde även Kronstad-benet). Nu räknas rem ner per segment. Verifierat med sampling var 0,25 s över ett helt varv för alla tre båtarna: max hopp 55 px (= exakt båtfarten), alla Egypten-waypoints passeras (≤1 ruta), 0 positioner på land, uppehåll bara vid bryggan.
+- **Stor öppen arena i mitten (Robin):** mur-ring r=34 i zonens centrum (210,210) med fyra portar (N/Ö/S/V), öppen sandplan innanför, 20 obelisker + facklor vid portarna, skylt "Egyptens arena · PvP". PvP gäller innanför ringen (inArena utökad, arenarating som Kronstads arena). Inga läger/noder/dekor/kistor inne i arenan. Lägret (spawn/säker zon/waypoint/uppdragsgivaren Kha) flyttat till sydportens plaza utanför muren, bredvid bryggan. Ringen återställs sist i boatCarve så flod/postGen-karvningar inte öppnar luckor.
+- **Test (headless Chromium, mock):** flodvatten 100 % längs hela Nilen, en Egypten-hållplats + en brygga med pir, båt-sampling ovan, ombordstigning vid bryggan + resa till Isborgen utan hopp (440 px/2 s = farten), arena golv 100 %, ring 100 % mur, alla fyra portar gångbara (BFS centrum→utanför), PvP på i centrum / av + säker på plazan, skärmbilder arena/sydport/brygga. Inga page errors, node --check OK. Riktig multiplayer/iPhone otestad.
+- **Att veta:** flygande riddjur kan fortfarande flyga över arenamuren (öppen fråga sedan tidigare). Uppdateringslistan (UPD_PATCHES) är veckovis och orörd.
+
 
 ### v659 · 2026-12-22 · Muse · Båtstopp Egypten + öppna segmentkanter · Innehåll/Buggfix
 - **Båtstopp (Robin: "Kan man lägga till båt dit?"):** alla tre båtarna gör nu en avstickare från Isborgen norrut genom segmentgrinden (borg x=105 ↔ egypt x=315) till Egyptens centrum (210,210) med uppehåll och brygga, tillbaka samma väg — samma mönster som Isborgen-detouren. Kanalen går L-format i Egypten (x=315 norrut, västerut längs y=210). Rutten är 28 ben, varvet ~790 s. Kanalmynningen vattnas genom yttersta raderna och kanalen återvattnas i boatCarve så grind-/segmentremsor inte skriver land över den.
