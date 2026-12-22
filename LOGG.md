@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Förbättringar 1-11 (prestandamätare, hero-cache, byggnadscache, canvas, ljud, lazy-load, nätverk, Sval/Bal/Max, tillgänglighet; WebGL/Firestore bara om säkert) | js/*, index/test, firebase-bridge.js, firestore.rules | 2026-12-22 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,16 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v666 · 2026-12-22 · Muse · Förbättringar 5+6+7 (+10/11 förberedda) · Teknik/UI
+- **5 Ljudbudget:** samtidiga röster 26→8 efter termisk nivå, varningsljud (warn/hurt/boss/die/boom) prioriteras; ambient och musikmelodi glesare vid värme.
+- **6 Snabbare start:** GM-panelen (27 kB) laddas bara för admins efter start, inte i allas första laddning.
+- **7 Smartare nätverk:** beacon bär utseende (lk) bara var 10:e sekund; zonpaketet bär det löpande. Presence var redan delta + zonrum.
+- **10 WebGL:** fristående prototyp verktyg/webgl-probe.html (rör inte spelet). Full renderare INTE byggd — stort omskrivningsprojekt, vänta tills mätaren visar att canvas 2D är flaskhalsen. Headless här saknar WebGL, prototypen otestad i riktig webbläsare.
+- **11 Firestore-regler:** förslag + testplan i design/FIRESTORE-REGLER-FORSLAG.md (allowlist i stället för catch-all). INTE publicerat — kräver Robin i konsolen + emulator/riktiga konton först.
+- Test: headless mobilvy mock i spel: GM-script ej laddat för icke-admin, inga page errors, node --check OK. Riktig mobil/multiplayer/admin otestad.
+- Filer: js/11-start.js, firebase-bridge.js, verktyg/webgl-probe.html, design/FIRESTORE-REGLER-FORSLAG.md, index/test, version.json.
+- **Hela 1-11:** v664 (1+8+9), v665 (2+3+4), v666 (5+6+7, 10 prototyp, 11 förberedd ej publicerad).
 
 ### v665 · 2026-12-22 · Muse · Förbättringar 2+3+4 · Teknik/UI
 - **2 Hero sprite-cache:** enkla tillstånd (stå/gå) för spelare/peers/NPC/botar cachas per utseende/riktning/gångfas på svag/termisk enhet, cache 512. Komplexa poser/mounts/spells och High/Ultra vektor som förut.

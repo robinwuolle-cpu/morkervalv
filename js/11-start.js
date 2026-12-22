@@ -708,7 +708,7 @@ function auInit(){if(AUD.ok||!AC)return AUD.ok;try{
  AUD.ok=1;auVol()}catch(e){AUD.ok=0}return AUD.ok}
 function auVol(){if(!AUD.ok)return;const key=(SETG.sfx?1:0)+'/'+(SETG.mus?1:0);if(AUD.vk===key)return;AUD.vk=key;const t=AC.currentTime;AUD.sfx.gain.setTargetAtTime(SETG.sfx?2.2:0,t,.05);AUD.amb.gain.setTargetAtTime(SETG.sfx?.55:0,t,.3);AUD.mus.gain.setTargetAtTime(SETG.mus?.32:0,t,.3)}
 // spärr mot för många ljud på en gång
-function auGate(k,ms){const n=performance.now();if(AUD.last[k]&&n-AUD.last[k]<ms)return false;AUD.last[k]=n;AUD.voices=AUD.voices.filter(v=>v>n);if(AUD.voices.length>26)return false;AUD.voices.push(n+600);return true}
+function auGate(k,ms){const n=performance.now();if(AUD.last[k]&&n-AUD.last[k]<ms)return false;AUD.last[k]=n;AUD.voices=AUD.voices.filter(v=>v>n);const _cap=[26,18,12,8][typeof thermLvl==='function'?thermLvl():0];if(AUD.voices.length>_cap&&!['warn','hurt','boss','die','boom'].includes(k))return false;/* 5 ljudbudget efter värme, varningsljud prioriteras */AUD.voices.push(n+600);return true}
 function auOut(o){let d=o.bus||AUD.sfx;if(o.pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));p.connect(d);d=p}if(o.rv){const s=AC.createGain();s.gain.value=o.rv;s.connect(AUD.rev);return[d,s]}return[d]}
 function aTone(t,f,du,o){o=o||{};const os=AC.createOscillator(),g2=AC.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+(o.fd||du));if(o.det)os.detune.value=o.det;
  const v=o.v||.1,a=o.a||.005;g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(v,t+a);if(o.sus)g2.gain.setValueAtTime(v,t+du*o.sus);g2.gain.exponentialRampToValueAtTime(.0008,t+du);
@@ -783,7 +783,7 @@ musicTick=function(dt){if(!AC||!SETG.mus||!Z||!hero)return;if(!auInit())return;a
   // bas
   aTone(T0,nf(deg)/2,beat*1.8,{type:'triangle',v:.12,a:.02,bus:AUD.mus});aTone(T0+beat*2,nf(deg)/2,beat*1.8,{type:'triangle',v:.1,a:.02,bus:AUD.mus});
   // melodi, glesare när det är lugnt
-  const dens=fight?.75:.4;for(let b=0;b<8;b++){if(Math.random()>dens)continue;const f=nf(deg+[0,2,4,7,9][Math.random()*5|0]+7);aTone(T0+b*beat/2,f,beat*aR(.8,1.6),{type:'sine',v:.045,a:.02,bus:AUD.mus,rv:.55})}
+  const dens=(fight?.75:.4)*[1,.8,.6,.4][typeof thermLvl==='function'?thermLvl():0];/* 5 musikmelodi glesare vid värme */for(let b=0;b<8;b++){if(Math.random()>dens)continue;const f=nf(deg+[0,2,4,7,9][Math.random()*5|0]+7);aTone(T0+b*beat/2,f,beat*aR(.8,1.6),{type:'sine',v:.045,a:.02,bus:AUD.mus,rv:.55})}
   // trummor i strid
   if(fight){for(let b=0;b<4;b++){aTone(T0+b*beat,fight>1?90:110,.3,{v:fight>1?.2:.13,f2:40,fd:.1,bus:AUD.mus});if(b%2)aNoise(T0+b*beat,.16,{f:1800,q:.8,v:.05,bus:AUD.mus});aNoise(T0+b*beat+beat/2,.05,{f:7000,q:1,v:.025,bus:AUD.mus})}
    if(fight>1)for(let b=0;b<8;b++)aTone(T0+b*beat/2,nf(deg)/4,beat*.4,{type:'sawtooth',v:.05,lp:300,bus:AUD.mus})}
@@ -805,7 +805,7 @@ function audAmbSet(zk){for(const n of AUD.ambN){try{n.g.gain.setTargetAtTime(0,A
  const s=AC.createBufferSource();s.buffer=AUD.nz;s.loop=true;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=A.f;const g2=AC.createGain();g2.gain.value=0;g2.gain.setTargetAtTime(.09*A.w,AC.currentTime,1.2);
  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07;lg.gain.value=A.f*.35;lfo.connect(lg).connect(fl.frequency);lfo.start();s.connect(fl).connect(g2).connect(AUD.amb);s.start();AUD.ambN.push({s,g:g2,l:lfo})}
 function audAmbTick(dt){if(!AC||!hero||!Z||!auInit())return;auVol();const zk=AMBZ[Z.z]?Z.z:isDung(Z.z)?'dung':'aska';if(zk!==AUD.ambZ)audAmbSet(zk);if(!SETG.sfx)return;
- AUD.ambT-=dt;if(AUD.ambT<=0){AUD.ambT=aR(2.5,7);const A=AMBZ[zk];try{AEV[A.ev[Math.random()*A.ev.length|0]](AC.currentTime+.05)}catch(e){}}
+ AUD.ambT-=dt;if(AUD.ambT<=0){AUD.ambT=aR(2.5,7)*(1+(typeof thermLvl==='function'?thermLvl():0));/* 5 ambient glesare vid värme */const A=AMBZ[zk];try{AEV[A.ev[Math.random()*A.ev.length|0]](AC.currentTime+.05)}catch(e){}}
  // fotsteg
  if(P.dead<=0&&!P.mounted&&!P.leap){const d=Math.hypot(P.x-AUD.px,P.y-AUD.py);if(d>0&&d<40)AUD.stepD+=d;if(AUD.stepD>58){AUD.stepD=0;sndAt('step',null,null,{v:.8})}}AUD.px=P.x;AUD.py=P.y;
  // sällsynt loot
@@ -8722,3 +8722,12 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   HERO_SPR.set(key,c);while(HERO_SPR.size>512)HERO_SPR.delete(HERO_SPR.keys().next().value)}
  g.drawImage(c,x-128,y-205);
 };
+
+/* 6 Snabbare start: GM-panelen (27 kB) laddas bara för admins, efter
+   start, i stället för i varje spelares första laddning. */
+(function(){let tried=0;const iv=setInterval(()=>{try{
+ if(window.__gmPanelLoaded){clearInterval(iv);return}
+ if(typeof isAdmin==='function'&&isAdmin()){window.__gmPanelLoaded=1;clearInterval(iv);
+  const sc=document.createElement('script');sc.src='js/gmpanel.js?v=666';document.head.append(sc)}
+ else if(++tried>30)clearInterval(iv);
+}catch(e){clearInterval(iv)}},2000)})();

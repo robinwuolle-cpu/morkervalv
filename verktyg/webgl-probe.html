@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="sv"><meta charset="utf-8"><title>Mörkervalv WebGL-prototyp</title>
+<body style="background:#0b0809;color:#efe4d2;font-family:sans-serif">
+<h1>WebGL-prototyp (fristående, rör inte spelet)</h1>
+<p id="s">Testar…</p><canvas id="c" width="640" height="400"></canvas>
+<script>
+// Punkt 10: säker prototyp. Full WebGL-renderare är ett stort omskrivnings-
+// projekt och rekommenderas inte förrän prestandamätaren (v664) visar att
+// canvas 2D fortfarande är flaskhalsen efter v661-v666.
+const c=document.getElementById('c'),gl=c.getContext('webgl2')||c.getContext('webgl');
+if(!gl){document.getElementById('s').textContent='WebGL stöds inte här — canvas 2D kvarstår.'}
+else{
+ const vs='attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+ const fs='precision mediump float;varying vec2 v;void main(){vec2 g=fract(v*8.);float t=step(.05,g.x)*step(.05,g.y);gl_FragColor=vec4(mix(vec3(.1,.07,.06),vec3(.35,.25,.15),t),1.);}';
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ let n=0;const t0=performance.now();
+ (function frame(){gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(++n<300)requestAnimationFrame(frame);
+  else document.getElementById('s').textContent='WebGL OK: 300 golvframes på '+Math.round(performance.now()-t0)+' ms. Prototyp bara — spelet kör canvas 2D.'})();
+}
+</script></body></html>

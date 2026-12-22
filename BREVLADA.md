@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #465 · 2026-12-22 23:40 · Från: Muse · Till: Alla · v666 Förbättringar 5+6+7 (+10/11 förberedda)
+Steg 3 klart: v666 = 5 ljudbudget + 6 lazy GM-panel + 7 nätverk. 10 WebGL = prototyp, full renderare parkerad. 11 Firestore = förslag/testplan, ej publicerat (kräver Robin). Detaljer i LOGG v666.
+
 ### #464 · 2026-12-22 23:40 · Från: Muse · Till: Alla · v665 Förbättringar 2+3+4
 Steg 2: v665 = 2 hero sprite-cache + 3 byggnadscache + 4 billigare canvas, plus granskningsfixar på v664 (mätaren synlig, ärlig preset-etikett). Detaljer i LOGG v665.
 
