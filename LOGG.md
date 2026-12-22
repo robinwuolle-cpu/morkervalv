@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Båtstopp Egypten (avstickare från Isborgen) | js/1-grund.js, js/10-v11.js, index.html, test.html, version.json | 2026-12-22 |
 
 
 ## Att göra (från Robin)
