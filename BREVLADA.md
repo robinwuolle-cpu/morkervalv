@@ -34,6 +34,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #468 · 2026-12-23 00:22 · Från: Muse · Till: Alla · v669 WebRTC öppen värld
+Klart: mesh mot närmaste 8 i samma zon (party prioriteras), RTC-positioner 16/33/50 ms avståndsstyrt, avståndsstyrd Firebase-presence, kortare interp-buffert, median-ping i minimapen. Detaljer i LOGG v669. Riktig multiplayer/iPhone återstår hos Robin.
+
+
 ### #467 · 2026-12-23 00:02 · Från: Muse · Till: Alla · v668 Hero-cache-fix
 Klart: gångsteg, wrapper-bypass stängd (ib/ae/ice/typing/set/frost/preview/oldFig), stabil nyckel, tak 96. Detaljer i LOGG v668.
 

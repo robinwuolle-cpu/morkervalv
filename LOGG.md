@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | WebRTC öppen värld + lägre ping (Robins kör) | js/11-start.js, js/3-strid.js, firebase-bridge.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v669 · 2026-12-23 · Muse · WebRTC öppen värld + lägre ping · Nätverk/Teknik
+- **Öppen värld:** WebRTC-mesh mot närmaste spelarna i samma zon (max 8 totalt, 1600 px in / 1900 px ut, party i samma zon prioriteras). Dungeon/raid/provning/duell/arena/invasion som förut, dummy/fake och andra zoner exkluderas. Firebase-presence/events kvar som fallback — misslyckad länk (ingen TURN) = dagens ping, aldrig försvunna spelare.
+- **Sänk mer:** RTC-positioner avståndsstyrt 16 ms (<900 px) / 33 / 50 ms, stilla hjärtslag 250 ms; mob-events även via world-länkar; peerInterp-buffert 55→28 ms min (gap+18); avståndsstyrd Firebase-presence (nära 33 ms även i folkmassa, mellan 50, långt/ensam 100); länkupptäckt 500→250 ms, offer-retry 3→1,5 s, ICE-pool, RTC-ping var 500 ms och median i stället för värsta länken i minimapen.
+- Att veta: fler länkar = lite mer batteri/radio på mobil (tak 8, bara inom 1600 px). Förväntad ping mot länkade ~10–30 ms som i arenan (8 ms uppmätt där), men riktig multiplayer/iPhone är Robins test — headless kan inte bevisa direktlänk mellan två riktiga enheter.
+- Test: headless Chromium mock — 12 peers i zonen + dummy + annan zon + långt party: exakt 8 world-länkar (party + 7 närmaste), dummy/annan zon exkluderade, peerInterp 126/160 vid 16 ms-gap, inga page errors, node --check OK.
+- Filer: js/11-start.js, js/3-strid.js, firebase-bridge.js, js/10-v11.js (BUILD 669), index/test (?v=669), version.json.
 
 ### v668 · 2026-12-23 · Muse · Hero-cache-fix · Teknik
 - Fixar v665-granskningens varningar (Robins ja): gångcykeln stegar (ref seedas med mv=true, verklig tm, kvantiserad riktning) i stället för idle-glid.

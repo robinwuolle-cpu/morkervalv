@@ -122,7 +122,20 @@ async function boot(){
     presence var 250:e ms i stället för 33, dold flik var 1000:e.
     Rörelse/strid/zonbyte går direkt som förut (33/66 ms). */
  let presIdle=0;
- const presMs=()=>document.hidden?1000:presIdle?250:(zoneMap.size>12?66:33);
+ /* v669 avståndsstyrd presence: Firebase-paketet går till alla i zonen,
+    så takten styrs av närmaste spelaren — nära (<900 px) 33 ms även i
+    folkmassa (var 66), mellan 50 ms, långt borta/ensam 100 ms (rörelsen
+    syns knappt där, RTC bär ändå närmaste på 16 ms). Närmaste-avståndet
+    cachas 250 ms så zonkartan inte skannas per paket. */
+ let nearD=1e9,nearT=0;
+ const presMs=()=>{if(document.hidden)return 1000;if(presIdle)return 250;
+  const now=performance.now();
+  if(now-nearT>250){nearT=now;nearD=1e9;
+   if(lastPres&&Number.isFinite(lastPres.x))for(const [k,v] of zoneMap){if(k===PEER)continue;
+    const q=decPres(v);if(q&&Number.isFinite(q.x)&&Number.isFinite(q.y)){
+     const d=Math.hypot(q.x-lastPres.x,q.y-lastPres.y);if(d<nearD)nearD=d}}}
+  return nearD<900?33:nearD<1600?50:100};
+ window.__presMs=()=>({ms:presMs(),near:Math.round(nearD)});
  const beaconPacket=fullB=>{const b=lastPres,o={};for(const k of['z','ri','n','c','r','l','x','y','f','hp','sw','s','si','d','pv','gn','gid','ar','lf','u','mt','ra','dr','drs','b','bt','bgs','dm','va','ts'])if(b[k]!==undefined)o[k]=b[k];if(fullB)o.lk=lastLk||b.lk;if(fullB&&b.iv)o.iv=b.iv;return o};/* 7 smartare nätverk: utseende (lk) i beacon bara var 10:e s, zonpaketet bär det löpande */
  const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;
   const z=p&&p.z?(p.ri?p.z+'#'+p.ri:p.z):null;if(z!==curZone)setZone(z); /* raid-instans: eget zonrum rooms/z-<zon>_<id> */

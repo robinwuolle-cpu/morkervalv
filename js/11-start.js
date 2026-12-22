@@ -7930,6 +7930,10 @@ window.__updates={UPD_PATCHES,updNew};
    Invasion (Robin 2026-12-15): inne i röda cirkeln mesh mot andra spelare
    i cirkeln (närmaste, max 8 länkar totalt), lämnar man cirkeln kopplas
    länkarna ner. Samma positioner/combat som dungeon.
+   Öppen värld (Robin 2026-12-23, v669): mesh mot närmaste spelarna i
+   samma zon (max 8 totalt, 1600 px in / 1900 px ut-hysteres, party i
+   samma zon prioriteras oavsett avstånd). Positioner avståndsstyrt
+   16/33/50 ms, stilla hjärtslag 250 ms. Firebase kvar som fallback.
    Combat-events på reliable-kanalen: PvP-träffar (arena/duell), heal/spx
    (sköld/HoT) riktade till en länkad gruppmedlem, samt mob-events (skada/kill/
    hån) som kopia till länkarna med dedupe mot Firebase-kopian (_rs i onMob).
@@ -7954,9 +7958,13 @@ window.__updates={UPD_PATCHES,updNew};
      Utan färsk pong (6 s) faller minimapen tillbaka på Firebase-pingen. */
   window.__rtcVal=null;
   function ind(){
-   let n=0,rtt=null;
-   for(const L of links.values())if(open(L)){n++;if(L.rtt!=null&&Date.now()-(L.rttAt||0)<6000)rtt=rtt==null?L.rtt:Math.max(rtt,L.rtt)}
-   if(rtt==null){window.__rtcVal=null;return}
+   /* median av öppna länkar = typisk direktlänk (värsta länken av 8
+      blåste upp siffran trots att närmaste spelarna var snabba) */
+   const rs=[];
+   for(const L of links.values())if(open(L)&&L.rtt!=null&&Date.now()-(L.rttAt||0)<6000)rs.push(L.rtt);
+   const n=rs.length;
+   if(!n){window.__rtcVal=null;return}
+   rs.sort((a,b)=>a-b);const rtt=rs[(n-1)>>1];
    const ms=Math.round(rtt);
    window.__rtcVal={ms,color:ms<80?'#7ee787':ms<150?'#ffd76a':'#ff8a8a',at:Date.now(),n,total:links.size};
   }
@@ -8022,7 +8030,7 @@ window.__updates={UPD_PATCHES,updNew};
     rtt:null,lastTry:Date.now(),lastOffer:0,pendingIce:[],remoteSet:false,seq:0,seenSeq:new Set()};
    links.set(peerId,L);
    bump('try');
-   L.pc=new RTCPeerConnection({iceServers:STUN});
+   L.pc=new RTCPeerConnection({iceServers:STUN,iceCandidatePoolSize:4,bundlePolicy:'max-bundle'}); /* pool = snabbare länkuppbyggnad */
    /* kanaler före offer (iOS-krav) — bara initiatorn skapar, svararen får dem */
    if(L.initiator){
     L.posCh=L.pc.createDataChannel('pos',{ordered:false,maxRetransmits:0});
@@ -8106,7 +8114,7 @@ window.__updates={UPD_PATCHES,updNew};
     }
     if(topic==='mob'&&typeof Z!=='undefined'&&Z&&data.z===Z.z){
      let sent=false;
-     for(const L of links.values())if((L.ctx==='dungeon'||L.ctx==='invasion')&&evOpen(L)){
+     for(const L of links.values())if((L.ctx==='dungeon'||L.ctx==='invasion'||L.ctx==='world')&&evOpen(L)){
       if(!sent)data._rs=++mobSeq;
       try{L.evCh.send(JSON.stringify({k:'ev',topic,data,seq:++L.seq}));sent=true}catch(e){}
      }
@@ -8168,6 +8176,23 @@ window.__updates={UPD_PATCHES,updNew};
       }
      }
     }
+    /* öppen värld: närmaste i samma zon, max 8 totalt. Dungeon/raid/
+       provning/duell/arena har egna mesh ovan och fylls inte här. */
+    if(want.size<8&&typeof Z!=='undefined'&&Z&&typeof P!=='undefined'&&typeof peers!=='undefined'
+       &&!inDungeon(Z.z)&&!(typeof DU!=='undefined'&&DU.on)&&!(typeof PV!=='undefined'&&PV.on)
+       &&!(typeof AR!=='undefined'&&AR.m)){
+     const cand=[];
+     const partyIds=new Set((P.party&&Array.isArray(P.party.mem))?P.party.mem.map(x=>x&&x.p):[]);
+     for(const q of peers.values()){
+      if(!q||q.bot||q.dummy||q.fake||q.z!==Z.z||want.has(q.id))continue;
+      const px=Number.isFinite(q.tx)?q.tx:q.x,py=Number.isFinite(q.ty)?q.ty:q.y;
+      if(!Number.isFinite(px)||!Number.isFinite(py))continue;
+      const d=Math.hypot(px-P.x,py-P.y),lim=links.has(q.id)?1900:1600;
+      if(d<=lim||partyIds.has(q.id))cand.push({id:q.id,d,party:partyIds.has(q.id)?0:1});
+     }
+     cand.sort((a,b)=>a.party-b.party||a.d-b.d);
+     for(const x of cand){if(want.size>=8)break;want.set(x.id,'world')}
+    }
    }catch(e){}
    return want;
   };
@@ -8181,29 +8206,46 @@ window.__updates={UPD_PATCHES,updNew};
      if(!L)start(id,ctx);
      else{
       L.ctx=ctx;
-      if(!open(L)&&L.initiator&&Date.now()-L.lastOffer>3000)makeOffer(L,false); /* offer kan ha kommit innan motparten var redo */
+      if(!open(L)&&L.initiator&&Date.now()-L.lastOffer>1500)makeOffer(L,false); /* offer kan ha kommit innan motparten var redo */
       else if(!open(L)&&Date.now()-L.lastTry>20000)start(id,ctx); /* nytt försök om länken aldrig kom upp */
      }
     }
     ind();
    }catch(e){}
-  },500);
-  /* positioner 33 ms till varje öppen länk; Firebase-presence fortsätter parallellt */
+  },250);
+  /* positioner avståndsstyrt till varje öppen länk (v669): tick 16 ms,
+     närmaste (<900 px) varje tick, <1600 px var 33:e, längre var 50:e.
+     Stilla (samma paket) = hjärtslag 250 ms i stället för 33 ms-ström —
+     mindre radio/batteri och snabbare där det syns. Firebase-presence
+     fortsätter parallellt som fallback för olänkade. */
+  let lastPosS='',lastPosAt=0;
   setInterval(()=>{
    if(!links.size||typeof P==='undefined'||typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
    let s=null;
+   if(typeof DU!=='undefined'&&DU.on){const me=DU.fighters.find(f=>f.me);
+    if(me)s=JSON.stringify({x:Math.round(me.x),y:Math.round(me.y),f:me.dir,
+     hp:Math.max(0,me.hp)/100,sw:Math.round(me.wk),d:me.dead?1:0,ts:Math.round(performance.now())})}
+   if(!s&&typeof PV!=='undefined'&&PV.on&&PV.p)s=JSON.stringify({x:Math.round(PV.p.x),y:Math.round(PV.p.y),f:PV.p.dir,
+    hp:1,sw:Math.round(PV.p.wk),d:PV.p.dead>0?1:0,ts:Math.round(performance.now())});
+   if(!s)s=JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,
+    hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,d:P.dead>0?1:0,ts:Math.round(performance.now())});
+   const now=performance.now();
+   /* ts ändras varje tick: jämför utan ts för stilla-detektering */
+   const core=s.replace(/,"ts":\d+/,'');
+   const moved=core!==lastPosS;
+   if(!moved&&now-lastPosAt<250)return;
    for(const L of links.values())if(open(L)){
-    if(!s&&typeof DU!=='undefined'&&DU.on){const me=DU.fighters.find(f=>f.me);
-     if(me)s=JSON.stringify({x:Math.round(me.x),y:Math.round(me.y),f:me.dir,
-      hp:Math.max(0,me.hp)/100,sw:Math.round(me.wk),d:me.dead?1:0,ts:Math.round(performance.now())})}
-    if(!s&&typeof PV!=='undefined'&&PV.on&&PV.p)s=JSON.stringify({x:Math.round(PV.p.x),y:Math.round(PV.p.y),f:PV.p.dir,
-     hp:1,sw:Math.round(PV.p.wk),d:PV.p.dead>0?1:0,ts:Math.round(performance.now())});
-    if(!s)s=JSON.stringify({x:Math.round(P.x),y:Math.round(P.y),f:Math.round(P.face*100)/100,
-     hp:Math.round(Math.max(0,P.hp)/S.mhp*100)/100,sw:P.swc,d:P.dead>0?1:0,ts:Math.round(performance.now())});
+    let rate=16;
+    if(L.ctx==='world'&&typeof peers!=='undefined'){const q=peers.get(L.opp);
+     if(q){const d=Math.hypot((Number.isFinite(q.tx)?q.tx:q.x)-P.x,(Number.isFinite(q.ty)?q.ty:q.y)-P.y);
+      rate=d<900?16:d<1600?33:50}}
+    if(moved&&now-(L.posAt||0)<rate)continue;
+    L.posAt=now;
     try{L.posCh.send(s)}catch(e){}
    }
-  },33);
-  setInterval(()=>{for(const L of links.values())if(evOpen(L))try{L.evCh.send(JSON.stringify({k:'ping',t:Date.now()}))}catch(e){}},2000);
+   if(moved){lastPosS=core;lastPosAt=now}
+  },16);
+  setInterval(()=>{for(const L of links.values())if(evOpen(L))try{L.evCh.send(JSON.stringify({k:'ping',t:Date.now()}))}catch(e){}},500); /* färskare ms-siffra, litet paket */
   document.addEventListener('visibilitychange',()=>{
    if(document.visibilityState==='visible')for(const L of links.values())if(!open(L)&&L.initiator)makeOffer(L,true);
   });
