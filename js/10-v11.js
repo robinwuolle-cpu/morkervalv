@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=656;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=657;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3007,7 +3007,7 @@ function drawHero2Old(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const lv=fem?[[50,9.4],[45,8.6],[35,5.6],[29,8]]:[[50,10.4],[45,9.4],[35,6.6],[29,7.4]],dp=[6.4,6.8,5.4,6];
  const torso=()=>{const pts=lv.map(([h,w],i)=>[hwAt(w,dp[i]),-h]);GW(8);
   g.beginPath();g.moveTo(-pts[0][0],pts[0][1]);g.quadraticCurveTo(-pts[1][0]-1.5,pts[1][1],-pts[1][0],pts[1][1]+2);g.quadraticCurveTo(-pts[2][0]-1,pts[2][1],-pts[3][0],pts[3][1]);g.lineTo(pts[3][0],pts[3][1]);g.quadraticCurveTo(pts[2][0]+1,pts[2][1],pts[1][0],pts[1][1]+2);g.quadraticCurveTo(pts[1][0]+1.5,pts[1][1],pts[0][0],pts[0][1]);g.quadraticCurveTo(0,pts[0][1]-3,-pts[0][0],pts[0][1]);g.closePath();
-  const w0=pts[0][0]+2;let fill=W;if(!W){fill=g.createLinearGradient(-w0,0,w0,0);fill.addColorStop(0,acH);fill.addColorStop(.45,ac);fill.addColorStop(1,acS)}cbF(fill,2.2);g.shadowBlur=0;
+  const w0=pts[0][0]+2;let fill=W;if(!W){if(typeof FIGLOD!=='undefined'&&FIGLOD)fill=ac;else{fill=g.createLinearGradient(-w0,0,w0,0);fill.addColorStop(0,acH);fill.addColorStop(.45,ac);fill.addColorStop(1,acS)}}cbF(fill,2.2);g.shadowBlur=0;
   if(W)return;g.save();g.clip();const fc=6*sT,front=cP>-.15,b=Math.abs(cP);
   if(mon==='skel'){g.fillStyle='#2a2018';g.fillRect(-20,-52,40,24);g.strokeStyle=W||rc.skin;g.lineWidth=2.4;g.beginPath();g.moveTo(fc,-50);g.lineTo(fc,-29);g.stroke();for(let i=0;i<4;i++){const hh=-47+i*3.8,w2=(9-i*1.2)*b+2*sP;g.beginPath();g.moveTo(fc-w2,hh+1.5);g.quadraticCurveTo(fc,hh-1.5,fc+w2,hh+1.5);g.stroke()}}
   else if(mon==='demon'||mon==='swamp'){g.strokeStyle=shadeC(ac,-.4);g.lineWidth=1.2;if(front){for(const s2 of [-1,1]){g.beginPath();g.moveTo(fc+s2*1,-48);g.quadraticCurveTo(fc+s2*9*b,-48,fc+s2*9*b,-42);g.stroke()}for(let i=0;i<3;i++){g.beginPath();g.moveTo(fc-4*b,-39+i*3);g.lineTo(fc+4*b,-39+i*3);g.stroke()}g.beginPath();g.moveTo(fc,-41);g.lineTo(fc,-31);g.stroke()}}
@@ -3330,7 +3330,7 @@ function drawHero2(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   // hals: kort och bred, bakom torson (riggens fix — ingen påklistrad pelare)
   h2cap([sT*1.2,-50],[sT*1.6,-59],7,W||skinS,W);
   g.beginPath();g.moveTo(-10.5,-50);g.quadraticCurveTo(-11,-44,-9.5,-38);g.quadraticCurveTo(-7.2,-33,-8.6,-29);g.quadraticCurveTo(0,-27.5,8.6,-29);g.quadraticCurveTo(7.2,-33,9.5,-38);g.quadraticCurveTo(11,-44,10.5,-50);g.quadraticCurveTo(0,-60,-10.5,-50);g.closePath();
-  const w0=pts[0][0]+2;let fill=W;if(!W){fill=g.createLinearGradient(-w0,0,w0,0);fill.addColorStop(0,acH);fill.addColorStop(.45,ac);fill.addColorStop(1,acS)}cbF(fill,2.2);g.shadowBlur=0;
+  const w0=pts[0][0]+2;let fill=W;if(!W){if(typeof FIGLOD!=='undefined'&&FIGLOD)fill=ac;else{fill=g.createLinearGradient(-w0,0,w0,0);fill.addColorStop(0,acH);fill.addColorStop(.45,ac);fill.addColorStop(1,acS)}}cbF(fill,2.2);g.shadowBlur=0;
   if(W)return;g.save();g.clip();const fc=6*sT,front=cP>-.15,b=Math.abs(cP);
   if(front){g.fillStyle='rgba(0,0,0,.10)';g.beginPath();g.ellipse(fc-4.5*b,-44,2.6,3.4,.2,0,7);g.ellipse(fc+4.5*b,-44,2.6,3.4,-.2,0,7);g.fill();g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.9;for(const k of [-.45,.45]){g.beginPath();g.moveTo(fc+k*12*b,-48);g.quadraticCurveTo(fc+k*10*b,-40,fc+k*9*b,-31);g.stroke()}}
   if(mon==='skel'){g.fillStyle='#2a2018';g.fillRect(-20,-52,40,24);g.strokeStyle=W||rc.skin;g.lineWidth=2.4;g.beginPath();g.moveTo(fc,-50);g.lineTo(fc,-29);g.stroke();for(let i=0;i<4;i++){const hh=-47+i*3.8,w2=(9-i*1.2)*b+2*sP;g.beginPath();g.moveTo(fc-w2,hh+1.5);g.quadraticCurveTo(fc,hh-1.5,fc+w2,hh+1.5);g.stroke()}}
@@ -3663,15 +3663,17 @@ const isPC=()=>document.body.classList.contains('pc');
 // kvalitet: 0 låg, 1 medel, 2 hög, 3 ultra. Auto = medel på mobil, hög på dator, sänks om spelet hackar
 var GQ=function(){if(typeof SETG==='undefined')return 1;const m=SETG.fxm;if(m==='lo'||SETG.lowfx)return 0;if(m==='ul')return 3;if(m==='hi')return 2;if(m==='me')return 1;return Math.min(PTIER[pTier()].i,isPC()?2:1)};/* adaptiva partiklar: Auto följer FPS-nivån, tak som förut per enhet */
 function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.25;if(SETG.bsp==='pa')return 1.5;if(SETG.fxm==='ul')return 3;
- /* Surfplatta (Robin 2026-12-15): i Auto takas DPR efter canvaspixlar
-    (~2,8 Mpx) på touch-enheter — Pad 6 1440x900/DPR2 ritade 5,2 Mpx.
-    Mobilens lilla canvas når aldrig taket, PC utan touch rörs inte,
-    manuella nivåer (hi/me) behåller DPR 2 som förut. Medium-nivån i
-    Auto (<45 fps) sänker dessutom DPR till max 1,5 redan där. */
+ /* Surfplatta (Robin 2026-12-15) + gammal laptop (2026-12-22): i Auto
+    takas DPR efter canvaspixlar på ALLA enheter — touch ~2,8 Mpx
+    (Pad 6 1440x900/DPR2 ritade 5,2 Mpx), PC/laptop ~2,0 Mpx (Windows-
+    skalning 125-150 % ritade full fysisk upplösning). Mobilens lilla
+    canvas når aldrig taket, manuella nivåer (hi/me) behåller DPR 2
+    som förut. Medium-nivån i Auto (<45 fps) sänker dessutom DPR till
+    max 1,5 redan där. */
  let cap=2;
- try{if(typeof pMode==='function'&&pMode()==='auto'&&navigator.maxTouchPoints>0){
-  const px=innerWidth*innerHeight;
-  if(px>0)cap=Math.min(cap,Math.max(1,Math.sqrt(2.8e6/px)));
+ try{if(typeof pMode==='function'&&pMode()==='auto'){
+  const px=innerWidth*innerHeight,budget=navigator.maxTouchPoints>0?2.8e6:2.0e6;
+  if(px>0)cap=Math.min(cap,Math.max(1,Math.sqrt(budget/px)));
   if(pTier()==='me')cap=Math.min(cap,1.5);
  }}catch(e){}
  return cap}
@@ -3811,9 +3813,9 @@ function gfxLight(){const q=GQ();if(!q||!Z)return;const th=gTheme(),tm=performan
  for(const l of GFX.lights){g.globalAlpha=l.a||.4;g.drawImage(spr(l.c),l.x-l.r,l.y-l.r*.8,l.r*2,l.r*1.6)}
  g.restore();poolClear('lights',GFX.lights);g.globalAlpha=1;g.globalCompositeOperation='source-over';
  // bloom (hög kvalitet): förminskad kopia av bilden ovanpå med 'screen'
- if(q>=3||(q>=2&&((GFX._bf=(GFX._bf||0)+1)%2===0))){try{const cw=cv.width,ch=cv.height,bw=Math.max(32,cw>>3),bh=Math.max(18,ch>>3);if(!GFX.bloomC||GFX.bloomC.width!==bw||GFX.bloomC.height!==bh){GFX.bloomC=document.createElement('canvas');GFX.bloomC.width=bw;GFX.bloomC.height=bh}
+ if(q>=3){/* bloom bara Ultra (2026-12-22): Auto-PC (q<=2) slipper fullskärmspasset */try{const cw=cv.width,ch=cv.height,bw=Math.max(32,cw>>3),bh=Math.max(18,ch>>3);if(!GFX.bloomC||GFX.bloomC.width!==bw||GFX.bloomC.height!==bh){GFX.bloomC=document.createElement('canvas');GFX.bloomC.width=bw;GFX.bloomC.height=bh}
   const bx=GFX.bloomC.getContext('2d');bx.globalCompositeOperation='copy';bx.filter='brightness(.75) contrast(2.2)';bx.drawImage(cv,0,0,bw,bh);bx.filter='none';
-  g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='screen';g.globalAlpha=q>=3?.32:.22;g.imageSmoothingEnabled=true;g.drawImage(GFX.bloomC,0,0,cw,ch);g.restore()}catch(e){}}
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='screen';g.globalAlpha=.32;g.imageSmoothingEnabled=true;g.drawImage(GFX.bloomC,0,0,cw,ch);g.restore()}catch(e){}}
  // färgton per zon
  if(th.ga){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=Math.min(.5,th.ga*3);g.fillStyle=th.g;g.fillRect(0,0,W,H);g.restore()}
  // dygnet: gryning, skymning, natt

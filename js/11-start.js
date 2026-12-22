@@ -60,12 +60,19 @@ function toStart(){if(TR)tradeCancel(true);if(P.party)partyLeave();topWrite();sa
 addEventListener('pagehide',event=>{
  if(!event.persisted&&hero&&room?.leave)room.leave().catch(()=>{});
 });
-let last=performance.now(),nextF=0,bspAct=0,bspIv=1000/60;
+let last=performance.now(),nextF=0,bspAct=0,bspIv=1000/60,fcA=8,cap30=0;/* steg 5: bildrutekostnad EMA + 30fps-auto-latch */
 /* Batterisparläge (Robin 2026-12-16 "mobilen blir varm"): ritningen (fyllnad av ~1,3 Mpx canvas 60 ggr/s)
    är det som kostar, JS är litet. Auto på pekskärm: 60 fps när man rör sig/slåss, 30 fps när man står
    still eller har en meny öppen. På: alltid 30 fps + lägre upplösning. Av: alltid 60 fps. */
 function bspMode(){try{return (typeof SETG!=='undefined'&&SETG.bsp)||'auto'}catch(e){return 'auto'}}
 function frameIv(now){const m=bspMode();if(m==='av')return 1000/60;if(m==='pa')return 1000/30;
+ /* Steg 5 (Robin 2026-12-22): jämn 30 fps slår pendlande 35-50 på gammal
+    laptop. Auto: kostar update+draw ihållande >20 ms/frame kapas till
+    30 fps (även PC); släpper först när kostnaden är <14 ms igen
+    (hysteresis, ingen pendling). Manuellt val finns redan: Batterispar
+    På = alltid 30. */
+ if(fcA>20)cap30=1;else if(fcA<14)cap30=0;
+ if(cap30)return 1000/30;
  if(!(navigator.maxTouchPoints>0))return 1000/60;
  try{if(joy||keys.size||atkHeld||(typeof inCombat==='function'&&hero&&inCombat())||(typeof chan!=='undefined'&&chan))bspAct=now}catch(e){bspAct=now}
  let menu=0;try{menu=(typeof pnlK!=='undefined'&&pnlK)||(typeof lqBox!=='undefined'&&lqBox&&lqBox.style.display==='block')}catch(e){}
@@ -77,7 +84,7 @@ function frame(now){/* Surfplatta (Robin 2026-12-15): tak 60 fps på skärmar ö
  över. På 60 Hz-skärm körs varje frame som förut. */
  if(nextF&&now<nextF-1.5){requestAnimationFrame(frame);return}
  bspIv=frameIv(now);if(nextF<now-bspIv)nextF=now;nextF+=bspIv;
- const rdt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(bspIv<20)perfTick(rdt);let dt=rdt; /* Robin 2026-12-15: hitstop/slowmotion borttagen — dt skalas aldrig ner vid krit/explosion/bossdöd */flash-=rdt*1.4;for(const b of bolts)b.t-=rdt;if(bolts.length&&bolts.every(b=>b.t<=0))bolts=[];if(hero&&Z){const fa=performance.now();try{if(GM.on){draw(now);gmOverlay(now)}else{update(dt,now);draw(now)}v5Tick(rdt)}catch(e){frameErr(e)}const fd=performance.now()-fa;if(fd>400&&typeof repErr==='function')repErr('Lång frame '+Math.round(fd)+' ms · loot '+loot.length+' · väska '+hero.bag.length+'/'+BAG+' · zon '+(Z&&Z.z),'prestanda')}requestAnimationFrame(frame)}
+ const rdt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(bspIv<20)perfTick(rdt);let dt=rdt; /* Robin 2026-12-15: hitstop/slowmotion borttagen — dt skalas aldrig ner vid krit/explosion/bossdöd */flash-=rdt*1.4;for(const b of bolts)b.t-=rdt;if(bolts.length&&bolts.every(b=>b.t<=0))bolts=[];if(hero&&Z){const fa=performance.now();try{if(GM.on){draw(now);gmOverlay(now)}else{update(dt,now);draw(now)}v5Tick(rdt)}catch(e){frameErr(e)}const fd=performance.now()-fa;fcA=fcA*.95+fd*.05;if(fd>400&&typeof repErr==='function')repErr('Lång frame '+Math.round(fd)+' ms · loot '+loot.length+' · väska '+hero.bag.length+'/'+BAG+' · zon '+(Z&&Z.z),'prestanda')}requestAnimationFrame(frame)}
 /* =================== animerad lore: introfilm för nya hjältar, kan ses igen från menyn =================== */
 const LORE=[
  {d:8.5,t:['Långt innan Kronstads murar restes fanns Valvet,','en port djupt under jorden, mellan vår värld och Avgrunden.']},

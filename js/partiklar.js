@@ -16,10 +16,11 @@
    med js/pool.js (poolade objekt skapas bara för partiklar som släpps igenom). */
 const PTIER={lo:{i:0,s:.25,n:'Low'},me:{i:1,s:.5,n:'Medium'},hi:{i:2,s:.75,n:'High'},ul:{i:3,s:1,n:'Ultra'}};
 const PTIER_K=['lo','me','hi','ul'];
-/* Stor touch-canvas (surfplatta) startar på Medium i stället för Ultra och
-   klättrar gradvis om FPS håller — annars hinner den bli varm/tung innan
-   Auto hunnit sänka. Liten canvas (mobil) startar som förut på Ultra. */
-function pStartTier(){try{return navigator.maxTouchPoints>0&&innerWidth*innerHeight>9e5?'me':'ul'}catch(e){return'ul'}}
+/* Stor canvas (surfplatta OCH laptop/PC, Robin 2026-12-22 gammal laptop)
+   startar på Medium i stället för Ultra och klättrar gradvis om FPS
+   håller — annars hinner den bli varm/tung innan Auto hunnit sänka.
+   Liten canvas (mobil) startar som förut på Ultra. */
+function pStartTier(){try{return innerWidth*innerHeight>9e5?'me':'ul'}catch(e){return'ul'}}
 const PADAPT={tier:pStartTier(),scale:0,fps:60,downT:0,upT:0,cool:0,changes:0,_lt:''};
 PADAPT.scale=PTIER[PADAPT.tier].s;
 function pMode(){try{const m=typeof SETG!=='undefined'&&SETG.fxm;return PTIER[m]?m:'auto'}catch(e){return'auto'}}
@@ -41,7 +42,7 @@ function pSetLow(){
 /* Kallas varje frame från perfTick (js/8-v7-v9.js) med verklig frame-tid och
    momentan FPS. Genomsnittet är ett exponentiellt medelvärde med ~1,5 s
    tidskonstant (effektivt fönster flera sekunder). Ned ett steg efter 1,2 s
-   under tröskeln, upp ett steg efter 4 s över upp-tröskeln, med cooldown —
+   under tröskeln, upp ett steg efter 10 s över upp-tröskeln (stannar nere längre, ingen pendling på svag laptop), med cooldown —
    återställningen är alltså gradvis (Low->Medium->High->Ultra) och en kort
    FPS-dipp eller topp byter aldrig nivå. Skalan glider mot nivåns värde
    (snabbare ned än upp) så mängden inte poppar. */
@@ -63,9 +64,26 @@ function pTick(rdt,fpsInst){
   if(PADAPT.downT>=1.2&&PADAPT.cool<=0){PADAPT.tier=PTIER_K[i-1];PADAPT.downT=0;PADAPT.cool=1.2;PADAPT.changes++;pSetLow()}
  }else if(want>i){
   PADAPT.downT=0;PADAPT.upT+=rdt;
-  if(PADAPT.upT>=4&&PADAPT.cool<=0){PADAPT.tier=PTIER_K[i+1];PADAPT.upT=0;PADAPT.cool=2;PADAPT.changes++;pSetLow()}
+  if(PADAPT.upT>=10&&PADAPT.cool<=0){PADAPT.tier=PTIER_K[i+1];PADAPT.upT=0;PADAPT.cool=5;PADAPT.changes++;pSetLow()}
  }else{PADAPT.downT=0;PADAPT.upT=0}
  const target=PTIER[PADAPT.tier].s;
  PADAPT.scale+=(target-PADAPT.scale)*(1-Math.exp(-rdt*(target<PADAPT.scale?1.8:.35)));
  if(Math.abs(target-PADAPT.scale)<.005)PADAPT.scale=target;
 }
+
+/* Steg 2 (Robin 2026-12-22): shadowBlur är bland det dyraste på svag
+   integrerad grafik. På Low/Medium (manuell eller Auto-nivå) tvingas
+   shadowBlur till 0 i ALLA canvas-kontexter — projektiler, blixtar,
+   beam, ögon, vapenglöd m.m. (131 ställen) grindas på en gång utan att
+   röra varje ritställe. High/Ultra behåller glöden som förut. Bara
+   kosmetisk glöd försvinner; själva effekten ritas alltid. */
+try{
+ const _sbDesc=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');
+ if(_sbDesc&&_sbDesc.set&&_sbDesc.configurable){
+  Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{
+   configurable:true,enumerable:_sbDesc.enumerable,
+   get(){return _sbDesc.get.call(this)},
+   set(v){_sbDesc.set.call(this,PTIER[pTier()].i<=1?0:v)}
+  });
+ }
+}catch(e){}

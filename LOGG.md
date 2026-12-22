@@ -54,6 +54,15 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v657 · 2026-12-22 · Muse · Prestanda gammal laptop steg 1–5 · Teknik
+- **1 Laptop-Auto:** stor skärm startar på Medium även utan touch (PC startade Ultra/High med bloom+FIGHI); Auto-DPR takas ~2,0 Mpx på PC (~2,8 touch som förut), bloom bara Ultra, Auto stannar nere 10 s innan uppklättring (ingen pendling).
+- **2 shadowBlur-grind:** på Low/Medium tvingas shadowBlur till 0 i alla canvas-kontexter (central grind i js/partiklar.js, 131 ritställen); High/Ultra behåller glöd. Bara kosmetisk glöd försvinner.
+- **3 Golv-prerender:** statiska golvrutor cachas i 8×8-chunkar (max 64, hash-invalidering) på Low/Medium; vatten/himmel/överlägg ritas direkt som förut, High/Ultra direkt.
+- **4 Figur-LOD:** FIGHI av på Medium (som förut) + platt torso utan gradient per figur på Low/Medium (FIGLOD).
+- **5 30 fps:** Batterispar Auto kapar till jämn 30 fps även på PC när update+draw ihållande kostar >20 ms/frame, släpper <14 ms (hysteresis). Manuellt val fanns redan (Batterispar På).
+- **Att veta:** testat headless (1366×768, DPR 1,25, mock): PC utan touch startar Medium q=1, shadowBlur 0 lo/me/auto och 16 hi/ul, 15 golvchunkar återanvänds utan omritning, frameIv 17/33/33/17 ms (lätt/tung/hysteresis/släpp), Lindbyn renderar korrekt, inga fel. Riktig gammal laptop otestad — bonusbarnets FPS i Kronstad/vildmark är beviset. Claim-pushen för Pågår nu löpte ut på godkännande och gjordes aldrig; raden togs bort lokalt i samma version.
+- Filer: js/partiklar.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/3-strid.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
 ### v656 · 2026-12-16 · Claude · Vagnen i Kronstad flyttad från statyn
 - Vagnen stod på monumentet (36.5,28.5). Flyttad till torget öster om statyn vid Tornväktaren (46.5,32.5), skylten "Vagn till Lindbyn · nivå 1-20" följer med. Resa båda håll testad.
 

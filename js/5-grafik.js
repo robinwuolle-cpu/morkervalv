@@ -329,7 +329,7 @@ function wfx(k,pts,tm){const C=FXC[k];if(!C)return;g.save();const ga=g.globalAlp
  else{g.globalAlpha=ga*.6*(1-t);g.fillStyle='#8a5acf';g.beginPath();g.arc(px,py-t*8,3+t*5,0,7);g.fill()}}g.restore()}
 const _shadeCC=new Map();function shadeC(c,k){if(typeof c!=='string'||c[0]!=='#'||c.length<7)return c;const _ck=c+'|'+k,_cv=_shadeCC.get(_ck);if(_cv)return _cv;const _r=shadeC0(c,k);if(_shadeCC.size>4000)_shadeCC.clear();_shadeCC.set(_ck,_r);return _r}
 function shadeC0(c,k){const n=parseInt(c.slice(1,7),16);let r=n>>16,gg=n>>8&255,b=n&255;if(k<0){r*=1+k;gg*=1+k;b*=1+k}else{r+=(255-r)*k;gg+=(255-gg)*k;b+=(255-b)*k}return'#'+((1<<24)|(Math.round(r)<<16)|(Math.round(gg)<<8)|Math.round(b)).toString(16).slice(1)}
-const OL='#140c0a';let FIGHI=1;/* v532: 0 vid mobilkvalitet (GQ<=1) -> hoppa hogdager/skugg-strokes i lemmar */
+const OL='#140c0a';let FIGHI=1,FIGLOD=0;/* v532: FIGHI 0 vid GQ<=1 -> hoppa högdager/skugg-strokes i lemmar. FIGLOD (2026-12-22 steg 4): 1 vid GQ<=1 -> figur-LOD, platt torso utan gradient/figur */
 const CHIBI_GRAD=false;
 function fs(fill,lw){g.fillStyle=fill;g.fill();g.strokeStyle=OL;g.lineWidth=(lw||1.1)*1.75;g.stroke()}
 function limb(x1,y1,a1,l1,a2,l2,w,col,paint=true){const kx=x1+Math.sin(a1)*l1,ky=y1+Math.cos(a1)*l1,fx2=kx+Math.sin(a2)*l2,fy=ky+Math.cos(a2)*l2;if(!paint)return[fx2,fy,kx,ky];g.lineCap='round';g.strokeStyle=OL;g.lineWidth=w+2.2;g.beginPath();g.moveTo(x1,y1);g.lineTo(kx,ky);g.lineTo(fx2,fy);g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke();if(!FIGHI)return[fx2,fy,kx,ky];g.lineWidth=w*.32;g.strokeStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(x1+w*.22,y1);g.lineTo(kx+w*.22,ky);g.lineTo(fx2+w*.22,fy);g.stroke();g.strokeStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(x1-w*.25,y1);g.lineTo(kx-w*.25,ky);g.lineTo(fx2-w*.25,fy);g.stroke();return[fx2,fy,kx,ky]}
@@ -1803,7 +1803,39 @@ function drawCitySunbeams(tm){
  }
  g.restore();
 }
-function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0;
+/* Steg 3 (Robin 2026-12-22): golv-prerender. Statiska golvrutor (v===0)
+   ritas en gång till 8x8-chunkar (384 px) och blitas sedan, i stället
+   för ~570 floorTile-anrop/frame på stor skärm. Bara på Low/Medium
+   (GQ<=1) där det behövs — High/Ultra ritar direkt som förut, så ingen
+   skärpeförlust där. Vatten (animerat) och himmelväggar ritas alltid
+   direkt. Nyckeln innehåller hash av chunkens M/V/TH så ändrade rutor
+   (dörrar, väggar) ritar om chunken. Max 64 chunkar (~9 Mpx) i cache,
+   äldsta åker ut. Överlägg (v5Floor/v6Floor m.m.) ligger kvar ovanpå. */
+const FLOOR_CH=new Map();let FLOOR_CH_Z='';
+function floorChunks(x0,x1,y0,y1){
+ const N=Z.N,M=Z.M,CS=8;
+ if(FLOOR_CH_Z!==Z.z){FLOOR_CH.clear();FLOOR_CH_Z=Z.z}
+ for(let cy=Math.floor(y0/CS);cy<=Math.floor(y1/CS);cy++)for(let cx=Math.floor(x0/CS);cx<=Math.floor(x1/CS);cx++){
+  let h=2166136261;
+  for(let ty=cy*CS;ty<Math.min(N,(cy+1)*CS);ty++)for(let tx=cx*CS;tx<Math.min(N,(cx+1)*CS);tx++){
+   const i=ty*N+tx;h=Math.imul(h^(M[i]+1),16777619);h=Math.imul(h^(Z.V[i]+1),16777619);
+   if(Z.TH)h=Math.imul(h^(Z.TH[i]+1),16777619);
+  }
+  const key=cx+','+cy+','+(h>>>0);
+  let c=FLOOR_CH.get(key);
+  if(c){FLOOR_CH.delete(key);FLOOR_CH.set(key,c)}
+  else{
+   c=document.createElement('canvas');c.width=c.height=CS*T;
+   const main=g;g=c.getContext('2d');g.translate(-cx*CS*T,-cy*CS*T);
+   try{for(let ty=cy*CS;ty<Math.min(N,(cy+1)*CS);ty++)for(let tx=cx*CS;tx<Math.min(N,(cx+1)*CS);tx++)
+     if(M[ty*N+tx]===0)floorTile(tx*T,ty*T,tx,ty)}finally{g=main}
+   FLOOR_CH.set(key,c);
+   while(FLOOR_CH.size>64)FLOOR_CH.delete(FLOOR_CH.keys().next().value);
+  }
+  g.drawImage(c,cx*CS*T,cy*CS*T);
+ }
+}
+function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0;FIGLOD=FIGHI?0:1;
  /* nollställ canvasläget varje bildruta: en obalanserad save/scale i någon
     animation får aldrig växa vidare och zooma sönder bilden (Robin 17:46) */
  g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);g.globalAlpha=1;g.shadowBlur=0;
@@ -1811,7 +1843,9 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  camFrame(now); /* mjuk kamera js/kamera.js: dämpad följning + framförhållning, shake ovanpå */
  g.fillStyle=Z.pal.sky?'#e6e1fb':'#0b0809';g.fillRect(0,0,W,H);g.save();g.translate(-camX,-camY);
  const N=Z.N,M=Z.M,x0=Math.max(0,Math.floor(camX/T)-1),x1=Math.min(N-1,Math.ceil((camX+W)/T)),y0=Math.max(0,Math.floor(camY/T)-1),y1=Math.min(N-1,Math.ceil((camY+H)/T)+1);
- for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===0)floorTile(tx*T,ty*T,tx,ty);else if(v===3)waterTile(tx*T,ty*T,tx,ty,tm);else if(Z.pal.sky)wallTile(tx*T,ty*T,tx,ty,tm)}
+ if(typeof GQ==='function'&&GQ()<=1){floorChunks(x0,x1,y0,y1);
+  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===3)waterTile(tx*T,ty*T,tx,ty,tm);else if(Z.pal.sky&&v!==0)wallTile(tx*T,ty*T,tx,ty,tm)}}
+ else for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===0)floorTile(tx*T,ty*T,tx,ty);else if(v===3)waterTile(tx*T,ty*T,tx,ty,tm);else if(Z.pal.sky)wallTile(tx*T,ty*T,tx,ty,tm)}
  v5Floor(x0,x1,y0,y1,tm);v6Floor(tm);invPortal(tm);
  if(Z.z==='stad'){g.strokeStyle='#b3122a55';g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.arc(36.5*T,57.5*T,9*T-6,0,7);g.stroke();g.setLineDash([])}
  if(Z.bgp)Z.bgp.forEach((p,i)=>drawBgPoint(p,i,tm));
