@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | WebRTC öppen värld + lägre ping (Robins kör) | js/11-start.js, js/3-strid.js, firebase-bridge.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
