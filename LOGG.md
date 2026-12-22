@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Egypten: flod+båt-pathing, en hållplats nära mitten, stor öppen arena i mitten | js/1-grund.js, js/5-grafik.js, js/10-v11.js, index/test, version.json, LOGG/BREVLADA | 2026-12-22 |
 
 
 ## Att göra (från Robin)
