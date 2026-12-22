@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Byt namn Egypten → Nilriket | js/1-grund.js, js/2-regler.js, js/5-grafik.js, js/10-v11.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
