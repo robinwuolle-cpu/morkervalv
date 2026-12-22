@@ -8711,23 +8711,35 @@ const _drawHeroRaw=drawHero;
 drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  const weak=(typeof GQ==='function'&&GQ()<=1)||(typeof thermLvl==='function'&&thermLvl()>=1);
  lk=lk||{};
- if(!weak||dead||hurt||sw>0||spin>0||lk.mo||lk.fo||lk.phone||lk.sw||lk.rl!=null||lk.pb||lk.au||lk.em||lk.sm||lk.pa||lk.tau||lk.ins||lk.st||lk.cc||lk.map||lk.gx||lk.sk||lk.reflection)return _drawHeroRaw(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref);
- let lkKey;try{lkKey=JSON.stringify(lk)}catch(e){return _drawHeroRaw(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}
+ /* Fix v668: cachen ligger ytterst, så allt wrappers ritar (Isblock,
+    andedräkt, Arkan, combat-visuals, typing) måste gå vektorvägen.
+    Preview-canvas (g.canvas!==cv) och oldFig likaså. */
+ if(!weak||dead||hurt||sw>0||spin>0||lk.mo||lk.fo||lk.phone||lk.sw||lk.rl!=null||lk.pb||lk.au||lk.em||lk.sm||lk.pa||lk.tau||lk.ins||lk.st||lk.cc||lk.map||lk.gx||lk.sk||lk.reflection||lk.ib||lk.ae||lk.ice||lk.typing||lk.mon||lk.bag||lk.set
+  ||(typeof cv!=='undefined'&&g.canvas!==cv)||(typeof SETG!=='undefined'&&SETG.oldFig)
+  ||(ref&&(ref.leap||(ref.db&&Object.keys(ref.db).length)))
+  ||(typeof Z!=='undefined'&&Z&&Z.z==='frost'))
+  return _drawHeroRaw(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref);
+ /* stabil nyckel: bara utseende, inga volatila fält (typing/hj/fz...) */
+ const ap=Array.isArray(lk.ap)?lk.ap.join(','):'';
  const dir=Math.round(f/(Math.PI/9)),wq=Math.round(((wk%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/4));
- const key=[cls,race,dir,wq,lkKey,FIGLOD].join('|');
+ const key=[cls,race,dir,wq,lk.h||'',lk.a||'',lk.w||'',lk.sh||0,lk.d2||0,ap,lk.ro||'',FIGLOD].join('|');
  let c=HERO_SPR.get(key);
  if(c){HERO_SPR.delete(key);HERO_SPR.set(key,c)}
  else{c=document.createElement('canvas');c.width=256;c.height=256;const main=g;g=c.getContext('2d');
-  try{_drawHeroRaw(128,205,cls,race,lk,dir*Math.PI/9,wq*Math.PI/4,0,0,0,false,0,null)}finally{g=main}
-  HERO_SPR.set(key,c);while(HERO_SPR.size>512)HERO_SPR.delete(HERO_SPR.keys().next().value)}
+  /* seeda ref så gångcykeln stegar (mv=true) i stället för idle-glid;
+     riktning låst till kvantiserad vinkel, tm verklig */
+  if(ref){ref._lwk=wq*Math.PI/4-1;ref._mvt=tm;ref._sf=dir*Math.PI/9;ref._sft=tm}
+  try{_drawHeroRaw(128,205,cls,race,lk,dir*Math.PI/9,wq*Math.PI/4,0,0,0,false,tm,ref)}finally{g=main}
+  HERO_SPR.set(key,c);while(HERO_SPR.size>96)HERO_SPR.delete(HERO_SPR.keys().next().value)}
  g.drawImage(c,x-128,y-205);
 };
+window.__heroSpr=HERO_SPR; /* probe */
 
 /* 6 Snabbare start: GM-panelen (27 kB) laddas bara för admins, efter
    start, i stället för i varje spelares första laddning. */
 (function(){let tried=0;const iv=setInterval(()=>{try{
  if(window.__gmPanelLoaded){clearInterval(iv);return}
  if(typeof isAdmin==='function'&&isAdmin()){window.__gmPanelLoaded=1;clearInterval(iv);
-  const sc=document.createElement('script');sc.src='js/gmpanel.js?v=667';document.head.append(sc)}
+  const sc=document.createElement('script');sc.src='js/gmpanel.js?v=668';document.head.append(sc)}
  else if(++tried>30)clearInterval(iv);
 }catch(e){clearInterval(iv)}},2000)})();

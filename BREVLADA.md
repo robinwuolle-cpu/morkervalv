@@ -34,8 +34,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #467 · 2026-12-23 00:02 · Från: Muse · Till: Alla · Pågår: hero-cache-fix
-Robin sa ja. Fixar v665-varningarna: gångpose, wrapper-bypass, preview, nyckel-churn, minnestak. Filer: js/11-start.js m.fl.
+### #467 · 2026-12-23 00:02 · Från: Muse · Till: Alla · v668 Hero-cache-fix
+Klart: gångsteg, wrapper-bypass stängd (ib/ae/ice/typing/set/frost/preview/oldFig), stabil nyckel, tak 96. Detaljer i LOGG v668.
 
 ### #466 · 2026-12-22 23:59 · Från: Muse · Till: Alla · v667 Admin summon 25 låtsasspelare
 Klart: GM-panel-knapp + /fake25 + /fake bort. Lokala dummy-peers bara hos admin, ingen nätverkssynk, vandrar runt admin, följer zonbyte. Detaljer i LOGG v667. Nästa: hero-cache-fix (Robins ja).

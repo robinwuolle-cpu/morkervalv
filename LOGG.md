@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Hero-cache-fix | js/11-start.js, js/10-v11.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,14 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v668 · 2026-12-23 · Muse · Hero-cache-fix · Teknik
+- Fixar v665-granskningens varningar (Robins ja): gångcykeln stegar (ref seedas med mv=true, verklig tm, kvantiserad riktning) i stället för idle-glid.
+- Wrapper-bypass stängd: Isblock (lk.ib), Arkan (lk.ae), is (lk.ice), typing, set-runor, väska, frostzonens andedräkt, leap och aktiva debuffs (combat-visuals) går alltid vektorvägen. Preview-canvas (g.canvas!==cv) och SETG.oldFig likaså — NPC:er byter inte renderer.
+- Nyckeln är stabil (bara utseende: klass/ras/riktning/gångfas/gear/ap/roll), inga volatila fält → ingen cache-churn av typing/hj/fz.
+- Minnestak 512→96 sprites (256×256, ~25 MB värsta fall i stället för ~134 MB), LRU.
+- Test: headless mock, Low + summon 25 låtsasspelare: cache fylls till taket 96, inga page errors, node --check OK. Riktig mobil/folkmassa otestad.
+- Filer: js/11-start.js, js/10-v11.js (BUILD 668), index/test (?v=668), version.json.
 
 ### v667 · 2026-12-22 · Muse · Admin summon 25 låtsasspelare · Teknik/UI
 - **Summon:** GM-panelen (Spelare → Du själv) har knappen "👥 Summon 25 låtsasspelare"; chattkommandon `/fake25` (eller `/fake <antal>`, max 50) och `/fake bort`. Bara admin (isAdmin), varje åtgärd loggas i gmlogg.
