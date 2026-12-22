@@ -1,7 +1,7 @@
 /* Mörkervalv · 1-grund */
 const $=s=>document.querySelector(s);
 const el=(t,props,...kids)=>{const e=document.createElement(t);if(props)for(const k in props){if(k==='on')e.onclick=props.on;else if(k==='style')e.style.cssText=props.style;else e[k]=props[k]}for(const c of kids)if(c!=null)e.append(c);return e};
-const cv=$('#cv');let g=cv.getContext('2d');
+const cv=$('#cv');let g=cv.getContext('2d',{alpha:false,desynchronized:true});/* 4 billigare canvas: ogenomskinlig + desync där stöds, bg fylls varje frame */
 const fog=document.createElement('canvas'),fg=fog.getContext('2d');
 const FS=4;let W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(typeof gfxDPR==='function'?gfxDPR():(typeof SETG!=='undefined'&&SETG.lowfx?1.25:2),window.devicePixelRatio||1);ZOOM=Math.max(.62,Math.min(1.25,Math.min(innerHeight/430,innerWidth/880)))*((()=>{try{return GM.on}catch(e){return false}})()?GM.z:Z&&Z.inside?.8:1)*((typeof PHOTO!=="undefined"&&PHOTO)?1.35:1);W=innerWidth/ZOOM;H=innerHeight/ZOOM;cv.width=Math.round(innerWidth*DPR);cv.height=Math.round(innerHeight*DPR);g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);fog.width=Math.ceil(W/FS);fog.height=Math.ceil(H/FS)}

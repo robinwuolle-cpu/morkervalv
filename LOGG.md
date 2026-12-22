@@ -53,6 +53,14 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v665 · 2026-12-22 · Muse · Förbättringar 2+3+4 · Teknik/UI
+- **2 Hero sprite-cache:** enkla tillstånd (stå/gå) för spelare/peers/NPC/botar cachas per utseende/riktning/gångfas på svag/termisk enhet, cache 512. Komplexa poser/mounts/spells och High/Ultra vektor som förut.
+- **3 Byggnads-/väggcache:** wallTile cachas per zon/variant/granne/natt (256) och blitas i radloopen, djupordning behållen.
+- **4 Billigare canvas:** alpha:false + desynchronized:true på huvudcanvasen.
+- Fixar från granskning av v664: prestandamätaren ritas nu faktiskt (v7Screen var no-op), grafikläge-etiketten härleds ur fxm/bsp (Anpassad vid manuell ändring), a11y-knappregeln scopad till paneler, färgblinda färger även inre fyllning/TEL/raid-AoE.
+- Test: headless mobilvy mock i spel: heroCache 5, wallCache 26, preset sval, perfText med värden, inga page errors, node --check OK. Riktig mobil/folkmassa otestad.
+- Filer: js/5-grafik.js, js/11-start.js, js/1-grund.js, js/partiklar.js, js/3-strid.js, js/9-v10.js, index/test, version.json.
+
 ### v664 · 2026-12-22 · Muse · Förbättringar 1+8+9 · Teknik/UI
 - **1 Prestandamätare:** logik/ritning/HUD/nätverk ms + termisk/DPR i FPS-raden (Inställningar → Prestandamätare). Bara mätning.
 - **8 Grafikläge Sval/Balanserad/Max:** Sval=Low+30fps, Balanserad=Auto+termisk regulator, Max=Ultra låst.

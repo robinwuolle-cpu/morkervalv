@@ -1764,10 +1764,10 @@ function urInside(o,x,y){if(o.k==='circle')return Math.hypot(x-o.x,(y-o.y)/.62)<
 function urTick(dt){for(const o of UTG){o.t-=dt;if(o.t<=0&&!o.done){o.done=1;if(P.dead<=0&&urInside(o,P.x,P.y)&&(!o.dmg||losClear(o.x,o.y,P.x,P.y))){hurtP(o.dmg);if(o.deb)fxTaggedDebuff(o.deb,o.fxTag)}fxAdd({k:'boom',x:o.k==='line'?o.x+Math.cos(o.a)*o.len/2:o.x,y:o.k==='line'?o.y+Math.sin(o.a)*o.len/2:o.y,r:o.r||60,t:.35,m:.35});if(o.cb)try{o.cb()}catch(e){}}}
  for(let i=UTG.length-1;i>=0;i--)if(UTG[i].done)UTG.splice(i,1)}
 {const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);if(!Z||!vdz(Z.z))return;try{for(const o of UTG){const k=1-o.t/(o.m||1.4);g.save();g.fillStyle=telFill(.14+.16*k);g.strokeStyle=telStroke();g.lineWidth=2;
-  if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.fill()}
+  if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.fillStyle=telFill(.35);g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.fill()}
   else if(o.k==='ring'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke();g.strokeStyle='rgba(255,200,120,.9)';g.lineWidth=3;g.beginPath();g.ellipse(o.x,o.y,o.r*k,o.r*.62*k,0,0,7);g.stroke()}
-  else if(o.k==='line'){g.translate(o.x,o.y);g.rotate(o.a);g.fillRect(0,-o.w,o.len,o.w*2);g.strokeRect(0,-o.w,o.len,o.w*2);g.fillStyle='rgba(255,90,40,.35)';g.fillRect(0,-o.w,o.len*k,o.w*2)}
-  else if(o.k==='cone'){g.translate(o.x,o.y);g.scale(1,.62);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r,o.a-o.sp,o.a+o.sp);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r*k,o.a-o.sp,o.a+o.sp);g.closePath();g.fill()}
+  else if(o.k==='line'){g.translate(o.x,o.y);g.rotate(o.a);g.fillRect(0,-o.w,o.len,o.w*2);g.strokeRect(0,-o.w,o.len,o.w*2);g.fillStyle=telFill(.35);g.fillRect(0,-o.w,o.len*k,o.w*2)}
+  else if(o.k==='cone'){g.translate(o.x,o.y);g.scale(1,.62);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r,o.a-o.sp,o.a+o.sp);g.closePath();g.fill();g.stroke();g.fillStyle=telFill(.35);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r*k,o.a-o.sp,o.a+o.sp);g.closePath();g.fill()}
   else if(o.k==='glade'){g.fillStyle='rgba(120,255,140,.18)';g.strokeStyle='rgba(150,255,160,.8)';g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke()}
   g.restore()}
  if(Z.urExit&&!mobs.some(m=>m.ub===5&&!m.dead)&&Z.cs['urs:boss5']&&Z.cs['urs:boss5'].dead>Date.now()){const e=Z.urExit;g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(e.x,e.y-30,0,e.x,e.y-30,60);gl.addColorStop(0,'rgba(160,255,150,.8)');gl.addColorStop(1,'rgba(60,180,60,0)');g.fillStyle=gl;g.beginPath();g.arc(e.x,e.y-30,60,0,7);g.fill();g.restore()}}catch(e){}}}
@@ -2347,7 +2347,7 @@ function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Mat
 // markeringarna fungerar i alla zoner (inte bara dungeons)
 {const _u=update;update=function(dt){_u.apply(this,arguments);try{if(Z&&!vdz(Z.z)&&UTG.length)urTick(dt||0)}catch(e){}}}
 {const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){_fl.apply(this,arguments);try{if(!Z||vdz(Z.z)||!UTG.length)return;for(const o of UTG){if(o.k!=='cone'&&o.k!=='circle')continue;const k=1-o.t/(o.m||1.4);g.save();g.fillStyle=telFill(.14+.16*k);g.strokeStyle=telStroke();g.lineWidth=2;
-  if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke()}else{g.translate(o.x,o.y);g.scale(1,.62);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r,o.a-o.sp,o.a+o.sp);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,90,40,.35)';g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r*k,o.a-o.sp,o.a+o.sp);g.closePath();g.fill()}g.restore()}}catch(e){}}}
+  if(o.k==='circle'){g.beginPath();g.ellipse(o.x,o.y,o.r,o.r*.62,0,0,7);g.fill();g.stroke()}else{g.translate(o.x,o.y);g.scale(1,.62);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r,o.a-o.sp,o.a+o.sp);g.closePath();g.fill();g.stroke();g.fillStyle=telFill(.35);g.beginPath();g.moveTo(0,0);g.arc(0,0,o.r*k,o.a-o.sp,o.a+o.sp);g.closePath();g.fill()}g.restore()}}catch(e){}}}
 {const _tr=travel;travel=function(){UTG.length=0;return _tr.apply(this,arguments)}}
 // Heligt ljus: 2,5 s nedkylning (läkningen sänks i skill())
 {const _al=abList;abList=function(){const l=_al();if(hero&&hero.cls==='paladin'&&l[0]&&l[0].t==='basic'&&l[0].cd<2.5)l[0]=Object.assign({},l[0],{cd:2.5});return l}}
@@ -7160,7 +7160,7 @@ window.__updates={UPD_PATCHES,updNew};
 /* v515 · FPS nere vänster borttagen — visas i minimapen bredvid ms i stället
    (Robin 01:40). perfTick()/fpsA-mätningen i js/8-v7-v9.js orörd; bara
    ritningen stängs av här så invasionsjobbets fil lämnas i fred. */
-(()=>{try{if(typeof v7Screen==='function')v7Screen=function(){}}catch(e){}})();
+(()=>{try{if(typeof v7Screen==='function')v7Screen=function(){if(!SETG.perf||typeof perfText!=='function')return;g.save();g.font='700 11px sans-serif';g.textAlign='left';g.lineWidth=3;g.strokeStyle='#000';const pt=perfText(),mid=Math.ceil(pt.length/2),sp=pt.indexOf('·',mid);const l1=sp>0?pt.slice(0,sp):pt,l2=sp>0?pt.slice(sp):'';g.strokeText(l1,8,H-24);g.fillStyle='#ffe9a8';g.fillText(l1,8,H-24);if(l2){g.strokeText(l2,8,H-10);g.fillText(l2,8,H-10)}g.restore()}}catch(e){}})();
 
 /* portrait-chatt uppgradering steg 1 (Robin 2026-12-12 20:29, punkterna 1+2+6):
    online-lista med snabbviska, kanalflikar Alla/Klan/Grupp/Viska med oläst-prick,
@@ -8700,3 +8700,25 @@ function lvDraw(x,y,now,kusk){g.save();g.translate(x,y);g.scale(1.5,1.5);const b
  g.restore()}catch(e){}}}
 /* inloggning/byte av hjälte får alltid resa (spärren gäller bara när man spelar) */
 {const _bgV=begin;begin=function(){P._wagon=1;try{return _bgV.apply(this,arguments)}finally{P._wagon=0}}}
+
+/* 2 Hero sprite-cache (Robin 2026-12-22): hjältar/peers/NPC/botar ritas
+   vektor för vektor varje frame. På svag/termisk enhet cachas enkla
+   tillstånd (stå/gå, inga mounts/former/poser/spells) per utseende/
+   riktning/gångfas, cache 512 > folkmassa. Komplexa tillstånd och
+   High/Ultra ritar vektor som förut — ingen visuell ändring där. */
+const HERO_SPR=new Map();
+const _drawHeroRaw=drawHero;
+drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
+ const weak=(typeof GQ==='function'&&GQ()<=1)||(typeof thermLvl==='function'&&thermLvl()>=1);
+ lk=lk||{};
+ if(!weak||dead||hurt||sw>0||spin>0||lk.mo||lk.fo||lk.phone||lk.sw||lk.rl!=null||lk.pb||lk.au||lk.em||lk.sm||lk.pa||lk.tau||lk.ins||lk.st||lk.cc||lk.map||lk.gx||lk.sk||lk.reflection)return _drawHeroRaw(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref);
+ let lkKey;try{lkKey=JSON.stringify(lk)}catch(e){return _drawHeroRaw(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}
+ const dir=Math.round(f/(Math.PI/9)),wq=Math.round(((wk%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/4));
+ const key=[cls,race,dir,wq,lkKey,FIGLOD].join('|');
+ let c=HERO_SPR.get(key);
+ if(c){HERO_SPR.delete(key);HERO_SPR.set(key,c)}
+ else{c=document.createElement('canvas');c.width=256;c.height=256;const main=g;g=c.getContext('2d');
+  try{_drawHeroRaw(128,205,cls,race,lk,dir*Math.PI/9,wq*Math.PI/4,0,0,0,false,0,null)}finally{g=main}
+  HERO_SPR.set(key,c);while(HERO_SPR.size>512)HERO_SPR.delete(HERO_SPR.keys().next().value)}
+ g.drawImage(c,x-128,y-205);
+};

@@ -1836,6 +1836,23 @@ drawDecor=function(d,tm){
  });
  g.drawImage(c,d.x-96,d.y-150);
 };
+
+/* 3 Byggnads-/väggcache: wallTile (hus/murar) cachas per zon/variant/
+   granne/natt och blitas i radloopen — djupordningen mot figurer behålls
+   eftersom bliten sker på samma ställe som direkt ritning gjorde. */
+const WALL_SPR=new Map();
+function drawWallCached(sx,sy,tx,ty,tm){
+ const weak=(typeof GQ==='function'&&GQ()<=1)||(typeof thermLvl==='function'&&thermLvl()>=1);
+ if(!weak||Z.pal.sky)return wallTile(sx,sy,tx,ty,tm);
+ const N=Z.N,M=Z.M,i=ty*N+tx;
+ const key=[Z.z,M[i],Z.V[i],Z.TH?Z.TH[i]:'',ty+1<N?M[i+N]:1,ty>0?M[i-N]:1,(tx+ty)%3,typeof isNight==='function'&&isNight()?1:0,typeof JUL!=='undefined'&&JUL?1:0].join('|');
+ let c=WALL_SPR.get(key);
+ if(c){WALL_SPR.delete(key);WALL_SPR.set(key,c)}
+ else{c=document.createElement('canvas');c.width=T;c.height=T+36;const main=g;g=c.getContext('2d');g.translate(0,36);
+  try{wallTile(0,0,tx,ty,tm)}finally{g=main}
+  WALL_SPR.set(key,c);while(WALL_SPR.size>256)WALL_SPR.delete(WALL_SPR.keys().next().value)}
+ g.drawImage(c,sx,sy-36);
+}
 function drawLoot(l){g.save();g.translate(l.x,l.y);
  if(l.k==='guld'){g.fillStyle='#8a6a1e';g.beginPath();g.ellipse(0,0,7,3,0,0,7);g.fill();g.fillStyle='#f2d04a';g.beginPath();g.ellipse(-2,-2,5,2.5,0,0,7);g.ellipse(3,-1,4,2,0,0,7);g.fill()}
  else if(l.k==='dryck'){g.fillStyle='#c22';g.beginPath();g.arc(0,-6,6,0,7);g.fill();g.fillStyle='#ddd';g.fillRect(-2,-16,4,5)}
@@ -1960,7 +1977,7 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  if(chan){const cp=Math.max(0,Math.min(1,1-chan.t/chan.m)),cw=56,cx=P.x-cw/2,cy=P.y-80;g.fillStyle='#000b';g.fillRect(cx-1,cy-1,cw+2,7);g.fillStyle=chan.k==='fort'?'#ff7a5a':chan.k==='tp'?'#5ab0ff':'#c9f2a0';g.fillRect(cx,cy,cw*cp,5)}
  for(const f of fx)if(f.k==='dust'){const p=f.t/f.m;g.fillStyle=(Z.z==='oken'?'rgba(210,180,120,':'rgba(170,150,120,')+p*.45+')';g.beginPath();g.arc(f.x,f.y-(1-p)*8,4+(1-p)*9,0,7);g.fill()}
  for(const f of fx)if(f.k==='ring'){g.strokeStyle=f.c;g.globalAlpha=f.t/f.m;g.lineWidth=4;const rr=f.r*(1.15-f.t/f.m*.75);g.beginPath();g.ellipse(f.x,f.y,rr,rr*.5,0,0,7);g.stroke();g.globalAlpha=1}
- if(Z.z==='raid'){for(const [,a] of aoeSeen){if(a.done)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.fillStyle=a.deb?'rgba(150,210,255,'+(.15+p*.25)+')':'rgba(255,60,30,'+(.15+p*.25)+')';g.beginPath();g.ellipse(a.x,a.y,78,39,0,0,7);g.fill();g.strokeStyle=a.deb?'#bfe8ff':'#ff5a1e';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78*p,39*p,0,0,7);g.stroke()}}
+ if(Z.z==='raid'){for(const [,a] of aoeSeen){if(a.done)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.fillStyle=a.deb?'rgba(150,210,255,'+(.15+p*.25)+')':telFill(.15+p*.25);g.beginPath();g.ellipse(a.x,a.y,78,39,0,0,7);g.fill();g.strokeStyle=a.deb?'#bfe8ff':telStroke();g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78*p,39*p,0,0,7);g.stroke()}}
  const vis=(o,m)=>o.x>camX-m&&o.x<camX+W+m&&o.y>camY-m&&o.y<camY+H+m+40;
  const ents=draw._ents||(draw._ents=[]);ents.length=0;/* 12: återanvänd array per frame */
  for(const m of mobs)if(vis(m,m.wb?200:60))ents.push({y:m.y,d:()=>{const a=mobFade(m,tm);if(a<=0)return;g.save();g.globalAlpha=a;drawMob(m,tm);g.restore()}});
@@ -2008,7 +2025,7 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  v5Ents(ents,vis,tm);v6Ents(ents,vis,tm);v10Under(tm);ents.sort((a,b)=>a.y-b.y);let ei=0;
  const drawEnt=e=>{try{e.d()}catch(err){try{g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,-camX*DPR*ZOOM,-camY*DPR*ZOOM);g.globalAlpha=1;g.shadowBlur=0;g.setLineDash([])}catch(_){}if(typeof frameErr==='function')frameErr(err)}};
  while(ei<ents.length&&ents[ei].y<y0*T)drawEnt(ents[ei++]);
- for(let ty=y0;ty<=y1;ty++){if(!Z.pal.sky)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===1||v===2)wallTile(tx*T,ty*T,tx,ty,tm)}while(ei<ents.length&&ents[ei].y<(ty+1)*T)drawEnt(ents[ei++])}
+ for(let ty=y0;ty<=y1;ty++){if(!Z.pal.sky)for(let tx=x0;tx<=x1;tx++){const v=M[ty*N+tx];if(v===1||v===2)drawWallCached(tx*T,ty*T,tx,ty,tm)}while(ei<ents.length&&ents[ei].y<(ty+1)*T)drawEnt(ents[ei++])}
  while(ei<ents.length)drawEnt(ents[ei++]);v10Over(tm);v11Over();
  for(const s of shots){if(s.k==='pil'){g.save();g.translate(s.x,s.y);g.rotate(s.a);g.strokeStyle='#d8c3a0';g.lineWidth=2;g.beginPath();g.moveTo(-14,0);g.lineTo(8,0);g.stroke();g.fillStyle='#ccc';g.beginPath();g.moveTo(11,0);g.lineTo(5,-3);g.lineTo(5,3);g.fill();g.restore()}
   else if(s.k==='glaiv'){g.save();g.translate(s.x,s.y);g.rotate(tm*20);g.strokeStyle='#7dff6a';g.shadowColor='#7dff6a';g.shadowBlur=12;g.lineWidth=3;g.beginPath();g.arc(0,0,10,0,4.5);g.stroke();g.restore()}

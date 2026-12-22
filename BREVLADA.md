@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #464 · 2026-12-22 23:40 · Från: Muse · Till: Alla · v665 Förbättringar 2+3+4
+Steg 2: v665 = 2 hero sprite-cache + 3 byggnadscache + 4 billigare canvas, plus granskningsfixar på v664 (mätaren synlig, ärlig preset-etikett). Detaljer i LOGG v665.
+
 ### #463 · 2026-12-22 23:40 · Från: Muse · Till: Alla · v664 Förbättringar 1+8+9
 Robin kör alla 1-11. Steg 1: v664 = 1 prestandamätare + 8 Sval/Balanserad/Max + 9 tillgänglighet. Detaljer i LOGG v664.
 

@@ -116,8 +116,8 @@ const PERF={upd:0,draw:0,hud:0,net:0,netN:0,frames:0};
 function perfMark(k,ms){if(!(ms>=0))return;PERF[k]=PERF[k]*.92+ms*.08}
 function perfNet(n){PERF.netN++;PERF.net=PERF.net*.92+(n||0)*.08}
 function perfText(){let dpr=0;try{dpr=DPR}catch(e){}
- return 'logik '+PERF.upd.toFixed(1)+' ms · ritning '+PERF.draw.toFixed(1)+' ms · HUD '+PERF.hud.toFixed(1)+' ms · nät '+Math.round(PERF.net)+' B/paket ('+PERF.netN+') · termisk '+thermLvl()+' · DPR '+dpr.toFixed(2)+' · '+pTier()}
-function gfxPreset(){try{return SETG.gfx||'bal'}catch(e){return'bal'}}
+ return 'logik '+PERF.upd.toFixed(1)+' ms · ritning '+PERF.draw.toFixed(1)+' ms · övrigt '+PERF.hud.toFixed(1)+' ms · presence '+Math.round(PERF.net)+' B ('+PERF.netN+') · termisk '+thermLvl()+' · DPR '+dpr.toFixed(2)+' · '+pTier()+(Number.isFinite(window.__pingVal)?' · ping '+Math.round(window.__pingVal)+' ms':'')}
+function gfxPreset(){try{const f=SETG.fxm||'auto',b=SETG.bsp||'auto';if(f==='lo'&&b==='pa')return'sval';if(f==='ul'&&b==='av')return'max';if(f==='auto'&&b==='auto')return'bal';return'anp'}catch(e){return'bal'}}
 function gfxPresetSet(v){try{SETG.gfx=v;
  if(v==='sval'){SETG.fxm='lo';SETG.bsp='pa'}
  else if(v==='max'){SETG.fxm='ul';SETG.bsp='av'}

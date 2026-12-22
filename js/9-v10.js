@@ -67,7 +67,7 @@ function telTick(dt){if(!TEL.length)return;for(const t of TEL){if(t.src&&!t.src.
   if(t.k==='line'){const dx=P.x-t.x,dy=P.y-t.y,ca=Math.cos(t.a),sa=Math.sin(t.a),al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);hit=al>-10&&al<t.len&&pe<t.w/2+P.r;fxAdd({k:'beam',x1:t.x,y1:t.y-10,x2:t.x+ca*t.len,y2:t.y+sa*t.len-10,c:'#ff5a3a',t:.35,m:.35})}
   else{hit=Math.hypot(P.x-t.x,P.y-t.y)<t.r+(t.k==='pool'?P.r*.5:0);fxAdd({k:'boom',x:t.x,y:t.y,r:t.r,c:t.k==='nova'?'frost':undefined,t:.4,m:.4})}
   if(hit&&P.dead<=0&&losClear(t.x,t.y,P.x,P.y))hurtP(t.dmg)}}TEL=TEL.filter(t=>t.t>-.05)}
-function drawTel(){for(const t of TEL){if(t.done)continue;const p=Math.min(1,1-t.t/t.m);g.save();g.fillStyle=t.c;g.strokeStyle=t.c;g.lineWidth=2;
+function drawTel(){for(const t of TEL){if(t.done)continue;const p=Math.min(1,1-t.t/t.m);g.save();const tc=(typeof SETG!=='undefined'&&SETG.cb)?'#0072b2':t.c;g.fillStyle=tc;g.strokeStyle=(typeof SETG!=='undefined'&&SETG.cb)?'#f0e442':t.c;g.lineWidth=2;
  if(t.k==='line'){g.translate(t.x,t.y);g.rotate(t.a);g.globalAlpha=.16;g.fillRect(0,-t.w/2,t.len,t.w);g.globalAlpha=.45;g.fillRect(0,-t.w/2,t.len*p,t.w);g.globalAlpha=.85;g.strokeRect(0,-t.w/2,t.len,t.w)}
  else{g.globalAlpha=.14;g.beginPath();g.arc(t.x,t.y,t.r,0,7);g.fill();g.globalAlpha=.85;g.stroke();g.globalAlpha=.38;g.beginPath();g.arc(t.x,t.y,t.r*p,0,7);g.fill()}g.restore()}}
 /* ---------- 9 skyttar och helare ---------- */
