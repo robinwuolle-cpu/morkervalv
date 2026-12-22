@@ -95,7 +95,12 @@ function floorTile(sx,sy,tx,ty){const v=Z.V[ty*Z.N+tx];let p=Z.pal,z=Z.z;if(Z.TH
  else if(z==='raid'){if((tx+ty)%5===0){g.strokeStyle='#c45cff33';g.lineWidth=1.5;g.beginPath();g.arc(sx+24,sy+24,9,0,7);g.stroke()}}
  else{if(v===3){g.strokeStyle='#17110f';g.lineWidth=1.5;g.beginPath();g.moveTo(sx+8,sy+12);g.lineTo(sx+20,sy+22);g.lineTo(sx+18,sy+34);g.stroke()}
   if(v===2&&(tx+ty)%3===0){g.fillStyle='#4a423a';g.fillRect(sx+30,sy+28,7,2);g.beginPath();g.arc(sx+30,sy+29,2,0,7);g.arc(sx+37,sy+29,2,0,7);g.fill()}}}
-function waterTile(sx,sy,tx,ty,tm){const city=Z.z==='stad';g.fillStyle=city?'#387d89':(Z.canal&&Z.canal.has(ty*Z.N+tx))?'#1f4a5a':(Z.pal.wat||'#1f4a5a');g.fillRect(sx,sy,T,T);if(Z.z==='trask')marshBank(sx,sy,tx,ty);g.strokeStyle=city?'#d8fbf474':Z.z==='trask'?'#9cb9a72c':'#ffffff22';g.lineWidth=1.5;const o=Math.sin(tm*1.6+tx*.7+ty*1.3)*5;g.beginPath();g.moveTo(sx+6,sy+16+o);g.quadraticCurveTo(sx+18,sy+12+o,sx+30,sy+16+o);g.moveTo(sx+18,sy+34-o);g.quadraticCurveTo(sx+30,sy+30-o,sx+42,sy+34-o);g.stroke()}
+function waterTile(sx,sy,tx,ty,tm){const city=Z.z==='stad';g.fillStyle=city?'#387d89':(Z.canal&&Z.canal.has(ty*Z.N+tx))?'#1f4a5a':(Z.pal.wat||'#1f4a5a');g.fillRect(sx,sy,T,T);if(Z.z==='trask')marshBank(sx,sy,tx,ty);/* 5: vågorna är per-ruta-strokes; på Low/Medium en våg, termisk>=2 inga,
+   och fasen kvantiseras till 15 Hz så samma ruta inte räknas om varje frame */
+ const _wq=typeof GQ==='function'?GQ():2,_wt=typeof thermLvl==='function'?thermLvl():0;
+ if(_wt>=2)return;g.strokeStyle=city?'#d8fbf474':Z.z==='trask'?'#9cb9a72c':'#ffffff22';g.lineWidth=1.5;
+ const o=Math.sin(Math.floor(tm*15)/15*1.6+tx*.7+ty*1.3)*5;g.beginPath();g.moveTo(sx+6,sy+16+o);g.quadraticCurveTo(sx+18,sy+12+o,sx+30,sy+16+o);
+ if(_wq>=2){g.moveTo(sx+18,sy+34-o);g.quadraticCurveTo(sx+30,sy+30-o,sx+42,sy+34-o)}g.stroke()}
 function wallTile(sx,sy,tx,ty,tm){const N=Z.N,M=Z.M,i=ty*N+tx,v=Z.V[i],p=Z.TH?(PAL[GTH[Z.TH[i]]]||Z.pal):Z.z==='stad'?cityWalls:Z.pal,house=M[i]===2,bv=ty+1<N?M[i+N]:1,below=bv===1||bv===2,av=ty>0?M[i-N]:1,above=av===1||av===2;
  if(p.sky){g.fillStyle=(tx+ty)%2?'#ece8ff':'#e6e1fb';g.fillRect(sx,sy,T,T);if(v===0){g.fillStyle='#ffffffcc';g.beginPath();g.arc(sx+16+Math.sin(tm*.3+tx)*6,sy+24,12,0,7);g.arc(sx+30+Math.sin(tm*.3+tx)*6,sy+22,10,0,7);g.fill()}if(!below){g.fillStyle='#8a7fb0';g.fillRect(sx,sy+T-6,T,6)}return}
  if(!below){g.fillStyle=house?(Z.z==='stad'?'#eddbbd':'#4a3a2e'):p.face;g.fillRect(sx,sy+T-(house?30:18),T,house?30:18);g.fillStyle='#00000055';g.fillRect(sx,sy+T-4,T,4);
@@ -1787,6 +1792,50 @@ function drawMob(m,tm){if(m.ev)invSmoke(m.x,m.y,m.r*1.6,tm);if(m.wb){drawDragon(
   g.fillStyle='#ffd34d';g.shadowColor='#ff8a1e';g.shadowBlur=6;g.fillRect(-5,-39,3,2);g.fillRect(2,-39,3,2);g.shadowBlur=0;g.strokeStyle='#5a0710';g.lineWidth=3;g.beginPath();g.moveTo(-L*10,-16);g.quadraticCurveTo(-L*22,-14+w*4,-L*20,-28);g.stroke()}
  if(m.rare&&!m.raidb){g.fillStyle='#ffcf3a';g.beginPath();g.moveTo(-6,-58);g.lineTo(-3,-64);g.lineTo(0,-59);g.lineTo(3,-64);g.lineTo(6,-58);g.fill()}
  g.restore()}
+/* 3 Sprite-cache figurer + 4 statiskt dekorlager (Robin 2026-12-22):
+   på Low/Medium eller termisk>=1 ritas monster/dekor en gång till
+   offscreen-canvas per utseende/riktning/gångfas (kvantiserad) och
+   blitas sedan. Cache 256 resp. 192 — större än max synliga figurer
+   (monster-tak 32) så folkmassor aldrig bygger om varje frame.
+   High/Ultra ritar vektor som förut. Hjälte/peers (1+få) orörda. */
+const MOB_SPR=new Map(),DEC_SPR=new Map();
+function _sprGet(map,key,w,h,render){
+ let c=map.get(key);
+ if(c){map.delete(key);map.set(key,c);return c}
+ c=document.createElement('canvas');c.width=w;c.height=h;
+ const main=g;g=c.getContext('2d');try{render()}finally{g=main}
+ map.set(key,c);while(map.size>(map===MOB_SPR?256:192))map.delete(map.keys().next().value);
+ return c;
+}
+const _drawMobRaw=drawMob;
+drawMob=function(m,tm){
+ const weak=(typeof GQ==='function'&&GQ()<=1)||(typeof thermLvl==='function'&&thermLvl()>=1);
+ if(!weak||m.wb||m.ev||m.r>40)return _drawMobRaw(m,tm);
+ const b=MT[m.t],col=m.tint||(m.raidb?['#e8e1cf','#bfe8ff','#8a5acf','#b3122a'][m.st||0]:b.col);
+ const ang=Math.atan2(faceY(m)-m.y,faceX(m)-m.x),dir=Math.round(ang/(Math.PI/9));
+ const wq=Math.round(Math.sin(tm*7+m.ph)*2)/2; /* gångfas 5 lägen */
+ const key=[m.t,col,m.hit>0?1:0,m.rare?1:0,m.el?1:0,m.boss?1:0,m.raidb?1:0,m.st||0,dir,wq,Math.round(m.r/4),m.db&&(m.db.freeze||m.db.stun)?1:0,FIGLOD,typeof SETG!=='undefined'&&SETG.oldFig?1:0].join('|');
+ const c=_sprGet(MOB_SPR,key,192,192,()=>{
+  const a=dir*Math.PI/9,clone=Object.assign({},m,{x:96,y:140,aggro:1,tgx:96+Math.cos(a)*100,tgy:140+Math.sin(a)*100,lunge:0});
+  const tmQ=(Math.asin(Math.max(-1,Math.min(1,wq)))-m.ph)/7;
+  _drawMobRaw(clone,tmQ);
+ });
+ const lg=m.lunge>0?Math.cos(dir*Math.PI/9)*6:0;
+ g.drawImage(c,m.x-96+lg,m.y-140+(m.lunge>0?Math.sin(dir*Math.PI/9)*2.7:0));
+};
+const _drawDecorRaw=drawDecor;
+drawDecor=function(d,tm){
+ const weak=(typeof GQ==='function'&&GQ()<=1)||(typeof thermLvl==='function'&&thermLvl()>=1);
+ if(!weak)return _drawDecorRaw(d,tm);
+ const sway=Math.round(Math.sin(tm*1.2+d.ph)*2)/2;
+ const key=[d.k,Math.round((d.s||1)*4),Z.z,sway].join('|');
+ const c=_sprGet(DEC_SPR,key,192,192,()=>{
+  const clone=Object.assign({},d,{x:96,y:150});
+  const tmQ=(Math.asin(Math.max(-1,Math.min(1,sway)))-d.ph)/1.2;
+  _drawDecorRaw(clone,tmQ);
+ });
+ g.drawImage(c,d.x-96,d.y-150);
+};
 function drawLoot(l){g.save();g.translate(l.x,l.y);
  if(l.k==='guld'){g.fillStyle='#8a6a1e';g.beginPath();g.ellipse(0,0,7,3,0,0,7);g.fill();g.fillStyle='#f2d04a';g.beginPath();g.ellipse(-2,-2,5,2.5,0,0,7);g.ellipse(3,-1,4,2,0,0,7);g.fill()}
  else if(l.k==='dryck'){g.fillStyle='#c22';g.beginPath();g.arc(0,-6,6,0,7);g.fill();g.fillStyle='#ddd';g.fillRect(-2,-16,4,5)}

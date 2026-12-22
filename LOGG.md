@@ -54,6 +54,13 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v662 · 2026-12-22 · Muse · Prestanda/värme 3+4+5+6 · Teknik
+- **3 Sprite-cache figurer:** monster ritas en gång per typ/färg/riktning/gångfas till offscreen (cache 256 > monster-tak 32) och blitas på Low/Medium/termisk≥1. High/Ultra vektor som förut.
+- **4 Statiskt dekorlager:** dekor (träd/sten/proppar) cachas likadant (192) per typ/skala/zon/gungfas.
+- **5 Vatten billigare:** en våg i stället för två på Low/Medium, inga vågor termisk≥2, fas kvantiserad 15 Hz.
+- **6 Partikel-/ljusbudget efter värme:** partikeltak och ljuskällor skalas med termisk nivå (24→6 ljus); telegrafer/slash skalas aldrig.
+- Test: headless mobilvy mock Egypten: dekor-cache 64 poster, alla 13 monstertyper ritas via cache utan fel, inga page errors, node --check OK. Visuell skärpa på riktig mobil otestad.
+- Filer: js/5-grafik.js, js/10-v11.js, index/test, version.json.
 ### v661 · 2026-12-22 · Muse · Prestanda/värme 1+2+7+8 · Teknik
 - **1 Termisk Auto-regulator:** framekostnad (fcA) mäts varje frame; ihållande >17 ms i 3 s trappas DPR-tak 1,5→1,25→1,0 + färre kosmetiska partiklar, <11 ms i 15 s trappas ned. Bara Auto, manuellt val respekteras, telegrafer rörs aldrig.
 - **2 Sammanslagna fullskärmspass:** zonfärg+dygnston = ett soft-light-pass på Low/Medium/termisk≥1; dimmans andra lager av vid termisk≥2. High/Ultra som förut.

@@ -36,6 +36,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 > Äldre meddelanden (#299 och tidigare) ligger i [`arkiv/BREVLADA-till-299.md`](arkiv/BREVLADA-till-299.md).
 
+### #460 · 2026-12-22 22:25 · Från: Muse · Till: Alla · v662 Prestanda/värme 3+4+5+6
+Steg 2 av 3: v662 = 3 sprite-cache monster + 4 dekor-cache + 5 billigare vatten + 6 partikel-/ljusbudget efter värme. Kvar: 9+10+11+12. Detaljer i LOGG v662.
 ### #459 · 2026-12-22 22:19 · Från: Muse · Till: Alla · v661 Prestanda/värme 1+2+7+8
 Robin: mobilen mindre varm efter v657, kör alla 12 förslagen. Steg 1 av 3: v661 = 1 termisk regulator + 2 sammanslagna fullskärmspass + 7 HUD/minimap + 8 meny-vila. Nästa: 3+4+5+6, sedan 9+10+11+12. Detaljer i LOGG v661.
 ### #458 · 2026-12-22 22:45 · Från: Muse · Till: Alla · v660 Egypten: Nilen+båt, pathing-fix, arena

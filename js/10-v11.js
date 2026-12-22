@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=661;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=662;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3722,8 +3722,8 @@ function gRed(){const w=Math.round(W),h=Math.round(H);if(GFX.redC&&GFX.redC.widt
 function gGrain(){if(GFX.grainC)return GFX.grainC;const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),d=x.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=120+Math.random()*100;d.data[i]=v;d.data[i+1]=v*.85;d.data[i+2]=v*.6;d.data[i+3]=40}x.putImageData(d,0,0);return GFX.grainC=s}
 
 /* ---------- partiklar ---------- */
-function gP(o){const q=GQ();/* slash/ring/rune/plus = vapen-/spelläsbarhet, skalas aldrig; övrig dekor följer partikelnivån */if(o.k!=='slash'&&o.k!=='ring'&&o.k!=='rune'&&o.k!=='plus'&&!pKeep())return;if(GFX.wp.length>=(GCAP[q]||110))return;const p=poolGet('wp');p.vx=0;p.vy=0;p.g=0;p.t=.6;p.m=.6;p.s=3;p.c='#fff';p.k='dot';p.r=0;p.vr=0;p.lt=0;Object.assign(p,o);GFX.wp.push(p)}
-function gLight(x,y,r,c,a){const o=poolGet('lights');o.x=x;o.y=y;o.r=r;o.c=c;o.a=a;GFX.lights.push(o)}
+function gP(o){const q=GQ();/* slash/ring/rune/plus = vapen-/spelläsbarhet, skalas aldrig; övrig dekor följer partikelnivån */if(o.k!=='slash'&&o.k!=='ring'&&o.k!=='rune'&&o.k!=='plus'&&!pKeep())return;if(GFX.wp.length>=Math.round((GCAP[q]||110)*[1,.7,.45,.25][typeof thermLvl==='function'?thermLvl():0]))return;/* 6 partikelbudget efter värme */const p=poolGet('wp');p.vx=0;p.vy=0;p.g=0;p.t=.6;p.m=.6;p.s=3;p.c='#fff';p.k='dot';p.r=0;p.vr=0;p.lt=0;Object.assign(p,o);GFX.wp.push(p)}
+function gLight(x,y,r,c,a){if(GFX.lights.length>=[24,16,10,6][typeof thermLvl==='function'?thermLvl():0])return;/* 6 ljusbudget */const o=poolGet('lights');o.x=x;o.y=y;o.r=r;o.c=c;o.a=a;GFX.lights.push(o)}
 function gDec(o){const q=GQ();if(!q)return;if(o.k!=='corpse'&&!pKeep())return;if(GFX.dec.length>(q>=2?60:30))poolRel('dec',GFX.dec.shift());const d=poolGet('dec');d.t=10;d.m=10;d.a=0;d.r=10;Object.assign(d,o);GFX.dec.push(d)}
 function gElFx(x,y,el,n){const E=ELC[el]||ELC.phys,R=Math.random;n=Math.max(1,pCount(n||6));
  for(let i=0;i<n;i++){const a=R()*6.28,sp=40+R()*110;
