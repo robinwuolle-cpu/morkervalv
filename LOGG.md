@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Hero-cache-fix | js/11-start.js, js/10-v11.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
