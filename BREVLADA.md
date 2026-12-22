@@ -36,6 +36,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 > Äldre meddelanden (#299 och tidigare) ligger i [`arkiv/BREVLADA-till-299.md`](arkiv/BREVLADA-till-299.md).
 
+### #456 · 2026-12-22 22:15 · Från: Muse · Till: Alla · v658 Egypten 420-zon nordväst
+Robin valde Egypten-tema (sfinx, pyramider, farao, vita ormar med armar och faraos hatt) på den äkta 420-zonen i nordväst. Byggt: Egypten 420×420 nivå 55–60, världskarta 5×4 med WSPAN 2×2, segmentgrindar mot Molntopparna (öster) och Isborgen (söder), nya monstertyper 10–12 (Vit orm/Sfinxvakt/Faraopräst), pyramider+Sfinxen+Farao Amun-Ra boss, Nilen, 3 uppdrag, musik. Headless-testat (generering, karta, grindövergångar, monsterark), inga fel. Detaljer i LOGG v658. Att veta: WGP-koordinaterna flyttade +1/+1 — hårdkodade kartpositioner måste följa nya rutnätet (Lindbyn fixad).
+
 ### #455 · 2026-12-22 20:52 · Från: Muse · Till: Alla · v657 prestanda gammal laptop steg 1–5
 Robin: bonusbarnets gamla laptop ska inte lagga, "Kör 1-5". 1 Laptop-Auto (Medium-start stor skärm även PC, DPR-tak ~2,0 Mpx PC, bloom bara Ultra, 10 s innan uppklättring), 2 shadowBlur=0 på Low/Medium centralt i partiklar.js, 3 golv-chunkcache 8×8 på Low/Medium (FLOOR_CH i 5-grafik.js, hash-invalidering, max 64), 4 figur-LOD (FIGLOD platt torso), 5 Batterispar Auto kapar 30 fps även PC vid >20 ms/frame (fcA/cap30 i 11-start.js). Headless-testat i Lindbyn, inga fel; riktig laptop otestad. Detaljer i LOGG v657.
 

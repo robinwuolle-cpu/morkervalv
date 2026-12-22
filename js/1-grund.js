@@ -23,27 +23,28 @@ const PAL={
  sjunken:{f:['#16303a','#18343f','#142c36','#1a3742'],w:['#2a5560','#27505a','#2e5a66','#29535e'],top:'#5aa6a6',face:'#10262e',fog:.85,wat:'#1a4a5a'},
  himmel:{f:['#cfc6e8','#d6cdef','#c8bfe2','#ddd5f3'],w:['#8a7fb0','#857aab','#9086b8','#877db0'],top:'#ffffff',face:'#5a4f80',fog:.15,sky:1},
  vulkan:{f:['#2a1210','#2c1311','#281110','#2e1512'],w:['#4a2018','#451d16','#4e231a','#481f17'],top:'#6a2a1a',face:'#1a0806',fog:.82,wat:'#c8400e'},
+ egypt:{f:['#c9a35e','#d2ab66','#c29a54','#d8b26e'],w:['#a87f42','#9f7740','#b0884a','#a37a3e'],top:'#e8c87e',face:'#6a4c22',fog:.22,wat:'#2a7a8a'},
  borg:{f:['#2a3440','#2c3644','#28323e','#2e3846'],w:['#5a6a7a','#566676','#5e6e7e','#586878'],top:'#9fb8cc',face:'#1a2430',fog:.6,wat:'#7fc8f0'},
  dung:{f:['#1a1614','#1c1816','#181412','#1e1a17'],w:['#3a302a','#362d27','#3e342d','#382f29'],top:'#4e4238',face:'#120e0c',fog:.95},
  bg:{f:['#2f3a22','#33402a','#2b361f','#36432c'],w:['#4a4038','#463c34','#4e443b','#483e36'],top:'#6a5c50',face:'#221c18',fog:.3},
  raid:{f:['#1a0f14','#1c1016','#180d12','#1e1118'],w:['#2e1c26','#2b1a24','#311e29','#2d1b25'],top:'#4a2c3c',face:'#140a10',fog:.78}};
-const ZN={stad:'Kronstad',aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:'Dimmyren',oken:'Sandhavet',sjunken:'Djupvikens ruiner',himmel:'Molntopparna',dung1:'Valvets djup · våning 1',dung2:'Valvets djup · våning 2',dung3:'Valvets djup · våning 3',dung4:'Valvets djup · våning 4',dung5:'Valvets djup · våning 5',vulkan:'Eldfjället',borg:'Isborgen',bg:'Slagfältet',raid:'Ärkedemonens sal'};
-const WILD=['aska','frost','helv','trask','oken','sjunken','himmel','vulkan','borg'];
-const ZLV={aska:[1,8],frost:[8,16],helv:[16,28],trask:[28,36],oken:[36,44],sjunken:[44,52],himmel:[52,60],vulkan:[55,60],borg:[58,60]};
-const ZMOB={aska:[0,1,2],frost:[2,4,0],helv:[3,5,1],trask:[6,1,2],oken:[7,5,0],sjunken:[8,2,6],himmel:[9,3,4],dung1:[0,1,2],dung2:[1,2,5],dung3:[3,0,5],dung4:[5,3,8],dung5:[3,5,9],vulkan:[5,3,7],borg:[4,2,8]};
-const ZTIER={aska:0,frost:1,helv:2,trask:2,oken:2,sjunken:2,himmel:2,vulkan:2,borg:2};
+const ZN={stad:'Kronstad',aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:'Dimmyren',oken:'Sandhavet',sjunken:'Djupvikens ruiner',himmel:'Molntopparna',dung1:'Valvets djup · våning 1',dung2:'Valvets djup · våning 2',dung3:'Valvets djup · våning 3',dung4:'Valvets djup · våning 4',dung5:'Valvets djup · våning 5',vulkan:'Eldfjället',borg:'Isborgen',egypt:'Egypten',bg:'Slagfältet',raid:'Ärkedemonens sal'};
+const WILD=['aska','frost','helv','trask','oken','sjunken','himmel','vulkan','borg','egypt'];
+const ZLV={aska:[1,8],frost:[8,16],helv:[16,28],trask:[28,36],oken:[36,44],sjunken:[44,52],himmel:[52,60],vulkan:[55,60],borg:[58,60],egypt:[55,60]};
+const ZMOB={aska:[0,1,2],frost:[2,4,0],helv:[3,5,1],trask:[6,1,2],oken:[7,5,0],sjunken:[8,2,6],himmel:[9,3,4],dung1:[0,1,2],dung2:[1,2,5],dung3:[3,0,5],dung4:[5,3,8],dung5:[3,5,9],vulkan:[5,3,7],borg:[4,2,8],egypt:[10,11,12]};
+const ZTIER={aska:0,frost:1,helv:2,trask:2,oken:2,sjunken:2,himmel:2,vulkan:2,borg:2,egypt:2};
 const NXT={aska:'frost',frost:'helv',helv:'trask',trask:'oken',oken:'sjunken',sjunken:'himmel',himmel:'vulkan',vulkan:'borg'};
 const NXD={aska:[1,0],frost:[0,1],helv:[-1,0],trask:[0,-1],oken:[1,0],sjunken:[0,1],himmel:[-1,0],vulkan:[0,-1]};
-const ZREP={aska:'aska',helv:'aska',trask:'aska',frost:'jagare',oken:'jagare',sjunken:'djup',himmel:'djup',dung1:'djup',dung2:'djup',dung3:'djup',dung4:'djup',dung5:'djup',vulkan:'aska',borg:'jagare'};
-const PCOL={stad:'#e8c46a',aska:'#ff9a4a',frost:'#8fd0ff',helv:'#ff4a3a',trask:'#7ad06a',oken:'#ffcf6a',sjunken:'#4fd0d0',himmel:'#ffffff',dung1:'#c8a070',dung2:'#c8a070',dung3:'#c8a070',dung4:'#c8a070',dung5:'#c8a070',vulkan:'#ff5a1e',borg:'#bfe8ff',bg:'#ff6a6a',raid:'#c45cff'};
+const ZREP={aska:'aska',helv:'aska',trask:'aska',frost:'jagare',oken:'jagare',sjunken:'djup',himmel:'djup',dung1:'djup',dung2:'djup',dung3:'djup',dung4:'djup',dung5:'djup',vulkan:'aska',borg:'jagare',egypt:'djup'};
+const PCOL={stad:'#e8c46a',aska:'#ff9a4a',frost:'#8fd0ff',helv:'#ff4a3a',trask:'#7ad06a',oken:'#ffcf6a',sjunken:'#4fd0d0',himmel:'#ffffff',dung1:'#c8a070',dung2:'#c8a070',dung3:'#c8a070',dung4:'#c8a070',dung5:'#c8a070',vulkan:'#ff5a1e',borg:'#bfe8ff',egypt:'#ffd34d',bg:'#ff6a6a',raid:'#c45cff'};
 const isDung=z=>!!z&&z.startsWith('dung');
 const palOf=z=>PAL[z]||PAL[isDung(z)?'dung':'aska'];
 const ORE=['jarn','silver','mork'],HERB=['lakeort','frostblomma','eldrot'];
 const MATN={jarn:'Järnmalm',silver:'Silvermalm',mork:'Mörkmalm',lakeort:'Läkeört',frostblomma:'Frostblomma',eldrot:'Eldrot',gadda:'Gädda',al:'Träskål',djupfisk:'Djuphavsfisk',lader:'Läder',rubin:'Rubin',safir:'Safir',smaragd:'Smaragd',topas:'Topas',stoft:'Magiskt stoft',kristall:'Magisk kristall',orb:'Legendarisk orb'};
 const GEMS={rubin:{n:'Rubin',k:'dmg',v:8,c:'#ff3b5a'},safir:{n:'Safir',k:'mp',v:25,c:'#3a7aff'},smaragd:{n:'Smaragd',k:'hp',v:35,c:'#3fd07a'},topas:{n:'Topas',k:'def',v:10,c:'#ffcf3a'}};
 const NEEDP=[1,25,60];
-const RARES={aska:['Gamle Benbrytaren','Askvargen Grå'],frost:['Isklo','Frostjätten Hrimm'],helv:['Glödögat','Kedjemästaren'],trask:['Sumpmodern','Den ruttne'],oken:['Sandkungen','Gadd-Ragna'],sjunken:['Tångprästen','Den drunknade kaptenen'],himmel:['Stormfursten','Molnormen'],vulkan:['Magmaherren','Askdraken Vyr'],borg:['Isdrottningen','Den frusne kungen']};
-const DECOR={stad:'barr',aska:'dodtrad',frost:'gran',helv:'sten',trask:'pil',oken:'kaktus',sjunken:'korall',himmel:'kristall',vulkan:'sten',borg:'gran',bg:'barr'};
+const RARES={aska:['Gamle Benbrytaren','Askvargen Grå'],frost:['Isklo','Frostjätten Hrimm'],helv:['Glödögat','Kedjemästaren'],trask:['Sumpmodern','Den ruttne'],oken:['Sandkungen','Gadd-Ragna'],sjunken:['Tångprästen','Den drunknade kaptenen'],himmel:['Stormfursten','Molnormen'],vulkan:['Magmaherren','Askdraken Vyr'],borg:['Isdrottningen','Den frusne kungen'],egypt:['Farao Amun-Ra','Sfinxens väktare']};
+const DECOR={stad:'barr',aska:'dodtrad',frost:'gran',helv:'sten',trask:'pil',oken:'kaktus',sjunken:'korall',himmel:'kristall',vulkan:'sten',borg:'gran',egypt:'palm',bg:'barr'};
 const month=new Date().getMonth(),JUL=month===11,HALLOWEEN=month===9;
 const ZN_N=210,ZS=ZN_N/150,ZA=ZS*ZS,ZLD=68*ZS;
 /* v222 · Färjan: två båtar på fasta rutter längs kartans lila linjer.
@@ -120,9 +121,9 @@ function boatAt(t,bi){const R=BOAT_ROUTES[bi||0];let tt=((t-BOAT_EPOCH)/1000+(R.
    Båtarna möts aldrig (fast fasförskjutning) så filerna krockar inte. */
 {const _ba=boatAt,BL=[-1.2,1.2,0];boatAt=function(t,bi){const s=_ba(t,bi),o=(BL[bi||0]||0)*T;s.x+=o;s.y+=o;return s}}
 function genZone(z){
- const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,bg:1111,raid:1212,raid2:1717,drake:2121,gmo:3131,torn:1818,larena:1919}[z]||1;
+ const seed={stad:7,aska:101,frost:202,helv:303,trask:404,oken:505,sjunken:606,himmel:707,dung1:808,dung2:909,dung3:1010,dung4:1313,dung5:1414,vulkan:1515,borg:1616,egypt:17171,bg:1111,raid:1212,raid2:1717,drake:2121,gmo:3131,torn:1818,larena:1919}[z]||1;
  const R=rng(seed);
- const N=z==='stad'?72:z==='raid'?40:z==='raid2'?64:z==='drake'?56:z==='gmo'?40:z==='torn'||z==='larena'?30:z==='bg'?50:isDung(z)?64:ZN_N,M=new Uint8Array(N*N),V=new Uint8Array(N*N);
+ const N=z==='stad'?72:z==='raid'?40:z==='raid2'?64:z==='drake'?56:z==='gmo'?40:z==='torn'||z==='larena'?30:z==='bg'?50:isDung(z)?64:z==='egypt'?420:ZN_N,M=new Uint8Array(N*N),V=new Uint8Array(N*N);
  const Z={z,N,M,V,pal:palOf(z),torches:[],portals:[],nodes:[],st:[],labels:[],npcs:[],camps:[],cs:{},wps:[],chests:[],decor:[],fish:[],plots:[],C:N/2|0,safe:null};
  for(let i=0;i<N*N;i++)V[i]=R()*4|0;
  const at0=(x,y)=>x<0||y<0||x>=N||y>=N?1:M[y*N+x];
@@ -177,11 +178,11 @@ function genZone(z){
   const lvf=()=>0;addCamps(38,sxT,syT,10,ZMOB[z],lvf,null,4);
   for(let k=0;k<120;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1))Z.torches.push({x:x*T+T/2,y:y*T+4})}
  }else{
-  const C=Z.C,p=palOf(z);cave(z==='oken'?.4:z==='himmel'?.5:.45,4);
-  for(let k=0;k<80*ZA;k++)carve(4+R()*(N-8)|0,4+R()*(N-8)|0,2+R()*4|0);
-  for(let k=0;k<14;k++){let x=C,y=C,a=k*Math.PI/7;for(let s=0;s<95*ZS;s++){a+=(R()-.5)*.6;x+=Math.cos(a);y+=Math.sin(a);carve(Math.round(x),Math.round(y),1)}}
+  const C=Z.C,p=palOf(z),ZA2=z==='egypt'?ZA*4:ZA,ZS2=z==='egypt'?ZS*2:ZS;cave(z==='oken'||z==='egypt'?.4:z==='himmel'?.5:.45,4);
+  for(let k=0;k<80*ZA2;k++)carve(4+R()*(N-8)|0,4+R()*(N-8)|0,2+R()*4|0);
+  for(let k=0;k<14;k++){let x=C,y=C,a=k*Math.PI/7;for(let s=0;s<95*ZS2;s++){a+=(R()-.5)*.6;x+=Math.cos(a);y+=Math.sin(a);carve(Math.round(x),Math.round(y),1)}}
   carve(C,C,7);
-  if(p.wat){for(let k=0;k<30*ZA;k++){const q=floorSpot(12,C,C);if(q)carve(q[0],q[1],2+R()*3|0,3)}}
+  if(p.wat){for(let k=0;k<30*ZA2;k++){const q=floorSpot(12,C,C);if(q)carve(q[0],q[1],2+R()*3|0,3)}}
   const nx=NXT[z];
   if(nx){const [dx,dy]=NXD[z],ex=C+dx*(C-11),ey=C+dy*(C-11);const ns=Math.round(60*ZS);for(let s=0;s<=ns;s++){const t=s/ns;carve(Math.round(C+(ex-C)*t+Math.sin(t*9)*3),Math.round(C+(ey-C)*t+Math.cos(t*7)*3),1)}carve(ex,ey,4);Z.portals.push({...P2(ex+.5,ey+.5),to:nx})}
   Z.portals.push({...P2(C+.5,C-1.5),to:'stad'});
@@ -190,18 +191,29 @@ function genZone(z){
   /* v222 · kanalen: vatten längs färjans rutt (före facklor/noder/fiske/läger så de undviker vattnet) */
   if(BOAT_CANAL[z]){Z.canal=new Set();for(const pts of BOAT_CANAL[z])for(const k of canalTiles(pts,N)){M[k]=3;Z.canal.add(k)}}
   for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.5;Z.torches.push({x:(C+.5+Math.cos(a)*5)*T,y:(C+.5+Math.sin(a)*5)*T,post:1})}
-  if(!p.sky)for(let k=0;k<300*ZA;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1)===1&&Math.hypot(x-C,y-C)>8)Z.torches.push({x:x*T+T/2,y:y*T+4})}
+  if(!p.sky)for(let k=0;k<300*ZA2;k++){const x=1+R()*(N-2)|0,y=1+R()*(N-2)|0;if(!M[y*N+x]&&at0(x,y-1)===1&&Math.hypot(x-C,y-C)>8)Z.torches.push({x:x*T+T/2,y:y*T+4})}
   const tier=ZTIER[z];
-  for(let k=0,tries=0;k<70*ZA&&tries<8000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<10)continue;const ore=k%2===0;Z.nodes.push({x:(x+.5)*T,y:(y+.5)*T,ore,m:ore?ORE[tier]:HERB[tier],tier,cd:0,v:R()*6});k++}
-  if(p.wat)for(let k=0,tries=0;k<14*ZA&&tries<12000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]!==0)continue;if(at0(x+1,y)===3||at0(x-1,y)===3||at0(x,y+1)===3||at0(x,y-1)===3){Z.fish.push({x:(x+.5)*T,y:(y+.5)*T,f:z==='trask'?'al':'djupfisk',cd:0});k++}}
-  const r=ZLV[z];const lvf=(x,y)=>Math.min(r[1],r[0]+Math.floor(Math.min(1,Math.hypot(x-C,y-C)/ZLD)*(r[1]-r[0]+.99)));
-  addCamps(Math.round(170*ZA),C,C,9,ZMOB[z],lvf,RARES[z]);
+  for(let k=0,tries=0;k<70*ZA2&&tries<8000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<10)continue;const ore=k%2===0;Z.nodes.push({x:(x+.5)*T,y:(y+.5)*T,ore,m:ore?ORE[tier]:HERB[tier],tier,cd:0,v:R()*6});k++}
+  if(p.wat)for(let k=0,tries=0;k<14*ZA2&&tries<12000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]!==0)continue;if(at0(x+1,y)===3||at0(x-1,y)===3||at0(x,y+1)===3||at0(x,y-1)===3){Z.fish.push({x:(x+.5)*T,y:(y+.5)*T,f:z==='trask'?'al':'djupfisk',cd:0});k++}}
+  const r=ZLV[z];const lvf=(x,y)=>Math.min(r[1],r[0]+Math.floor(Math.min(1,Math.hypot(x-C,y-C)/(ZLD*(z==='egypt'?2:1)))*(r[1]-r[0]+.99)));
+  addCamps(Math.round(170*ZA2),C,C,9,ZMOB[z],lvf,RARES[z]);
   if(z==='aska'&&JUL){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:krampus',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:3,lv:10,rare:'Krampus',ev:1})}
   if(z==='aska'&&HALLOWEEN){const q=floorSpot(30,C,C);if(q)Z.camps.push({id:'aska:pumpkung',x:(q[0]+.5)*T,y:(q[1]+.5)*T,t:1,lv:12,rare:'Pumpkungen',ev:1})}
-  Z.wps.push({id:z+':0',x:(C+3.5)*T,y:(C+.5)*T,z});for(let i=1;i<5;i++){const q=floorSpot(35*ZS,C,C);if(q)Z.wps.push({id:z+':'+i,x:(q[0]+.5)*T,y:(q[1]+.5)*T,z})}
-  for(let i=0,tries=0;i<9&&tries<9000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<25)continue;let w=0;for(let j=-1;j<=1;j++)for(let k2=-1;k2<=1;k2++)w+=at0(x+k2,y+j)===1;if(w>=5){Z.chests.push({id:z+':c'+i,x:(x+.5)*T,y:(y+.5)*T,lv:lvf(x,y)});i++}}
-  addDecor(Math.round(160*ZA),8,C,C);
-  Z.st.push({k:'qg',...P2(C+3.5,C+3.5),n:{aska:'Spejaren Edda',frost:'Jägaren Halvar',helv:'Demonjägaren Vex',trask:'Häxan Murk',oken:'Karavanledaren Sefa',sjunken:'Dykaren Tor',himmel:'Stormprästen Aira',vulkan:'Smeden Brand',borg:'Riddaren Frej'}[z],zq:z});
+  Z.wps.push({id:z+':0',x:(C+3.5)*T,y:(C+.5)*T,z});for(let i=1;i<(z==='egypt'?11:5);i++){const q=floorSpot(35*ZS2,C,C);if(q)Z.wps.push({id:z+':'+i,x:(q[0]+.5)*T,y:(q[1]+.5)*T,z})}
+  for(let i=0,tries=0;i<(z==='egypt'?30:9)&&tries<27000;tries++){const x=2+R()*(N-4)|0,y=2+R()*(N-4)|0;if(M[y*N+x]||Math.hypot(x-C,y-C)<25)continue;let w=0;for(let j=-1;j<=1;j++)for(let k2=-1;k2<=1;k2++)w+=at0(x+k2,y+j)===1;if(w>=5){Z.chests.push({id:z+':c'+i,x:(x+.5)*T,y:(y+.5)*T,lv:lvf(x,y)});i++}}
+  addDecor(Math.round(160*ZA2),8,C,C);
+  if(z==='egypt'){ /* pyramider + sfinx som landmärken, farao som boss-läger */
+   const pyr=[[70,70,3.2],[120,55,2.4],[55,130,2.6],[330,80,3],[360,300,2.8],[90,340,3.1],[300,360,2.3]];
+   for(const [px,py,ps] of pyr){carve(px,py,Math.round(ps*4));Z.decor.push({x:(px+.5)*T,y:(py+.5)*T,k:'pyramid',s:ps,ph:px});Z.labels.push({x:(px+.5)*T,y:(py-ps*4)*T,t:'Pyramid'})}
+   carve(210,120,10);Z.decor.push({x:210.5*T,y:124*T,k:'sfinx',s:3.4,ph:0});Z.labels.push({x:210.5*T,y:108*T,t:'Sfinxen'});
+   carve(210,300,9);Z.camps.push({id:'egypt:farao',x:210.5*T,y:300.5*T,t:12,lv:62,rare:'Farao Amun-Ra',boss:1});
+   Z.labels.push({x:210.5*T,y:288*T,t:'Faraons tron'});
+   /* Nilen: vattenband genom zonen med fiske */
+   for(let y=8;y<N-8;y++){const nx=Math.round(150+Math.sin(y*.02)*22);for(let dx=-2;dx<=2;dx++)if(M[y*N+nx+dx]!==2)M[y*N+nx+dx]=3;
+    if(y%28===0)Z.fish.push({x:(nx+3.5)*T,y:(y+.5)*T,f:'djupfisk',cd:0})}
+   carve(C,C,7);
+  }
+  Z.st.push({k:'qg',...P2(C+3.5,C+3.5),n:{aska:'Spejaren Edda',frost:'Jägaren Halvar',helv:'Demonjägaren Vex',trask:'Häxan Murk',oken:'Karavanledaren Sefa',sjunken:'Dykaren Tor',himmel:'Stormprästen Aira',vulkan:'Smeden Brand',borg:'Riddaren Frej',egypt:'Översteprästen Kha'}[z],zq:z});
   Z.sx=(C+.5)*T;Z.sy=(C+2.5)*T;Z.safe={x:C+.5,y:C+.5,r:7.5};
  }
  for(let i=0;i<N;i++){M[i]=M[i]===3?1:M[i]||1;M[(N-1)*N+i]=M[(N-1)*N+i]||1;M[i*N]=M[i*N]||1;M[i*N+N-1]=M[i*N+N-1]||1}

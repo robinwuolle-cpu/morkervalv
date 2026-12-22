@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=657;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=658;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1564,10 +1564,13 @@ PANELS.raidd=T2=>{T2.textContent='Raidens väktare';const s=raState()||{df:0,ts:
 {const _wtA=worldTp;worldTp=function(z){if(!isAdmin())return _wtA(z);if(z===Z.z){msg('Du är redan här · klicka på zonkartan för att flytta dig inom zonen');return}closePnl();if(z==='dung1'){P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};travel('dung1',{keepDm:1})}else travel(z);msg('Admin: teleporterade till '+ZN[z])}}
 {const _mapA=PANELS.map;PANELS.map=T2=>{_mapA(T2);try{if(mapTab==='zon'&&Z.exits){const c=pnlB.querySelector('canvas'),x=c&&c.getContext('2d');if(x&&c.width===640){const k=640/Z.N;for(const e of Z.exits){const g2=wGate(Z,e.d),px=(e.d==='w'?3:e.d==='e'?Z.N-3:g2.x+.5)*k,py=(e.d==='n'?3:e.d==='s'?Z.N-3:g2.y+.5)*k,t=(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to];x.font='800 16px Cinzel,serif';x.textAlign=e.d==='w'?'left':e.d==='e'?'right':'center';x.lineWidth=5;x.strokeStyle='#000';x.strokeText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5));x.fillStyle=PCOL[e.to]||'#fff';x.fillText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5))}}}}catch(e){}if(isAdmin()&&mapTab!=='wp')pnlB.append(Pp(mapTab==='zon'?'Admin: klicka var som helst på kartan för att teleportera dit direkt.':'Admin: klicka på vilken zon som helst för att resa dit direkt, utan waypoints eller nivåkrav.','small','text-align:center;color:#4ad0ff'))}}
 /* =================== sammanhängande värld: gå över zonkanten =================== */
-const WGR={stad:{s:'aska'},aska:{n:'stad',w:'frost',e:'helv'},frost:{e:'aska',n:'vulkan'},helv:{w:'aska',n:'trask'},trask:{s:'helv',n:'oken'},oken:{s:'trask',w:'sjunken'},sjunken:{e:'oken',w:'himmel'},himmel:{e:'sjunken',s:'vulkan'},vulkan:{n:'himmel',s:'frost',w:'borg'},borg:{e:'vulkan'}};
+const WGR={stad:{s:'aska'},aska:{n:'stad',w:'frost',e:'helv'},frost:{e:'aska',n:'vulkan'},helv:{w:'aska',n:'trask'},trask:{s:'helv',n:'oken'},oken:{s:'trask',w:'sjunken'},sjunken:{e:'oken',w:'himmel'},himmel:{e:'sjunken',s:'vulkan',w:'egypt'},vulkan:{n:'himmel',s:'frost',w:'borg'},borg:{e:'vulkan',n:'egypt'},egypt:{e:'himmel',s:'borg'}};
 const WOPP={n:'s',s:'n',e:'w',w:'e'},WGW=3;// grindens halva bredd i rutor
 const WOUT=new Set(Object.keys(WGR).filter(z=>z!=='stad'));
-function wGate(Zn,d){const N=Zn.N,c=Zn.z==='stad'?23:Math.floor(N/2);return d==='n'||d==='s'?{x:c,y:d==='n'?0:N-1}:{x:d==='w'?0:N-1,y:c}}
+function wGate(Zn,d){const N=Zn.N;let c=Zn.z==='stad'?23:Math.floor(N/2);
+ /* Egypten 420: grinden sitter mitt i segmentet mot grannen (nedre/östra halvan) */
+ if(Zn.z==='egypt'&&(d==='e'||d==='s'))c=315;
+ return d==='n'||d==='s'?{x:c,y:d==='n'?0:N-1}:{x:d==='w'?0:N-1,y:c}}
 /* ---------- delat kantband: samma terräng på båda sidor om en delad kant ---------- */
 // Båda zonerna räknar fram samma band från det sorterade zonparet — ingen zon behöver
 // läsa grannens karta vid generering. Vatten möter vatten, land möter land, inga murar
@@ -1595,7 +1598,7 @@ function wEdgeBand(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
  const side=(d,k,j)=>d==='n'?[k,j]:d==='s'?[k,N-1-j]:d==='w'?[j,k]:[N-1-j,k];
  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v};
  const c=Math.floor(N/2);
- for(const d of ['n','s','e','w']){const to=G[d];if(!to||to==='stad'||z==='stad')continue;
+ for(const d of ['n','s','e','w']){const to=G[d];if(!to||to==='stad'||z==='stad'||z==='egypt'||to==='egypt')continue;
   const water=!WLAVA.has(z)&&!WLAVA.has(to)&&(palOf(z).wat||palOf(to).wat);
   let sd=hash([z,to].sort().join('|')+':kantband');
   const rnd=()=>{sd=Math.imul(sd^sd>>>15,2246822507)^Math.imul(sd^sd>>>13,3266489909);return((sd>>>0)%1000)/1000};
@@ -1610,7 +1613,7 @@ function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
  /* v237 · vägen (disk) får inte skriva över kanalen — båtens ben går centrum↔grind längs samma linje som vägen */
  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v},disk=(x0,y0,r)=>{for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r){const X=x0+x,Y=y0+y;if(X>0&&Y>0&&X<N-1&&Y<N-1&&!(Zn.canal&&Zn.canal.has(Y*N+X)))M[Y*N+X]=0}};
  const side=(d,k,j)=>d==='n'?[k,j]:d==='s'?[k,N-1-j]:d==='w'?[j,k]:[N-1-j,k];
- for(const d of ['n','s','e','w']){const to=G[d],full=to&&to!=='stad'&&z!=='stad';
+ for(const d of ['n','s','e','w']){const to=G[d],full=to&&to!=='stad'&&z!=='stad'&&z!=='egypt'&&to!=='egypt';
   if(full){// helt öppen kant mot grannzonen
    for(let k=0;k<N;k++)for(let j=0;j<3;j++){const [x,y]=side(d,k,j);set(x,y,0)}
    for(let k=2;k<N-2;k++){if(rnd()<.06){const [x,y]=side(d,k,4+(rnd()*6|0));disk(x,y,1+(rnd()*2|0))}}
@@ -1694,11 +1697,12 @@ Object.assign(ZN,{aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:
  WL.length=0;const seen=new Set();for(const a in WGR)for(const d in WGR[a]){const b=WGR[a][d],k=[a,b].sort().join('|');if(!seen.has(k)){seen.add(k);WL.push([a,b])}}}
 
 /* ---------- ny världskarta: en sammanhängande målad karta ---------- */
-const WGP={himmel:[1,0],sjunken:[2,0],oken:[3,0],borg:[0,1],vulkan:[1,1],stad:[2,1],trask:[3,1],frost:[1,2],aska:[2,2],helv:[3,2]},WCS=260,WCOLS=4,WROWS=3;
+const WGP={egypt:[0,0],himmel:[2,1],sjunken:[3,1],oken:[4,1],borg:[1,2],vulkan:[2,2],stad:[3,2],trask:[4,2],frost:[2,3],aska:[3,3],helv:[4,3]},WCS=260,WCOLS=5,WROWS=4;
+const WSPAN={egypt:[2,2]};const wmSpan=z=>WSPAN[z]||[1,1];
 const WINST={raid:'Ärkedemonens sal',dung1:'Valvets djup',raid2:'Isdrottningens palats',drake:'Nidhöggs näste',bg:'Slagfältet'};
-function wmCellAt(px,py){const c=Math.floor(px/WCS),r=Math.floor(py/WCS);for(const z in WGP)if(WGP[z][0]===c&&WGP[z][1]===r)return z;return null}
-function wmToWorld(z,px,py){const [c,r]=WGP[z],u=(px-c*WCS)/WCS,v=(py-r*WCS)/WCS;if(z==='stad'){const s=72/210,o=(1-s)/2;return{x:((u-o)/s)*72*T,y:((v-o)/s)*72*T}}const N=getZone(z).N;return{x:u*N*T,y:v*N*T}}
-function wmFromWorld(z,x,y){const [c,r]=WGP[z];if(z==='stad'){const s=72/210,o=(1-s)/2;return[c*WCS+(o+x/(72*T)*s)*WCS,r*WCS+(o+y/(72*T)*s)*WCS]}const N=getZone(z).N;return[c*WCS+x/(N*T)*WCS,r*WCS+y/(N*T)*WCS]}
+function wmCellAt(px,py){const c=Math.floor(px/WCS),r=Math.floor(py/WCS);for(const z in WGP){const [sc,sr]=wmSpan(z);if(c>=WGP[z][0]&&c<WGP[z][0]+sc&&r>=WGP[z][1]&&r<WGP[z][1]+sr)return z}return null}
+function wmToWorld(z,px,py){const [c,r]=WGP[z],[sc,sr]=wmSpan(z),u=(px-c*WCS)/(WCS*sc),v=(py-r*WCS)/(WCS*sr);if(z==='stad'){const s=72/210,o=(1-s)/2;return{x:((u-o)/s)*72*T,y:((v-o)/s)*72*T}}const N=getZone(z).N;return{x:u*N*T,y:v*N*T}}
+function wmFromWorld(z,x,y){const [c,r]=WGP[z],[sc,sr]=wmSpan(z);if(z==='stad'){const s=72/210,o=(1-s)/2;return[c*WCS+(o+x/(72*T)*s)*WCS,r*WCS+(o+y/(72*T)*s)*WCS]}const N=getZone(z).N;return[c*WCS+x/(N*T)*WCS*sc,r*WCS+y/(N*T)*WCS*sr]}
 // pergamentkarta i WoW-stil: guldgult land, kluddigt hav och brun kust
 let WMP=null;
 /* v598: cachen är permanent per storlek. Förut gick den ut efter 60 s och nollställdes
@@ -1713,7 +1717,7 @@ function wmParch(Wd,Hd){if(WMP&&WMP.k===Wd+'x'+Hd)return WMP.c;const mkC=()=>{co
   if(z==='stad'){const a=getZone('aska');x.drawImage(a.mm,0,0,a.N,a.N*.35,X0,Y0,WCS,WCS);x.fillStyle='rgba(60,48,36,.55)';x.fillRect(X0,Y0,WCS,WCS);
    const s=72/210*WCS,o=(WCS-s)/2,zs=getZone('stad');x.strokeStyle='#8a6a44';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(X0+o+23.5/72*s,Y0+o+s);x.quadraticCurveTo(X0+WCS*.45,Y0+WCS*.85,X0+WCS/2,Y0+WCS);x.stroke();
    x.save();x.shadowColor='#000';x.shadowBlur=12;x.drawImage(zs.mm,X0+o,Y0+o,s,s);x.restore();x.strokeStyle='#d9a441';x.lineWidth=3;x.strokeRect(X0+o,Y0+o,s,s);continue}
-  const zn=getZone(z);x.drawImage(zn.mm,X0,Y0,WCS,WCS);
+  const zn=getZone(z),[sc2,sr2]=wmSpan(z);x.drawImage(zn.mm,X0,Y0,WCS*sc2,WCS*sr2);
 }
  // mjuk övergång mellan sammanhängande zoner: kartorna speglas en bit in i varandra
  for(const z in WGP){if(z==='stad')continue;const [c,r]=WGP[z],za=getZone(z),Na=za.N;for(const d of ['e','s']){const nb=WGR[z]&&WGR[z][d];if(!nb||nb==='stad'||!WGP[nb])continue;const zb=getZone(nb),Nb=zb.N,b=Math.max(4,Math.round(Na*.05)),pa=WCS/Na,pb=WCS/Nb;
@@ -1722,7 +1726,7 @@ function wmParch(Wd,Hd){if(WMP&&WMP.k===Wd+'x'+Hd)return WMP.c;const mkC=()=>{co
    else{const X=c*WCS,Y=(r+1)*WCS;x.drawImage(zb.mm,0,i,Nb,1,X,Y-(i+1)*pa,WCS,pa);x.drawImage(za.mm,0,Na-1-i,Na,1,X,Y+i*pb,WCS,pb)}}x.globalAlpha=1}}
 }
  // landmask med ojämn kust
- const mk=mkC(),m=mk.getContext('2d');m.filter='blur('+Math.round(WCS*.13)+'px)';m.fillStyle='#fff';for(const z in WGP){const [c,r]=WGP[z];m.fillRect(c*WCS-1,r*WCS-1,WCS+2,WCS+2)}m.filter='none';
+ const mk=mkC(),m=mk.getContext('2d');m.filter='blur('+Math.round(WCS*.13)+'px)';m.fillStyle='#fff';for(const z in WGP){const [c,r]=WGP[z],[sc3,sr3]=wmSpan(z);m.fillRect(c*WCS-1,r*WCS-1,WCS*sc3+2,WCS*sr3+2)}m.filter='none';
  const id=m.getImageData(0,0,Wd,Hd),d=id.data,rim=m.createImageData(Wd,Hd),rd=rim.data;
  const nz=(X,Y)=>Math.sin(X*.013+Math.sin(Y*.011)*2.2)*.9+Math.sin(Y*.016+Math.cos(X*.009)*2.6)*.9+Math.sin(X*.05+Y*.031)*.35+Math.sin((X-Y)*.12)*.15;
  for(let Y=0;Y<Hd;Y++)for(let X=0;X<Wd;X++){const k=(Y*Wd+X)*4,ed=Math.min(X,Y,Wd-1-X,Hd-1-Y)/(WCS*.22),a=d[k+3]/255*Math.min(1,ed*ed*(3-2*Math.min(1,ed))+.0),th=.5+nz(X,Y)*.14;const inL=a>th||a>.94,inR=inL||a>th-.07;d[k]=d[k+1]=d[k+2]=255;d[k+3]=inL?255:0;rd[k]=rd[k+1]=rd[k+2]=255;rd[k+3]=inR?255:0}
@@ -1764,7 +1768,7 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
   for(const w of zn.wps||[])if(hero.wps.includes(w.id)){const [px,py]=wmFromWorld(z,w.x,w.y);x.fillStyle='#5ab0ff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(px,py,4.5,0,7);x.fill();x.stroke()}}
  {const [c,r]=WGP.stad;icon(c*WCS+WCS*.84,r*WCS+WCS*.2,PCOL.bg||'#ff6a6a','Slagfältet')}
  // namn
- for(const z in WGP){const [c,r]=WGP[z],cx=c*WCS+WCS/2,cy=r*WCS+(z==='stad'?WCS*.17:WCS/2),col=PCOL[z]||'#e8d8b8',lv=ZLV[z]?'Nivå '+ZLV[z][0]+'–'+ZLV[z][1]:'Huvudstad';
+ for(const z in WGP){const [c,r]=WGP[z],[sc4,sr4]=wmSpan(z),cx=c*WCS+WCS*sc4/2,cy=r*WCS+(z==='stad'?WCS*.17:WCS*sr4/2),col=PCOL[z]||'#e8d8b8',lv=ZLV[z]?'Nivå '+ZLV[z][0]+'–'+ZLV[z][1]:'Huvudstad';
   x.textAlign='center';x.font='800 '+(z==='stad'?20:19)+'px Cinzel,serif';x.lineWidth=6;x.strokeStyle='#000';x.strokeText(ZN[z],cx,cy);x.fillStyle=col;x.fillText(ZN[z],cx,cy);
   x.font='700 12px sans-serif';x.lineWidth=4;x.strokeText(lv,cx,cy+17);x.fillStyle='#f3e6c8';x.fillText(lv,cx,cy+17)}
  // världsbossen
@@ -1774,8 +1778,8 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
  for(const m of partyPos())if(m.q)dot(m.q.z,m.q.x,m.q.y,'#8fd0ff',6,m.n);
  const here=Z.z.startsWith('hus:')||Z.z==='ghall'||Z.z.startsWith('hem:')?'stad':Z.z;if(WGP[here]){const hx=here===Z.z?P.x:36*T,hy=here===Z.z?P.y:36*T;const [px,py]=wmFromWorld(here,hx,hy);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.beginPath();x.arc(px,py,14,0,7);x.stroke();dot(here,hx,hy,'#ffffff',7,'Du')}
  // kompass
- x.save();x.translate(WCS/2,WCS*2.5);x.strokeStyle='#5a3a1a';x.fillStyle='#5a3a1a';x.lineWidth=2;x.beginPath();x.arc(0,0,34,0,7);x.stroke();for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(0,-40);x.lineTo(6,-7);x.lineTo(-6,-7);x.closePath();x.fill()}x.font='800 15px Cinzel,serif';x.textAlign='center';x.fillText('N',0,-46);x.restore();
- x.save();x.translate(WCS/2,WCS/2);x.font='700 italic 22px Cinzel,serif';x.textAlign='center';x.fillStyle='rgba(80,48,18,.75)';x.fillText('Mörkervalv',0,0);x.font='600 13px sans-serif';x.fillText('Nordhavet',0,24);x.restore()}
+ x.save();x.translate(WCS/2,WCS*3.5);x.strokeStyle='#5a3a1a';x.fillStyle='#5a3a1a';x.lineWidth=2;x.beginPath();x.arc(0,0,34,0,7);x.stroke();for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(0,-40);x.lineTo(6,-7);x.lineTo(-6,-7);x.closePath();x.fill()}x.font='800 15px Cinzel,serif';x.textAlign='center';x.fillText('N',0,-46);x.restore();
+ x.save();x.translate(WCS*3.5,WCS/2);x.font='700 italic 22px Cinzel,serif';x.textAlign='center';x.fillStyle='rgba(80,48,18,.75)';x.fillText('Mörkervalv',0,0);x.font='600 13px sans-serif';x.fillText('Nordhavet',0,24);x.restore()}
 {const _mapW=PANELS.map;PANELS.map=T2=>{if(mapTab!=='varld')return _mapW(T2);T2.textContent='Karta';pnlB.append(tabs(mapTab,[['zon',ZN[Z.z]||'Zonen'],['varld','Världen'],['wp','Waypoints']],k=>mapTab=k));
  const Wd=WCS*WCOLS,Hd=WCS*WROWS,c=el('canvas',{width:Wd,height:Hd,style:'width:100%;max-width:1040px;max-height:calc(100dvh - 140px);object-fit:contain;display:block;margin:0 auto;border-radius:10px;border:2px solid #6b5230;cursor:pointer'});pnlB.append(c);
  /* v598: rita direkt bara om pergamentet redan finns i cache. Annars platshållare
@@ -3553,12 +3557,13 @@ Object.assign(WGR.stad,{n:'sjunken',w:'vulkan',e:'trask'});WGR.sjunken.s='stad';
 const WLAVA=new Set(['helv','vulkan']);
 function wOpenEdges(Zn){const z=Zn.z,G=WGR[z];if(!G||!Zn.M)return;const N=Zn.N,M=Zn.M;let sd=hash(z+':strand');const rnd=()=>{sd=Math.imul(sd^sd>>>15,2246822507)^Math.imul(sd^sd>>>13,3266489909);return((sd>>>0)%1000)/1000};
  const side=(d,k,j)=>d==='n'?[k,j]:d==='s'?[k,N-1-j]:d==='w'?[j,k]:[N-1-j,k],get=(x,y)=>M[y*N+x],set=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)M[y*N+x]=v};
- Zn.exits=(Zn.exits||[]).filter(e=>e.full);
+ Zn.exits=(Zn.exits||[]).filter(e=>e.full||e.to==='egypt'||z==='egypt');
  for(const d of ['n','s','e','w']){const to=G[d];
   if(to&&(z==='stad'||to==='stad')){// bred öppning mot/från staden
    const c=Math.floor(N/2),hw=z==='stad'?Math.floor(N/2)-1:36;for(let k=Math.max(1,c-hw);k<=Math.min(N-2,c+hw);k++)for(let j=0;j<(z==='stad'?8:7);j++){const [x,y]=side(d,k,j);if(get(x,y)===1)set(x,y,0)}
    Zn.exits.push({d,to,c,w:hw});
    if(z!=='stad'){let th=2;for(let k=0;k<N;k++){if(k>=c-hw&&k<=c+hw)continue;th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(4,th));for(let j=0;j<7;j++){const [x,y]=side(d,k,j);if(get(x,y)!==1)continue;set(x,y,!WLAVA.has(z)&&j<th?3:0)}}}}
+  else if(to==='egypt'||z==='egypt'){/* segmentgrind mot Egypten: mur + grind från wCarveGates står kvar */}
   else if(!to){// yttre kant: ingen mur, utan strand och vatten (eller öppen mark i lavazoner)
    let th=2;for(let k=0;k<N;k++){th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(4,th));for(let j=0;j<7;j++){const [x,y]=side(d,k,j);if(get(x,y)!==1)continue;set(x,y,!WLAVA.has(z)&&j<th?3:0)}}}}
  // skyltar vid kanterna

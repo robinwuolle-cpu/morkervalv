@@ -770,7 +770,7 @@ snd=function(k){sndAt(k)};
 const MZ={stad:{s:[0,2,4,5,7,9,11],r:146.8,p:[0,5,3,4],bpm:76,w:'triangle'},aska:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,5,6,4],bpm:84,w:'triangle'},frost:{s:[0,2,3,5,7,8,10],r:130.8,p:[0,3,5,4],bpm:64,w:'sine'},
  helv:{s:[0,1,3,5,7,8,10],r:123.5,p:[0,1,5,4],bpm:96,w:'sawtooth'},trask:{s:[0,2,3,5,7,8,10],r:110,p:[0,5,3,6],bpm:70,w:'triangle'},oken:{s:[0,1,4,5,7,8,10],r:138.6,p:[0,1,0,6],bpm:88,w:'triangle'},
  sjunken:{s:[0,2,4,5,7,9,10],r:116.5,p:[0,6,3,4],bpm:68,w:'sine'},himmel:{s:[0,2,4,6,7,9,11],r:164.8,p:[0,4,1,5],bpm:72,w:'sine'},vulkan:{s:[0,1,3,5,7,8,10],r:110,p:[0,6,5,1],bpm:100,w:'sawtooth'},
- borg:{s:[0,2,3,5,7,8,11],r:130.8,p:[0,5,4,4],bpm:74,w:'sine'},bg:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,6,5,4],bpm:112,w:'sawtooth'},raid:{s:[0,1,3,5,6,8,10],r:98,p:[0,1,5,4],bpm:92,w:'sawtooth'},
+ borg:{s:[0,2,3,5,7,8,11],r:130.8,p:[0,5,4,4],bpm:74,w:'sine'},egypt:{s:[0,1,4,5,7,8,11],r:123.5,p:[0,4,1,5],bpm:82,w:'triangle'},bg:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,6,5,4],bpm:112,w:'sawtooth'},raid:{s:[0,1,3,5,6,8,10],r:98,p:[0,1,5,4],bpm:92,w:'sawtooth'},
  drake:{s:[0,1,3,5,7,8,10],r:92.5,p:[0,5,1,4],bpm:104,w:'sawtooth'},dung:{s:[0,1,3,5,7,8,10],r:103.8,p:[0,5,6,1],bpm:78,w:'sawtooth'}};
 function mzOf(){if(!Z)return MZ.stad;return MZ[Z.z]||(isDung(Z.z)?MZ.dung:MZ.aska)}
 function inFight(){if(!P||!hero)return 0;if(typeof BM!=='undefined'&&BM&&!BM.dead&&Z&&Z.z==='raid')return 2;if(typeof DM!=='undefined'&&DM&&!DM.dead&&Z&&Z.z==='drake')return 2;let n=0;if(typeof mobs!=='undefined')for(const m of sphMobsOnly(P.x,P.y,380)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<380){if(m.boss||m.wb)return 2;n++}}return n>=2?1:0}
@@ -790,7 +790,7 @@ musicTick=function(dt){if(!AC||!SETG.mus||!Z||!hero)return;if(!auInit())return;a
  }catch(e){}AUD.mT=T0+bar;AUD.bar++};
 // miljöljud
 const AMBZ={stad:{w:.2,f:800,ev:['fagel','folk']},aska:{w:.35,f:600,ev:['fagel','eld']},frost:{w:.9,f:900,ev:['vind']},helv:{w:.5,f:300,ev:['eld','eld','mull']},trask:{w:.25,f:400,ev:['groda','bubbla']},
- oken:{w:.7,f:700,ev:['vind']},sjunken:{w:.5,f:350,ev:['vag']},himmel:{w:.8,f:1200,ev:['vind','fagel']},vulkan:{w:.5,f:250,ev:['eld','mull']},borg:{w:.8,f:800,ev:['vind','droppe']},bg:{w:.3,f:600,ev:['folk']},
+ oken:{w:.7,f:700,ev:['vind']},sjunken:{w:.5,f:350,ev:['vag']},himmel:{w:.8,f:1200,ev:['vind','fagel']},vulkan:{w:.5,f:250,ev:['eld','mull']},borg:{w:.8,f:800,ev:['vind','droppe']},egypt:{w:.65,f:650,ev:['vind','fagel']},bg:{w:.3,f:600,ev:['folk']},
  raid:{w:.4,f:180,ev:['mull','droppe']},drake:{w:.5,f:200,ev:['mull','eld']},dung:{w:.3,f:220,ev:['droppe','droppe','mull']}};
 const AEV={fagel(t){if(isNight()){aTone(t,aR(3800,4400),.05,{v:.012});aTone(t+.12,aR(3800,4400),.05,{v:.012});return}const f=aR(2200,3600);for(let i=0;i<aR(2,5);i++)aTone(t+i*.11,f*aR(.9,1.2),.09,{v:.018,f2:f*aR(1.1,1.4),pan:aR(-.7,.7),bus:AUD.amb})},
  folk(t){aNoise(t,2.5,{f:aR(500,800),q:2,v:.03,a:.8,sus:.4,bus:AUD.amb,pan:aR(-.5,.5)})},
@@ -5146,13 +5146,13 @@ function lindRoads(){
    världskartan; klick reser dit med samma regler som andra zoner
    (upplåst waypoint krävs, resekostnad som specialmål via Kronstad). */
 {try{TPANCH.lindbyn='stad'}catch(e){}}
-const LIND_WM=[2*260+52,1*260+208]; /* stad-cellen (2,1), sydvästra hörnet */
+const LIND_WM=[3*260+52,2*260+208]; /* stad-cellen (3,2) efter Egypten 5x4, sydvästra hörnet */
 {if(typeof drawWorldMap2==='function'){const _lwm=drawWorldMap2;
  drawWorldMap2=function(x,Wd,Hd){_lwm.apply(this,arguments);try{
   const [px,py]=LIND_WM;
   /* stig från Kronstad till byn */
   x.save();x.strokeStyle='rgba(90,55,20,.55)';x.lineWidth=2.5;x.setLineDash([5,5]);
-  x.beginPath();x.moveTo(px+16,py-14);x.quadraticCurveTo(px+52,py-58,2*260+130,1*260+150);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(px+16,py-14);x.quadraticCurveTo(px+52,py-58,3*260+130,2*260+150);x.stroke();x.setLineDash([]);
   /* grön glänta */
   const gr=x.createRadialGradient(px,py,4,px,py,44);
   gr.addColorStop(0,'rgba(122,208,106,.55)');gr.addColorStop(1,'rgba(122,208,106,0)');

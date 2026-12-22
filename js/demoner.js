@@ -2175,7 +2175,7 @@ drawWorldMap2=function(x,Wd,Hd){_drawWorldMap20(x,Wd,Hd);
     Kartan ritas om 2 ggr/sekund medan den är öppen (båttimern), så pulsen lever. */
  try{const o=occ();const z=o?o.z:(evOn()&&!portalClosed()&&!(typeof EV!=='undefined'&&EV.done)?evZone():null);
   if(!z||typeof WGP==='undefined'||!WGP[z])return;
-  const[c,r]=WGP[z],cx=(c+.5)*WCS,cy=(r+.5)*WCS,tm=performance.now()/1000;
+  const[c,r]=WGP[z],sp=(typeof WSPAN!=='undefined'&&WSPAN[z])||[1,1],cx=(c+sp[0]/2)*WCS,cy=(r+sp[1]/2)*WCS,tm=performance.now()/1000;
   const pulse=.5+.5*Math.sin(tm*3.2);
   x.save();
   x.fillStyle='rgba(200,20,50,'+(o?.30:.16+.14*pulse)+')';

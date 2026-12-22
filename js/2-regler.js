@@ -23,7 +23,10 @@ const MT=[
  {n:'Sumpkrok',col:'#5f8a3a',hp:48,dmg:10,sp:60,r:17,xp:20,deb:['poison',.3]},
  {n:'Skorpion',col:'#c08a3a',hp:44,dmg:11,sp:95,r:16,xp:22,deb:['poison',.25],beast:1},
  {n:'Drunknad',col:'#4fa0a0',hp:60,dmg:12,sp:55,r:16,xp:26,deb:['slow',.3]},
- {n:'Stormörn',col:'#e8e0ff',hp:42,dmg:13,sp:140,r:15,xp:28,deb:['freeze',.12],beast:1}];
+ {n:'Stormörn',col:'#e8e0ff',hp:42,dmg:13,sp:140,r:15,xp:28,deb:['freeze',.12],beast:1},
+ {n:'Vit orm',col:'#f4f1e6',hp:85,dmg:16,sp:95,r:16,xp:44,deb:['poison',.3]},
+ {n:'Sfinxvakt',col:'#c9a35e',hp:150,dmg:18,sp:55,r:21,xp:60,deb:['stun',.12]},
+ {n:'Faraopräst',col:'#7a4a9a',hp:95,dmg:19,sp:70,r:15,xp:55,deb:['silence',.2]}];
 const DEBN={poison:'Förgiftad',burn:'Brinner',slow:'Långsam',freeze:'Frusen',silence:'Tystad',stun:'Bedövad',fear:'Rädd',dazed:'Dazed'};
 const DEBC={poison:'#00843d',burn:'#ff8a2e',slow:'#8fd0ff',freeze:'#bfe8ff',silence:'#c45cff',stun:'#ffd34d',fear:'#d6d6e6',dazed:'#ffd34d'};
 /* specs, talents, abilities */
@@ -91,7 +94,10 @@ const Q=[
  {id:'v1',z:'vulkan',n:'Glödens hjärta',d:'Döda 20 lavagolemer.',ty:'kill',t:5,c:20},
  {id:'v2',z:'vulkan',n:'Magmaherren',d:'Fäll en sällsynt fiende på Eldfjället.',ty:'rare',c:1},
  {id:'b1',z:'borg',n:'Isens vargar',d:'Döda 20 frostvargar.',ty:'kill',t:4,c:20},
- {id:'b2',z:'borg',n:'Den frusne kungen',d:'Fäll en sällsynt fiende i Isborgen.',ty:'rare',c:1}];
+ {id:'b2',z:'borg',n:'Den frusne kungen',d:'Fäll en sällsynt fiende i Isborgen.',ty:'rare',c:1},
+ {id:'e1',z:'egypt',n:'Vita ormar',d:'Döda 20 vita ormar i Egypten.',ty:'kill',t:10,c:20},
+ {id:'e2',z:'egypt',n:'Sfinxens vakt',d:'Döda 12 sfinxvakter.',ty:'kill',t:11,c:12},
+ {id:'e3',z:'egypt',n:'Faraons förbannelse',d:'Fäll en sällsynt fiende i Egypten.',ty:'rare',c:1}];
 const STORY=[
  {n:'Kallelsen',txt:'Ilvara: Välkommen, hjälte. Något har vaknat i Valvet under Kronstad. Börja i Glödängarna och visa vad du går för. Döda 10 monster där.',ty:'killz',z:'aska',c:10},
  {n:'Kylan i norr',txt:'Ilvara: Spejarna säger att kylan sprider sig från Rimdalen. Res dit och nå nivå 10.',ty:'lvl',c:10},

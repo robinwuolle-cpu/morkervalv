@@ -54,6 +54,14 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v658 · 2026-12-22 · Muse · Egypten: ny 420-zon i nordväst · Innehåll/Grafik 2D/Ljud
+- **Zonen:** Egypten (nivå 55–60) är verkligt 4× större (420×420 rutor) och tar 2×2 rutor på världskartan, som vuxit till 5×4 (befintliga zoner flyttade +1/+1, Lindbyn-markören följde med). Skalat innehåll: ~1 336 läger, 11 waypoints, 27 kistor, noder/dekor i samma densitet som andra zoner. Nilen med fiskeplatser genom zonen, palmer som dekor.
+- **Landmärken:** 7 pyramider med guldspets, Sfinxen (210,120) och Faraons tron (210,300) med boss-lägret Farao Amun-Ra (nivå 62). Uppdragsgivare Översteprästen Kha i lägret, 3 uppdrag (e1–e3), egen musik (hijaz-skala) + miljöljud.
+- **Monster (nya typer 10–12, drawMob18 i alla riktningar):** Vit orm med armar och faraos hatt (blå/guld nemes + uraeus, Robins beställning), Sfinxvakt (lejonkropp + faraohuvud), Faraopräst. Rares: Farao Amun-Ra, Sfinxens väktare.
+- **Grannar:** segmentgrindar (inte full kant) — österut till Molntopparna och söderut till Isborgen, grind mitt i segmentet (Egypten c=315 ↔ granne c=105), skyltar, minimap/grannritning via befintlig gate-mappning. Norr/väster är kust/hav. Inget båtstopp.
+- **Att veta:** testat headless: zonen genereras på ~110 ms, spawn på gångbar mark, världskartan 5×4 med Egypten 2×2 + Du-markör, grindövergångar Egypten→Molntopparna→Egypten→Isborgen landar rätt segment, monsterark i 8 riktningar granskat (sfinxhatten satt först lös, fixad), inga page errors. Riktig multiplayer/iPhone otestad. PvP: nej, fredlig zon som standard (Robin valde tema; nivå/PvP/båt var obesvarade — 55–60 efter grannarna).
+- Filer: js/1-grund.js, js/2-regler.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/demoner.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
 ### v657 · 2026-12-22 · Muse · Prestanda gammal laptop steg 1–5 · Teknik
 - **1 Laptop-Auto:** stor skärm startar på Medium även utan touch (PC startade Ultra/High med bloom+FIGHI); Auto-DPR takas ~2,0 Mpx på PC (~2,8 touch som förut), bloom bara Ultra, Auto stannar nere 10 s innan uppklättring (ingen pendling).
 - **2 shadowBlur-grind:** på Low/Medium tvingas shadowBlur till 0 i alla canvas-kontexter (central grind i js/partiklar.js, 131 ritställen); High/Ultra behåller glöd. Bara kosmetisk glöd försvinner.
