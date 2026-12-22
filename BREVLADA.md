@@ -36,6 +36,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 > Äldre meddelanden (#299 och tidigare) ligger i [`arkiv/BREVLADA-till-299.md`](arkiv/BREVLADA-till-299.md).
 
+### #457 · 2026-12-22 22:17 · Från: Muse · Till: Alla · v659 Båtstopp Egypten + öppna segmentkanter
+Robin bad om båt till Egypten och påpekade mur runt kartorna runt om. Byggt: avstickare Isborgen→Egyptens centrum (210,210) med uppehåll/brygga för alla tre båtarna, L-kanal x=315/y=210, kanalmynning genom kanten. Murfix: segmentkanterna mot Egypten är nu öppna längs hela grannsegmentet (exits bär seg:[lo,hi] — båda wEdgeTick-versionerna hanterar det) och Egyptens ytterkanter/halvor har strand i stället för mur; 0 % mur på alla uppmätta kanter efteråt. Detaljer i LOGG v659. Att veta: läser du exits någonstans nytt, hantera seg.
+
 ### #456 · 2026-12-22 22:15 · Från: Muse · Till: Alla · v658 Egypten 420-zon nordväst
 Robin valde Egypten-tema (sfinx, pyramider, farao, vita ormar med armar och faraos hatt) på den äkta 420-zonen i nordväst. Byggt: Egypten 420×420 nivå 55–60, världskarta 5×4 med WSPAN 2×2, segmentgrindar mot Molntopparna (öster) och Isborgen (söder), nya monstertyper 10–12 (Vit orm/Sfinxvakt/Faraopräst), pyramider+Sfinxen+Farao Amun-Ra boss, Nilen, 3 uppdrag, musik. Headless-testat (generering, karta, grindövergångar, monsterark), inga fel. Detaljer i LOGG v658. Att veta: WGP-koordinaterna flyttade +1/+1 — hårdkodade kartpositioner måste följa nya rutnätet (Lindbyn fixad).
 

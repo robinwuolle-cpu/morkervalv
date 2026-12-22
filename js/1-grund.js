@@ -63,7 +63,11 @@ const BOAT_LEGS=[
   {z:'vulkan',pts:[[105,209],[105,105]],dw:0},
   {z:'vulkan',pts:[[105,105],[0,105]],dw:8},
   {z:'borg',pts:[[209,105],[105,105]],dw:0},
-  {z:'borg',pts:[[105,105],[209,105]],dw:8},
+  {z:'borg',pts:[[105,105],[105,0]],dw:8},
+  {z:'egypt',pts:[[315,419],[315,210],[210,210]],dw:0},
+  {z:'egypt',pts:[[210,210],[315,210],[315,419]],dw:8},
+  {z:'borg',pts:[[105,0],[105,105]],dw:0},
+  {z:'borg',pts:[[105,105],[209,105]],dw:0},
   {z:'vulkan',pts:[[0,105],[105,105]],dw:0},
   {z:'vulkan',pts:[[105,105],[105,0]],dw:0},
   {z:'himmel',pts:[[105,209],[105,105]],dw:0},
@@ -79,8 +83,13 @@ const BOAT_LEGS=[
   {z:'aska',pts:[[209,105],[105,105]],dw:0},
   {z:'aska',pts:[[105,105],[105,1]],dw:8},
   {z:'stad',pts:[[36,71],[36,69],[51,69],[51,64]],dw:0}];
+/* v659 · Egypten-stopp (Robin): avstickare från Isborgen norrut genom
+   segmentgrinden (borg x=105 ↔ egypt x=315) till Egyptens centrum
+   (210,210), uppehåll där, tillbaka samma väg — samma mönster som
+   Isborgen-detouren. Kanalen går L-format (x=315 norrut, sedan västerut
+   längs y=210) så den möter grinden rakt. Alla tre båtarna stannar. */
 /* v469 · Tre båtar (Robin): alla tre går SAMMA världsrutt (Skyttelns loop
-   Dammen → Glödängarna → Rimdalen → Eldfjället → Isborgen → Molntopparna →
+   Dammen → Glödängarna → Rimdalen → Eldfjället → Isborgen → Egypten → Isborgen → Molntopparna →
    Djupviken → Sandhavet → Dimmyren → Brandgapet → Glödängarna → Dammen,
    med Isborgen-detouren från gamla Färjan så alla stopp behålls) men är
    förskjutna exakt en tredjedels varv var (off 0, 1/3, 2/3 av cycle).

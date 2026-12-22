@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=658;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=659;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1618,6 +1618,12 @@ function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
    for(let k=0;k<N;k++)for(let j=0;j<3;j++){const [x,y]=side(d,k,j);set(x,y,0)}
    for(let k=2;k<N-2;k++){if(rnd()<.06){const [x,y]=side(d,k,4+(rnd()*6|0));disk(x,y,1+(rnd()*2|0))}}
    Zn.exits.push({d,to,c:Math.floor(N/2),full:1})}
+  else if(to&&(z==='egypt'||to==='egypt')){// v659 · segmentkant mot Egypten: öppen längs hela grannsegmentet, ingen mur (Robin: mur runt kartorna runt om)
+   const lo=z==='egypt'?210:0,hi=z==='egypt'?N:210;let th=2;
+   for(let k=0;k<N;k++){th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(5,th));
+    if(k>=lo&&k<hi){for(let j=0;j<12;j++){const [x,y]=side(d,k,j);if(M[y*N+x]===1||M[y*N+x]===2)set(x,y,0)}} // öppen landremsa som kantbandet på fulla kanter, vatten/kanal orört
+    else for(let j=0;j<th;j++){const [x,y]=side(d,k,j);set(x,y,1)}} // ytterdelen: mur som wOpenEdges gör strand av
+   Zn.exits.push({d,to,c:z==='egypt'?315:105,seg:[lo,hi]})}
   else{// mur eller naturlig gräns
    let th=2;for(let k=0;k<N;k++){if(z!=='stad'){th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(5,th))}else th=1;for(let j=0;j<th;j++){const [x,y]=side(d,k,j);set(x,y,1)}}
    if(to){const g=wGate(Zn,d);for(let k=-WGW;k<=WGW;k++)for(let j=0;j<6;j++){const [x,y]=d==='n'||d==='s'?side(d,g.x+k,j):side(d,g.y+k,j);set(x,y,0)}Zn.exits.push({d,to,c:d==='n'||d==='s'?g.x:g.y})}}}
@@ -1633,7 +1639,7 @@ function wCarveGates(Zn){const z=Zn.z,G=WGR[z];if(!G)return;const N=Zn.N,M=Zn.M;
 {const _gzW=genZone;genZone=function(z){const Zn=_gzW(z);try{if(WGR[z])wCarveGates(Zn)}catch(e){repErr&&repErr('wCarveGates '+e.message,z)}try{boatCarve(Zn)}catch(e){repErr&&repErr('boatCarve '+e.message,z)}return Zn}}
 let wExitCd=0;
 function wEdgeTick(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T;
- for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>WGW+1)continue;
+ for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(e.seg){if(along<e.seg[0]||along>=e.seg[1])continue}else if(!e.full&&Math.abs(along-(e.c+.5))>WGW+1)continue;
   const out=e.d==='n'?ty<1.4:e.d==='s'?ty>N-1.4:e.d==='w'?tx<1.4:tx>N-1.4;if(!out)continue;
   const Zt=getZone(e.to),od=WOPP[e.d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;const Nt=Zt.N,inw=4;
   const a2=e.full&&gx.full?along*Nt/N:gx.c+.5+(along-(e.c+.5));
@@ -1674,6 +1680,13 @@ function boatCarve(Zn){if(!Zn||!Zn.M)return;const N=Zn.N,M=Zn.M;Zn.canal=Zn.cana
     innerhörnet i kurvan hamnade annars på land */
  if(Zn.z!=='stad')for(const R of BOAT_ROUTES)for(const l of R.legs){if(l.z!==Zn.z)continue;for(const p of l.pts){if(p[0]<3||p[1]<3||p[0]>N-4||p[1]>N-4)continue;
   for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)if(dx*dx+dy*dy<=12){const x=p[0]+dx,y=p[1]+dy;if(x>0&&y>0&&x<N-1&&y<N-1){M[y*N+x]=3;Zn.canal.add(y*N+x)}}}}
+ /* v659 · kanalen ska vara vatten hela vägen ut genom kanten: grind- och
+    segmentremsorna ovan skriver land över mynningen (borg norr/egypt söder) */
+ for(const R of BOAT_ROUTES)for(const l of R.legs){if(l.z!==Zn.z)continue;
+  for(const q of [l.pts[0],l.pts[l.pts.length-1]]){ /* mynning genom yttersta raderna */
+   if(q[1]>=N-1)wet(q[0]-2,q[0]+2,N-3,N-1);else if(q[1]<=0)wet(q[0]-2,q[0]+2,0,2);
+   else if(q[0]>=N-1)wet(N-3,N-1,q[1]-2,q[1]+2);else if(q[0]<=0)wet(0,2,q[1]-2,q[1]+2)}}
+ for(const i of Zn.canal)M[i]=3;
  /* bryggor + skyltar bara vid ben med uppehåll (dw>0) — det är stoppen. Idempotent: körs den igen
     (eller har något redan lagt in en bryggskylt) blir det ändå bara en brygga per stopp. */
  Zn.docks=[];Zn.labels=Zn.labels.filter(l=>!(l.t&&l.t.indexOf('Brygga · ')===0));
@@ -3490,7 +3503,7 @@ function wNbDraw(tm){if(!Z||!Z.exits||Z.inside||(typeof GM!=='undefined'&&GM.on)
   const map=a=>e.full&&gx.full?a*Nt/N:gx.c+.5+(a-(e.c+.5));
   const Zs=Z;Z=Zt;try{
    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){let ntx,nty;if(d==='n'||d==='s'){ntx=Math.floor(map(tx+.5));nty=d==='n'?Nt+ty:ty-N}else{nty=Math.floor(map(ty+.5));ntx=d==='w'?Nt+tx:tx-N}
-    if(ntx<0||nty<0||ntx>=Nt||nty>=Nt)continue;const v=Zt.M[nty*Nt+ntx],sx=tx*T,sy=ty*T;if(v===0)floorTile(sx,sy,ntx,nty);else if(v===3)waterTile(sx,sy,ntx,nty,tm);else wallTile(sx,sy,ntx,nty,tm)}
+    if(ntx<0||nty<0||ntx>=Nt||nty>=Nt){if(Zs.z==='egypt')waterTile(tx*T,ty*T,tx,ty,tm);continue}const v=Zt.M[nty*Nt+ntx],sx=tx*T,sy=ty*T;if(v===0)floorTile(sx,sy,ntx,nty);else if(v===3)waterTile(sx,sy,ntx,nty,tm);else wallTile(sx,sy,ntx,nty,tm)}
    // mjuk övergång: grannzonens mark tonas in en bit på vår sida
    const B=5,ZsM=Zs.M,fl=v=>v===0||v===3;
    for(let k=0;k<B;k++){const al=.6*Math.pow(1-(k+.5)/B,1.2);if(al<.02)continue;g.globalAlpha=al;
@@ -3563,7 +3576,12 @@ function wOpenEdges(Zn){const z=Zn.z,G=WGR[z];if(!G||!Zn.M)return;const N=Zn.N,M
    const c=Math.floor(N/2),hw=z==='stad'?Math.floor(N/2)-1:36;for(let k=Math.max(1,c-hw);k<=Math.min(N-2,c+hw);k++)for(let j=0;j<(z==='stad'?8:7);j++){const [x,y]=side(d,k,j);if(get(x,y)===1)set(x,y,0)}
    Zn.exits.push({d,to,c,w:hw});
    if(z!=='stad'){let th=2;for(let k=0;k<N;k++){if(k>=c-hw&&k<=c+hw)continue;th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(4,th));for(let j=0;j<7;j++){const [x,y]=side(d,k,j);if(get(x,y)!==1)continue;set(x,y,!WLAVA.has(z)&&j<th?3:0)}}}}
-  else if(to==='egypt'||z==='egypt'){/* segmentgrind mot Egypten: mur + grind från wCarveGates står kvar */}
+  else if(to==='egypt'||z==='egypt'){/* v659 · segmentkanten är öppen från wCarveGates; ytterdelarna
+    (Egypten norr/väster helt, öster övre halvan, söder vänstra halvan) får strand
+    som andra ytterkanter i stället för mur. Grannens sida är helt segment: inget att göra. */
+   const lo=z==='egypt'?(d==='e'||d==='s'?210:0):0,hi=z==='egypt'?(d==='e'||d==='s'?N:0):N;
+   let th=2;for(let k=0;k<N;k++){if(k>=lo&&k<hi)continue;th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(4,th));
+    for(let j=0;j<7;j++){const [x,y]=side(d,k,j);if(get(x,y)!==1)continue;set(x,y,j<th?3:0)}}}
   else if(!to){// yttre kant: ingen mur, utan strand och vatten (eller öppen mark i lavazoner)
    let th=2;for(let k=0;k<N;k++){th+=rnd()<.5?-1:1;th=Math.max(1,Math.min(4,th));for(let j=0;j<7;j++){const [x,y]=side(d,k,j);if(get(x,y)!==1)continue;set(x,y,!WLAVA.has(z)&&j<th?3:0)}}}}
  // skyltar vid kanterna
@@ -3625,7 +3643,7 @@ function chaseDrop(list,Zo,Zt,px,py,od){if(!list.length)return;
   if(m.cid){const cs=Zo.cs[m.cid]=Zo.cs[m.cid]||{};cs.hp=m.hp;cs.hpT=Date.now();m.cid=''}
   m.x=s.x;m.y=s.y;m.hx=s.x;m.hy=s.y;m.aggro=1;m.wt=0;mobs.push(m)}}
 wEdgeTick=function(dt){if(!hero||!Z||!Z.exits||P.dead>0||chan||P.boat||(typeof ZE!=='undefined'&&ZE.on))return;wExitCd-=dt;if(wExitCd>0)return;const N=Z.N,tx=P.x/T,ty=P.y/T,EDGE=.95;
- for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(!e.full&&Math.abs(along-(e.c+.5))>(e.w||WGW)+1)continue;
+ for(const e of Z.exits){const along=e.d==='n'||e.d==='s'?tx:ty;if(e.seg){if(along<e.seg[0]||along>=e.seg[1])continue}else if(!e.full&&Math.abs(along-(e.c+.5))>(e.w||WGW)+1)continue;
   const out=e.d==='n'?ty<EDGE:e.d==='s'?ty>N-EDGE:e.d==='w'?tx<EDGE:tx>N-EDGE;if(!out)continue;
   const Zt=getZone(e.to),od=WOPP[e.d],gx=(Zt.exits||[]).find(x=>x.d===od);if(!gx)continue;const Nt=Zt.N;
   const a2=e.full&&gx.full?along*Nt/N:gx.c+.5+(along-(e.c+.5));

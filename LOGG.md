@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Båtstopp Egypten (avstickare från Isborgen) | js/1-grund.js, js/10-v11.js, index.html, test.html, version.json | 2026-12-22 |
 
 
 ## Att göra (från Robin)
@@ -54,6 +53,13 @@ Varje loggpost får en eller flera kategorier:
 ## Logg
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
+
+### v659 · 2026-12-22 · Muse · Båtstopp Egypten + öppna segmentkanter · Innehåll/Buggfix
+- **Båtstopp (Robin: "Kan man lägga till båt dit?"):** alla tre båtarna gör nu en avstickare från Isborgen norrut genom segmentgrinden (borg x=105 ↔ egypt x=315) till Egyptens centrum (210,210) med uppehåll och brygga, tillbaka samma väg — samma mönster som Isborgen-detouren. Kanalen går L-format i Egypten (x=315 norrut, västerut längs y=210). Rutten är 28 ben, varvet ~790 s. Kanalmynningen vattnas genom yttersta raderna och kanalen återvattnas i boatCarve så grind-/segmentremsor inte skriver land över den.
+- **Mur runt kartorna (Robin):** Egypten hade mur på alla kanter (82–89 % mur i yttersta 3 raderna), Molntopparnas västkant 74 % och Isborgens nordkant 81 % — segmentgrindarna från v658 plus att wOpenEdges hoppade över alla Egypten-kanter. Nu är segmentkanterna öppna längs hela grannsegmentet (öppen landremsa 12 rutor djup, vatten/kanal orört, exits med seg-intervall i båda wEdgeTick-versionerna) och Egyptens ytterkanter/halvor får strand som andra ytterkanter. Efter fixen: 0 % mur på alla kanter i Egypten/Molntopparna/Isborgen/grannarna. Hav ritas bortom Egyptens ytterhalvor (öster övre, söder vänstra).
+- **Test (headless Chromium, mock):** kantstatistik före/efter, båtsekvens över ett varv (…borg* → egypt* → borg → himmel…), kanal 100 % vatten längs mittlinjen i Egypten+Isborgen, brygga i Egyptens centrum, ombordstigning där + resa till Isborgen + iland, kantövergångar på flera ställen längs båda segmenten åt båda hållen (ytterhalvorna stannar i Egypten), skärmbilder på bryggan/båten i hamn och zonkartan med kanalen. Inga page errors, node --check OK. Riktig multiplayer/iPhone otestad.
+- **Att veta:** exits mot Egypten bär nu seg:[lo,hi] — kod som läser exits måste hantera segment (wEdgeTick ×2, wOpenEdges, wNbDraw gör det). Spawn/waypoint/questgivare i Egyptens centrum ligger vid kanalen som i andra båtzoner.
+- **Filer:** js/1-grund.js, js/10-v11.js (BUILD 659), index.html, test.html (cache-bust ?v=659 på ändrade js), version.json, LOGG.md, BREVLADA.md.
 
 ### v658 · 2026-12-22 · Muse · Egypten: ny 420-zon i nordväst · Innehåll/Grafik 2D/Ljud
 - **Zonen:** Egypten (nivå 55–60) är verkligt 4× större (420×420 rutor) och tar 2×2 rutor på världskartan, som vuxit till 5×4 (befintliga zoner flyttade +1/+1, Lindbyn-markören följde med). Skalat innehåll: ~1 336 läger, 11 waypoints, 27 kistor, noder/dekor i samma densitet som andra zoner. Nilen med fiskeplatser genom zonen, palmer som dekor.
