@@ -28,7 +28,7 @@ const PAL={
  dung:{f:['#1a1614','#1c1816','#181412','#1e1a17'],w:['#3a302a','#362d27','#3e342d','#382f29'],top:'#4e4238',face:'#120e0c',fog:.95},
  bg:{f:['#2f3a22','#33402a','#2b361f','#36432c'],w:['#4a4038','#463c34','#4e443b','#483e36'],top:'#6a5c50',face:'#221c18',fog:.3},
  raid:{f:['#1a0f14','#1c1016','#180d12','#1e1118'],w:['#2e1c26','#2b1a24','#311e29','#2d1b25'],top:'#4a2c3c',face:'#140a10',fog:.78}};
-const ZN={stad:'Kronstad',aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:'Dimmyren',oken:'Sandhavet',sjunken:'Djupvikens ruiner',himmel:'Molntopparna',dung1:'Valvets djup · våning 1',dung2:'Valvets djup · våning 2',dung3:'Valvets djup · våning 3',dung4:'Valvets djup · våning 4',dung5:'Valvets djup · våning 5',vulkan:'Eldfjället',borg:'Isborgen',egypt:'Egypten',bg:'Slagfältet',raid:'Ärkedemonens sal'};
+const ZN={stad:'Kronstad',aska:'Glödängarna',frost:'Rimdalen',helv:'Brandgapet',trask:'Dimmyren',oken:'Sandhavet',sjunken:'Djupvikens ruiner',himmel:'Molntopparna',dung1:'Valvets djup · våning 1',dung2:'Valvets djup · våning 2',dung3:'Valvets djup · våning 3',dung4:'Valvets djup · våning 4',dung5:'Valvets djup · våning 5',vulkan:'Eldfjället',borg:'Isborgen',egypt:'Nilriket',bg:'Slagfältet',raid:'Ärkedemonens sal'};
 const WILD=['aska','frost','helv','trask','oken','sjunken','himmel','vulkan','borg','egypt'];
 const ZLV={aska:[1,8],frost:[8,16],helv:[16,28],trask:[28,36],oken:[36,44],sjunken:[44,52],himmel:[52,60],vulkan:[55,60],borg:[58,60],egypt:[55,60]};
 const ZMOB={aska:[0,1,2],frost:[2,4,0],helv:[3,5,1],trask:[6,1,2],oken:[7,5,0],sjunken:[8,2,6],himmel:[9,3,4],dung1:[0,1,2],dung2:[1,2,5],dung3:[3,0,5],dung4:[5,3,8],dung5:[3,5,9],vulkan:[5,3,7],borg:[4,2,8],egypt:[10,11,12]};
@@ -253,7 +253,7 @@ function genZone(z){
     Z.decor.push({x:(AC+.5+Math.cos(a)*(AR+3.5))*T,y:(AC+.5+Math.sin(a)*(AR+3.5))*T,k:'obelisk',s:1.7,ph:k})}
    for(let k=0;k<4;k++){const a=k/4*Math.PI*2;
     for(const sgn of[-1,1])Z.torches.push({x:(AC+.5+Math.cos(a)*(AR-3)-Math.sin(a)*5*sgn)*T,y:(AC+.5+Math.sin(a)*(AR-3)+Math.cos(a)*5*sgn)*T,post:1})}
-   Z.labels.push({x:210.5*T,y:(AC-AR-4)*T,t:'Egyptens arena · PvP'});
+   Z.labels.push({x:210.5*T,y:(AC-AR-4)*T,t:'Nilrikets arena · PvP'});
    Z.egyptArena={x:AC+.5,y:AC+.5,r:AR-1};
   }
   Z.st.push({k:'qg',...P2(z==='egypt'?C+7.5:C+3.5,z==='egypt'?C+44.5:C+3.5),n:{aska:'Spejaren Edda',frost:'Jägaren Halvar',helv:'Demonjägaren Vex',trask:'Häxan Murk',oken:'Karavanledaren Sefa',sjunken:'Dykaren Tor',himmel:'Stormprästen Aira',vulkan:'Smeden Brand',borg:'Riddaren Frej',egypt:'Översteprästen Kha'}[z],zq:z});

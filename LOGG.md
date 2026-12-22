@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Byt namn Egypten → Nilriket | js/1-grund.js, js/2-regler.js, js/5-grafik.js, js/10-v11.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v670 · 2026-12-23 · Muse · Egypten → Nilriket · Innehåll/UI
+- Zonen heter nu **Nilriket** (passar spelets övriga namn: Sandhavet, Molntopparna, Isborgen) i stället för Egypten — på världskartan, minimapen, zontexten och i uppdragen. Arenan heter Nilrikets arena.
+- Zon-id `egypt` oförändrat internt, så sparade positioner/waypoints/uppdrag påverkas inte.
+- Test: headless mock, ZN.egypt='Nilriket', uppdragstexter uppdaterade, inga page errors, node --check OK.
+- Filer: js/1-grund.js, js/2-regler.js, js/5-grafik.js, js/10-v11.js (BUILD 670), index/test (?v=670), version.json.
 
 ### v669 · 2026-12-23 · Muse · WebRTC öppen värld + lägre ping · Nätverk/Teknik
 - **Öppen värld:** WebRTC-mesh mot närmaste spelarna i samma zon (max 8 totalt, 1600 px in / 1900 px ut, party i samma zon prioriteras). Dungeon/raid/provning/duell/arena/invasion som förut, dummy/fake och andra zoner exkluderas. Firebase-presence/events kvar som fallback — misslyckad länk (ingen TURN) = dagens ping, aldrig försvunna spelare.

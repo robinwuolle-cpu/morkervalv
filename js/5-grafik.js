@@ -2147,7 +2147,7 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
 let hudK='',hudT=0;
 function hud(force){const now=performance.now();const _hw=(typeof thermLvl==='function'&&thermLvl()>=1)||(typeof GQ==='function'&&GQ()<=1);if(!force&&now-hudT<(_hw?250:150))return;hudT=now;/* 7: HUD 150->250 ms svag/termisk */
  const setT=(sel,v)=>{const e=$(sel);if(e&&e._hv!==v){e._hv=v;e.textContent=v}},setW=(sel,v)=>{const e=$(sel),w=Math.round(v)+'%';if(e&&e._hw2!==w){e._hw2=w;e.style.width=w}};/* DOM-skrivning bara vid ändring */
- const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):Z.z==='egypt'&&inArena(P.x,P.y)?'Egyptens arena · PvP':ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;let tot=0;for(const q of peers.values())if(!q.dummy&&!q.bot)tot++;/* 12 */
+ const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):Z.z==='egypt'&&inArena(P.x,P.y)?'Nilrikets arena · PvP':ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;let tot=0;for(const q of peers.values())if(!q.dummy&&!q.bot)tot++;/* 12 */
  $('#hud').classList.toggle('low-health',P.dead<=0&&P.hp>0&&P.hp<S.mhp*.25);
  setW('#hpI',Math.max(0,P.hp/S.mhp*100));setT('#hpT',Math.ceil(Math.max(0,P.hp))+' / '+Math.round(S.mhp));
  setW('#mpI',Math.max(0,P.mp/S.mmp*100));setT('#mpT',String(Math.floor(P.mp)));setT('#lvB',String(hero.lvl));setT('#nmT',hero.name);drawPortrait();

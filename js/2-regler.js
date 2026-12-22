@@ -95,9 +95,9 @@ const Q=[
  {id:'v2',z:'vulkan',n:'Magmaherren',d:'Fäll en sällsynt fiende på Eldfjället.',ty:'rare',c:1},
  {id:'b1',z:'borg',n:'Isens vargar',d:'Döda 20 frostvargar.',ty:'kill',t:4,c:20},
  {id:'b2',z:'borg',n:'Den frusne kungen',d:'Fäll en sällsynt fiende i Isborgen.',ty:'rare',c:1},
- {id:'e1',z:'egypt',n:'Vita ormar',d:'Döda 20 vita ormar i Egypten.',ty:'kill',t:10,c:20},
+ {id:'e1',z:'egypt',n:'Vita ormar',d:'Döda 20 vita ormar i Nilriket.',ty:'kill',t:10,c:20},
  {id:'e2',z:'egypt',n:'Sfinxens vakt',d:'Döda 12 sfinxvakter.',ty:'kill',t:11,c:12},
- {id:'e3',z:'egypt',n:'Faraons förbannelse',d:'Fäll en sällsynt fiende i Egypten.',ty:'rare',c:1}];
+ {id:'e3',z:'egypt',n:'Faraons förbannelse',d:'Fäll en sällsynt fiende i Nilriket.',ty:'rare',c:1}];
 const STORY=[
  {n:'Kallelsen',txt:'Ilvara: Välkommen, hjälte. Något har vaknat i Valvet under Kronstad. Börja i Glödängarna och visa vad du går för. Döda 10 monster där.',ty:'killz',z:'aska',c:10},
  {n:'Kylan i norr',txt:'Ilvara: Spejarna säger att kylan sprider sig från Rimdalen. Res dit och nå nivå 10.',ty:'lvl',c:10},
