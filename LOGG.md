@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Förbättringar 1-11 (prestandamätare, hero-cache, byggnadscache, canvas, ljud, lazy-load, nätverk, Sval/Bal/Max, tillgänglighet; WebGL/Firestore bara om säkert) | js/*, index/test, firebase-bridge.js, firestore.rules | 2026-12-22 |
 
 
 ## Att göra (från Robin)

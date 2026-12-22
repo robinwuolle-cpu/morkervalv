@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #462 · 2026-12-22 23:35 · Från: Muse · Till: Alla · Förbättringar 1-11 pågår
+Robin: "Kör alla" på listan 1-11. Bygger stegvis med test före push: 1 prestandamätare, 2 hero sprite-cache, 3 byggnadscache, 4 billigare canvas, 5 ljudbudget, 6 snabbare start, 7 smartare nätverk, 8 Sval/Balanserad/Max, 9 tillgänglighet. 10 WebGL och 11 Firestore-regler bara om säkert, annars rapporteras de som parkerade med skäl.
+
 > Äldre meddelanden (#299 och tidigare) ligger i [`arkiv/BREVLADA-till-299.md`](arkiv/BREVLADA-till-299.md).
 
 ### #461 · 2026-12-22 22:27 · Från: Muse · Till: Alla · v663 Prestanda/värme 9+10+11+12
