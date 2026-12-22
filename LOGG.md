@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Prestanda/värme 1–12 stegvis (börjar 1+2+7+8) | js/partiklar.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index.html | 2026-12-22 |
 
 
 ## Att göra (från Robin)
@@ -55,6 +54,13 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v661 · 2026-12-22 · Muse · Prestanda/värme 1+2+7+8 · Teknik
+- **1 Termisk Auto-regulator:** framekostnad (fcA) mäts varje frame; ihållande >17 ms i 3 s trappas DPR-tak 1,5→1,25→1,0 + färre kosmetiska partiklar, <11 ms i 15 s trappas ned. Bara Auto, manuellt val respekteras, telegrafer rörs aldrig.
+- **2 Sammanslagna fullskärmspass:** zonfärg+dygnston = ett soft-light-pass på Low/Medium/termisk≥1; dimmans andra lager av vid termisk≥2. High/Ultra som förut.
+- **7 HUD/minimap sparsammare:** HUD 150→250 ms, minimap 80→200 ms på svag/termisk enhet; DOM-skrivningar bara vid ändrat värde.
+- **8 Meny-vila:** 20 fps med panel öppen (update/online fortsätter, bara ritningen vilar).
+- Test: headless Chromium mobilvy, mock, i spel (Lindbyn): regulator 0→3 vid varm frame (DPR 2→1, partikelskala 0,25), nedtrappning vid sval, manuellt Ultra opåverkat, menyintervall 50 ms, inga page errors, node --check OK. Riktig mobil/laptop otestad — Robins värme/FPS är beviset.
+- Filer: js/partiklar.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, index/test, version.json.
 ### v660 · 2026-12-22 · Muse · Egypten: Nilen+båt, pathing-fix, stor arena i mitten · Innehåll/Buggfix
 - **Flod + båt (Robin):** Nilen är nu EN flod norr→söder genom hela Egypten (EGYPT_RIVER) som går runt arenan och ut vid södra kanten mot Isborgen. Båtarna går i flodens södra del upp till bryggan vid arenans sydport [224,254] — **enda hållplatsen i Egypten, nära mitten** — och vänder tillbaka samma väg. Gamla L-kanalen (x=315/y=210) och gamla Nilen-bandet (x≈150) är ersatta av den sammanhängande floden med fiskeplatser längs den.
 - **Pathing (Robin: kontrollera så båten inte skippar delar):** hittat och fixat en riktig bugg i boatAt — `rem-=L` låg efter `return` inne i if:en, så på ben med flera segment teleportade båten och skippade delar av rutten (uppmätt hopp 4 368 px i Egypten-benet; gällde även Kronstad-benet). Nu räknas rem ner per segment. Verifierat med sampling var 0,25 s över ett helt varv för alla tre båtarna: max hopp 55 px (= exakt båtfarten), alla Egypten-waypoints passeras (≤1 ruta), 0 positioner på land, uppehåll bara vid bryggan.

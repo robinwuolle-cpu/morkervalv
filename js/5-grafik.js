@@ -2044,7 +2044,7 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  if(P.dead>0){g.fillStyle='rgba(90,0,10,'+Math.min(.55,(3-P.dead)*.4)+')';g.fillRect(0,0,W,H);g.font='800 34px Cinzel,serif';g.textAlign='center';g.fillStyle='#e8c0a0';g.fillText(P.pvpDeath?'Besegrad':'Du har fallit',W/2,H*.42)}
  else if(P.hurt>0){g.fillStyle='rgba(160,0,20,'+P.hurt+')';g.fillRect(0,0,W,H)}
  if(flash>0){g.fillStyle='rgba(255,255,255,'+Math.min(.75,flash)+')';g.fillRect(0,0,W,H)}
- v6Screen(tm);v7Screen();if(now-(draw._miniT||0)>80){draw._miniT=now;mini()}}
+ v6Screen(tm);v7Screen();const _mw=(typeof thermLvl==='function'&&thermLvl()>=1)||(typeof GQ==='function'&&GQ()<=1);if(now-(draw._miniT||0)>(_mw?200:80)){draw._miniT=now;mini()}}/* 7: minimap 80->200 ms på svag/termisk enhet */
 const mc=$('#mini').getContext('2d');
 /* Minimapens mittpunkt: spelarens läge P */
 function miniPos(){return{x:P.x,y:P.y}}
@@ -2064,14 +2064,15 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
   mc.font='13px sans-serif';mc.textAlign='center';mc.textBaseline='middle';
   mc.fillText(b.dwell?'⚓':'⛵',bx,by+1);mc.textBaseline='alphabetic'}if(Z.z==='raid'&&!BM.dead)dot(BM.x,BM.y,'#ff2050',9);for(const q of peers.values())if(q.z===Z.z&&!stealthHiddenPeer(q))dot(q.x,q.y,nmCol(q)==='#8fd0ff'?'#8fd0ff':enemyPeer(q)?'#ff5a5a':'#7dff9a',6);dot(mp.x,mp.y,'#ffffff',6)}
 let hudK='',hudT=0;
-function hud(force){const now=performance.now();if(!force&&now-hudT<150)return;hudT=now;
+function hud(force){const now=performance.now();const _hw=(typeof thermLvl==='function'&&thermLvl()>=1)||(typeof GQ==='function'&&GQ()<=1);if(!force&&now-hudT<(_hw?250:150))return;hudT=now;/* 7: HUD 150->250 ms svag/termisk */
+ const setT=(sel,v)=>{const e=$(sel);if(e&&e._hv!==v){e._hv=v;e.textContent=v}},setW=(sel,v)=>{const e=$(sel),w=Math.round(v)+'%';if(e&&e._hw2!==w){e._hw2=w;e.style.width=w}};/* DOM-skrivning bara vid ändring */
  const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):Z.z==='egypt'&&inArena(P.x,P.y)?'Egyptens arena · PvP':ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;const tot=[...peers.values()].filter(q=>!q.dummy&&!q.bot).length;
  $('#hud').classList.toggle('low-health',P.dead<=0&&P.hp>0&&P.hp<S.mhp*.25);
- $('#hpI').style.width=Math.max(0,P.hp/S.mhp*100)+'%';$('#hpT').textContent=Math.ceil(Math.max(0,P.hp))+' / '+Math.round(S.mhp);
- $('#mpI').style.width=Math.max(0,P.mp/S.mmp*100)+'%';$('#mpT').textContent=Math.floor(P.mp);$('#lvB').textContent=hero.lvl;$('#nmT').textContent=hero.name;drawPortrait();
- $('#lvT').textContent='Nivå '+hero.lvl+(isNight()?' · natt':'');$('#xpB').style.width=(hero.lvl>=60?100:Math.min(100,hero.xp/need(hero.lvl)*100))+'%';$('#goldT').textContent=hero.gold+' guld'+(hero.sp||talPts()>talUsed()?' · ✦ poäng':'');
- $('#zone').textContent=z;$('#potN').textContent=hero.pots;
- $('#online').textContent=tot?(n?n+' här':'0 här')+' · '+tot+' online':(navigator.onLine===false?'Offline · sparas lokalt':'Ensam här');
+ setW('#hpI',Math.max(0,P.hp/S.mhp*100));setT('#hpT',Math.ceil(Math.max(0,P.hp))+' / '+Math.round(S.mhp));
+ setW('#mpI',Math.max(0,P.mp/S.mmp*100));setT('#mpT',String(Math.floor(P.mp)));setT('#lvB',String(hero.lvl));setT('#nmT',hero.name);drawPortrait();
+ setT('#lvT','Nivå '+hero.lvl+(isNight()?' · natt':''));setW('#xpB',hero.lvl>=60?100:Math.min(100,hero.xp/need(hero.lvl)*100));setT('#goldT',hero.gold+' guld'+(hero.sp||talPts()>talUsed()?' · ✦ poäng':''));
+ setT('#zone',z);setT('#potN',String(hero.pots));
+ setT('#online',tot?(n?n+' här':'0 här')+' · '+tot+' online':(navigator.onLine===false?'Offline · sparas lokalt':'Ensam här'));
  const abs=abList();for(let i=0;i<5;i++){const b=$('#bA'+i),a=abs[i];if(!a){b.hidden=true;continue}b.hidden=false;const locked=hero.lvl<a.lvl||a.t==='nospec';const bsc=i===0&&a.t==='basic'; // plats 1 kan ha en vanlig förmåga (t.ex. Heligt ljus) – då gäller P.acd[0], inte grundattackens P.scd
   const cd=bsc?Math.max(0,P.scd)/.9:Math.max(0,P.acd[i]||0)/Math.max(.1,a.cd||1);
   const cdS=bsc?Math.max(0,P.scd):Math.max(0,P.acd[i]||0);b.querySelector('span').textContent=locked?(a.t==='nospec'?'Spec':'Nv '+a.lvl):(a.t==='gate'&&P.gate?'↩':cdS>1?String(Math.ceil(cdS)):'');if(!locked)hudCd(i,b,cdS);const bi=abIcon(a.n);if(b.dataset.ic!==a.n){b.dataset.ic=a.n;b.style.backgroundImage=bi}b.style.setProperty('--cd',Math.min(1,cd));b.classList.toggle('dim',locked||P.mp<(a.mp||0)||!!P.db.silence);b.title=a.n}

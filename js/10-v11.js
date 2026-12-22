@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=660;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=661;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -3705,6 +3705,7 @@ function gfxDPR(){if(typeof SETG==='undefined')return 2;if(SETG.lowfx)return 1.2
   const px=innerWidth*innerHeight,budget=navigator.maxTouchPoints>0?2.8e6:2.0e6;
   if(px>0)cap=Math.min(cap,Math.max(1,Math.sqrt(budget/px)));
   if(pTier()==='me')cap=Math.min(cap,1.5);
+  if(typeof thermDPRCap==='function')cap=Math.min(cap,thermDPRCap());/* termisk regulator */
  }}catch(e){}
  return cap}
 const GCAP=[0,140,300,450];
@@ -3846,14 +3847,21 @@ function gfxLight(){const q=GQ();if(!q||!Z)return;const th=gTheme(),tm=performan
  if(q>=3){/* bloom bara Ultra (2026-12-22): Auto-PC (q<=2) slipper fullskärmspasset */try{const cw=cv.width,ch=cv.height,bw=Math.max(32,cw>>3),bh=Math.max(18,ch>>3);if(!GFX.bloomC||GFX.bloomC.width!==bw||GFX.bloomC.height!==bh){GFX.bloomC=document.createElement('canvas');GFX.bloomC.width=bw;GFX.bloomC.height=bh}
   const bx=GFX.bloomC.getContext('2d');bx.globalCompositeOperation='copy';bx.filter='brightness(.75) contrast(2.2)';bx.drawImage(cv,0,0,bw,bh);bx.filter='none';
   g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='screen';g.globalAlpha=.32;g.imageSmoothingEnabled=true;g.drawImage(GFX.bloomC,0,0,cw,ch);g.restore()}catch(e){}}
- // färgton per zon
- if(th.ga){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=Math.min(.5,th.ga*3);g.fillStyle=th.g;g.fillRect(0,0,W,H);g.restore()}
- // dygnet: gryning, skymning, natt
- if(gOut()){const p=dayPhase();let c=null,a=0,op='soft-light';if(p>.5&&p<.62){c='#ff8a3a';a=Math.sin((p-.5)/.12*Math.PI)*.35}else if(p>=.62&&p<.97){c='#3a4a8a';a=.22*Math.min(1,(p-.62)/.04,(.97-p)/.04);op='multiply'}else if(p>=.97||p<.06){c='#ff9ab0';const u=p>=.97?(p-.97)/.09:(p+.03)/.09;a=Math.sin(Math.min(1,u)*Math.PI)*.3}
-  if(c&&a>.01){g.save();g.globalCompositeOperation=op;g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,W,H);g.restore()}}
+ // färgton per zon + dygnet. 2: på Low/Medium (eller termisk nivå>=1)
+ // slås de två fullskärmspassen ihop till ETT soft-light-pass med
+ // dygnsfärgen (starkast) och summerad alpha — en fullskärmsfill mindre
+ // per frame. High/Ultra ritar exakt som förut.
+ {let dc=null,da=0,dop='soft-light';
+  if(gOut()){const p=dayPhase();if(p>.5&&p<.62){dc='#ff8a3a';da=Math.sin((p-.5)/.12*Math.PI)*.35}else if(p>=.62&&p<.97){dc='#3a4a8a';da=.22*Math.min(1,(p-.62)/.04,(.97-p)/.04);dop='multiply'}else if(p>=.97||p<.06){dc='#ff9ab0';const u=p>=.97?(p-.97)/.09:(p+.03)/.09;da=Math.sin(Math.min(1,u)*Math.PI)*.3}}
+  const za=th.ga?Math.min(.5,th.ga*3):0,merge=q<=1||(typeof thermLvl==='function'&&thermLvl()>=1);
+  if(merge){const c=dc&&da>.01?dc:(za?th.g:null),a=Math.min(.55,za+(dc?da:0));
+   if(c&&a>.01){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,W,H);g.restore()}}
+  else{
+   if(za){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=za;g.fillStyle=th.g;g.fillRect(0,0,W,H);g.restore()}
+   if(dc&&da>.01){g.save();g.globalCompositeOperation=dop;g.globalAlpha=da;g.fillStyle=dc;g.fillRect(0,0,W,H);g.restore()}}}
  // volymetrisk dimma
  if(th.fog||th.dung){const fc=gFog(),ox=(((-camX*.6+tm*9)%256)+256)%256,oy=(((-camY*.6+tm*3)%256)+256)%256,fa=th.fogA??(th.dung?.5:.6);g.save();g.globalAlpha=fa;for(let x=ox-256;x<W;x+=256)for(let y=oy-256;y<H;y+=256)g.drawImage(fc,x,y);
-  if(q>=2){const ox2=(((-camX*.85-tm*6)%256)+256)%256;g.globalAlpha=fa*.58;for(let x=ox2-256;x<W;x+=256)for(let y=oy-256;y<H;y+=256)g.drawImage(fc,x,y+40)}g.restore()}
+  if(q>=2&&!(typeof thermLvl==='function'&&thermLvl()>=2)){const ox2=(((-camX*.85-tm*6)%256)+256)%256;g.globalAlpha=fa*.58;for(let x=ox2-256;x<W;x+=256)for(let y=oy-256;y<H;y+=256)g.drawImage(fc,x,y+40)}g.restore()}
  // ljusstrålar (skog, ruiner, dungeons)
  if((th.rays&&gOut()&&!isNight())||th.dung){g.save();g.globalCompositeOperation='lighter';const n=q>=2?5:3,col=th.dung?'#bcc8ff':th.rays&&Z.z==='sjunken'?'#9ff0e8':'#ffe6b0',bm=gBeam(col);
   for(let i=0;i<n;i++){const base=((i*347-camX*(th.dung?.9:.35))%(W+500)+W+500)%(W+500)-250,wd=50+(i*37)%70,a=(.05+.035*Math.sin(tm*.6+i*1.7))*(th.dung?1.2:1);g.globalAlpha=a;g.save();g.translate(base,-20);g.rotate(-.38);g.drawImage(bm,-wd/2,0,wd,H*1.5);g.restore()}g.restore()}

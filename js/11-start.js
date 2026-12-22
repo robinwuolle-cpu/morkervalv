@@ -76,7 +76,7 @@ function frameIv(now){const m=bspMode();if(m==='av')return 1000/60;if(m==='pa')r
  if(!(navigator.maxTouchPoints>0))return 1000/60;
  try{if(joy||keys.size||atkHeld||(typeof inCombat==='function'&&hero&&inCombat())||(typeof chan!=='undefined'&&chan))bspAct=now}catch(e){bspAct=now}
  let menu=0;try{menu=(typeof pnlK!=='undefined'&&pnlK)||(typeof lqBox!=='undefined'&&lqBox&&lqBox.style.display==='block')}catch(e){}
- if(menu)return 1000/30;return now-bspAct<2500?1000/60:1000/30}
+ if(menu)return 1000/20;/* 8: meny-vila 20 fps (update/online fortsätter, bara ritningen vilar) */return now-bspAct<2500?1000/60:1000/30}
 function frame(now){/* Surfplatta (Robin 2026-12-15): tak 60 fps på skärmar över 60 Hz
  (Pad 6 är 144 Hz) — loopen var okapad och försökte köra 144 fps, vilket
  ger värme/strypning och FPS-trösklarna förutsätter 60. Fasbevarande
@@ -84,7 +84,7 @@ function frame(now){/* Surfplatta (Robin 2026-12-15): tak 60 fps på skärmar ö
  över. På 60 Hz-skärm körs varje frame som förut. */
  if(nextF&&now<nextF-1.5){requestAnimationFrame(frame);return}
  bspIv=frameIv(now);if(nextF<now-bspIv)nextF=now;nextF+=bspIv;
- const rdt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(bspIv<20)perfTick(rdt);let dt=rdt; /* Robin 2026-12-15: hitstop/slowmotion borttagen — dt skalas aldrig ner vid krit/explosion/bossdöd */flash-=rdt*1.4;for(const b of bolts)b.t-=rdt;if(bolts.length&&bolts.every(b=>b.t<=0))bolts=[];if(hero&&Z){const fa=performance.now();try{if(GM.on){draw(now);gmOverlay(now)}else{update(dt,now);draw(now)}v5Tick(rdt)}catch(e){frameErr(e)}const fd=performance.now()-fa;fcA=fcA*.95+fd*.05;if(fd>400&&typeof repErr==='function')repErr('Lång frame '+Math.round(fd)+' ms · loot '+loot.length+' · väska '+hero.bag.length+'/'+BAG+' · zon '+(Z&&Z.z),'prestanda')}requestAnimationFrame(frame)}
+ const rdt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(bspIv<20)perfTick(rdt);let dt=rdt; /* Robin 2026-12-15: hitstop/slowmotion borttagen — dt skalas aldrig ner vid krit/explosion/bossdöd */flash-=rdt*1.4;for(const b of bolts)b.t-=rdt;if(bolts.length&&bolts.every(b=>b.t<=0))bolts=[];if(hero&&Z){const fa=performance.now();try{if(GM.on){draw(now);gmOverlay(now)}else{update(dt,now);draw(now)}v5Tick(rdt)}catch(e){frameErr(e)}const fd=performance.now()-fa;fcA=fcA*.95+fd*.05;if(typeof thermTick==='function')thermTick(rdt,fcA);if(fd>400&&typeof repErr==='function')repErr('Lång frame '+Math.round(fd)+' ms · loot '+loot.length+' · väska '+hero.bag.length+'/'+BAG+' · zon '+(Z&&Z.z),'prestanda')}requestAnimationFrame(frame)}
 /* =================== animerad lore: introfilm för nya hjältar, kan ses igen från menyn =================== */
 const LORE=[
  {d:8.5,t:['Långt innan Kronstads murar restes fanns Valvet,','en port djupt under jorden, mellan vår värld och Avgrunden.']},

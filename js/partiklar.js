@@ -25,13 +25,30 @@ const PADAPT={tier:pStartTier(),scale:0,fps:60,downT:0,upT:0,cool:0,changes:0,_l
 PADAPT.scale=PTIER[PADAPT.tier].s;
 function pMode(){try{const m=typeof SETG!=='undefined'&&SETG.fxm;return PTIER[m]?m:'auto'}catch(e){return'auto'}}
 function pTier(){const m=pMode();return m==='auto'?PADAPT.tier:m}
-function pScale(){const m=pMode();return m==='auto'?PADAPT.scale:PTIER[m].s}
+function pScale(){const m=pMode();const b=m==='auto'?PADAPT.scale:PTIER[m].s;return b*[1,.7,.45,.25][THERM.lvl]}
+/* 1 Termisk Auto-regulator (Robin 2026-12-22): mobilen blev mindre varm
+   efter v657 — nästa steg sänker INNAN den hinner bli varm. Mäter verklig
+   framekostnad (fcA, update+draw ms) varje frame oavsett fps-tak: ihållande
+   >17 ms i 3 s trappas nivån upp (DPR-tak 1,5->1,25->1,0 + färre kosmetiska
+   partiklar via pScale), <11 ms i 15 s trappas den ned igen. Bara Auto;
+   manuellt grafikval respekteras. Telegrafer/stridsläsbarhet rörs aldrig. */
+const THERM={lvl:0,hot:0,cool:0,changes:0};
+function thermLvl(){return pMode()==='auto'?THERM.lvl:0}
+function thermDPRCap(){return [99,1.5,1.25,1][thermLvl()]}
+function thermTick(rdt,fc){
+ if(pMode()!=='auto'||!(rdt>0)||!(fc>0))return;
+ if(fc>17){THERM.hot+=rdt;THERM.cool=0}else if(fc<11){THERM.cool+=rdt;THERM.hot=0}else{THERM.hot=Math.max(0,THERM.hot-rdt);THERM.cool=0}
+ let nl=THERM.lvl;
+ if(THERM.hot>=3&&nl<3)nl++;
+ else if(THERM.cool>=15&&nl>0)nl--;
+ if(nl!==THERM.lvl){THERM.lvl=nl;THERM.hot=0;THERM.cool=0;THERM.changes++;if(typeof resize==='function')try{resize()}catch(e){}}
+}
 /* Skala ett antal kosmetiska partiklar; stokastisk avrundning så små utsläpp
    (1-2 st) också följer andelen över tid i stället för att alltid bli 0/1. */
 function pCount(n){const s=pScale();if(s>=1)return n;const v=n*s;return Math.floor(v)+(Math.random()<v%1?1:0)}
 /* Grind för en enstaka kosmetisk partikel. */
 function pKeep(){return Math.random()<pScale()}
-function pReset(){PADAPT.tier=pStartTier();PADAPT.scale=PTIER[PADAPT.tier].s;PADAPT.downT=0;PADAPT.upT=0;PADAPT.cool=0}
+function pReset(){THERM.lvl=0;THERM.hot=0;THERM.cool=0;PADAPT.tier=pStartTier();PADAPT.scale=PTIER[PADAPT.tier].s;PADAPT.downT=0;PADAPT.upT=0;PADAPT.cool=0}
 /* lowfx följer Low-nivån; resize vid nivåbyte (DPR följer nivån i Auto:
    Medium sänker redan DPR, se gfxDPR i js/10-v11.js). */
 function pSetLow(){
