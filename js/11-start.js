@@ -8728,6 +8728,6 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
 (function(){let tried=0;const iv=setInterval(()=>{try{
  if(window.__gmPanelLoaded){clearInterval(iv);return}
  if(typeof isAdmin==='function'&&isAdmin()){window.__gmPanelLoaded=1;clearInterval(iv);
-  const sc=document.createElement('script');sc.src='js/gmpanel.js?v=666';document.head.append(sc)}
+  const sc=document.createElement('script');sc.src='js/gmpanel.js?v=667';document.head.append(sc)}
  else if(++tried>30)clearInterval(iv);
 }catch(e){clearInterval(iv)}},2000)})();

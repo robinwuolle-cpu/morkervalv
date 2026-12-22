@@ -91,7 +91,8 @@ function tabSpelare(){
    const n=(typeof admSpeed!=='undefined'?admSpeed:1)%5+1;admCmd('fart',String(n));gmLog('speed',hero.name,{n});renderPnl()}),
   Bt('Teleportera till Kronstad',()=>{if(!adm())return;closePnl();travel('stad');gmLog('tp-self','Kronstad')}),
   Bt('GM Island',()=>{if(!adm())return;closePnl();travel('gmo')}),
-  Bt('Botar',()=>{if(!adm())return;openPnl('gmbot')})));
+  Bt('Botar',()=>{if(!adm())return;openPnl('gmbot')}),
+  Bt(FAKE.length?'Ta bort låtsasspelare ('+FAKE.length+')':'👥 Summon 25 låtsasspelare',()=>{if(!adm())return;if(FAKE.length)fakeClear();else fakeSummon(25);closePnl()},'gold')));
  if(!q){pnlB.append(Pp('Välj en spelare ovan för åtgärder mot spelaren.','small'));return}
  pnlB.append(H3('Vald spelare: '+q.n),
   kv([['Nivå / klass',q.l+' / '+(CL[q.c]?CL[q.c].n:q.c)],['Zon',ZN[q.z]||q.z],
@@ -327,6 +328,43 @@ function tabPrestanda(){
    ['Presence-paket',typeof presK!=='undefined'&&presK?presK.length+' byte (senaste fulla)':'–'],
    ['Admin',adm()?'ja (isAdmin)':'nej']]),
   el('div',{className:'row'},Bt('Uppdatera nu',()=>renderPnl())))}
+
+/* ---------- summon 25 låtsasspelare (Robin 2026-12-22) ----------
+   Lokala dummy-peers för multiplayer-/prestandatest: syns bara hos
+   admin, skickas aldrig över nätverket, går inte att interagera med
+   (dummy=1 exkluderas ur party/heal/PvP/aggro överallt), följer med
+   vid zonbyte och vandrar runt admin. /fake25 · /fake bort */
+const FAKE=[];let fakeN=0;
+const FAKE_NAMES=['Aldric','Bryn','Caspian','Disa','Einar','Freja','Gorm','Hilda','Ivar','Jorun','Kael','Liv','Magnus','Nora','Odd','Petra','Ragnar','Sigrid','Tor','Ulf','Vera','Wiggo','Ylva','Zara','Aske'];
+function fakeSpot(a,r){for(let k=0;k<24;k++){const aa=a+k*.7,rr=r+(k%5)*36,x=P.x+Math.cos(aa)*rr,y=P.y+Math.sin(aa)*rr;
+ if(typeof blocked!=='function'||!blocked(x,y,22))return{x,y}}return{x:P.x+80,y:P.y+60}}
+function fakeSummon(n){if(!adm()||!hero||!Z)return 0;fakeClear(true);
+ const cls=Object.keys(CL),gear={krigare:['Hjälm','Pansar','Svärd',1],paladin:['Hjälm','Pansar','Klubba',1],
+  rogue:['Huva','Pansar','Dolk',0],dh:['Huva','Pansar','Glaiv',0],jagare:['Huva','Brynja','Båge',0],
+  magiker:['Spetshatt','Klädnad','Stav',0],warlock:['Huva','Klädnad','Stav',0],druid:['Huva','Klädnad','Stav',0]};
+ for(let i=0;i<n;i++){const c=cls[i%cls.length],g=gear[c]||gear.krigare;
+  const a=i/n*Math.PI*2,r=110+(i%3)*75,sp=fakeSpot(a,r);
+  const ap=fixAp(defAp('bask'));ap[0]=i%6;ap[1]=i%7;ap[9]=i%2;
+  const q={id:'fake:'+(++fakeN),dummy:1,fake:1,z:Z.z,x:sp.x,y:sp.y,tx:sp.x,ty:sp.y,px:sp.x,py:sp.y,
+   n:FAKE_NAMES[i%FAKE_NAMES.length]+(i>=FAKE_NAMES.length?' '+(1+(i/FAKE_NAMES.length|0)):''),c,r:'bask',
+   fa:typeof FA==='function'?FA(hero.race):0,l:Math.max(1,hero.lvl-(i%9)),hp:.55+((i*37)%45)/100,dead:0,
+   lk:{h:g[0],a:g[1],w:g[2],sh:g[3],ap,ro:i%5===0?'tank':i%5===1?'heal':'dmg'},
+   f:a+Math.PI,wk:0,swing:0,pv:0,u:'',by:'',iv:{},ar:1500,gn:'',sw:0,seenAt:performance.now(),
+   _a:a,_r:r,_ph:i*1.37,_sp:.25+(i%5)*.07};
+  FAKE.push(q);peers.set(q.id,q)}
+ msg('GM: '+FAKE.length+' låtsasspelare runt dig (bara hos dig, /fake bort tar bort)');
+ gmLog('fake-summon','',{n:FAKE.length,z:Z.z});return FAKE.length}
+function fakeClear(quiet){const n=FAKE.length;for(const q of FAKE)peers.delete(q.id);FAKE.length=0;
+ if(n&&!quiet){msg('GM: låtsasspelarna borta');gmLog('fake-clear','',{n})}return n}
+function fakeTick(dt){if(!FAKE.length||!hero||!Z)return;const t=performance.now()/1000;
+ for(const q of FAKE){if(q.z!==Z.z){const sp=fakeSpot(q._a,q._r);q.x=q.tx=q.px=sp.x;q.y=q.ty=q.py=sp.y;q.z=Z.z}
+  const a=q._a+Math.sin(t*q._sp+q._ph)*.9,r=q._r+Math.sin(t*.31+q._ph*2)*45;
+  const tx=P.x+Math.cos(a)*r,ty=P.y+Math.sin(a)*r,dx=tx-q.x,dy=ty-q.y,d=Math.hypot(dx,dy);
+  if(d>14){const v=Math.min(d,150*dt);q.x+=dx/d*v;q.y+=dy/d*v;q.f=Math.atan2(dy,dx);q.wk+=dt*9}
+  else q.f=Math.atan2(P.y-q.y,P.x-q.x);
+  q.tx=q.x;q.ty=q.y;q.px=q.x;q.py=q.y;q.seenAt=performance.now();
+  q.swing=(t+q._ph)%7<.35?1:0;peers.set(q.id,q)}}
+{const _uF=update;update=function(dt,now){_uF(dt,now);try{fakeTick(dt)}catch(e){}}}
 /* ================= panelen ================= */
 PANELS.gmp=T2=>{T2.textContent='GM-panel';
  if(!adm()){pnlB.append(Pp('Bara för admins.'));return}
@@ -348,7 +386,12 @@ setInterval(()=>{if(pnlK==='gmp'&&GMP.tab==='prestanda'&&adm()&&!document.hidden
 {const _sc=sendChat;sendChat=function(t){const s=clean(t);
  if(/^\/gm\b/i.test(s)&&hero){if(!adm()){msg('Bara admins kan använda det kommandot');return}
   openPnl('gmp');return}
+ const fm=/^\/(?:fake25|fake|summon25)\b\s*(.*)$/i.exec(s);
+ if(fm&&hero){if(!adm()){msg('Bara admins kan använda det kommandot');return}
+  const a=fm[1].trim().toLowerCase();
+  if(/^(bort|ta bort|clear|remove|0)$/.test(a))fakeClear();
+  else fakeSummon(Math.max(1,Math.min(50,parseInt(a)||25)));return}
  return _sc(t)}}
-if(typeof ADMH!=='undefined')ADMH.push(['/gm','Öppnar GM-panelen (spelare, värld, belöningar, verktyg, prestanda)']);
-window.__gmp={state:GMP,log:gmLog,spawn:gmSpawn,perf:perfRows}; /* probe */
+if(typeof ADMH!=='undefined')ADMH.push(['/gm','Öppnar GM-panelen (spelare, värld, belöningar, verktyg, prestanda)'],['/fake25','Summon 25 låtsasspelare runt dig (bara hos dig)'],['/fake bort','Ta bort låtsasspelarna']);
+window.__gmp={state:GMP,log:gmLog,spawn:gmSpawn,perf:perfRows,fake:FAKE,fakeSummon,fakeClear}; /* probe */
 })();

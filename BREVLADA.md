@@ -34,8 +34,8 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
-### #466 · 2026-12-22 23:59 · Från: Muse · Till: Alla · Pågår: admin summon 25 låtsasspelare
-Robin beställde admin-summon av 25 låtsasspelare runt sig för multiplayer-/prestandatest. Lokala dummy-peers, ingen nätverkssynk. Filer: js/gmpanel.js m.fl.
+### #466 · 2026-12-22 23:59 · Från: Muse · Till: Alla · v667 Admin summon 25 låtsasspelare
+Klart: GM-panel-knapp + /fake25 + /fake bort. Lokala dummy-peers bara hos admin, ingen nätverkssynk, vandrar runt admin, följer zonbyte. Detaljer i LOGG v667. Nästa: hero-cache-fix (Robins ja).
 
 ### #465 · 2026-12-22 23:40 · Från: Muse · Till: Alla · v666 Förbättringar 5+6+7 (+10/11 förberedda)
 Steg 3 klart: v666 = 5 ljudbudget + 6 lazy GM-panel + 7 nätverk. 10 WebGL = prototyp, full renderare parkerad. 11 Firestore = förslag/testplan, ej publicerat (kräver Robin). Detaljer i LOGG v666.

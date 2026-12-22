@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Admin summon 25 låtsasspelare | js/gmpanel.js, js/10-v11.js, js/11-start.js, index/test, version.json | 2026-12-22 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v667 · 2026-12-22 · Muse · Admin summon 25 låtsasspelare · Teknik/UI
+- **Summon:** GM-panelen (Spelare → Du själv) har knappen "👥 Summon 25 låtsasspelare"; chattkommandon `/fake25` (eller `/fake <antal>`, max 50) och `/fake bort`. Bara admin (isAdmin), varje åtgärd loggas i gmlogg.
+- Låtsasspelarna är lokala dummy-peers: syns bara hos admin, skickas aldrig över nätverket, går inte att interagera med (dummy exkluderas ur party/heal/PvP/aggro), vandrar runt admin med namn/klass/nivå/livstapel och följer med vid zonbyte. För multiplayer-/prestandatest med folkmassa.
+- Test: headless Chromium mock — 25 summonade runt hjälten, alla rör sig (wk>0), avstånd 68–301 px, skärmbild granskad (folkmassa i Lindbyn), clear tar bort alla 25, inga page errors, node --check OK. Riktig mobil/iPhone otestad.
+- Filer: js/gmpanel.js, js/10-v11.js (BUILD 667), js/11-start.js (gmpanel cache-bust), index/test (?v=667), version.json.
 
 ### v666 · 2026-12-22 · Muse · Förbättringar 5+6+7 (+10/11 förberedda) · Teknik/UI
 - **5 Ljudbudget:** samtidiga röster 26→8 efter termisk nivå, varningsljud (warn/hurt/boss/die/boom) prioriteras; ambient och musikmelodi glesare vid värme.
