@@ -1856,9 +1856,24 @@ function bubble(x,y,s,imgU){g.font='600 13px "Alegreya Sans",sans-serif';let tw=
  g.fillStyle='#f3ead8';g.beginPath();g.roundRect(x-w/2,y-h,w,h,8);g.fill();g.beginPath();g.moveTo(x-5,y);g.lineTo(x+5,y);g.lineTo(x,y+6);g.fill();
  if(th)g.drawImage(im,x-tw/2,y-h+5,tw,th);
  g.fillStyle='#1a1010';g.textAlign='center';ls.forEach((l,i)=>g.fillText(l,x,y-h+19+th+(th?6:0)+i*16))}
-function tag(x,y,name,col,hp,font){g.font=font||'700 13px "Alegreya Sans",sans-serif';g.textAlign='center';g.fillStyle='#000';g.fillText(name,x+1,y+1);g.fillStyle=col;g.fillText(name,x,y);
+/* 11 Textcache: namnplattor ritas en gång per namn/färg/font och blitas;
+   fillText+measure per frame för varje skylt försvinner. Cache 256. */
+const TAG_C=new Map();
+function tag(x,y,name,col,hp,font){const f=font||'700 13px "Alegreya Sans",sans-serif',key=name+'|'+col+'|'+f;
+ let c=TAG_C.get(key);
+ if(c){TAG_C.delete(key);TAG_C.set(key,c)}
+ else{g.font=f;const w=Math.ceil(g.measureText(name).width)+4;c=document.createElement('canvas');c.width=w;c.height=20;
+  const x2=c.getContext('2d');x2.font=f;x2.textAlign='center';x2.fillStyle='#000';x2.fillText(name,w/2+1,15);x2.fillStyle=col;x2.fillText(name,w/2,14);
+  TAG_C.set(key,c);while(TAG_C.size>256)TAG_C.delete(TAG_C.keys().next().value)}
+ g.drawImage(c,x-c.width/2,y-14);
  if(hp!=null){g.fillStyle='#000a';g.fillRect(x-18,y+4,36,4);g.fillStyle='#d23';g.fillRect(x-18,y+4,36*hp,4)}}
-function hole(x,y,r,a){const sx=(x-camX)/FS,sy=(y-camY)/FS,rr=r/FS;if(sx<-rr||sy<-rr||sx>fog.width+rr||sy>fog.height+rr)return;const gr=fg.createRadialGradient(sx,sy,0,sx,sy,rr);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(.55,'rgba(0,0,0,'+a*.7+')');gr.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=gr;fg.beginPath();fg.arc(sx,sy,rr,0,7);fg.fill()}
+/* 11 Gradientcache: ljushålens radialgradient återanvänds per radie/alpha
+   (centrerad i origo + translate) i stället för ny gradient per fackla/frame. */
+const HOLE_G=new Map();
+function hole(x,y,r,a){const sx=(x-camX)/FS,sy=(y-camY)/FS,rr=r/FS;if(sx<-rr||sy<-rr||sx>fog.width+rr||sy>fog.height+rr)return;
+ const key=Math.round(rr/4)+'|'+Math.round(a*20);let gr=HOLE_G.get(key);
+ if(!gr){gr=fg.createRadialGradient(0,0,0,0,0,rr);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(.55,'rgba(0,0,0,'+a*.7+')');gr.addColorStop(1,'rgba(0,0,0,0)');HOLE_G.set(key,gr);if(HOLE_G.size>64)HOLE_G.delete(HOLE_G.keys().next().value)}
+ fg.save();fg.translate(sx,sy);fg.fillStyle=gr;fg.beginPath();fg.arc(0,0,rr,0,7);fg.fill();fg.restore()}
 /* weather */
 let WX=[];
 function weather(){if(!Z||Z.inside)return null;const z=Z.z,r=hash(z+Math.floor(Date.now()/180000))%100;
@@ -1947,7 +1962,7 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
  for(const f of fx)if(f.k==='ring'){g.strokeStyle=f.c;g.globalAlpha=f.t/f.m;g.lineWidth=4;const rr=f.r*(1.15-f.t/f.m*.75);g.beginPath();g.ellipse(f.x,f.y,rr,rr*.5,0,0,7);g.stroke();g.globalAlpha=1}
  if(Z.z==='raid'){for(const [,a] of aoeSeen){if(a.done)continue;const p=Math.max(0,Math.min(1,1-(a.at-now)/1600));g.fillStyle=a.deb?'rgba(150,210,255,'+(.15+p*.25)+')':'rgba(255,60,30,'+(.15+p*.25)+')';g.beginPath();g.ellipse(a.x,a.y,78,39,0,0,7);g.fill();g.strokeStyle=a.deb?'#bfe8ff':'#ff5a1e';g.lineWidth=2;g.beginPath();g.ellipse(a.x,a.y,78*p,39*p,0,0,7);g.stroke()}}
  const vis=(o,m)=>o.x>camX-m&&o.x<camX+W+m&&o.y>camY-m&&o.y<camY+H+m+40;
- const ents=[];
+ const ents=draw._ents||(draw._ents=[]);ents.length=0;/* 12: återanvänd array per frame */
  for(const m of mobs)if(vis(m,m.wb?200:60))ents.push({y:m.y,d:()=>{const a=mobFade(m,tm);if(a<=0)return;g.save();g.globalAlpha=a;drawMob(m,tm);g.restore()}});
  for(const n of Z.npcs)if(vis(n,80)&&!npcAsleep(n))ents.push({y:n.y,d:()=>drawHero(n.x,n.y,n.cls,n.race,n.lk,n.f,n.wk,0,0,0,false,tm,n)});
  if(Z.z==='raid'&&!BM.dead)ents.push({y:BM.y,d:()=>drawMob(BM,tm)});if(Z.z==='drake')drEnts(ents,tm);if(Z.z==='raid')raEnts(ents,tm);
@@ -2063,7 +2078,7 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
     RITAS i overlay-passet efter namnplattor och stridstexter — se lootLbl-loopen nedan.
     Nedtrycknings-hacket är borttaget: y=l.y+8 alltid, så labeln hoppar inte när hjälten
     går över itemet. Namnplattan sitter ~135 px ovanför (P.y-127), så ingen krock där. */
- LBL.length=0;const lootLbl=[];{const LL=loot.filter(l=>l.k==='sak'&&l.it&&Math.hypot(l.x-P.x,l.y-P.y)<280);if(LL.length>14)LL.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(const l of loot)if(l.k==='sak')l._ly=null;for(const l of LL.slice(0,14)){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';const w=g.measureText(l.it.n).width+10;let y=l.y+8;
+ LBL.length=0;const lootLbl=draw._ll||(draw._ll=[]);lootLbl.length=0;{const LL=draw._LL||(draw._LL=[]);LL.length=0;for(const l of loot)if(l.k==='sak'&&l.it&&Math.hypot(l.x-P.x,l.y-P.y)<280)LL.push(l);/* 12: ingen filter-allokering */if(LL.length>14)LL.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));for(const l of loot)if(l.k==='sak')l._ly=null;for(const l of LL.slice(0,14)){g.font='700 12px "Alegreya Sans",sans-serif';g.textAlign='center';const w=g.measureText(l.it.n).width+10;let y=l.y+8;
   for(let i=0,gd=0;i<LBL.length&&gd<300;i+=3,gd++){if(Math.abs(LBL[i]-l.x)<(LBL[i+1]+w)/2&&Math.abs(LBL[i+2]-y)<18){y=LBL[i+2]+18;i=-3}}
   if(underHud(l.x,y+13)){l._ly=null;continue}l._ly=y;l._lw=w;LBL.push(l.x,w,y);lootLbl.push({x:l.x,w,y,c:RAR[l.it.r].c,n:l.it.n})}}
  /* v449 · namnskylten lägre, närmare huvudet; utan klan kollapsar raden så namnet sitter intill hp-baren */
@@ -2115,7 +2130,7 @@ function mini(){const s=208,mp=miniPos(),tx=mp.x/T,ty=mp.y/T,span=40,k=s/span;mc
 let hudK='',hudT=0;
 function hud(force){const now=performance.now();const _hw=(typeof thermLvl==='function'&&thermLvl()>=1)||(typeof GQ==='function'&&GQ()<=1);if(!force&&now-hudT<(_hw?250:150))return;hudT=now;/* 7: HUD 150->250 ms svag/termisk */
  const setT=(sel,v)=>{const e=$(sel);if(e&&e._hv!==v){e._hv=v;e.textContent=v}},setW=(sel,v)=>{const e=$(sel),w=Math.round(v)+'%';if(e&&e._hw2!==w){e._hw2=w;e.style.width=w}};/* DOM-skrivning bara vid ändring */
- const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):Z.z==='egypt'&&inArena(P.x,P.y)?'Egyptens arena · PvP':ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;const tot=[...peers.values()].filter(q=>!q.dummy&&!q.bot).length;
+ const z=Z.z==='stad'?(inArena(P.x,P.y)?'Arenan · PvP':'Kronstad'):Z.z==='egypt'&&inArena(P.x,P.y)?'Egyptens arena · PvP':ZLV[Z.z]?ZN[Z.z]+(safeAt(P.x,P.y)?' · lägret':' · nv '+lvAt(P.x,P.y)):ZN[Z.z];let n=0;for(const q of peers.values())if(q.z===Z.z&&!q.dummy&&!q.bot)n++;let tot=0;for(const q of peers.values())if(!q.dummy&&!q.bot)tot++;/* 12 */
  $('#hud').classList.toggle('low-health',P.dead<=0&&P.hp>0&&P.hp<S.mhp*.25);
  setW('#hpI',Math.max(0,P.hp/S.mhp*100));setT('#hpT',Math.ceil(Math.max(0,P.hp))+' / '+Math.round(S.mhp));
  setW('#mpI',Math.max(0,P.mp/S.mmp*100));setT('#mpT',String(Math.floor(P.mp)));setT('#lvB',String(hero.lvl));setT('#nmT',hero.name);drawPortrait();

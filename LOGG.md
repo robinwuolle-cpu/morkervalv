@@ -54,6 +54,14 @@ Varje loggpost får en eller flera kategorier:
 
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
+### v663 · 2026-12-22 · Muse · Prestanda/värme 9+10+11+12 · Teknik
+- **9 Nätverkssparläge:** stillastående presence 250 ms (dold flik 1000 ms) i stället för 33; rörelse/strid/zonbyte direkt som förut. Ingen versionskoll i dold flik.
+- **10 Billigare CSS:** body.perf-flat på Low/Medium/termisk — ingen backdrop-blur, platta panelskuggor.
+- **11 Gradient-/textcache:** namnplattor cachas per namn/färg/font (256), ljushålens radialgradient återanvänds per radie/alpha.
+- **12 Mindre skräpminne:** ents/loot-etikettarrayer återanvänds per frame, HUD-räkning utan spread/filter.
+- Test: headless mobilvy mock i spel: perf-flat aktiv på Medium, textcache 12 poster, inga page errors, node --check OK. Riktig multiplayer/mobil otestad.
+- Filer: firebase-bridge.js, js/partiklar.js, js/5-grafik.js, js/10-v11.js, index/test, version.json.
+- **Hela 1–12 klara:** v661 (1+2+7+8), v662 (3+4+5+6), v663 (9+10+11+12). Robins mobilvärme/FPS + bonusbarnets laptop är beviset.
 ### v662 · 2026-12-22 · Muse · Prestanda/värme 3+4+5+6 · Teknik
 - **3 Sprite-cache figurer:** monster ritas en gång per typ/färg/riktning/gångfas till offscreen (cache 256 > monster-tak 32) och blitas på Low/Medium/termisk≥1. High/Ultra vektor som förut.
 - **4 Statiskt dekorlager:** dekor (träd/sten/proppar) cachas likadant (192) per typ/skala/zon/gungfas.

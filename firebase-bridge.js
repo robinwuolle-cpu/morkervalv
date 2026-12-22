@@ -118,7 +118,11 @@ async function boot(){
  let presQ=null,presT=0,presL=0;
  /* 33 ms vid rörelse i zonen; är det trångt (>12 i zonen) 66 ms så mottagarna
     inte dränks — datamängden per spelare är då som i v494. */
- const presMs=()=>zoneMap.size>12?66:33;
+ /* 9 Nätverkssparläge: stillastående spelare (samma läge/hp) skickar
+    presence var 250:e ms i stället för 33, dold flik var 1000:e.
+    Rörelse/strid/zonbyte går direkt som förut (33/66 ms). */
+ let presIdle=0;
+ const presMs=()=>document.hidden?1000:presIdle?250:(zoneMap.size>12?66:33);
  const beaconPacket=fullB=>{const b=lastPres,o={};for(const k of['z','ri','n','c','r','l','x','y','f','hp','sw','s','si','d','pv','gn','gid','ar','lf','u','mt','ra','dr','drs','b','bt','bgs','dm','va','ts'])if(b[k]!==undefined)o[k]=b[k];o.lk=lastLk||b.lk;if(fullB&&b.iv)o.iv=b.iv;return o};
  const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;
   const z=p&&p.z?(p.ri?p.z+'#'+p.ri:p.z):null;if(z!==curZone)setZone(z); /* raid-instans: eget zonrum rooms/z-<zon>_<id> */
@@ -143,7 +147,7 @@ async function boot(){
    try{const ri=window.__ri;if(ri&&data&&typeof data==='object'&&!data.ri&&((data.z&&data.z===ri.z)||['ral','rad','rdmg','drd','drt','drac'].includes(topic)))data=Object.assign({},data,{ri:ri.id})}catch(e){}
    try{if(window.__rtcSend&&window.__rtcSend(topic,data))return}catch(e){}const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
   on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
-  presence:async p=>{p=clone(p)||{};if(p.n!==undefined)lastFullPres=p;if(p.lk)lastLk=p.lk;lastPres=Object.assign({},lastFullPres,p);if(!p.va)delete lastPres.va;if(presQ&&presQ.lk&&!p.lk)p.lk=presQ.lk;presQ=p;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
+  presence:async p=>{p=clone(p)||{};presIdle=(lastPres&&p.x!==undefined&&Math.abs((p.x||0)-(lastPres.x||0))<2&&Math.abs((p.y||0)-(lastPres.y||0))<2&&p.hp===lastPres.hp&&p.z===lastPres.z)?1:0;if(p.n!==undefined)lastFullPres=p;if(p.lk)lastLk=p.lk;lastPres=Object.assign({},lastFullPres,p);if(!p.va)delete lastPres.va;if(presQ&&presQ.lk&&!p.lk)p.lk=presQ.lk;presQ=p;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   onReconnect:fn=>{reconnectCbs.add(fn);return()=>reconnectCbs.delete(fn)},
   /* Ping (v498): verklig rundtur mot RTDB. En liten skrivning på den egna
@@ -161,7 +165,7 @@ async function boot(){
   firePeers();meWrite()},30000);
  ok(caps)}
 /* uppdateringsruta: version.json på servern jämförs med spelets BUILD */
-function verCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{try{if(j&&typeof BUILD!=='undefined'&&(+j.v|0)>BUILD&&typeof showUpd==='function')showUpd(+j.v|0,String(j.note||'').slice(0,200))}catch(e){}}).catch(()=>{})}
+function verCheck(){if(document.hidden)return;/* 9: ingen versionskoll i dold flik */fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{try{if(j&&typeof BUILD!=='undefined'&&(+j.v|0)>BUILD&&typeof showUpd==='function')showUpd(+j.v|0,String(j.note||'').slice(0,200))}catch(e){}}).catch(()=>{})}
 setTimeout(verCheck,20000);setInterval(verCheck,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 boot().catch(e=>{console.error('Mörkervalv: Firebase kunde inte starta',e);ok({})});
 })();

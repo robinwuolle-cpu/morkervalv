@@ -41,7 +41,7 @@ function thermTick(rdt,fc){
  let nl=THERM.lvl;
  if(THERM.hot>=3&&nl<3)nl++;
  else if(THERM.cool>=15&&nl>0)nl--;
- if(nl!==THERM.lvl){THERM.lvl=nl;THERM.hot=0;THERM.cool=0;THERM.changes++;if(typeof resize==='function')try{resize()}catch(e){}}
+ if(nl!==THERM.lvl){THERM.lvl=nl;THERM.hot=0;THERM.cool=0;THERM.changes++;perfFlatSync();if(typeof resize==='function')try{resize()}catch(e){}}
 }
 /* Skala ett antal kosmetiska partiklar; stokastisk avrundning så små utsläpp
    (1-2 st) också följer andelen över tid i stället för att alltid bli 0/1. */
@@ -51,7 +51,10 @@ function pKeep(){return Math.random()<pScale()}
 function pReset(){THERM.lvl=0;THERM.hot=0;THERM.cool=0;PADAPT.tier=pStartTier();PADAPT.scale=PTIER[PADAPT.tier].s;PADAPT.downT=0;PADAPT.upT=0;PADAPT.cool=0}
 /* lowfx följer Low-nivån; resize vid nivåbyte (DPR följer nivån i Auto:
    Medium sänker redan DPR, se gfxDPR i js/10-v11.js). */
-function pSetLow(){
+/* 10 Billigare CSS: platta paneler (ingen backdrop-blur, mindre skuggor)
+   på Low/Medium/termisk>=1 — blur över spelcanvas är dyr mobil-GPU. */
+function perfFlatSync(){try{const flat=PTIER[pTier()].i<=1||thermLvl()>=1||(typeof GQ==='function'&&GQ()<=1);document.body.classList.toggle('perf-flat',flat)}catch(e){}}
+function pSetLow(){perfFlatSync();
  if(typeof SETG==='undefined')return;
  const lo=pTier()==='lo'?1:0,t=pTier();
  if(SETG.lowfx!==lo||PADAPT._lt!==t){SETG.lowfx=lo;PADAPT._lt=t;if(typeof resize==='function')try{resize()}catch(e){}}
