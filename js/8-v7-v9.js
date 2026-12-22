@@ -2,9 +2,9 @@
 /* =================== v7: economy, performance, menu, cooldowns, bag, shared events, journey =================== */
 const MTLC=[10,20,40,60,80,100,130,160,200,250];
 let fpsA=60,fpsLowT=0,EVS=null,evUnsub=null,evPend=0,evFlushT=0,jrT=0,cdPrev=[0,0,0,0,0,0];
-SETG.lowfx=SETG.fxm==='lo'?1:0;/* adaptiva partiklar: lowfx härleds av Low-nivån (js/partiklar.js) */
+SETG.lowfx=SETG.fxm==='lo'?1:0;if(typeof a11ySync==='function')a11ySync();/* adaptiva partiklar: lowfx härleds av Low-nivån (js/partiklar.js) */
 function perfTick(rdt){if(rdt<=0)return;fpsA=fpsA*.96+(1/rdt)*.04;pTick(rdt,1/rdt)}/* adaptiva partiklar: nivå/hysteresis i js/partiklar.js */
-function v7Screen(){if(!SETG.fps)return;const pc=document.body.classList.contains('pc');g.font='700 12px sans-serif';g.textAlign=pc?'right':'left';g.lineWidth=3;g.strokeStyle='#000';const t2=Math.round(fpsA)+' fps'+(SETG.lowfx?' · låga effekter':'');const fx=pc?W-8:8;g.strokeText(t2,fx,H-8);g.fillStyle=fpsA<38?'#ff8a8a':'#9fe39a';g.fillText(t2,fx,H-8)}
+function v7Screen(){if(!SETG.fps&&!SETG.perf)return;const pc=document.body.classList.contains('pc');g.font='700 12px sans-serif';g.textAlign=pc?'right':'left';g.lineWidth=3;g.strokeStyle='#000';const t2=Math.round(fpsA)+' fps'+(SETG.lowfx?' · låga effekter':'');const fx=pc?W-8:8;g.strokeText(t2,fx,H-8);g.fillStyle=fpsA<38?'#ff8a8a':'#9fe39a';g.fillText(t2,fx,H-8);if(SETG.perf&&typeof perfText==='function'){g.font='700 11px sans-serif';const pt=perfText();g.strokeText(pt,fx,H-24);g.fillStyle='#ffe9a8';g.fillText(pt,fx,H-24)}}
 /* v206 · FPS nere i högra hörnet på PC (Robin 21:07), nere vänster som förut på touch. */
 function bagSort(k){const o=SLOTS;hero.bag.sort((a,b)=>k==='r'?(b.r-a.r)||(b.lv-a.lv):k==='s'?((o.indexOf(a.s)+1||99)-(o.indexOf(b.s)+1||99))||(b.r-a.r):((isUpg(b)?1:0)-(isUpg(a)?1:0))||(iScore(b)-iScore(a)));dirty=1;sel=null;renderPnl()}
 const evTotal=()=>Math.max(EV.kills,EVS&&EVS.k===EV.k?EVS.n:0);

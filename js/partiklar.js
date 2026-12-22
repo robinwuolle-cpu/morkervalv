@@ -107,3 +107,22 @@ try{
   });
  }
 }catch(e){}
+
+/* 1 Prestandamätare + 8 Sval/Balanserad/Max + 9 tillgänglighet (Robin
+   2026-12-22 "Kör alla"). Mätaren visar var framekostnaden går (logik/
+   ritning/HUD/nätverk) + termisk nivå/DPR/FPS så värme går att felsöka
+   på riktig enhet i stället för att gissa. Bara mätning, ingen styrning. */
+const PERF={upd:0,draw:0,hud:0,net:0,netN:0,frames:0};
+function perfMark(k,ms){if(!(ms>=0))return;PERF[k]=PERF[k]*.92+ms*.08}
+function perfNet(n){PERF.netN++;PERF.net=PERF.net*.92+(n||0)*.08}
+function perfText(){let dpr=0;try{dpr=DPR}catch(e){}
+ return 'logik '+PERF.upd.toFixed(1)+' ms · ritning '+PERF.draw.toFixed(1)+' ms · HUD '+PERF.hud.toFixed(1)+' ms · nät '+Math.round(PERF.net)+' B/paket ('+PERF.netN+') · termisk '+thermLvl()+' · DPR '+dpr.toFixed(2)+' · '+pTier()}
+function gfxPreset(){try{return SETG.gfx||'bal'}catch(e){return'bal'}}
+function gfxPresetSet(v){try{SETG.gfx=v;
+ if(v==='sval'){SETG.fxm='lo';SETG.bsp='pa'}
+ else if(v==='max'){SETG.fxm='ul';SETG.bsp='av'}
+ else{SETG.fxm='auto';SETG.bsp='auto'}
+ pReset();pSetLow();perfFlatSync();if(typeof saveSet==='function')saveSet();if(typeof resize==='function')resize()}catch(e){}}
+function a11ySync(){try{document.body.classList.toggle('a11y-big',!!SETG.a11y);document.body.classList.toggle('a11y-cb',!!SETG.cb)}catch(e){}}
+function telFill(a){try{if(SETG.cb)return 'rgba(0,114,178,'+a+')'}catch(e){}return 'rgba(255,60,30,'+a+')'}
+function telStroke(){try{if(SETG.cb)return 'rgba(240,228,66,.95)'}catch(e){}return 'rgba(255,90,50,.85)'}

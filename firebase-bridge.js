@@ -126,7 +126,7 @@ async function boot(){
  const beaconPacket=fullB=>{const b=lastPres,o={};for(const k of['z','ri','n','c','r','l','x','y','f','hp','sw','s','si','d','pv','gn','gid','ar','lf','u','mt','ra','dr','drs','b','bt','bgs','dm','va','ts'])if(b[k]!==undefined)o[k]=b[k];o.lk=lastLk||b.lk;if(fullB&&b.iv)o.iv=b.iv;return o};
  const flushPres=()=>{presT=0;presL=performance.now();if(!presQ)return;const p=presQ;presQ=null;
   const z=p&&p.z?(p.ri?p.z+'#'+p.ri:p.z):null;if(z!==curZone)setZone(z); /* raid-instans: eget zonrum rooms/z-<zon>_<id> */
-  const node={by:UID,p:enc({p}).p,t:rd.serverTimestamp()};
+  const node={by:UID,p:enc({p}).p,t:rd.serverTimestamp()};try{if(window.perfNet)perfNet(JSON.stringify(node.p).length)}catch(e){}
   if(zoneMeRef)rd.update(zoneMeRef,node).catch(()=>{});
   const now=performance.now();
   if(!z||z!==lastMainZone||now-lastMainT>=2000){const fullB=now-lastMainFullT>=10000;lastMainT=now;lastMainZone=z;if(fullB)lastMainFullT=now;rd.update(meRef,{by:UID,p:enc({p:beaconPacket(fullB)}).p,t:rd.serverTimestamp()}).catch(()=>{})}};

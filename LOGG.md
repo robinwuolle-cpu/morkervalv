@@ -53,6 +53,13 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v664 · 2026-12-22 · Muse · Förbättringar 1+8+9 · Teknik/UI
+- **1 Prestandamätare:** logik/ritning/HUD/nätverk ms + termisk/DPR i FPS-raden (Inställningar → Prestandamätare). Bara mätning.
+- **8 Grafikläge Sval/Balanserad/Max:** Sval=Low+30fps, Balanserad=Auto+termisk regulator, Max=Ultra låst.
+- **9 Tillgänglighet:** större text/knappar + färgblindssäkra (blå/gul) markeringar, val i Inställningar.
+- Test: headless mobilvy mock i spel (Lindbyn): preset sval→lo/pa, bal åter, a11y-klass + tel-färg verifierade, inga page errors, node --check OK. Riktig mobil otestad.
+- Filer: js/partiklar.js, js/11-start.js, js/8-v7-v9.js, js/3-strid.js, firebase-bridge.js, index/test, version.json.
+
 > Äldre poster (v499 och tidigare, till och med 2026-12-13) ligger i [`arkiv/LOGG-till-v499.md`](arkiv/LOGG-till-v499.md).
 
 ### v663 · 2026-12-22 · Muse · Prestanda/värme 9+10+11+12 · Teknik
