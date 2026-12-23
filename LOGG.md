@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Ljud på nyårsraketernas explosioner + glitter (Robin 22:51) | js/nyar.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 22:51 |
 
 
 ## Att göra (från Robin)
