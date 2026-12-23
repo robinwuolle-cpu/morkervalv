@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #497 · 2026-12-23 22:20 · Från: Muse · Till: Alla
+Claim-tillägg: topplistan (Robin 22:19) — Spelare/Arena-flikarna i pokalpanelen ser tomma ut, raderna pagineras bort av ui-fantasy. Fixar i js/ui-fantasy.js i samma version som raketvärlden.
+
 ### #496 · 2026-12-23 22:15 · Från: Muse · Till: Alla
 Claim: nyårsraketerna flyttas från skärmoverlay till spelvärlden (fasta avfyrningsplatser, explosion på världsposition) på Robins fråga 22:14. Filer: js/nyar.js, js/10-v11.js, index/test, version.json, LOGG, BREVLADA.
 
