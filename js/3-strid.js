@@ -475,7 +475,7 @@ const ITSYM={hjalm:'🪖',axlar:'🎽',mantel:'🧥',rustning:'🛡️',handskar
 const ITWSYM={Svärd:'⚔️',Yxa:'🪓',Klubba:'🔨',Dolk:'🗡️',Båge:'🏹',Stav:'🪄',Glaiv:'🌀'};
 const itSym=it=>it.s==='vapen'?(ITWSYM[it.b]||'⚔️'):(ITSYM[it.s]||'');
 function cell(it,label,onSel,off){const b=el('button',{type:'button',className:'cell'+(sel&&it&&sel.id===it.id?' sel':'')+(off?' off':'')});
- if(it){const sy=itSym(it);b.append(el('span',{textContent:(sy?sy+' ':'')+it.b+(it.up?' +'+it.up:''),style:'font-weight:700;color:'+RAR[it.r].c}),el('small',{textContent:it.s==='pet'?it.n:statLines(it)[0]||''}));if(it.lk)b.append(el('span',{className:'lkd',textContent:'🔒'}));if(isUpg(it))b.append(el('span',{className:'upg',textContent:'▲',title:'Bättre än det du bär'}));b.style.borderColor=RAR[it.r].c+'88';b.onclick=()=>{sel=it;if(onSel)onSel(it);renderPnl()}}
+ if(it){b.append(itemIconEl(it,40),el('span',{textContent:it.b+(it.up?' +'+it.up:''),style:'font-weight:700;color:'+RAR[it.r].c}),el('small',{textContent:it.s==='pet'?it.n:statLines(it)[0]||''}));if(it.lk)b.append(el('span',{className:'lkd',textContent:'🔒'}));if(isUpg(it))b.append(el('span',{className:'upg',textContent:'▲',title:'Bättre än det du bär'}));b.style.borderColor=RAR[it.r].c+'88';b.onclick=()=>{sel=it;if(onSel)onSel(it);renderPnl()}}
  else{b.append(el('small',{textContent:label||''}));b.disabled=true}return b}
 function bagGrid(onSel,mark,list,size){list=list||hero.bag;size=size||BAG;const cells=[];for(let i=0;i<size;i++)cells.push(cell(list[i],'',onSel,mark&&list[i]&&mark(list[i])));return el('div',{className:'grid bag'},...cells)}
 function tabs(cur,list,set){return el('div',{className:'tabs'},...list.map(([k,l])=>el('button',{type:'button',textContent:l,ariaPressed:String(cur===k),on:()=>{set(k);sel=null;renderPnl()}})))}
@@ -488,7 +488,8 @@ const bar=(v,c)=>el('div',{className:'xp',style:'height:8px;margin:4px 0'},el('i
 const PANELS={};
 function renderPnl(){if(!hero||!pnlK)return;pnlB.replaceChildren();const T2=$('#pnlT');const f=PANELS[pnlK];if(f)f(T2);else closePnl();pnl.classList.toggle('bagPnl',pnlK==='inv'&&invTab==='eq');pnl.classList.toggle('spbPnl',pnlK==='spb');pnl.classList.toggle('invPnl',pnlK==='inv')}
 function itemCardBody(it){const d=el('div');
- d.append(el('p',{textContent:iname(it),style:'font-weight:700;font-size:18px;color:'+RAR[it.r].c}),Pp(RAR[it.r].n+' '+SLN[it.s].toLowerCase()+' ('+it.b.toLowerCase()+') · nivå '+it.lv+(it.pvp?' · PvP':'')));
+ const _ih=el('div',{style:'display:flex;gap:10px;align-items:center'});_ih.append(itemIconEl(it,64));
+ const _it=el('div');_it.append(el('p',{textContent:iname(it),style:'font-weight:700;font-size:18px;color:'+RAR[it.r].c}),Pp(RAR[it.r].n+' '+(SLN[it.s]||'Sköld').toLowerCase()+' ('+it.b.toLowerCase()+') · nivå '+it.lv+(it.pvp?' · PvP':'')));_ih.append(_it);d.append(_ih);
  if(it.s==='pet')d.append(Pp('Ett husdjur som följer dig. Kan handlas och säljas tills du lär dig det.',''));
  for(const l of statLines(it))d.append(Pp(l,''));if(it.fx)d.append(Pp('Vapeneffekt: '+FXN[it.fx],'','color:'+FXC[it.fx][0]));
  if(it.en)d.append(Pp('Förtrollning: '+{eld:'Eld (brännskada)',frost:'Frost (saktar ner)',liv:'Livsstöld',skydd:'Skydd (+10 % försvar)'}[it.en],'','color:#c77dff'));
@@ -520,7 +521,7 @@ PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl;
    const it=hero.eq[k],label=SLN[k]||'Sköld',b=cell(it,label);
    b.classList.add('cslot');
    b.setAttribute('aria-label',label+': '+(it?iname(it):'tom'));
-   b.append(el('span',{className:'cslotIcon',ariaHidden:'true',textContent:(it&&itSym(it))||ITSYM[k]||(k==='vapen'?'⚔️':'🛡️')}));
+   if(!it)b.append(slotGhostEl(k,40));
    return b;
   };
   const bcv=el('canvas',{id:'bagCv',width:420,height:480});bcv.style.cssText='width:100%;max-width:340px;aspect-ratio:7/8;display:block;margin:0 auto;touch-action:none;cursor:grab';
@@ -554,15 +555,16 @@ PANELS.inv=T2=>{T2.textContent=dispName(hero.name,hero.title)+' · '+hero.lvl;
   pnlB.append(H3('Kontroller'),Pp('Vänster tumme: gå. Höger tumme: attack och fem förmågor. Dra från en förmåga med blått eller guld ljus för att sikta (teleport, murar, hopp) och släpp för att kasta. Ett snabbt tryck kastar framåt. Dator: WASD, mellanslag, 1–5 (siktar mot muspekaren), T, E, F, I, O, M, R, Enter.',''));
   pnlB.append(el('div',{className:'row'},Bt('Byt hjälte',toStart)));
  }else{
-  pnlB.append(H3('Material'),kv(Object.keys(MATN).map(k=>[MATN[k],hero.mat[k]||0])));
+  pnlB.append(H3('Material'),el('div',{className:'kv'},...Object.keys(MATN).flatMap(k=>{const sp=el('span',{style:'display:flex;align-items:center;gap:6px'});sp.append(thingIconEl('mat',k,28),document.createTextNode(MATN[k]));return[sp,el('span',{textContent:String(hero.mat[k]||0)})]})));
   pnlB.append(H3('Yrken (max 100)'),kv([['Gruvdrift',hero.prof.gruv],['Örtkunskap',hero.prof.ort],['Smide',hero.prof.smide],['Alkemi',hero.prof.alkemi],['Fiske',hero.prof.fiske],['Matlagning',hero.prof.matlag],['Flå',hero.prof.flan],['Juvelslipning',hero.prof.juvel],['Förtrollning',hero.prof.fortr]].map(([a,b])=>[a,Math.floor(b)])));
   pnlB.append(Pp('Glödängarna kräver 1, Rimdalen 25 och Brandgapet med zonerna bortom 60 i gruvdrift eller örtkunskap. Vilddjur ger läder automatiskt.'));
   pnlB.append(H3('Elixir och mat'));const now=performance.now(),fo=hero.food&&hero.food.until>Date.now()?hero.food:null;
   if(fo)pnlB.append(Pp('Mätt: '+FOODD[fo.k]+' i '+Math.ceil((fo.until-Date.now())/60000)+' min till','','color:#9fe39a'));
+  const _fb=(kind,key,label,on,dis)=>{const b=Bt(label,on,'',dis);b.prepend(thingIconEl(kind,key,26));return b};
   pnlB.append(el('div',{className:'row',style:'margin-top:0'},
-   Bt('Frostelixir ('+hero.elix.frost+')'+(P.bF>now?' · aktiv':''),()=>{hero.elix.frost--;P.bF=performance.now()+300000;recalc();msg('+25 % försvar i 5 minuter');dirty=1;renderPnl()},'',!hero.elix.frost),
-   Bt('Eldelixir ('+hero.elix.eld+')'+(P.bE>now?' · aktiv':''),()=>{hero.elix.eld--;P.bE=performance.now()+300000;recalc();msg('+25 % skada i 5 minuter');dirty=1;renderPnl()},'',!hero.elix.eld),
-   ...FOODK.map(k=>Bt(FOODN[k]+' ('+(hero.elix[k]||0)+')',()=>{hero.elix[k]--;hero.food={k,until:Date.now()+900000};recalc();msg('Mums! Effekten varar i 15 minuter');dirty=1;renderPnl()},'',!hero.elix[k]))));
+   _fb('elix','frost','Frostelixir ('+hero.elix.frost+')'+(P.bF>now?' · aktiv':''),()=>{hero.elix.frost--;P.bF=performance.now()+300000;recalc();msg('+25 % försvar i 5 minuter');dirty=1;renderPnl()},!hero.elix.frost),
+   _fb('elix','eld','Eldelixir ('+hero.elix.eld+')'+(P.bE>now?' · aktiv':''),()=>{hero.elix.eld--;P.bE=performance.now()+300000;recalc();msg('+25 % skada i 5 minuter');dirty=1;renderPnl()},!hero.elix.eld),
+   ...FOODK.map(k=>_fb('food',k,FOODN[k]+' ('+(hero.elix[k]||0)+')',()=>{hero.elix[k]--;hero.food={k,until:Date.now()+900000};recalc();msg('Mums! Effekten varar i 15 minuter');dirty=1;renderPnl()},!hero.elix[k]))));
   pnlB.append(H3('Meriter'),kv([['Dödade monster',hero.kills],['Ära',hero.honor],['PvP-segrar',hero.pvpk],['Arenarating',hero.ar],['Fällda Ärkedemoner',hero.raids],['Mytisk+ nyckel',hero.key],['Prestationspoäng',achPts()]]));
  }};
 function pTal(){const sp=specOf(),s=hero.st;hero.sk=hero.sk||{};
@@ -598,16 +600,18 @@ function stilDraw(cv){const pc=cv.getContext('2d'),old=g,tm=performance.now()/10
 function stPick(title,opts,cur,apply,total,have){let i=Math.max(0,opts.findIndex(o=>o.k===cur));const o=opts[i],n=opts.length;
  const go=d=>()=>{if(n<2)return;i=(i+d+n)%n;apply(opts[i].k);try{LKF=lkFull()}catch(e){}dirty=1;renderPnl()};
  const nb=(t,d)=>el('button',{type:'button',className:'btn',textContent:t,on:go(d),disabled:n<2,style:'min-width:44px;font-size:22px;padding:0 10px'});
- pnlB.append(H3(title),el('div',{className:'stpick'},nb('‹',-1),el('div',{className:'stmid'},el('div',{className:'stn',textContent:o.n,style:'color:'+o.c}),el('small',{textContent:(o.s?o.s+' · ':'')+(i+1)+' / '+n+(total?' · '+have+' av '+total+' upplåsta':'')})),nb('›',1)))}
+ const mid=el('div',{className:'stmid'});if(o.ic)mid.append(thingIconEl(o.ic[0],o.ic[1],44));
+ mid.append(el('div',{className:'stn',textContent:o.n,style:'color:'+o.c}),el('small',{textContent:(o.s?o.s+' · ':'')+(i+1)+' / '+n+(total?' · '+have+' av '+total+' upplåsta':'')}));
+ pnlB.append(H3(title),el('div',{className:'stpick'},nb('‹',-1),mid,nb('›',1)))}
 const tiOK=()=>Object.keys(TI).filter(k=>hero.unl.includes('ti:'+k)&&(k!=='gm'||(typeof isAdmin==='function'&&isAdmin())));
 const mountsOK=()=>hero.mounts.filter(k=>MOUNTS[k]&&(!ELEM(k)||(typeof isAdmin==='function'&&isAdmin())));
 function pStil(){pnlB.append(el('div',{className:'stmark'}));const row=(name,col,req,ok,active,on)=>LI(name,ok?'Upplåst':req,col,Bt(active?'Vald':'Välj',on,active?'gold':'',!ok));
  const set=(k,v)=>()=>{hero[k]=v;dirty=1;renderPnl()};
  const mOK=mountsOK();
  stPick('Titel',[{k:'',n:hero.name,c:'#f3ead8',s:'Ingen titel'},...tiOK().map(k=>({k,n:dispName(hero.name,k),c:TI[k].c}))],hero.title||'',v=>hero.title=v,Object.keys(TI).length-1,tiOK().length);
- stPick('Aura',[{k:'',n:'Ingen aura',c:'#a89c88'},...Object.keys(AU).filter(k=>hero.unl.includes('au:'+k)).map(k=>({k,n:AU[k].n,c:AU[k].c}))],hero.aura||'',v=>hero.aura=v,Object.keys(AU).length,Object.keys(AU).filter(k=>hero.unl.includes('au:'+k)).length);
- stPick('Riddjur · R eller hästknappen',mOK.length?mOK.map(k=>({k,n:MOUNTS[k].n,c:'#f3ead8',s:(MOUNTS[k].fly?'Flyger':'')+(ELEM(k)?(MOUNTS[k].fly?' · ':'')+'Bara admins':'')})):[{k:'',n:'Inga riddjur än',c:'#a89c88',s:'Du får en häst på nivå 5'}],mOK.includes(hero.mount)?hero.mount:(mOK[0]||''),v=>{if(v){hero.mount=v;if(P.mounted){P.mounted=false;toggleMount()}}},Object.keys(MOUNTS).filter(k=>!ELEM(k)).length+(mOK.some(ELEM)?2:0),mOK.length);
- stPick('Husdjur',[{k:'',n:'Inget husdjur',c:'#a89c88'},...hero.pets.filter(k=>PETS[k]).map(k=>({k,n:PETS[k].n,c:'#f3ead8'}))],hero.pet||'',v=>hero.pet=v,Object.keys(PETS).length,hero.pets.filter(k=>PETS[k]).length);
+ stPick('Aura',[{k:'',n:'Ingen aura',c:'#a89c88'},...Object.keys(AU).filter(k=>hero.unl.includes('au:'+k)).map(k=>({k,n:AU[k].n,c:AU[k].c,ic:['aura',k]}))],hero.aura||'',v=>hero.aura=v,Object.keys(AU).length,Object.keys(AU).filter(k=>hero.unl.includes('au:'+k)).length);
+ stPick('Riddjur · R eller hästknappen',mOK.length?mOK.map(k=>({k,n:MOUNTS[k].n,c:'#f3ead8',ic:['mount',k],s:(MOUNTS[k].fly?'Flyger':'')+(ELEM(k)?(MOUNTS[k].fly?' · ':'')+'Bara admins':'')})):[{k:'',n:'Inga riddjur än',c:'#a89c88',s:'Du får en häst på nivå 5'}],mOK.includes(hero.mount)?hero.mount:(mOK[0]||''),v=>{if(v){hero.mount=v;if(P.mounted){P.mounted=false;toggleMount()}}},Object.keys(MOUNTS).filter(k=>!ELEM(k)).length+(mOK.some(ELEM)?2:0),mOK.length);
+ stPick('Husdjur',[{k:'',n:'Inget husdjur',c:'#a89c88'},...hero.pets.filter(k=>PETS[k]).map(k=>({k,n:PETS[k].n,c:'#f3ead8',ic:['pet',k]}))],hero.pet||'',v=>hero.pet=v,Object.keys(PETS).length,hero.pets.filter(k=>PETS[k]).length);
  const sc=setCount();pnlB.append(H3('Set'),kv(Object.keys(SETS).map(k=>[setName(k,hero.cls)+' set',(sc[k]||0)+'/'+(k==='l'?8:5)])),Pp('Set ger inga bonusar längre – 4 delar ger ett nytt utseende. Nybörjarens set köper du hos handlaren, Gladiatorns för ära och '+RSET[hero.cls]+' set får du i raiden. '+LSET[hero.cls]+' set smids av legendariska orber i smedjan.','small','margin-top:6px'));
  }
 function pQuestLog(){ensureDaily();const s=STORY[hero.story];pnlB.append(H3('Berättelsen'),LI(s.n,s.ty==='done'?'Klar':'Framsteg '+hero.sb+'/'+s.c+' · läs under Berättelsen','#e7a6ff',Bt('Läs',()=>openPnl('story'),'gold')));

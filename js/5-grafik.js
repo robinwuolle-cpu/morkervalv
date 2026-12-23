@@ -1856,7 +1856,7 @@ function drawWallCached(sx,sy,tx,ty,tm){
 function drawLoot(l){g.save();g.translate(l.x,l.y);
  if(l.k==='guld'){g.fillStyle='#8a6a1e';g.beginPath();g.ellipse(0,0,7,3,0,0,7);g.fill();g.fillStyle='#f2d04a';g.beginPath();g.ellipse(-2,-2,5,2.5,0,0,7);g.ellipse(3,-1,4,2,0,0,7);g.fill()}
  else if(l.k==='dryck'){g.fillStyle='#c22';g.beginPath();g.arc(0,-6,6,0,7);g.fill();g.fillStyle='#ddd';g.fillRect(-2,-16,4,5)}
- else{const c=RAR[l.it.r].c;if(l.it.r>=1){const gr=g.createLinearGradient(0,-90,0,0);gr.addColorStop(0,c+'00');gr.addColorStop(1,c+'66');g.fillStyle=gr;g.fillRect(-6,-90,12,90)}g.fillStyle='#0008';g.fillRect(-8,-6,16,8);g.fillStyle=c;g.fillRect(-7,-8,14,6)}
+ else{const c=RAR[l.it.r].c;if(l.it.r>=1){const gr=g.createLinearGradient(0,-90,0,0);gr.addColorStop(0,c+'00');gr.addColorStop(1,c+'66');g.fillStyle=gr;g.fillRect(-6,-90,12,90)}g.fillStyle='#0008';g.beginPath();g.ellipse(0,2,15,5,0,0,7);g.fill();drawItemIcon(g,l.it,0,-14,34)}
  g.restore()}
 function wrapT(s,max){const w=s.split(' '),out=[];let cur='';for(const x of w){const t=cur?cur+' '+x:x;if(g.measureText(t).width>max&&cur){out.push(cur);cur=x}else cur=t}if(cur)out.push(cur);return out.slice(0,3)}
 /* v221 · pratbubbla med bildminiatyr: imgU = bild-URL eller null. Miniatyren (max 64x64)

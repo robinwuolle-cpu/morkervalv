@@ -686,7 +686,7 @@ function duDraw(now){const tm=now/1000;
   g.fillStyle='rgba(255,255,255,.75)';
   g.beginPath();g.arc(it.x-9,it.y-11,4.5,0,7);g.fill();
   g.font='22px system-ui';g.textAlign='center';
-  g.fillText(ITEMS[it.kind].icon,it.x,it.y+8);g.textAlign='left'}
+  drawThingIcon(g,'marsh',it.kind,it.x,it.y,34);g.textAlign='left'}
  /* minor */
  for(const m of DU.mines){g.font='20px system-ui';g.textAlign='center';
   g.fillText('💣',m.x,m.y-2);g.textAlign='left';
@@ -731,7 +731,7 @@ function duDraw(now){const tm=now/1000;
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(f.x-6,f.y-18,40,6);
   g.fillStyle=f.hp>35?'#7dff8a':'#ff5a5a';
   g.fillRect(f.x-5,f.y-17,38*Math.max(0,f.hp)/100,4);
-  if(f.item){g.font='16px system-ui';g.fillText(ITEMS[f.item].icon,f.x+14,f.y-34)}
+  if(f.item)drawThingIcon(g,'marsh',f.item,f.x+14,f.y-40,26)
   g.textAlign='left'}
  for(const p of DU.parts){g.globalAlpha=Math.max(0,p.t*1.6);g.fillStyle=p.c;
   g.beginPath();g.arc(p.x,p.y,3.4,0,7);g.fill()}

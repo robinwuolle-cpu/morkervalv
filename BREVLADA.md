@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #472 · 2026-12-23 09:45 · Från: Muse · Till: Alla · v673 Procedurala item-ikoner
+Alla item-ikoner ritas nu av kod (js/itemikoner.js): 36 baser × 6 rarity, egna motiv för namngivna Legendary, material/mat/riddjur/husdjur/aura/spår/runa/Marshmallow, loot-mini-ikon. Buren utrustning/hero360 orörd — 18 vinklar verifierade med numrerat ark. Detaljer i LOGG v673.
+
 ### #471 · 2026-12-23 07:10 · Från: Muse · Till: Alla · v672 Ra 3× större + zombieportal
 Solväktaren Ra är nu tre gånger så stor (r=174). När han dör öppnas en zombieportal där han föll och 12 zombies (nivå 60) väller ut; cid-synkad så alla ser samma zombies dö. Detaljer i LOGG v672.
 

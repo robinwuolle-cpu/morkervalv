@@ -185,7 +185,10 @@ let albTab='rare';
 PANELS.album=T2=>{T2.textContent='Samlingsalbum · '+albumPct()+' %';pnlB.append(tabs(albTab,Object.keys(ALB).map(k=>[k,ALB[k].n]),k=>albTab=k));const c=albCat(albTab),x=X10();
  pnlB.append(bar(c.p/100,'#ffd34d'),Pp(c.n+' av '+c.all.length+' · '+c.p+' %'));
  const rw=[[50,2],[100,5]];pnlB.append(el('div',{className:'row'},...rw.map(([p,o])=>{const key=albTab+':'+p,got=x.ac.includes(key);return Bt(got?p+' %: hämtad':p+' %: +'+o+' orbar',()=>{if(got||c.p<p)return;x.ac.push(key);gainMat('orb',o);msg('Albumbelöning: +'+o+' legendariska orbar');if(Object.keys(ALB).every(k=>x.ac.includes(k+':100')))trailGive('album');dirty=1;renderPnl()},'gold',got||c.p<p)})));
- const lab=ALB[albTab].lab||(k=>k);pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},...c.all.map(k=>el('div',{className:'cell'+(c.h.has(k)?'':' off'),style:'min-height:44px;padding:6px'},el('span',{textContent:c.h.has(k)?lab(k):'???',style:'font-weight:700;color:'+(c.h.has(k)?'#ffd97a':'#776')})))))};
+ const lab=ALB[albTab].lab||(k=>k);pnlB.append(el('div',{className:'grid',style:'grid-template-columns:repeat(auto-fill,minmax(150px,1fr))'},...c.all.map(k=>{const d=el('div',{className:'cell'+(c.h.has(k)?'':' off'),style:'min-height:44px;padding:6px'});
+ if(c.h.has(k)){if(albTab==='pet')d.append(thingIconEl('pet',k,40));else if(albTab==='mount')d.append(thingIconEl('mount',k,40));
+  else if(albTab==='set'){const[a,b]=k.split('|');d.append(itemIconEl({s:b,b:SL[b][0],r:SETS[a].r,n:setName(a,hero.cls)+' '+SL[b][0].toLowerCase(),set:a},40))}}
+ d.append(el('span',{textContent:c.h.has(k)?lab(k):'???',style:'font-weight:700;color:'+(c.h.has(k)?'#ffd97a':'#776')}));return d})))};
 /* ---------- 23 mästarträd (poäng från nivå, Robin 2026-12-13) ---------- */
 const ptUsed=()=>Object.values(X10().pt).reduce((a,b)=>a+b,0);
 PANELS.ptree=T2=>{T2.textContent='Mästarträd';const x=X10(),free=hero.lvl-ptUsed();pnlB.append(Pp('Varje nivå ger en poäng att lägga där du vill. Du är nivå '+hero.lvl+' och har '+Math.max(0,free)+' lediga poäng.',''));

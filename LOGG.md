@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Procedurala item-ikoner alla steg + buren utrustning 18 vinklar | js/itemikoner.js (ny), js/3-strid.js, js/5-grafik.js, js/10-v11.js, index.html, test.html | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v673 · 2026-12-23 · Muse · Procedurala item-ikoner · Grafik 2D/UI
+- **Ny ikonmotor `js/itemikoner.js`** (Robin: unika item-grafiker på nästan samtliga grejer, kod om buren utrustning i 18 vinklar är exakt lika bra): silhuett per bas för alla 36 baser (7 vapen, 3 huvud, 4 axlar, 2 handskar, 4 rustningar, 2 stövlar, 2 mantlar, 3 smycken, 7 sköldar, andra dolken, husdjur), materialpalett + trim + glöd per rarity (6 nivåer), rarity-stjärnor så det inte bara är färg, deterministisk variation ur namnet (samma föremål ser likadant ut hos alla, olika namn skiljer sig), egna motiv för 26 namngivna Legendary + Odödlighetens mantel + ryktes-/Avgrundsföremål, set-trim, märken för vapeneffekt/förtrollning/socklar/runa/PvP. LRU-cache 256 ikoner à 96 px. Ingen sparmigrering, inga bildfiler.
+- **Ytor:** väska/bank/smed/auktion via `cell()` (emoji ersatt), tomma platser får spökikon, detaljvy stor ikon, materialfliken (17 material), mat/elixir-knappar, stilpanelen (riddjur/husdjur/aura), samlingsalbumet (set/husdjur/riddjur), loot på marken mini-ikon med rarity-strålen kvar, Marshmallow power-ups. Övriga ikonsubjekt: 7 maträtter, elixir/läkedryck/guld, 10 riddjur, 4 husdjur, 6 auror, 8 spår, 4 runor, 7 Marshmallow-föremål.
+- **Buren utrustning orörd:** hero360/drawHero ej ändrade. Verifierat med numrerat ark 1–18 (0–340°, var 20:e grad) med full Legendary/Mythic-utrustning (hjälm, svärd, Solsköld, mantel, axlar, stövlar) i idle/gång: lagerordning och rotation intakta i alla vinklar, ansikte dolt bakifrån som förut.
+- Test: headless Chromium mock — kontaktark 36 baser × 6 rarity + Legendary/set-varianter + 70 övriga ikoner granskat, determinism (samma namn identisk, olika namn skiljer), cachetak 256, väska 33 ikonceller, materialflik 27 ikoner, skärmbilder väska/material/hero18 granskade, node --check OK. Riktig iPhone otestad.
+- Filer: js/itemikoner.js (ny), js/3-strid.js, js/5-grafik.js, js/9-v10.js, js/duel.js, js/10-v11.js (BUILD 673), index/test (?v=673 på ändrade js), version.json.
 
 ### v672 · 2026-12-23 · Muse · Solväktaren Ra 3× större + zombieportal · Innehåll/Strid
 - **Solväktaren Ra är nu tre gånger så stor** (r 58 → 174, Robin 2026-12-23). Liv/skada oförändrade (~94k hp, ~1 158 närstrid); solvågen växte med honom (r 280 → 440, solstråle 100 → 130). Namnplattan har fått tak i höjd/bredd (js/5-grafik.js) så den inte hamnar utanför skärmen.
