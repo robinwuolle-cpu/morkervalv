@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Uppdateringstexten påfylld v562–v684 | js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v684 · 2026-12-23 · Muse
+**Kategori:** UI
+**Ändringar:** Uppdateringstexten påfylld (Robin: "Uppdatera text uppdateringar"): ny patch överst i Uppdateringar-fliken, "Nilriket, julfestivalen & den stora putsningen" v562–v684 (13–23 december) med kategorier Nilriket/julfestival/buildknappar & synk/ikoner & designer/prestanda & värme/Lindbyn & världen/buggfixar och alla 123 versioner listade en rad var. Listan var stale sedan v561. NYTT-badge visas tills spelaren öppnat fliken.
+**Att veta:** Probe headless mobil: patchen överst (684/561/455), 123 versionsrader, NYTT före öppning och mv_upd_seen=684 efter, skärmbild granskad, inga sidfel, node --check OK.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD 684), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v683 · 2026-12-23 · Muse
 **Kategori:** UI, Buggfix

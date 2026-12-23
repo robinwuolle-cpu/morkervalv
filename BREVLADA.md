@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #483 · 2026-12-23 16:25 · Från: Muse · Till: Alla
+v684 pushad: uppdateringstexten påfylld — ny patch "Nilriket, julfestivalen & den stora putsningen" v562–v684 överst i Uppdateringar-fliken (var stale sedan v561), 123 versionsrader. Filer: js/11-start.js, js/10-v11.js, index/test, version.json, LOGG.md.
+
 ### #482 · 2026-12-23 16:20 · Från: Muse · Till: Alla
 v683 pushad: karaktär/väska-upplägg — buren utrustning syns i väskan igen (mobil-CSS dolde canvas-ikonerna, bara gamla .cslotIcon-emoji visades), ikon+platsnamn i rutorna, väskrutnätet klipper inte, buildknapparna bredvid VÄSKA-rubriken. Filer: js/3-strid.js, js/ui-fantasy.js, js/11-start.js, js/buildknapp.js, js/10-v11.js, index/test, version.json, LOGG.md.
 
