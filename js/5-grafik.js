@@ -649,7 +649,7 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
  const xt=lk.x||(lk.a==='Pansar'?'Axelskydd':so?(lk.set==='r'||lk.set==='l'?'Kristallaxlar':lk.set==='g'?'Skallaxlar':'Pälskrage'):null),xcol=stc||(lk.x?(lk.xr>=1?RAR[lk.xr].c:'#8d949c'):(lk.ar>=1?RAR[lk.ar].c:'#9aa0a6')),PD=(x,y)=>{
   if(tier){h2tierPauld(tier,x,y,Math.sign(x),gearFlash,tm);return}
   if(!xt)return;
-  g.save();GW(4);h2pauld(xt,platePalette&&lk.x?platePalette[0]:xcol,x,y,sv,gearFlash,tm,lk.xr>=4);if(platePalette&&lk.x&&!gearFlash){g.strokeStyle=platePalette[1];g.lineWidth=1;g.beginPath();g.moveTo(x-3,y+1);g.lineTo(x,y-2-plateRank);g.lineTo(x+3,y+1);g.stroke();if(plateRank===2&&cls==='warrior'){g.fillStyle=platePalette[1];g.beginPath();g.moveTo(x-2,y-2);g.lineTo(x,y-7);g.lineTo(x+2,y-2);g.fill()}}g.restore();
+  g.save();GW(4);h2pauld(xt,platePalette&&lk.x?platePalette[0]:xcol,x,y,sv,gearFlash,tm,lk.xr>=4,lk.x&&typeof lkDesign==='function'?lkDesign(lk,'axlar',xt,lk.xr):null);if(platePalette&&lk.x&&!gearFlash){g.strokeStyle=platePalette[1];g.lineWidth=1;g.beginPath();g.moveTo(x-3,y+1);g.lineTo(x,y-2-plateRank);g.lineTo(x+3,y+1);g.stroke();if(plateRank===2&&cls==='warrior'){g.fillStyle=platePalette[1];g.beginPath();g.moveTo(x-2,y-2);g.lineTo(x,y-7);g.lineTo(x+2,y-2);g.fill()}}g.restore();
  };
  const cyl=(c0,x0,x1)=>{if(!CHIBI_GRAD)return c0;const q=g.createLinearGradient(x0,0,x1,0);q.addColorStop(0,shadeC(c0,-.4));q.addColorStop(.42,c0);q.addColorStop(.7,shadeC(c0,.3));q.addColorStop(1,shadeC(c0,-.18));return q};
  if(RL){g.translate(0,-13);g.rotate(RL);g.translate(0,13)}
@@ -1075,7 +1075,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   for(const i of [-1,0,1]){g.save();g.translate(i*4.4,-13.5);g.rotate(mv?Math.sin(ph+i)*.12:i*.06);g.beginPath();g.moveTo(-2.3,0);g.lineTo(2.3,0);g.lineTo(2,5);g.quadraticCurveTo(0,6,-2,5);g.closePath();fs(cyl(shadeC(ac,-.08),-2.3,2.3),.8);g.restore()}g.fillStyle='#2a1a10';g.fillRect(-7,-16,14,3);g.fillStyle='#4a2e1a';g.beginPath();g.roundRect(4.2,-15.5,3.4,4,1);fs('#4a2e1a',.7);g.fillStyle=stc||'#d9a441';g.fillRect(-1.5,-16.5,3.5,4);g.fillStyle='#fff6';g.fillRect(-1,-16,1,3)}
  
  if(!back&&!gearFlash){
-  if(platePalette&&!tier){plateMark(0,-27,.8+plateRank*.2);g.strokeStyle=platePalette[1];g.lineWidth=.8;g.beginPath();g.moveTo(-5,-19);g.lineTo(0,-17);g.lineTo(5,-19);g.stroke();}
+  if(lk.a&&!tier&&typeof lkDesign==='function'&&typeof cbDesignOrn==='function')cbDesignOrn(lkDesign(lk,'rustning',lk.a,lk.ar),0,-25,.78,lk.ar>=1?RAR[lk.ar].c:'#e2b04d',null);
+  if(platePalette&&!tier&&(typeof lkDesign!=='function'||lkDesign(lk,'rustning',lk.a,lk.ar)===0)){plateMark(0,-27,.8+plateRank*.2);g.strokeStyle=platePalette[1];g.lineWidth=.8;g.beginPath();g.moveTo(-5,-19);g.lineTo(0,-17);g.lineTo(5,-19);g.stroke();}
   if(tier)h2emblem(tier,0,-24,.72+.28*fz,null,tm);
   else if(lk.a==='Brynja'){
    g.beginPath();g.moveTo(-4.5,-33);g.lineTo(4.5,-33);g.lineTo(4,-16);g.lineTo(-4,-16);g.closePath();fs(c.col,1);

@@ -102,6 +102,49 @@ css.textContent=`
 .uiPg .uiDots span.on{width:18px;background:#e2b04d}
 .uiPg .uiTxt{font-size:12px;color:#a99474;min-width:52px;text-align:center}
 .uiHide,.uiCat{display:none!important}
+/* ===== Menyer inuti: användarvänligt (Robin 2026-12-23) =====
+   Större träffytor, tydligare rubriker, luft mellan rader, läsbar text,
+   synligt fokus, mjuka kort — gäller alla paneler/menyer. */
+#pnl.panel{border:1px solid rgba(214,166,72,.5);border-radius:18px;box-shadow:0 24px 70px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,226,170,.14)}
+#pnl.panel>header{padding:12px 16px 10px;gap:10px}
+#pnlT{font-size:clamp(18px,3.4vw,24px)}
+#pnlB{padding:12px 14px 16px;line-height:1.45;color:#f0e2c4}
+#pnlB h2{font:800 17px Cinzel,serif;color:#f2cf7a;margin:14px 0 6px}
+#pnlB h3{font:800 14px Cinzel,serif;letter-spacing:.05em;text-transform:uppercase;color:#e8c87a;margin:16px 0 8px;padding-bottom:5px;border-bottom:1px solid rgba(214,166,72,.28)}
+#pnlB h3:first-child{margin-top:2px}
+#pnlB p{margin:6px 0}
+#pnlB .small,#pnlB small{color:#c9b58c;font-size:12.5px;line-height:1.45}
+#pnlB .btn,#pnlB .row button{min-height:44px;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;transition:border-color .15s,transform .1s,background .15s}
+#pnlB .btn:active,#pnlB .row button:active{transform:scale(.97)}
+#pnlB .btn:disabled,#pnlB button:disabled{opacity:.42;cursor:default;transform:none}
+#pnlB .btn.gold{background:linear-gradient(135deg,#d8a83e,#9a6a1c);color:#fff8e6;border-color:#f0c86a;box-shadow:0 8px 20px -10px #c08a2e}
+#pnlB button:focus-visible,#pnlB input:focus-visible,#pnlB select:focus-visible,#pnlB textarea:focus-visible{outline:2px solid #ffd34d;outline-offset:2px}
+#pnlB .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#pnlB .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+#pnlB .tabs button{min-height:44px;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+#pnlB .list{display:flex;flex-direction:column;gap:6px}
+#pnlB .list>*{border-radius:12px}
+#pnlB .li,#pnlB .list .row{padding:10px 12px;border:1px solid rgba(214,166,72,.22);background:rgba(255,226,170,.05);margin:0}
+#pnlB .kv{display:grid;gap:4px}
+#pnlB .kv>*{padding:7px 10px;border-radius:9px;background:rgba(0,0,0,.22)}
+#pnlB input[type=text],#pnlB input[type=search],#pnlB input[type=number],#pnlB select,#pnlB textarea{min-height:44px;padding:9px 12px;border-radius:11px;border:1px solid rgba(214,166,72,.45);background:rgba(10,6,4,.75);color:#f4e7c9;font-size:16px}
+#pnlB input[type=range]{accent-color:#e2b04d;min-height:32px}
+#pnlB input[type=checkbox],#pnlB input[type=radio]{width:22px;height:22px;accent-color:#e2b04d;vertical-align:-6px;margin-right:7px}
+#pnlB label{cursor:pointer}
+#pnlB ::-webkit-scrollbar{width:9px;height:9px}
+#pnlB ::-webkit-scrollbar-thumb{background:rgba(214,166,72,.45);border-radius:6px}
+#pnlB ::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
+/* huvudmenyn även stående mobil: stora tydliga rutor */
+#pnlB .mtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#pnlB .mtg>.mt{min-height:92px;border-radius:14px;border:1px solid rgba(214,166,72,.38);background:linear-gradient(160deg,rgba(255,226,170,.10),rgba(0,0,0,.25));color:#f4e7c9;font-weight:700;cursor:pointer}
+#pnlB .mtg>.mt:active{transform:scale(.97)}
+#pnlB .menuCategories{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+#pnlB .menuCategories button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(214,166,72,.35);background:rgba(20,13,8,.7);color:#d8c7a2;font-weight:700;cursor:pointer}
+#pnlB .menuCategories button[aria-pressed=true]{background:linear-gradient(135deg,#c08a2e,#8a5a1c);color:#fff;border-color:#e2b04d}
+#pnlB .spcard{border-radius:13px;border:1px solid rgba(214,166,72,.3);background:rgba(255,226,170,.05);padding:10px 12px}
+#pnlB .cell{border-radius:11px}
+@media (max-width:560px){#pnlB{padding:10px 10px 14px}#pnlB .btn,#pnlB .row button{min-height:46px}}
+@media (prefers-reduced-motion:reduce){#pnlB .btn,#pnlB .mtg>.mt{transition:none}}
 `;
 document.head.append(css);
 

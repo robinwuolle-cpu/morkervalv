@@ -7685,7 +7685,7 @@ window.__updates={UPD_PATCHES,updNew};
      när en sköld faktiskt bärs (hasShield), annars ingen gratis sköld. */
   const SH_TM={Tornsköld:2,Drakfjällssköld:3,Riddarsköld:4,Spiksköld:5,Skallsköld:6,Solsköld:7};
   const shOf=v=>v?(SH_TM[String(v).split('|')[0]]||1):0;
-  {const _lfTM=lkFull;lkFull=function(){const o=_lfTM.apply(this,arguments);try{if(o&&o.sh&&hero&&hero.tm&&hero.tm.skold)o.sh=shOf(hero.tm.skold)}catch(e){}return o}}
+  {const _lfTM=lkFull;lkFull=function(){const o=_lfTM.apply(this,arguments);try{if(o&&o.sh&&hero&&hero.tm&&hero.tm.skold){o.sh=shOf(hero.tm.skold);const [tb,tr]=String(hero.tm.skold).split('|');o.shr=+tr||0;if(typeof designOf==='function')o.sv=designOf('skold','',tb,+tr||0)}}catch(e){}return o}}
   const TM={on:0,hero:null,sel:{}};
   const origBarber=PANELS.barber;
   if(!document.getElementById('barbCss')){
@@ -7738,7 +7738,7 @@ window.__updates={UPD_PATCHES,updNew};
    const sv={...(hero.tm||{})};
    for(const s of SLOTS_TM){if(TM.sel[s])hero.tm[s]=TM.sel[s];else delete hero.tm[s]}
    let lk;
-   try{lk=Object.assign({},lkFull(),look());if(TM.sel.skold)lk.sh=shOf(TM.sel.skold);else if(!hero.eq.skold)delete lk.sh}catch(e){lk=lk||{}}finally{hero.tm=sv}
+   try{lk=Object.assign({},lkFull(),look());if(TM.sel.skold){lk.sh=shOf(TM.sel.skold);const [tb,tr]=String(TM.sel.skold).split('|');lk.shr=+tr||0;if(typeof designOf==='function')lk.sv=designOf('skold','',tb,+tr||0)}else if(!hero.eq.skold)delete lk.sh}catch(e){lk=lk||{}}finally{hero.tm=sv}
    return lk;
   };
   const pick=(label,name,col,sub,can,go,sw)=>{
@@ -8764,7 +8764,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  /* stabil nyckel: bara utseende, inga volatila fält (typing/hj/fz...) */
  const ap=Array.isArray(lk.ap)?lk.ap.join(','):'';
  const dir=Math.round(f/(Math.PI/9)),wq=Math.round(((wk%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/4));
- const key=[cls,race,dir,wq,lk.h||'',lk.hr||0,lk.hv!=null?lk.hv:-1,lk.a||'',lk.w||'',lk.sh||0,lk.d2||0,ap,lk.ro||'',FIGLOD].join('|');
+ const key=[cls,race,dir,wq,lk.h||'',lk.hr||0,lk.hv!=null?lk.hv:-1,lk.a||'',lk.ar||0,lk.av!=null?lk.av:-1,lk.x||'',lk.xr||0,lk.xv!=null?lk.xv:-1,lk.w||'',lk.wr||0,lk.sh||0,lk.sv!=null?lk.sv:-1,lk.shr||0,lk.d2||0,lk.hd||'',lk.m!=null?lk.m:-1,ap,lk.ro||'',FIGLOD].join('|');
  let c=HERO_SPR.get(key);
  if(c){HERO_SPR.delete(key);HERO_SPR.set(key,c)}
  else{c=document.createElement('canvas');c.width=256;c.height=256;const main=g;g=c.getContext('2d');

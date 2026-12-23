@@ -134,6 +134,35 @@ function iiHelmOrn(c,des,b,pal,r){
  else if(des===19){iiMotif(c,'stjarna',48,top-14,1.25,'#ffd34d');
   for(const sg of[-1,1])iiMotif(c,'stjarna',48+sg*24,top+2,.65,A)}
 }
+
+/* 20 designornament för axlar/sköld/rustning (samma teman som hjälmen,
+   samma design buren via cbDesignOrn i 10-v11.js). ~22×22-ruta. */
+function iiDesignOrn(c,des,x,y,s,pal){
+ if(des==null||des<0)return;const A=pal.a,B='#efe3c4',OL='#140b06';
+ const P=(pts,f)=>iiPath(c,pts,f||A,OL,1.1),C=(cx,cy,r,f)=>iiCirc(c,cx,cy,r,f||A,OL,1),
+  L=(x1,y1,x2,y2,col,w)=>iiLine(c,x1,y1,x2,y2,col||A,w||1.8);
+ c.save();c.translate(x,y);c.scale(s,s);
+ if(des===0){P([[0,-7],[5,0],[0,7],[-5,0]]);C(0,0,1.8,B)}
+ else if(des===1){for(const sg of[-1,1])P([[sg*3,5],[sg*11,-3],[sg*12,-10],[sg*6,-1],[sg*2,-2]],B)}
+ else if(des===2){for(const sg of[-1,1])for(let i=0;i<3;i++)P([[sg*2,6-i*3],[sg*(12-i*2),-6-i*3],[sg*(10-i*2),2-i*2],[sg*3,8-i*3]],i%2?B:A)}
+ else if(des===3){iiMotif(c,'krona',0,0,1.05,A)}
+ else if(des===4){for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.34;P([[Math.cos(a)*3,6],[Math.cos(a)*13,6+Math.sin(a)*13],[Math.cos(a+.2)*3,6]],i%2?A:'#c22a3a')}}
+ else if(des===5){P([[-9,-5],[9,-5],[7,7],[0,10],[-7,7]],'#9aa4ae');for(const yy of[-1,3])for(const xx of[-5,0,5])L(xx-1.8,yy,xx+1.8,yy,OL,2)}
+ else if(des===6){P([[-2.6,7],[0,-13],[2.6,7]],pal.m);C(0,7,3.2,B)}
+ else if(des===7){iiMotif(c,'mane',0,0,1.05,'#f2d04a')}
+ else if(des===8){iiMotif(c,'sol',0,0,1.05,A)}
+ else if(des===9){for(let ry=0;ry<3;ry++)for(let rx=0;rx<4;rx++){c.beginPath();c.arc(-8+rx*5.4+(ry%2)*2.7,-6+ry*6,3.6,0,Math.PI);c.fillStyle=ry%2?'#4a7a55':'#355e40';c.fill();c.strokeStyle=OL;c.lineWidth=.9;c.stroke()}P([[-2,-6],[0,-13],[2,-6]],'#3fd07a')}
+ else if(des===10){iiMotif(c,'skalle',0,0,1.05,A)}
+ else if(des===11){for(const [dx,h,w] of[[-7,11,3.4],[0,15,4.2],[7,11,3.4]])P([[dx-w,7],[dx,7-h],[dx+w,7]],'#9fe8ff')}
+ else if(des===12){iiMotif(c,'blad',0,0,1.05,A)}
+ else if(des===13){for(let i=0;i<5;i++){const xx=-8+i*4;L(xx,-6,xx,4,'#c8c8c8',1.7);C(xx,6.4,1.9,'#9aa0a6')}c.fillStyle=A;c.fillRect(-10,-8.6,20,2.8)}
+ else if(des===14){c.fillStyle='#241a2e';c.fillRect(-10,-5,20,10);c.strokeStyle=A;c.lineWidth=1.2;c.strokeRect(-10,-5,20,10);c.fillStyle=A;c.font='800 8px sans-serif';c.textAlign='center';c.fillText('ᚱᚦᚨᛋ',0,3)}
+ else if(des===15){iiMotif(c,'oga',0,0,1.05,A)}
+ else if(des===16){iiMotif(c,'flamma',0,0,1.05,'#ff8a2e')}
+ else if(des===17){iiMotif(c,'sno',0,0,1.05,'#dff2ff')}
+ else if(des===18){c.strokeStyle='#3f9f5f';c.lineWidth=4.4;c.lineCap='round';c.beginPath();c.moveTo(0,9);c.quadraticCurveTo(-7,1,0,-3);c.quadraticCurveTo(7,-7,1,-10);c.stroke();P([[-4,-13],[7,-13],[4,-6],[-1,-6]],'#f2b04a');C(0,-10,1.1,OL);C(4,-10,1.1,OL)}
+ else if(des===19){iiMotif(c,'stjarna',0,0,1.05,A)}
+ c.restore()}
 /* ---- silhuetter per bas (koordinater i 96-ruta, centrum 48,48) ---- */
 function iiShape(c,it,pal,rnd){
  const b=it.b,s=it.s,r=it.r|0,M=pal.m,D=pal.d,T=pal.t,A=pal.a,OL='#140b06';
@@ -199,6 +228,7 @@ function iiShape(c,it,pal,rnd){
    for(let i=0;i<12;i++){const a=i*Math.PI/6;
     iiPath(c,[[48+Math.cos(a)*24,48+Math.sin(a)*24],[48+Math.cos(a+.13)*23,48+Math.sin(a+.13)*23],
      [48+Math.cos(a)*40,48+Math.sin(a)*40]],'#ffd34d',OL,1.6)}iiCirc(c,48,48,9,'#ff8a1e',OL,2)}
+  iiDesignOrn(c,typeof designOf==='function'?designOf('skold',it.n,b,r):0,48,48,1.15,pal);
   return}
  if(s==='hjalm'){
   const des=(typeof helmDesignOf==='function')?helmDesignOf(it.n,b,r):0;
@@ -230,7 +260,9 @@ function iiShape(c,it,pal,rnd){
     if(r>=2)iiLine(c,10,10,34,8,A,3.4)}
    c.restore()};
   side(-1);side(1);iiPath(c,[[38,34],[58,34],[54,52],[42,52]],D,OL,2);
-  if(r>=3)gem(48,42,5);return}
+  if(r>=3)gem(48,42,5);
+  {const des=typeof designOf==='function'?designOf('axlar',it.n,b,r):0;iiDesignOrn(c,des,23,36,.85,pal);iiDesignOrn(c,des,73,36,.85,pal)}
+  return}
  if(s==='rustning'){
   if(b==='Klädnad'){iiPath(c,[[34,14],[62,14],[70,30],[78,84],[18,84],[26,30]],T,OL,2.6);
    iiPath(c,[[40,14],[48,30],[56,14],[52,14],[48,22],[44,14]],D);
@@ -244,6 +276,7 @@ function iiShape(c,it,pal,rnd){
     iiCirc(c,34+rx*7+(ry%2)*3.5,58+ry*5,2.6,null,D,1.4)}
    else{iiLine(c,48,54,48,80,D,3);trim(48,74,34)}
    if(r>=3)gem(48,40,6)}
+  iiDesignOrn(c,typeof designOf==='function'?designOf('rustning',it.n,b,r):0,48,50,1.05,pal);
   return}
  if(s==='handskar'){
   const hand=sg=>{c.save();c.translate(48+sg*17,52);c.rotate(sg*.18);

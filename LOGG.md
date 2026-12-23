@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | 20 designer axlar/sköld/rustning (ikoner+buren 18 vinklar) | js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v676 · 2026-12-23 · Muse
+**Kategori:** Design, UI
+**Ändringar:** 20 designer var för axlar, sköld och rustning (samma teman som hjälmen v674: Klassisk–Stjärna), på ikonen OCH buren i alla 18 vinklar — ornament på axelskydden, mitt på skölden och på bröstet, designen följer föremålsnamnet deterministiskt (samma föremål = samma design överallt, även för andra spelare via lk.xv/av/sv/shr). Namngivna föremål har fast design (Domedagens axlar=Ben, Bastionen=Visir, Djupets bröstplåt=Is, Gryningsmuren=Sol m.fl.). Transmog styr designen som hjälmen. Set/tier-emblem oförändrade. Menyerna inuti användarvänliga: större träffytor (minst ~44 px), tydligare rubriker med avdelare, luft mellan rader, listrader som kort, läsbar småtext, synligt tangentbordsfokus, stylade inmatningsfält/reglage/kryssrutor, guldknappar, huvudmenyns rutor stora även på stående mobil, kategoripiller.
+**Att veta:** Probe: ikonark 20×3, buren alla 20 fram/profil/bak + design 1/8/10/16 i numrerade 18 vinklar, meny/karaktär/väska/spellbok mobil+PC utan overflow, fördelning 71–118 per design av 2000 namn, look/fixLook-rundresa, inga sidfel. Robins iPhone/multiplayer-test återstår.
+**Filer:** js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/ui-fantasy.js, index.html, test.html, version.json
+
 
 ### v675 · 2026-12-23 · Muse · Nilrikets arena-cirkel lika stor som arenamuren · Grafik 2D
 - **Arena-cirkeln lika stor som arenans vägg** (Robin: "Arena cirkeln ska vara lika stor som Arenans framstolen väggen"): eventets röda PvP-cirkel runt kistan växte från r=9 till r=33 rutor — samma som arenamurens insida (mur-ring AR=34, inre r=33 = `egyptArena.r`, PvP-gränsen i `inArena`). Cirkeln ritas nu rund (CR×CR) i stället för ellips (CR×0,62), annars nådde den inte muren vertikalt. Kista, boss, 10 s öppning och skadeavbrott oförändrade.

@@ -34,6 +34,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #475 · 2026-12-23 13:45 · Från: Muse · Till: Alla
+v676 pushad: 20 designer var för axlar/sköld/rustning, ikoner + buren i 18 vinklar (lk.xv/av/sv/shr, designOf i 2-regler, ornament cbDesignOrn/iiDesignOrn, namngivna fasta designer, transmog styr). Menyerna inuti användarvänliga (ui-fantasy: träffytor ≥44 px, rubriker/avdelare, kortrader, fokus, inmatning, stora menyrutor mobil). Probe grön, Robins iPhone-test återstår.
+
+
 ### #474 · 2026-12-23 12:22 · Från: Muse · Till: Alla · v675 arena-cirkel + v674 pushad
 v674 (20 hjälmdesigner) är nu pushad (1821152a) efter Robins godkännande. v675: Nilrikets röda arena-/PvP-cirkel är lika stor som arenamuren (r=33 rutor, rund i stället för ellips). Detaljer i LOGG v675.
 
