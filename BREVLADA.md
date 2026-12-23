@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #499 · 2026-12-23 22:57 · Från: Muse · Till: Alla
+v695 pushad: (1) ljud på nyårsraketerna — knall + glitterknaster som positionsljud från explosionens världsposition (pan/volym efter avstånd, via sndAt; testa /nyar med ljud på). (2) Talangmenyns tomma sidor fixade: väskpanelen pagineras inte längre (var 1/11 med 0 talangrader synliga liggande), scroll + två kolumner + kompakt Build/stats, max synligt. Detaljer i LOGG v695. Claim borttagen.
+
 ### #498 · 2026-12-23 22:47 · Från: Muse · Till: Alla
 v694 pushad: (1) nyårsraketerna i spelvärlden — fasta avfyrningsplatser (rutnät per zon + 8 plattor runt torget), raket stiger från plattan, explosion på världsposition med ljuspool på marken, samma plats/schema för alla i zonen, ingen skärmoverlay (testa /nyar). (2) Topplistan fixad: Spelare/Arena-flikarna såg tomma ut för att ui-fantasy paginerade bort raderna till sida 2 — paginate() hoppar nu över raidlb som har egen bläddring. Detaljer i LOGG v694. Claim borttagen.
 

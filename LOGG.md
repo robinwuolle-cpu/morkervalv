@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Ljud på nyårsraketernas explosioner + glitter (Robin 22:51) | js/nyar.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 22:51 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v695 · 2026-12-23 · Muse
+**Kategori:** Ljud, UI, Buggfix
+**Ändringar:** (1) Ljud på nyårsraketerna (Robin 22:51): explosionen har nu knall (skarp smäll + djup duns + eko) och glittret som faller knastrar (små knaster + tunna gnisttoner, pilformen knastrar längre). Positionsljud från explosionens världsposition — pan efter riktning, volym efter avstånd till spelaren, hörs svagt upp till ~1500 px så raketer strax utanför bild också hörs. Går genom ljudmotorn (sndAt): ljudeffekter av/på, kompressor, ekorum och termisk ljudbudget gäller. Varje raket låter en gång per klient; deterministiskt schema gör att alla i zonen hör samma smäll samtidigt. Nya SFX fwboom/fwglitter i js/nyar.js. (2) Talangmenyn tomma sidor (Robin 22:52): väskpanelen pagineras inte längre — Build-raden + stats tog hela sida 1 i liggande mobil (1/11 med 0 talangrader synliga). Talanger/Förmågeträd/Material m.fl. scrollar i stället, inga tomma sidor. Max synligt + clean: listor i två kolumner när bredden räcker, kompakta rader, stats på en rad, Build-knappar lägre och hinttexten dold i låg liggande vy.
+**Att veta:** Headless Chromium test.html-mock, gäst→skapa→talangmenyn + Kronstads torg /nyar: före fix liggande 844×390 sida 1/11, 0 synliga talangrader, 30 dolda element; efter fix ingen sidbläddring, 0 dolda, alla 13 rader nåbara via scroll, Klassbonus + Statpoäng synliga direkt (skärmbilder granskade liggande + stående 390×844). Raketljud: SFX.fwboom/fwglitter registrerade, 26–29 ljudanrop under nollslaget med pan/volym efter position (t.ex. fwboom pan 0,36 v 0,87), AudioContext running, inga sidfel. node --check OK på nyar/ui-fantasy/10-v11. Riktig iPhone otestat — Robin testar /nyar med ljud på och Talanger-fliken. Pages släpar vid push.
+**Filer:** js/nyar.js, js/ui-fantasy.js, js/10-v11.js (BUILD 695), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v694 · 2026-12-23 · Muse
 **Kategori:** Grafik 2D, UI, Buggfix

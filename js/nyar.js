@@ -32,6 +32,49 @@ window.__nyar={fest:festOn,win:festWin,mid:midOn,toMid,rockets:()=>rockets(Date.
  force:v=>{force=v;if(v)previewMid=Date.now()+10000}};
 const COLS=['#ffd34d','#ff5a7a','#7dffc8','#8fd0ff','#c45cff','#ff9a4a','#ffffff'];
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+/* ---------- ljud: explosion + glitter (Robin 2026-12-23 22:51) ----------
+   Knallen och glitterknastret spelas som positionsljud från
+   explosionens världsposition (ex,ey): pan efter riktning,
+   volym efter avstånd till spelaren (hörs svagt upp till
+   ~1500 px, så raketer strax utanför bild också hörs).
+   Går genom spelets ljudmotor (sndAt): SETG.sfx av/på,
+   kompressor, ekorum och termisk ljudbudget gäller som vanligt.
+   Varje raket låter en gång per klient (heard) — deterministiskt
+   schema gör att alla i zonen hör samma smäll samtidigt. */
+const heard=new Map();
+function fwSnd(r,ex,ey,kind){
+ const key=r.site.id+':'+r.seed+':'+kind;
+ if(heard.has(key))return;heard.set(key,Date.now());
+ if(heard.size>140){const cut=Date.now()-20000;
+  for(const[k,t]of heard)if(t<cut)heard.delete(k)}
+ if(typeof sndAt!=='function'||typeof P==='undefined'||!P)return;
+ const dx=ex-P.x,dy=ey-P.y,d=Math.hypot(dx,dy);
+ const v=Math.max(0,1-d/1500);if(v<=.02)return;
+ try{sndAt(kind==='boom'?'fwboom':'fwglitter',ex,ey,
+  {pan:Math.max(-.85,Math.min(.85,dx/520)),
+   v:v*(kind==='boom'?1:.8),shape:r.shape})}catch(e){}}
+if(typeof SFX!=='undefined'&&typeof aNoise==='function'&&typeof aTone==='function'){
+ SFX.fwboom=(t,o)=>{const v=(o&&o.v)||1,pan=o&&o.pan;
+  /* skarp knall + djup duns + eko över världen */
+  aNoise(t,.09,{ft:'highpass',f:1800,q:.7,v:.5*v,pan});
+  aNoise(t,1.15,{ft:'lowpass',f:520,f2:55,q:.6,v:.55*v,a:.008,pan,rv:.45});
+  aTone(t,64,.95,{v:.42*v,f2:27,pan,rv:.3});
+  aNoise(t+.04,.5,{f:2600,f2:900,q:1.2,v:.16*v,pan,rv:.35});
+  /* första glitterknastret direkt efter smällen */
+  for(let i=0;i<9;i++)aNoise(t+.18+Math.random()*.75,.045,
+   {ft:'highpass',f:3200+Math.random()*2600,q:2,
+    v:(.05+Math.random()*.07)*v,pan:pan+(Math.random()-.5)*.25,rv:.4})};
+ SFX.fwglitter=(t,o)=>{const v=(o&&o.v)||1,pan=o&&o.pan;
+  /* glittret som faller: små knaster + tunna gnisttoner;
+     pilformen (shape 3) knastrar längre, som den faller längre */
+  const willow=o&&o.shape===3,n=willow?22:14,span=willow?2.4:1.5;
+  for(let i=0;i<n;i++){const d=Math.random()*span;
+   aNoise(t+d,.05,{ft:'highpass',f:2800+Math.random()*3400,q:2.4,
+    v:(.04+Math.random()*.09)*v*(1-d/(span*1.6)),
+    pan:pan+(Math.random()-.5)*.35,rv:.5});
+   if(i%4===0)aTone(t+d,2400+Math.random()*2400,.16,{v:.018*v,pan,rv:.6})}};
+ if(typeof GAP!=='undefined')Object.assign(GAP,{fwboom:170,fwglitter:260})}
+window.__nyar.heard=()=>[...heard.keys()];
 /* ---------- raketer i spelvärlden (Robin 2026-12-23 22:14) ----------
    Inga skärmkoordinater: varje raket skjuts från en fast
    avfyrningsplats på marken (deterministiskt rutnät per zon +
@@ -131,6 +174,10 @@ function drawFireworks(now){
    continue}
   /* explosionen på världspositionen (ex,ey) */
   const a=(r.age-r.rise)/2.6;if(a>1)continue;
+  /* ljud i världen, även om explosionen är strax utanför bild:
+     knall vid smällen, glitterknaster när gnistorna faller */
+  if(a<.08)fwSnd(r,ex,ey,'boom');
+  else if(a>.28&&a<.5)fwSnd(r,ex,ey,'glitter');
   if(ex<camX-340||ex>camX+W+340||ey<camY-340||ey>camY+H+340)continue;
   const R=(125+rnd(r.seed+7)*95)*(1-Math.pow(1-Math.min(1,a*1.6),3));
   /* ljuspool på marken under explosionen */

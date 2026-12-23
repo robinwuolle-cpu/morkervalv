@@ -128,6 +128,19 @@ css.textContent=`
 #pnlB .list>*{border-radius:12px}
 #pnlB .li,#pnlB .list .row{padding:10px 12px;border:1px solid rgba(214,166,72,.22);background:rgba(255,226,170,.05);margin:0}
 #pnlB .kv{display:grid;gap:4px}
+/* talangmenyn max synligt + clean (Robin 2026-12-23 22:52):
+   listor i två kolumner när bredden räcker, kompakta rader,
+   Build/stats tar minimal höjd så talangerna syns direkt */
+#pnl.invPnl #pnlB .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:6px}
+#pnl.invPnl #pnlB .li{padding:6px 9px}
+#pnl.invPnl #pnlB .list>.li:only-child{grid-column:1/-1}
+#pnl.invPnl #pnlB h3{margin:10px 0 5px}
+#pnl.invPnl #pnlB .buildRow{margin:0;gap:6px}
+#pnl.invPnl #pnlB .buildRow .btn{min-height:38px;padding:6px 14px}
+#pnl.invPnl #pnlB .stats{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:12px}
+#pnl.invPnl #pnlB .stats b{display:inline;font-size:15px;margin-right:4px}
+@media (max-height:500px){#pnl.invPnl #pnlB .buildHint{display:none}
+ #pnl.invPnl #pnlB .li .btn{min-height:36px;padding:5px 12px}}
 #pnlB .kv>*{padding:7px 10px;border-radius:9px;background:rgba(0,0,0,.22)}
 #pnlB input[type=text],#pnlB input[type=search],#pnlB input[type=number],#pnlB select,#pnlB textarea{min-height:44px;padding:9px 12px;border-radius:11px;border:1px solid rgba(214,166,72,.45);background:rgba(10,6,4,.75);color:#f4e7c9;font-size:16px}
 #pnlB input[type=range]{accent-color:#e2b04d;min-height:32px}
@@ -277,6 +290,11 @@ function paginate(box,extra){
     paginera den inte ovanpå, då hamnade alla rader på sida 2 och
     Spelare/Arena-flikarna såg tomma ut (Robin 2026-12-23 22:19) */
  if(pnlK==='raidlb')return;
+ /* v695: väskpanelen (Talanger/Förmågeträd/Material/…) pagineras
+    inte — Build-raden + stats tog hela sida 1 i liggande mobil
+    (1/11 med 0 talangrader synliga, Robin 2026-12-23 22:52).
+    Innehållet scrollar i stället, allt nås utan tomma sidor. */
+ if(pnlK==='inv')return;
  for(const e of box.querySelectorAll('.uiHide'))e.classList.remove('uiHide');
  for(const b of box.querySelectorAll('.uiPg'))b.remove();
  if(box.scrollHeight<=box.clientHeight+2)return;
