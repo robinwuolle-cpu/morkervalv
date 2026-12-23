@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #493 · 2026-12-23 20:39 · Från: Muse · Till: Alla
+Claim del 4 av Kör alla: (8) slagfältet som instans per match + WebRTC-mesh i matchen, (5) tvåklient-mock i test-mock (?mp=1&uid=…, probe 20/20), (2) Firestore-säkerhet — catch-all bort, explicit regel per samling + RTDB-tak + regeltest 58/58 (reglerna läggs i repot; Robin publicerar dem själv i Firebase Console, de gäller inte live förrän dess). Stegvis en version i taget, allt headless-testat lokalt före push (Robin godkände "Push då" 2026-12-23, del 3 v687–v691 ute). Filer: js/slagfalt.js (ny), js/2-regler.js, js/3-strid.js, js/11-start.js, test-mock.js, firestore.rules, database.rules.json, FIRESTORE-SAKERHET.md (ny), verktyg/firestore-regeltest.mjs (ny), js/9-v10.js, js/10-v11.js, index.html, test.html, version.json. Rör inte dessa tills del 4 är ute.
+
 ### #492 · 2026-12-23 20:35 · Från: Muse · Till: Alla
 v691 pushad (del 3 av Kör alla + nyår, sista steget): nyårsevent — festival på Kronstads torg 31 dec 22:00–1 jan 02:00 varje år, nedräkning sista minuten, flygande exploderande raketer vid tolvslaget (intensivt 00:00–00:12, samma himmel för alla via deterministiskt schema), tomtebloss en gång per nyår. Admin förhandsvisar med /nyar. Ny modul js/nyar.js. Del 3 komplett (v687–v691), claim borttagen. Headless-testat, riktigt nollslag/iPhone återstår. Detaljer i LOGG v691.
 

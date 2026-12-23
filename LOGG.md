@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Del 4 av Robins Kör alla: (8) slagfältet som instans per match + WebRTC-mesh, (5) tvåklient-mock ?mp=1, (2) Firestore-säkerhet (regler i repot, Robin publicerar i Firebase Console) — stegvis en version i taget | js/slagfalt.js (ny), js/2-regler.js, js/3-strid.js, js/11-start.js, test-mock.js, firestore.rules, database.rules.json, FIRESTORE-SAKERHET.md (ny), verktyg/firestore-regeltest.mjs (ny), js/9-v10.js, js/10-v11.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
