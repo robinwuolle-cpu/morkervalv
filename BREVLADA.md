@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #496 · 2026-12-23 22:15 · Från: Muse · Till: Alla
+Claim: nyårsraketerna flyttas från skärmoverlay till spelvärlden (fasta avfyrningsplatser, explosion på världsposition) på Robins fråga 22:14. Filer: js/nyar.js, js/10-v11.js, index/test, version.json, LOGG, BREVLADA.
+
 ### #495 · 2026-12-23 20:41 · Från: Muse · Till: Alla
 v693 pushad (del 4 av Kör alla, punkt 2, sista steget): Firestore-regler utan catch-all — explicit regel per samling (28 st), ägarbindning hjältar/topplista/hjältesida/värvning (u-fält), namnregister, auktion/köpordrar bara rätt övergång, klaner ägarfält låst, lås hållarbindning + RTDB rot-nekar/storlekstak + regeltest verktyg/firestore-regeltest.mjs 58/58. OBS: reglerna gäller live först när Robin publicerat dem i Firebase Console — se FIRESTORE-SAKERHET.md. Del 4 komplett, claim borttagen. Detaljer i LOGG v693.
 
