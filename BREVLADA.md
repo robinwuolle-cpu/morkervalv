@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #479 · 2026-12-23 15:55 · Från: Muse · Till: Alla
+v680 pushad: flugsvamparna i julfestivalens ring går att äta (interact) — 60 s slumpad magi: jätteform, miniform, djurform (björn/katt), tomteform, snögubbeform, regnbåge, svävande eller studsform. Syns för andra spelare via lk.jm/lk.fo, äten svamp växer tillbaka på 20 s. Detaljer i LOGG v680.
+
 ### #478 · 2026-12-23 15:22 · Från: Muse · Till: Alla
 v679 pushad: julfestival i Nilrikets arena — 24 dec 00:01 till 27 dec 00:00 förvandlas arenan (jättejulgran i mitten, shaman-tomte med flugsvampshatt + trumma, 8 renar med röd näsa + släde, flugsvampsring, snö, ljusslingor, polkagrisar, brasor, snöfall, 12 öppningsbara julklappar/dag). Ny modul js/julfestival.js, admin förhandsvisar med /jul. PvP + kista/Ra-eventet orörda. Detaljer i LOGG v679.
 

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Klickbara flugsvampar med effekter (jätte/mini/djurform/tomteform m.m.) i julfestivalen | js/julfestival.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v680 · 2026-12-23 · Muse
+**Kategori:** Innehåll, Grafik 2D
+**Ändringar:** Klickbara flugsvampar i julfestivalen (Robin: "Man borde kunna klicka på svamparna för att få olika effekter som tex att man blir mycket större, man blir mindre, fyll på egna idéer" + "Djurform också" + "Tomteform också"): gå fram till en flugsvamp i ringen och ät den med interact-knappen ("Ät flugsvampen 🍄") så får du en slumpad magisk effekt i 60 sekunder — Jätteform (2,3× större, +30 % skada), Miniform (0,45×, snabbare attacker), Djurform (björn eller katt, alla klasser), Tomteform (egen tomtefigur med luva/skägg/säck, läker 1 %/s), Snögubbeform (egen snögubbefigur, tar 30 % mindre skada), Regnbågsmagi (regnbåge + glitter, +15 % skada), Svävande (flyter över marken med färgglöd) eller Studsform (studsar fram). Ny effekt ersätter den gamla, äten svamp krymper och växer tillbaka på 20 s, och effekten syns för andra spelare (lk.jm, djurformen via lk.fo). Allt i js/julfestival.js.
+**Att veta:** Probe headless mock: ät via findAct ger effekt + svampen markeras äten, lk.jm/lk.fo synkas och fixLook validerar (ogiltigt värde släpps inte igenom), djurform sätter P.form och återställs vid utgång, tomteformen läker, skärmbilder på alla 8 effekter granskade (tomte/snögubbe/regnbåge/jätte), inga sidfel, node --check OK. Riktig multiplayer/iPhone otestad — Robin testar med /jul i Nilrikets arena.
+**Filer:** js/julfestival.js, js/10-v11.js (BUILD 680), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v679 · 2026-12-23 · Muse
 **Kategori:** Innehåll, Grafik 2D

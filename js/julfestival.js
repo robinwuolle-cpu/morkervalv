@@ -6,7 +6,9 @@
    ljusslingor, snö på marken och snöfall. Festivalen pågår
    24 dec 00:01 till 27 dec 00:00 lokal tid varje år.
    Admin kan förhandsvisa med /jul (växlar på/av lokalt för test).
-   Julklapparna under granen kan öppnas en gång per dag och klapp. */
+   Julklapparna under granen kan öppnas en gång per dag och klapp.
+   Flugsvamparna i ringen kan ätas (interact) för 60 s magi:
+   jätte/mini/djurform/tomteform/snögubbe/regnbåge/sväv/studs. */
 (function(){
 'use strict';
 const CX=210.5*T,CY=210.5*T,CR=33*T;
@@ -42,10 +44,171 @@ findAct=function(){if(here()&&P.dead<=0&&!chan){
   let best=null,bd=110;
   for(const gf of GIFTS){if(giftOpen(gf.i))continue;
    const d=Math.hypot(P.x-gf.x,P.y-gf.y);if(d<bd){bd=d;best=gf}}
+  let bs=null,bsd=125;
+  for(const sh of SHROOMS){if(sh.eaten&&performance.now()-sh.eaten<20000)continue;
+   const d=Math.hypot(P.x-sh.x,P.y-sh.y);if(d<bsd){bsd=d;bs=sh}}
+  if(bs&&(!best||bsd<bd))return{k:'julsvamp',l:'Ät flugsvampen 🍄',f:()=>eatShroom(bs)};
   if(best)return{k:'julgift',l:'Öppna julklappen 🎁',f:()=>openGift(best)}}
  return _findActJ()};
 const _doActJ=doAct;
-doAct=function(){if(ACT&&ACT.k==='julgift'){ACT.f();return}return _doActJ()};
+doAct=function(){if(ACT&&(ACT.k==='julgift'||ACT.k==='julsvamp')){ACT.f();return}return _doActJ()};
+/* ---------- flugsvampseffekter (Robin 2026-12-23): klicka/ät en
+   flugsvamp i ringen så händer något magiskt i 60 sekunder —
+   jätteform, miniform, djurform, tomteform, snögubbeform,
+   regnbåge, svävande eller studsande. Effekten syns för andra
+   spelare via lk.jm (djurformen via vanliga lk.fo). ---------- */
+const SHROOMS=[];
+for(let i=0;i<26;i++){const a=i/26*6.283+.12,r=(27.5+(i%3)*1.9)*T;
+ if(Math.abs(a-Math.PI/2)<.14||Math.abs(a-3*Math.PI/2)<.14)continue;
+ SHROOMS.push({i,x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,s:.75+rnd(i+20)*1.15,eaten:0})}
+let eff=null;
+const EFFN={jatte:'Jätteform! Du är enorm i 60 sekunder 🍄',
+ mini:'Miniform! Pytteliten och snabb i 60 sekunder 🍄',
+ djur:'Djurform! Shamanens magi förvandlar dig 🐾',
+ tomte:'Tomteform! Ho ho ho i 60 sekunder 🎅',
+ sno:'Snögubbeform! Kall och tålig i 60 sekunder ⛄',
+ regn:'Regnbågsmagi! Du glittrar i alla färger 🌈',
+ svav:'Du svävar! Flugsvampen lyfter dig 🎈',
+ studs:'Studsform! Boing boing i 60 sekunder 🍄'};
+function clearEff(){if(!eff)return;
+ if(eff.form&&P.form===eff.form){P.form=eff.prevForm||0;try{recalc()}catch(e){}}
+ eff=null}
+function applyEff(k){clearEff();
+ eff={k,until:performance.now()+60000,prevForm:P.form,form:0};
+ if(k==='jatte')setBuff('dmg',1.3,60);
+ else if(k==='mini')setBuff('haste',1.5,60);
+ else if(k==='djur'){eff.form=Math.random()<.5?1:2;P.form=eff.form;P.mounted=false;try{recalc()}catch(e){}}
+ else if(k==='sno')setBuff('dr',.7,60);
+ else if(k==='regn')setBuff('dmg',1.15,60);
+ else if(k==='studs')setBuff('haste',1.25,60);
+ msg(EFFN[k]);
+ pop(P.x,P.y-110,EFFN[k].split('!')[0]+'!','#ff8a9a');
+ fxAdd({k:'ring',x:P.x,y:P.y,r:110,c:'#ff5a6a',t:.8,m:.8});
+ fxAdd({k:'pillar',x:P.x,y:P.y,t:1.2,m:1.2});
+ for(let i=0;i<14;i++)fxAdd({k:'puff',x:P.x+(Math.random()-.5)*70,
+  y:P.y-20-Math.random()*70,c:COLS[i%6],t:.9,m:.9});
+ try{snd('lvl')}catch(e){}}
+function eatShroom(sh){if(!here()||P.dead>0)return;
+ sh.eaten=performance.now();
+ const ks=Object.keys(EFFN).filter(k=>!eff||eff.k!==k);
+ applyEff(ks[Math.random()*ks.length|0])}
+window.__jul.eff=()=>eff;window.__jul.eat=applyEff;window.__jul.shrooms=SHROOMS;
+/* effekten över nätverket: lk.jm = skala (jätte/mini) eller formnamn */
+const _lkFullJ=lkFull;
+lkFull=function(){const o=_lkFullJ();
+ if(eff&&performance.now()<eff.until){
+  if(eff.k==='jatte')o.jm=2.3;else if(eff.k==='mini')o.jm=.45;
+  else if(eff.k!=='djur')o.jm=eff.k}
+ return o};
+const _fixLookJ=fixLook;
+fixLook=function(l){const o=_fixLookJ(l);
+ if(l&&typeof l==='object'){
+  if(typeof l.jm==='number'&&l.jm>=.3&&l.jm<=2.6)o.jm=l.jm;
+  else if(['tomte','sno','regn','svav','studs'].includes(l.jm))o.jm=l.jm}
+ return o};
+/* tomte-/snögubbefigur + skalning/sväv/studs/regnbåge i alla ritvägar */
+function santaFig(f,wk,sw,hurt,tm){const L=Math.cos(f)<0?-1:1;
+ g.save();g.scale(L,1);g.translate(0,Math.abs(Math.sin(wk))*-3);
+ shadow(0,3,26);
+ /* stövlar + ben */
+ g.fillStyle='#2a1a10';
+ for(const s of[-1,1]){const st=Math.sin(wk)*s*7;
+  g.fillRect(s*11-6+st,-16,12,14);g.fillRect(s*11-7+st+3,-5,16,6)}
+ /* röd kappa med stor mage */
+ g.fillStyle=hurt>0?'#fff':'#c81e2e';g.beginPath();
+ g.moveTo(-24,0);g.quadraticCurveTo(-30,-52,-13,-76);g.lineTo(13,-76);
+ g.quadraticCurveTo(30,-52,24,0);g.quadraticCurveTo(0,7,-24,0);g.fill();
+ g.fillStyle='#f3ead8';g.fillRect(-24,-9,48,8);g.fillRect(-4,-76,8,68);
+ g.fillStyle='#2a1a10';g.fillRect(-22,-38,44,9);
+ g.fillStyle='#ffd34d';g.fillRect(-6,-39,12,11);g.fillStyle='#2a1a10';g.fillRect(-2,-36,4,5);
+ /* armar (svänger, slår vid attack) */
+ g.strokeStyle=hurt>0?'#fff':'#c81e2e';g.lineWidth=11;g.lineCap='round';
+ const swg=sw>0?-34:Math.sin(wk)*9;
+ g.beginPath();g.moveTo(14,-68);g.lineTo(30,-44+swg);g.stroke();
+ g.beginPath();g.moveTo(-14,-68);g.lineTo(-28,-44-Math.sin(wk)*9);g.stroke();
+ g.fillStyle='#f0c8a0';
+ g.beginPath();g.arc(31,-42+swg,6,0,7);g.fill();
+ g.beginPath();g.arc(-29,-42-Math.sin(wk)*9,6,0,7);g.fill();
+ /* säck på ryggen */
+ g.fillStyle='#7a4a26';g.beginPath();g.ellipse(-24,-62,14,18,.3,0,7);g.fill();
+ /* skägg + ansikte */
+ g.fillStyle='#f3ead8';g.beginPath();g.ellipse(2,-88,19,25,0,0,7);g.fill();
+ g.fillStyle='#f0c8a0';g.beginPath();g.ellipse(3,-99,14,12,0,0,7);g.fill();
+ g.fillStyle='#e86a5a';g.beginPath();g.arc(5,-94,5,0,7);g.fill();
+ g.fillStyle='#2a1a10';g.beginPath();g.arc(8,-102,2.2,0,7);g.fill();
+ g.fillStyle='rgba(240,140,130,.7)';g.beginPath();g.arc(13,-95,4.2,0,7);g.fill();
+ /* tomteluva med tofs */
+ g.fillStyle='#c81e2e';g.beginPath();
+ g.moveTo(-13,-106);g.quadraticCurveTo(-8,-140,14,-142);
+ g.quadraticCurveTo(34,-140,36,-118);g.quadraticCurveTo(20,-112,15,-104);
+ g.lineTo(-13,-106);g.fill();
+ g.fillStyle='#f3ead8';g.fillRect(-14,-110,32,8);
+ g.beginPath();g.arc(37,-115+Math.sin(tm*5)*2,6.5,0,7);g.fill();
+ g.restore()}
+function snowFig(f,wk,sw,hurt,tm){const L=Math.cos(f)<0?-1:1;
+ g.save();g.scale(L,1);g.translate(0,Math.abs(Math.sin(wk))*-2.5);
+ shadow(0,3,28);
+ const wh=hurt>0?'#ffd9d9':'#f4faff',sh=hurt>0?'#ffb3b3':'#c9ddef';
+ g.fillStyle=wh;g.beginPath();g.ellipse(0,-20,27,21,0,0,7);g.fill();
+ g.fillStyle=sh;g.beginPath();g.ellipse(6,-13,19,12,0,0,7);g.fill();
+ g.fillStyle=wh;g.beginPath();g.ellipse(0,-55,20,18,0,0,7);g.fill();
+ g.beginPath();g.arc(0,-86,15,0,7);g.fill();
+ /* knappar */
+ g.fillStyle='#2a2a3a';
+ for(const y of[-62,-52,-42]){g.beginPath();g.arc(2,y,2.8,0,7);g.fill()}
+ /* halsduk */
+ g.fillStyle='#c81e2e';g.fillRect(-15,-76,30,9);
+ g.fillRect(6,-68,9,20+Math.sin(tm*4)*2);
+ g.fillStyle='#ffd34d';g.fillRect(6,-52,9,4);
+ /* grenarmar */
+ g.strokeStyle='#5f3d24';g.lineWidth=4.5;g.lineCap='round';
+ const swg=sw>0?-26:Math.sin(wk)*8;
+ for(const s of[-1,1]){const ey=-58+(s>0?swg:-Math.sin(wk)*8);
+  g.beginPath();g.moveTo(s*16,-60);g.lineTo(s*38,ey);g.stroke();
+  g.beginPath();g.moveTo(s*30,ey+2);g.lineTo(s*38,ey-8);g.stroke();
+  g.beginPath();g.moveTo(s*33,ey+1);g.lineTo(s*43,ey-3);g.stroke()}
+ /* ansikte: morotsnäsa, kolögon, leende */
+ g.fillStyle='#2a2a3a';
+ g.beginPath();g.arc(5,-90,2.4,0,7);g.fill();
+ g.beginPath();g.arc(-4,-90,2.4,0,7);g.fill();
+ g.fillStyle='#ff7a1a';g.beginPath();
+ g.moveTo(8,-85);g.lineTo(30,-82);g.lineTo(8,-80);g.closePath();g.fill();
+ g.strokeStyle='#2a2a3a';g.lineWidth=2;g.beginPath();
+ g.arc(2,-80,7,.3,2.4);g.stroke();
+ /* hatt */
+ g.fillStyle='#2a2a3a';g.fillRect(-13,-104,26,5);g.fillRect(-9,-122,18,19);
+ g.fillStyle='#c81e2e';g.fillRect(-9,-108,18,5);
+ g.restore()}
+const _drawHeroJ=drawHero;
+drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
+ const jm=lk&&lk.jm;
+ if(!jm||dead||(lk&&lk.mo))return _drawHeroJ.apply(this,arguments);
+ if(jm==='tomte'||jm==='sno'){g.save();g.translate(x,y);
+  (jm==='tomte'?santaFig:snowFig)(f,wk,sw,hurt,tm);g.restore();return}
+ if(typeof jm==='number'){g.save();g.translate(x,y);g.scale(jm,jm);
+  try{return _drawHeroJ.call(this,0,0,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}
+  finally{g.restore()}}
+ if(jm==='svav'){const bob=-46+Math.sin(tm*2.6)*7;
+  g.save();g.fillStyle='rgba(30,50,90,.3)';
+  g.beginPath();g.ellipse(x,y+2,17,5,0,0,7);g.fill();g.restore();
+  const r=_drawHeroJ.call(this,x,y+bob,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref);
+  g.save();for(let i=0;i<6;i++){const a=tm*3+i*1.047;
+   g.fillStyle=COLS[i%6];g.globalAlpha=.7;
+   g.beginPath();g.arc(x+Math.cos(a)*30,y+bob-34+Math.sin(a*1.6)*20,3,0,7);g.fill()}
+  g.restore();return r}
+ if(jm==='studs'){const b=Math.abs(Math.sin(tm*7));
+  g.save();g.translate(x,y-b*20);g.scale(1+(1-b)*.16,1-(1-b)*.2);
+  try{return _drawHeroJ.call(this,0,0,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}
+  finally{g.restore()}}
+ if(jm==='regn'){const r=_drawHeroJ.apply(this,arguments);
+  g.save();g.lineWidth=5;g.globalAlpha=.75;
+  for(let i=0;i<6;i++){g.strokeStyle=COLS[i];
+   g.beginPath();g.arc(x,y-2,76-i*6,Math.PI*1.05,Math.PI*1.95);g.stroke()}
+  for(let i=0;i<8;i++){const a=tm*2.4+i*.785;
+   g.fillStyle=COLS[i%6];g.globalAlpha=.85;
+   g.beginPath();g.arc(x+Math.cos(a)*38,y-44+Math.sin(a*1.8)*30,3.2,0,7);g.fill()}
+  g.restore();return r}
+ return _drawHeroJ.apply(this,arguments)};
 /* ---------- golv: snö över hela arenan (invPortal = golvpasset) ---------- */
 const _invPortalJ=invPortal;
 invPortal=function(tm){if(here()){
@@ -349,12 +512,11 @@ function lightPole(x,y,tm,ph){g.save();g.translate(x,y);shadow(0,3,14);
  g.restore();return{x,y:y-118}}
 const _v5EntsJ=v5Ents;
 v5Ents=function(ents,vis,tm){_v5EntsJ(ents,vis,tm);if(!here())return;
- /* flugsvampsring */
- for(let i=0;i<26;i++){const a=i/26*6.283+.12,r=(27.5+(i%3)*1.9)*T;
-  const x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r;
-  if(Math.abs(a-Math.PI/2)<.14||Math.abs(a-3*Math.PI/2)<.14)continue; /* portar fria */
-  const s=.75+rnd(i+20)*1.15;
-  if(vis({x,y},160))ents.push({y,d:()=>mushroom(x,y,s,tm,i*1.37)})}
+ /* flugsvampsring (ätna svampar växer tillbaka på 20 s) */
+ for(const sh of SHROOMS){
+  const grow=sh.eaten?Math.min(1,(performance.now()-sh.eaten)/20000):1;
+  const sc=sh.s*(.25+.75*grow);
+  if(vis(sh,160))ents.push({y:sh.y,d:()=>mushroom(sh.x,sh.y,sc,tm,sh.i*1.37)})}
  /* ljusstolpar + slingor mellan dem */
  const poles=[];
  for(let i=0;i<16;i++){const a=i/16*6.283+.196,r=24.5*T;
@@ -419,6 +581,10 @@ v11Over=function(){_v11OverJ();if(!here())return;
  g.globalAlpha=1;g.restore()};
 const _v6UpdateJ=v6Update;
 v6Update=function(dt,now){_v6UpdateJ(dt,now);
+ if(eff){if(now>eff.until){clearEff();
+   msg('🍄 Flugsvampens magi släpper — du är dig själv igen')}
+  else if(eff.k==='tomte'&&P.dead<=0&&hero)
+   P.hp=Math.min(S.mhp,P.hp+S.mhp*.01*dt)}
  const on=julOn();
  if(wasOn===false&&on){ /* prick 00:01 — festivalen börjar! */
   msg('🎄 Nilrikets arena har förvandlats till julfestival!');
