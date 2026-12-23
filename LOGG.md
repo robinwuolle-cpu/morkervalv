@@ -52,6 +52,11 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v675 · 2026-12-23 · Muse · Nilrikets arena-cirkel lika stor som arenamuren · Grafik 2D
+- **Arena-cirkeln lika stor som arenans vägg** (Robin: "Arena cirkeln ska vara lika stor som Arenans framstolen väggen"): eventets röda PvP-cirkel runt kistan växte från r=9 till r=33 rutor — samma som arenamurens insida (mur-ring AR=34, inre r=33 = `egyptArena.r`, PvP-gränsen i `inArena`). Cirkeln ritas nu rund (CR×CR) i stället för ellips (CR×0,62), annars nådde den inte muren vertikalt. Kista, boss, 10 s öppning och skadeavbrott oförändrade.
+- Test: headless Chromium mock — event startat med /nilriket-logiken, egyptArena.r=33, PvP på vid 32 rutor från centrum och av vid 34, skärmbild vid sydöstra muren visar cirkeln vid muren, inga page errors, node --check OK. Riktig iPhone otestad.
+- Filer: js/nilriket.js, js/10-v11.js (BUILD 675), index/test (?v=675 på nilriket + 10-v11), version.json.
+
 ### v674 · 2026-12-23 · Muse · 20 hjälmdesigner · Grafik 2D/UI
 - **20 olika hjälmdesigner** (Robin: "Gör typ 20 olika designer"): 0 Klassisk, 1 Horn, 2 Vingar, 3 Krona, 4 Plym, 5 Visir, 6 Spik, 7 Halvmåne, 8 Sol, 9 Drakfjäll, 10 Ben, 11 Kristall, 12 Fjäder, 13 Kedja, 14 Runor, 15 Öga, 16 Flamma, 17 Is, 18 Orm, 19 Stjärna. Gäller alla tre huvudbaserna (Hjälm/Huva/Spetshatt).
 - **Samma design på ikon och buren:** designen härleds deterministiskt ur föremålets namn+bas+rarity (`helmDesignOf` i js/2-regler.js) — samma hjälm ser likadan ut hos alla spelare, olika namn ger olika design (jämn fördelning uppmätt 88–122 per design över 2 000 namn). Namngivna har fasta designer (Benkronan=Ben, Vaktens visir=Visir, Askans huva=Flamma, Morgrims krona=Krona, Frostens huva=Is, Ärkedemonens horn=Horn m.fl.). Ikonen ritar ornamentet i `iiHelmOrn` (js/itemikoner.js), buren ritar `cbHelmOrn` (js/10-v11.js) projicerat med psi: sidoornament via cbRot, frontornament (visir/kedja/öga/runor) bara när ansiktet syns, kammar smala framifrån och breda i profil — följer huvudet runt alla 18 vinklar. `lk.hv` (0–19) bär designen i look/fixLook över nätverket; hero-sprite-cachens nyckel inkluderar hv+hr (js/11-start.js). Gryningshjälmen (dh/set l) orörd.

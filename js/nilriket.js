@@ -12,7 +12,7 @@
 'use strict';
 const NIL={doc:null,unsub:null,said:{},warned:{},chanHp:0,err:'',bossSeen:'',portal:null};
 const NIL_ZN=12; /* zombies ur portalen när Ra dör (Robin 2026-12-23) */
-const CX=210.5*T,CY=210.5*T,CR=9*T; /* arenans centrum + eventcirkeln */
+const CX=210.5*T,CY=210.5*T,CR=33*T; /* arenans centrum + eventcirkeln lika stor som arenamuren (AR=34, inre r=33 = egyptArena.r, Robin 2026-12-23) */
 const DUR=30*6e4;
 function nilWin(now){now=now||Date.now();const d=new Date(now);
  for(const h of[12,21]){const s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,0,0,0).getTime();
@@ -129,9 +129,9 @@ invPortal=function(tm){_invPortalN(tm);
  g.save();
  /* PvP-cirkeln runt kistan */
  g.strokeStyle='rgba(255,90,58,'+(.65+Math.sin(tm*3)*.25)+')';g.lineWidth=5;
- g.setLineDash([18,12]);g.beginPath();g.ellipse(CX,CY,CR,CR*.62,0,0,7);g.stroke();
+ g.setLineDash([18,12]);g.beginPath();g.ellipse(CX,CY,CR,CR,0,0,7);g.stroke();
  g.setLineDash([]);g.fillStyle='rgba(255,90,58,.07)';
- g.beginPath();g.ellipse(CX,CY,CR,CR*.62,0,0,7);g.fill();
+ g.beginPath();g.ellipse(CX,CY,CR,CR,0,0,7);g.fill();
  if(NIL.portal&&NIL.portal.k===w.k){const po=NIL.portal,open=Math.min(1,po.t/1.2);
   g.save();g.translate(po.x,po.y);
   const pr=95*open,ph=190*open;
