@@ -1,6 +1,10 @@
 /* Mörkervalv · nyar.js — nyårsevent (Robin 2026-12-23):
    31 december vid midnatt, nollslaget: flygande exploderande
    raketer över hela världen + festival på Kronstads torg.
+   Raketerna smäller I SPELVÄRLDEN (Robin 2026-12-23 22:14):
+   fasta avfyrningsplatser på marken, raketen stiger därifrån och
+   explosionen sitter på en världsposition — går man därifrån
+   stannar den kvar och försvinner ur bild, ingen skärmoverlay.
    Festival 31 dec 22:00 – 1 jan 02:00 lokal tid, varje år.
    Raketer sporadiskt under festivalen, intensivt 00:00–00:12,
    nedräkning sista minuten (stora siffror sista 10 sekunderna).
@@ -22,51 +26,117 @@ function toMid(now){now=now||Date.now();const y=new Date(now).getFullYear();
  if(now>m)m=new Date(y+2,0,1,0,0,0,0).getTime();
  return m-now}
 const festOn=()=>force!=null?force:festWin();
-const midOn=()=>force!=null?(previewMid&&Date.now()<previewMid+90000):midWin();
+const midOn=()=>force!=null?(previewMid&&Date.now()>=previewMid&&Date.now()<previewMid+90000):midWin();
 const here=()=>festOn()&&typeof Z!=='undefined'&&Z&&Z.z==='stad';
-window.__nyar={fest:festOn,win:festWin,mid:midOn,toMid,rockets:()=>rockets(Date.now()),
+window.__nyar={fest:festOn,win:festWin,mid:midOn,toMid,rockets:()=>rockets(Date.now()),sites:()=>sites(),
  force:v=>{force=v;if(v)previewMid=Date.now()+10000}};
 const COLS=['#ffd34d','#ff5a7a','#7dffc8','#8fd0ff','#c45cff','#ff9a4a','#ffffff'];
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-/* ---------- raketer: deterministiskt schema ur väggklockan,
-   samma himmel för alla klienter ---------- */
+/* ---------- raketer i spelvärlden (Robin 2026-12-23 22:14) ----------
+   Inga skärmkoordinater: varje raket skjuts från en fast
+   avfyrningsplats på marken (deterministiskt rutnät per zon +
+   plattor runt Kronstads torg), stiger till en höjd över platsen
+   och exploderar där. Samma plats + samma schema för alla
+   klienter i zonen (väggklocka + plats-id), så två spelare ser
+   samma raket på samma ställe. Kameran styr bara vad som syns. */
+const GRID=15*T;
+function zoneSeed(){let h=7;const z=(Z&&Z.z)||'';
+ for(let i=0;i<z.length;i++)h=(h*31+z.charCodeAt(i))>>>0;return h}
+function padOk(x,y){if(!Z||!Z.M)return false;
+ const tx=Math.floor(x/T),ty=Math.floor(y/T);
+ return tx>=1&&ty>=1&&tx<Z.N-1&&ty<Z.N-1&&Z.M[ty*Z.N+tx]===0}
+function sites(){
+ if(typeof Z==='undefined'||!Z||Z.inside)return[];
+ const out=[],h=zoneSeed(),ox=h%GRID,oy=(h>>8)%GRID;
+ /* platser vars explosion kan synas: marken får ligga under
+    bildkanten (explosionen sitter 225–335 px ovanför platsen) */
+ const gx0=Math.floor((camX-360-ox)/GRID),gx1=Math.floor((camX+W+360-ox)/GRID);
+ const gy0=Math.floor((camY-260-oy)/GRID),gy1=Math.floor((camY+H+760-oy)/GRID);
+ for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
+  const id=((gx*73856093)^(gy*19349663)^h)>>>0;
+  const x=ox+gx*GRID+(rnd(id)-.5)*6*T,y=oy+gy*GRID+(rnd(id+1)-.5)*6*T;
+  if(padOk(x,y))out.push({x,y,id,pad:0})}
+ if(Z.z==='stad')for(let i=0;i<8;i++){const a=i/8*6.283+.39;
+  const x=CX+Math.cos(a)*10.5*T,y=CY+Math.sin(a)*7*T;
+  if(x>camX-360&&x<camX+W+360&&y>camY-260&&y<camY+H+760)
+   out.push({x,y,id:(900001+i*7919)>>>0,pad:1})}
+ return out}
 function rockets(now){
  const intense=midOn(),fest=festOn();
  if(!intense&&!fest)return[];
- const interval=intense?520:4200;
- const slot=Math.floor(now/interval),out=[];
- for(let s=slot-3;s<=slot;s++){
-  const seed=s*7+(intense?100000:0);
-  const t0=s*interval+rnd(seed)*interval*.7;
-  const age=(now-t0)/1000;
-  if(age<0||age>3.4)continue;
-  out.push({seed,age,xf:.08+rnd(seed+1)*.84,
-   rise:.9+rnd(seed+2)*.5,shape:(rnd(seed+3)*5)|0,
+ const period=intense?3.2:26,out=[];
+ for(const site of sites()){
+  const phase=rnd(site.id+5)*period;
+  const t=now/1000+phase,cycle=Math.floor(t/period),age=t-cycle*period;
+  if(age>3.4&&age<period-.45)continue;
+  const seed=(site.id%100000)*131+cycle*17+(intense?100000:0);
+  out.push({site,seed,age:age>3.4?age-period:age,
+   rise:.95+rnd(seed+2)*.45,alt:225+rnd(seed+6)*110,
+   drift:(rnd(seed+8)-.5)*80,shape:(rnd(seed+3)*5)|0,
    col:COLS[(rnd(seed+4)*COLS.length)|0],
    col2:COLS[(rnd(seed+5)*COLS.length)|0]})}
- return out}
+ /* tak på samtidiga explosioner (mobilvärme): närmast kamerans
+    mitt vinner; stubintändningar (age<0) ritas alltid */
+ const q=(typeof GQ==='function')?GQ():1;
+ const cap=intense?(q<=0?3:5):2;
+ const live=out.filter(r=>r.age>=0)
+  .sort((a,b)=>Math.hypot(a.site.x-camX-W/2,a.site.y-camY-H/2)
+               -Math.hypot(b.site.x-camX-W/2,b.site.y-camY-H/2));
+ const keep=new Set(live.slice(0,cap));
+ return out.filter(r=>r.age<0||keep.has(r))}
+function drawPad(x,y,pad){
+ g.save();g.translate(x,y);
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,3,20,6,0,0,7);g.fill();
+ g.fillStyle='#6a4a2c';g.fillRect(-15,-13,30,14);
+ g.strokeStyle='#3a2513';g.lineWidth=2;g.strokeRect(-15,-13,30,14);
+ g.strokeStyle='#8a6a34';g.beginPath();g.moveTo(-15,-6);g.lineTo(15,-6);g.stroke();
+ g.save();g.rotate(-.16);g.fillStyle='#4a3a5e';g.fillRect(-4,-34,8,24);
+ g.fillStyle='#c8102e';g.beginPath();g.moveTo(-4,-34);g.lineTo(0,-44);
+ g.lineTo(4,-34);g.closePath();g.fill();g.restore();
+ if(pad){g.fillStyle='#ffd34d';g.font='800 11px Georgia,serif';
+  g.textAlign='center';g.fillText('🎆',0,16)}
+ g.restore()}
 function drawFireworks(now){
+ const ss=sites();if(!ss.length)return;
+ for(const s of ss)drawPad(s.x,s.y,s.pad);
  const rs=rockets(now);if(!rs.length)return;
  const q=(typeof GQ==='function')?GQ():1;
  g.save();
  for(const r of rs){
-  const lx=camX+r.xf*W,gy=camY+H+30;
-  const peakY=camY+H*(.2+rnd(r.seed+6)*.24);
-  if(r.age<r.rise){ /* raketen flyger upp med gnistspår */
+  const sx=r.site.x,sy=r.site.y,ex=sx+r.drift,ey=sy-r.alt;
+  if(r.age<0){ /* stubinen tänds vid plattan */
+   const p=1+r.age/.45;
+   g.fillStyle='rgba(255,210,110,'+(.4+.6*p)+')';
+   g.beginPath();g.arc(sx+6,sy-16,2.5+p*3,0,7);g.fill();
+   for(let i=0;i<5;i++){g.fillStyle='rgba(255,170,60,'+(1-p*.5)+')';
+    g.beginPath();g.arc(sx+6+(rnd(r.seed+i)-.5)*22*p,
+     sy-16-rnd(r.seed+i+9)*16*p,1.8,0,7);g.fill()}
+   continue}
+  if(r.age<r.rise){ /* raketen stiger från plattan, skugga på marken */
    const k=r.age/r.rise,e=1-Math.pow(1-k,2);
-   const y=gy+(peakY-gy)*e,x=lx+Math.sin(k*9+r.seed)*14;
+   const y=sy+(ey-sy)*e,x=sx+(ex-sx)*e+Math.sin(k*9+r.seed)*10;
+   g.fillStyle='rgba(0,0,0,'+(.32-.2*e)+')';g.beginPath();
+   g.ellipse(x,sy+3,15-8*e,4.5-2*e,0,0,7);g.fill();
    g.strokeStyle='rgba(255,220,150,.85)';g.lineWidth=2.4;
    g.beginPath();g.moveTo(x,y+26);g.lineTo(x,y);g.stroke();
    g.fillStyle='#fff3c8';g.beginPath();g.arc(x,y,3.4,0,7);g.fill();
    for(let i=0;i<7;i++){const p=((now/90)+i/7)%1;
     g.fillStyle='rgba(255,'+(170+((i*37)%70))+',80,'+(1-p)+')';
     g.beginPath();g.arc(x+(rnd(r.seed+i)-.5)*16,y+8+p*44,2.2,0,7);g.fill()}
+   /* rökpuffar kvar längs banan från plattan */
+   for(let i=0;i<4;i++){const pk=k*(.25+i*.2);if(pk<=0)continue;
+    const pe=1-Math.pow(1-pk,2);
+    g.fillStyle='rgba(200,190,210,'+(.16*(1-k)+.05)+')';
+    g.beginPath();g.arc(sx+(ex-sx)*pe,sy+(ey-sy)*pe,5+pk*13,0,7);g.fill()}
    continue}
-  /* explosionen */
+  /* explosionen på världspositionen (ex,ey) */
   const a=(r.age-r.rise)/2.6;if(a>1)continue;
-  const R=(150+rnd(r.seed+7)*130)*(1-Math.pow(1-Math.min(1,a*1.6),3));
+  if(ex<camX-340||ex>camX+W+340||ey<camY-340||ey>camY+H+340)continue;
+  const R=(125+rnd(r.seed+7)*95)*(1-Math.pow(1-Math.min(1,a*1.6),3));
+  /* ljuspool på marken under explosionen */
+  g.save();g.globalAlpha=Math.max(0,1-a)*.34;g.fillStyle=r.col;
+  g.beginPath();g.ellipse(ex,sy+4,R*.95,R*.3,0,0,7);g.fill();g.restore();
   const n=q<=0?26:q===1?40:64;
-  g.globalCompositeOperation='source-over';
   for(let i=0;i<n;i++){
    let dx,dy;
    if(r.shape===1){ /* hjärta */
@@ -78,20 +148,31 @@ function drawFireworks(now){
     dx=Math.cos(t)*rr;dy=Math.sin(t)*rr}
    else{const t=i/n*6.283;dx=Math.cos(t);dy=Math.sin(t)}
    const droop=r.shape===3?a*a*90:0;      /* pil (willow) faller */
-   const px=lx+dx*R,py=peakY+dy*R*.82+droop+a*a*36;
+   const px=ex+dx*R,py=ey+dy*R*.82+droop+a*a*70;
    const tw=.78+.22*Math.sin(now/60+i*2.3);
    g.globalAlpha=Math.max(0,1-a*a)*tw;
    g.fillStyle=i%3?r.col:r.col2;
    g.beginPath();g.arc(px,py,r.shape===3?5:6.5,0,7);g.fill();
    if(a<.5){g.strokeStyle=r.col;g.globalAlpha=(0.5-a)*.7;g.lineWidth=2.6;
-    g.beginPath();g.moveTo(lx+dx*R*.55,peakY+dy*R*.45);
+    g.beginPath();g.moveTo(ex+dx*R*.55,ey+dy*R*.45);
     g.lineTo(px,py);g.stroke()}}
-  g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  if(a<.16){const fg=g.createRadialGradient(lx,peakY,0,lx,peakY,R*.8);
+  g.globalAlpha=1;
+  if(a<.16){const fg=g.createRadialGradient(ex,ey,0,ex,ey,R*.8);
    fg.addColorStop(0,'rgba(255,250,220,'+(0.5-a*3)+')');
    fg.addColorStop(1,'rgba(255,250,220,0)');
-   g.fillStyle=fg;g.beginPath();g.arc(lx,peakY,R*.8,0,7);g.fill()}}
+   g.fillStyle=fg;g.beginPath();g.arc(ex,ey,R*.8,0,7);g.fill()}}
  g.restore()}
+/* nyårsnatt + raketer i världspasset: efter dimman (v5Light)
+   så explosionerna lyser, men förankrade i världen och under
+   namnplattor/HUD som ritas senare i draw() */
+if(typeof v5Light==='function'){const _vl=v5Light;
+ v5Light=function(){_vl();try{
+  if(typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
+  if(!festOn()&&!midOn())return;
+  g.save();g.fillStyle=midOn()?'rgba(6,6,34,.5)':'rgba(6,6,34,.38)';
+  g.fillRect(0,0,W,H);g.restore();
+  g.save();g.translate(-camX,-camY);drawFireworks(Date.now());g.restore()}
+  catch(e){}}}
 /* ---------- festivalen på torget ---------- */
 function lantern(x,y,tm,i){
  g.save();g.translate(x,y);
@@ -194,10 +275,6 @@ if(typeof draw==='function'){const _dr=draw;
   if(typeof Z==='undefined'||!Z||typeof hero==='undefined'||!hero)return;
   g.save();g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,-camX*DPR*ZOOM,-camY*DPR*ZOOM);
   const now=Date.now();
-  if(festOn()||midOn()){ /* nyårsnatt: mörk himmel så raketerna syns */
-   g.save();g.fillStyle=midOn()?'rgba(6,6,34,.58)':'rgba(6,6,34,.44)';
-   g.fillRect(camX-40,camY-40,W+80,H+80);g.restore();
-   drawFireworks(now)}
   /* nedräkning */
   let left=null;
   if(force!=null&&previewMid&&now<previewMid)left=previewMid-now;

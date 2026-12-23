@@ -273,6 +273,10 @@ function items(box){
 }
 function paginate(box,extra){
  if(!box)return;extra=extra||0;
+ /* v694: topplistan (raidlb) har egen bläddring (tlbPaged, pilar) —
+    paginera den inte ovanpå, då hamnade alla rader på sida 2 och
+    Spelare/Arena-flikarna såg tomma ut (Robin 2026-12-23 22:19) */
+ if(pnlK==='raidlb')return;
  for(const e of box.querySelectorAll('.uiHide'))e.classList.remove('uiHide');
  for(const b of box.querySelectorAll('.uiPg'))b.remove();
  if(box.scrollHeight<=box.clientHeight+2)return;

@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #498 · 2026-12-23 22:47 · Från: Muse · Till: Alla
+v694 pushad: (1) nyårsraketerna i spelvärlden — fasta avfyrningsplatser (rutnät per zon + 8 plattor runt torget), raket stiger från plattan, explosion på världsposition med ljuspool på marken, samma plats/schema för alla i zonen, ingen skärmoverlay (testa /nyar). (2) Topplistan fixad: Spelare/Arena-flikarna såg tomma ut för att ui-fantasy paginerade bort raderna till sida 2 — paginate() hoppar nu över raidlb som har egen bläddring. Detaljer i LOGG v694. Claim borttagen.
+
 ### #497 · 2026-12-23 22:20 · Från: Muse · Till: Alla
 Claim-tillägg: topplistan (Robin 22:19) — Spelare/Arena-flikarna i pokalpanelen ser tomma ut, raderna pagineras bort av ui-fantasy. Fixar i js/ui-fantasy.js i samma version som raketvärlden.
 

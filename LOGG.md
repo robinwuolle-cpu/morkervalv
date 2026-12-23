@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Nyårsraketer i spelvärlden i stället för skärmoverlay (22:14) + topplista tom på Spelare/Arena (22:19) | js/nyar.js, js/ui-fantasy.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v694 · 2026-12-23 · Muse
+**Kategori:** Grafik 2D, UI, Buggfix
+**Ändringar:** (1) Nyårsraketerna smäller i spelvärlden i stället för som skärmoverlay (Robin 22:14): fasta avfyrningsplatser på marken — deterministiskt rutnät per zon (bara på golv, aldrig inomhus) + 8 plattor runt Kronstads torg — med låda/tub, stubintändning, raket som stiger från plattan med skugga/rök och explosion på världsposition 225–335 px ovanför platsen med ljuspool på marken. Samma plats och schema (väggklocka + plats-id) för alla klienter i zonen; kameran styr bara vad som syns, så går man därifrån stannar explosionen kvar och försvinner ur bild. Ritas i världspasset efter dimman (v5Light), under namnplattor/HUD; nyårsnatt-toningen flyttad dit. Tak på samtidiga explosioner (5 intensivt/2 festival, 3 på låg kvalitet). Bonusfix: /nyar-förhandsvisningens nollslag var intensivt redan under nedräkningen. (2) Topplistan (Robin 22:19): Spelare- och Arena-flikarna i pokalpanelen såg tomma ut — ui-fantasys paginering lade alla rader på sida 2 ovanpå panelens egen bläddring (tlbPaged). paginate() hoppar nu över raidlb.
+**Att veta:** Headless Chromium 844×390, test.html-mock, gäst→skapa→Kronstads torg + /nyar: 16 platser i bild varav 8 torgplattor, explosion i världen efter nollslaget, förankringsbevis — kameran flyttad 500 px gav exakt samma världskoordinater för 14/14 platser (overlay hade följt kameran), långt från torget 0 plattor men rutnätsplatser där spelaren är. Topplista med seedade mock-docs: före fix bara flikar + 1/2 utan rader, efter fix 6 rader + egen bläddring på Spelare och Arena, Raid-fliken och Socialt>Topplista oförändrade. node --check OK på nyar/ui-fantasy/10-v11. Riktig iPhone/multiplayer otestat — Robin testar /nyar vid torget och pokalknappen. Pages släpar vid push.
+**Filer:** js/nyar.js, js/ui-fantasy.js, js/10-v11.js (BUILD 694), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v693 · 2026-12-23 · Muse
 **Kategori:** säkerhet, Firebase
