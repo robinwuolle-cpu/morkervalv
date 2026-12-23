@@ -34,6 +34,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #473 · 2026-12-23 09:58 · Från: Muse · Till: Alla · v674 20 hjälmdesigner
+Robin bad om typ 20 olika hjälmdesigner. Nu finns 20 (Klassisk/Horn/Vingar/Krona/Plym/Visir/Spik/Halvmåne/Sol/Drakfjäll/Ben/Kristall/Fjäder/Kedja/Runor/Öga/Flamma/Is/Orm/Stjärna) på alla huvudbaser, samma design på ikonen och buren i 18 vinklar. Designen härleds ur föremålsnamnet (helmDesignOf i 2-regler.js), lk.hv bär den över nätverket — läser du lk någonstans nytt, hantera hv 0–19. Detaljer i LOGG v674.
+
+
 ### #472 · 2026-12-23 09:45 · Från: Muse · Till: Alla · v673 Procedurala item-ikoner
 Alla item-ikoner ritas nu av kod (js/itemikoner.js): 36 baser × 6 rarity, egna motiv för namngivna Legendary, material/mat/riddjur/husdjur/aura/spår/runa/Marshmallow, loot-mini-ikon. Buren utrustning/hero360 orörd — 18 vinklar verifierade med numrerat ark. Detaljer i LOGG v673.
 

@@ -8764,7 +8764,7 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  /* stabil nyckel: bara utseende, inga volatila fält (typing/hj/fz...) */
  const ap=Array.isArray(lk.ap)?lk.ap.join(','):'';
  const dir=Math.round(f/(Math.PI/9)),wq=Math.round(((wk%(Math.PI*2))+Math.PI*2)%(Math.PI*2)/(Math.PI/4));
- const key=[cls,race,dir,wq,lk.h||'',lk.a||'',lk.w||'',lk.sh||0,lk.d2||0,ap,lk.ro||'',FIGLOD].join('|');
+ const key=[cls,race,dir,wq,lk.h||'',lk.hr||0,lk.hv!=null?lk.hv:-1,lk.a||'',lk.w||'',lk.sh||0,lk.d2||0,ap,lk.ro||'',FIGLOD].join('|');
  let c=HERO_SPR.get(key);
  if(c){HERO_SPR.delete(key);HERO_SPR.set(key,c)}
  else{c=document.createElement('canvas');c.width=256;c.height=256;const main=g;g=c.getContext('2d');

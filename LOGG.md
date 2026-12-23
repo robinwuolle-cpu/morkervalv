@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | 20 hjälmdesigner (ikoner + buren 18 vinklar) | js/itemikoner.js, js/10-v11.js, js/2-regler.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v674 · 2026-12-23 · Muse · 20 hjälmdesigner · Grafik 2D/UI
+- **20 olika hjälmdesigner** (Robin: "Gör typ 20 olika designer"): 0 Klassisk, 1 Horn, 2 Vingar, 3 Krona, 4 Plym, 5 Visir, 6 Spik, 7 Halvmåne, 8 Sol, 9 Drakfjäll, 10 Ben, 11 Kristall, 12 Fjäder, 13 Kedja, 14 Runor, 15 Öga, 16 Flamma, 17 Is, 18 Orm, 19 Stjärna. Gäller alla tre huvudbaserna (Hjälm/Huva/Spetshatt).
+- **Samma design på ikon och buren:** designen härleds deterministiskt ur föremålets namn+bas+rarity (`helmDesignOf` i js/2-regler.js) — samma hjälm ser likadan ut hos alla spelare, olika namn ger olika design (jämn fördelning uppmätt 88–122 per design över 2 000 namn). Namngivna har fasta designer (Benkronan=Ben, Vaktens visir=Visir, Askans huva=Flamma, Morgrims krona=Krona, Frostens huva=Is, Ärkedemonens horn=Horn m.fl.). Ikonen ritar ornamentet i `iiHelmOrn` (js/itemikoner.js), buren ritar `cbHelmOrn` (js/10-v11.js) projicerat med psi: sidoornament via cbRot, frontornament (visir/kedja/öga/runor) bara när ansiktet syns, kammar smala framifrån och breda i profil — följer huvudet runt alla 18 vinklar. `lk.hv` (0–19) bär designen i look/fixLook över nätverket; hero-sprite-cachens nyckel inkluderar hv+hr (js/11-start.js). Gryningshjälmen (dh/set l) orörd.
+- Test: headless Chromium mock — ikonark 20 designer × 3 baser granskat, buren-ark alla 20 fram/profil/bak + numrerade 18-vinkelsark för Horn/Krona/Visir/Kedja granskade (visir/kedja försvinner bakifrån, horn/krona syns bak), look→fixLook-rundtur hv=10 för Benkronan, ogiltig hv kläms till 19, node --check OK på ändrade filer. Riktig iPhone/multiplayer otestad.
+- Filer: js/2-regler.js, js/itemikoner.js, js/10-v11.js (BUILD 674), js/11-start.js, index/test (?v=674 på ändrade js), version.json.
+
 
 ### v673 · 2026-12-23 · Muse · Procedurala item-ikoner · Grafik 2D/UI
 - **Ny ikonmotor `js/itemikoner.js`** (Robin: unika item-grafiker på nästan samtliga grejer, kod om buren utrustning i 18 vinklar är exakt lika bra): silhuett per bas för alla 36 baser (7 vapen, 3 huvud, 4 axlar, 2 handskar, 4 rustningar, 2 stövlar, 2 mantlar, 3 smycken, 7 sköldar, andra dolken, husdjur), materialpalett + trim + glöd per rarity (6 nivåer), rarity-stjärnor så det inte bara är färg, deterministisk variation ur namnet (samma föremål ser likadant ut hos alla, olika namn skiljer sig), egna motiv för 26 namngivna Legendary + Odödlighetens mantel + ryktes-/Avgrundsföremål, set-trim, märken för vapeneffekt/förtrollning/socklar/runa/PvP. LRU-cache 256 ikoner à 96 px. Ingen sparmigrering, inga bildfiler.

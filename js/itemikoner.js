@@ -73,6 +73,67 @@ function iiMotif(c,motif,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);
  else if(motif==='pumpa'){iiCirc(c,0,1,10,'#e87a1e','#1a0f08',1.6);iiLine(c,0,-9,2,-13,'#3f7a2a',3);
   P([[-6,-2],[-2,-2],[-4,2]],'#1a0f08');P([[2,-2],[6,-2],[4,2]],'#1a0f08');P([[-5,5],[5,5],[0,9]],'#1a0f08')}
  c.restore()}
+
+/* 20 hjälmdesigner — ornament ovanpå basformen (samma design buren, cbHat2).
+   des 0 Klassisk ritas av basformen själv. Koordinater i 96-rutan. */
+function iiHelmOrn(c,des,b,pal,r){
+ const M=pal.m,D=pal.d,A=pal.a,OL='#140b06';
+ const top=b==='Spetshatt'?26:b==='Huva'?12:16; /* ornamentets fäste upptill */
+ const sideY=b==='Spetshatt'?44:36;
+ const horn=sg=>{iiPath(c,[[48+sg*22,sideY],[48+sg*40,sideY-16],[48+sg*42,sideY-34],[48+sg*30,sideY-14],[48+sg*20,sideY-8]],'#efe3c4',OL,2.2)};
+ const wing=sg=>{for(let i=0;i<3;i++)iiPath(c,[[48+sg*20,sideY+6-i*4],[48+sg*(42-i*4),sideY-14-i*7],[48+sg*(38-i*3),sideY+2-i*3],[48+sg*22,sideY+10-i*3]],i%2?D:A,OL,1.8)};
+ if(des===1){horn(-1);horn(1)}
+ else if(des===2){wing(-1);wing(1)}
+ else if(des===3){for(let i=-2;i<=2;i++){const x=48+i*11,h=22-Math.abs(i)*4;
+   iiPath(c,[[x-5,top+4],[x,top-h],[x+5,top+4]],'#f2b04a',OL,2);iiCirc(c,x,top-h-2,3,A,OL,1.4)}
+  c.fillStyle='#f2b04a';c.fillRect(24,top+2,48,6);c.strokeStyle=OL;c.lineWidth=2;c.strokeRect(24,top+2,48,6);
+  iiCirc(c,48,top+5,3.4,'#ff3b5a')}
+ else if(des===4){for(let i=0;i<7;i++){const x=30+i*6,h=20+Math.sin(i/6*Math.PI)*16;
+   iiPath(c,[[x-3.4,top+6],[x,top-h],[x+3.4,top+6]],i%2?A:'#c22a3a',OL,1.6)}}
+ else if(des===5){iiPath(c,[[28,40],[68,40],[66,66],[48,74],[30,66]],M,OL,2.4);
+  for(const y of[48,56])for(const x of[38,48,58])iiLine(c,x-3,y,x+3,y,OL,3);
+  iiLine(c,48,42,48,70,D,3)}
+ else if(des===6){iiPath(c,[[43,top+4],[48,top-30],[53,top+4]],M,OL,2.2);
+  iiCirc(c,48,top+4,6,A,OL,2)}
+ else if(des===7){c.save();c.translate(48,top-12);
+  iiPath(c,[[10,-14],[2,-4],[2,8],[10,16],[-4,12],[-12,0],[-4,-12]],'#f2d04a',OL,2);
+  iiCirc(c,12,-14,4,A,OL,1.6);c.restore()}
+ else if(des===8){for(let i=0;i<9;i++){const a=Math.PI+(i/8)*Math.PI;
+   iiPath(c,[[48+Math.cos(a)*16,top+8+Math.sin(a)*10],[48+Math.cos(a)*30,top+8+Math.sin(a)*24],
+    [48+Math.cos(a+.18)*16,top+8+Math.sin(a+.18)*10]],'#ffd34d',OL,1.6)}
+  iiCirc(c,48,top+2,9,'#ff8a1e',OL,2)}
+ else if(des===9){for(let ry=0;ry<3;ry++)for(let rx=0;rx<5;rx++){c.beginPath();
+   c.arc(28+rx*10+(ry%2)*5,30+ry*12,6.4,0,Math.PI);c.fillStyle=ry%2?'#4a7a55':'#355e40';c.fill();
+   c.strokeStyle=OL;c.lineWidth=1.2;c.stroke()}
+  iiPath(c,[[44,top+4],[48,top-16],[52,top+4]],'#3fd07a',OL,1.8)}
+ else if(des===10){iiMotif(c,'skalle',48,34,1.25,A);
+  for(const sg of[-1,1])iiPath(c,[[48+sg*24,52],[48+sg*36,44],[48+sg*34,60],[48+sg*24,62]],'#e8e0cc',OL,1.8)}
+ else if(des===11){for(const [dx,h,w] of[[-16,26,7],[0,38,9],[16,26,7],[-8,18,5],[8,18,5]])
+   iiPath(c,[[48+dx-w,top+6],[48+dx,top-h],[48+dx+w,top+6]],'#9fe8ff',OL,1.8)}
+ else if(des===12){for(const sg of[-1,1])for(let i=0;i<3;i++)
+   iiPath(c,[[48+sg*20,sideY+8],[48+sg*(34+i*4),sideY-18-i*6],[48+sg*26,sideY+12]],['#3fd07a','#38bdf8','#ffd34d'][i],OL,1.6)}
+ else if(des===13){for(let i=0;i<7;i++){const x=27+i*7;
+   iiLine(c,x,44,x,62,'#c8c8c8',2);iiCirc(c,x,64,2.4,'#9aa0a6',OL,1)}
+  c.fillStyle=D;c.fillRect(24,40,48,5)}
+ else if(des===14){c.fillStyle='#241a2e';c.fillRect(25,38,46,11);
+  c.strokeStyle=A;c.lineWidth=1.6;c.strokeRect(25,38,46,11);
+  c.fillStyle=A;c.font='800 10px sans-serif';c.textAlign='center';
+  c.fillText('ᚱ ᚦ ᚨ ᛋ ᛏ',48,47)}
+ else if(des===15){iiMotif(c,'oga',48,36,1.35,A);
+  iiPath(c,[[44,top+2],[48,top-12],[52,top+2]],A,OL,1.6)}
+ else if(des===16){iiMotif(c,'flamma',48,top-8,1.5,'#ff8a2e');
+  for(const sg of[-1,1])iiMotif(c,'flamma',48+sg*20,top+2,.8,'#ff8a2e')}
+ else if(des===17){for(const [dx,h] of[[-18,20],[-9,30],[0,24],[9,32],[18,20]])
+   iiPath(c,[[48+dx-4,top+6],[48+dx,top-h],[48+dx+4,top+6]],'#dff2ff',OL,1.6);
+  for(const sg of[-1,1])iiMotif(c,'sno',48+sg*24,44,.7,'#dff2ff')}
+ else if(des===18){c.strokeStyle='#3f9f5f';c.lineWidth=6;c.lineCap='round';c.beginPath();
+  c.moveTo(48,top+8);c.quadraticCurveTo(38,top-8,48,top-16);c.quadraticCurveTo(58,top-24,50,top-30);c.stroke();
+  iiPath(c,[[42,top-34],[58,top-34],[54,top-22],[46,top-22]],'#f2b04a',OL,1.8);
+  iiCirc(c,47,top-29,1.8,OL);iiCirc(c,53,top-29,1.8,OL);
+  iiLine(c,50,top-34,50,top-40,'#ff3b5a',2)}
+ else if(des===19){iiMotif(c,'stjarna',48,top-14,1.25,'#ffd34d');
+  for(const sg of[-1,1])iiMotif(c,'stjarna',48+sg*24,top+2,.65,A)}
+}
 /* ---- silhuetter per bas (koordinater i 96-ruta, centrum 48,48) ---- */
 function iiShape(c,it,pal,rnd){
  const b=it.b,s=it.s,r=it.r|0,M=pal.m,D=pal.d,T=pal.t,A=pal.a,OL='#140b06';
@@ -140,6 +201,7 @@ function iiShape(c,it,pal,rnd){
      [48+Math.cos(a)*40,48+Math.sin(a)*40]],'#ffd34d',OL,1.6)}iiCirc(c,48,48,9,'#ff8a1e',OL,2)}
   return}
  if(s==='hjalm'){
+  const des=(typeof helmDesignOf==='function')?helmDesignOf(it.n,b,r):0;
   if(b==='Huva'){iiPath(c,[[48,8],[76,30],[80,76],[62,66],[60,44],[48,34],[36,44],[34,66],[16,76],[20,30]],T,OL,2.6);
    iiPath(c,[[48,26],[64,42],[62,68],[48,58],[34,68],[32,42]],'#140b06');
    if(r>=2)iiLine(c,24,72,40,58,A,3),iiLine(c,72,72,56,58,A,3)}
@@ -149,10 +211,11 @@ function iiShape(c,it,pal,rnd){
   else{iiPath(c,[[22,62],[24,34],[48,14],[72,34],[74,62],[62,62],[60,46],[36,46],[34,62]],M,OL,2.6);
    c.fillStyle=D;c.fillRect(34,46,28,5);
    for(const x of[40,48,56])iiLine(c,x,52,x,62,D,3);
-   iiPath(c,[[44,16],[48,4],[52,16]],r>=2?A:D,OL,1.8);
-   if(r>=2){iiPath(c,[[24,36],[8,26],[14,46],[24,48]],A,OL,1.8);
+   if(des===0||des===6)iiPath(c,[[44,16],[48,4],[52,16]],r>=2?A:D,OL,1.8);
+   if(des===0&&r>=2){iiPath(c,[[24,36],[8,26],[14,46],[24,48]],A,OL,1.8);
     iiPath(c,[[72,36],[88,26],[82,46],[72,48]],A,OL,1.8)}
    if(r>=3)gem(48,30,5)}
+  iiHelmOrn(c,des,b,pal,r);
   return}
  if(s==='axlar'){
   const side=sg=>{c.save();c.translate(48,48);c.scale(sg,1);

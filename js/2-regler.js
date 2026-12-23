@@ -294,11 +294,21 @@ function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0,cr=0,
 function recalc(){S=st();P.hp=Math.min(P.hp,S.mhp);P.mp=Math.min(P.mp,S.mmp)}
 const need=l=>Math.floor(40*l**1.6);
 const parNeed=()=>2*need(60);
+/* 20 hjälmdesigner (Robin 2026-12-23): samma design på ikonen (itemikoner.js)
+   och buren på figuren i 18 vinklar (cbHat2 i 10-v11.js). Designen härleds
+   deterministiskt ur föremålets namn+bas+rarity — samma hjälm ser likadan ut
+   hos alla, olika namn ger olika design. lk.hv bär den över nätverket. */
+const HELM_DESIGNS=['Klassisk','Horn','Vingar','Krona','Plym','Visir','Spik','Halvmåne','Sol','Drakfjäll','Ben','Kristall','Fjäder','Kedja','Runor','Öga','Flamma','Is','Orm','Stjärna'];
+const HELM_FIXED={'Benkronan':10,'Vaktens visir':5,'Askans huva':16,'Morgrims krona':3,'Frostens huva':17,'Ärkedemonens horn':1,'Frostdrottningens krona':17,'Isdrottningens tiara':11,'Benväktarens hjälm':10,'Tomteluva':12,'Pumphuvudet':15};
+function helmDesignOf(n,b,r){if(n&&HELM_FIXED[n]!=null)return HELM_FIXED[n];
+ const str=(n||'')+'|'+(b||'')+'|'+(r|0);let h=2166136261;
+ for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+ return (h>>>0)%20}
 function look(){const e=hero.eq,o={};const tm=(k,it)=>{const v=hero.tm[k];if(v){const [b,r]=v.split('|');return{b,r:+r}}return it?{b:it.b,r:it.r}:null};
  let v;if(v=tm('vapen',e.vapen)){o.w=v.b;o.wr=v.r;if(e.vapen&&e.vapen.fx)o.wf=e.vapen.fx;else if(e.vapen&&e.vapen.en==='eld')o.wf='eld';else if(e.vapen&&e.vapen.en==='frost')o.wf='is'}
- if(v=tm('hjalm',e.hjalm)){o.h=v.b;o.hr=v.r;if(e.hjalm?.set==='l'&&!hero.tm.hjalm)o.hs='l'}if(v=tm('rustning',e.rustning)){o.a=v.b;o.ar=v.r}if(v=tm('axlar',e.axlar)){o.x=v.b;o.xr=v.r}if(v=tm('handskar',e.handskar)){o.hd=v.b;o.hdr=v.r}
+ if(v=tm('hjalm',e.hjalm)){o.h=v.b;o.hr=v.r;o.hv=helmDesignOf(hero.tm.hjalm?'':(e.hjalm&&e.hjalm.n),v.b,v.r);if(e.hjalm?.set==='l'&&!hero.tm.hjalm)o.hs='l'}if(v=tm('rustning',e.rustning)){o.a=v.b;o.ar=v.r}if(v=tm('axlar',e.axlar)){o.x=v.b;o.xr=v.r}if(v=tm('handskar',e.handskar)){o.hd=v.b;o.hdr=v.r}
  if(dualOK()){o.d2=e.dolk2.r+1;if(e.dolk2.fx)o.d2f=e.dolk2.fx}if(v=tm('stovlar',e.stovlar))o.b=v.r;if(v=tm('mantel',e.mantel)){o.m=v.r;if(e.mantel&&e.mantel.imm)o.im=1}const s=activeSet();if(s)o.set=s;let gl=0;[['vapen',1],['hjalm',2],['axlar',4],['rustning',8],['handskar',16],['stovlar',32],['mantel',64]].forEach(([k,b])=>{if(e[k]&&e[k].r>=4)gl|=b});if(gl)o.gl=gl;return o}
-function fixLook(l){const o={};if(!l||typeof l!=='object')return o;const r=v=>Math.max(0,Math.min(5,num(v)|0));if(SL.vapen.includes(l.w)){o.w=l.w;o.wr=r(l.wr)}if(SL.hjalm.includes(l.h)){o.h=l.h;o.hr=r(l.hr);if(l.hs==='l')o.hs='l'}if(SL.rustning.includes(l.a)){o.a=l.a;o.ar=r(l.ar)}if(l.b!=null)o.b=r(l.b);if(l.m!=null)o.m=r(l.m);if(l.im)o.im=1;
+function fixLook(l){const o={};if(!l||typeof l!=='object')return o;const r=v=>Math.max(0,Math.min(5,num(v)|0));if(SL.vapen.includes(l.w)){o.w=l.w;o.wr=r(l.wr)}if(SL.hjalm.includes(l.h)){o.h=l.h;o.hr=r(l.hr);if(l.hv!=null)o.hv=Math.max(0,Math.min(19,num(l.hv)|0));if(l.hs==='l')o.hs='l'}if(SL.rustning.includes(l.a)){o.a=l.a;o.ar=r(l.ar)}if(l.b!=null)o.b=r(l.b);if(l.m!=null)o.m=r(l.m);if(l.im)o.im=1;
  if(FXN[l.wf])o.wf=l.wf;if(l.d2!=null)o.d2=Math.max(1,Math.min(6,num(l.d2)|0));if(FXN[l.d2f])o.d2f=l.d2f;if(SL.axlar.includes(l.x)){o.x=l.x;o.xr=r(l.xr)}if(SL.handskar.includes(l.hd)){o.hd=l.hd;o.hdr=r(l.hdr)}if(SETS[l.set])o.set=l.set;if(l.gl)o.gl=num(l.gl)&127;if(l.sk)o.sk=1;if(l.sw)o.sw=1;if(l.cc==='stun'||l.cc==='freeze')o.cc=l.cc;if(typeof l.rl==='number')o.rl=Math.max(0,Math.min(1,l.rl));if(l.ml)o.ml=Math.max(1,Math.min(10,num(l.ml)|0));if(WSK[l.ws])o.ws=l.ws;if(l.wt)o.wt=Math.max(1,Math.min(30,num(l.wt)|0));if(AU[l.au])o.au=l.au;if(TI[l.ti])o.ti=l.ti;if(MOUNTS[l.mo])o.mo=l.mo;if(PETS[l.pe])o.pe=l.pe;if(l.fo===1||l.fo===2)o.fo=l.fo;if(l.st)o.st=1;if(l.wg)o.wg=1;if(Array.isArray(l.ap))o.ap=fixAp(l.ap);if(typeof l.sc==='string'&&/^#[0-9a-fA-F]{6}$/.test(l.sc))o.sc=l.sc;
  if(EMO[l.em])o.em=l.em;if(Array.isArray(l.cp)&&(l.cp[0]==='imp'||l.cp[0]==='beast'||l.cp[0]==='varg'||l.cp[0]==='bjorn'))o.cp=[l.cp[0],Math.max(0,Math.min(MT.length-1,num(l.cp[1])|0))];return o}
 const EMO={dans:'Dansa',vinka:'Vinka',sitt:'Sitta',skratta:'Skratta',buga:'Buga'};
