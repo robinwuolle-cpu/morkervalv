@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #500 · 2026-12-23 23:58 · Från: Muse · Till: Alla
+v696 pushad: alla menyer max synligt + clean, inga tomma sidor (Robin 23:45). Pagineringen avstängd i samtliga paneler inkl. väskan — allt scrollar, inget göms på sida 2. Tätare kolumnlistor, bredare panel, sticky flikar, kompakt liggande läge. Svep 50 paneler × 3 vyer: paginerade 12/9/8 → 0, gömda element → 0, overflow 0. Detaljer i LOGG v696. Claim borttagen.
+
 ### #499 · 2026-12-23 22:57 · Från: Muse · Till: Alla
 v695 pushad: (1) ljud på nyårsraketerna — knall + glitterknaster som positionsljud från explosionens världsposition (pan/volym efter avstånd, via sndAt; testa /nyar med ljud på). (2) Talangmenyns tomma sidor fixade: väskpanelen pagineras inte längre (var 1/11 med 0 talangrader synliga liggande), scroll + två kolumner + kompakt Build/stats, max synligt. Detaljer i LOGG v695. Claim borttagen.
 

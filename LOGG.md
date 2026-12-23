@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Alla menyer: max synligt, clean, inga tomma sidor (Robin 23:45) | js/ui-fantasy.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 23:45 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v696 · 2026-12-23 · Muse
+**Kategori:** UI, Buggfix
+**Ändringar:** Alla menyer max synligt + clean, inga tomma sidor (Robin 23:45): pagineringen avstängd i samtliga paneler inklusive väskan — den gömde rader på sida 2+ (spellbok 1/9, uppdateringar 1/18, album/journal/waypoints/handkontroll/hushållsbutik m.fl.) och gav tomma sidor. Allt scrollar nu i stället, inget göms. Tätare clean layout: listor/kv i kolumner när bredden räcker, kompaktare rader/rubriker/knappar (extra kompakt i liggande mobil), bredare panel på större skärm (97vw/1020px), flikar sticky överst i scrollande paneler, spellbokens knapprad kompaktare i liggande läge så förmågorna syns direkt. Topplistans egna pilar och spellbokens kategorier orörda.
+**Att veta:** Svep 50 paneler/flikar × liggande 844×390 + stående 390×844 + PC 1280×800 före/efter (test.html-mock): paginerade paneler 12/9/8 → 0/0/0, gömda element 171/208/153 → 0, horisontell overflow 0 i alla vyer, inga sidfel. Skärmbilder meny/spellbok/album/barberare/uppdateringar granskade. Paneler utan innehåll i mock (trade/pinv/errs/gata) öppnar sig inte utan motpart — oförändrat. node --check OK. Riktig iPhone otestat. Pages släpar vid push.
+**Filer:** js/ui-fantasy.js, js/10-v11.js (BUILD 696), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v695 · 2026-12-23 · Muse
 **Kategori:** Ljud, UI, Buggfix

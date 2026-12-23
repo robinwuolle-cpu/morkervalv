@@ -243,6 +243,35 @@ css.textContent=`
  #pnlB .grid.bag{grid-auto-rows:72px}
  #pnlB .cstats .crow2{font-size:12.5px;line-height:1.3}
 }
+
+/* v696 ALLA menyer: max synligt + clean, inga tomma sidor (Robin 23:45).
+   Pagineringen är avstängd nedan — allt scrollar, inget göms på sida 2.
+   Tätare rader, listor i kolumner när bredden räcker, bredare panel. */
+@media (min-width:640px){#pnl.panel.uiPanel,#pnl.panel.bagPnl{width:min(97vw,1020px)}}
+#pnlB .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px}
+#pnlB .list>.li:only-child{grid-column:1/-1}
+#pnlB .kv{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+#pnlB .li,#pnlB .list .row{padding:7px 10px}
+#pnlB h3{margin:11px 0 5px}
+#pnlB h2{margin:10px 0 4px}
+#pnlB .tabs{position:sticky;top:-8px;z-index:3;background:rgba(20,13,8,.94);padding:6px 2px;margin:0 0 8px;border-radius:0 0 12px 12px}
+#pnlB.uiSide .tabs{position:static;background:none;padding:0}
+#pnlB .spgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));gap:7px}
+#pnlB .mtg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+#pnlB .mtg>.mt{min-height:82px}
+#pnlB .btn,#pnlB .row button{min-height:42px;padding:7px 14px}
+@media (max-height:500px){
+ #pnlB{padding:6px 10px 8px;font-size:13.5px}
+ #pnlB .btn,#pnlB .row button{min-height:36px;padding:5px 12px}
+ #pnlB .tabs button,#pnlB .menuCategories button{min-height:36px;padding:5px 12px}
+ #pnlB .li,#pnlB .list .row{padding:5px 8px}
+ #pnlB h3{margin:8px 0 4px;font-size:13px}
+ #pnlB .mtg>.mt{min-height:68px}
+ #pnlB.uiSide>.uiMain{gap:5px}
+ #pnlB .spbar .spslot{min-height:38px}
+ #pnlB.uiSide>.uiMain:has(>.spbar)>p.small{display:none}
+ #pnlB .buildRow{margin:0}
+}
 `;
 document.head.append(css);
 
@@ -285,6 +314,10 @@ function items(box){
  return out;
 }
 function paginate(box,extra){
+ /* v696: ingen paginering i någon meny (Robin 23:45) — den gömde rader
+    på sida 2+ och gav tomma sidor (spellbok 1/9, uppdateringar 1/18,
+    talanger 1/11). Allt scrollar i stället, max synligt direkt. */
+ return;
  if(!box)return;extra=extra||0;
  /* v694: topplistan (raidlb) har egen bläddring (tlbPaged, pilar) —
     paginera den inte ovanpå, då hamnade alla rader på sida 2 och
@@ -365,6 +398,7 @@ function mapFit(main){
  c.style.objectFit='';c.style.maxWidth='none';c.style.maxHeight='none';c.style.width=Math.floor(c.width*k)+'px';c.style.height=Math.floor(c.height*k)+'px';c.style.flex='none';
 }
 function bagPage(){
+ return; /* v696: väskan scrollar, ingen sidbläddring som gömmer föremål */
  const g=pnl.classList.contains('bagPnl')&&pnlB.querySelector('.bagR .grid.bag');if(!g)return;
  for(const b of pnlB.querySelectorAll('.uiPgBag'))b.remove();
  g.classList.remove('uiPaged');const kids=[...g.children];for(const k of kids)k.classList.remove('uiHide');
