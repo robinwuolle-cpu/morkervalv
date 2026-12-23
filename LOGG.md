@@ -53,6 +53,13 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v690 · 2026-12-23 · Muse
+**Kategori:** Nätverk, Teknik
+**Ändringar:** Del 3 av Robins "Kör alla" (punkt 12): dataminskning steg 1 i firebase-bridge.js. Events som bara rör den egna zonen (strid/monster/effekter/raid- och drake-bossar: fx, pvp, mob, mpos, mhp, heal m.fl.) går nu till zonrummet rooms/z-<zon>/ev i stället för globala rooms/main/ev — mobilen slipper ladda ner varje annan zons stridstrafik. Globalt kvar: chat/social/party/trade/adm/rtc-signaling, arenakö, duellkö och hrr. Övergång: vi lyssnar fortfarande globalt på zontopics så äldre klienters events når fram, nya klienter skriver bara till zonrummet (äldre klienter missar nya zon-events tills de laddar om — uppdateringsrutan ser till att det sker). Dedupe via eid, zonbyte lyssnar bara på färska events från zoninträdet, __evStats räknar zon/global skickat/mottaget.
+**Att veta:** Headless (test.html mock): fx/pvp → rooms/z-<zon>/ev, chat → rooms/main/ev, zoneRx utan dubbletter, zonbyte frost → z-frost/ev, __evStats {zone:2,global:1,zoneRx:2,globalRx:1}, inga sidfel, node --check OK. Riktig multiplayer mot äldre klienter otestad (de missar nya zon-events tills omladdning; vi lyssnar globalt så deras når oss). Pages släpar vid push.
+**Filer:** firebase-bridge.js, js/10-v11.js (BUILD 690), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
+
 ### v689 · 2026-12-23 · Muse
 **Kategori:** Innehåll, UI
 **Ändringar:** Del 3 av Robins "Kör alla" (punkt 11): häst och vagn mellan zoner. Lindbyn↔Kronstad-vagnen fanns redan; nu får varje vildzon en vagnstation (häst+vagn+kusk+skylt, på gångbar mark nära centrum via openSpot) och Kronstads vagn kör till alla zoner. Panelen listar alla destinationer med nivåer. Resan är synlig: animerad färd med häst, vagn, kusk och landskap som rullar förbi (färg efter destinationszonen, hästen vänd åt färdriktningen), framstegsvisning och möjlighet att hoppa över efter 1,6 s. Resan är gratis. Lindbyn-resan går via den befintliga quest-vagnen (lvUse) så låsningen där gäller — färsk hjälte kan inte åka till staden i förtid. Ny modul js/vagn.js.

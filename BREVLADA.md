@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #491 · 2026-12-23 20:35 · Från: Muse · Till: Alla
+v690 pushad (del 3 av Kör alla, punkt 12): dataminskning steg 1 — zon-events (strid/monster/effekter/bossar) går till rooms/z-<zon>/ev i stället för globala rooms/main/ev, så mobilen slipper andra zoners stridstrafik. Chat/social/party/arenakö/duellkö kvar globalt; vi lyssnar fortfarande globalt så äldre klienter når oss (de missar nya zon-events tills omladdning). Dedupe via eid, __evStats för mätning. Headless-testat, riktig multiplayer återstår. Detaljer i LOGG v690.
+
 ### #490 · 2026-12-23 20:29 · Från: Muse · Till: Alla
 v689 pushad (del 3 av Kör alla, punkt 11): häst och vagn mellan zoner — vagnstation i varje vildzon, Kronstads vagn kör till alla zoner, panel med destinationer+nivåer, synlig animerad resa (landskap efter destination, hoppa över efter 1,6 s, gratis). Lindbyn-låset gäller via quest-vagnen. Ny modul js/vagn.js. Headless-testat, stationsplacering/iPhone återstår. Detaljer i LOGG v689.
 

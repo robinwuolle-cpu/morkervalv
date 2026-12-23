@@ -144,7 +144,31 @@ async function boot(){
   const now=performance.now();
   if(!z||z!==lastMainZone||now-lastMainT>=2000){const fullB=now-lastMainFullT>=10000;lastMainT=now;lastMainZone=z;if(fullB)lastMainFullT=now;rd.update(meRef,{by:UID,p:enc({p:beaconPacket(fullB)}).p,t:rd.serverTimestamp()}).catch(()=>{})}};
  const topicSubs={};
- function topicListen(topic){if(topicSubs[topic])return;topicSubs[topic]=[];if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});const q=rd.query(rd.ref(rdb,ROOM+'/ev/'+topic),rd.orderByChild('t'),rd.startAt(JOIN-2000));
+ /* Dataminskning steg 1 (Robin 2026-12-23, punkt 12): events som bara
+    rör den egna zonen (strid, monster, effekter, raid/drake-bossar)
+    går till zonrummet rooms/z-<zon>/ev i stället för globala
+    rooms/main/ev — mobilen slipper ladda ner varje annan zons
+    stridstrafik. Globalt kvar: chat/social/party/trade/adm/rtc
+    (signaling), arenakö (arq/arm/ara/arw), duellkö (duq/dum/duel)
+    och hrr (party-rop kan gälla annan zon). Övergång: vi LYSSNAR
+    fortfarande globalt på zontopics så äldre klienters events når
+    fram; nya klienter skriver bara till zonrummet (äldre klienter
+    missar nya zon-events tills de laddar om — uppdateringsrutan
+    ser till att det sker). Dedupe via eid. */
+ const ZONE_TOPICS=new Set(['fx','pvp','pvpkill','mob','mpos','mhp','heal','spx',
+  'hvis','iceh','hpool','hpoolt','hrk','hrm','hrx','hksr','hkcb','hkih','hkcl','hkph',
+  'rad','ral','rdmg','drd','drt','drac']);
+ const evStats={zone:0,global:0,zoneRx:0,globalRx:0};window.__evStats=evStats;
+ const seenEv=new Map();
+ const evSeen=eid=>{if(!eid)return false;const now=Date.now();
+  if(seenEv.has(eid))return true;seenEv.set(eid,now);
+  if(seenEv.size>600)for(const[k,t]of seenEv)if(now-t>60000)seenEv.delete(k);
+  return false};
+ let zoneEvUnsubs=[];
+ function topicListen(topic,roomPath,since){
+  const path=(roomPath||ROOM)+'/ev/'+topic;
+  if(rd.get&&rd.endAt&&rd.limitToFirst)rd.get(rd.query(rd.ref(rdb,path),rd.orderByChild('t'),rd.endAt(Date.now()-60000),rd.limitToFirst(100))).then(s=>{s.forEach(c=>{rd.remove(c.ref).catch(()=>{})})}).catch(()=>{});
+  const q=rd.query(rd.ref(rdb,path),rd.orderByChild('t'),rd.startAt(since||JOIN-2000));
   /* H-R2: t är avsändarens klocka. Framtidsdaterade händelser avvisas (rimlig
      klockskew tillåts), annars återuppspelas de för varje ny spelare tills t passerats. */
   /* Steg 3 (H-R1): p sätts av avsändaren, men by tvingas av reglerna till avsändarens auth.uid.
@@ -152,14 +176,43 @@ async function boot(){
      Okänd peer (join-race) får en ny chans efter 1,5 s, sedan kastas händelsen.
      Beacon-noden i rooms/main är facit för by; zonposten används bara om beacon saknas. */
   const idOk=v=>{if(!v||typeof v.p!=='string'||typeof v.by!=='string')return false;if(v.p===PEER)return v.by===UID;const pe=mainMap.get(v.p)||zoneMap.get(v.p);return !!pe&&pe.by===v.by};
-  rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000||v.t>Date.now()+5*60000)return;
-   const deliver=()=>{let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic])try{f(m)}catch(e){console.error(e)}};
-   if(idOk(v))deliver();else if(v.p!==PEER&&!mainMap.has(v.p)&&!zoneMap.has(v.p))setTimeout(()=>{if(idOk(v))deliver()},1500)})}
+  const unsub=rd.onChildAdded(q,s=>{const v=s.val()||{};if(!v.t||v.t<JOIN-2000||v.t>Date.now()+5*60000)return;
+   if(evSeen(v.eid))return;
+   if(roomPath&&roomPath!==ROOM)evStats.zoneRx++;else evStats.globalRx++;
+   const deliver=()=>{let data=null;try{data=JSON.parse(v.d)}catch(e){}const m={data,peer:v.p,sameTab:v.p===PEER,by:v.by};for(const f of topicSubs[topic]||[])try{f(m)}catch(e){console.error(e)}};
+   if(idOk(v))deliver();else if(v.p!==PEER&&!mainMap.has(v.p)&&!zoneMap.has(v.p))setTimeout(()=>{if(idOk(v))deliver()},1500)});
+  return typeof unsub==='function'?unsub:null}
+ function zoneEvListen(){
+  for(const u of zoneEvUnsubs)try{u()}catch(e){}
+  zoneEvUnsubs=[];
+  if(!curZone)return;
+  /* bara färska events från zoninträdet — ingen repris av gammal strid */
+  const since=Date.now()-2000;
+  for(const topic of Object.keys(topicSubs))
+   if(ZONE_TOPICS.has(topic)){
+    const u=topicListen(topic,zoneRoom(curZone),since);
+    if(u)zoneEvUnsubs.push(u)}}
+ const _setZoneEv=setZone;
+ setZone=function(z){const before=curZone;_setZoneEv(z);
+  if(curZone!==before)zoneEvListen()};
  caps.room={
   emit:async(topic,data)=>{/* raid-instans: stämpla ri på zon-events och raid-topics så andra instanser kan filtrera bort dem */
    try{const ri=window.__ri;if(ri&&data&&typeof data==='object'&&!data.ri&&((data.z&&data.z===ri.z)||['ral','rad','rdmg','drd','drt','drac'].includes(topic)))data=Object.assign({},data,{ri:ri.id})}catch(e){}
-   try{if(window.__rtcSend&&window.__rtcSend(topic,data))return}catch(e){}const r=rd.push(rd.ref(rdb,ROOM+'/ev/'+topic));await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now()});setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
-  on:(topic,fn,er)=>{topicListen(topic);topicSubs[topic].push(fn);return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
+   try{if(window.__rtcSend&&window.__rtcSend(topic,data))return}catch(e){}
+   const evZone=ZONE_TOPICS.has(topic)?(curZone||(data&&data.z?(data.ri?data.z+'#'+data.ri:data.z):null)):null;
+   const roomPath=evZone?zoneRoom(evZone):ROOM;
+   if(evZone)evStats.zone++;else evStats.global++;
+   const r=rd.push(rd.ref(rdb,roomPath+'/ev/'+topic));
+   await rd.set(r,{d:JSON.stringify(data===undefined?null:data),p:PEER,by:UID,t:Date.now(),
+    eid:PEER+':'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)});
+   setTimeout(()=>rd.remove(r).catch(()=>{}),8000)},
+  on:(topic,fn,er)=>{const first=!topicSubs[topic];
+   if(first){topicSubs[topic]=[];topicListen(topic);
+    if(ZONE_TOPICS.has(topic)&&curZone){
+     const u=topicListen(topic,zoneRoom(curZone),Date.now()-2000);
+     if(u)zoneEvUnsubs.push(u)}}
+   topicSubs[topic].push(fn);
+   return()=>{topicSubs[topic]=topicSubs[topic].filter(f=>f!==fn)}},
   presence:async p=>{p=clone(p)||{};presIdle=(lastPres&&p.x!==undefined&&Math.abs((p.x||0)-(lastPres.x||0))<2&&Math.abs((p.y||0)-(lastPres.y||0))<2&&p.hp===lastPres.hp&&p.z===lastPres.z)?1:0;if(p.n!==undefined)lastFullPres=p;if(p.lk)lastLk=p.lk;lastPres=Object.assign({},lastFullPres,p);if(!p.va)delete lastPres.va;if(presQ&&presQ.lk&&!p.lk)p.lk=presQ.lk;presQ=p;if(!presT)presT=setTimeout(flushPres,Math.max(0,presMs()-(performance.now()-presL)))},
   onPeers:(fn,er)=>{peerCbs.push(fn);firePeers();return()=>{peerCbs=peerCbs.filter(f=>f!==fn)}},
   onReconnect:fn=>{reconnectCbs.add(fn);return()=>reconnectCbs.delete(fn)},
