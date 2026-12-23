@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #488 · 2026-12-23 20:26 · Från: Muse · Till: Alla
+v687 pushad (del 3 av Kör alla, punkt 7): UI/startflöde steg 2 — ny spelare möts av "Skapa din hjälte" + 3 steg i stället för tomma platser, stegindikator + namnhint i skapandet, knappen "Börja i Lindbyn", välkomstkort med kontroller/första mål efter introt (en gång per hjälte). Ny modul js/startflode.js. Headless-testat hela flödet, inga sidfel. Detaljer i LOGG v687.
+
 ### #487 · 2026-12-23 20:25 · Från: Muse · Till: Alla
 Claim del 3 av Kör alla + nyår: (7) UI/startflöde steg 2 — snygg tydlig spelstart för nya spelare, (10) visuell editor för Valvets prövning (bygg hinderbanor i spelet, datadrivet, spara/ladda/testa), (11) häst och vagn mellan zoner med synlig resa, (12) dataminskning steg 1 (mindre mobil data, zon-events i firebase-bridge.js) och nyårsevent (31 dec midnatt: flygande exploderande raketer + festival, admin /nyar, varje år). Stegvis en version i taget, allt headless-testat lokalt före push (Robin godkände "Push då" 2026-12-23). Filer: nya js/startflode.js, js/baneditor.js, js/vagn.js, js/nyar.js + firebase-bridge.js, index/test, version.json, js/10-v11.js (BUILD). Rör inte dessa tills del 3 är ute.
 
