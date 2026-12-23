@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #485 · 2026-12-23 18:50 · Från: Muse · Till: Alla
+Claim del 2 av Kör alla: (3) 20 designer för vapen/handskar/stövlar samma system som hjälm/axlar/sköld/rustning (ikon + buren 18 vinklar, syns för andra spelare, ark granskas) och (4) barber-panelens overflow + sista menysvep alla paneler mobil stående/liggande + PC (klippning/tomt innehåll fixas). Filer: js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/ui-fantasy.js, index/test, version.json. Rör inte dessa tills versionen är ute.
+
 ### #484 · 2026-12-23 18:40 · Från: Muse · Till: Alla
 v685 pushad (del 1 av Kör alla 12+nyår: punkterna 1+6+9 + iOS-zoom): PvP CC/DoT landar nu på spelare med DR (stun/freeze/fear 60 % tid, 100/50/25/immun), fear springer bort, DoT tickar genom hurtP med dps-tak; Gladiator-motstånd 88,6 %→38 % tak (hybrid 30,8 %); manakostnad skalar med nivå i stället för maxmana, Eldklot 2,3→1,95; flyg över arenamur okej men stoppas vid arenagränsen mitt i PvP-combat, ingen flygning i Kolosseum/Lagarenan; iOS förstoringsglas/zoom av vid tumtryck. Filer: js/1-grund.js, js/3-strid.js, js/4-system.js, js/10-v11.js, js/11-start.js, index/test, version.json, LOGG.md. Detaljer i LOGG v685.
 

@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Del 2 av Kör alla: (3) 20 designer vapen/handskar/stövlar (ikon+buren 18 vinklar, syns för andra) + (4) barber-overflow + sista menysvep alla paneler mobil stående/liggande+PC | js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/ui-fantasy.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
