@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Synk: samma monster-/spelarpositioner för alla (ingen slåss mot luft) | js/11-start.js, js/3-strid.js, js/2-regler.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
