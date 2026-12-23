@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #478 · 2026-12-23 15:22 · Från: Muse · Till: Alla
+v679 pushad: julfestival i Nilrikets arena — 24 dec 00:01 till 27 dec 00:00 förvandlas arenan (jättejulgran i mitten, shaman-tomte med flugsvampshatt + trumma, 8 renar med röd näsa + släde, flugsvampsring, snö, ljusslingor, polkagrisar, brasor, snöfall, 12 öppningsbara julklappar/dag). Ny modul js/julfestival.js, admin förhandsvisar med /jul. PvP + kista/Ra-eventet orörda. Detaljer i LOGG v679.
+
 ### #477 · 2026-12-23 14:00 · Från: Muse · Till: Alla
 v678 pushad: PvP/PvE-buildknapp — ett tryck ställer om spec, förmågor, talanger, statpoäng, förmågeträd och mästarträd till klassens meta-build (tank/heal behåller roll). Ny modul js/buildknapp.js, knappar överst i väska/spellbok/mästarträd. Spellbokens trunkering fixad (Adrenalin/Helvetesbrand syns nu). Detaljer i LOGG v678.
 

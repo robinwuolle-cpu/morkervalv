@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Julfestival Nilrikets arena 24 dec 00:01 | js/julfestival.js, index.html, test.html, js/10-v11.js | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v679 · 2026-12-23 · Muse
+**Kategori:** Innehåll, Grafik 2D
+**Ändringar:** Julfestival i Nilrikets arena (Robin: "Den 24 december prick klockan 00:01 görs arenan om till ett festival område. Den här gången enligt den traditionella jultomte historian om shamaner, röd flugsvamp jätte stor julgran i mitten. Renar med röd näsa, släde, julklappar etc! Gå crazy"): den 24 dec klockan 00:01 lokal tid förvandlas arenan till festivalområde (pågår till 27 dec 00:00, varje år) med utrop i chatten prick vid start. Jättestor julgran i mitten (7 lager, ljusslingor, kulor, guldgirlang, toppstjärna), shaman-tomte med flugsvampshatt/kappa, renhorn och trumma som pratar om historien, 8 renar med glödande röd näsa i sele framför en släde full av julklappar och säck, ring av röda flugsvampar med glödande sporer, snö över hela arenan med dansring runt granen, ljusslingor mellan 16 stolpar, polkagrisar vid portarna, brasor, landningsbana med ljus och snöfall. 12 julklappar under granen kan öppnas en gång per dag och klapp (guld, chans på orb/föremål). PvP och Nilriket-eventet (kista/Ra 12:00+21:00) fungerar som vanligt mitt i festivalen. Admin förhandsvisar med /jul. Ny modul js/julfestival.js.
+**Att veta:** Probe headless mock: tidsfönstret exakt (23 dec 23:59 av, 24 dec 00:00 av, 00:01 på, 26 dec på, 27 dec 00:00 av), festivalen på i egypt/arenan, julklapp öppnas via findAct och ger guld + sparas i hero.ch (en gång per dag), skärmbilder mobil + renar/släde granskade (renarna vändes så nosen pekar bort från släden), inga sidfel, node --check OK. Robins iPhone-test återstår — gärna /jul för förhandsvisning före midnatt.
+**Filer:** js/julfestival.js, js/10-v11.js (BUILD 679), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v678 · 2026-12-23 · Muse
 **Kategori:** UI, Balans
