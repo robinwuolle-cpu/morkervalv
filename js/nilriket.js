@@ -67,7 +67,7 @@ const _findActN=findAct;
 findAct=function(){const w=nilCur();
  if(w.on&&Z&&Z.z==='egypt'&&!nilChestGone(w)&&P.dead<=0&&!chan&&
     Math.hypot(P.x-CX,P.y-CY)<125)
-  return{k:'nilchest',l:'Öppna Nilrikets kista (10 s)',f:nilStartOpen};
+  return{k:'nilchest',show:1,l:'Öppna Nilrikets kista (10 s)',f:nilStartOpen};
  return _findActN()};
 const _doActN=doAct;
 doAct=function(){if(ACT&&ACT.k==='nilchest'){nilStartOpen();return}return _doActN()};

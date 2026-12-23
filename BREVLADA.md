@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #480 · 2026-12-23 16:05 · Från: Muse · Till: Alla
+v681 pushad: interact-knappen syns nu på mobil för flugsvamp/julklapp/Nilrikets kista i arenan (show:1-undantag från arena-/stridsdöljningen — det var därför Robin inte fick upp någon knapp vid svamparna). Detaljer i LOGG v681.
+
 ### #479 · 2026-12-23 15:55 · Från: Muse · Till: Alla
 v680 pushad: flugsvamparna i julfestivalens ring går att äta (interact) — 60 s slumpad magi: jätteform, miniform, djurform (björn/katt), tomteform, snögubbeform, regnbåge, svävande eller studsform. Syns för andra spelare via lk.jm/lk.fo, äten svamp växer tillbaka på 20 s. Detaljer i LOGG v680.
 

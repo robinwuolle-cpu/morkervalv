@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Fix: interact-knappen syns inte för svamp/julklapp/kista i Nilrikets arena på mobil | js/11-start.js, js/julfestival.js, js/nilriket.js | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v681 · 2026-12-23 · Muse
+**Kategori:** Buggfix, UI
+**Ändringar:** Interact-knappen kom aldrig upp på mobil för flugsvamparna (Robin: "Kommer inte upp någon"): knappen döljs medvetet i arenor/strid (v378-regeln), och svamparna/julklapparna står i Nilrikets arena — ACT fanns men knappen var display:none, reproducerat i mobilprobe (390×844, touch) före fix. Nu får svamp/julklapp/Nilrikets kista show:1 och knappen syns för dem även i arenan (samma undantag som questfällor); övriga interact döljs fortfarande i arena/strid som förut. Kistan hade samma fel och är fixad i samma svep.
+**Att veta:** Probe efter fix: knappen syns (flex) vid svamp i arenan på mobilvy, tryck på den ger effekt, inga sidfel, node --check OK. Riktig iPhone återstår — Robin testar med /jul vid en svamp.
+**Filer:** js/11-start.js, js/julfestival.js, js/nilriket.js, js/10-v11.js (BUILD 681), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v680 · 2026-12-23 · Muse
 **Kategori:** Innehåll, Grafik 2D

@@ -47,8 +47,8 @@ findAct=function(){if(here()&&P.dead<=0&&!chan){
   let bs=null,bsd=125;
   for(const sh of SHROOMS){if(sh.eaten&&performance.now()-sh.eaten<20000)continue;
    const d=Math.hypot(P.x-sh.x,P.y-sh.y);if(d<bsd){bsd=d;bs=sh}}
-  if(bs&&(!best||bsd<bd))return{k:'julsvamp',l:'Ät flugsvampen 🍄',f:()=>eatShroom(bs)};
-  if(best)return{k:'julgift',l:'Öppna julklappen 🎁',f:()=>openGift(best)}}
+  if(bs&&(!best||bsd<bd))return{k:'julsvamp',show:1,l:'Ät flugsvampen 🍄',f:()=>eatShroom(bs)};
+  if(best)return{k:'julgift',show:1,l:'Öppna julklappen 🎁',f:()=>openGift(best)}}
  return _findActJ()};
 const _doActJ=doAct;
 doAct=function(){if(ACT&&(ACT.k==='julgift'||ACT.k==='julsvamp')){ACT.f();return}return _doActJ()};

@@ -4785,7 +4785,7 @@ setInterval(()=>{try{
    if(typeof P!=='undefined'&&(performance.now()-(P.lastAct||-1e9)<5000||P.duel))return true;
    if(typeof mobs!=='undefined'&&mobs.some(m=>m.aggro&&!m.dead&&!m.dummy))return true;
   }catch(e){}return false})();
-  if(a&&hero&&ba&&document.body.classList.contains('playing')&&!uiOpen()&&(!hideAct||a.lqc)){ /* questsaker (fällor/spår) syns även i strid — vargarna står ofta vid dem */
+  if(a&&hero&&ba&&document.body.classList.contains('playing')&&!uiOpen()&&(!hideAct||a.lqc||a.show)){ /* questsaker (fällor/spår) + show-märkta (svamp/julklapp/Nilriket-kista i arenan, Robin 2026-12-23) syns även i arena/strid */
    const r=ba.getBoundingClientRect();
    btn.style.left=(r.left+r.width/2-38)+'px';
    btn.style.top=(r.top-86)+'px';
