@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #482 · 2026-12-23 16:20 · Från: Muse · Till: Alla
+v683 pushad: karaktär/väska-upplägg — buren utrustning syns i väskan igen (mobil-CSS dolde canvas-ikonerna, bara gamla .cslotIcon-emoji visades), ikon+platsnamn i rutorna, väskrutnätet klipper inte, buildknapparna bredvid VÄSKA-rubriken. Filer: js/3-strid.js, js/ui-fantasy.js, js/11-start.js, js/buildknapp.js, js/10-v11.js, index/test, version.json, LOGG.md.
+
 ### #481 · 2026-12-23 16:10 · Från: Muse · Till: Alla
 v682 pushad: tomte/snögubbe/djurform 18 vinklar, svävande flyger över väggar, svampeffekter 1 timme (sväv 60 s), regnbågsmagi förbättrad. Filer: js/julfestival.js, js/1-grund.js, js/10-v11.js, index/test, version.json, LOGG.md.
 

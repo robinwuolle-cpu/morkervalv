@@ -165,6 +165,69 @@ css.textContent=`
  .panel.bagPnl .bagR .row button{min-height:32px}
  #pnlB .mtg>.mt{min-height:78px}
 }
+
+/* v683 karaktär/väska-upplägg (Robins skärmbilder): buren utrustning syns,
+   ikoner klipps inte, buildraden kläms inte till 0 px */
+#pnlB .cslot{display:grid;align-content:center;justify-items:center;gap:1px;padding:3px 2px;overflow:hidden}
+#pnlB .cslot>.iicon{display:block;width:min(38px,90%)!important;height:auto!important;aspect-ratio:1}
+#pnlB .cslot .cellStat{display:none}
+#pnlB .cslot .cellBase{display:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.15}
+#pnlB .cslot .slotLab{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.15;color:#c9b58c}
+@media (min-width:1000px){#pnlB .cslot .cellBase{display:block}}
+#pnlB.uiSide>.uiMain>.cwin>.cpaper{grid-template-columns:clamp(56px,7.5vw,78px) minmax(0,1fr) clamp(56px,7.5vw,78px)}
+#pnlB.uiSide .cpaper .cslot:has(.cslotIcon)>*{display:grid}
+#pnlB .cstats .crow2{line-height:1.35;padding:1px 0}
+#pnlB .cbox{padding:5px 10px 6px}
+#pnlB .cil{font-size:22px;line-height:1.15}
+/* väskrutnätet: fast radhöjd så cellerna aldrig klipper ikon/text */
+#pnlB .grid.bag{grid-auto-rows:76px;align-content:start}
+#pnlB .grid.bag .cell{gap:1px;padding:4px 3px}
+#pnlB .grid.bag .cell .iicon{width:34px!important;height:34px!important}
+#pnlB .grid.bag .cell .cellBase{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.15}
+#pnlB .grid.bag .cell .cellStat{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.15}
+/* buildraden: kompakt i väskan, aldrig ihopklämd */
+@media (orientation:landscape) and (max-height:600px){
+ #pnlB .bagR .srch{height:38px;min-height:38px}
+ #pnlB .bagR>.row .btn{height:36px;min-height:36px}
+ .panel.bagPnl #pnlB>.row .btn{height:36px;min-height:36px}
+ #pnlB .buildRow.inBag{max-width:100%}
+ #pnlB .buildRow.inBag .btn{flex:none}
+}
+
+@media (orientation:landscape) and (max-height:600px){
+ .panel.bagPnl .bagR .srch{height:38px;min-height:38px}
+ #pnlB .bagR>.row .btn{min-height:36px}
+ #pnlB .uiPg{padding:2px 0}#pnlB .uiPg button{height:30px;width:44px}
+ #pnlB .grid.bag{grid-auto-rows:64px}
+ #pnlB .grid.bag .cell .iicon{width:28px!important;height:28px!important}
+ .panel.bagPnl #pnlB>.row{margin:2px 0 0}
+ .panel.bagPnl #pnlB>.row .btn{min-height:36px}
+ #pnlB .buildRow.inBag{gap:4px;font-size:13px}
+ #pnlB .buildRow.inBag .btn{padding:2px 8px;font-size:13px}
+ .panel.bagPnl .bagR>h3{padding-right:178px}
+}
+
+.panel.bagPnl #pnlB .cslot>.iicon{width:min(25px,88%)!important}
+.panel.bagPnl .bagR{position:relative}
+#pnlB .buildRow.inBag{position:absolute;top:0;right:0;margin:0}
+#pnlB .buildRow.inBag .btn{min-height:32px;padding:2px 10px}
+.panel.bagPnl .bagR>h3{padding-right:196px;min-height:32px}
+#pnlB .rotB{gap:6px;justify-content:center;flex-wrap:nowrap}
+#pnlB .rotB .btn{min-height:38px;padding:4px 12px;white-space:nowrap}
+@media (orientation:portrait){.panel.bagPnl #pnlB .cslot .slotLab{display:none}.panel.bagPnl #pnlB .cslot>.iicon{width:min(22px,88%)!important}}
+
+#pnlB .buildRow{flex:none;margin:2px 0 8px}
+#pnlB .buildRow.inBag{margin:0 0 4px;gap:6px;flex-wrap:nowrap}
+#pnlB .buildRow.inBag .btn{min-height:36px;padding:4px 12px}
+#pnlB .buildRow.inBag .buildHint{display:none}
+.panel.bagPnl .bagR>h3{margin:0 0 2px}
+@media (orientation:landscape) and (max-height:600px){
+ .panel.bagPnl .bagR>.row{flex-wrap:nowrap;margin:4px 0 0}
+ .panel.bagPnl .bagR>.row .btn{flex:1 1 0;min-width:0;min-height:36px;padding:0 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .panel.bagPnl .bagR .srch{min-height:38px;padding:6px 10px}
+ #pnlB .grid.bag{grid-auto-rows:72px}
+ #pnlB .cstats .crow2{font-size:12.5px;line-height:1.3}
+}
 `;
 document.head.append(css);
 

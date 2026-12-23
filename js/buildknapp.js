@@ -94,14 +94,14 @@ function applyBuild(mode){
  snd('lvl');renderPnl();return true}
 function buildRow(){
  const cur=hero&&hero.build;
- const row=el('div',{className:'row',style:'margin:2px 0 8px;align-items:center'},
+ const row=el('div',{className:'row buildRow',style:'align-items:center'},
   el('b',{textContent:'Build:',style:'margin-right:2px'}),
   Bt('⚔️ PvE'+(cur==='pve'?' ✓':''),()=>applyBuild('pve'),cur==='pve'?'gold':''),
   Bt('🛡️ PvP'+(cur==='pvp'?' ✓':''),()=>applyBuild('pvp'),cur==='pvp'?'gold':''),
-  el('small',{textContent:'ställer om spec, förmågor, talanger och träd',style:'opacity:.75'}));
+  el('small',{className:'buildHint',textContent:'ställer om spec, förmågor, talanger och träd',style:'opacity:.75'}));
  return row}
 /* knapparna överst i väskan/talanger och spellboken */
-{const _invB=PANELS.inv;PANELS.inv=function(T2){_invB.apply(this,arguments);try{pnlB.prepend(buildRow())}catch(e){}}}
+{const _invB=PANELS.inv;PANELS.inv=function(T2){_invB.apply(this,arguments);try{const r=buildRow(),bagR=pnlB.querySelector('.bagR');if(bagR&&invTab==='eq'){r.classList.add('inBag');bagR.insertBefore(r,bagR.children[1]||null)}else pnlB.prepend(r)}catch(e){}}}
 {const _spbB=PANELS.spb;PANELS.spb=function(T2){_spbB.apply(this,arguments);try{pnlB.prepend(buildRow())}catch(e){}}}
 {const _ptB=PANELS.ptree;if(_ptB)PANELS.ptree=function(T2){_ptB.apply(this,arguments);try{pnlB.prepend(buildRow())}catch(e){}}}
 /* spellboken trunkerade bort sista förmågan för rogue/warlock (Adrenalin/

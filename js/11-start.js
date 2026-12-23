@@ -2518,8 +2518,9 @@ requestAnimationFrame(frame);
  .panel.bagPnl .cpaper{grid-template-columns:clamp(34px,6vw,48px) minmax(0,1fr) clamp(34px,6vw,48px);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:4px;padding:4px;min-height:0}
  .panel.bagPnl .ccol{grid-template-rows:repeat(5,minmax(0,1fr));gap:3px;min-height:0}
  .panel.bagPnl .cpaper .cslot{min-height:0!important;padding:0;display:grid;place-items:center}
- .panel.bagPnl .cslot>*{display:none}
- .panel.bagPnl .cslot>.cslotIcon{display:block;font-size:clamp(13px,4.2dvh,23px);line-height:1}
+ .panel.bagPnl .cslot .cellBase,.panel.bagPnl .cslot .cellStat{display:none}
+ .panel.bagPnl .cslot>.iicon{display:block;width:min(34px,88%)!important;height:auto!important;aspect-ratio:1}
+ .panel.bagPnl .cslot .slotLab{display:block;font-size:10px;line-height:1.1;color:#c9b58c}
  .panel.bagPnl .cmid{grid-template-rows:minmax(0,1fr) auto;align-content:stretch;gap:3px;min-height:0;min-width:0}
  .panel.bagPnl .cmid canvas{height:100%;min-height:0;object-fit:contain}
  .panel.bagPnl .charStats{grid-template-columns:repeat(3,minmax(0,1fr))}

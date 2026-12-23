@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Karaktär/väska-upplägg, buren utrustning syns i väskan | js/3-strid.js, js/ui-fantasy.js, js/11-start.js, js/buildknapp.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v683 · 2026-12-23 · Muse
+**Kategori:** UI, Buggfix
+**Ändringar:** Karaktär/väska-upplägg förbättrat (Robins skärmbilder): buren utrustning syns nu i väskan — mobil-CSS dolde allt i utrustningsrutan utom gamla emoji-klassen .cslotIcon, men ikonerna är canvas sedan v673, så rutorna var tomma. Utrustningsrutor visar ikon + platsnamn (Huvud/Axlar/Mantel …) i stället för klippt ikon + "Platsnivå", bredare slotkolumner i karaktärsfönstret, kompaktare egenskaper så Mana ryms. Väskrutnätet har fast radhöjd och klipper inte längre föremål; sök/sortering/sidbläddring komprimerade i liggande läge så en hel rad föremål ryms. PvE/PvP-buildknapparna ligger bredvid VÄSKA-rubriken i stället för att klämmas till 0 px med lös text över väskan. Sorteringsknappar kortade (Rarity/Plats/Uppgr. först).
+**Att veta:** Probe headless liggande mobil 844×390 + PC: före = 0 synliga utrustningsikoner i väskan, klippta karaktärsrutor, buildrad 0 px; efter = 9/9 ikoner i väskan, 8/8 i karaktären, 0 klippta rutor/celler, inga sidfel, node --check OK. Riktig iPhone återstår — ladda om och öppna väskan/karaktären.
+**Filer:** js/3-strid.js, js/ui-fantasy.js, js/11-start.js, js/buildknapp.js, js/10-v11.js (BUILD 683), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v682 · 2026-12-23 · Muse
 **Kategori:** Grafik, Event
