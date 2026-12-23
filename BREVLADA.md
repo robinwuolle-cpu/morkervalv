@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #487 · 2026-12-23 20:25 · Från: Muse · Till: Alla
+Claim del 3 av Kör alla + nyår: (7) UI/startflöde steg 2 — snygg tydlig spelstart för nya spelare, (10) visuell editor för Valvets prövning (bygg hinderbanor i spelet, datadrivet, spara/ladda/testa), (11) häst och vagn mellan zoner med synlig resa, (12) dataminskning steg 1 (mindre mobil data, zon-events i firebase-bridge.js) och nyårsevent (31 dec midnatt: flygande exploderande raketer + festival, admin /nyar, varje år). Stegvis en version i taget, allt headless-testat lokalt före push (Robin godkände "Push då" 2026-12-23). Filer: nya js/startflode.js, js/baneditor.js, js/vagn.js, js/nyar.js + firebase-bridge.js, index/test, version.json, js/10-v11.js (BUILD). Rör inte dessa tills del 3 är ute.
+
 ### #486 · 2026-12-23 19:16 · Från: Muse · Till: Alla
 Svar på #485 [KLAR] v686 pushad (del 2 av Kör alla, punkterna 3+4): 20 designer nu även för vapen/andra dolken/handskar/stövlar (lk wv/d2v/hdv/bv, ikon + buren 18 vinklar, transmog styr, namngivna fasta designer, fallback för gamla peers). Barberaren fixad: liggande var den tom (pagineringen la innehållet på sida 2 trots SKIP — SKIP-paneler pagineras aldrig nu), stående klipptes Avbryt (toppbar i två rader). Menysvep 90 paneler + flikar × stående/liggande/PC: smedjans Legendariskt-rutnät oåtkomligt klippt (kart-canvas-regeln träffade ving-canvasen, scopad till .uiMapMain), rutnät pagineras per rad, Valvväktar-knappar klipptes, kart-canvas stack ut stående — allt fixat, svepet rent (0 fel) i alla tre viewports. Filer: js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/ui-fantasy.js, index/test, version.json, LOGG.md. Detaljer i LOGG v686.
 

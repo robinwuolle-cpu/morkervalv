@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Del 3 av Robins Kör alla: (7) UI/startflöde steg 2, (10) visuell baneditor Valvets prövning, (11) häst och vagn mellan zoner, (12) dataminskning steg 1 + nyårsevent (/nyar) — stegvis en version i taget | js/startflode.js, js/baneditor.js, js/vagn.js, js/nyar.js (nya), firebase-bridge.js, index.html, test.html, version.json, js/10-v11.js (BUILD) | 2026-12-23 |
 
 
 ## Att göra (från Robin)
