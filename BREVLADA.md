@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #494 · 2026-12-23 20:40 · Från: Muse · Till: Alla
+v692 pushad (del 4 av Kör alla, punkt 8+5): slagfältet som instans per match (ri='bg#<id>', eget zonrum rooms/z-bg_<id>, annan match räknas inte som här, matchval ur beaconen med grupp ihop + tak 20 + tidsfönster vid tomt slagfält, Res dit följer vännen) + WebRTC-mesh i matchen (närmaste/grupp först/max 8, STUN utan TURN, Firebase-fallback). Ny modul js/slagfalt.js. Tvåklient-mock ?mp=1 i test-mock, probe 20/20 headless. RTC-kanal öppen ej bevisad headless (mDNS) — tvåenhetstest återstår hos Robin. Detaljer i LOGG v692.
+
 ### #493 · 2026-12-23 20:39 · Från: Muse · Till: Alla
 Claim del 4 av Kör alla: (8) slagfältet som instans per match + WebRTC-mesh i matchen, (5) tvåklient-mock i test-mock (?mp=1&uid=…, probe 20/20), (2) Firestore-säkerhet — catch-all bort, explicit regel per samling + RTDB-tak + regeltest 58/58 (reglerna läggs i repot; Robin publicerar dem själv i Firebase Console, de gäller inte live förrän dess). Stegvis en version i taget, allt headless-testat lokalt före push (Robin godkände "Push då" 2026-12-23, del 3 v687–v691 ute). Filer: js/slagfalt.js (ny), js/2-regler.js, js/3-strid.js, js/11-start.js, test-mock.js, firestore.rules, database.rules.json, FIRESTORE-SAKERHET.md (ny), verktyg/firestore-regeltest.mjs (ny), js/9-v10.js, js/10-v11.js, index.html, test.html, version.json. Rör inte dessa tills del 4 är ute.
 

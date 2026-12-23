@@ -8357,7 +8357,7 @@ window.__updates={UPD_PATCHES,updNew};
     }
     if(topic==='mob'&&typeof Z!=='undefined'&&Z&&data.z===Z.z){
      let sent=false;
-     for(const L of links.values())if((L.ctx==='dungeon'||L.ctx==='invasion'||L.ctx==='world')&&evOpen(L)){
+     for(const L of links.values())if((L.ctx==='dungeon'||L.ctx==='invasion'||L.ctx==='world'||L.ctx==='bg')&&evOpen(L)){
       if(!sent)data._rs=++mobSeq;
       try{L.evCh.send(JSON.stringify({k:'ev',topic,data,seq:++L.seq}));sent=true}catch(e){}
      }
@@ -8419,10 +8419,28 @@ window.__updates={UPD_PATCHES,updNew};
       }
      }
     }
+    /* slagfältet (punkt 8): mesh mot närmaste i SAMMA match — q.z==='bg'
+       gäller bara samma instans (annan match har effektiv zon bg#<id>),
+       grupp först, max 8 länkar, 1600 in / 1900 ut som öppen värld.
+       PvP-träffar går via pvpHit-wrappen, positioner via pos-kanalen,
+       Firebase kvar som fallback. */
+    if(typeof Z!=='undefined'&&Z&&Z.z==='bg'&&typeof P!=='undefined'&&typeof peers!=='undefined'){
+     const cand=[];
+     const partyIds=new Set((P.party&&Array.isArray(P.party.mem))?P.party.mem.map(x=>x&&x.p):[]);
+     for(const q of peers.values()){
+      if(!q||q.bot||q.dummy||q.fake||q.z!=='bg'||want.has(q.id))continue;
+      const px=Number.isFinite(q.tx)?q.tx:q.x,py=Number.isFinite(q.ty)?q.ty:q.y;
+      if(!Number.isFinite(px)||!Number.isFinite(py))continue;
+      const d=Math.hypot(px-P.x,py-P.y),lim=links.has(q.id)?1900:1600;
+      if(d<=lim||partyIds.has(q.id))cand.push({id:q.id,d,party:partyIds.has(q.id)?0:1});
+     }
+     cand.sort((a,b)=>a.party-b.party||a.d-b.d);
+     for(const x of cand){if(want.size>=8)break;want.set(x.id,'bg')}
+    }
     /* öppen värld: närmaste i samma zon, max 8 totalt. Dungeon/raid/
        provning/duell/arena har egna mesh ovan och fylls inte här. */
     if(want.size<8&&typeof Z!=='undefined'&&Z&&typeof P!=='undefined'&&typeof peers!=='undefined'
-       &&!inDungeon(Z.z)&&!(typeof DU!=='undefined'&&DU.on)&&!(typeof PV!=='undefined'&&PV.on)
+       &&!inDungeon(Z.z)&&Z.z!=='bg'&&!(typeof DU!=='undefined'&&DU.on)&&!(typeof PV!=='undefined'&&PV.on)
        &&!(typeof AR!=='undefined'&&AR.m)){
      const cand=[];
      const partyIds=new Set((P.party&&Array.isArray(P.party.mem))?P.party.mem.map(x=>x&&x.p):[]);
@@ -8479,7 +8497,7 @@ window.__updates={UPD_PATCHES,updNew};
    if(!moved&&now-lastPosAt<250)return;
    for(const L of links.values())if(open(L)){
     let rate=16;
-    if(L.ctx==='world'&&typeof peers!=='undefined'){const q=peers.get(L.opp);
+    if((L.ctx==='world'||L.ctx==='bg')&&typeof peers!=='undefined'){const q=peers.get(L.opp);
      if(q){const d=Math.hypot((Number.isFinite(q.tx)?q.tx:q.x)-P.x,(Number.isFinite(q.ty)?q.ty:q.y)-P.y);
       rate=d<900?16:d<1600?33:50}}
     if(moved&&now-(L.posAt||0)<rate)continue;

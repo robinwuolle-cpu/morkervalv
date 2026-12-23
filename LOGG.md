@@ -53,6 +53,13 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v692 · 2026-12-23 · Muse
+**Kategori:** multiplayer, PvP, WebRTC
+**Ändringar:** Del 4 av Robins "Kör alla" (punkt 8+5): slagfältet är nu en instans per match. Presence bär ri='bg#<id>' som raid-instanserna, eget zonrum rooms/z-bg_<id>, spelare i annan match räknas inte som här (ritning/poäng/PvP, effektiv zon bg#<id>). Matchval ur beaconen: grupp hålls ihop, fullaste matchen under taket 20 fylls först, tidsfönster-match när slagfältet är tomt, Res dit följer vännen in i samma match. WebRTC-mesh i matchen (närmaste, grupp först, max 8, STUN utan TURN — TURN kostar pengar och är inte godkänd), Firebase kvar som fallback. Ny modul js/slagfalt.js. Tvåklient-mock i test-mock (?mp=1&uid=… delar RTDB+Firestore via BroadcastChannel) för synktest punkt 5. OBS: js/3-strid.js innehåller även topWrite u-fältet från punkt 2 (ofarligt, behövs för de nya Firestore-reglerna i nästa steg).
+**Att veta:** Headless Chromium (test.html mock, 844×390), två sidor ?mp=1&uid=alice/bob: probe 20/20 OK — ser varandra i aska, rörelse synkas, samma camp-cid, mob-skada/kill A→B, Nilriket ser varandra, samma bg-match + zonrum rooms/z-bg_bg_…, poäng synkas, RTC bg-länk önskad + offer/answer/ice utbytt, PvP-träff via Firebase-fallback, annan match = effektiv zon bg#annan1, utträde rensar instans, återinträde joinar fullaste matchen, inga sidfel, node --check OK. RTC-kanalen öppnar inte headless (host-kandidater är mDNS .local som inte resolvar här) — signaleringen är bevisad, öppen kanal + riktig ping kräver två riktiga enheter (Robins test: samma slagfältsmatch på två enheter, kolla ms i minimapen). Äldre klienter utan ri räknas in men deras zon-events når inte nya klienter förrän omladdning. Pages släpar vid push.
+**Filer:** js/slagfalt.js (ny), js/2-regler.js, js/3-strid.js, js/11-start.js, test-mock.js, js/10-v11.js (BUILD 692), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
+
 ### v691 · 2026-12-23 · Muse
 **Kategori:** Innehåll, Grafik 2D
 **Ändringar:** Del 3 av Robins "Kör alla" + nyår: nyårsevent varje år 31 december. Festival på Kronstads torg 31 dec 22:00–1 jan 02:00 lokal tid (lyktor, girlander, stånd, klocka), nedräkning sista minuten med stora siffror sista 10 sekunderna, och vid tolvslaget flygande exploderande raketer över hela världen — sporadiskt under festivalen, intensivt 00:00–00:12. Raketschemat är deterministiskt ur väggklockan så alla klienter ser samma himmel. Tomtebloss vid torget en gång per nyår (guld + gnistspår, hero.ch nyar2026), systemutrop i chatten. Admin förhandsvisar med /nyar (nedräkning 10 s → nollslag). Ny modul js/nyar.js. Del 3 klar — claim-raden borttagen.

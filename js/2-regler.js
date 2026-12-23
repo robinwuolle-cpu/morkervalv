@@ -421,7 +421,7 @@ let raidInst=null; /* {z,id} medan man är i en raidinstans */
 const raidInstId=z=>(typeof P!=='undefined'&&P.party&&P.party.id)
  ?z+'#'+hash('party:'+P.party.id).toString(36)
  :z+'#s'+hash('solo:'+(typeof myLab!=='undefined'?myLab:'me')+':'+Date.now()+':'+Math.random()).toString(36);
-const riOk=ri=>!ri||!!(raidInst&&raidInst.id===ri); /* händelse utan ri = äldre klient, släpps igenom */
+const riOk=ri=>!ri||!!((raidInst&&raidInst.id===ri)||(typeof bgInst!=='undefined'&&bgInst&&bgInst.id===ri)); /* händelse utan ri = äldre klient, släpps igenom; slagfältsmatch (slagfalt.js) räknas som raid-instans */
 /* shared monster events */
 const dmgBuf=new Map();
 function shareDmg(m,d){if(!m.cid||!room)return;dmgBuf.set(m.cid,(dmgBuf.get(m.cid)||0)+d)}
