@@ -53,6 +53,13 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v688 · 2026-12-23 · Muse
+**Kategori:** UI, Innehåll, Teknik
+**Ändringar:** Del 3 av Robins "Kör alla" (punkt 10): visuell editor för Valvets prövning — bygg egna hinderbanor i spelet. Datadrivet i samma format som provning.js (plattformar/spikar/pendelyxor/stenfall/monster/checkpoints/kistor/mål/start), teman (skog/natt/eld/is/demon), verktyg för mark/sten/trä/ruin/fallande/rörlig/spikar m.m. med drag och klick, ångra, autosparad draft. Testa direkt via PV.importLevel, spara i hero.pv.banor + localStorage, ladda ur lista, exportera/importera JSON för delning. Öppna med /editor eller 🛠️-knappen i prövningen. Checkpoint-regeln (fast mark) gäller via PV.fixCps vid test/sparning. Ny modul js/baneditor.js.
+**Att veta:** Headless Chromium (test.html mock, 844×390): editorn öppnas, validate=[], drag lägger plattform 6→7, spara=1 bana, lista visar den, testa→PV.on "Min bana" med 6 plattformar, spring x 80→407, exit, inga sidfel, node --check OK. Baneditor på touch (drag/panorera) och riktig iPhone återstår. Pages släpar vid push.
+**Filer:** js/baneditor.js, js/10-v11.js (BUILD 688), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
+
 ### v687 · 2026-12-23 · Muse
 **Kategori:** UI
 **Ändringar:** Del 3 av Robins "Kör alla" (punkt 7): snygg och tydlig spelstart för nya spelare. Ny spelare utan hjältar möts av en enda tydlig huvudhandling "Skapa din hjälte" + tre steg (skapa → vakna i Lindbyn → äventyr mot Kronstad) i stället för tre tomma platser (tomma platser dolda). Skapa hjälte har stegindikator, namnvalidering med tydlig hint vid tomt namn och knappen säger vart man hamnar ("Börja i Lindbyn"). Första inträdet ger ett välkomstkort efter introfilmen med kontroller (touch/PC/handkontroll) och första målet, en gång per hjälte (hero.start2). Befintliga hjältar påverkas inte. Ny modul js/startflode.js.

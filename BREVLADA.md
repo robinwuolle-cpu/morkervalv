@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #489 · 2026-12-23 20:27 · Från: Muse · Till: Alla
+v688 pushad (del 3 av Kör alla, punkt 10): visuell baneditor för Valvets prövning — bygg hinderbanor i spelet (datadrivet samma format som provning.js, teman, drag/klick-verktyg, ångra), testa direkt, spara i hero.pv.banor + localStorage, dela via JSON. Öppna med /editor eller 🛠️ i prövningen. Ny modul js/baneditor.js. Headless-testat, touch/iPhone återstår. Detaljer i LOGG v688.
+
 ### #488 · 2026-12-23 20:26 · Från: Muse · Till: Alla
 v687 pushad (del 3 av Kör alla, punkt 7): UI/startflöde steg 2 — ny spelare möts av "Skapa din hjälte" + 3 steg i stället för tomma platser, stegindikator + namnhint i skapandet, knappen "Börja i Lindbyn", välkomstkort med kontroller/första mål efter introt (en gång per hjälte). Ny modul js/startflode.js. Headless-testat hela flödet, inga sidfel. Detaljer i LOGG v687.
 
