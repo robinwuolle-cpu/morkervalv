@@ -53,6 +53,13 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v689 · 2026-12-23 · Muse
+**Kategori:** Innehåll, UI
+**Ändringar:** Del 3 av Robins "Kör alla" (punkt 11): häst och vagn mellan zoner. Lindbyn↔Kronstad-vagnen fanns redan; nu får varje vildzon en vagnstation (häst+vagn+kusk+skylt, på gångbar mark nära centrum via openSpot) och Kronstads vagn kör till alla zoner. Panelen listar alla destinationer med nivåer. Resan är synlig: animerad färd med häst, vagn, kusk och landskap som rullar förbi (färg efter destinationszonen, hästen vänd åt färdriktningen), framstegsvisning och möjlighet att hoppa över efter 1,6 s. Resan är gratis. Lindbyn-resan går via den befintliga quest-vagnen (lvUse) så låsningen där gäller — färsk hjälte kan inte åka till staden i förtid. Ny modul js/vagn.js.
+**Att veta:** Headless Chromium (test.html mock, 844×390): panel med alla destinationer+nivåer, resa-overlay, skip→aska, station finns i zonen, findAct "Åk vagn till annan zon", Lindbyn-låset blockerar travel stad för färsk hjälte, inga sidfel, node --check OK. Vagnstationernas placering i varje zon och riktig iPhone/multiplayer återstår att se i spel. Pages släpar vid push.
+**Filer:** js/vagn.js, js/10-v11.js (BUILD 689), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
+
 ### v688 · 2026-12-23 · Muse
 **Kategori:** UI, Innehåll, Teknik
 **Ändringar:** Del 3 av Robins "Kör alla" (punkt 10): visuell editor för Valvets prövning — bygg egna hinderbanor i spelet. Datadrivet i samma format som provning.js (plattformar/spikar/pendelyxor/stenfall/monster/checkpoints/kistor/mål/start), teman (skog/natt/eld/is/demon), verktyg för mark/sten/trä/ruin/fallande/rörlig/spikar m.m. med drag och klick, ångra, autosparad draft. Testa direkt via PV.importLevel, spara i hero.pv.banor + localStorage, ladda ur lista, exportera/importera JSON för delning. Öppna med /editor eller 🛠️-knappen i prövningen. Checkpoint-regeln (fast mark) gäller via PV.fixCps vid test/sparning. Ny modul js/baneditor.js.

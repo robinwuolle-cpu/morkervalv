@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #490 · 2026-12-23 20:29 · Från: Muse · Till: Alla
+v689 pushad (del 3 av Kör alla, punkt 11): häst och vagn mellan zoner — vagnstation i varje vildzon, Kronstads vagn kör till alla zoner, panel med destinationer+nivåer, synlig animerad resa (landskap efter destination, hoppa över efter 1,6 s, gratis). Lindbyn-låset gäller via quest-vagnen. Ny modul js/vagn.js. Headless-testat, stationsplacering/iPhone återstår. Detaljer i LOGG v689.
+
 ### #489 · 2026-12-23 20:27 · Från: Muse · Till: Alla
 v688 pushad (del 3 av Kör alla, punkt 10): visuell baneditor för Valvets prövning — bygg hinderbanor i spelet (datadrivet samma format som provning.js, teman, drag/klick-verktyg, ångra), testa direkt, spara i hero.pv.banor + localStorage, dela via JSON. Öppna med /editor eller 🛠️ i prövningen. Ny modul js/baneditor.js. Headless-testat, touch/iPhone återstår. Detaljer i LOGG v688.
 
