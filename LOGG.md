@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Solväktaren Ra 3× större + zombieportal vid död | js/nilriket.js, js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v672 · 2026-12-23 · Muse · Solväktaren Ra 3× större + zombieportal · Innehåll/Strid
+- **Solväktaren Ra är nu tre gånger så stor** (r 58 → 174, Robin 2026-12-23). Liv/skada oförändrade (~94k hp, ~1 158 närstrid); solvågen växte med honom (r 280 → 440, solstråle 100 → 130). Namnplattan har fått tak i höjd/bredd (js/5-grafik.js) så den inte hamnar utanför skärmen.
+- **När Ra dör öppnas en zombieportal** där han föll (grön virvelportal, hålls inne i arenan): **12 zombies** (nivå 60, ~2 208 hp, ~165 skada) väller ut en var 1,2:e sekund och jagar spelare. Varje zombie har egen cid (`nilz:<event>:<i>`) så liv/död delas via camp/cid-synken; portalen öppnas även på klienter där Ra dog via synk (om de sett honom levande). Zombies försvinner när eventet tar slut.
+- Test: headless mock — Ra r=174/hp 93 870, kill öppnar portalen, 12 zombies spawnar med unika cid och aggro, synkad död öppnar också portalen, skärmbilder granskade (Ra fyller skärmen), inga page errors, node --check OK. Riktig multiplayer/iPhone otestad — testa med `/nilriket`.
+- Filer: js/nilriket.js, js/5-grafik.js (namnplattetak), js/10-v11.js (BUILD 672), index/test (?v=672 på ändrade js), version.json.
 
 ### v671 · 2026-12-23 · Muse · Nilrikets arena-event 12:00/21:00 · Innehåll/Strid
 - Varje dag klockan **12:00 och 21:00** (lokal tid, 30 min) spawnar en **skattkista mitt i Nilrikets arena** plus den jättestora bossen **Solväktaren Ra** (nivå 62, jättestor sfinxvakt, solvåg/solstråle-telegrafer, leash till arenan). Utrop i chatten + 5-minutersvarning, syns i event-timern och Världsbossar-panelen.

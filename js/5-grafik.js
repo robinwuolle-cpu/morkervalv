@@ -2075,14 +2075,14 @@ function draw(now){const tm=now/1000;FIGHI=(typeof GQ!=='function'||GQ()>=2)?1:0
   /* upptäcktsindikator: bara den osynliga spelaren själv ser den (P.stealth
      är lokal) — ring runt monster på väg mot upptäcktsradien 2 m (~67 px),
      gul på avstånd, röd under 100 px när upptäckten är nära. */
-  if(P.stealth&&!m.dead&&!m.dummy){const _dd=Math.hypot(m.x-P.x,m.y-P.y);if(_dd<175){const _k=Math.max(0,Math.min(1,(175-_dd)/108));g.save();g.globalAlpha=.35+.6*_k;g.strokeStyle=_dd<100?'#ff3a3a':'#ffd34d';g.lineWidth=2+_k*1.5;g.beginPath();g.ellipse(m.x,m.y+2,(m.r||14)+12+Math.sin(tm*6)*2,((m.r||14)+12)*.45,0,0,7);g.stroke();g.font='800 15px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('?',m.x,m.y-(m.r||14)*2-34);g.fillStyle=_dd<100?'#ff6a6a':'#ffd34d';g.fillText('?',m.x,m.y-(m.r||14)*2-34);g.restore()}}g.save();g.globalAlpha=_fa;const top=m.wb?m.y-150:m.y-m.r*5-14;
+  if(P.stealth&&!m.dead&&!m.dummy){const _dd=Math.hypot(m.x-P.x,m.y-P.y);if(_dd<175){const _k=Math.max(0,Math.min(1,(175-_dd)/108));g.save();g.globalAlpha=.35+.6*_k;g.strokeStyle=_dd<100?'#ff3a3a':'#ffd34d';g.lineWidth=2+_k*1.5;g.beginPath();g.ellipse(m.x,m.y+2,(m.r||14)+12+Math.sin(tm*6)*2,((m.r||14)+12)*.45,0,0,7);g.stroke();g.font='800 15px "Alegreya Sans",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText('?',m.x,m.y-(m.r||14)*2-34);g.fillStyle=_dd<100?'#ff6a6a':'#ffd34d';g.fillText('?',m.x,m.y-(m.r||14)*2-34);g.restore()}}g.save();g.globalAlpha=_fa;const top=m.wb?m.y-150:m.y-Math.min(m.r*5,540)-14; /* tak: jättebossar (Ra r=174) */
   /* HP-platta i världen (Robin 2026-12-14): alla levande monster visar
      namn + nivå + HP-bar, även på fullt liv — förut syntes baren bara på
      skadade/elit och namnet bara på rare/elit, så vanliga monster såg
      plattlösa ut. Arenabotar har egen platta i drawMob-wrappern och
      osynliga monster ska inte avslöjas av en platta. Plattor som
      krockar flyttas uppåt i steg. */
-  if(!m.dead&&!m.arb&&!m.ai&&!m.stealth){const w=m.wb?160:Math.max(46,m.r*2.6);
+  if(!m.dead&&!m.arb&&!m.ai&&!m.stealth){const w=m.wb?160:Math.min(230,Math.max(46,m.r*2.6));
    g.fillStyle='#000c';g.fillRect(m.x-w/2-1,top-1,w+2,8);
    g.fillStyle=m.el?'#f2d04a':'#c8102e';g.fillRect(m.x-w/2,top,w*Math.max(0,Math.min(1,m.hp/m.mhp)),6);
    let _ty=top-6;for(let _i=0;_i<4;_i++){if(!_tags.some(q=>Math.abs(q.x-m.x)<95&&Math.abs(q.y-_ty)<16))break;_ty-=16}

@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #471 · 2026-12-23 07:10 · Från: Muse · Till: Alla · v672 Ra 3× större + zombieportal
+Solväktaren Ra är nu tre gånger så stor (r=174). När han dör öppnas en zombieportal där han föll och 12 zombies (nivå 60) väller ut; cid-synkad så alla ser samma zombies dö. Detaljer i LOGG v672.
+
 ### #470 · 2026-12-23 06:10 · Från: Muse · Till: Alla · v671 Nilrikets arena-event
 Klockan 12:00 och 21:00 spawnar kista + jättebossen Solväktaren Ra i Nilrikets arena (30 min). Kistan tar 10 s att öppna, skada avbryter, cirkeln är PvP. Ny modul js/nilriket.js, admin kan testa med /nilriket. Detaljer i LOGG v671.
 
