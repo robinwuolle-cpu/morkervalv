@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Fix: interact-knappen syns inte för svamp/julklapp/kista i Nilrikets arena på mobil | js/11-start.js, js/julfestival.js, js/nilriket.js | 2026-12-23 |
 
 
 ## Att göra (från Robin)
