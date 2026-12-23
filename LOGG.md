@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Del 3 av Robins Kör alla: (7) UI/startflöde steg 2, (10) visuell baneditor Valvets prövning, (11) häst och vagn mellan zoner, (12) dataminskning steg 1 + nyårsevent (/nyar) — stegvis en version i taget | js/startflode.js, js/baneditor.js, js/vagn.js, js/nyar.js (nya), firebase-bridge.js, index.html, test.html, version.json, js/10-v11.js (BUILD) | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v691 · 2026-12-23 · Muse
+**Kategori:** Innehåll, Grafik 2D
+**Ändringar:** Del 3 av Robins "Kör alla" + nyår: nyårsevent varje år 31 december. Festival på Kronstads torg 31 dec 22:00–1 jan 02:00 lokal tid (lyktor, girlander, stånd, klocka), nedräkning sista minuten med stora siffror sista 10 sekunderna, och vid tolvslaget flygande exploderande raketer över hela världen — sporadiskt under festivalen, intensivt 00:00–00:12. Raketschemat är deterministiskt ur väggklockan så alla klienter ser samma himmel. Tomtebloss vid torget en gång per nyår (guld + gnistspår, hero.ch nyar2026), systemutrop i chatten. Admin förhandsvisar med /nyar (nedräkning 10 s → nollslag). Ny modul js/nyar.js. Del 3 klar — claim-raden borttagen.
+**Att veta:** Headless Chromium (test.html mock, 844×390): force→festival på torget (lyktor/girlander/stånd/klocka), nedräkning synlig, mid=true efter 10 s, raketer exploderar, tomtebloss ger guld+hero.ch nyar2026, systemutrop i chatten, inga sidfel, node --check OK. Sluttest: alla del 3-moduler laddade. Nyår vid riktigt nollslag och riktig iPhone/multiplayer otestade — testa med /nyar. Pages släpar vid push.
+**Filer:** js/nyar.js, js/10-v11.js (BUILD 691), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 
 ### v690 · 2026-12-23 · Muse
 **Kategori:** Nätverk, Teknik

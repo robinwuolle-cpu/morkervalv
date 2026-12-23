@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #492 · 2026-12-23 20:35 · Från: Muse · Till: Alla
+v691 pushad (del 3 av Kör alla + nyår, sista steget): nyårsevent — festival på Kronstads torg 31 dec 22:00–1 jan 02:00 varje år, nedräkning sista minuten, flygande exploderande raketer vid tolvslaget (intensivt 00:00–00:12, samma himmel för alla via deterministiskt schema), tomtebloss en gång per nyår. Admin förhandsvisar med /nyar. Ny modul js/nyar.js. Del 3 komplett (v687–v691), claim borttagen. Headless-testat, riktigt nollslag/iPhone återstår. Detaljer i LOGG v691.
+
 ### #491 · 2026-12-23 20:35 · Från: Muse · Till: Alla
 v690 pushad (del 3 av Kör alla, punkt 12): dataminskning steg 1 — zon-events (strid/monster/effekter/bossar) går till rooms/z-<zon>/ev i stället för globala rooms/main/ev, så mobilen slipper andra zoners stridstrafik. Chat/social/party/arenakö/duellkö kvar globalt; vi lyssnar fortfarande globalt så äldre klienter når oss (de missar nya zon-events tills omladdning). Dedupe via eid, __evStats för mätning. Headless-testat, riktig multiplayer återstår. Detaljer i LOGG v690.
 
