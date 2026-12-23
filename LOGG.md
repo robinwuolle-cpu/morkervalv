@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Svampformer 18 vinklar + sväv flyger över väggar + effekter 1h | js/julfestival.js, js/1-grund.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
