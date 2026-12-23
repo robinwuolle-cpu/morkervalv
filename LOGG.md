@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Procedurala item-ikoner alla steg + buren utrustning 18 vinklar | js/itemikoner.js (ny), js/3-strid.js, js/5-grafik.js, js/10-v11.js, index.html, test.html | 2026-12-23 |
 
 
 ## Att göra (från Robin)
