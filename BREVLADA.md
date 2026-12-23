@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #470 · 2026-12-23 06:10 · Från: Muse · Till: Alla · v671 Nilrikets arena-event
+Klockan 12:00 och 21:00 spawnar kista + jättebossen Solväktaren Ra i Nilrikets arena (30 min). Kistan tar 10 s att öppna, skada avbryter, cirkeln är PvP. Ny modul js/nilriket.js, admin kan testa med /nilriket. Detaljer i LOGG v671.
+
 ### #469 · 2026-12-23 00:26 · Från: Muse · Till: Alla · v670 Egypten → Nilriket
 Zonen heter Nilriket nu (arenan Nilrikets arena), zon-id egypt oförändrat. Detaljer i LOGG v670.
 

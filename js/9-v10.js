@@ -119,6 +119,10 @@ function evTimerNext(){const now=Date.now(),out=[];
  else{const b=Math.floor(now/72e5),st=b*72e5+36e5,nh=now<st?b:b+1;out.push({t:now<st?st:(b+1)*72e5+36e5,ic:'☄️',n:'Meteor',z:WILD[hash('wev'+nh)%WILD.length],on:0})}
  for(const b of SB){const sw=sbWin(b);out.push(sw.on?{t:sw.end,ic:'🔥',n:b.n,z:b.z,on:1}:{t:sw.next,ic:'🔥',n:b.n,z:b.z,on:0})}
  try{const wk=weekNo();if(hero&&hero.cnt&&hero.cnt.rlk===wk)out.push({t:((wk+1)*7-3)*864e5,ic:'👑',n:'Morgrim',z:'borg',on:0,raid:1})}catch(e){}
+ {const d=new Date(now);let done=0;for(const h of[12,21]){const s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,0,0,0).getTime();
+   if(now>=s&&now<s+18e5){out.push({t:s+18e5,ic:'🏺',n:'Nilrikets arena',z:'egypt',on:1});done=1;break}
+   if(now<s){out.push({t:s,ic:'🏺',n:'Nilrikets arena',z:'egypt',on:0});done=1;break}}
+  if(!done)out.push({t:new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,12,0,0,0).getTime(),ic:'🏺',n:'Nilrikets arena',z:'egypt',on:0})}
  out.sort((a,b)=>a.t-b.t);return out[0]||null}
 let evTimerLast='';
 function evTimerTick(){if(!hero||!Z)return;const b=$('#evTimer');if(!b)return;
@@ -131,6 +135,10 @@ setInterval(evTimerTick,1000);
 {const et=$('#evTimer');if(et)et.addEventListener('click',()=>openPnl('wboss'))}
 PANELS.wboss=T2=>{T2.textContent='Världsbossar';const wb=worldBoss(),now=Date.now();const L=[];
  L.push(LI('Jättedraken','Varje timme, de första 25 minuterna · '+(wb?'Nu i '+ZN[wb.z]:'Vilar · nästa om '+fmtT(36e5-now%36e5)),wb?'#ff8a1e':'',Bt('Res dit',()=>{if(wb)worldTp(wb.z);else msg('Draken vilar just nu')},'gold',!wb)));
+ {const d=new Date(),now2=Date.now();let on=0,nx=0;for(const h of[12,21]){const s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,0,0,0).getTime();
+   if(now2>=s&&now2<s+18e5){on=s+18e5;break}if(now2<s){nx=s;break}}
+  if(!on&&!nx)nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,12,0,0,0).getTime();
+  L.push(LI('🏺 Nilrikets arena-event','Varje dag 12.00 och 21.00 i 30 min · kista (10 s att öppna, skada avbryter, PvP-cirkel) + jättebossen Solväktaren Ra',on?'#ff5a3a':'',Bt('Res dit',()=>worldTp('egypt'),'gold',!on)))}
  for(const b of SB){const w=sbWin(b);L.push(LI(b.n,b.when+' · '+ZN[b.z]+' · '+(w.on?'VAKEN · '+fmtT(w.end-now)+' kvar':'om '+fmtT(w.next-now))+' · +'+b.o+' orbar och ett legendariskt föremål',w.on?'#ff5a3a':'',Bt('Res dit',()=>worldTp(b.z),'gold',!w.on)))}
  const h=holiday();if(h)L.push(LI(HOL[h].boss,'Högtidsboss · '+HOL[h].n+' · '+ZN[HOL[h].z]+' · +2 orbar och '+TRAILS[HOL[h].tr].n,'#ff9ce8',Bt('Res dit',()=>worldTp(HOL[h].z),'gold')));
  pnlB.append(Pp('Världsbossar kräver ofta en grupp. Glödtitanen och Världsormen finns i de nya zonerna Eldfjället och Isborgen, som du når via Molntopparna.',''),el('div',{className:'list'},...L))};

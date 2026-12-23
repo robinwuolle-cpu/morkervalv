@@ -68,7 +68,7 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
   const zk=Z.z==='stad'?(inArena(P.x,P.y)?'arena':'stad'):safeAt(P.x,P.y)?'safe':'wild';
   if(zk!==P.town){const prev=P.town;P.town=zk;if(prev){if(zk==='arena')msg('Arenan · PvP är på');else if(prev==='arena')msg('Du lämnade arenan');else if(zk==='wild'&&!String(Z.z).startsWith('ar1:')&&Z.z!=='larena')msg(Z.z==='helv'?'Brandgapet · PvP mot '+FAN[FA(hero.race)==='a'?'h':'a']:isDung(Z.z)?ZN[Z.z]:ZN[Z.z]+' · nivå '+lvAt(P.x,P.y));else if(zk==='safe')msg('Lägret · här är du trygg')}}
   if(chan){if(Math.hypot(P.x-chan.x,P.y-chan.y)>6||P.hurt>0)chan=null;else{chan.t-=dt;if(chan.k==='fort'){for(const q of peers.values())if(q.z==='helv'&&!q.dead&&q.gn&&(!hero.guild||q.gn!==hero.guild.n)&&Math.hypot(q.x-P.x,q.y-P.y)<300){chan=null;msg('En fiende stör erövringen!');break}}
-   if(chan&&chan.t<=0){const ch=chan;chan=null;if(ch.k==='node')finishGather(ch.n);else if(ch.k==='fish')finishFish(ch.f);else if(ch.k==='tp')wpTravel(ch.w);else if(ch.k==='fort')fortDone();else if(ch.k==='mtp')finishMtp(ch.to)}}}
+   if(chan&&chan.t<=0){const ch=chan;chan=null;if(ch.k==='node')finishGather(ch.n);else if(ch.k==='fish')finishFish(ch.f);else if(ch.k==='tp')wpTravel(ch.w);else if(ch.k==='fort')fortDone();else if(ch.k==='mtp')finishMtp(ch.to);else if(ch.k==='nilchest'&&typeof nilChestDone==='function')nilChestDone()}}}
  }
  campT-=dt;if(campT<=0){campT=.5;campTick();flushDmg()}
  for(const m of mobs){if(!m.dead)mobAI(m,dt)}stealthTick();combatTick();

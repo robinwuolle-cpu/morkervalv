@@ -52,6 +52,13 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v671 · 2026-12-23 · Muse · Nilrikets arena-event 12:00/21:00 · Innehåll/Strid
+- Varje dag klockan **12:00 och 21:00** (lokal tid, 30 min) spawnar en **skattkista mitt i Nilrikets arena** plus den jättestora bossen **Solväktaren Ra** (nivå 62, jättestor sfinxvakt, solvåg/solstråle-telegrafer, leash till arenan). Utrop i chatten + 5-minutersvarning, syns i event-timern och Världsbossar-panelen.
+- Kistan tar **10 sekunder att öppna** (kanalisering med ring + bar); **tar du skada avbryts öppningen** (även DoT/PvP). Cirkeln runt kistan ligger i arenan som är PvP-zon, så andra spelare kan slå dig medan du öppnar. Belöning till den som öppnar: 3000–5000 guld, 3 orber, ett starkt föremål (chans på husdjur). Kistans status synkas via Firestore `event/nilriket` med lås — bara en spelare kan plundra den; bossens liv delas via camp/cid-synken och han respawnar inte samma event.
+- Admin kan starta eventet direkt med `/nilriket` (test). Ny modul `js/nilriket.js`.
+- Test: headless mock — schema 11:55/12:05/12:31/20:59/21:29/21:31 rätt, boss spawnar jättestor (r=58, ~94k hp), PvP på i cirkeln, kanalisering 10 s, skada avbryter, slutförd öppning ger guld/orber och kistan försvinner för alla, skärmbilder granskade, inga page errors, node --check OK. Riktig multiplayer/iPhone otestad.
+- Filer: js/nilriket.js (ny), js/4-system.js (kanal-dispatch), js/2-regler.js (respawnMs nil:), js/9-v10.js (timer + panel), js/10-v11.js (BUILD 671 + /nilriket), index/test (?v=671), version.json.
+
 ### v670 · 2026-12-23 · Muse · Egypten → Nilriket · Innehåll/UI
 - Zonen heter nu **Nilriket** (passar spelets övriga namn: Sandhavet, Molntopparna, Isborgen) i stället för Egypten — på världskartan, minimapen, zontexten och i uppdragen. Arenan heter Nilrikets arena.
 - Zon-id `egypt` oförändrat internt, så sparade positioner/waypoints/uppdrag påverkas inte.

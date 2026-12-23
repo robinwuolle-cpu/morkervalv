@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=670;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=671;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1043,12 +1043,13 @@ function admCmd(c,args){const a=args.split(' ').filter(Boolean),self=()=>!a.leng
  if(c==='nivå'||c==='lvl'||c==='level'){const n=Math.max(1,Math.min(60,num(a[0])|0));if(a.length>1){const q=findPeer(a.slice(1).join(' '));if(!q){msg('Hittar ingen spelare med det namnet');return}admSend('lvl',q.id,{n});msg('Satte '+q.n+' till nivå '+n)}else{hero.lvl=n;hero.xp=0;recalc();P.hp=S.mhp;dirty=1;msg('Nivå '+n)}return}
  if(c==='läk'||c==='heal'){if(self()){P.hp=S.mhp;P.mp=S.mmp;msg('Läkt')}else{const q=findPeer(args);if(q){admSend('heal',q.id);msg('Läkte '+q.n)}}return}
  if(c==='gud'||c==='god'){P.god=!P.god;msg('Odödlig: '+(P.god?'på':'av'));return}
+ if(c==='nilriket'){if(typeof nilAdminStart==='function')nilAdminStart();return}
  if(c==='fart'||c==='speed'){const n=Math.max(1,Math.min(5,num(a[0])||1));admSpeed=n;recalc();msg('Fart ×'+n);return}
  msg('Okänt kommando. Skriv /hjälp')}
 let admSpeed=1;
 const _v11StA=v11St;v11St=function(o){_v11StA(o);if(admSpeed>1&&isAdmin())o.spd*=admSpeed};
 const _sendChatA=sendChat;sendChat=function(t){const s=clean(t);if(s[0]==='/'&&hero){const sp=s.indexOf(' '),c=(sp<0?s.slice(1):s.slice(1,sp)).toLowerCase(),args=sp<0?'':s.slice(sp+1);
-  const ADMC=['hjälp','help','admins','admin','ann','tp','kalla','summon','kick','guld','gold','nivå','lvl','level','läk','heal','gud','god','fart','speed'];
+  const ADMC=['hjälp','help','admins','admin','ann','tp','kalla','summon','kick','guld','gold','nivå','lvl','level','läk','heal','gud','god','fart','speed','nilriket'];
   if(ADMC.includes(c)){if(!isAdmin()){if(c==='hjälp'||c==='help'){addChat('s','Hjälp','/dansa /vinka /sitt /skratta /buga');return}msg('Bara admins kan använda det kommandot');return}admCmd(c,args);return}}
  return _sendChatA(t)};
 PANELS.adm=T2=>{const q=peers.get(admSel);T2.textContent='Admin'+(q?' · '+q.n:'');if(!q){pnlB.append(Pp('Spelaren är inte här längre.'));return}
