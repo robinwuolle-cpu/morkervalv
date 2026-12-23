@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Del 4 av Robins Kör alla: (8) slagfältet som instans per match + WebRTC-mesh, (5) tvåklient-mock ?mp=1, (2) Firestore-säkerhet (regler i repot, Robin publicerar i Firebase Console) — stegvis en version i taget | js/slagfalt.js (ny), js/2-regler.js, js/3-strid.js, js/11-start.js, test-mock.js, firestore.rules, database.rules.json, FIRESTORE-SAKERHET.md (ny), verktyg/firestore-regeltest.mjs (ny), js/9-v10.js, js/10-v11.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v693 · 2026-12-23 · Muse
+**Kategori:** säkerhet, Firebase
+**Ändringar:** Del 4 av Robins "Kör alla" (punkt 2, sista steget): Firestore-reglerna omskrivna — catch-all borttagen (den lät inloggade spelare inkl. anonyma gäster skriva över/radera nästan alla samlingar), explicit regel per samling (28 st), ägarbindning för hjältar, topplista/hjältesida/värvning (nytt u-fält i topWrite/pubWrite/refs), namnregister, auktionshus/köpordrar/beställningar (bara rätt övergång), klaner (ägarfält låst), lås (hållarbindning). RTDB: rot nekar + storlekstak. Regeltest verktyg/firestore-regeltest.mjs. Klienten skriver u=uid (topWrite redan i förra versionen, pubWrite/refs här). Del 4 klar — claim-raden borttagen.
+**Att veta:** node verktyg/firestore-regeltest.mjs 58/58 OK (28 samlingar har explicit regel, ingen catch-all, nyckelspärrar, RTDB), node --check OK, klientens u-fält mock-verifierat, inga sidfel. Ingen emulator lokalt (Java/firebase-tools saknas). VIKTIGT: reglerna gäller live först när Robin publicerat firestore.rules + database.rules.json i Firebase Console (steg + Rules Playground-fall i FIRESTORE-SAKERHET.md) — tills dess gäller de gamla reglerna live. Klanbank/delade räknare/egen save har kvarvarande risker, se FIRESTORE-SAKERHET.md (nästa steg medlemsdokument resp. Cloud Functions — Robins beslut). Pages släpar vid push.
+**Filer:** firestore.rules, database.rules.json, FIRESTORE-SAKERHET.md (ny), verktyg/firestore-regeltest.mjs (ny), js/9-v10.js, js/10-v11.js (BUILD 693), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 
 ### v692 · 2026-12-23 · Muse
 **Kategori:** multiplayer, PvP, WebRTC

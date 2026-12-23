@@ -1,45 +1,238 @@
 rules_version = '2';
+// Mörkervalv Firestore-regler — skärpta 2026-12-23 (Robin punkt 2).
+// Före: en catch-all lät varje inloggad spelare (även anonym gäst)
+// skriva över/radera nästan alla delade dokument (topplistor, auktionshus,
+// klaner, namnregister …). Nu: explicit regel per samling, ingen catch-all,
+// allt annat nekas. OBS: bryggan (firebase-bridge.js) sparar objekt/listor
+// som JSON-text på toppnivå, så regler kan bara kontrollera skalära fält
+// (s/b/o/by/u/g/st/sold …) — medlemskartan i guilds är en JSON-sträng och
+// kan inte kontrolleras här (se FIRESTORE-SAKERHET.md, kvarvarande risk).
+// Reglerna gäller live först när Robin publicerar dem i Firebase Console
+// (Firestore Database → Rules → klistra in → Publish). Testa gärna först
+// i Console → Rules → Rules Playground med fallen i designdokumentet.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    // Byt till din egen Google-adress (samma som i firebase-config.js)
-    // Admins: din Google-adress, plus alla som står i meta/admins (läggs till med /admin lägg <namn> i spelet)
+    function uid() { return request.auth.uid; }
+    // Admins: Robins Google-adress, plus uid:n i meta/admins
     function admin() {
       return signedIn() && (request.auth.token.email in ['robinwuolle@gmail.com']
         || (exists(/databases/$(database)/documents/meta/admins)
-            && request.auth.uid in get(/databases/$(database)/documents/meta/admins).data.uids));
+            && uid() in get(/databases/$(database)/documents/meta/admins).data.uids));
+    }
+    // Ägarfält på dokumentet (u/s/b/o/by) pekar på den inloggade
+    function ownField(f) {
+      return signedIn() && f in resource.data && resource.data[f] == uid();
+    }
+    function newOwnField(f) {
+      return signedIn() && f in request.resource.data
+        && request.resource.data[f] == uid();
     }
 
-    // Varje spelares hjältar: bara spelaren själv
-    match /data/users/{uid}/{doc} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+    // Varje spelares hjältar + stash/roster: bara spelaren själv
+    match /data/users/{u}/{doc} {
+      allow read, write: if signedIn() && uid() == u;
     }
-    // Versionsruta och kartor: alla läser, bara du skriver
+    // Versionsruta + adminlista: alla läser, bara admin skriver
     match /meta/{doc} { allow read: if true; allow write: if admin(); }
+    // Kartor (zoneditor/GM): alla läser, bara admin skriver/raderar
     match /maps/{doc} { allow read: if true; allow write: if admin(); }
-    // Felrapporter: alla kan skicka, bara du läser
-    match /errs/{doc} { allow create: if signedIn(); allow read, delete: if admin(); }
-    // Raidlås (Avgrundsporten): ett dokument per hjälte och vecka, får bara skapas – aldrig ändras eller tas bort
-    match /raidlock/{id} { allow read: if signedIn(); allow create: if signedIn() && id.matches(request.auth.uid + '_.*'); allow update, delete: if false; }
-    // GM-belöningar demoninvasion (v535): bara admin skriver, mottagaren läser sitt eget
+    // Felrapporter: inloggade skickar, bara admin läser/raderar, aldrig ändra
+    match /errs/{doc} {
+      allow create: if signedIn();
+      allow read, delete: if admin();
+      allow update: if false;
+    }
+    // Raidlås: skapas en gång av ägaren (id börjar med uid), aldrig ändras
+    match /raidlock/{id} {
+      allow read: if admin() || (signedIn() && id.matches(uid() + '_.*'));
+      allow create: if signedIn() && id.matches(uid() + '_.*');
+      allow update, delete: if false;
+    }
+    // GM-belöningar demoninvasion: bara admin skriver, mottagaren läser sitt
     match /gminv/{id} {
-      allow read: if admin() || (signedIn() && id.matches(request.auth.uid + '_.*'));
+      allow read: if admin() || (signedIn() && id.matches(uid() + '_.*'));
       allow write: if admin();
     }
-    // Auditlogg för GM-ändringar: admin skapar och läser, aldrig ändra/radera
+    // Auditlogg GM: admin skapar/läser, aldrig ändra/radera
     match /gmlogg/{id} {
       allow read, create: if admin();
       allow update, delete: if false;
     }
-    // Spelarens egen spegel av invasionsprogression: ägaren skriver, inloggade läser
+    // Egen invasionsprogression-spegel: ägaren skriver, inloggade läser
     match /invstat/{id} {
       allow read: if signedIn();
-      allow write: if signedIn() && id.matches(request.auth.uid + '_.*');
+      allow write: if signedIn() && id.matches(uid() + '_.*');
     }
-    // Allt annat delat (topplistor, auktionshus, guilder, lås …): inloggade spelare
-    match /{col}/{doc} {
+    // Valvets prövning-topplista: id = uid_hjälteid, ägaren skriver
+    match /provning/{id} {
       allow read: if signedIn();
-      allow write: if signedIn() && !(col in ['meta', 'maps', 'errs', 'data', 'raidlock', 'gminv', 'gmlogg', 'invstat']);
+      allow write: if signedIn() && id.matches(uid() + '_.*');
     }
+    // Lås (bryggans acquire): skapas/uppdateras av hållaren, eller tas över
+    // när det gått ut. h = uid eller uid:<försök>. Aldrig radera.
+    match /locks/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.h is string
+        && request.resource.data.h.matches(uid() + '(:.*)?');
+      allow update: if signedIn()
+        && request.resource.data.h is string
+        && request.resource.data.h.matches(uid() + '(:.*)?')
+        && (resource.data.u < request.time.toMillis()
+            || (resource.data.h is string
+                && resource.data.h.matches(uid() + '(:.*)?')));
+      allow delete: if false;
+    }
+    // Topplista: id är en hash, ägaren binds via u-fältet (klienten sätter
+    // u=uid). Gamla dokument utan u får skrivas över en gång (claimas då).
+    match /top/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('u');
+      allow update: if newOwnField('u')
+        && (!('u' in resource.data) || resource.data.u == uid());
+      allow delete: if admin() || ownField('u');
+    }
+    // Hjältesida (pub): samma u-bindning som topplistan
+    match /pub/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('u');
+      allow update: if newOwnField('u')
+        && (!('u' in resource.data) || resource.data.u == uid());
+      allow delete: if admin() || ownField('u');
+    }
+    // Namnregister (hjälte-/klannamn): skapas av ägaren (o=uid), bara
+    // ägaren får ändra/radera — ingen kan kapa eller radera andras namn.
+    match /namn/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('o');
+      allow update, delete: if admin() || ownField('o');
+    }
+    match /klannamn/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('o');
+      allow update, delete: if admin() || ownField('o');
+    }
+    // Klaner: skapas med o=uid. Uppdatering (bank/guld/medlemmar/logg) av
+    // inloggade men ägarfältet o får aldrig bytas och namnbyte kräver
+    // ägaren. Radering bara ägaren/admin. KVARVARANDE RISK: medlemskartan
+    // är JSON-text (bryggan), så regeln kan inte se vem som är medlem —
+    // en inloggad främling kan fortfarande skriva bank/guld. Fix kräver
+    // medlemsdokument guilds/{id}/mem/{uid} (se designdokumentet).
+    match /guilds/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('o');
+      allow update: if signedIn()
+        && 'o' in resource.data && 'o' in request.resource.data
+        && request.resource.data.o == resource.data.o
+        && (request.resource.data.n == resource.data.n
+            || resource.data.o == uid() || admin());
+      allow delete: if admin() || ownField('o');
+    }
+    // Klan-krig: deklareras mot andra klanens dokument, så skrivning kan
+    // inte ägarbindas utan medlemsuppslag. Inloggade skriver, ingen raderar.
+    match /gwar/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if admin();
+    }
+    // Auktionshus: säljaren (s=uid) lägger ut och raderar (hämta/avbryt);
+    // köparen får bara markera såld (sold 0→1, b=köparen), inget annat.
+    match /ah/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('s');
+      allow update: if signedIn()
+        && resource.data.sold == 0
+        && request.resource.data.sold == 1
+        && request.resource.data.b == uid()
+        && request.resource.data.s == resource.data.s
+        && request.resource.data.p == resource.data.p;
+      allow delete: if admin() || ownField('s');
+    }
+    // Köpordrar: köparen (b=uid) skapar/raderar; fyllaren markerar f=1
+    // med s=sig själv, pris/mängd/material får inte ändras.
+    match /ahbo/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('b');
+      allow update: if signedIn()
+        && resource.data.f == 0
+        && request.resource.data.f == 1
+        && request.resource.data.s == uid()
+        && request.resource.data.b == resource.data.b
+        && request.resource.data.p == resource.data.p
+        && request.resource.data.q == resource.data.q
+        && request.resource.data.m == resource.data.m;
+      allow delete: if admin() || ownField('b');
+    }
+    // Prishistorik auktionshus: delad statistik, inloggade skriver
+    match /ahh/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if admin();
+    }
+    // Smidesbeställningar: beställaren (by=uid) skapar/avbryter; smeden
+    // får bara sätta open→klar. Ingen raderar.
+    match /sorder/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('by');
+      allow update: if ownField('by')
+        || (signedIn() && resource.data.st == 'open'
+            && request.resource.data.st == 'klar'
+            && request.resource.data.by == resource.data.by
+            && request.resource.data.pay == resource.data.pay);
+      allow delete: if admin();
+    }
+    // Pris på huvudet: vem som helst inloggad sätter/höjer priset och den
+    // som dödat målet hämtar (raderar). Kan inte ägarbindas (målets hash-id).
+    match /bounty/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if signedIn();
+    }
+    // Delade räknare/tillstånd som ledarklienten skriver: invasion,
+    // Nilriket-event, fortägare, Hall of Fame, veckohändelse, raidtopplista.
+    // Inloggade skriver, ingen (utom admin) raderar — en gäst kan fortfarande
+    // förfalska ett värde, men inte radera andras data. Äkta skydd kräver
+    // Cloud Functions (se designdokumentet).
+    match /event/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if admin();
+    }
+    match /fort/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if admin();
+    }
+    match /hof/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if admin();
+    }
+    match /wev/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if admin();
+    }
+    match /raidlb/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if admin();
+    }
+    // Värvning: refs = inlöst kod (skapas en gång med u=uid, aldrig ändras),
+    // refclaim = egen utbetalningsräknare (bara ägaren).
+    match /refs/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('u');
+      allow update, delete: if admin();
+    }
+    match /refclaim/{id} {
+      allow read: if signedIn();
+      allow create: if newOwnField('u');
+      allow update: if newOwnField('u')
+        && (!('u' in resource.data) || resource.data.u == uid());
+      allow delete: if admin();
+    }
+    // Allt annat: nekas. Ny samling i koden kräver ny regel här —
+    // testet verktyg/firestore-regeltest.mjs fångar samlingar utan regel.
   }
 }

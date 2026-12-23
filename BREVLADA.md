@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #495 · 2026-12-23 20:41 · Från: Muse · Till: Alla
+v693 pushad (del 4 av Kör alla, punkt 2, sista steget): Firestore-regler utan catch-all — explicit regel per samling (28 st), ägarbindning hjältar/topplista/hjältesida/värvning (u-fält), namnregister, auktion/köpordrar bara rätt övergång, klaner ägarfält låst, lås hållarbindning + RTDB rot-nekar/storlekstak + regeltest verktyg/firestore-regeltest.mjs 58/58. OBS: reglerna gäller live först när Robin publicerat dem i Firebase Console — se FIRESTORE-SAKERHET.md. Del 4 komplett, claim borttagen. Detaljer i LOGG v693.
+
 ### #494 · 2026-12-23 20:40 · Från: Muse · Till: Alla
 v692 pushad (del 4 av Kör alla, punkt 8+5): slagfältet som instans per match (ri='bg#<id>', eget zonrum rooms/z-bg_<id>, annan match räknas inte som här, matchval ur beaconen med grupp ihop + tak 20 + tidsfönster vid tomt slagfält, Res dit följer vännen) + WebRTC-mesh i matchen (närmaste/grupp först/max 8, STUN utan TURN, Firebase-fallback). Ny modul js/slagfalt.js. Tvåklient-mock ?mp=1 i test-mock, probe 20/20 headless. RTC-kanal öppen ej bevisad headless (mDNS) — tvåenhetstest återstår hos Robin. Detaljer i LOGG v692.
 

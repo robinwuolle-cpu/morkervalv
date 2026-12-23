@@ -163,7 +163,7 @@ const _addChat11=addChat;addChat=function(ch,n,t){_addChat11(ch,n,t);if(ch==='p'
 /* ---------- 30 hjältesidor ---------- */
 const pubCode=()=>'H'+(hash('pub:'+(uid||'')+':'+hero.id)%2176782336).toString(36).toUpperCase().padStart(6,'0');
 let pubView=null,pubMsg='';
-async function pubWrite(){if(!db||!uid){msg('Kräver inloggning');return}const x=X11(),c=pubCode(),iv=inspectData();try{await db.doc('pub/'+c).set({n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,ti:hero.title||'',gu:hero.guild?hero.guild.n:'',lk:LKF,eq:iv.eq,gs:iv.gs,ac:iv.ac,ar:hero.ar,tw:x.twb,la:x.lar,k:hero.kills,t:Date.now()});x.pubc=c;dirty=1;msg('Hjältesidan är uppdaterad');renderPnl()}catch(e){msg('Det gick inte att spara sidan')}}
+async function pubWrite(){if(!db||!uid){msg('Kräver inloggning');return}const x=X11(),c=pubCode(),iv=inspectData();try{await db.doc('pub/'+c).set({u:uid,n:hero.name,c:hero.cls,r:hero.race,l:hero.lvl,ti:hero.title||'',gu:hero.guild?hero.guild.n:'',lk:LKF,eq:iv.eq,gs:iv.gs,ac:iv.ac,ar:hero.ar,tw:x.twb,la:x.lar,k:hero.kills,t:Date.now()});x.pubc=c;dirty=1;msg('Hjältesidan är uppdaterad');renderPnl()}catch(e){msg('Det gick inte att spara sidan')}}
 async function pubLoad(c){c=clean(c).toUpperCase().replace(/\s/g,'').slice(0,8);if(!/^H[0-9A-Z]{6}$/.test(c)){pubMsg='Ogiltig kod';renderPnl();return}pubMsg='Hämtar…';renderPnl();try{const s=await db.doc('pub/'+c).get();if(!s.exists){pubView=null;pubMsg='Ingen hjälte med den koden'}else{pubView=s.data()||{};pubMsg=''}}catch(e){pubMsg='Det gick inte att hämta'}if(pnlK==='hsida')renderPnl()}
 PANELS.hsida=T2=>{T2.textContent='Hjältesidor';if(!db||!uid){pnlB.append(Pp('Hjältesidor kräver inloggning.',''));return}const x=X11(),c=pubCode();
  pnlB.append(Pp('Din hjältes kod: '+c+(x.pubc?'':' (inte publicerad än)'),''),el('div',{className:'row'},Bt(x.pubc?'Uppdatera min sida':'Publicera min sida',()=>pubWrite(),'gold'),Bt('Dela koden',async()=>{const t='Kolla in min hjälte '+hero.name+' i Mörkervalv! Öppna Meny → Hjältesidor och skriv koden '+c+'. '+REFURL;try{if(navigator.share){await navigator.share({title:'Mörkervalv',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);msg('Texten kopierades')}catch(e){msg('Koden: '+c)}})));
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=692;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=693;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
