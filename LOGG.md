@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Klickbara flugsvampar med effekter (jätte/mini/djurform/tomteform m.m.) i julfestivalen | js/julfestival.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
