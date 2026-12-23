@@ -396,7 +396,7 @@ const respawnMs=c=>c.startsWith('raid2:')?144e5:/:secb$/.test(c)?864e5:c.startsW
 function campTick(){if(!wild())return;const now=Date.now(),list=Z.camps.slice(),wb=worldBoss();if(wb&&wb.z===Z.z)list.push(wb.camp);for(const c of sbCamps())if(c.z===Z.z)list.push(c.camp);for(const c of v11Camps())list.push(c);
  const active=new Set();for(const m of mobs)if(m.cid)active.add(m.cid);
  for(const c of list){if(mobs.length>=32)break;const st=Z.cs[c.id];if(active.has(c.id)||(st&&st.dead&&now<st.dead))continue;if(Math.hypot(c.x-P.x,c.y-P.y)>900)continue;
-  const lv=c.lv||lvAt(c.x,c.y);const m=mkMobFrom(c.t,lv,c.x+(Math.random()-.5)*24,c.y+(Math.random()-.5)*24,{cid:c.id,rare:c.rare,boss:c.boss,wb:c.wb,el:!c.rare&&!c.boss&&(hash(c.id+Math.floor(now/6e5))%14===0)});
+  const lv=c.lv||lvAt(c.x,c.y);const m=mkMobFrom(c.t,lv,c.x+((hash(c.id+':sx')%25)-12),c.y+((hash(c.id+':sy')%25)-12),{cid:c.id,rare:c.rare,boss:c.boss,wb:c.wb,el:!c.rare&&!c.boss&&(hash(c.id+Math.floor(now/6e5))%14===0)});m.wa=(hash(c.id+':wa')%628)/100;m.wt=1.5+(hash(c.id+':wt')%200)/100; /* v677: samma spawn/vandring start hos alla */
   if(st&&st.hp!=null&&now-st.hpT<60000){if(st.hp<=0)continue;m.hp=Math.min(m.mhp,st.hp)}mobs.push(m)}
  for(const m of mobs)if(m.cid&&Math.hypot(m.x-P.x,m.y-P.y)>1400){const s=Z.cs[m.cid]=Z.cs[m.cid]||{};s.hp=m.hp;s.hpT=now;m.gone=1}
  mobs=mobs.filter(m=>!m.gone)}

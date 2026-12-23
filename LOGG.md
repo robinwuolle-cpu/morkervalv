@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Synk: samma monster-/spelarpositioner för alla (ingen slåss mot luft) | js/11-start.js, js/3-strid.js, js/2-regler.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v677 · 2026-12-23 · Muse
+**Kategori:** Nätverk, UI, Grafik 2D, Buggfix
+**Ändringar:** Synk — alla spelare ser samma monster/spelare: camp-monster spawnar deterministiskt på samma plats för alla (hash av cid i stället för slump), en ägare per monster skickar position/liv/attack ~8 ggr/s (aggro först, sedan närmaste, upp till 24, även icke-aggro så vandringen stämmer), ägarens liv gäller åt båda hållen, hastighetsextrapolering + snap vid >300 px, ägarskap med hysteres så två spelare inte styr samma monster. Event-/lokala monster utan cid (invasion, adds) får delat id x:<spelare>:<nr> och byggs hos mottagaren ur paketet — ingen slåss längre mot luft; kopior tas bort när ägaren tystnar i stället för att jaga fel spelare. PvP-träffar valideras mot angriparens position (>900 px påstådd eller >1200 px sedd = avvisas). Menyer: tomt innehåll fixat (pagineringen la flikar ensamma på sida 1 i stående mobil när ett block var högre än sidan — nu scroll i stället; flikar/kategorier pagineras aldrig), huvudmenyns kategorier döljs igen (v676:s .mtg-grid skrev över döljregeln), sidomenyn klipps inte (min-width:0, radbrytning, krympning vid många knappar, sticky bottenrad), kompakt rubrik i liggande läge, utrustningsrutor klipper inte text. Karta mindre fyrkantig: zonkartan har vatten runt med ojämn kust/sandkant (klick och båtar omräknade), världskartans hav är blått vatten med vågor och landet dras in från ytterkanterna så kusten blir ojämn; delade zonkanter förblir sammanhängande.
+**Att veta:** Probe: synk (mpos-paket med event-monster x:me1:1 först, mottagarkopia på exakt paketposition med ägarens liv, PvP-träff på avstånd avvisad, deterministisk camp-spawn), menyer 29 paneler × stående/liggande/PC utan sidfel, skärmbilder meny/karaktär/spellbok/zonkarta/världskarta granskade. Riktig multiplayer med två klienter + Robins iPhone-test återstår — det är beviset för synken.
+**Filer:** js/11-start.js, js/3-strid.js, js/2-regler.js, js/10-v11.js, js/ui-fantasy.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v676 · 2026-12-23 · Muse
 **Kategori:** Design, UI

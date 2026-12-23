@@ -145,6 +145,26 @@ css.textContent=`
 #pnlB .cell{border-radius:11px}
 @media (max-width:560px){#pnlB{padding:10px 10px 14px}#pnlB .btn,#pnlB .row button{min-height:46px}}
 @media (prefers-reduced-motion:reduce){#pnlB .btn,#pnlB .mtg>.mt{transition:none}}
+
+/* v677 menyfix: tomt innehåll + klippt sidomeny (Robins skärmbilder) */
+#pnlB .menuCategories~.mg,#pnlB .menuCategories~.mtg:not(.menuActive){display:none!important}
+#pnlB.uiSide>.uiNav{overflow-x:hidden;min-width:0}
+#pnlB.uiSide>.uiNav button{min-width:0;white-space:normal;line-height:1.2;overflow-wrap:anywhere;flex:none}
+#pnlB.uiSide>.uiNav>.tabs,#pnlB.uiSide>.uiNav>.menuCategories{flex:none;min-width:0}
+#pnlB.uiSide>.uiNav>.uiNavExtra{flex:none;max-width:100%;overflow:hidden;overflow-wrap:anywhere}
+#pnlB.uiSide>.uiMain{min-width:0}
+#pnlB.uiSide .cpaper .cslot{font-size:8.5px;line-height:1.1;text-align:center;padding:2px;white-space:normal;overflow-wrap:normal;word-break:normal}
+#pnlB.uiSide>.uiNav>.uiNavExtra{position:sticky;bottom:0;background:rgba(20,13,8,.96);z-index:1}
+#pnlB .cmid .row button{min-width:0;flex:1 1 auto;font-size:13px;padding:0 6px}
+#pnlB canvas{max-width:100%}
+@media (max-height:500px){
+ #pnl.panel>header{padding:6px 12px 4px}
+ #pnlT{font-size:18px}
+ #pnlB{padding:8px 10px 10px}
+ #pnlB.uiSide>.uiNav button{min-height:36px;font-size:13px}
+ .panel.bagPnl .bagR .row button{min-height:32px}
+ #pnlB .mtg>.mt{min-height:78px}
+}
 `;
 document.head.append(css);
 
@@ -180,7 +200,7 @@ const LISTSEL='.list, .mtg, .spgrid, .kv, .grid:not(.bag)';
 const vis=e=>e.nodeType===1&&!e.classList.contains('uiPg')&&getComputedStyle(e).display!=='none';
 function items(box){
  const out=[];
- for(const c of box.children){if(!vis(c)||c.classList.contains('uiPin'))continue;
+ for(const c of box.children){if(!vis(c)||c.classList.contains('uiPin')||c.matches('.tabs,.menuCategories,.spbar'))continue;
   if(c.matches(LISTSEL)&&c.children.length>=2){let row=null,top=null;
    for(const k of c.children){if(!vis(k))continue;const r=k.getBoundingClientRect();if(top===null||Math.abs(r.top-top)>2){row={els:[k],top:r.top,bot:r.bottom,box:c};out.push(row);top=r.top}else{row.els.push(k);row.bot=Math.max(row.bot,r.bottom)}}}
   else{const r=c.getBoundingClientRect();out.push({els:[c],top:r.top,bot:r.bottom,head:/^H[1-6]$/.test(c.tagName)||c.classList.contains('mg')})}}
@@ -194,6 +214,9 @@ function paginate(box,extra){
  const its=items(box);if(its.length<2)return;
  const pinH=[...box.children].filter(c=>c.classList.contains('uiPin')&&vis(c)).reduce((a,c)=>a+c.offsetHeight+8,0);
  const avail=Math.max(60,box.clientHeight-54-pinH-extra);
+ /* v677: ett enda block högre än sidan (karaktär/karta i stående mobil)
+    ska scrollas, inte pagineras — annars blir sida 1 tom med bara flikar */
+ if(its.some(it=>it.bot-it.top>avail))return;
  const pages=[];let cur=[],start=null;
  for(const it of its){if(start===null)start=it.top;
   if(cur.length&&it.bot-start>avail&&!cur.every(x=>x.head)){
@@ -274,7 +297,7 @@ function bagPage(){
  let sx=null;g.addEventListener('pointerdown',e=>{sx=e.clientX},{passive:true});g.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>70)bar._pg(d<0?1:-1)},{passive:true});
 }
 /* många flikar i sidomenyn (t.ex. spellbokens kategorier): krymp knapparna så alla syns */
-function tight(){const n=pnlB.querySelector(':scope>.uiNav');if(!n)return;n.classList.remove('uiTight','uiTight2');
+function tight(){const n=pnlB.querySelector(':scope>.uiNav');if(!n)return;n.classList.remove('uiTight','uiTight2');if(n.querySelectorAll('button').length>6)n.classList.add('uiTight');if(n.querySelectorAll('button').length>8||innerHeight<500&&n.querySelectorAll('button').length>5)n.classList.add('uiTight2');
  const ov=()=>[n,...n.children].some(e=>e.scrollHeight>e.clientHeight+2);
  if(ov()){n.classList.add('uiTight');if(ov())n.classList.add('uiTight2')}}
 function apply(){

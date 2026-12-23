@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=676;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=677;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1825,7 +1825,7 @@ let WMP=null;
    vid stängning (v383), så pergamentet regenererades synkront (1-3 s frysning) vid
    varje öppning och en gång i minuten medan kartan var öppen. En 1040x780-canvas
    (~3 MB) kvar i minnet är billigare än frysningen; mellan-canvasarna släpps av GC. */
-function wmParch(Wd,Hd){if(WMP&&WMP.k===Wd+'x'+Hd)return WMP.c;const mkC=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return c};
+function wmParch(Wd,Hd){if(WMP&&WMP.k===Wd+'x'+Hd+'v677')return WMP.c;const mkC=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=Hd;return c};
  const src=mkC();{const x=src.getContext('2d');
  // land
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
@@ -1842,19 +1842,29 @@ function wmParch(Wd,Hd){if(WMP&&WMP.k===Wd+'x'+Hd)return WMP.c;const mkC=()=>{co
    else{const X=c*WCS,Y=(r+1)*WCS;x.drawImage(zb.mm,0,i,Nb,1,X,Y-(i+1)*pa,WCS,pa);x.drawImage(za.mm,0,Na-1-i,Na,1,X,Y+i*pb,WCS,pb)}}x.globalAlpha=1}}
 }
  // landmask med ojämn kust
- const mk=mkC(),m=mk.getContext('2d');m.filter='blur('+Math.round(WCS*.13)+'px)';m.fillStyle='#fff';for(const z in WGP){const [c,r]=WGP[z],[sc3,sr3]=wmSpan(z);m.fillRect(c*WCS-1,r*WCS-1,WCS*sc3+2,WCS*sr3+2)}m.filter='none';
+ const mk=mkC(),m=mk.getContext('2d');m.filter='blur('+Math.round(WCS*.13)+'px)';m.fillStyle='#fff';
+ const cellHas=(c,r)=>Object.keys(WGP).some(z=>{const[sc,sr]=wmSpan(z);return c>=WGP[z][0]&&c<WGP[z][0]+sc&&r>=WGP[z][1]&&r<WGP[z][1]+sr});
+ for(const z in WGP){const [c,r]=WGP[z],[sc3,sr3]=wmSpan(z);
+  /* v677: kanterna anpassade — land dras in från ytterkanter/hav så kartan
+     blir mindre fyrkantig med vatten runt; delade kanter förblir sammanhängande */
+  const L=cellHas(c-1,r)?-1:34,R=cellHas(c+sc3,r)?1:-34,Tp=cellHas(c,r-1)?-1:34,Bt=cellHas(c,r+sr3)?1:-34;
+  m.fillRect(c*WCS+L,r*WCS+Tp,WCS*sc3+R-L,WCS*sr3+Bt-Tp)}m.filter='none';
  const id=m.getImageData(0,0,Wd,Hd),d=id.data,rim=m.createImageData(Wd,Hd),rd=rim.data;
  const nz=(X,Y)=>Math.sin(X*.013+Math.sin(Y*.011)*2.2)*.9+Math.sin(Y*.016+Math.cos(X*.009)*2.6)*.9+Math.sin(X*.05+Y*.031)*.35+Math.sin((X-Y)*.12)*.15;
- for(let Y=0;Y<Hd;Y++)for(let X=0;X<Wd;X++){const k=(Y*Wd+X)*4,ed=Math.min(X,Y,Wd-1-X,Hd-1-Y)/(WCS*.22),a=d[k+3]/255*Math.min(1,ed*ed*(3-2*Math.min(1,ed))+.0),th=.5+nz(X,Y)*.14;const inL=a>th||a>.94,inR=inL||a>th-.07;d[k]=d[k+1]=d[k+2]=255;d[k+3]=inL?255:0;rd[k]=rd[k+1]=rd[k+2]=255;rd[k+3]=inR?255:0}
+ for(let Y=0;Y<Hd;Y++)for(let X=0;X<Wd;X++){const k=(Y*Wd+X)*4,ed=Math.min(X,Y,Wd-1-X,Hd-1-Y)/(WCS*.22),a=d[k+3]/255*Math.min(1,ed*ed*(3-2*Math.min(1,ed))+.0),th=.5+nz(X,Y)*.2;const inL=a>th||a>.94,inR=inL||a>th-.07;d[k]=d[k+1]=d[k+2]=255;d[k+3]=inL?255:0;rd[k]=rd[k+1]=rd[k+2]=255;rd[k+3]=inR?255:0}
  m.putImageData(id,0,0);const rk=mkC();rk.getContext('2d').putImageData(rim,0,0);
  // kustband för havets streck
  const band=mkC(),bg=band.getContext('2d');bg.filter='blur('+Math.round(WCS*.16)+'px)';bg.drawImage(mk,0,0);bg.filter='none';
  const o=mkC(),x=o.getContext('2d');
- // pergament
- const pg=x.createLinearGradient(0,0,Wd,Hd);pg.addColorStop(0,'#cdb07a');pg.addColorStop(.5,'#c4a36a');pg.addColorStop(1,'#b8955c');x.fillStyle=pg;x.fillRect(0,0,Wd,Hd);
- for(let i=0;i<70;i++){const cx=Math.random()*Wd,cy=Math.random()*Hd,r=20+Math.random()*90,gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(120,80,40,'+(.04+Math.random()*.08)+')');gr.addColorStop(1,'rgba(120,80,40,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2)}
+ // vatten runt landet (v677)
+ const pg=x.createLinearGradient(0,0,Wd,Hd);pg.addColorStop(0,'#2a6a7e');pg.addColorStop(.5,'#1d5064');pg.addColorStop(1,'#123a4c');x.fillStyle=pg;x.fillRect(0,0,Wd,Hd);
+ for(let i=0;i<260;i++){const cx=Math.random()*Wd,cy=Math.random()*Hd,r=14+Math.random()*46;
+  x.strokeStyle='rgba(190,230,240,'+(.05+Math.random()*.1)+')';x.lineWidth=1.6;x.beginPath();
+  x.arc(cx,cy,r,Math.PI*.15,Math.PI*.55);x.stroke();
+  x.beginPath();x.arc(cx+r*.7,cy+5,r*.6,Math.PI*.15,Math.PI*.55);x.stroke()}
+ for(let i=0;i<50;i++){const cx=Math.random()*Wd,cy=Math.random()*Hd,r=20+Math.random()*90,gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,'rgba(10,40,55,'+(.05+Math.random()*.08)+')');gr.addColorStop(1,'rgba(10,40,55,0)');x.fillStyle=gr;x.fillRect(cx-r,cy-r,r*2,r*2)}
  // havets streck nära kusten
- const ht=mkC(),h=ht.getContext('2d');h.strokeStyle='rgba(85,52,20,.9)';h.lineWidth=1.5;for(let Y=3;Y<Hd;Y+=6){h.beginPath();let X=0;while(X<Wd){const L=20+Math.random()*60;h.moveTo(X,Y+Math.random());h.lineTo(X+L,Y+Math.random());X+=L+4+Math.random()*10}h.stroke()}
+ const ht=mkC(),h=ht.getContext('2d');h.strokeStyle='rgba(220,245,250,.55)';h.lineWidth=1.5;for(let Y=3;Y<Hd;Y+=6){h.beginPath();let X=0;while(X<Wd){const L=20+Math.random()*60;h.moveTo(X,Y+Math.random());h.lineTo(X+L,Y+Math.random());X+=L+4+Math.random()*10}h.stroke()}
  h.globalCompositeOperation='destination-in';h.drawImage(band,0,0);h.drawImage(band,0,0);h.globalCompositeOperation='destination-out';h.drawImage(rk,0,0);x.drawImage(ht,0,0);
  // kustlinje: mörk rand och mjuk skugga
  x.save();x.shadowColor='rgba(60,35,10,.7)';x.shadowBlur=14;const rc=mkC(),r2=rc.getContext('2d');r2.drawImage(rk,0,0);r2.globalCompositeOperation='source-in';r2.fillStyle='#5a3a1a';r2.fillRect(0,0,Wd,Hd);x.drawImage(rc,0,0);x.restore();
@@ -1865,7 +1875,7 @@ function wmParch(Wd,Hd){if(WMP&&WMP.k===Wd+'x'+Hd)return WMP.c;const mkC=()=>{co
  l.globalCompositeOperation='destination-in';l.drawImage(mk,0,0);x.drawImage(ld,0,0);
  // ljus kant innanför kusten
  const ie=mkC(),ig=ie.getContext('2d');ig.filter='blur(5px)';ig.drawImage(band,0,0);ig.filter='none';ig.globalCompositeOperation='source-in';ig.fillStyle='rgba(120,70,20,.0)';ig.fillRect(0,0,Wd,Hd);
- WMP={k:Wd+'x'+Hd,c:o};return o}
+ WMP={k:Wd+'x'+Hd+'v677',c:o};return o}
 function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
  /* v598: om pergamentgenereringen kastar (canvasminne på iPhone) ska kartan ändå
     synas med zoner/namn ovanpå en enkel bakgrund, inte som en tom ruta. Felet
@@ -1906,7 +1916,7 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
     ett ritfel genom hela PANELS.map och lämnade flikar + tom ruta utan återförsök. */
  const drawMap=()=>{try{drawWorldMap2(c.getContext('2d'),Wd,Hd)}catch(e){
    if(typeof repErr==='function')repErr('Världskarta ritning: '+(e&&e.message||e),'karta')}};
- if(WMP&&WMP.k===Wd+'x'+Hd)drawMap();
+ if(WMP&&WMP.k===Wd+'x'+Hd+'v677')drawMap();
  else{const x0=c.getContext('2d');x0.fillStyle='#2a1e16';x0.fillRect(0,0,Wd,Hd);
   x0.font='800 30px Cinzel,serif';x0.textAlign='center';x0.fillStyle='#e8d8b8';
   x0.fillText('Ritar kartan …',Wd/2,Hd/2);

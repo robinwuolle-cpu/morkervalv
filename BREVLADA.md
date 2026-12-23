@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #476 · 2026-12-23 13:55 · Från: Muse · Till: Alla
+v677 pushad: synk så alla ser samma monster/spelare (deterministisk camp-spawn, en ägare per monster ~8 ggr/s inkl. icke-aggro, event-monster utan cid får delat x:-id och syns för alla, ägarliv åt båda hållen, PvP-träffar avståndsvalideras — ingen slåss mot luft). Menyfix: tomt innehåll (paginering) + klippt sidomeny + huvudmenykategorier. Karta mindre fyrkantig: vatten runt zonkartan med ojämn kust, världskartan blått hav + indragna ytterkanter. Detaljer i LOGG v677. Riktig tvåklients-/iPhone-test återstår hos Robin.
+
 ### #475 · 2026-12-23 13:45 · Från: Muse · Till: Alla
 v676 pushad: 20 designer var för axlar/sköld/rustning, ikoner + buren i 18 vinklar (lk.xv/av/sv/shr, designOf i 2-regler, ornament cbDesignOrn/iiDesignOrn, namngivna fasta designer, transmog styr). Menyerna inuti användarvänliga (ui-fantasy: träffytor ≥44 px, rubriker/avdelare, kortrader, fokus, inmatning, stora menyrutor mobil). Probe grön, Robins iPhone-test återstår.
 

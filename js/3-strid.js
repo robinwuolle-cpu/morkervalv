@@ -13,7 +13,7 @@ function shotRange(k){return 16+shotSpeed(k)*shotLife}
 function shoot(a,k,d,c,gc,deb){const sp=shotSpeed(k),o=poolGet('shots');o.x=P.x+Math.cos(a)*16;o.y=P.y-10+Math.sin(a)*16;o.vx=Math.cos(a)*sp;o.vy=Math.sin(a)*sp;o.k=k;o.d=d;o.l=shotLife;o.a=a;o.c=c||'#9fb8ff';o.gc=gc||'#5a7dff';o.deb=deb;shots.push(o)}
 function pvpHit(q,d){if(!room)return;combatHit();stealthBreak('attack');notePvpHit(q.id);const shielded=!!(q.lk?.ds||(q.lk?.combatFx&(combatFx.immune|combatFx.absorb)));
  if(!shielded)pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');
- room.emit('pvp',{to:q.id,d:Math.round(d),shieldReply:shielded}).catch(()=>{})}
+ room.emit('pvp',{to:q.id,d:Math.round(d),shieldReply:shielded,ax:Math.round(P.x),ay:Math.round(P.y)}).catch(()=>{})}
 function heal(f){const v=S.mhp*f;P.hp=Math.min(S.mhp,P.hp+v);pop(P.x,P.y-60,'+'+Math.round(v),'#7dff9a')}
 function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
 const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
@@ -1232,6 +1232,9 @@ function onPeers(ch){const now=performance.now(),seen=new Set(),connected=new Se
   }
   peers.delete(k);if(P.party){if(P.party.lead===myLab&&P.party.mem.some(x=>x.p===k)){P.party.mem=P.party.mem.filter(x=>x.p!==k);partyBroadcast();if(P.party.mem.length<=1)P.party=null}else if(P.party.lead===k){P.party=null;msg('Gruppledaren lämnade, gruppen upplöstes')}}if(P.duel&&P.duel.with===k)P.duel=null}}
 function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero)return;const q=peers.get(m.peer);if(!q||q.z!==Z.z)return;
+ /* v677: ingen träff från tomma luften — angriparens uppgivna läge och det läge vi ser måste vara inom rimlig räckvidd (max spell 500 + laggmarginal) */
+ if(Number.isFinite(d.ax)&&Number.isFinite(d.ay)&&Math.hypot(d.ax-P.x,d.ay-P.y)>900)return;
+ if(Math.hypot(q.x-P.x,q.y-P.y)>1200)return;
  if(P.duel&&!P.duel.ar&&P.duel.t0&&Date.now()-P.duel.t0>DUEL_MS)P.duel=null; /* utgången duell ger ingen grindförbi */
  const duel=P.duel&&P.duel.with===m.peer;
  /* Icke-duell: pvpOn (inkl. fristad)/fraktion/bg-grinden nedan är oförändrad. Duell är
