@@ -11,13 +11,54 @@ const shotLife=1.1;
 function shotSpeed(k){return k==='pil'?640:k==='eld'?380:k==='glaiv'?520:k==='big'?560:480}
 function shotRange(k){return 16+shotSpeed(k)*shotLife}
 function shoot(a,k,d,c,gc,deb){const sp=shotSpeed(k),o=poolGet('shots');o.x=P.x+Math.cos(a)*16;o.y=P.y-10+Math.sin(a)*16;o.vx=Math.cos(a)*sp;o.vy=Math.sin(a)*sp;o.k=k;o.d=d;o.l=shotLife;o.a=a;o.c=c||'#9fb8ff';o.gc=gc||'#5a7dff';o.deb=deb;shots.push(o)}
-function pvpHit(q,d){if(!room)return;combatHit();stealthBreak('attack');notePvpHit(q.id);const shielded=!!(q.lk?.ds||(q.lk?.combatFx&(combatFx.immune|combatFx.absorb)));
+/* PvP-motstånd (Robin 2026-12-23, del 1): full Gladiator nivå 60 = 8x78=624
+   gav 88,6 % skademinskning med gamla res/(res+80) — obligatoriskt set.
+   Ny kurva: minskning = min(38 %, res/(res+700)). Fullt set 38 % (tak),
+   hybrid 4 Gladiator (312) 30,8 %, 2 delar 18,2 %, 1 del 10 % — hybrid
+   med raidskada/liv är fullt konkurrenskraftig, Gladiator är ett val. */
+const pvpResMul=res=>1-Math.min(.38,Math.max(0,res||0)/(Math.max(0,res||0)+700));
+function pvpHit(q,d,deb){if(!room)return;combatHit();stealthBreak('attack');notePvpHit(q.id);const shielded=!!(q.lk?.ds||(q.lk?.combatFx&(combatFx.immune|combatFx.absorb)));
  if(!shielded)pop(q.x,q.y-60,Math.round(d)+'','#ffb0f0');
- room.emit('pvp',{to:q.id,d:Math.round(d),shieldReply:shielded,ax:Math.round(P.x),ay:Math.round(P.y)}).catch(()=>{})}
+ const o={to:q.id,d:Math.round(d),shieldReply:shielded,ax:Math.round(P.x),ay:Math.round(P.y)};
+ if(deb&&deb.k){o.dk=deb.k;o.dd=+deb.dd||0;o.dp=Math.round(deb.dps||0)}
+ room.emit('pvp',o).catch(()=>{})}
+/* PvP CC/DoT på spelare (Robin 2026-12-23): förut skickades ALDRIG deb till
+   peers — stun/freeze/fear/DoT landade bara på monster. Nu landar de med
+   PvP-regler hos mottagaren (avsändaren kan inte fuska längre tider):
+   - Hård CC (stun/freeze/fear): 60 % av PvE-tiden, tak stun/freeze 2,5 s
+     resp. fear 3 s före 60 % (max ~1,5-1,8 s). Gemensam diminishing
+     returns: 1:a 100 %, 2:a 50 %, 3:e 25 %, 4:e immun, fönster 15 s.
+   - Fear: springer bort från angriparen, kan inte kasta (Gudomlig
+     sköld/Isblock undantagna som vid stun).
+   - DoT (poison/burn): max 8 s, dps tak 3,5 % av mottagarens maxliv/s,
+     tickar var 0,5 s genom hurtP (försvar+PvP-motstånd+sköld gäller,
+     ingen dodge/block/parry på tickar), död räknas som PvP-död/duell.
+   - slow/silence: 70 % tid, tak 4 s resp. 2,5 s.
+   CC/DoT landar bara om träffen landade (inte vid dodge/parry/immun). */
+function applyPvPDeb(k,dd,dps,src,ax,ay){
+ if(P.dead>0||buffV('pimm')||buffV('immune')||CIN)return false;
+ const hard=k==='stun'||k==='freeze'||k==='fear';
+ if(hard){
+  const now=performance.now();let dr=P._dr;
+  if(!dr||now>dr.until){dr=P._dr={n:0,until:0}}
+  if(dr.n>=3){pop(P.x,P.y-84,'Immun (CC)','#ffe9a0');return false}
+  const f=[1,.5,.25][dr.n];dr.n++;dr.until=now+15000;
+  const cap=k==='fear'?3:2.5,t=Math.min(Math.max(0,dd||0),cap)*.6*f;
+  if(t<.15)return false;
+  P.db[k]={t,dps:0,tk:.5,pvp:1,src,fx:ax,fy:ay};
+ }else if(k==='poison'||k==='burn'){
+  const t=Math.min(Math.max(0,dd||0),8);if(t<=0)return false;
+  P.db[k]={t,dps:Math.min(Math.max(0,dps||0),S.mhp*.035),tk:.5,pvp:1,src};
+ }else if(k==='slow'||k==='silence'){
+  const t=Math.min(Math.max(0,dd||0),k==='slow'?4:2.5)*.7;if(t<.15)return false;
+  if(P.db[k]&&P.db[k].t>t)return false;
+  P.db[k]={t,dps:0,tk:.5,pvp:1,src};
+ }else return false;
+ combatHit();stealthBreak('damage');pop(P.x,P.y-84,DEBN[k]||k,DEBC[k]||'#fff');return true}
 function heal(f){const v=S.mhp*f;P.hp=Math.min(S.mhp,P.hp+v);pop(P.x,P.y-60,'+'+Math.round(v),'#7dff9a')}
 function setBuff(k,v,dur){P.buffs[k]={v,until:performance.now()+dur*1000}}
 const dmgNow=()=>S.dmg*(buffV('dmg')||1)*ABX;
-function area(r,mult,col,deb,dd,center=P){fxAdd({k:'ring',x:center.x,y:center.y,r,c:col,t:.4,m:.4});for(const m of sphMobs(center.x,center.y,r))if(!m.dead&&Math.hypot(m.x-center.x,m.y-center.y)<r+m.r&&losClear(center.x,center.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of sphPeers(center.x,center.y,r))if(enemyPeer(q)&&Math.hypot(q.x-center.x,q.y-center.y)<r&&losClear(center.x,center.y,q.x,q.y))pvpHit(q,dmgNow()*mult)}
+function area(r,mult,col,deb,dd,center=P){fxAdd({k:'ring',x:center.x,y:center.y,r,c:col,t:.4,m:.4});for(const m of sphMobs(center.x,center.y,r))if(!m.dead&&Math.hypot(m.x-center.x,m.y-center.y)<r+m.r&&losClear(center.x,center.y,m.x,m.y)){hitMob(m,dmgNow()*mult);if(deb)applyDeb(m,deb,dd,dmgNow()*.25)}for(const q of sphPeers(center.x,center.y,r))if(enemyPeer(q)&&Math.hypot(q.x-center.x,q.y-center.y)<r&&losClear(center.x,center.y,q.x,q.y))pvpHit(q,dmgNow()*mult,deb?{k:deb,dd,dps:dmgNow()*.25}:null)}
 function cs(){const c=CL[hero.cls];if(hero.cls==='druid'&&P.form===1)return Object.assign({},c,{st:'m',rng:62,cd:.55});if(hero.cls==='druid'&&P.form===2)return Object.assign({},c,{st:'m',rng:54,cd:.3});return c}
 /* Osynlighet, WoW-modellen (Robin 2026-12-14 21:15): cooldown 5 s, går inte
    att kasta i combat. Combat i världen = monster-aggro på spelaren ELLER
@@ -82,7 +123,7 @@ function stealthTick(){if(!P.stealth||P.dead>0)return;
  for(const m of mobs){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-P.x,m.y-P.y)<67){if(stealthBreak('proximity')){pop(P.x,P.y-72,'Upptäckt!','#ffd34d');m.aggro=1}return}}
  for(const q of peers.values()){if(enemyPeer(q)&&Math.hypot(q.x-P.x,q.y-P.y)<67){if(stealthBreak('proximity'))pop(P.x,P.y-72,'Upptäckt!','#ffd34d');return}}}
 function actBreak(){P.swingT=performance.now(); /* Robin 2026-12-16: ett slag i luften ger inte strid – P.lastAct sätts bara av träff (combatHit) eller skada *//* osynlighet bryts först när träffen landar (hitMob/pvpHit), inte av slag i luften */if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
-function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun)return;const c=cs();
+function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun||P.db.fear)return;const c=cs();
  /* siktad ranged-attack: aimT-markmål (som v177:s aimT-spells) — närmaste fiende vid
     siktpunkten eller längs pilens bana dit (nearAimSeg); tom siktpunkt = inget skott,
     ingen cooldown (msg 'Inget mål där'). Båge (pil) och stav (bolt) siktas likadant:
@@ -114,7 +155,7 @@ function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är t
   fxAdd({k:'beam',x1:ox,y1:oy-18,x2:P.x,y2:P.y-18,c:'#7dff6a',t:.35,m:.35})}
  else if(k==='warlock'){const d=D*2.4;fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#c77dff',t:.45,m:.45});if(t.id)pvpHit(t,d);else hitMob(t,d);heal(d*.5/S.mhp)}
  else if(k==='jagare'){for(let i=-2;i<=2;i++)shoot(P.face+i*.17,'pil',D*.9)}
- else shoot(P.face,'eld',D*2.3)}
+ else shoot(P.face,'eld',D*1.95)} /* Eldklot 2,3->1,95 (Robin 2026-12-23): AoE-explosion+brinnande mark var starkaste grundförmågan; manakostnaden är nu nivåskalad i stället för maxmana-skalad (mpCost) */
 function abList(){return abBase().map((x,i)=>{
  const ab=abMod(x,i);
  if(!ab)return ab;
@@ -134,7 +175,7 @@ function abList(){return abBase().map((x,i)=>{
 const SKILLKIND={jagare:{cone:.4,range:500},magiker:{cone:.25,range:500},dh:{cone:.5,range:200},warlock:{aimT:1,range:440},rogue:{aimT:1,range:330}};
 function abBase(){const a=[Object.assign({n:CL[hero.cls].sk,lvl:1,mp:CL[hero.cls].sc,cd:.9},SKILLKIND[hero.cls]||{})];for(const x of AB[hero.cls])a.push(x);const sp=specOf();a.push(sp?Object.assign({lvl:10,spec:1},SAB[sp.k]):{n:'Välj spec',lvl:10,t:'nospec',mp:0,cd:0});if(UT[hero.cls])a.push(UT[hero.cls]);a[0].t='basic';return a}
 function useAb(i,tg){if(!hero||P.dead>0||P.leap)return;const ab=abList()[i];if(!ab)return;const gs=ab.n==='Gudomlig sköld'||ab.n==='Isblock'; /* Robin 2026-12-12: Gudomlig sköld kastas även stunnad/fryst/tystad och rensar allt; Isblock likadant (2026-12-13) */
- if((P.db.freeze||P.db.stun)&&!gs)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
+ if((P.db.freeze||P.db.stun||P.db.fear)&&!gs)return;if(hero.lvl<ab.lvl){msg(ab.n+' låses upp på nivå '+ab.lvl);return}if(ab.t==='nospec'){msg('Välj en spec under Talanger i väskan');return}
  if(ab.t==='basic'){ABX=ab.dmx||1;try{skill(ab,tg)}finally{ABX=1}return}if(P.db.silence&&!gs){msg('Du är tystad');return}if(P.acd[i]>0&&!(ab.t==='stealth'&&P.stealth))return;if(P.mp<ab.mp){msg('Inte nog med mana');return}
  if(ab.t==='gate'){const c2=castGate();P.mp-=ab.mp;P.acd[i]=c2*S.cdm;snd('cast');return}
  let ok;ABX=1;try{ok=ab.aim?castAim(ab,tg||aimDefault(ab)):ab.aimT?castAimTarget(ab,tg):ab.cone?castCone(ab,tg||aimHome(ab)):castAb(ab)}finally{ABX=1}if(ok===false)return;P.mp-=ab.mp;P.acd[i]=ab.t==='stealth'?0:ab.cd*S.cdm;/* osynlighetens 5 s startar när den bryts (stealthBreak) */if(!ab.aim&&!ab.aimT&&!ab.cone)fxAdd({k:'decal',x:P.x,y:P.y,r:34,c:(ELC[(ICON[ab.n]||['arcane'])[0]]||ELC.arcane)[1],t:.6,m:.6,rune:1});P.swing=.3;P.swc++;snd('cast')}
@@ -144,7 +185,7 @@ function castAb(ab,tg){const mult=P.stealth?2:1,D=dmgNow()*S.abm*mult;let t;
  case 'ring':actBreak();area(ab.r,ab.m*S.abm*mult,(ELC[(ICON[ab.n]||['phys'])[0]]||ELC.phys)[1],ab.deb,ab.dd);return;
  case 'target':case 'dot':t=tg||nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);
   if(ab.hammer)justiceHammerFx(t);else fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:(typeof psBeamCol==='function'?psBeamCol(ab):ab.deb?DEBC[ab.deb]:'#ffffff'),t:.3,m:.3});
-  if(t.id){pvpHit(t,D*ab.m);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead){
+  if(t.id){pvpHit(t,D*ab.m,ab.deb?{k:ab.deb,dd:ab.dd,dps:D*ab.m*(ab.t==='dot'?.6:.25)}:null);return}if(ab.bonusDeb&&t.db&&t.db[ab.bonusDeb])hitMob(t,D*ab.m*1.5);else hitMob(t,D*(ab.t==='dot'?.4:ab.m));if(ab.deb&&!t.dead){
    const old=t.db?.[ab.deb];applyDeb(t,ab.deb,ab.dd,D*ab.m*(ab.t==='dot'?.6:.25));
    const deb=t.db?.[ab.deb];
    const tag=ab.n==='Rötter'?'root':ab.n==='Förbannelse'?'curse':ab.n==='Garrott'?'bleed':null;
@@ -283,13 +324,13 @@ function mountDaze(dd){if(!P.mounted||dd<=0||ELEM(hero.mount)||flying())return;c
  const ch=.25+Math.min(.35,dd/Math.max(1,S.mhp)*2);if(Math.random()>=ch)return;
  P.mounted=false;P.dazeImm=now+10000;P.db.dazed={t:3,dps:0,tk:.5};
  pop(P.x,P.y-84,'Dazed!','#ffd34d');msg('Dazed! Du ramlade av riddjuret');fxAdd({k:'ring',x:P.x,y:P.y-30,r:34,c:'#ffd34d',t:.6,m:.6});try{snd('hurt')}catch(e){}landSafe()}
-function hurtP(d,pvp,src){if(P.dead>0||CIN)return 0;
+function hurtP(d,pvp,src,dot){P._hurtLanded=false;if(P.dead>0||CIN)return 0;
  if(buffV('immune')){if(d>0&&!P.god)pop(P.x,P.y-54,'Immune','#ffe9a0');return 0}
- if(P.god)return 0;{const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();if(P.em)P.em=null;
- if(buffV('dodge')||Math.random()<S.dodge){fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}
+ if(P.god)return 0;if(!dot){const pm=parryMul(pvp);if(!pm)return 0;d*=pm}if(!dot&&rollImm()){const nw=performance.now();if(nw-(P._undT||0)>250){P._undT=nw;fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek!','#9fd8ff');try{snd('swing')}catch(e){}}return 0}P.lastAct=performance.now();if(P.em)P.em=null;
+ if(!dot&&(buffV('dodge')||Math.random()<S.dodge)){fxMark(P,'dodge');pop(P.x,P.y-52,'Undvek','#bfe8ff');return 0}
  combatHit();stealthBreak('damage');
- let dd=d*(1-S.def/(S.def+60))*(.85+Math.random()*.3);if(S.block&&Math.random()<S.block){dd*=.5;fxMark(P,'block');pop(P.x,P.y-64,'Blockerat','#d9d9d9')}
- if(pvp)dd*=1-S.res/(S.res+80);const dr=buffV('dr');if(dr)dd*=dr;const df=buffV('def');if(df)dd/=df;
+ let dd=d*(dot?1:(1-S.def/(S.def+60)))*(.85+Math.random()*.3); /* DoT-tickar går förbi försvar (redan takade + PvP-motstånd nedan), annars dubbelminskning = verkningslös DoT */if(!dot&&S.block&&Math.random()<S.block){dd*=.5;fxMark(P,'block');pop(P.x,P.y-64,'Blockerat','#d9d9d9')}
+ if(pvp)dd*=pvpResMul(S.res);P._hurtLanded=dd>0;const dr=buffV('dr');if(dr)dd*=dr;const df=buffV('def');if(df)dd/=df;
  const shield=buffV('absorb');
  if(shield>0&&dd>0){
   const used=Math.min(shield,dd);
@@ -1244,6 +1285,7 @@ function onPvp(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||P.dead>0||!hero
  if(!duel&&!gwOn(q)&&!laEnemy(q)){if(!pvpOn()||!q.pv)return;if(!inArena(P.x,P.y)&&!arenaZone()&&(Z.z==='bg'?!bgEnemy(q):q.fa===FA(hero.race)))return}
  const beforeHP=P.hp,beforeShield=buffV('absorb'),wasImmune=buffV('immune');
  P.unav=0; /* d.ub ignoreras helt: avsändaren får inte stänga av parering/undvik/block */const died=hurtP(Math.max(0,Math.min(800,num(d.d))),true,m.peer);P.unav=0;
+ if(!died&&P._hurtLanded&&typeof d.dk==='string')applyPvPDeb(d.dk,Math.max(0,Math.min(10,num(d.dd))),Math.max(0,Math.min(400,num(d.dp))),m.peer,num(d.ax,P.x),num(d.ay,P.y));
  if(d.shieldReply===true&&room&&num(d.d)>0){
   const loss=Math.max(0,beforeHP-P.hp);
   if(loss>0||wasImmune||beforeShield>buffV('absorb'))

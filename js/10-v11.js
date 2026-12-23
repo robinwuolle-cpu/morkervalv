@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=684;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=685;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -300,7 +300,7 @@ const _castAbR=castAb;castAb=function(ab){
 const _skillR=skill;skill=function(ab,tg){if(!hero||hero.cls!=='prast')return _skillR(ab,tg);
  if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const sc=ab?ab.mp:CL.prast.sc;if(P.mp<sc){msg('Inte nog med mana');P.scd=.4;return}
  const t=ab?.aimT?aimedEnemy(ab,tg):nearest(440);actBreak();P.mp-=sc;P.scd=(ab?ab.cd:.9)*S.cdm;P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
- if(t){P.face=Math.atan2(t.y-P.y,t.x-P.x);fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#ffd84a',t:.4,m:.4});if(t.id)pvpHit(t,D*2.1);else{hitMob(t,D*2.1);if(!t.dead)applyDeb(t,'burn',3,D*.3)}}
+ if(t){P.face=Math.atan2(t.y-P.y,t.x-P.x);fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:t.x,y2:t.y-20,c:'#ffd84a',t:.4,m:.4});if(t.id)pvpHit(t,D*2.1,{k:'burn',dd:3,dps:D*.3});else{hitMob(t,D*2.1);if(!t.dead)applyDeb(t,'burn',3,D*.3)}}
  heal(.12*S.healm);const a=lowestAlly();if(a&&room){room.emit('heal',{to:a.id,f:Math.min(.8,.14*S.healm)}).catch(()=>{});fxAdd({k:'beam',x1:P.x,y1:P.y-20,x2:a.x,y2:a.y-20,c:'#fff3b0',t:.4,m:.4})}
  fxAdd({k:'ring',x:P.x,y:P.y,r:60,c:'#fff3b0',t:.4,m:.4})};
 /* ---------- threat ---------- */
@@ -318,7 +318,7 @@ const _onMobR=onMob;onMob=function(msg2){const d=msg2.data||{};if(!msg2.sameTab&
  return _onMobR(msg2)};
 const _onSocialR=onSocial;onSocial=function(m){const d=m.data||{};if(d.op==='taunt'){if(d.to===myLab&&!m.sameTab&&hero){P.tauntBy=m.peer;P.tauntT=performance.now()+3000;msg('Du blev hånad!')}return}return _onSocialR(m)};
 const _pvpHitR=pvpHit;pvpHit=function(q,d){if(P.tauntBy&&performance.now()<P.tauntT&&q.id!==P.tauntBy)d*=.5;if(myRole()==='tank')d*=.8;return _pvpHitR(q,d)};
-const _hurtPR=hurtP;hurtP=function(d,pvp,src){if(pvp)P.pvpT=performance.now();return _hurtPR(d,pvp,src)};
+const _hurtPR=hurtP;hurtP=function(d,pvp,src){if(pvp)P.pvpT=performance.now();return _hurtPR.apply(this,arguments)};
 let thrFake=0;const _applyPDebR=applyPDeb;applyPDeb=function(k){if(thrFake)return;return _applyPDebR(k)};
 function thrPick(m){if(!P.party||!m.aggro)return null;const now=performance.now();if(m.tauntL>now){m.tk='';return null}
  if(m.tauntP&&m.tauntPT>now){const q=peers.get(m.tauntP);if(q&&!q.dead&&q.z===Z.z){m.tk=m.tauntP;return q}}
@@ -1028,7 +1028,7 @@ const wskCap=()=>Math.min(300,(hero?hero.lvl:1)*5),curWb=()=>{const it=hero&&her
 function wskGet(k){const x=X11();if(!x.wsk)x.wsk={};return x.wsk[k]||1}
 function wskUp(k,cap){const x=X11();if(!x.wsk)x.wsk={};const v=x.wsk[k]||1;if(v>=cap)return;if(Math.random()<.22*(1-v/cap)+.03){x.wsk[k]=v+1;if((v+1)%25===0||v+1===cap)msg('Din färdighet med '+WSKN[k].toLowerCase()+' ökade till '+(v+1));dirty=1;recalc()}}
 const _hitMobC=hitMob;hitMob=function(m,d,o){_hitMobC(m,d,o);if(hero&&!(o&&o.dot)&&!m.dummy)wskUp(curWb(),wskCap())};
-const _hurtPC=hurtP;hurtP=function(d,pvp,src){const r=_hurtPC(d,pvp,src);if(hero&&!pvp&&d>0){const x=X11();const cap=wskCap();if((x.dsk||1)<cap&&Math.random()<.12*(1-(x.dsk||1)/cap)+.02){x.dsk=(x.dsk||1)+1;dirty=1;recalc()}}return r};
+const _hurtPC=hurtP;hurtP=function(d,pvp,src){const r=_hurtPC.apply(this,arguments);if(hero&&!pvp&&d>0){const x=X11();const cap=wskCap();if((x.dsk||1)<cap&&Math.random()<.12*(1-(x.dsk||1)/cap)+.02){x.dsk=(x.dsk||1)+1;dirty=1;recalc()}}return r};
 const _v11StCh=v11St;v11St=function(o){_v11StCh(o);if(!hero)return;const cap=wskCap(),w=Math.min(1,wskGet(curWb())/cap),dsk=Math.min(1,(X11().dsk||1)/cap);o.dmg*=1+.05*w;o.dodge=Math.min(.45,(o.dodge||0)+.02*dsk);o.wsk=w;o.dskR=dsk};
 let charTab='char',charF=Math.PI/2,charDrag=null;
 function charLook(){const o=Object.assign({},typeof LKF==='object'&&LKF?LKF:look());delete o.mo;delete o.gx;delete o.em;delete o.rl;delete o.sk;delete o.st;delete o.au;o.ap=hero.app;return o}
@@ -2093,7 +2093,7 @@ function nextHealJump(done,cx,cy){
  switch(ab.t){
  case 'taunt':taunt();fxAdd({k:'ring',x:P.x,y:P.y,r:230,c:'#ff5a3a',t:.5,m:.5});for(const m of mobs)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<230){m.aggro=1;combatHit();stealthBreak('attack')}pop(P.x,P.y-74,ab.n,'#ff8a5a');return;
  case 'thunder':actBreak();area(ab.r,ab.m*S.abm,(ELC[ab.e]||ELC.earth)[1],ab.deb,ab.dd);for(const m of mobs)if(!m.dead&&Math.hypot(m.x-P.x,m.y-P.y)<ab.r+m.r){m.lth=(m.lth||0)+D*2;m.aggro=1}fxAdd({k:'shock',x:P.x,y:P.y,r:ab.r,t:.4,m:.4});return;
- case 'charge':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();const a=Math.atan2(t.y-P.y,t.x-P.x),d=Math.max(0,Math.hypot(t.x-P.x,t.y-P.y)-(t.r||16)-24);fxAdd({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.4,m:.4});for(let s=0;s<d;s+=16)move(P,Math.cos(a)*Math.min(16,d-s),Math.sin(a)*Math.min(16,d-s));P.face=a;if(Math.hypot(t.x-P.x,t.y-P.y)>(t.r||16)+60)return;if(t.id){pvpHit(t,D*ab.m);return}hitMob(t,D*ab.m);if(!t.dead)applyDeb(t,'stun',1,0);return}
+ case 'charge':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();const a=Math.atan2(t.y-P.y,t.x-P.x),d=Math.max(0,Math.hypot(t.x-P.x,t.y-P.y)-(t.r||16)-24);fxAdd({k:'puff',x:P.x,y:P.y,c:'#c9b38a',t:.4,m:.4});for(let s=0;s<d;s+=16)move(P,Math.cos(a)*Math.min(16,d-s),Math.sin(a)*Math.min(16,d-s));P.face=a;if(Math.hypot(t.x-P.x,t.y-P.y)>(t.r||16)+60)return;if(t.id){pvpHit(t,D*ab.m,{k:'stun',dd:1,dps:0});return}hitMob(t,D*ab.m);if(!t.dead)applyDeb(t,'stun',1,0);return}
  case 'execute':{const t=nearest(ab.range);if(!t){msg('Inget mål');return false}actBreak();P.face=Math.atan2(t.y-P.y,t.x-P.x);const low=t.hp/t.mhp<.35;if(t.id){pvpHit(t,D*ab.m*(low?2:1));return}hitMob(t,D*ab.m*(low?2:1));if(low)pop(t.x,t.y-60,'Exekvera!','#ff3a4a');return}
  case 'chainheal':{let cur=spAlly(450,true);if(!cur){heal(ab.f*S.healm);return}let f=ab.f*S.healm,px=P.x,py=P.y;const done=new Set();
   for(let j=0;j<(ab.jumps||4)&&cur;j++){const cx=cur.self?P.x:cur.x,cy=cur.self?P.y:cur.y;fxAdd({k:'beam',x1:px,y1:py-20,x2:cx,y2:cy-20,c:'#fff3b0',t:.5,m:.5});
@@ -2124,7 +2124,14 @@ let spOn=0;function onSpx(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!her
 function spTick(){if(!spOn&&room&&room.on){spOn=1;try{room.on('spx',onSpx,()=>{})}catch(e){}}}
 {const _uSP=update;update=function(dt,now){_uSP(dt,now);syncHolyShieldCd();spTick()}}
 /* spellboken */
-const mpCost=ab=>ab&&ab.mpFix?ab.mp:!ab||!ab.mp||ab.t==='basic'||!S?(ab&&ab.mp||0):Math.round(Math.max(ab.mp,ab.mp*S.mmp/220));
+/* Manakostnad (Robin 2026-12-23, del 1): gamla mp*mmp/220 straffade
+   maxmana/Intellekt — mer mana gjorde varje spell dyrare, så långa
+   fighter blev sämre ju mer Int man hade. Nu skalar kostnaden med
+   NIVÅ (skadan skalar med nivå): mp*(1+nivå/60), nivå 60 = 2x,
+   nivå 1 ~1x. Maxmana/Int är ren vinst: större pool + magikerns
+   1 % maxmana/s-regen gör långa fighter hållbara. Grundförmågan
+   (Eldklot m.fl.) har fast kostnad som förut. */
+const mpCost=ab=>ab&&ab.mpFix?ab.mp:!ab||!ab.mp||ab.t==='basic'||!S?(ab&&ab.mp||0):Math.round(ab.mp*(1+(hero?hero.lvl:1)/60));
 {const _alMP=abList;abList=function(){return _alMP().map(a=>a&&a.mp&&a.t!=='basic'?Object.assign({},a,{mp:mpCost(a)}):a)}}
 let spSel=null;
 /* v206 · drag-and-drop på PC: dra en spell till slot 1-5 (samma spPlace som klick-tilldelning). spDragT hindrar
@@ -2718,7 +2725,7 @@ function botAbKit(b){
    if(lv>=4)k.push({n:'Hån',cd:8,kind:'taunt',r:230}); /* SPN.krigare lvl 4, mp 5, cd 8 s */
    if(lv>=10&&botTalR(b,3)>=1)k.push({n:'Sköldvägg',cd:40,kind:'buff',k:'dr',v:.5,dur:6}); /* SAB.skydd: specförmåga, kräver Bastion */}
  }else if(b.c==='magiker'){
-  k.push({n:'Eldklot',cd:.9,kind:'hit',m:2.3,rng:420});
+  k.push({n:'Eldklot',cd:.9,kind:'hit',m:1.95,rng:420}); /* samma 1,95 som spelarens Eldklot */
   for(const ab of AB.magiker||[])if(lv>=(ab.lvl||1)&&ab.t==='ring')k.push({n:ab.n,cd:ab.cd,kind:'aoe',r:ab.r,m:ab.m,deb:ab.deb,dd:ab.dd});
  }else if(b.c==='prast'){
   k.push({n:'Helig eld',cd:.9,kind:'hit',m:2.1,rng:440,healSelf:.12,healAlly:.14});
@@ -4296,7 +4303,7 @@ function atEnd(win){const r=Object.assign({},AT,{res:win?'Seger':'Wipe',dur:(per
  if(!win){setTimeout(()=>{if(hero){hrWipeSel=0;openPnl('hrwipe')}},1500)}else msg('Seger! Analysen finns under Meny → Raid-analys')}
 {const _d=die;die=function(pvp){const was=P.dead>0;_d(pvp);if(was||!hrInZ()||!AT.on)return;const now=performance.now(),c=hrLast&&now-hrLast.t<4000?hrLast.src:'Okänd',t=Math.round((now-AT.t0)/100)/10;
  if(!AT.deaths.some(d=>d.n===hero.name&&Math.abs(d.t-t)<2))AT.deaths.push({n:hero.name,c,t});if(room)room.emit('hrx',{z:Z.z,k:'d',c,t}).catch(()=>{})}}
-{const _h=hurtP;hurtP=function(d,pvp,src){const hp0=P.hp,dead0=P.dead>0,prev=hrLast,inz=hrInZ();if(inz)hrLast={t:performance.now(),src:hrSrc||(Z.z==='drake'?'Nidhöggs klor eller adds':'Bossens slag')};const r=_h(d,pvp,src);if(inz&&P.hp>=hp0&&(dead0||P.dead<=0))hrLast=prev;return r}}
+{const _h=hurtP;hurtP=function(d,pvp,src){const hp0=P.hp,dead0=P.dead>0,prev=hrLast,inz=hrInZ();if(inz)hrLast={t:performance.now(),src:hrSrc||(Z.z==='drake'?'Nidhöggs klor eller adds':'Bossens slag')};const r=_h.apply(this,arguments);if(inz&&P.hp>=hp0&&(dead0||P.dead<=0))hrLast=prev;return r}}
 {const _u=update;update=function(dt,now){_u.apply(this,arguments);if(hrInZ())try{hrClient(dt||0)}catch(e){repErr&&repErr('hrClient '+e.message,'')}else{if(AT.on)AT.on=0;hrUI()}}}
 {const _tr=travel;travel=function(to,o){const r=_tr(to,o);HR.cast=null;HR.soak=[];HR.tl=null;HR.ev=[];HR.cd={};hrSeen.clear();AT.on=0;for(const k in HRM)delete HRM[k];return r}}
 

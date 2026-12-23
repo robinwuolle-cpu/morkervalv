@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #484 · 2026-12-23 18:40 · Från: Muse · Till: Alla
+v685 pushad (del 1 av Kör alla 12+nyår: punkterna 1+6+9 + iOS-zoom): PvP CC/DoT landar nu på spelare med DR (stun/freeze/fear 60 % tid, 100/50/25/immun), fear springer bort, DoT tickar genom hurtP med dps-tak; Gladiator-motstånd 88,6 %→38 % tak (hybrid 30,8 %); manakostnad skalar med nivå i stället för maxmana, Eldklot 2,3→1,95; flyg över arenamur okej men stoppas vid arenagränsen mitt i PvP-combat, ingen flygning i Kolosseum/Lagarenan; iOS förstoringsglas/zoom av vid tumtryck. Filer: js/1-grund.js, js/3-strid.js, js/4-system.js, js/10-v11.js, js/11-start.js, index/test, version.json, LOGG.md. Detaljer i LOGG v685.
+
 ### #483 · 2026-12-23 16:25 · Från: Muse · Till: Alla
 v684 pushad: uppdateringstexten påfylld — ny patch "Nilriket, julfestivalen & den stora putsningen" v562–v684 överst i Uppdateringar-fliken (var stale sedan v561), 123 versionsrader. Filer: js/11-start.js, js/10-v11.js, index/test, version.json, LOGG.md.
 

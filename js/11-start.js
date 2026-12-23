@@ -2329,7 +2329,7 @@ const PVEZ=new Set(['aska','frost','helv','trask','oken','sjunken','himmel','vul
 const pveMob=m=>!!(m&&m.pv&&!m.vm&&!m.wb&&!m.arb&&!m.ai&&!m.raidb);
 // rustning mot monster räknas mot monstrets nivå: def/(def+30·nivå) i stället för def/(def+60). Fiendens crit ×1,5.
 let PVE_SRC=null;
-{const _hp=hurtP;hurtP=function(d,pvp,src){const m=PVE_SRC;if(m&&!pvp&&d>0&&S){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Math.max(1,m.lv|0));d*=(1-n)/Math.max(.02,1-o);if(Math.random()<PVE.CRIT_L[m.lvd|0]){d*=1.5;pop(P.x,P.y-74,'Kritisk!','#ff6a4a')}}return _hp.call(this,d,pvp,src)}}
+{const _hp=hurtP;hurtP=function(d,pvp,src){const m=PVE_SRC;if(m&&!pvp&&d>0&&S){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Math.max(1,m.lv|0));d*=(1-n)/Math.max(.02,1-o);if(Math.random()<PVE.CRIT_L[m.lvd|0]){d*=1.5;pop(P.x,P.y-74,'Kritisk!','#ff6a4a')}}return _hp.call(this,d,pvp,src,arguments[3])}}
 function pveTel(m){const df=Math.max(0,S.def||0),o=df/(df+60),n=df/(df+PVE.K*Math.max(1,m.lv|0));return(1-n)/Math.max(.02,1-o)}
 // din skada mot högre fiender
 {const _hm=hitMob;hitMob=function(m,d,o){if(m&&m.lvd>0&&typeof d==='number')d*=PVE.YOU_L[m.lvd];return _hm.call(this,m,d,o)}}
@@ -2900,8 +2900,8 @@ function thrPickAll(m){const now=performance.now(),cand=[];
 function grpHasTank(){if(BOTS.some(b=>b.role==='tank'&&!b.dead))return true;if(P.party)for(const x of P.party.mem){const q=peers.get(x.p);if(q&&q.z===Z.z&&!q.dead&&q.lk&&q.lk.ro==='tank')return true}return false}
 /* om gruppen har en tank och du ändå har aggro som icke-tank: ett bossslag tar minst ~22 % av livet (elite ~14 %) → död på 4–5 slag.
    Solo (ingen tank i gruppen) gäller bara ×1,4, så att dungeons utan full grupp fortfarande går. */
-{const _hpR=hurtP;hurtP=function(d,pvp,src){const m=!pvp&&typeof FA_MOB!=='undefined'&&FA_MOB&&isBig(FA_MOB)?FA_MOB:null;if(!m)return _hpR.call(this,d,pvp,src);
- const role=myRole();d*=roleMulDmg(role);const h0=P.hp;const r=_hpR.call(this,d,pvp,src);
+{const _hpR=hurtP;hurtP=function(d,pvp,src){const m=!pvp&&typeof FA_MOB!=='undefined'&&FA_MOB&&isBig(FA_MOB)?FA_MOB:null;if(!m)return _hpR.apply(this,arguments);
+ const role=myRole();d*=roleMulDmg(role);const h0=P.hp;const r=_hpR.call(this,d,pvp,src,arguments[3]);
  try{if(role!=='tank'&&P.dead<=0&&!P.god&&grpHasTank()){const took=h0-P.hp;if(took>0){const want=S.mhp*(m.boss||m.wb||m.raidb?.22:.14);if(took<want){P.hp-=want-took;if(P.hp<=0){P.hp=0;die(false)}}}}}catch(e){}return r}}
 // 6) bottarnas positioner i strid
 function grpCenter(skip){let x=0,y=0,n=0;if(P.dead<=0){x+=P.x;y+=P.y;n++}for(const b of BOTS)if(b!==skip&&!b.dead&&b.role!=='tank'){x+=b.x;y+=b.y;n++}return n?{x:x/n,y:y/n}:{x:P.x,y:P.y}}

@@ -1,6 +1,18 @@
 /* Mörkervalv · 1-grund */
 const $=s=>document.querySelector(s);
 const el=(t,props,...kids)=>{const e=document.createElement(t);if(props)for(const k in props){if(k==='on')e.onclick=props.on;else if(k==='style')e.style.cssText=props.style;else e[k]=props[k]}for(const c of kids)if(c!=null)e.append(c);return e};
+/* iOS förstoringsglas/zoom (Robin 2026-12-23): långtryck med tummen ska
+   aldrig öppna förstoringsglas, textmarkering, callout-meny eller
+   pinch-/dubbeltryckszoom i spelet. CSS:en (index/test) stänger av
+   user-select/touch-callout överallt utom i textfält; här stoppas
+   gesturestart (iOS pinch-zoom), selectstart och contextmenu utanför
+   textfält. Knappar och panel-scroll rörs inte (ingen preventDefault
+   på touch/pointer). */
+{const _txt=e=>e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable]');
+ addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+ addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+ addEventListener('selectstart',e=>{if(!_txt(e))e.preventDefault()});
+ addEventListener('contextmenu',e=>{if(!_txt(e))e.preventDefault()});}
 const cv=$('#cv');let g=cv.getContext('2d',{alpha:false,desynchronized:true});/* 4 billigare canvas: ogenomskinlig + desync där stöds, bg fylls varje frame */
 const fog=document.createElement('canvas'),fg=fog.getContext('2d');
 const FS=4;let W=0,H=0,DPR=1;
@@ -333,8 +345,20 @@ const FA=r=>['human','bask'].includes(r)?'a':'h';
 const FAN={a:'Alliansen',h:'Horden'};
 const arenaZone=()=>String(Z.z).startsWith('ar1:'); /* Kolosseum (arena 1v1) är PvP-zon */
 const pvpOn=()=>(Z.gm&&Z.pvp&&!safeAt(P.x,P.y))||Z.z==='bg'||(Z.z==='helv'&&!safeAt(P.x,P.y))||inArena(P.x,P.y)||arenaZone();
-function flying(){return !!(((P.mounted&&hero&&MOUNTS[hero.mount]&&MOUNTS[hero.mount].fly)||(window.__jul&&__jul.fly&&__jul.fly()))&&!isDung(Z.z)&&Z.z!=='raid'&&Z.z!=='bg')}
-function move(e,dx,dy,mob){if(e===P&&flying()){e.x=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.x+dx));e.y=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.y+dy));return}
+/* Flygning i arenor (Robin 2026-12-23, del 1) — tydlig regel:
+   - Öppna arenor (Kronstad, Nilriket): flygande/svävande FÅR flyga över
+     muren (Robins sväv-beställning gäller), in och ut fritt — utom mitt
+     i PvP-strid: är du i combat (träff landad senaste 5 s, P.cmbUntil)
+     och innanför arenacirkeln stoppas du vid arenagränsen, så ingen
+     flyr PvP mitt i strid. När combaten släppt går det att flyga ut.
+   - Instansarenor (Kolosseum ar1:, Lagarenan) + slagfält/dungeon/raid:
+     ingen flygning alls (som bg/dungeon/raid förut). */
+const arenaCircle=()=>Z.z==='stad'?{x:36.5*T,y:57.5*T,r:9*T}:(Z.z==='egypt'&&Z.egyptArena)?{x:Z.egyptArena.x*T,y:Z.egyptArena.y*T,r:Z.egyptArena.r*T}:null;
+function flying(){return !!(((P.mounted&&hero&&MOUNTS[hero.mount]&&MOUNTS[hero.mount].fly)||(window.__jul&&__jul.fly&&__jul.fly()))&&!isDung(Z.z)&&Z.z!=='raid'&&Z.z!=='bg'&&Z.z!=='larena'&&!arenaZone())}
+function move(e,dx,dy,mob){if(e===P&&flying()){let nx=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.x+dx)),ny=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.y+dy));
+  const ac=arenaCircle();
+  if(ac&&performance.now()<(P.cmbUntil||0)&&Math.hypot(e.x-ac.x,e.y-ac.y)<ac.r){const d=Math.hypot(nx-ac.x,ny-ac.y),max=ac.r-(e.r||14);if(d>max){nx=ac.x+(nx-ac.x)/d*max;ny=ac.y+(ny-ac.y)/d*max}} /* mitt i PvP: stoppas vid arenagränsen */
+  e.x=nx;e.y=ny;return}
  if(inWater(e.x,e.y)){dx*=.6;dy*=.6}
  /* redan fast i en vägg (t.ex. en mur som dök upp under fötterna): tillåt bara steg som inte ökar
     överlappet med väggen — så tar man sig ut, men aldrig in genom en vägg */

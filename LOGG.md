@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Del 1 Kör alla 12+nyår: PvP CC/DoT/Gladiator-motstånd, Mana Mage/Eldklot, flyggräns i arenor + iOS förstoringsglas/zoom-fix | js/1-grund.js, js/2-regler.js, js/3-strid.js, js/10-v11.js, js/peer-spells.js, js/duel.js, js/nilriket.js, index.html, test.html | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v685 · 2026-12-23 · Muse
+**Kategori:** Balans, Strid, Buggfix
+**Ändringar:** Del 1 av Robins "Kör alla 12 + nyår" (punkterna 1, 6, 9) + iOS-zoomfix. (1) PvP CC/DoT landar nu på spelare — förut skickades deb aldrig till peers, bara skada: hård CC (stun/freeze/fear) 60 % av PvE-tiden med tak ~1,5–1,8 s och gemensam diminishing returns (100/50/25 %/immun, 15 s fönster), fear springer bort från angriparen och blockerar kast, DoT (poison/burn) max 8 s och dps-tak 3,5 % av mottagarens maxliv/s och tickar var 0,5 s genom hurtP (PvP-motstånd/sköld/duell/PvP-död gäller, ingen dodge/block på tickar, tickar går förbi försvar så de inte dubbelminskas), slow/silence 70 % tid. CC/DoT landar bara om träffen landade. Gladiator-motståndet: fullt set nivå 60 (624) gav 88,6 % minskning — ny kurva min(38 %, res/(res+700)): fullt 38 %, hybrid 4 delar 30,8 %, 2 delar 18,2 % — hybrid konkurrenskraftig, setet inte längre obligatoriskt. (6) Mana: kostnaden skalar nu med nivå (mp×(1+nivå/60)) i stället för maxmana (mp×mmp/220 straffade Intellekt i långa fighter); maxmana är ren vinst med magikerns 1 %-regen. Eldklot 2,3→1,95 (även följarboten). (9) Flygning i arenor, tydlig regel: öppna arenor (Kronstad/Nilriket) får flygas över muren in/ut fritt, men mitt i PvP-combat (träff senaste 5 s) stoppas man vid arenagränsen så ingen flyr striden; instansarenor (Kolosseum/Lagarenan) ingen flygning alls. iOS: förstoringsglas/zoom vid tumtryck av — user-select/touch-callout av överallt utom textfält, touch-action manipulation på knappar, gesturestart/selectstart/contextmenu stoppas utanför textfält; knappar och panel-scroll orörda.
+**Att veta:** Probe headless mobil 390×844: motstånd 38/30,8/18,2/10 %, stun 1,5 s → freeze 0,75 s → fear 0,45 s → 4:e immun, fear sprang 185 px bort från angriparen, DoT-tak 44 dps och 70 HP på 2,2 s tickar, manakostnad 36 på nivå 60 oavsett 4× maxmana (18 på nivå 1), Eldklot 601 = 1,95×308, flyg clampad 418<432 i combat och fri 1418 utan, Lagarenan flying=false, user-select none + input text + gesturestart/selectstart preventDefault, inga sidfel, node --check OK. Riktig multiplayer (två klienter CC/DoT) och iPhone-tumtryck återstår — ladda om och testa. Pages släpar vid push.
+**Filer:** js/1-grund.js, js/3-strid.js, js/4-system.js, js/10-v11.js (BUILD 685), js/11-start.js (hurtP-wrapperar skickar vidare dot-flaggan), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v684 · 2026-12-23 · Muse
 **Kategori:** UI

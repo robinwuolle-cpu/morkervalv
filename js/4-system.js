@@ -43,19 +43,23 @@ function update(dt,now){/* padPoll får aldrig döda hela updaten: ett udda/fela
  P.cd-=dt;P.scd-=dt;P.swing-=dt;P.spin-=dt;P.hurt-=dt;P.lock-=dt;portalCd-=dt;for(let i=0;i<5;i++)P.acd[i]-=dt;
  if((P.bE&&now>P.bE)||(P.bF&&now>P.bF)){if(now>P.bE)P.bE=0;if(now>P.bF)P.bF=0;recalc()}
  if(hero.food&&hero.food.until<Date.now()){hero.food=null;recalc()}
- for(const k in P.db){const e=P.db[k];e.t-=dt;if(e.dps&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;combatHit();stealthBreak('damage');P.hp-=e.dps*.5;pop(P.x+(Math.random()-.5)*20,P.y-50,'-'+Math.round(e.dps*.5)+' HP','#ff3a3a');if(P.hp<=0){die(false);break}}}if(e.t<=0)delete P.db[k]}
+ for(const k in P.db){const e=P.db[k];e.t-=dt;if(e.dps&&P.dead<=0){e.tk-=dt;if(e.tk<=0){e.tk=.5;combatHit();stealthBreak('damage');
+   if(e.pvp){hurtP(e.dps*.5,true,e.src,true);if(P.dead>0)break} /* PvP-DoT tickar genom hurtP: motstånd/sköld/duell/PvP-död gäller */
+   else{P.hp-=e.dps*.5;pop(P.x+(Math.random()-.5)*20,P.y-50,'-'+Math.round(e.dps*.5)+' HP','#ff3a3a');if(P.hp<=0){die(false);break}}}}if(e.t<=0)delete P.db[k]}
  if(P.hot&&P.dead<=0){P.hot.t-=dt;P.hp=Math.min(S.mhp,P.hp+S.mhp*P.hot.f*dt);if(P.hot.t<=0)P.hot=null}
  if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn()}
  else{
   let mx=0,my=0;if(joy){mx=joy.dx/56;my=joy.dy/56}
   if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;
   /* CIN (bossintro) låser gången medan den visas */
-  if(P.auto){if(Math.hypot(mx,my)>.25)autoCancel();else{const ad=autoStep();if(ad){mx=ad[0];my=ad[1]}}}if(CIN){mx=0;my=0}const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
+  if(P.auto){if(Math.hypot(mx,my)>.25)autoCancel();else{const ad=autoStep();if(ad){mx=ad[0];my=ad[1]}}}if(CIN){mx=0;my=0}
+  if(P.db.fear&&P.dead<=0&&!CIN){const fx=P.db.fear.fx!=null?P.db.fear.fx:P.x-1,fy=P.db.fear.fy!=null?P.db.fear.fy:P.y;let dx=P.x-fx,dy=P.y-fy;const dl=Math.hypot(dx,dy)||1;mx=dx/dl;my=dy/dl} /* fear: springer bort från angriparen */
+  const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
   /* säkerhet mot fastfrysning: frys/bedövning får stoppa dig en stund, aldrig för alltid — håller du inmatningen i över ~3,5 s trots låsningen bryts den (skydd mot kedje-frys när monster anfaller om och om igen) */
   if((P.db.freeze||P.db.stun)&&l>.12){P._ccT=(P._ccT||0)+dt;if(P._ccT>3.5){delete P.db.freeze;delete P.db.stun;P._ccT=0}}else P._ccT=0;
   const fly=flying();
   if(P.skid){const k=P.skid;k.t-=dt;const v=k.v*Math.max(0,k.t/k.m),ox=P.x,oy=P.y;move(P,Math.cos(k.a)*v*dt,Math.sin(k.a)*v*dt);if(Math.hypot(P.x-ox,P.y-oy)<.05){P.skid=null;P.runT=0}P.dustT-=dt;if(P.dustT<=0){P.dustT=.04;const Ls=Math.cos(P.face)<0?-1:1,hx=P.x-Ls*18*Math.min(1,Math.abs(Math.cos(P.face))*1.4+.15);fxAdd({k:'dust',x:P.x+Math.cos(k.a)*10+(Math.random()-.5)*8,y:P.y+2,t:.55,m:.55},{k:'dust',x:hx+(Math.random()-.5)*4,y:P.y+1,t:.45,m:.45});emit(hx,P.y-1,2,{e:'earth',sp:70,life:.3,size:3})}if(k.t<=0){P.skid=null;P.runT=0;if(l>.12)P.face=Math.atan2(my,mx)}}
-  else if(l>.45&&!fly&&!P.mounted&&!P.leap&&!P.roll&&!P.db.freeze&&!P.db.stun&&(P.runT||0)>.25&&now-(P.lastMv||0)<450&&Math.abs(angDiff(Math.atan2(my,mx),P.mvA||0))>2&&!blocked(P.x+Math.cos(P.mvA)*24,P.y+Math.sin(P.mvA)*24,P.r)){P.skid={t:.42,m:.42,a:P.mvA,v:185*S.spd*.95};P.runT=0;P.face=P.mvA;snd('swing')}
+  else if(l>.45&&!fly&&!P.mounted&&!P.leap&&!P.roll&&!P.db.freeze&&!P.db.stun&&!P.db.fear&&(P.runT||0)>.25&&now-(P.lastMv||0)<450&&Math.abs(angDiff(Math.atan2(my,mx),P.mvA||0))>2&&!blocked(P.x+Math.cos(P.mvA)*24,P.y+Math.sin(P.mvA)*24,P.r)){P.skid={t:.42,m:.42,a:P.mvA,v:185*S.spd*.95};P.runT=0;P.face=P.mvA;snd('swing')}
   if(!P.skid&&l<=.12&&now-(P.lastMv||0)>450)P.runT=0;
   if(!P.skid&&!P.roll&&l>.12&&!P.db.freeze&&!P.db.stun&&!P.leap&&!P.boat){if(l>.45){P.runT=(P.runT||0)+dt;P.mvA=Math.atan2(my,mx);P.lastMv=now}const wth=weather();const spd=185*(P.mounted?(fly?1.9:1.6)*(1+.06*(hero.mtl|0)):1)*(P.rollSpd&&performance.now()<P.rollSpd?1.7:1)*(P.form===2?1.15:1)*S.spd*(P.db.slow?.6:1)*(P.db.dazed?.5:1)*(P.stealth&&!P.mounted?.8:1)*(wth&&wth.storm?.9:1);P.dustT-=dt;if(P.mounted&&!fly&&P.dustT<=0){P.dustT=.06;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*22+(Math.random()-.5)*10,y:P.y+2,t:.6,m:.6})}else if(!P.mounted&&!fly&&P.dustT<=0){P.dustT=.17;fxAdd({k:'dust',x:P.x-Math.cos(P.face)*8+(Math.random()-.5)*6,y:P.y+2,t:.45,m:.45})}
    move(P,mx*spd*dt,my*spd*dt);if(P.lock<=0)P.face=Math.atan2(my,mx);P.walk+=dt*11*Math.min(1,l);if(P.em&&P.em.k!=='dans'||P.em&&now-P.em.t>4000)P.em=null}
@@ -86,7 +90,7 @@ if(P.dead<=0&&!flying())for(const m of sphMobsOnly(P.x,P.y,P.r,24)){if(m.dead||m
   if(s.rm){if(!hit)for(const m of sphMobsOnly(s.x,s.y+12,6,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+6){hit=1;break}if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45,rm:1});if(typeof eldMark==='function')eldMark(s.x,s.y,0)}else emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5})}continue}
   if(hit&&s.k!=='eld')emit(s.x,s.y,8,{e:shotEl(s)||'phys',sp:120,life:.3,size:5});
   if(!hit)for(const m of sphMobs(s.x,s.y+12,8,32)){if(!m.dead&&Math.hypot(m.x-s.x,m.y-12-s.y)<m.r+8){hit=1;if(s.k!=='eld'){hitMob(m,s.d);if(s.deb&&!m.dead)applyDeb(m,s.deb.k,s.deb.dd,s.deb.dps)}break}}
-  if(!hit)for(const q of sphPeers(s.x,s.y+20,20,32)){if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-20-s.y)<20){hit=1;if(s.k!=='eld')pvpHit(q,s.d*(.85+Math.random()*.3));break}}
+  if(!hit)for(const q of sphPeers(s.x,s.y+20,20,32)){if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-20-s.y)<20){hit=1;if(s.k!=='eld')pvpHit(q,s.d*(.85+Math.random()*.3),s.deb);break}}
   if(hit||s.l<=0){s.l=-1;if(s.k==='eld'){fxAdd({k:'boom',x:s.x,y:s.y,r:95,t:.45,m:.45});if(typeof eldMark==='function')eldMark(s.x,s.y,1);for(const m of sphMobs(s.x,s.y,95,32))if(!m.dead&&Math.hypot(m.x-s.x,m.y-s.y)<95+m.r&&losClear(s.x,s.y,m.x,m.y))hitMob(m,s.d);for(const q of sphPeers(s.x,s.y,95,32))if(enemyPeer(q)&&Math.hypot(q.x-s.x,q.y-s.y)<95&&losClear(s.x,s.y,q.x,q.y))pvpHit(q,s.d)}}
   else if((s.k==='eld'||s.k==='big')&&Math.random()<.5)fxAdd({k:'ember',x:s.x,y:s.y,t:.4,m:.4})}
  poolSweep('shots',shots,s=>s.l>0);mobs=mobs.filter(m=>!m.dead);
