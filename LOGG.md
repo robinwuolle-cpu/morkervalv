@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | 20 designer axlar/sköld/rustning (ikoner+buren 18 vinklar) | js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js | 2026-12-23 |
 
 
 ## Att göra (från Robin)
