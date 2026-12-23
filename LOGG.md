@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | PvP/PvE-buildknapp (spec/förmågor/talanger/träd) | js/buildknapp.js, js/10-v11.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v678 · 2026-12-23 · Muse
+**Kategori:** UI, Balans
+**Ändringar:** PvP/PvE-buildknapp (Robin: "gör så man bara kan välja typ PvP/PvE build som alternativ så ändrar den om allting"): knapparna ⚔️ PvE / 🛡️ PvP överst i väskan, spellboken och mästarträdet ställer om ALLTING till klassens meta-build i ett tryck — specialisering, förmågor på knapparna (meta-barerna), talanger (PvE skada först, PvP uthållighet före precision), statpoäng (PvE allt i huvudstat, PvP 70 % huvudstat + 30 % uthållighet), förmågeträd (poängen på knappförmågornas starkaste noder) och mästarträd (PvE Kraft 40 + Precision 20, PvP Livskraft 40 + Kraft 20). Tank/healer behåller rollen med egen variant. Gratis, men går inte i combat. Valet sparas på hjälten (hero.build, fixHero) och visas med ✓. Ny modul js/buildknapp.js. Bonusfix: spellboken trunkerade bort sista förmågan för rogue/warlock (Adrenalin/Helvetesbrand syntes aldrig) — hela SPN-listan tas nu med.
+**Att veta:** Probe headless mock: alla 9 klasser × PvE/PvP på nivå 60 (spec/bar/talanger 11/11, förmågeträd 59/59, mästarträd 60, inga låsta förmågor på knapparna), tank/heal-varianter behåller roll, nivå 12 får bara upplåsta förmågor, build-valet överlever fixHero-rundtur, mobilskärmbild på talangfliken med knapparna granskad, inga sidfel, node --check OK. Robins iPhone-test återstår.
+**Filer:** js/buildknapp.js, js/10-v11.js (BUILD 678), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v677 · 2026-12-23 · Muse
 **Kategori:** Nätverk, UI, Grafik 2D, Buggfix
