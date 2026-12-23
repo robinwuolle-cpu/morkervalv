@@ -400,7 +400,7 @@ function drawChatGear(wb,wr,lk,c,so,stc,tm,stow=null){
   if(wb==='Båge')g.rotate(Math.PI/2);
   if(!lk.nw)h2weapon(wb,wr,lk,tm,c,null);
   g.restore();
-  if(lk.d2!=null&&wb==='Dolk'&&!lk.nw){g.save();g.translate(4,-30);g.rotate(-.79);g.scale(-.72,.72);h2weapon('Dolk',Math.max(0,lk.d2-1),{...lk,wf:lk.d2f},tm,c,null);g.restore();}
+  if(lk.d2!=null&&wb==='Dolk'&&!lk.nw){g.save();g.translate(4,-30);g.rotate(-.79);g.scale(-.72,.72);h2weapon('Dolk',Math.max(0,lk.d2-1),{...lk,wf:lk.d2f,wv:lk.d2v},tm,c,null);g.restore();}
   return;
  }
  g.save();g.translate(13-24*lift,-9-19*lift);
@@ -718,6 +718,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
    const cuff=[x+(kx-x)*.55,y+(ky-y)*.55];
    GW(32);h2cap(cuff,[x,y],4.6,far?shadeC(bootc,-.25):bootc,gearFlash);
    g.fillStyle=gearFlash||shadeC(bootc,.3);g.save();g.translate(cuff[0],cuff[1]);g.rotate(Math.atan2(y-ky,x-kx)-Math.PI/2);g.fillRect(-2.3,-.75,4.6,1.5);if(platePalette){g.fillStyle=platePalette[1];g.fillRect(-2.3,-.4,4.6,.8);}g.restore();
+   if(lk.b!=null&&typeof cbDesignOrn==='function'&&typeof lkDesign==='function')
+    cbDesignOrn(lkDesign(lk,'stovlar',null,lk.b),cuff[0],cuff[1]+2.5,.5,lk.b>=1?RAR[lk.b].c:'#e2b04d',gearFlash);
   }
   /* Fot rakt fram/bak: förkorta längs tåriktningen och dra tillbaka
      mot hälen, annars försvinner stöveln upp under kjolen bakifrån
@@ -905,6 +907,8 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   if(lk.hd||lk.a==='Pansar'){
    const cuff=[ex+(x-ex)*.45,ey+(y-ey)*.45];
    h2cap(cuff,[x,y],5.3,shadeC(color,-.15),gearFlash);
+   if(lk.hd&&typeof cbDesignOrn==='function'&&typeof lkDesign==='function')
+    cbDesignOrn(lkDesign(lk,'handskar',lk.hd,lk.hdr),cuff[0],cuff[1],.5,lk.hdr>=1?RAR[lk.hdr].c:'#e2b04d',gearFlash);
   }
   g.save();g.translate(x,y);g.rotate(Math.atan2(y-ey,x-ex));
   g.beginPath();g.ellipse(lk.hd?.65:0,0,lk.hd?3.65:3.55,lk.hd?3.05:2.85,0,0,7);fs(gearFlash||color,1.1);
@@ -1002,12 +1006,12 @@ function drawHero(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){const c=CL[cls]
   const bowDraw=ranged&&att?(p<.18?1:Math.max(0,1-(p-.18)*6)):0;
   // Idle north: the body fully occludes the held sword; reveal smoothly on turning.
   if(!mv&&!att&&!spell&&!special&&!sk&&!lk.pb&&!mounted&&!em&&!(spin>0)&&depth<0)g.globalAlpha*=poseEase((depth+0.995)/0.12);
-  h2weapon(left?'Dolk':wb,left?wr2:wr,left?{...lk,wf:lk.d2f}:lk,tm,c,gearFlash,bowDraw);
+  h2weapon(left?'Dolk':wb,left?wr2:wr,left?{...lk,wf:lk.d2f,wv:lk.d2v}:lk,tm,c,gearFlash,bowDraw);
   g.restore();
  }
  if(GX)gxTool(GX,hx2,hy2,a2*ka,tm,gph,lk,GX0);
  };
- const backEquipment=()=>{if(phone||stow<.5)return;/* inga vapen i mobilposen (Robin 07:54): tacker ridning (stow=1) och stow-blendens avklingning nar posen startar */const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(dual){g.save();g.translate(bx+dx*.55,-36);g.rotate(Math.atan2(dy,-dx)-sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon('Dolk',wr2,{...lk,wf:lk.d2f},tm,c,gearFlash);g.restore();}if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*(hs===1&&depth<0?.52:.74)*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
+ const backEquipment=()=>{if(phone||stow<.5)return;/* inga vapen i mobilposen (Robin 07:54): tacker ridning (stow=1) och stow-blendens avklingning nar posen startar */const bx=-sv*9,dx=L*depth*21,dy=27,sway=mv?Math.sin(ph)*.035:0;g.save();g.translate(bx-dx*.55,-36);g.rotate(Math.atan2(dy,dx)+sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon(wb,wr,lk,tm,c,gearFlash);g.restore();if(dual){g.save();g.translate(bx+dx*.55,-36);g.rotate(Math.atan2(dy,-dx)-sway);g.scale(Math.hypot(dx,dy)/35,.78);h2weapon('Dolk',wr2,{...lk,wf:lk.d2f,wv:lk.d2v},tm,c,gearFlash);g.restore();}if(lk.sh){g.save();g.translate(bx,-26.5);g.rotate(sway);g.scale(L*(hs===1&&depth<0?.52:.74)*Math.max(.12,Math.abs(depth)),.74);drawEquipmentShield(lk,so,stc,c.col,tm,-1,gearFlash);g.restore();}};
  /* Ryggutrustning (Robin 2026-12-13): när vapen/sköld sitter på ryggen ritas BÅDA
     armarna före torson — framifrån täcker bröstet armen (bara delen utanför
     silhuetten syns), bakifrån ritas ryggutrustningen efter torso+armar så skölden

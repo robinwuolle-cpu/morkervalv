@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Del 2 av Kör alla: (3) 20 designer vapen/handskar/stövlar (ikon+buren 18 vinklar, syns för andra) + (4) barber-overflow + sista menysvep alla paneler mobil stående/liggande+PC | js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/ui-fantasy.js, index.html, test.html, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v686 · 2026-12-23 · Muse
+**Kategori:** Grafik 2D, UI, Buggfix
+**Ändringar:** Del 2 av Robins "Kör alla" (punkterna 3+4). (3) 20 designer (samma teman Klassisk–Stjärna som hjälm/axlar/sköld/rustning) nu även för vapen, andra dolken, handskar och stövlar: deterministiskt ur namn+bas+rarity (designOf), transmog styr designen, namngivna föremål har fast design (Gravsång=Ben, Nattens tand/tvilling=Halvmåne, Själsgreppet=Öga, Blodklorna/Askans=Flamma, Isvävarens/Snöstormens=Is, Skuggsteg=Halvmåne m.fl.). lk får wv/d2v/hdv/bv, fixLook klämmer 0–19, gamla peers utan fälten får deterministisk fallback, hero-sprite-cachen nycklar på nya fälten. Ornament på ikonen (alla baser: Svärd/Yxa/Klubba/Dolk/Båge/Stav/Glaiv, Handskar/Klor, Stövlar/Kängor) och buren i alla figurvägar (huvudfigur, bottar, gamla figuren, ryggstuvat vapen, dual-dolk, chatgear/preview) i alla 18 vinklar. (4) Barberaren: liggande var panelen tom utom flikar/Spara — pagineringen la barbMain på sida 2 trots SKIP; SKIP-paneler (barber/trade/login/pinv) pagineras aldrig nu, raderna krymper (grid-auto-rows minmax(0,1fr)) och kompakt låg-höjd-CSS gör att allt ryms utan scroll. Stående klipptes Avbryt utanför panelen — toppbaren i två rader (flikar, Spara/Avbryt) och pick-namn får bryta rad i stället för att trunkeras. Menysvep alla 90 paneler + alla flikar i stående 390×844, liggande 844×390 och PC 1280×800 hittade och fixade: smedjans Legendariskt-rutnät klipptes oåtkomligt (kartans :has(>canvas)-regel träffade ving-canvasen: overflow hidden + rutnätet 1 kolumn; regeln scopad till kartan via .uiMapMain), rutnät pagineras per rad (.grid i LISTSEL) och sidreserv 54→44 så första sidan inte blir gles, Valvväktarens LI-knappar klipptes ("Start", "Öppn rift" — flex:none + nowrap, textdiv min-width:0), kart-canvasen stack ut 12 px stående (mapFit räknar nu padding och körs även stående).
+**Att veta:** Headless: ikonark 20×3 + alla baser ×4 designer och buren-ark 20 fram/profil/bak + numrerade 18 vinklar (design 1 Horn, 16 Flamma) granskade cell för cell — ornament följer vapen/hand/fot, syns bakifrån, båg-ikonen flyttad till greppet efter arkgranskning. look/fixLook-rundresa wv/d2v/hdv/bv, klampning 99→19/−3→0, transmog-design = bas+rarity, fördelning 2000 namn/plats min 71 max 122 per design. Panelsvep före: stående 5 fel (barber×3, dmaster, karta), liggande barber tom + smedja klippt, PC smedja klippt; efter: 0 fel i alla tre viewports, inga sidfel, node --check OK på alla ändrade filer. Riktig iPhone och riktig multiplayer (två klienter ser varandras designer) återstår — ladda om och testa barberaren liggande + vapen/handskar/stövlar på andra spelare. Pages släpar vid push.
+**Filer:** js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js (BUILD 686), js/11-start.js, js/ui-fantasy.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v685 · 2026-12-23 · Muse
 **Kategori:** Balans, Strid, Buggfix

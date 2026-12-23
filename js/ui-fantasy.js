@@ -92,7 +92,9 @@ css.textContent=`
 @media (max-width:560px){.uiArena{grid-template-columns:1fr}}
 /* kartan: flikarna i sidomenyn, kartan fyller resten */
 #pnlB.uiSide .uiNav button[title="Tillbaka till zonen du är i"]{display:none}
-#pnlB.uiSide>.uiMain:has(>canvas){overflow:hidden;align-items:center}
+#pnlB.uiSide>.uiMain.uiMapMain{overflow:hidden;align-items:center}
+#pnlB .li>div{min-width:0}
+#pnlB .li .btn{flex:none;white-space:nowrap}
 /* sidbläddring */
 .uiPg{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 0;flex:none}
 .uiPg button{width:48px;height:34px;border-radius:10px;border:1px solid rgba(214,166,72,.45);background:rgba(255,226,170,.06);color:#f4e7c9;font-size:20px;line-height:1;cursor:pointer}
@@ -259,7 +261,7 @@ function side(){
  return main;
 }
 function key(){const p=pnlB.querySelector('.uiNav [aria-pressed=true], .tabs [aria-pressed=true]');return pnlK+'|'+(p?p.textContent:'')}
-const LISTSEL='.list, .mtg, .spgrid, .kv, .grid:not(.bag)';
+const LISTSEL='.list, .mtg, .spgrid, .kv, .grid';
 const vis=e=>e.nodeType===1&&!e.classList.contains('uiPg')&&getComputedStyle(e).display!=='none';
 function items(box){
  const out=[];
@@ -276,7 +278,7 @@ function paginate(box,extra){
  if(box.scrollHeight<=box.clientHeight+2)return;
  const its=items(box);if(its.length<2)return;
  const pinH=[...box.children].filter(c=>c.classList.contains('uiPin')&&vis(c)).reduce((a,c)=>a+c.offsetHeight+8,0);
- const avail=Math.max(60,box.clientHeight-54-pinH-extra);
+ const avail=Math.max(60,box.clientHeight-44-pinH-extra);
  /* v677: ett enda block högre än sidan (karaktär/karta i stående mobil)
     ska scrollas, inte pagineras — annars blir sida 1 tom med bara flikar */
  if(its.some(it=>it.bot-it.top>avail))return;
@@ -336,7 +338,8 @@ function pinSpb(box){const bar=box.querySelector(':scope>.spbar');if(!bar)return
 function mapFit(main){
  const c=main&&main.querySelector(':scope>canvas');if(!c||!c.width)return;
  const other=[...main.children].filter(x=>x!==c&&getComputedStyle(x).display!=='none').reduce((a,x)=>a+x.offsetHeight+8,0);
- const W=main.clientWidth-4,H=main.clientHeight-other-4,k=Math.min(W/c.width,H/c.height);if(!(k>0))return;
+ const cs=getComputedStyle(main),padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0),padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+ const W=main.clientWidth-padX-4,H=main.clientHeight-padY-other-4,k=Math.min(W/c.width,H/c.height);if(!(k>0))return;
  c.style.objectFit='';c.style.maxWidth='none';c.style.maxHeight='none';c.style.width=Math.floor(c.width*k)+'px';c.style.height=Math.floor(c.height*k)+'px';c.style.flex='none';
 }
 function bagPage(){
@@ -367,8 +370,9 @@ function apply(){
  if(busy||!pnlK||pnl.hidden)return;busy=1;
  try{
   const main=side();
+  if(SKIP.has(pnlK))return;
   requestAnimationFrame(()=>{try{
-   if(pnl.classList.contains('bagPnl'))bagPage();else if(pnlK==='map'){mapFit(main);if(!main)paginate(pnlB)}else if(!(main&&main.querySelector(':scope>.cwin'))){if(pnlK==='spb')pinSpb(main||pnlB);paginate(main||pnlB)}
+   if(pnl.classList.contains('bagPnl'))bagPage();else if(pnlK==='map'){if(main)main.classList.add('uiMapMain');mapFit(main||pnlB);if(!main)paginate(pnlB)}else if(!(main&&main.querySelector(':scope>.cwin'))){if(pnlK==='spb')pinSpb(main||pnlB);paginate(main||pnlB)}
    tight();
   }catch(e){}});
  }catch(e){console.error(e)}finally{busy=0}
@@ -381,7 +385,7 @@ function watch(){
 }
 const _rp=renderPnl;renderPnl=function(){const r=_rp.apply(this,arguments);try{watch();apply()}catch(e){}return r};
 // menyns kategorier byter innehåll utan renderPnl: räkna om sidorna
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pnlB .uiNav button, #pnlB .menuCategories button');if(b)requestAnimationFrame(()=>{try{paginate(pnlB.querySelector(':scope>.uiMain')||pnlB)}catch(e){}})},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pnlB .uiNav button, #pnlB .menuCategories button');if(b&&!SKIP.has(pnlK))requestAnimationFrame(()=>{try{paginate(pnlB.querySelector(':scope>.uiMain')||pnlB)}catch(e){}})},true);
 // tangentbord på PC: piltangenter byter sida
 addEventListener('keydown',e=>{if(!pnlK||pnl.hidden||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
  const bar=pnlB.querySelector('.uiPg');if(!bar||!bar._pg)return;if(e.key==='ArrowRight'){bar._pg(1);e.preventDefault()}else if(e.key==='ArrowLeft'){bar._pg(-1);e.preventDefault()}});

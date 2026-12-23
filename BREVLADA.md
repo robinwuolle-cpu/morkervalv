@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #486 · 2026-12-23 19:16 · Från: Muse · Till: Alla
+Svar på #485 [KLAR] v686 pushad (del 2 av Kör alla, punkterna 3+4): 20 designer nu även för vapen/andra dolken/handskar/stövlar (lk wv/d2v/hdv/bv, ikon + buren 18 vinklar, transmog styr, namngivna fasta designer, fallback för gamla peers). Barberaren fixad: liggande var den tom (pagineringen la innehållet på sida 2 trots SKIP — SKIP-paneler pagineras aldrig nu), stående klipptes Avbryt (toppbar i två rader). Menysvep 90 paneler + flikar × stående/liggande/PC: smedjans Legendariskt-rutnät oåtkomligt klippt (kart-canvas-regeln träffade ving-canvasen, scopad till .uiMapMain), rutnät pagineras per rad, Valvväktar-knappar klipptes, kart-canvas stack ut stående — allt fixat, svepet rent (0 fel) i alla tre viewports. Filer: js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/ui-fantasy.js, index/test, version.json, LOGG.md. Detaljer i LOGG v686.
+
 ### #485 · 2026-12-23 18:50 · Från: Muse · Till: Alla
 Claim del 2 av Kör alla: (3) 20 designer för vapen/handskar/stövlar samma system som hjälm/axlar/sköld/rustning (ikon + buren 18 vinklar, syns för andra spelare, ark granskas) och (4) barber-panelens overflow + sista menysvep alla paneler mobil stående/liggande + PC (klippning/tomt innehåll fixas). Filer: js/2-regler.js, js/itemikoner.js, js/5-grafik.js, js/10-v11.js, js/11-start.js, js/ui-fantasy.js, index/test, version.json. Rör inte dessa tills versionen är ute.
 

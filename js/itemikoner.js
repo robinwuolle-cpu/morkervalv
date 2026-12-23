@@ -205,6 +205,11 @@ function iiShape(c,it,pal,rnd){
    iiPath(c,[[0,-46],[13,-30],[9,-12],[0,-18],[-9,-12],[-13,-30]],M,OL,2.4);
    iiPath(c,[[0,-44],[6,-30],[0,-20],[-6,-30]],A);
    iiCirc(c,0,-12,5,D,OL,2);if(r>=3)gem(0,40,4.5)}
+  /* 20 vapendesigner: samma ornament buren (h2weapon i 10-v11.js) */
+  {const des=typeof designOf==='function'?designOf(s==='dolk2'?'dolk2':'vapen',it.n,b,r):0;
+   const an={'Svärd':[0,-8,.85],'Dolk':[0,-4,.8],'Yxa':[10,-20,.8],'Klubba':[0,-20,.85],
+    'Båge':[23,0,.8],'Stav':[0,-36,.8],'Glaiv':[0,-28,.8]}[b]||[0,0,.8];
+   iiDesignOrn(c,des,an[0],an[1],an[2],pal)}
   c.restore();return}
  if(s==='skold'){
   const sh={Rundsköld:1,Tornsköld:2,Drakfjällssköld:3,Riddarsköld:4,Spiksköld:5,Skallsköld:6,Solsköld:7}[b]||1;
@@ -285,7 +290,10 @@ function iiShape(c,it,pal,rnd){
    else{iiPath(c,[[-12,-22],[-2,-24],[-2,-12],[4,-24],[12,-20],[12,4],[8,20],[-10,20],[-13,2]],T,OL,2.4);
     c.fillStyle=r>=2?A:D;c.fillRect(-13,12,25,7);c.strokeStyle=OL;c.lineWidth=1.8;c.strokeRect(-13,12,25,7)}
    c.restore()};
-  hand(-1);hand(1);return}
+  hand(-1);hand(1);
+  {const des=typeof designOf==='function'?designOf('handskar',it.n,b,r):0;
+   iiDesignOrn(c,des,31,50,.62,pal);iiDesignOrn(c,des,65,50,.62,pal)}
+  return}
  if(s==='stovlar'){
   const boot=sg=>{c.save();c.translate(48+sg*16,50);c.scale(sg,1);
    iiPath(c,[[-11,-34],[11,-34],[11,8],[24,20],[24,32],[-11,32]],b==='Kängor'?'#6a4a2a':T,OL,2.4);
@@ -293,7 +301,10 @@ function iiShape(c,it,pal,rnd){
    if(b==='Kängor'){for(let i=0;i<4;i++)iiLine(c,-7,-26+i*9,7,-20+i*9,'#e8e0cc',2.4)}
    else if(r>=2)iiLine(c,-11,-28,11,-28,A,4);
    c.restore()};
-  boot(-1);boot(1);return}
+  boot(-1);boot(1);
+  {const des=typeof designOf==='function'?designOf('stovlar',it.n,b,r):0;
+   iiDesignOrn(c,des,32,38,.62,pal);iiDesignOrn(c,des,64,38,.62,pal)}
+  return}
  if(s==='mantel'||b==='Cape'){
   const w=30+v1*6;
   iiPath(c,[[48-w,18],[48+w,18],[48+w+8,86],[48,74],[48-w-8,86]],T,OL,2.6);
