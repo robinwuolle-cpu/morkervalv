@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Solväktaren Ra 3× större + zombieportal vid död | js/nilriket.js, js/5-grafik.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-23 |
 
 
 ## Att göra (från Robin)
