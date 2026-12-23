@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Del 1 Kör alla 12+nyår: PvP CC/DoT/Gladiator-motstånd, Mana Mage/Eldklot, flyggräns i arenor + iOS förstoringsglas/zoom-fix | js/1-grund.js, js/2-regler.js, js/3-strid.js, js/10-v11.js, js/peer-spells.js, js/duel.js, js/nilriket.js, index.html, test.html | 2026-12-23 |
 
 
 ## Att göra (från Robin)
