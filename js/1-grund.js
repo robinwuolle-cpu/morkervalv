@@ -333,7 +333,7 @@ const FA=r=>['human','bask'].includes(r)?'a':'h';
 const FAN={a:'Alliansen',h:'Horden'};
 const arenaZone=()=>String(Z.z).startsWith('ar1:'); /* Kolosseum (arena 1v1) är PvP-zon */
 const pvpOn=()=>(Z.gm&&Z.pvp&&!safeAt(P.x,P.y))||Z.z==='bg'||(Z.z==='helv'&&!safeAt(P.x,P.y))||inArena(P.x,P.y)||arenaZone();
-function flying(){return !!(P.mounted&&hero&&MOUNTS[hero.mount]&&MOUNTS[hero.mount].fly&&!isDung(Z.z)&&Z.z!=='raid'&&Z.z!=='bg')}
+function flying(){return !!(((P.mounted&&hero&&MOUNTS[hero.mount]&&MOUNTS[hero.mount].fly)||(window.__jul&&__jul.fly&&__jul.fly()))&&!isDung(Z.z)&&Z.z!=='raid'&&Z.z!=='bg')}
 function move(e,dx,dy,mob){if(e===P&&flying()){e.x=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.x+dx));e.y=Math.max(T*1.5,Math.min((Z.N-1.5)*T,e.y+dy));return}
  if(inWater(e.x,e.y)){dx*=.6;dy*=.6}
  /* redan fast i en vägg (t.ex. en mur som dök upp under fötterna): tillåt bara steg som inte ökar

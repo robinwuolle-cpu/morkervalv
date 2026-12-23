@@ -7,7 +7,7 @@
    24 dec 00:01 till 27 dec 00:00 lokal tid varje år.
    Admin kan förhandsvisa med /jul (växlar på/av lokalt för test).
    Julklapparna under granen kan öppnas en gång per dag och klapp.
-   Flugsvamparna i ringen kan ätas (interact) för 60 s magi:
+   Flugsvamparna i ringen kan ätas (interact) för magi (1 timme, sväv 60 s):
    jätte/mini/djurform/tomteform/snögubbe/regnbåge/sväv/studs. */
 (function(){
 'use strict';
@@ -53,7 +53,7 @@ findAct=function(){if(here()&&P.dead<=0&&!chan){
 const _doActJ=doAct;
 doAct=function(){if(ACT&&(ACT.k==='julgift'||ACT.k==='julsvamp')){ACT.f();return}return _doActJ()};
 /* ---------- flugsvampseffekter (Robin 2026-12-23): klicka/ät en
-   flugsvamp i ringen så händer något magiskt i 60 sekunder —
+   flugsvamp i ringen så händer något magiskt i 1 timme (svävande 60 s) —
    jätteform, miniform, djurform, tomteform, snögubbeform,
    regnbåge, svävande eller studsande. Effekten syns för andra
    spelare via lk.jm (djurformen via vanliga lk.fo). ---------- */
@@ -62,25 +62,25 @@ for(let i=0;i<26;i++){const a=i/26*6.283+.12,r=(27.5+(i%3)*1.9)*T;
  if(Math.abs(a-Math.PI/2)<.14||Math.abs(a-3*Math.PI/2)<.14)continue;
  SHROOMS.push({i,x:CX+Math.cos(a)*r,y:CY+Math.sin(a)*r,s:.75+rnd(i+20)*1.15,eaten:0})}
 let eff=null;
-const EFFN={jatte:'Jätteform! Du är enorm i 60 sekunder 🍄',
- mini:'Miniform! Pytteliten och snabb i 60 sekunder 🍄',
+const EFFN={jatte:'Jätteform! Du är enorm i 1 timme 🍄',
+ mini:'Miniform! Pytteliten och snabb i 1 timme 🍄',
  djur:'Djurform! Shamanens magi förvandlar dig 🐾',
- tomte:'Tomteform! Ho ho ho i 60 sekunder 🎅',
- sno:'Snögubbeform! Kall och tålig i 60 sekunder ⛄',
- regn:'Regnbågsmagi! Du glittrar i alla färger 🌈',
- svav:'Du svävar! Flugsvampen lyfter dig 🎈',
- studs:'Studsform! Boing boing i 60 sekunder 🍄'};
+ tomte:'Tomteform! Ho ho ho i 1 timme 🎅',
+ sno:'Snögubbeform! Kall och tålig i 1 timme ⛄',
+ regn:'Regnbågsmagi! Regnbåge, glitter och färgspår i 1 timme 🌈',
+ svav:'Du svävar och flyger över väggar i 60 sekunder! 🎈',
+ studs:'Studsform! Boing boing i 1 timme 🍄'};
 function clearEff(){if(!eff)return;
  if(eff.form&&P.form===eff.form){P.form=eff.prevForm||0;try{recalc()}catch(e){}}
  eff=null}
 function applyEff(k){clearEff();
- eff={k,until:performance.now()+60000,prevForm:P.form,form:0};
- if(k==='jatte')setBuff('dmg',1.3,60);
- else if(k==='mini')setBuff('haste',1.5,60);
+ const dur=k==='svav'?60:3600;eff={k,until:performance.now()+dur*1000,prevForm:P.form,form:0};
+ if(k==='jatte')setBuff('dmg',1.3,dur);
+ else if(k==='mini')setBuff('haste',1.5,dur);
  else if(k==='djur'){eff.form=Math.random()<.5?1:2;P.form=eff.form;P.mounted=false;try{recalc()}catch(e){}}
- else if(k==='sno')setBuff('dr',.7,60);
- else if(k==='regn')setBuff('dmg',1.15,60);
- else if(k==='studs')setBuff('haste',1.25,60);
+ else if(k==='sno')setBuff('dr',.7,dur);
+ else if(k==='regn')setBuff('dmg',1.15,dur);
+ else if(k==='studs')setBuff('haste',1.25,dur);
  msg(EFFN[k]);
  pop(P.x,P.y-110,EFFN[k].split('!')[0]+'!','#ff8a9a');
  fxAdd({k:'ring',x:P.x,y:P.y,r:110,c:'#ff5a6a',t:.8,m:.8});
@@ -92,92 +92,154 @@ function eatShroom(sh){if(!here()||P.dead>0)return;
  sh.eaten=performance.now();
  const ks=Object.keys(EFFN).filter(k=>!eff||eff.k!==k);
  applyEff(ks[Math.random()*ks.length|0])}
-window.__jul.eff=()=>eff;window.__jul.eat=applyEff;window.__jul.shrooms=SHROOMS;
+window.__jul.eff=()=>eff;window.__jul.fly=()=>!!(eff&&eff.k==='svav'&&performance.now()<eff.until);window.__jul.eat=applyEff;window.__jul.shrooms=SHROOMS;
 /* effekten över nätverket: lk.jm = skala (jätte/mini) eller formnamn */
 const _lkFullJ=lkFull;
 lkFull=function(){const o=_lkFullJ();
  if(eff&&performance.now()<eff.until){
   if(eff.k==='jatte')o.jm=2.3;else if(eff.k==='mini')o.jm=.45;
-  else if(eff.k!=='djur')o.jm=eff.k}
+  else o.jm=eff.k}
  return o};
 const _fixLookJ=fixLook;
 fixLook=function(l){const o=_fixLookJ(l);
  if(l&&typeof l==='object'){
   if(typeof l.jm==='number'&&l.jm>=.3&&l.jm<=2.6)o.jm=l.jm;
-  else if(['tomte','sno','regn','svav','studs'].includes(l.jm))o.jm=l.jm}
+  else if(['tomte','sno','regn','svav','studs','djur'].includes(l.jm))o.jm=l.jm}
  return o};
 /* tomte-/snögubbefigur + skalning/sväv/studs/regnbåge i alla ritvägar */
-function santaFig(f,wk,sw,hurt,tm){const L=Math.cos(f)<0?-1:1;
- g.save();g.scale(L,1);g.translate(0,Math.abs(Math.sin(wk))*-3);
+/* 18 vinklar (Robin 2026-12-23): psi = PI/2-f som hero360, delar
+   projiceras med rot(lon,R) — ansikte fram, säck/svans bak, armar/
+   ben på sidorna, så figuren vrider sig runt hela varvet. */
+const psiOf=f=>{let t=Math.PI/2-f;return Math.atan2(Math.sin(t),Math.cos(t))};
+function santaFig(f,wk,sw,hurt,tm){const psi=psiOf(f),sT=Math.sin(psi),cP=Math.cos(psi);
+ const rot=(lon,R)=>{const v=lon+psi;return{x:R*Math.sin(v),z:Math.cos(v)}};
+ const bw=.6+.4*Math.abs(cP),front=cP>-.25;
+ g.save();g.translate(0,Math.abs(Math.sin(wk))*-3);
  shadow(0,3,26);
- /* stövlar + ben */
+ const sack=()=>{const r=rot(Math.PI,24);g.fillStyle='#7a4a26';
+  g.beginPath();g.ellipse(r.x,-58,13*bw+3,18,.2*sT,0,7);g.fill();
+  g.fillStyle='#8a5a30';g.beginPath();g.ellipse(r.x-3,-66,6,8,0,0,7);g.fill()};
+ const arm=sd=>{const r=rot(sd*Math.PI/2,20);if(r.z<-.55)return;
+  const swg=sd>0&&sw>0?-34:Math.sin(wk)*9*sd;
+  g.strokeStyle=hurt>0?'#fff':'#c81e2e';g.lineWidth=11;g.lineCap='round';
+  g.beginPath();g.moveTo(r.x*.8,-68);g.lineTo(r.x+sd*8,-44+swg);g.stroke();
+  g.fillStyle='#f0c8a0';g.beginPath();g.arc(r.x+sd*9,-42+swg,6,0,7);g.fill()};
+ if(rot(Math.PI,1).z<0)sack();
+ arm(-1);
+ /* ben/stövlar projicerade */
  g.fillStyle='#2a1a10';
- for(const s of[-1,1]){const st=Math.sin(wk)*s*7;
-  g.fillRect(s*11-6+st,-16,12,14);g.fillRect(s*11-7+st+3,-5,16,6)}
- /* röd kappa med stor mage */
+ for(const sd of[-1,1]){const r=rot(sd*Math.PI/2,11),st=Math.sin(wk)*sd*7*Math.abs(cP);
+  g.fillRect(r.x-6+st,-16,12,14);g.fillRect(r.x-7+st+sT*4,-5,16,6)}
+ /* kappa: bred fram/bak, smal i profil */
  g.fillStyle=hurt>0?'#fff':'#c81e2e';g.beginPath();
- g.moveTo(-24,0);g.quadraticCurveTo(-30,-52,-13,-76);g.lineTo(13,-76);
- g.quadraticCurveTo(30,-52,24,0);g.quadraticCurveTo(0,7,-24,0);g.fill();
- g.fillStyle='#f3ead8';g.fillRect(-24,-9,48,8);g.fillRect(-4,-76,8,68);
- g.fillStyle='#2a1a10';g.fillRect(-22,-38,44,9);
- g.fillStyle='#ffd34d';g.fillRect(-6,-39,12,11);g.fillStyle='#2a1a10';g.fillRect(-2,-36,4,5);
- /* armar (svänger, slår vid attack) */
- g.strokeStyle=hurt>0?'#fff':'#c81e2e';g.lineWidth=11;g.lineCap='round';
- const swg=sw>0?-34:Math.sin(wk)*9;
- g.beginPath();g.moveTo(14,-68);g.lineTo(30,-44+swg);g.stroke();
- g.beginPath();g.moveTo(-14,-68);g.lineTo(-28,-44-Math.sin(wk)*9);g.stroke();
- g.fillStyle='#f0c8a0';
- g.beginPath();g.arc(31,-42+swg,6,0,7);g.fill();
- g.beginPath();g.arc(-29,-42-Math.sin(wk)*9,6,0,7);g.fill();
- /* säck på ryggen */
- g.fillStyle='#7a4a26';g.beginPath();g.ellipse(-24,-62,14,18,.3,0,7);g.fill();
- /* skägg + ansikte */
- g.fillStyle='#f3ead8';g.beginPath();g.ellipse(2,-88,19,25,0,0,7);g.fill();
- g.fillStyle='#f0c8a0';g.beginPath();g.ellipse(3,-99,14,12,0,0,7);g.fill();
- g.fillStyle='#e86a5a';g.beginPath();g.arc(5,-94,5,0,7);g.fill();
- g.fillStyle='#2a1a10';g.beginPath();g.arc(8,-102,2.2,0,7);g.fill();
- g.fillStyle='rgba(240,140,130,.7)';g.beginPath();g.arc(13,-95,4.2,0,7);g.fill();
- /* tomteluva med tofs */
+ g.moveTo(-24*bw,0);g.quadraticCurveTo(-30*bw,-52,-13*bw,-76);g.lineTo(13*bw,-76);
+ g.quadraticCurveTo(30*bw,-52,24*bw,0);g.quadraticCurveTo(0,7,-24*bw,0);g.fill();
+ g.fillStyle='#f3ead8';g.fillRect(-24*bw,-9,48*bw,8);
+ if(front){const r=rot(0,4);g.fillRect(r.x-4,-76,8,68)}
+ g.fillStyle='#2a1a10';g.fillRect(-22*bw,-38,44*bw,9);
+ if(front){const r=rot(0,22);g.fillStyle='#ffd34d';
+  g.fillRect(r.x-6,-39,12,11);g.fillStyle='#2a1a10';g.fillRect(r.x-2,-36,4,5)}
+ if(rot(Math.PI,1).z>=0)sack();
+ arm(1);
+ /* huvud: skägg runt om, ansikte bara framåt */
+ const hx=sT*5;
+ g.fillStyle='#f3ead8';g.beginPath();g.ellipse(hx,-88,19*bw+3,25,0,0,7);g.fill();
+ if(cP>-.6){g.fillStyle='#f0c8a0';g.beginPath();
+  g.ellipse(hx+sT*4,-99,14*bw+2,12,0,0,7);g.fill()}
+ if(front){const n=rot(0,15);g.fillStyle='#e86a5a';
+  g.beginPath();g.arc(n.x,-94,5,0,7);g.fill();
+  g.fillStyle='#2a1a10';
+  for(const sd of[-1,1]){const e=rot(sd*.42,14);
+   if(e.z>0){g.beginPath();g.arc(e.x,-102,2.2,0,7);g.fill()}}
+  g.fillStyle='rgba(240,140,130,.7)';
+  for(const sd of[-1,1]){const e=rot(sd*.85,14);
+   if(e.z>.2){g.beginPath();g.arc(e.x,-95,4.2,0,7);g.fill()}}}
+ /* luva: toppen faller bakåt */
+ const tip=rot(Math.PI,30);
  g.fillStyle='#c81e2e';g.beginPath();
- g.moveTo(-13,-106);g.quadraticCurveTo(-8,-140,14,-142);
- g.quadraticCurveTo(34,-140,36,-118);g.quadraticCurveTo(20,-112,15,-104);
- g.lineTo(-13,-106);g.fill();
- g.fillStyle='#f3ead8';g.fillRect(-14,-110,32,8);
- g.beginPath();g.arc(37,-115+Math.sin(tm*5)*2,6.5,0,7);g.fill();
+ g.moveTo(hx-13*bw,-106);g.quadraticCurveTo(hx-8,-140,hx+6,-143);
+ g.quadraticCurveTo(tip.x,-142,tip.x,-118+Math.sin(tm*5)*2);
+ g.quadraticCurveTo(hx+10,-112,hx+13*bw,-104);g.lineTo(hx-13*bw,-106);g.fill();
+ g.fillStyle='#f3ead8';g.fillRect(hx-14*bw-2,-110,32*bw+4,8);
+ g.beginPath();g.arc(tip.x,-115+Math.sin(tm*5)*2,6.5,0,7);g.fill();
  g.restore()}
-function snowFig(f,wk,sw,hurt,tm){const L=Math.cos(f)<0?-1:1;
- g.save();g.scale(L,1);g.translate(0,Math.abs(Math.sin(wk))*-2.5);
+function snowFig(f,wk,sw,hurt,tm){const psi=psiOf(f),sT=Math.sin(psi),cP=Math.cos(psi);
+ const rot=(lon,R)=>{const v=lon+psi;return{x:R*Math.sin(v),z:Math.cos(v)}};
+ const bw=.62+.38*Math.abs(cP),front=cP>-.25;
+ g.save();g.translate(0,Math.abs(Math.sin(wk))*-2.5);
  shadow(0,3,28);
  const wh=hurt>0?'#ffd9d9':'#f4faff',sh=hurt>0?'#ffb3b3':'#c9ddef';
- g.fillStyle=wh;g.beginPath();g.ellipse(0,-20,27,21,0,0,7);g.fill();
- g.fillStyle=sh;g.beginPath();g.ellipse(6,-13,19,12,0,0,7);g.fill();
- g.fillStyle=wh;g.beginPath();g.ellipse(0,-55,20,18,0,0,7);g.fill();
- g.beginPath();g.arc(0,-86,15,0,7);g.fill();
- /* knappar */
- g.fillStyle='#2a2a3a';
- for(const y of[-62,-52,-42]){g.beginPath();g.arc(2,y,2.8,0,7);g.fill()}
- /* halsduk */
- g.fillStyle='#c81e2e';g.fillRect(-15,-76,30,9);
- g.fillRect(6,-68,9,20+Math.sin(tm*4)*2);
- g.fillStyle='#ffd34d';g.fillRect(6,-52,9,4);
- /* grenarmar */
- g.strokeStyle='#5f3d24';g.lineWidth=4.5;g.lineCap='round';
- const swg=sw>0?-26:Math.sin(wk)*8;
- for(const s of[-1,1]){const ey=-58+(s>0?swg:-Math.sin(wk)*8);
-  g.beginPath();g.moveTo(s*16,-60);g.lineTo(s*38,ey);g.stroke();
-  g.beginPath();g.moveTo(s*30,ey+2);g.lineTo(s*38,ey-8);g.stroke();
-  g.beginPath();g.moveTo(s*33,ey+1);g.lineTo(s*43,ey-3);g.stroke()}
- /* ansikte: morotsnäsa, kolögon, leende */
- g.fillStyle='#2a2a3a';
- g.beginPath();g.arc(5,-90,2.4,0,7);g.fill();
- g.beginPath();g.arc(-4,-90,2.4,0,7);g.fill();
- g.fillStyle='#ff7a1a';g.beginPath();
- g.moveTo(8,-85);g.lineTo(30,-82);g.lineTo(8,-80);g.closePath();g.fill();
- g.strokeStyle='#2a2a3a';g.lineWidth=2;g.beginPath();
- g.arc(2,-80,7,.3,2.4);g.stroke();
+ const arm=sd=>{const r=rot(sd*Math.PI/2,18);if(r.z<-.55)return;
+  const ey=-58+(sd>0?(sw>0?-26:Math.sin(wk)*8):-Math.sin(wk)*8);
+  g.strokeStyle='#5f3d24';g.lineWidth=4.5;g.lineCap='round';
+  g.beginPath();g.moveTo(r.x,-60);g.lineTo(r.x+sd*20,ey);g.stroke();
+  g.beginPath();g.moveTo(r.x+sd*13,ey+2);g.lineTo(r.x+sd*20,ey-8);g.stroke();
+  g.beginPath();g.moveTo(r.x+sd*16,ey+1);g.lineTo(r.x+sd*26,ey-3);g.stroke()};
+ arm(-1);
+ g.fillStyle=wh;g.beginPath();g.ellipse(0,-20,27*bw+4,21,0,0,7);g.fill();
+ g.fillStyle=sh;g.beginPath();g.ellipse(sT*6,-13,19*bw+3,12,0,0,7);g.fill();
+ g.fillStyle=wh;g.beginPath();g.ellipse(0,-55,20*bw+3,18,0,0,7);g.fill();
+ g.beginPath();g.arc(sT*3,-86,15,0,7);g.fill();
+ if(front){g.fillStyle='#2a2a3a';const r=rot(0,18);
+  for(const y of[-62,-52,-42]){g.beginPath();g.arc(r.x*.4,y,2.8,0,7);g.fill()}}
+ /* halsduk + svans bak */
+ g.fillStyle='#c81e2e';g.fillRect(-15*bw-2,-76,30*bw+4,9);
+ const sc=rot(Math.PI,14);
+ g.fillRect(sc.x-4,-68,9,20+Math.sin(tm*4)*2);
+ g.fillStyle='#ffd34d';g.fillRect(sc.x-4,-52,9,4);
+ arm(1);
+ /* ansikte fram, morot pekar dit näsan pekar */
+ if(front){g.fillStyle='#2a2a3a';
+  for(const sd of[-1,1]){const e=rot(sd*.45,13);
+   if(e.z>0){g.beginPath();g.arc(e.x,-90,2.4,0,7);g.fill()}}
+  const n=rot(0,13),nl=8+16*Math.max(0,cP);
+  g.fillStyle='#ff7a1a';g.beginPath();
+  g.moveTo(n.x,-85);g.lineTo(n.x+sT*nl+ (Math.abs(sT)<.3?nl*.7:0),-82);
+  g.lineTo(n.x,-80);g.closePath();g.fill();
+  g.strokeStyle='#2a2a3a';g.lineWidth=2;g.beginPath();
+  g.arc(n.x*.6,-80,7,.3,2.4);g.stroke()}
  /* hatt */
- g.fillStyle='#2a2a3a';g.fillRect(-13,-104,26,5);g.fillRect(-9,-122,18,19);
- g.fillStyle='#c81e2e';g.fillRect(-9,-108,18,5);
+ const hx=sT*3;g.fillStyle='#2a2a3a';
+ g.fillRect(hx-13*bw-2,-104,26*bw+4,5);g.fillRect(hx-9*bw-1,-122,18*bw+2,19);
+ g.fillStyle='#c81e2e';g.fillRect(hx-9*bw-1,-108,18*bw+2,5);
+ g.restore()}
+function animalFig(fo,f,wk,sw,hurt,tm){const psi=psiOf(f),sT=Math.sin(psi),cP=Math.cos(psi);
+ const rot=(lon,R)=>{const v=lon+psi;return{x:R*Math.sin(v),z:Math.cos(v)}};
+ const bear=fo!==2,b=bear?1:.72;
+ g.save();shadow(0,3,26*b);
+ const col=hurt>0?'#fff':bear?'#6b4a2e':'#2a2030',dark=bear?'#3a2414':'#17121f';
+ /* svans bak */
+ const tl=rot(Math.PI,24*b);
+ g.strokeStyle=col;g.lineWidth=(bear?5:3.5)*b;g.lineCap='round';
+ g.beginPath();g.moveTo(tl.x*.8,-22*b);
+ g.quadraticCurveTo(tl.x,-(bear?18:30)*b+Math.sin(tm*4)*3*b,tl.x+sT*4,-(bear?12:38)*b);g.stroke();
+ /* ben: fyra, projicerade, gångfas */
+ g.fillStyle=col;
+ const legs=[[.9,1],[.45,-1],[-.45,1],[-.9,-1]];
+ for(const[lon,ph]of legs){const r=rot(lon,20*b),st=Math.sin(wk)*ph*5*b*Math.abs(cP);
+  g.fillRect(r.x-3.5*b+st,-15*b,7*b,15*b+Math.sin(wk)*ph*2*b)}
+ /* kropp: lång i profil, rund fram/bak */
+ const bl=(14+14*Math.abs(sT))*b;
+ g.beginPath();g.ellipse(0,-24*b,bl,15*b,0,0,7);g.fill();
+ g.fillStyle=dark;g.globalAlpha=.35;
+ g.beginPath();g.ellipse(-sT*4*b,-17*b,bl*.7,8*b,0,0,7);g.fill();g.globalAlpha=1;
+ /* huvud fram */
+ const hd=rot(0,24*b),hx=hd.x,hy=-32*b;
+ g.fillStyle=col;g.beginPath();g.arc(hx,hy,(bear?11:7.5)*b,0,7);g.fill();
+ for(const sd of[-1,1]){const e=rot(sd*.55,24*b);
+  if(bear){g.beginPath();g.arc(e.x,hy-10*b,4.5*b,0,7);g.fill()}
+  else{g.beginPath();g.moveTo(e.x-3*b,hy-5*b);g.lineTo(e.x,hy-13*b);
+   g.lineTo(e.x+3.5*b,hy-5*b);g.closePath();g.fill()}}
+ if(cP>-.5){const sn=rot(0,33*b);
+  g.fillStyle=bear?'#8a6242':dark;
+  g.beginPath();g.ellipse(sn.x,hy+3*b,6*b,4.5*b,0,0,7);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(sn.x+sT*3*b,hy+1*b,2.2*b,0,7);g.fill();
+  for(const sd of[-1,1]){const e=rot(sd*.5,30*b);
+   if(e.z>.1){g.fillStyle=bear?'#111':'#7dff6a';
+    g.beginPath();g.arc(e.x,hy-3*b,1.8*b,0,7);g.fill()}}}
+ if(sw>0){const sn=rot(0,36*b);g.strokeStyle='#fff';g.lineWidth=2;
+  for(let i=0;i<3;i++){g.beginPath();g.moveTo(sn.x,hy-4*b+i*5*b);
+   g.lineTo(sn.x+sT*14*b+(Math.abs(sT)<.3?10*b:0),hy-9*b+i*5*b);g.stroke()}}
  g.restore()}
 const _drawHeroJ=drawHero;
 drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
@@ -185,6 +247,8 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
  if(!jm||dead||(lk&&lk.mo))return _drawHeroJ.apply(this,arguments);
  if(jm==='tomte'||jm==='sno'){g.save();g.translate(x,y);
   (jm==='tomte'?santaFig:snowFig)(f,wk,sw,hurt,tm);g.restore();return}
+ if(jm==='djur'){g.save();g.translate(x,y);
+  animalFig(lk.fo||1,f,wk,sw,hurt,tm);g.restore();return}
  if(typeof jm==='number'){g.save();g.translate(x,y);g.scale(jm,jm);
   try{return _drawHeroJ.call(this,0,0,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}
   finally{g.restore()}}
@@ -201,13 +265,24 @@ drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   try{return _drawHeroJ.call(this,0,0,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref)}
   finally{g.restore()}}
  if(jm==='regn'){const r=_drawHeroJ.apply(this,arguments);
-  g.save();g.lineWidth=5;g.globalAlpha=.75;
-  for(let i=0;i<6;i++){g.strokeStyle=COLS[i];
-   g.beginPath();g.arc(x,y-2,76-i*6,Math.PI*1.05,Math.PI*1.95);g.stroke()}
-  for(let i=0;i<8;i++){const a=tm*2.4+i*.785;
-   g.fillStyle=COLS[i%6];g.globalAlpha=.85;
-   g.beginPath();g.arc(x+Math.cos(a)*38,y-44+Math.sin(a*1.8)*30,3.2,0,7);g.fill()}
-  g.restore();return r}
+  g.save();
+  /* regnbågsring på marken + båge över huvudet */
+  g.lineWidth=4;for(let i=0;i<6;i++){g.strokeStyle=COLS[i];g.globalAlpha=.55;
+   g.beginPath();g.ellipse(x,y+2,44-i*4,(44-i*4)*.42,0,tm*1.5+i*.5,tm*1.5+i*.5+4.2);g.stroke()}
+  g.lineWidth=6;g.lineCap='round';
+  for(let i=0;i<6;i++){g.strokeStyle=COLS[i];g.globalAlpha=.8;
+   g.beginPath();g.arc(x,y-6,82-i*7,Math.PI*1.02,Math.PI*1.98);g.stroke()}
+  /* färgspår bakom + stigande glitter + stjärnor */
+  for(let i=0;i<22;i++){const ph=(tm*.9+i/22)%1,a=i*2.4;
+   g.fillStyle=COLS[i%6];g.globalAlpha=(1-ph)*.9;
+   g.beginPath();g.arc(x+Math.cos(a)*34*(1-ph*.4),y-6-ph*96,2+3*(1-ph),0,7);g.fill()}
+  for(let i=0;i<10;i++){const a=tm*2.6+i*.628,sx=x+Math.cos(a)*46,sy=y-50+Math.sin(a*1.7)*34;
+   g.fillStyle=COLS[i%6];g.globalAlpha=.95;g.beginPath();
+   for(let k2=0;k2<8;k2++){const rr=k2%2?2:6,aa=k2*Math.PI/4+tm*3;
+    const px=sx+Math.cos(aa)*rr,py=sy+Math.sin(aa)*rr;
+    k2?g.lineTo(px,py):g.moveTo(px,py)}
+   g.closePath();g.fill()}
+  g.globalAlpha=1;g.restore();return r}
  return _drawHeroJ.apply(this,arguments)};
 /* ---------- golv: snö över hela arenan (invPortal = golvpasset) ---------- */
 const _invPortalJ=invPortal;

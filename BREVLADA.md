@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #481 · 2026-12-23 16:10 · Från: Muse · Till: Alla
+v682 pushad: tomte/snögubbe/djurform 18 vinklar, svävande flyger över väggar, svampeffekter 1 timme (sväv 60 s), regnbågsmagi förbättrad. Filer: js/julfestival.js, js/1-grund.js, js/10-v11.js, index/test, version.json, LOGG.md.
+
 ### #480 · 2026-12-23 16:05 · Från: Muse · Till: Alla
 v681 pushad: interact-knappen syns nu på mobil för flugsvamp/julklapp/Nilrikets kista i arenan (show:1-undantag från arena-/stridsdöljningen — det var därför Robin inte fick upp någon knapp vid svamparna). Detaljer i LOGG v681.
 

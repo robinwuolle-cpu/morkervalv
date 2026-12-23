@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Svampformer 18 vinklar + sväv flyger över väggar + effekter 1h | js/julfestival.js, js/1-grund.js, index/test, version.json | 2026-12-23 |
 
 
 ## Att göra (från Robin)
@@ -52,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v682 · 2026-12-23 · Muse
+**Kategori:** Grafik, Event
+**Ändringar:** Tomteform, snögubbeform och djurform (björn/katt) har nu 18 vinklar som hjälten (psi-projektion: ansikte fram, säck/svans/halsduk bak, armar/ben på sidorna, luva faller bakåt, morot pekar dit näsan pekar). Djurformen synkas nu även som lk.jm='djur' så andra ser samma figur. Svävande flyger över väggar/murar (flying() i 1-grund, samma spärrar som flygande riddjur: ej dungeon/raid/bg). Alla svampeffekter varar 1 timme utom svävande (60 s); buffar följer samma tid. Regnbågsmagin förbättrad: större båge, roterande regnbågsring på marken, stigande glitter och snurrande stjärnor.
+**Att veta:** Probe headless: numrerade 18-vinkelsark för tomte/snögubbe/björn/katt/regnbåge granskade, tider 60/1/60 min verifierade, flyg över arenamuren bevisad (och blockerad utan sväv), inga sidfel, node --check OK. Riktig iPhone/multiplayer otestad — testa med /jul.
+**Filer:** js/julfestival.js, js/1-grund.js, js/10-v11.js (BUILD 682), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v681 · 2026-12-23 · Muse
 **Kategori:** Buggfix, UI
