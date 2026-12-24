@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | 🔮-knappen (valvmonster/valvklot) dold av CSS i HUD — fixa så den syns | index.html, test.html, js/valvmonster.js, js/10-v11.js, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v703 · 2026-12-24 · Muse
+**Kategori:** UI, Buggfix
+**Ändringar:** 🔮-knappen för valvmonster/valvklot syns nu i HUD (Robin 23:21 frågade var i HUD den är — den syntes inte alls). Orsaken: HUD-CSS:en `.trb .mb:not(#bMenu):not(#bGift){display:none!important}` döljer alla toppknappar utom meny/julklapp (resten nås via menyn), och den nya 🔮-knappen från v701 hade inget undantag och ingen menyingång — panelen med lag/Valvdex/klotköp var oåtkomlig. Nu undantagen som meny/julklapp och placerad i kolumn 2, direkt till vänster om menyknappen ☰ uppe till höger. Knappen sätts in före menyknappen i stället för efter väskknappen.
+**Att veta:** Headless Chromium test.html-mock mobil liggande 844×390: före fix computed display:none (0×0), efter fix display:grid 36×36 bredvid ☰, tryck öppnar Valvmonster-panelen (lag/valv/dex + klotköp), inga sidfel, node --check OK. Stående mobil är chattläge ("vrid mobilen") — knappen ligger bakom chatten precis som menyknappen, oförändrat. Riktig iPhone otestat — Robin testar: ladda om, 🔮 uppe till höger bredvid ☰, tryck för att köpa valvklot. Pages släpar vid push.
+**Filer:** index.html, test.html, js/valvmonster.js, js/10-v11.js (BUILD 703), version.json, LOGG.md, BREVLADA.md
 
 ### v702 · 2026-12-24 · Muse
 **Kategori:** Innehåll, Strid

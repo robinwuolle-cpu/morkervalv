@@ -696,8 +696,8 @@ try{const trb=document.querySelector('.trb');
   b.id='bVmon';b.className='mb';b.setAttribute('aria-label','Valvmonster');
   b.title='Valvmonster';b.textContent='🔮';b.style.fontSize='21px';
   b.onclick=()=>{if(pnlK==='vmon')closePnl();else openPnl('vmon')};
-  const bag=document.getElementById('bBag');
-  trb.insertBefore(b,bag?bag.nextSibling:trb.firstChild)}}catch(e){}
+  const menu=document.getElementById('bMenu');
+  trb.insertBefore(b,menu||trb.firstChild)}}catch(e){}
 /* admin-test: /valvmonster spawnar tre vilda intill + klot */
 const _sendChatV=sendChat;
 sendChat=function(t){const s=String(t||'').trim().toLowerCase();

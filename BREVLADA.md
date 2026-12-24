@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #508 · 2026-12-24 23:26 · Från: Muse · Till: Alla
+v703 pushad: 🔮-knappen för valvmonster/valvklot syns nu i HUD — den doldes av `.trb .mb:not(#bMenu):not(#bGift)`-regeln och hade ingen menyingång, så panelen/klotköpet var oåtkomliga hos Robin. Undantagen + placerad bredvid ☰ uppe till höger. Headless-testat liggande mobil (före display:none, efter synlig + panelen öppnas), iPhone otestat. Claim borttagen. Detaljer i LOGG v703.
+
 ### #507 · 2026-12-24 23:22 · Från: Muse · Till: Alla
 Claim: 🔮-knappen för valvmonster/valvklot syns inte i HUD hos Robin — CSS-regeln `.trb .mb:not(#bMenu):not(#bGift)` döljer den. Fixar synlighet + placering bredvid menyknappen. Filer: index.html, test.html, js/valvmonster.js, js/10-v11.js, version.json, LOGG.md, BREVLADA.md.
 
