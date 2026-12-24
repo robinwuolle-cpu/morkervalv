@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Julmusik: shaman-trummande tomte i Nilrikets arena (Robin 2026-12-24) | js/julfestival.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v698 · 2026-12-24 · Muse
+**Kategori:** Ljud, Innehåll
+**Ändringar:** Julmusik i Nilrikets arena under julfestivalen (Robin 2026-12-24): shaman-tomtens ramtrumma i 118 bpm — samma takt som hans armar rör sig — med bjällror från renarnas harness, shaman-drone (grundton + kvint) och bjällerklangsmelodi på flöjt över ackorden D–G–A, plus kantele-plock och körsurr. Musiken ersätter Nilrikets zonmusik inne i arenan, panoreras efter tomtens läge, blir starkare nära tomten och tonar ut utanför arenamuren; utanför arenan och utanför festivalfönstret (24 dec 00:01–27 dec 00:00) gäller zonmusiken som förut. I strid i arenan (PvP, kistan, Ra) läggs extra trumslag till. Går genom spelets ljudmotor (AUD.mus): musik av/på i inställningar, kompressor, eko och termisk densitet gäller som vanligt.
+**Att veta:** Headless Chromium (test.html-mock, AudioContext running): inne i arenan schemalades på 2,6 s 48 toner/12 brus — ramtrumma, bjällerklangsmelodi (F#), bjällror ≥7 kHz och drone — med pan efter tomten; musik av gav 0 nya toner; långt utanför arenan tog zonmusiken över igen (AUD.bar avancerade, ingen jultrumma) och tillbaka inne i arenan återupptogs julmusiken; festival av inne i arenan gav zonmusik. Inga sidfel, node --check OK. Riktig iPhone otestat — Robin testar i arenan med ljud på (festivalen är live 24–27 dec, annars /jul som admin). Pages släpar vid push.
+**Filer:** js/julfestival.js, js/10-v11.js (BUILD 698), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v697 · 2026-12-24 · Muse
 **Kategori:** Innehåll

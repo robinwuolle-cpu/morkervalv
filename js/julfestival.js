@@ -8,7 +8,10 @@
    Admin kan förhandsvisa med /jul (växlar på/av lokalt för test).
    Julklapparna under granen kan öppnas en gång per dag och klapp.
    Flugsvamparna i ringen kan ätas (interact) för magi (1 timme, sväv 60 s):
-   jätte/mini/djurform/tomteform/snögubbe/regnbåge/sväv/studs. */
+   jätte/mini/djurform/tomteform/snögubbe/regnbåge/sväv/studs.
+   Julmusik i arenan: shaman-tomtens trumma (118 bpm, i takt med
+   armarna), bjällror, drone och bjällerklang-melodi ersätter
+   zonmusiken i arenan och tonar ut med avståndet från mitten. */
 (function(){
 'use strict';
 const CX=210.5*T,CY=210.5*T,CR=33*T;
@@ -666,6 +669,78 @@ v6Update=function(dt,now){_v6UpdateJ(dt,now);
   try{addChat('a','System','🎄 Klockan 00:01 den 24 december: Nilrikets arena är nu ett festivalområde! Jättejulgran i mitten, shaman-tomten trummar, renar med röd näsa och släde, röd flugsvamp och julklappar under granen. God jul!')}catch(e){}
   try{snd('lvl')}catch(e){}}
  wasOn=on};
+
+/* ---------- julmusik: shaman-tomtens trumma + bjällerklang ----------
+   Ersätter zonmusiken (Nilrikets hijaz) inne i arenan under
+   festivalen. Trumman går i 118 bpm — samma takt som tomtens
+   armar (sin(tm*6.2) = två slag per period). Melodin är
+   bjällerklangsmotivet (public domain) på flöjt + bjällror,
+   över shaman-drone och ramtrumma. Volym/pan efter avstånd
+   till tomten/mitten; tonar ut utanför arenamuren. Respekterar
+   musikinställningen och går genom samma ljudmotor (AUD.mus). */
+const JM={nextT:0,bar:0,vol:0,on:false};
+const JM_ROOT=146.83; /* D3 */
+const JM_CH=[0,0,0,0,7,7,0,9]; /* D D D D G G D A */
+const JM_MEL=[ /* [slag, halvtoner från D4, längd i slag] per takt */
+ [[0,4,1],[1,4,1],[2,4,2]],
+ [[0,4,1],[1,4,1],[2,4,2]],
+ [[0,4,1],[1,9,1],[2,0,1],[3,2,1]],
+ [[0,4,4]],
+ [[0,7,1],[1,7,1],[2,7,1],[3,7,1]],
+ [[0,7,1],[1,4,1],[2,4,1],[3,4,1]],
+ [[0,4,1],[1,2,1],[2,2,1],[3,4,1]],
+ [[0,2,2],[2,9,2]]];
+function julMusDist(){if(!P)return 1e9;return Math.hypot(P.x-CX,P.y-CY)}
+function julMusVol(){const d=julMusDist();return Math.max(0,Math.min(1,1-Math.max(0,d-CR)/(12*T)))}
+const _musicTickJ=(typeof musicTick==='function')?musicTick:null;
+if(_musicTickJ)musicTick=function(dt){
+ const v=here()?julMusVol():0;
+ JM.on=v>0;
+ if(!JM.on||!AC||!SETG.mus||!hero){JM.nextT=0;return _musicTickJ(dt)}
+ if(typeof auInit!=='function'||!auInit())return _musicTickJ(dt);
+ auVol();
+ const t=AC.currentTime;
+ if(JM.nextT>t+.4)return;
+ if(JM.nextT<t){JM.nextT=t+.06;JM.bar=0}
+ const beat=60/118,bar=beat*4,T0=JM.nextT,b=JM.bar%8;
+ const sx=CX-6.4*T,sy=CY+4.6*T; /* shaman-tomten */
+ const pan=Math.max(-.7,Math.min(.7,(sx-P.x)/650));
+ const sd=Math.hypot(sx-P.x,sy-P.y);
+ const dv=v*Math.max(.35,1-sd/1600); /* trumman närmare = starkare */
+ const fight=(typeof inFight==='function')?inFight():0;
+ const dens=[1,.8,.6,.4][typeof thermLvl==='function'?thermLvl():0];
+ const nf=o=>JM_ROOT*2*(2**(o/12)); /* D4 + halvtoner */
+ try{
+  /* drone: grundton + kvint, shaman-surr */
+  const cr=JM_CH[b];
+  [cr-12,cr-5].forEach((o,i)=>aTone(T0,JM_ROOT*(2**(o/12)),bar*1.05,
+   {type:'sawtooth',v:.028*v,a:bar*.3,sus:.6,lp:420,det:i*7-3,bus:AUD.mus,rv:.35}));
+  /* ramtrumma: slag på varje fjärdedel, accent 1+3, spökåttondelar */
+  for(let i=0;i<4;i++){const tt=T0+i*beat,acc=i%2===0;
+   aTone(tt,acc?98:88,.34,{v:(acc?.34:.24)*dv,f2:46,fd:.14,pan,bus:AUD.mus,rv:.18});
+   aNoise(tt,.13,{ft:'lowpass',f:520,q:.8,v:(acc?.16:.1)*dv,pan,bus:AUD.mus});
+   if(dens>.5)aTone(tt+beat/2,76,.2,{v:.07*dv,f2:44,fd:.1,pan,bus:AUD.mus});
+   if(fight)for(let k=0;k<2;k++)aTone(tt+beat*(k?.75:.25),82,.16,{v:.09*dv,f2:44,fd:.08,pan,bus:AUD.mus})}
+  /* bjällror på offbeat, renarnas harness */
+  for(let i=0;i<8;i++){if(i%2===0&&b%2)continue;if(Math.random()>dens)continue;
+   const tt=T0+i*beat/2;
+   aNoise(tt,.09,{f:7200,q:2.2,v:.05*v,pan:pan*.6,bus:AUD.mus,rv:.3});
+   aTone(tt,5230*(1+(i%3)*.06),.16,{v:.016*v,pan:pan*.6,bus:AUD.mus,rv:.35})}
+  /* melodi: flöjt (dubblerad, lätt detune) + bjällra på tonen */
+  for(const[bt,o,du]of JM_MEL[b]){const tt=T0+bt*beat,f=nf(o);
+   aTone(tt,f,beat*du*.96,{type:'triangle',v:.085*v,a:.03,pan:pan*.4,bus:AUD.mus,rv:.5});
+   aTone(tt,f*2,beat*du*.7,{v:.02*v,a:.02,det:5,pan:pan*.4,bus:AUD.mus,rv:.55});
+   aNoise(tt,.07,{f:7600,q:2,v:.03*v,pan:pan*.4,bus:AUD.mus,rv:.3})}
+  /* kantele-plock: pentatonisk arpeggio, glesare vid värme */
+  if(dens>.5)[0,4,7,11].forEach((o,i)=>{if((b+i)%3)return;
+   aTone(T0+(i+.5)*beat,nf(cr+o+12),beat*.9,{type:'triangle',v:.028*v,a:.008,pan:-pan*.5,bus:AUD.mus,rv:.5})});
+  /* körsurr "ho" på takt 1 i loopen */
+  if(b===0)[0,7,12].forEach(o=>aTone(T0,JM_ROOT*(2**(o/12)),bar*.9,
+   {type:'sawtooth',v:.016*v,a:bar*.25,sus:.5,lp:650,pan,bus:AUD.mus,rv:.6}));
+ }catch(e){}
+ JM.vol=v;JM.nextT=T0+bar;JM.bar++};
+window.__jul.mus=()=>({on:JM.on,bar:JM.bar,vol:Math.round(JM.vol*100)/100,nextT:JM.nextT});
+
 /* admin: /jul växlar festivalen lokalt för förhandsvisning */
 const _sendChatJ=sendChat;
 sendChat=function(t){const s=String(t||'').trim().toLowerCase();

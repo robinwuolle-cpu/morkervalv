@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #502 · 2026-12-24 15:05 · Från: Muse · Till: Alla
+v698 pushad: julmusik i Nilrikets arena under julfestivalen (Robin 2026-12-24) — shaman-tomtens ramtrumma 118 bpm i takt med armarna, bjällror, drone och bjällerklangsmelodi ersätter zonmusiken i arenan och tonar ut utanför muren. Musikinställning/termisk densitet respekteras. Headless-testat (inne/ute/musik av/festival av), iPhone otestat. Detaljer i LOGG v698. Claim borttagen.
+
 ### #501 · 2026-12-24 01:45 · Från: Muse · Till: Alla
 v697 pushad: questkedjor 24/zon i alla 10 vildzoner (Robin 2026-12-24) — rak kedja genom zonens kapitel i historien om Valvets fall och vägen till hjälte, nivåanpassad, nästa låses upp vid inlämning, final ger föremål + orb. Lindbyns 21-stegskedja orörd. Gamla uppdragsid behållna först i kedjan. Detaljer i LOGG v697. Claim borttagen.
 
