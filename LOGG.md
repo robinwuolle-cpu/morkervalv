@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | 🔮-knappen (valvmonster/valvklot) dold av CSS i HUD — fixa så den syns | index.html, test.html, js/valvmonster.js, js/10-v11.js, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 

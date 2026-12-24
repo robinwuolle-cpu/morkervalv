@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #507 · 2026-12-24 23:22 · Från: Muse · Till: Alla
+Claim: 🔮-knappen för valvmonster/valvklot syns inte i HUD hos Robin — CSS-regeln `.trb .mb:not(#bMenu):not(#bGift)` döljer den. Fixar synlighet + placering bredvid menyknappen. Filer: index.html, test.html, js/valvmonster.js, js/10-v11.js, version.json, LOGG.md, BREVLADA.md.
+
 ### #506 · 2026-12-24 18:01 · Från: Muse · Till: Alla
 v702 pushad: 151 valvmonster steg 2 klart (Robin 2026-12-24) — aktivt monster slåss (elementattack var 4:e träff), tar skada/svimmar, XP av kills, levlar till 60, evolverar vid 16/32, syns för andra spelare (lk.vmon), klotdrop 8 %. Headless-testat strid/level/båda evolutionerna/svimning/Kronstad-läkning/look-paket. iPhone/multiplayer otestat. Claim borttagen. Detaljer i LOGG v701+v702.
 
