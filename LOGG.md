@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Zonmusik matchande + Kronstad majestätisk kör/orgel, forts. v699 (Robin 2026-12-24) | js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v700 · 2026-12-24 · Muse
+**Kategori:** Ljud, Innehåll
+**Ändringar:** Zonmusik som matchar varje zon (Robin 2026-12-24) — eget instrumentarium per zon, inte bara skala/tempo. **Kronstad majestätisk: kyrkorgel (sågtand+oktav+sub) med orgelpedal, kör (detunade sinus + mjuk sågtand, lång attack, mycket eko) och kyrkklocka varannan takt, klockspel i melodin, 66 bpm i dur.** Lindbyn folkflöjt/plock (fick egen musik i stället för Glödängarnas), Glödängarna sparsam aska-piano, Rimdalen isklockor + vindharpa, Brandgapet/raid demonkör med dissonans + hjärtslagstrummor, Dimmyren låg myrflöjt + avlägsen groda, Sandhavet/Nilriket oud-plock + ramtrumma (julfestivalens shamanmusik tar fortfarande över i Nilrikets arena), Djupviken djupa sinusglidningar + droppar, Molntopparna vindharpa/kör, Eldfjället hjärtslag + mörk pad, Isborgen frusen katedral (orgel/kör i moll + isklockor + sällsynt klocka), Slagfältet krigstrummor 104 bpm, Valvets djup valvdrone + droppar. Natt långsammare och stridstrummor/värme-densitet som förut; musik av/på respekteras.
+**Att veta:** Headless Chromium (test.html-mock, AudioContext running): 15 zoner provade — Kronstad orgel/kör/klocka/pedal (20 toner, 7 sågtand, pedal <80 Hz), Isborgen iskatedral, Sandhavet/Nilriket ramtrumma (12 brus), Brandgapet/raid demonkör tätast, Dimmyren/Djupviken glesast; musik av gav 0 nya toner; inga sidfel, node --check OK. Slagfältets musik verifierad med direkt musicTick-anrop (krigstrummor) — fake-zon i proben körde inte ritloopen. Riktig iPhone otestat — Robin testar i Kronstad med ljud på. Pages släpar vid push.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD 700), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 
 ### v699 · 2026-12-24 · Muse
 **Kategori:** Ljud, Strid

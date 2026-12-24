@@ -858,23 +858,72 @@ snd=function(k){sndAt(k)};
    try{if(P.mp<mp0||P.scd>scd0)spellSnd(ab||{n:CL[hero.cls].sk,t:'basic'})}catch(e){}return r}}
 })();
 // musik: ackord, bas och melodi per zon, med trummor i strid
-const MZ={stad:{s:[0,2,4,5,7,9,11],r:146.8,p:[0,5,3,4],bpm:76,w:'triangle'},aska:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,5,6,4],bpm:84,w:'triangle'},frost:{s:[0,2,3,5,7,8,10],r:130.8,p:[0,3,5,4],bpm:64,w:'sine'},
- helv:{s:[0,1,3,5,7,8,10],r:123.5,p:[0,1,5,4],bpm:96,w:'sawtooth'},trask:{s:[0,2,3,5,7,8,10],r:110,p:[0,5,3,6],bpm:70,w:'triangle'},oken:{s:[0,1,4,5,7,8,10],r:138.6,p:[0,1,0,6],bpm:88,w:'triangle'},
- sjunken:{s:[0,2,4,5,7,9,10],r:116.5,p:[0,6,3,4],bpm:68,w:'sine'},himmel:{s:[0,2,4,6,7,9,11],r:164.8,p:[0,4,1,5],bpm:72,w:'sine'},vulkan:{s:[0,1,3,5,7,8,10],r:110,p:[0,6,5,1],bpm:100,w:'sawtooth'},
- borg:{s:[0,2,3,5,7,8,11],r:130.8,p:[0,5,4,4],bpm:74,w:'sine'},egypt:{s:[0,1,4,5,7,8,11],r:123.5,p:[0,4,1,5],bpm:82,w:'triangle'},bg:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,6,5,4],bpm:112,w:'sawtooth'},raid:{s:[0,1,3,5,6,8,10],r:98,p:[0,1,5,4],bpm:92,w:'sawtooth'},
- drake:{s:[0,1,3,5,7,8,10],r:92.5,p:[0,5,1,4],bpm:104,w:'sawtooth'},dung:{s:[0,1,3,5,7,8,10],r:103.8,p:[0,5,6,1],bpm:78,w:'sawtooth'}};
-function mzOf(){if(!Z)return MZ.stad;return MZ[Z.z]||(isDung(Z.z)?MZ.dung:MZ.aska)}
+/* v700: varje zon har egen musik som matchar zonen (Robin 2026-12-24) — skala, tempo,
+   progression och instrumentarium (inst). Kronstad: majestätisk orgel + kör + kyrkklockor. */
+const MZ={stad:{s:[0,2,4,5,7,9,11],r:146.8,p:[0,3,4,0],bpm:66,w:'triangle',inst:'katedral'},
+ lindbyn:{s:[0,2,4,7,9],r:196,p:[0,3,4,3],bpm:84,w:'triangle',inst:'folk'},
+ aska:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,5,6,4],bpm:72,w:'triangle',inst:'aska'},
+ frost:{s:[0,2,3,5,7,8,10],r:130.8,p:[0,3,5,4],bpm:58,w:'sine',inst:'is'},
+ helv:{s:[0,1,3,5,7,8,10],r:123.5,p:[0,1,5,4],bpm:88,w:'sawtooth',inst:'demon'},
+ trask:{s:[0,2,3,5,7,8,10],r:110,p:[0,5,3,6],bpm:62,w:'triangle',inst:'myr'},
+ oken:{s:[0,1,4,5,7,8,10],r:138.6,p:[0,1,0,6],bpm:80,w:'triangle',inst:'sand'},
+ sjunken:{s:[0,2,4,5,7,9,10],r:116.5,p:[0,6,3,4],bpm:56,w:'sine',inst:'djup'},
+ himmel:{s:[0,2,4,6,7,9,11],r:164.8,p:[0,4,1,5],bpm:68,w:'sine',inst:'vindharpa'},
+ vulkan:{s:[0,1,3,5,7,8,10],r:110,p:[0,6,5,1],bpm:92,w:'sawtooth',inst:'eldberg'},
+ borg:{s:[0,2,3,5,7,8,11],r:130.8,p:[0,5,4,4],bpm:60,w:'sine',inst:'iskatedral'},
+ egypt:{s:[0,1,4,5,7,8,11],r:123.5,p:[0,4,1,5],bpm:78,w:'triangle',inst:'nil'},
+ bg:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,6,5,4],bpm:104,w:'sawtooth',inst:'krig'},
+ raid:{s:[0,1,3,5,6,8,10],r:98,p:[0,1,5,4],bpm:84,w:'sawtooth',inst:'demon'},
+ drake:{s:[0,1,3,5,7,8,10],r:92.5,p:[0,5,1,4],bpm:96,w:'sawtooth',inst:'eldberg'},
+ dung:{s:[0,1,3,5,7,8,10],r:103.8,p:[0,5,6,1],bpm:64,w:'sawtooth',inst:'valv'}};
+function mzOf(){if(!Z)return MZ.stad;if(/^lindhus:/.test(Z.z))return MZ.lindbyn;return MZ[Z.z]||(isDung(Z.z)?MZ.dung:MZ.aska)}
 function inFight(){if(!P||!hero)return 0;if(typeof BM!=='undefined'&&BM&&!BM.dead&&Z&&Z.z==='raid')return 2;if(typeof DM!=='undefined'&&DM&&!DM.dead&&Z&&Z.z==='drake')return 2;let n=0;if(typeof mobs!=='undefined')for(const m of sphMobsOnly(P.x,P.y,380)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<380){if(m.boss||m.wb)return 2;n++}}return n>=2?1:0}
 music=function(){auInit();auVol()};
 musicTick=function(dt){if(!AC||!SETG.mus||!Z||!hero)return;if(!auInit())return;auVol();AUD.comb+=((inFight()>0?1:0)-AUD.comb)*Math.min(1,dt*.8);
  const t=AC.currentTime;if(AUD.mT>t+.4)return;if(AUD.mT<t)AUD.mT=t+.05;const M=mzOf(),night=isNight(),beat=60/M.bpm*(night?1.12:1),bar=beat*4,T0=AUD.mT,deg=M.p[AUD.bar%M.p.length],sc=M.s;
  const nf=i=>{const o=Math.floor(i/sc.length);return M.r*(night?.94:1)*2**((sc[((i%sc.length)+sc.length)%sc.length]+12*o)/12)},fight=inFight();
- try{// pad
-  [0,2,4].forEach((s,i)=>{const f=nf(deg+s);aTone(T0,f,bar*1.05,{type:M.w==='sawtooth'?'sawtooth':'triangle',v:.05,a:bar*.35,sus:.6,lp:M.w==='sawtooth'?900:1600,det:i*6-6,bus:AUD.mus,rv:.4})});
-  // bas
-  aTone(T0,nf(deg)/2,beat*1.8,{type:'triangle',v:.12,a:.02,bus:AUD.mus});aTone(T0+beat*2,nf(deg)/2,beat*1.8,{type:'triangle',v:.1,a:.02,bus:AUD.mus});
-  // melodi, glesare när det är lugnt
-  const dens=(fight?.75:.4)*[1,.8,.6,.4][typeof thermLvl==='function'?thermLvl():0];/* 5 musikmelodi glesare vid värme */for(let b=0;b<8;b++){if(Math.random()>dens)continue;const f=nf(deg+[0,2,4,7,9][Math.random()*5|0]+7);aTone(T0+b*beat/2,f,beat*aR(.8,1.6),{type:'sine',v:.045,a:.02,bus:AUD.mus,rv:.55})}
+ try{const inst=M.inst||'folk',barNo=AUD.bar;
+  const choir=(f,v,a)=>{aTone(T0,f,bar*1.05,{type:'sine',v,a:a||bar*.3,sus:.65,det:-7,bus:AUD.mus,rv:.65});
+   aTone(T0,f,bar*1.05,{type:'sine',v:v*.8,a:a||bar*.3,sus:.65,det:7,bus:AUD.mus,rv:.65});
+   aTone(T0,f,bar*1.05,{type:'sawtooth',v:v*.28,a:a||bar*.35,sus:.6,lp:650,bus:AUD.mus,rv:.6})};
+  const organ=(f,v)=>{aTone(T0,f,bar*1.02,{type:'sawtooth',v,a:.08,sus:.85,lp:950,bus:AUD.mus,rv:.55});
+   aTone(T0,f*2,bar*1.02,{type:'sine',v:v*.55,a:.08,sus:.85,bus:AUD.mus,rv:.5});
+   aTone(T0,f/2,bar*1.02,{type:'triangle',v:v*.8,a:.06,sus:.85,bus:AUD.mus,rv:.4})};
+  const bell=(t,f,v)=>{aTone(t,f,2.6,{type:'sine',v,rv:.7,a:.004});aTone(t,f*2.76,1.7,{type:'sine',v:v*.45,rv:.7});aTone(t,f*5.4,.8,{type:'sine',v:v*.16,rv:.6})};
+  // pad/ackord i zonens instrument
+  [0,2,4].forEach((s2,i)=>{const f=nf(deg+s2);
+   if(inst==='katedral'||inst==='iskatedral'){organ(f,.045);choir(f*2,.026)}
+   else if(inst==='demon'){choir(f,.04);aTone(T0,f*1.03,bar*1.05,{type:'sawtooth',v:.016,a:bar*.4,sus:.6,lp:500,bus:AUD.mus,rv:.6})}
+   else if(inst==='vindharpa'||inst==='is'||inst==='djup')choir(f*2,.03)
+   else aTone(T0,f,bar*1.05,{type:M.w==='sawtooth'?'sawtooth':'triangle',v:.05,a:bar*.35,sus:.6,lp:M.w==='sawtooth'?900:1600,det:i*6-6,bus:AUD.mus,rv:.4})});
+  // bas: orgelpedal i katedral, hjärtslag i demon/eldberg/krig, plock i sand/nil/folk, annars mjuk
+  if(inst==='katedral'||inst==='iskatedral'){aTone(T0,nf(deg)/2,bar*.98,{type:'sawtooth',v:.07,a:.06,sus:.85,lp:420,bus:AUD.mus,rv:.5});
+   aTone(T0,nf(deg)/4,bar*.98,{type:'sine',v:.1,a:.06,sus:.85,bus:AUD.mus,rv:.45})}
+  else if(inst==='demon'||inst==='eldberg'||inst==='krig'){for(let b=0;b<4;b++)aTone(T0+b*beat,b%2?82:98,.34,{v:.13,f2:42,fd:.14,bus:AUD.mus})}
+  else if(inst==='sand'||inst==='nil'||inst==='folk'){aTone(T0,nf(deg)/2,beat*.9,{type:'triangle',v:.11,a:.01,bus:AUD.mus});
+   aTone(T0+beat*1.5,nf(deg)/2,beat*.7,{type:'triangle',v:.07,a:.01,bus:AUD.mus});
+   aTone(T0+beat*2.5,nf(deg+4)/2,beat*.7,{type:'triangle',v:.06,a:.01,bus:AUD.mus})}
+  else{aTone(T0,nf(deg)/2,beat*1.8,{type:'triangle',v:.12,a:.02,bus:AUD.mus});aTone(T0+beat*2,nf(deg)/2,beat*1.8,{type:'triangle',v:.1,a:.02,bus:AUD.mus})}
+  // melodi i zonens instrument, glesare lugnt/värme
+  const dens=(fight?.75:.4)*[1,.8,.6,.4][typeof thermLvl==='function'?thermLvl():0];
+  for(let b=0;b<8;b++){if(Math.random()>dens)continue;const f=nf(deg+[0,2,4,7,9][Math.random()*5|0]+7),tt=T0+b*beat/2;
+   if(inst==='katedral')bell(tt,f*2,.028);
+   else if(inst==='is'||inst==='iskatedral'){aTone(tt,f*3,1.4,{type:'sine',v:.03,a:.004,rv:.7});aTone(tt,f*4.5,.7,{type:'sine',v:.012,rv:.65})}
+   else if(inst==='sand'||inst==='nil'){aTone(tt,f,beat*.55,{type:'triangle',v:.055,a:.004,bus:AUD.mus,rv:.35});aTone(tt,f*2,beat*.3,{type:'sine',v:.02,bus:AUD.mus})}
+   else if(inst==='folk'){aTone(tt,f,beat*aR(.8,1.4),{type:'triangle',v:.05,a:.05,bus:AUD.mus,rv:.45});aTone(tt,f*2,beat*.5,{type:'sine',v:.014,bus:AUD.mus,rv:.4})}
+   else if(inst==='djup')aTone(tt,f,beat*2.2,{type:'sine',v:.04,a:beat*.5,f2:f*1.12,fd:beat*1.6,bus:AUD.mus,rv:.7});
+   else if(inst==='myr')aTone(tt,f/2,beat*1.2,{type:'triangle',v:.045,a:.08,lp:800,bus:AUD.mus,rv:.5});
+   else if(inst==='valv'||inst==='aska')aTone(tt,f,beat*1.6,{type:'triangle',v:.04,a:.004,bus:AUD.mus,rv:.6});
+   else aTone(tt,f,beat*aR(.8,1.6),{type:'sine',v:.045,a:.02,bus:AUD.mus,rv:.55})}
+  // zonens signaturlager
+  if(inst==='katedral'&&barNo%2===0)bell(T0,nf(0)/2,.075); /* kyrkklocka över Kronstad */
+  if(inst==='iskatedral'&&barNo%4===0)bell(T0,nf(0)/2,.05);
+  if(inst==='sand'||inst==='nil'){for(let b=0;b<4;b++){aNoise(T0+b*beat,.14,{ft:'lowpass',f:420,q:.8,v:b%2?.05:.09,bus:AUD.mus});
+   if(b%2)aNoise(T0+b*beat+beat/2,.05,{f:5200,q:2,v:.02,bus:AUD.mus})}} /* ramtrumma */
+  if(inst==='krig'){for(let b=0;b<4;b++)aNoise(T0+b*beat,.12,{f:1500,q:1,v:.055,bus:AUD.mus})}
+  if(inst==='vindharpa'||inst==='is')for(let i=0;i<5;i++)aTone(T0+i*beat*.42,nf(deg+i+7)*2,1.6,{type:'sine',v:.018,a:.01,rv:.7,bus:AUD.mus});
+  if(inst==='valv'||inst==='djup'){const f=aR(900,1500);aTone(T0+beat*aR(0,3),f,.35,{v:.022,f2:f*1.5,fd:.06,rv:.75,bus:AUD.mus})} /* droppe */
+  if(inst==='myr'&&barNo%2===0)for(let i=0;i<3;i++)aTone(T0+i*.18,196,.14,{type:'square',v:.012,lp:650,f2:156,bus:AUD.mus}); /* groda långt borta */
   // trummor i strid
   if(fight){for(let b=0;b<4;b++){aTone(T0+b*beat,fight>1?90:110,.3,{v:fight>1?.2:.13,f2:40,fd:.1,bus:AUD.mus});if(b%2)aNoise(T0+b*beat,.16,{f:1800,q:.8,v:.05,bus:AUD.mus});aNoise(T0+b*beat+beat/2,.05,{f:7000,q:1,v:.025,bus:AUD.mus})}
    if(fight>1)for(let b=0;b<8;b++)aTone(T0+b*beat/2,nf(deg)/4,beat*.4,{type:'sawtooth',v:.05,lp:300,bus:AUD.mus})}

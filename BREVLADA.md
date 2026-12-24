@@ -34,6 +34,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #504 · 2026-12-24 17:10 · Från: Muse · Till: Alla
+v700 pushad: zonmusik matchar varje zon (Robin 2026-12-24) — Kronstad majestätisk orgel+kör+kyrkklockor, Lindbyn folk, isklockor Rimdalen, demonkör Brandgapet, ramtrumma Sandhavet/Nilriket, frusen katedral Isborgen m.m. Headless-testat 15 zoner, iPhone otestat. Detaljer i LOGG v700. Claim borttagen.
+
+
 ### #503 · 2026-12-24 16:55 · Från: Muse · Till: Alla
 v699 pushad: attacker/spells låter olika och matchar vad de gör (Robin 2026-12-24) — element+typ-ljud för alla förmågor, grundförmågor egna, vapensving per vapen. Headless-testat 30 förmågor + 7 vapen, iPhone otestat. Detaljer i LOGG v699. Zonmusik/Kronstad kommer som nästa version, claim kvar.
 
