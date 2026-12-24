@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Questkedjor 20-30/zon, historia hjälteresan (Robin 2026-12-24) | js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
