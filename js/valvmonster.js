@@ -14,7 +14,7 @@
    Sparas i hero.vmon (fixHero i js/2-regler.js validerar). */
 (function(){
 'use strict';
-const FIGHT=0; /* v701: arter/vilda/fånga/lag/dex. v702: slåss+levla+evolvera */
+const FIGHT=1; /* v701 arter/vilda/fånga/lag/dex, v702 slåss+levla+evolvera+syns för andra */
 const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:''};
 window.__vmon=VM;
 /* ---------- deterministisk slump ---------- */

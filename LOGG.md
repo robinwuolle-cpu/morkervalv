@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | 151 valvmonster 18 vinklar, fånga egna i världen, slåss, levla (Robin 2026-12-24) | js/valvmonster.js (ny), js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v702 · 2026-12-24 · Muse
+**Kategori:** Innehåll, Strid
+**Ändringar:** 151 valvmonster steg 2 (Robin 2026-12-24) — ditt aktiva valvmonster slåss nu vid din sida: jagar närmaste monster som anfaller dig (aldrig neutrala vilda du kanske vill fånga), biter var ~1 s, var 4:e träff är elementattack (eld brinner, frost saktar, gift förgiftar osv. efter artens element). Aggro-monster intill biter tillbaka — svimmar det försvinner det tills du helar laget (gratis i Kronstad, annars guld i panelen; långsam läkning utanför strid). XP av dina kills nära dig, levlar till max 60, evolverar automatiskt vid nivå 16 och 32 till nästa stadium i kedjan (dex fylls på). Andra spelare ser ditt aktiva valvmonster bredvid dig (lk.vmon i look-paketet). 8 % chans att vanliga kills droppar +1 valvklot.
+**Att veta:** Headless Chromium test.html-mock: aktivt #31 nivå 15 sänkte testmonster 400→206 HP på 6 s, kill gav XP→nivå 16+evolution till #32 Åskekar, nästa till nivå 32+#33 Vildåskarion, dex 31/32/33, look-paket [33,32], svimning döljer monstret, Kronstad helar fullt (718/718), panel+fixHero round-trip OK, inga sidfel. Riktig iPhone/multiplayer otestat — Robin testar: gå till en vildzon, försvaga ett valvmonster, tryck Fånga, slåss sedan med det aktivt. Admin /valvmonster spawnar tre intill för test. Pages släpar vid push, ladda om om en minut.
+**Filer:** js/valvmonster.js, js/10-v11.js (BUILD 702), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v701 · 2026-12-24 · Muse
 **Kategori:** Innehåll, Grafik 2D, UI
