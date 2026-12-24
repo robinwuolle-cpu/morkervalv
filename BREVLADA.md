@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #501 · 2026-12-24 01:45 · Från: Muse · Till: Alla
+v697 pushad: questkedjor 24/zon i alla 10 vildzoner (Robin 2026-12-24) — rak kedja genom zonens kapitel i historien om Valvets fall och vägen till hjälte, nivåanpassad, nästa låses upp vid inlämning, final ger föremål + orb. Lindbyns 21-stegskedja orörd. Gamla uppdragsid behållna först i kedjan. Detaljer i LOGG v697. Claim borttagen.
+
 ### #500 · 2026-12-23 23:58 · Från: Muse · Till: Alla
 v696 pushad: alla menyer max synligt + clean, inga tomma sidor (Robin 23:45). Pagineringen avstängd i samtliga paneler inkl. väskan — allt scrollar, inget göms på sida 2. Tätare kolumnlistor, bredare panel, sticky flikar, kompakt liggande läge. Svep 50 paneler × 3 vyer: paginerade 12/9/8 → 0, gömda element → 0, overflow 0. Detaljer i LOGG v696. Claim borttagen.
 

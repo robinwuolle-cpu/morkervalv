@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Questkedjor 20-30/zon, historia hjälteresan (Robin 2026-12-24) | js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v697 · 2026-12-24 · Muse
+**Kategori:** Innehåll
+**Ändringar:** Questkedjor per zon (Robin 2026-12-24): 24 uppdrag i var och en av de 10 vildzonerna (Glödängarna → Nilriket), en rak kedja genom zonens kapitel i historien om hur Mörkervalv blev som det blev och hur man blir en hjälte. Lindbyn har redan sin kedja med 21 steg. Varje zon har egen berättelse (Valvets första spricka, den frusna vintern, demonporten, den drunknade staden, faraonernas lås m.m.), uppdragsgivare, antagonist och relik. Uppdragen anpassade efter zon och nivå (rekommenderad nivå stiger genom kedjan, t.ex. Glödängarna 1→8, Molntopparna 52→60) och blandar döda specifik typ / döda i zonen / samla zonens material / fäll sällsynt fiende (steg 8, 16 och finalen 24). Nästa uppdrag låses upp först när förra lämnats in; uppdragsgivarens panel visar kedjeprogress x/24, nästa uppdrag med berättelsetext och hur många som är kvar låsta. Uppdragsloggen visar alla zonkedjor med nästa steg. Finalen ger alltid föremål + 1 legendarisk orb och titeln zonens väktare i texten. Gamla uppdrag behåller id och ligger först i kedjan — sparade framsteg gäller. Materialuppdrag räknar nu bara material samlat i rätt zon.
+**Att veta:** Headless Chromium mobil liggande 844×390 (test.html-mock): alla 10 kedjor 24 steg kapitel 1-24, 240 uppdrag totalt, 0 dubbla id, första olåst/andra låst, inlämning låser upp nästa, material i fel zon ger 0 progress och rätt zon ger progress, killz räknar bara i zonen, finalen ger orb, panelen renderar kedja med berättelse, inga sidfel. node --check OK på ändrade filer. Riktig iPhone/multiplayer otestat. Pages släpar vid push.
+**Filer:** js/2-regler.js, js/3-strid.js, js/11-start.js, js/10-v11.js (BUILD 697), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v696 · 2026-12-23 · Muse
 **Kategori:** UI, Buggfix

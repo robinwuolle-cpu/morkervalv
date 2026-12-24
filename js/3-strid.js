@@ -374,10 +374,11 @@ function openChest(c){if(hero.ch.includes(c.id))return;hero.ch.push(c.id);cntAdd
  const it=mkItem(c.lv,.3,hero.cls);if(!bagAdd(it))loot.push({x:c.x,y:c.y+30,k:'sak',it});else msg('Kistan innehöll: '+it.n);if(Math.random()<.1)loot.push({x:c.x,y:c.y+30,k:'sak',it:mkPet(['drake','spokkatt','kraka'][Math.random()*3|0])});fxAdd({k:'ring',x:c.x,y:c.y,r:60,c:'#f2d04a',t:.6,m:.6});snd('coin');dirty=1}
 function wpTravel(w){if(!hero.wps.includes(w.id))return;const zone=getZone(w.z);const wp=zone.wps.find(x=>x.id===w.id);if(!wp)return;travel(w.z,{x:wp.x+40,y:wp.y+30})}
 /* =================== quests, story, daily, reputation =================== */
-function questKill(m){for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(!q||q.z!==Z.z)continue;if((q.ty==='kill'&&q.t===m.t)||(q.ty==='rare'&&m.rare))hero.qa[id]=Math.min(q.c,hero.qa[id]+1)}storyProg('kill',m)}
-function questMat(k,v){for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(q&&q.ty==='mat'&&q.t===k)hero.qa[id]=Math.min(q.c,hero.qa[id]+v)}}
-function questDone(q){const lvl=Math.max(hero.lvl,ZLV[q.z]?ZLV[q.z][0]:1);delete hero.qa[q.id];hero.qd.push(q.id);gainXp(Math.round(need(Math.min(59,lvl))*.25));const g2=lvl*15;hero.gold+=g2;addRep(ZREP[q.z]||'vakt',250);cntAdd('quests');bpXp(20);
- if(Math.random()<.5)bagAdd(mkItem(lvl,.2,hero.cls));msg('Uppdrag klart: '+q.n+' · +'+g2+' guld');snd('lvl');dirty=1}
+function questKill(m){for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(!q||q.z!==Z.z)continue;if((q.ty==='kill'&&q.t===m.t)||q.ty==='killz'||(q.ty==='rare'&&m.rare))hero.qa[id]=Math.min(q.c,hero.qa[id]+1)}storyProg('kill',m)}
+function questMat(k,v){for(const id in hero.qa){const q=Q.find(x=>x.id===id);if(q&&q.ty==='mat'&&q.t===k&&Z&&q.z===Z.z)hero.qa[id]=Math.min(q.c,hero.qa[id]+v)}}
+function questDone(q){const lvl=q.lv||Math.max(hero.lvl,ZLV[q.z]?ZLV[q.z][0]:1);delete hero.qa[q.id];if(!hero.qd.includes(q.id))hero.qd.push(q.id);gainXp(Math.round(need(Math.min(59,lvl))*.14));const g2=lvl*12;hero.gold+=g2;addRep(ZREP[q.z]||'vakt',250);cntAdd('quests');bpXp(20);
+ const last=q.ch>=24;if(last||Math.random()<.35){const it=mkItem(lvl,last?.6:.2,hero.cls);if(bagAdd(it))msg('Du fick: '+it.n)}if(last){gainMat('orb',1);msg('🏆 '+ZN[q.z]+' klart — du är zonens väktare! +1 legendarisk orb')}
+ msg('Uppdrag klart: '+q.n+' · +'+g2+' guld');snd('lvl');dirty=1}
 function storyProg(ev,m){const s=STORY[hero.story];if(!s||s.ty==='done')return;let p=hero.sb;
  if(s.ty==='killz'&&ev==='kill'&&Z.z===s.z)p++;else if(s.ty==='kill'&&ev==='kill'&&m&&m.t===s.t)p++;else if(s.ty==='lvl'&&hero.lvl>=s.c)p=s.c;else if(s.ty==='dung'&&ev==='dung')p++;else if(s.ty==='rare'&&ev==='rare')p++;else if(s.ty==='zone'&&Z&&Z.z===s.z)p=1;else if(s.ty==='raid'&&ev==='raid')p++;
  if(p!==hero.sb){hero.sb=Math.min(s.c,p);if(hero.sb>=s.c)msg('Berättelsen: gå tillbaka till Ilvara')}}
@@ -658,6 +659,10 @@ function pStil(){pnlB.append(el('div',{className:'stmark'}));const row=(name,col
 function pQuestLog(){ensureDaily();const s=STORY[hero.story];pnlB.append(H3('Berättelsen'),LI(s.n,s.ty==='done'?'Klar':'Framsteg '+hero.sb+'/'+s.c+' · läs under Berättelsen','#e7a6ff',Bt('Läs',()=>openPnl('story'),'gold')));
  const ids=Object.keys(hero.qa);pnlB.append(H3('Aktiva uppdrag ('+ids.length+'/6)'));if(!ids.length)pnlB.append(Pp('Inga. Uppdragsgivare står vid lägret i varje zon.'));
  pnlB.append(el('div',{className:'list'},...ids.map(id=>{const q=Q.find(x=>x.id===id);return LI(q.n+' · '+ZN[q.z],q.d+' '+hero.qa[id]+'/'+q.c,hero.qa[id]>=q.c?'#9fe39a':'',Bt('Avbryt',()=>{delete hero.qa[id];dirty=1;renderPnl()}))})));
+ pnlB.append(H3('Zonkedjor — vägen till hjälte'));
+ for(const z of Object.keys(QARC)){const L=qChain(z),dn=L.filter(q=>hero.qd.includes(q.id)).length,nx=L.find(q=>!hero.qd.includes(q.id));
+  pnlB.append(LI(ZN[z]+' · '+dn+'/'+L.length,dn>=L.length?'🏆 Zonens väktare':'Nästa: '+(nx?nx.ch+'. '+nx.n+' · nivå '+nx.lv:''),dn>=L.length?'#9fe39a':''))}
+ pnlB.append(Pp('Lindbyn har sin egen kedja med 21 steg.','small'));
  pnlB.append(H3('Dagliga och veckouppdrag'),Pp('Hämtas på anslagstavlan i Kronstad.'))}
 function dailyRows(o,list,kind,extra){return o.ix.map(i=>{const q=list[i],k=q.k,cur=k==='pvpk'?hero.pvpk:(hero.cnt[k]||0),p=Math.max(0,cur-(o.b[k]||0)),done=o.done.includes(i);
  return LI(q.n,done?'Hämtad':Math.min(p,q.c)+'/'+q.c,done?'#7a6a5a':p>=q.c?'#9fe39a':'',Bt(done?'Klar':'Hämta',()=>{if(done||p<q.c)return;o.done.push(i);const lv=hero.lvl;if(kind==='d'){hero.gold+=lv*30;gainXp(need(Math.min(59,lv))*.15);addRep('vakt',100);cntAdd('dailies');bpXp(30);msg('+'+lv*30+' guld')}else{hero.gold+=lv*100;hero.honor+=50;gainMat('orb',3);bagAdd(mkItem(lv,.5,hero.cls));msg('+'+lv*100+' guld, 50 ära, 3 orber och ett föremål')}snd('coin');dirty=1;renderPnl()},'gold',done||p<q.c),extra?extra(i,q,p,done):null)})}
@@ -685,10 +690,19 @@ PANELS.story=T2=>{T2.textContent='Berättelsen';const s=STORY[hero.story];pnlB.a
   pnlB.append(el('div',{className:'row'},Bt(cinSeen('ch'+hero.story)?'Visad ✓':'Visa cinematic',()=>playStoryCin('ch'+hero.story),'',cinSeen('ch'+hero.story)),hero.sb>=s.c?Bt('Fortsätt berättelsen',()=>{const lv=hero.lvl;gainXp(need(Math.min(59,lv))*.4);hero.gold+=lv*40;bagAdd(mkItem(lv,.4,hero.cls));hero.story++;hero.sb=0;storyProg('check');msg('Kapitel klart! +'+lv*40+' guld');snd('lvl');dirty=1;playStoryCin('ch'+hero.story)},'gold'):null))}
  if(hero.story>0){pnlB.append(H3('Tidigare kapitel'));for(let i=0;i<hero.story;i++){const c=STORY[i];pnlB.append(LI('Kapitel '+(i+1)+': '+c.n,c.txt.replace(/^Ilvara: /,''),'#e7a6ff',Bt(cinSeen('ch'+i)?'Visad ✓':'Visa',()=>playStoryCin('ch'+i),'',cinSeen('ch'+i))))}}
  const dgs=Object.keys(hero.dgq||{}).filter(k=>VD[k]);if(dgs.length){pnlB.append(H3('Dungeonberättelser'));for(const k of dgs){const D=VD[k];pnlB.append(LI(D.giver+' · '+D.n,D.q.intro,D.col||'#e7a6ff',Bt(cinSeen('dg:'+k)?'Visad ✓':'Visa',()=>playStoryCin('dg:'+k),'',cinSeen('dg:'+k))))}}};
-PANELS.qg=T2=>{const z=qgZone;T2.textContent='Uppdrag · '+ZN[z];const L=Q.filter(q=>q.z===z);
- pnlB.append(el('div',{className:'list'},...L.map(q=>{const done=hero.qd.includes(q.id),act=hero.qa[q.id]!=null,p=hero.qa[q.id]||0;
-  if(done)return LI(q.n,'Klart','#7a6a5a');if(act)return LI(q.n,q.d+' '+p+'/'+q.c,p>=q.c?'#9fe39a':'',Bt(p>=q.c?'Lämna in':'Pågår',()=>{if(p>=q.c){questDone(q);renderPnl()}},'gold',p<q.c));
-  return LI(q.n,q.d,'',Bt('Acceptera',()=>{if(Object.keys(hero.qa).length>=6){msg('Du kan ha 6 uppdrag samtidigt');return}hero.qa[q.id]=0;if(q.ty==='mat')hero.qa[q.id]=0;msg('Nytt uppdrag: '+q.n);dirty=1;renderPnl()},'gold'))})),Pp('Belöning: erfarenhet, guld, rykte och ibland ett föremål.','small','margin-top:8px'))};
+PANELS.qg=T2=>{const z=qgZone,L=qChain(z),arc=QARC[z];T2.textContent='Uppdrag · '+ZN[z];
+ const doneN=L.filter(q=>hero.qd.includes(q.id)).length;
+ pnlB.append(Pp((arc?arc.tema+' ':'')+'Kedja: '+doneN+'/'+L.length+' klara. Ett uppdrag i taget — nästa låses upp när det förra är inlämnat.','small'));
+ pnlB.append(bar(L.length?doneN/L.length:0,'#d9a441'));
+ const rows=[];
+ for(const q of L){const done=hero.qd.includes(q.id),act=hero.qa[q.id]!=null,p=hero.qa[q.id]||0;
+  if(done)continue;
+  if(act){rows.push(LI(q.ch+'. '+q.n+' · nivå '+q.lv,(q.txt?q.txt+' ':'')+q.d+' '+p+'/'+q.c,p>=q.c?'#9fe39a':'',Bt(p>=q.c?'Lämna in':'Pågår',()=>{if(p>=q.c){questDone(q);renderPnl()}},'gold',p<q.c)));continue}
+  if(qUnlocked(q)){rows.push(LI(q.ch+'. '+q.n+' · nivå '+q.lv,(q.txt?q.txt+' ':'')+q.d,'#e7c46a',Bt('Acceptera',()=>{if(Object.keys(hero.qa).length>=6){msg('Du kan ha 6 uppdrag samtidigt');return}if(!qUnlocked(q)){msg('Klara förra uppdraget i kedjan först');return}hero.qa[q.id]=0;msg('Nytt uppdrag: '+q.n);dirty=1;renderPnl()},'gold')));break}
+  break}
+ if(!rows.length)pnlB.append(Pp(doneN>=L.length?'🏆 Hela kedjan klar — du är '+ZN[z]+'s väktare.':'Inget nytt uppdrag just nu.',''));
+ else pnlB.append(el('div',{className:'list'},...rows));
+ if(doneN<L.length)pnlB.append(Pp('🔒 '+(L.length-doneN-rows.length)+' uppdrag kvar i kedjan efter detta. Belöning: erfarenhet, guld, rykte och ibland ett föremål. Sista uppdraget ger alltid föremål + 1 legendarisk orb.','small','margin-top:8px'))};
 PANELS.qm=T2=>{T2.textContent='Kvartermästaren';pnlB.append(Pp('Rykte får du genom att döda monster och göra uppdrag i fraktionens zoner. Dagliga uppdrag ger rykte hos Kronstads vakt.'));
  for(const k in REP){const v=hero.rep[k]||0,l=repLv(v),next=REPL[l+1];pnlB.append(H3(REP[k]+' · '+REPL[l][1]),bar(next?(v-REPL[l][0])/(next[0]-REPL[l][0]):1,'#7dd04a'),Pp(next?v+' / '+next[0]+' till '+next[1]:'Max'));
   pnlB.append(el('div',{className:'list'},...QMI[k].map(o=>{const ok=l>=o.lv,price=[0,0,500,1500,5000][o.lv],own=(o.m&&hero.mounts.includes(o.m))||(o.tr&&X10().tr.includes(o.tr));return LI(o.n,(ok?'':'Kräver '+REPL[o.lv][1]+' · ')+price+' guld','',Bt(own?'Ägd':'Köp',()=>{if(!ok||hero.gold<price)return;if(o.tr)trailGive(o.tr);else if(o.m){hero.mounts.push(o.m);hero.mount=o.m}else{const it=o.it();it.v=value(it);if(!bagAdd(it)){msg('Väskan är full');return}}hero.gold-=price;msg('Köpte '+o.n);dirty=1;renderPnl()},'gold',!ok||hero.gold<price||own))})))}};

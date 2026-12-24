@@ -98,6 +98,46 @@ const Q=[
  {id:'e1',z:'egypt',n:'Vita ormar',d:'Döda 20 vita ormar i Nilriket.',ty:'kill',t:10,c:20},
  {id:'e2',z:'egypt',n:'Sfinxens vakt',d:'Döda 12 sfinxvakter.',ty:'kill',t:11,c:12},
  {id:'e3',z:'egypt',n:'Faraons förbannelse',d:'Fäll en sällsynt fiende i Nilriket.',ty:'rare',c:1}];
+
+/* v697 · Questkedjor per zon (Robin 2026-12-24): 24 uppdrag i varje vildzon,
+   en rak kedja genom zonens kapitel i historien om hur Mörkervalv blev som det
+   blev och hur man blir en hjälte. Lindbyn har redan sin kedja (21 steg, LQ).
+   Gamla uppdrag behåller id och ligger först i kedjan — sparade qa/qd gäller. */
+const QARC={
+ aska:{g:'Spejaren Edda',foe:'Askvargen Grå',rel:'den första glödstenen',pl:'de brända ängarna',mat:['jarn','lakeort'],tema:'Här började fallet: Valvets första spricka öppnades under Glödängarna och de döda reste sig ur askan.'},
+ frost:{g:'Jägaren Halvar',foe:'Isklo',rel:'vinterhjärtat',pl:'de frusna passen',mat:['silver','frostblomma'],tema:'När Valvet sprack frös norr fast mitt i en vinter som aldrig släppte taget. Rimdalen minns världen före murarna.'},
+ helv:{g:'Demonjägaren Vex',foe:'Kedjemästaren',rel:'kedjan som band porten',pl:'brandgapets djup',mat:['mork','eldrot'],tema:'Brandgapet är såret där demonerna först tog sig igenom. Varje demon bär Valvets märke — och någon smidde märket.'},
+ trask:{g:'Häxan Murk',foe:'Sumpmodern',rel:'dimnyckeln',pl:'dimmyrens hjärta',mat:['mork','al'],tema:'Dimmyren svalde en hel armé som marscherade mot Valvet. Häxan Murk var där. Hon vet vad som hände — och vad som vaknar.'},
+ oken:{g:'Karavanledaren Sefa',foe:'Sandkungen',rel:'solskivan',pl:'de begravda ruinerna',mat:['mork','eldrot'],tema:'Under Sandhavet ligger den gamla världen begravd: städerna som byggde Valvet och trodde de kunde låsa in mörkret för evigt.'},
+ sjunken:{g:'Dykaren Tor',foe:'Den drunknade kaptenen',rel:'tidvattnets klocka',pl:'de sjunkna gatorna',mat:['mork','djupfisk'],tema:'Djupviken sjönk på en natt när Valvets väktare svek sin post. De drunknade vaktar fortfarande gatorna de dog på.'},
+ himmel:{g:'Stormprästen Aira',foe:'Stormfursten',rel:'stormens krona',pl:'molntopparnas altar',mat:['mork','eldrot'],tema:'På Molntopparna stod väktarnas sista fäste. Härifrån ser man hela Mörkervalv — och härifrån föll den sista väktaren.'},
+ vulkan:{g:'Smeden Brand',foe:'Magmaherren',rel:'glödens hjärta',pl:'eldbergets inre',mat:['mork','eldrot'],tema:'Eldfjället är Valvets smedja: här smiddes låsen, kedjorna och svärden. Elden minns händerna som formade den.'},
+ borg:{g:'Riddaren Frej',foe:'Den frusne kungen',rel:'isens sigill',pl:'isborgens salar',mat:['mork','frostblomma'],tema:'Isborgen var kungarnas sista tillflykt när mörkret kom. Den frusne kungen sitter ännu på sin tron och väntar på en hjälte värdig sigillet.'},
+ egypt:{g:'Översteprästen Kha',foe:'Sfinxens väktare',rel:'solens öga',pl:'nilrikets gravar',mat:['mork','eldrot'],tema:'Nilriket är äldre än Valvet självt. Faraonerna visste vad som sov under världen — och byggde pyramiderna som lås, inte gravar.'}};
+const QTIT=['Första spåren','Väktarens varning','Det som rör sig','Askan berättar','Spår i mörkret','Den gamla vägen','Tecken och omen','Första prövningen','Djupare in','De fallnas namn','Väktarnas ed','Mörkret svarar','Sprickan vidgas','Det som vaktar','Gamla synder','Andra prövningen','Hjärtat av zonen','Sanningen under ytan','Väktarens arv','Natten före','Det sista låset','Hjältens val','Stormen samlas','Zonens väktare'];
+const QACT=['{g} möter dig vid lägret. "{tema} Börja här, hjälte — visa att du vågar stanna kvar när andra vänder om."',
+ '{g} pekar mot {pl}. "Spåren leder dit. {foe} rör sig igen, och det är ingen slump att du kom just nu. Väktarna valdes aldrig — de stannade."',
+ '"Du har sett det själv nu", säger {g}. "{rel} måste hittas innan {foe} gör det. Det var så Mörkervalv blev som det blev: ingen hann först."',
+ '{g} sänker rösten. "Det här är prövningen som skiljer äventyrare från hjältar. Klarar du den är zonen din att vakta — och historien din att bära vidare."',
+ '"Nästan där", säger {g}. "{pl} döljer det sista. Känn hur marken drar i dig? Det är Valvet som drömmer. En hjälte är den som går vidare ändå."',
+ '{g} räcker dig handen. "Det sista steget är ditt ensam. Fäll {foe}, ta {rel} och bli den väktare zonen väntat på. Så blir man en hjälte i Mörkervalv."'];
+(function buildQChains(){const zones=Object.keys(QARC);
+ for(const z of zones){const arc=QARC[z],old=Q.filter(q=>q.z===z),lv=ZLV[z]||[1,10],mobs=ZMOB[z]||[0];
+  old.forEach((q,i)=>{q.ch=i+1;q.lv=Math.round(lv[0]+(lv[1]-lv[0])*i/23);q.txt=arc.g+': "'+arc.tema+'"';q.g=arc.g});
+  for(let i=old.length;i<24;i++){const step=i+1,act=Math.min(5,Math.floor(i/4));
+   const pat=i%8;let ty,t,c,d;
+   if(i===23||pat===7){ty='rare';c=1;d='Fäll en sällsynt fiende i '+ZN[z]+'.'}
+   else if(pat===2||pat===6){ty='mat';t=arc.mat[pat===2?0:1];c=5+Math.floor(i/3);d='Samla '+c+' '+MATN[t].toLowerCase()+' i '+ZN[z]+'.'}
+   else if(pat===1||pat===5){ty='killz';c=12+Math.floor(i/2);d='Döda '+c+' monster i '+ZN[z]+'.'}
+   else{ty='kill';t=mobs[i%mobs.length];c=8+Math.floor(i/2);d='Döda '+c+' '+MT[t].n.toLowerCase()+' i '+ZN[z]+'.'}
+   Q.push({id:z+'c'+step,z,n:QTIT[i],d,ty,t,c,ch:step,g:arc.g,
+    lv:Math.round(lv[0]+(lv[1]-lv[0])*i/23),
+    txt:QACT[act].replace('{g}',arc.g).replace('{tema}',arc.tema).replace('{foe}',arc.foe).replace('{rel}',arc.rel).replace('{pl}',arc.pl)});}}
+ Q.sort((a,b)=>0);})();
+const qChain=z=>Q.filter(q=>q.z===z).sort((a,b)=>(a.ch||0)-(b.ch||0));
+const qPrev=q=>{const L=qChain(q.z),i=L.findIndex(x=>x.id===q.id);return i>0?L[i-1]:null};
+const qUnlocked=q=>{const p=qPrev(q);return !p||hero.qd.includes(p.id)||hero.qa[q.id]!=null||hero.qd.includes(q.id)};
+
 const STORY=[
  {n:'Kallelsen',txt:'Ilvara: Välkommen, hjälte. Något har vaknat i Valvet under Kronstad. Börja i Glödängarna och visa vad du går för. Döda 10 monster där.',ty:'killz',z:'aska',c:10},
  {n:'Kylan i norr',txt:'Ilvara: Spejarna säger att kylan sprider sig från Rimdalen. Res dit och nå nivå 10.',ty:'lvl',c:10},
