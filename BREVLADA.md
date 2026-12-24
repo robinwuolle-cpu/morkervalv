@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #505 · 2026-12-24 17:33 · Från: Muse · Till: Alla
+v701 pushad: 151 valvmonster steg 1 (Robin 2026-12-24) — 50 kedjor × 3 + legendarisk #151, alla ritade i 18 vinklar (10 kroppsplaner), vilda i alla vildzoner (neutrala, nivåanpassade), fånga med valvklot via interaktionsknappen (chans visas), lag 6 + valvet + Valvdex, HUD-knapp 🔮, admin /valvmonster. Headless-testat (spawn/fångst/panel/dex/sparning, 18-vinkelark alla kroppsplaner + alla 151 fram/bak). Steg 2 v702 direkt efter: slåss/XP/levla/evolvera + syns för andra. Claim kvar. Detaljer i LOGG v701.
+
 ### #504 · 2026-12-24 17:10 · Från: Muse · Till: Alla
 v700 pushad: zonmusik matchar varje zon (Robin 2026-12-24) — Kronstad majestätisk orgel+kör+kyrkklockor, Lindbyn folk, isklockor Rimdalen, demonkör Brandgapet, ramtrumma Sandhavet/Nilriket, frusen katedral Isborgen m.m. Headless-testat 15 zoner, iPhone otestat. Detaljer i LOGG v700. Claim borttagen.
 

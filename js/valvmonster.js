@@ -1,0 +1,715 @@
+/* Mörkervalv · valvmonster.js — 151 valvmonster (Robin 2026-12-24)
+   50 evolutionskedjor × 3 stadier + 1 legendarisk = 151 arter.
+   Alla arter ritas proceduralt i 18 vinklar (20° steg, samma projektion
+   som drawMob18): kroppsplan × element × färger × drag (horn/öron/
+   taggar/fläckar/vingar/ögon/kam/svans) ur ett deterministiskt frö,
+   så varje art ser likadan ut hos alla och roterar korrekt fram/
+   profil/bak — ögon bara mot betraktaren, svans bakom kroppen.
+   Vilda valvmonster dyker upp i vildzonerna (zon- och nivåanpassade),
+   är neutrala tills man slår dem, och fångas med valvklot via
+   interaktionsknappen (svaga monster = högre chans). Egna monster
+   bor i laget (max 6) + valvet, den aktiva följer med, slåss,
+   får XP, levlar och evolverar (stadium 1 vid nivå 16, 2 vid 32).
+   Andra spelare ser ditt aktiva valvmonster via look-paketet (lk.vmon).
+   Sparas i hero.vmon (fixHero i js/2-regler.js validerar). */
+(function(){
+'use strict';
+const FIGHT=0; /* v701: arter/vilda/fånga/lag/dex. v702: slåss+levla+evolvera */
+const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:''};
+window.__vmon=VM;
+/* ---------- deterministisk slump ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* ---------- element & kroppsplaner ---------- */
+const ELEM={
+ eld:{n:'Eld',pal:[['#c93a1e','#ffb347','#ffe3b3'],['#8a1e12','#ff7a1e','#ffd9a0'],['#e05a1e','#ffd34d','#fff0c8']],deb:'burn'},
+ frost:{n:'Frost',pal:[['#7fb6d9','#dff2ff','#ffffff'],['#4a7fb8','#bfe8ff','#eaf7ff'],['#a8d4ea','#ffffff','#dff2ff']],deb:'slow'},
+ arkan:{n:'Arkan',pal:[['#7a4a9a','#c45cff','#e8d4ff'],['#4a3a8a','#8a7aff','#d4ccff'],['#9a4a7a','#ff8ad4','#ffd4ec']],deb:'silence'},
+ skugga:{n:'Skugga',pal:[['#3a3450','#8a7ab8','#c8bce8'],['#241f38','#6a5a9a','#a89ad4'],['#4a3a5e','#b88ad4','#e0ccf4']],deb:'fear'},
+ helig:{n:'Helig',pal:[['#d9b45e','#fff3c8','#ffffff'],['#b8923e','#ffe9a0','#fff8e0'],['#e8d4a0','#ffffff','#fff3c8']],deb:'stun'},
+ natur:{n:'Natur',pal:[['#5a8a3a','#b8e07a','#e8f4c8'],['#3a6a2e','#8ac85e','#d4ecb8'],['#7aa84a','#d4e88a','#f4f8d8']],deb:'poison'},
+ fel:{n:'Fel',pal:[['#3e7a2e','#a8ff5e','#e0ffc8'],['#2e5e3a','#5eff8a','#c8ffe0'],['#5e8a1e','#d4ff4a','#f4ffc8']],deb:'poison'},
+ gift:{n:'Gift',pal:[['#6a8a2e','#d4e84a','#f4f8c8'],['#4a7a4a','#a8e85e','#e0f4c8'],['#8a6a2e','#e8c84a','#f8ecc8']],deb:'poison'},
+ blod:{n:'Blod',pal:[['#8a1420','#ff5a6a','#ffc8cc'],['#5e0e18','#d42a3a','#ffb8bc'],['#a81e2e','#ff8a7a','#ffd4c8']],deb:'burn'},
+ jord:{n:'Jord',pal:[['#8a6a42','#d4b47a','#f0e0c0'],['#6a4e2e','#b8925e','#e8d4b0'],['#9a7a52','#e0c48a','#f8ecd4']],deb:'slow'},
+ storm:{n:'Storm',pal:[['#5e7ab8','#b8d4ff','#ffffff'],['#3a5e9a','#8ab8ff','#e0ecff'],['#7a9ad4','#d4e8ff','#ffffff']],deb:'stun'},
+ vatten:{n:'Vatten',pal:[['#2e7a9a','#7ad4e8','#dff8ff'],['#1e5e7a','#4ab8d4','#c8f0fa'],['#3a9ab8','#a8e8f4','#ffffff']],deb:'slow'}};
+const ZEL={aska:['natur','eld'],frost:['frost'],helv:['fel','eld'],trask:['gift','natur'],oken:['jord','eld'],sjunken:['vatten','skugga'],himmel:['storm','helig'],vulkan:['eld','jord'],borg:['frost','skugga'],egypt:['helig','jord']};
+const BODY={
+ best:{n:'Best',hp:1,dmg:1,spd:105,r:16,t:4},
+ tvaben:{n:'Tvåbening',hp:.95,dmg:1.05,spd:95,r:15,t:0},
+ orm:{n:'Orm',hp:.85,dmg:1.1,spd:100,r:15,t:10},
+ fagel:{n:'Fågel',hp:.8,dmg:1.15,spd:130,r:14,t:9},
+ klump:{n:'Klump',hp:1.25,dmg:.85,spd:70,r:17,t:1},
+ spindel:{n:'Spindel',hp:.9,dmg:1.1,spd:115,r:16,t:7},
+ spoke:{n:'Spöke',hp:.75,dmg:1.2,spd:90,r:14,t:2},
+ golem:{n:'Golem',hp:1.5,dmg:1.15,spd:55,r:20,t:5},
+ drake:{n:'Drake',hp:1.2,dmg:1.25,spd:110,r:18,t:3},
+ fisk:{n:'Amfibie',hp:.9,dmg:1,spd:95,r:15,t:8}};
+const BODIES=Object.keys(BODY);
+/* ---------- 151 arter ---------- */
+const ROOT=['Glöd','Ask','Frost','Dim','Skugg','Sol','Mån','Storm','Jord','Våg','Ben','Klo','Ving','Horn','Tand','Rök','Is','Eld','Sten','Blod','Natt','Vind','Hav','Berg','Skog','Myr','Sand','Snö','Valv','Död','Liv','Stjärn','Åsk','Regn','Löv','Rot','Kärr','Guld','Silver','Järn','Koppar','Bärn','Kristall','Obsidian','Marmor','Granit','Törne','Vass','Säv','Pil'];
+const END0=['ling','is','ek','a','o','un','ik','il','us','en'];
+const END1=['ar','or','ax','ur','on','ath','ekar','orn'];
+const END2=['ath','orax','ungen','arius','onax','arion','ekath'];
+const PRE2=['Stor','Ur','Hög','Död','Kung','Mörk','Ljus','Vild'];
+const SP=[null];const usedN=new Set();
+for(let c=0;c<50;c++){
+ const R=rng(0x9e3779b9^(c*2654435761));
+ const zone=WILD[c%WILD.length];
+ const els=ZEL[zone],el=els[Math.floor(R()*els.length)];
+ const body=BODIES[(c*7+Math.floor(R()*3))%BODIES.length];
+ const pal=ELEM[el].pal[Math.floor(R()*3)];
+ const root=ROOT[(c*13+Math.floor(R()*7))%ROOT.length];
+ const feat={horn:Math.floor(R()*3),ear:Math.floor(R()*3),spike:Math.floor(R()*4),spot:Math.floor(R()*3),wing:body==='drake'||body==='fagel'?2:Math.floor(R()*2),eye:R()<.18?3:2,crest:Math.floor(R()*3),tail:Math.floor(R()*3),seed:Math.floor(R()*1e9)};
+ for(let s=0;s<3;s++){
+  let n=s===0?root+END0[Math.floor(R()*END0.length)]
+       :s===1?root+END1[Math.floor(R()*END1.length)]
+       :PRE2[Math.floor(R()*PRE2.length)]+root.toLowerCase()+END2[Math.floor(R()*END2.length)];
+  let k=0;while(usedN.has(n)){n+=['a','is','or','ek'][k++%4]}
+  usedN.add(n);
+  const b=BODY[body];
+  SP.push({id:c*3+s+1,n,el,body,stage:s,chain:c,zone,
+   c1:pal[0],c2:pal[1],c3:pal[2],feat,
+   hpB:b.hp*(1+s*.38),dmgB:b.dmg*(1+s*.32),spd:b.spd,r:b.r*(1+s*.16)});
+ }
+}
+SP.push({id:151,n:'Valvhärskaren Ur-Mörk',el:'skugga',body:'drake',stage:2,chain:50,zone:'egypt',
+ c1:'#241f38',c2:'#c45cff',c3:'#e8d4ff',
+ feat:{horn:2,ear:1,spike:3,spot:1,wing:2,eye:3,crest:2,tail:2,seed:151151},
+ hpB:2.6,dmgB:2.2,spd:115,r:26,leg:1});
+VM.SP=SP;
+const spOf=id=>SP[Math.max(1,Math.min(151,id|0))];
+const stats=(sp,lv)=>({mhp:Math.round((20+sp.hpB*24)*(1+.34*(lv-1))),
+ dmg:(4+sp.dmgB*3.2)*(1+.23*(lv-1))});
+const xpNeed=lv=>Math.round(40*Math.pow(lv,1.35));
+/* ---------- sparning ---------- */
+function ensure(){
+ if(!hero)return null;
+ let v=hero.vmon;
+ if(!v||typeof v!=='object')v=hero.vmon={dex:[],seen:[],team:[],box:[],act:0,balls:10};
+ for(const k of['dex','seen','team','box'])if(!Array.isArray(v[k]))v[k]=[];
+ const fixMon=m=>m&&typeof m==='object'&&m.id>=1&&m.id<=151
+  ?{id:m.id|0,lv:Math.max(1,Math.min(60,m.lv|0||1)),xp:Math.max(0,+m.xp||0),
+    hp:Math.max(0,Math.min(stats(spOf(m.id),Math.max(1,Math.min(60,m.lv|0||1))).mhp,+m.hp||0))}:null;
+ v.team=v.team.map(fixMon).filter(Boolean).slice(0,6);
+ v.box=v.box.map(fixMon).filter(Boolean).slice(0,90);
+ v.dex=[...new Set(v.dex.map(x=>x|0).filter(x=>x>=1&&x<=151))];
+ v.seen=[...new Set(v.seen.map(x=>x|0).filter(x=>x>=1&&x<=151))];
+ v.act=Math.max(0,Math.min(Math.max(0,v.team.length-1),v.act|0));
+ v.balls=Math.max(0,Math.min(999,v.balls==null?10:v.balls|0));
+ return v}
+const activeMon=()=>{const v=ensure();return v&&v.team.length?v.team[v.act]:null};
+/* ---------- ritning: 18 vinklar ---------- */
+function drawVM(ctx,sp,x,y,face,scale,tm,o){
+ o=o||{};const step=Math.PI/9,f=Math.round(face/step)*step;
+ const cf=Math.cos(f),sf=Math.sin(f),K=.45;
+ const sil=o.sil,fl=o.hit;
+ const C1=fl?'#ffffff':sil?'#2a2438':sp.c1,
+       C2=fl?'#ffffff':sil?'#3a3450':sp.c2,
+       C3=fl?'#ffffff':sil?'#241f38':sp.c3,
+       DK=fl?'#e8e8e8':shadeC(C1,-.32),LT=fl?'#ffffff':shadeC(C1,.26);
+ const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*K-h];
+ const D=(lon,lat)=>lon*sf+lat*cf;
+ const walk=o.walk?1:0,ph=tm*9+(o.ph||0),atk=o.lunge>0?1:0;
+ const bob=o.walk?Math.abs(Math.sin(ph))*1.6:Math.sin(tm*2.2+(o.ph||0))*.8;
+ const hov=(sp.body==='spoke'||sp.body==='fagel')?7+Math.sin(tm*2.6+(o.ph||0))*2:0;
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+ /* skugga på marken */
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
+ ctx.ellipse(0,2,sp.r*1.05,sp.r*.42,0,0,7);ctx.fill();
+ ctx.translate(atk?cf*5:0,(atk?sf*2.2:0)-bob-hov);
+ const parts=[];const part=(d,fn)=>parts.push([d,fn]);
+ const ell=(p,rx,ry,c,rot)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(p[0],p[1],Math.max(.4,rx),Math.max(.4,ry),rot||0,0,7);ctx.fill()};
+ const circ=(p,r,c)=>ell(p,r,r,c);
+ const seg=(a,b,wd,c)=>{ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+ const tri=(a,b,c2,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()};
+ const F=sp.feat,R=rng(F.seed);
+ const spots=[];for(let i=0;i<7;i++)spots.push([(R()-.5)*22,(R()-.5)*10,1.6+R()*2.2]);
+ const eyeCol=sil?'#2a2438':(sp.el==='skugga'||sp.el==='fel'?'#a8ff5e':sp.el==='eld'?'#ffd34d':'#1a2430');
+ const eyes=(lon,lat,h,rr)=>{ /* ögon bara när ansiktet vänds mot betraktaren/profil */
+  for(const sd of[-1,1])if(D(lon,sd*lat)>2.2)circ(P(lon,sd*lat,h),rr,eyeCol);
+  if(F.eye===3&&sf>-.1)circ(P(lon,0,h+4.5),rr*.9,eyeCol)};
+ const horns=(lon,lat,h,s)=>{if(!F.horn)return;
+  for(const sd of[-1,1]){const a=P(lon-2,sd*lat,h);
+   if(F.horn===1)tri(a,P(lon-4,sd*(lat+2),h+9*s),P(lon+2,sd*lat,h+1),C3);
+   else{ctx.strokeStyle=C3;ctx.lineCap='round';ctx.lineWidth=2.6*s;ctx.beginPath();
+    ctx.moveTo(a[0],a[1]);const b=P(lon-7,sd*(lat+3),h+7*s),c2=P(lon-3,sd*(lat+1),h+12*s);
+    ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke()}}};
+ const ears=(lon,lat,h,s)=>{if(!F.ear)return;
+  for(const sd of[-1,1]){if(F.ear===1)tri(P(lon-2,sd*lat,h),P(lon-1,sd*(lat+1),h+8*s),P(lon+3,sd*lat,h),DK);
+   else ell(P(lon-1,sd*(lat+2.5),h+2),3.2*s,4.4*s,DK)}};
+ const spikes=(lon0,lon1,h,n)=>{for(let i=0;i<n;i++){const lon=lon0+(lon1-lon0)*(n===1?.5:i/(n-1));
+  tri(P(lon-2.4,0,h),P(lon-1,0,h+6.5),P(lon+2.4,0,h),C2)}};
+ const wings=(lon,h,s)=>{if(!F.wing)return;const flap=Math.sin(tm*(o.walk?11:5)+(o.ph||0))*5;
+  for(const sd of[-1,1])part(D(lon,sd*10)-6,()=>{
+   const a=P(lon,sd*6,h),b=P(lon-9,sd*(24*s),h+13*s+flap),c2=P(lon-15,sd*(27*s),h-3*s+flap*.5),d=P(lon-7,sd*11,h-7*s);
+   ctx.fillStyle=DK;ctx.globalAlpha*=.92;ctx.beginPath();ctx.moveTo(a[0],a[1]);
+   ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill();
+   ctx.strokeStyle=C2;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(a[0],a[1]);
+   ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke()})};
+ const tail=(lon,h)=>{if(!F.tail)return;part(D(lon-12,0)-2,()=>{
+  const sw=Math.sin(ph*.55)*3;
+  ctx.strokeStyle=C1;ctx.lineCap='round';ctx.lineWidth=4.2;ctx.beginPath();
+  const a=P(lon,0,h),b=P(lon-9,sw,h+2),c2=P(lon-15,sw*1.4,h+7);
+  ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke();
+  if(F.tail===1)circ(c2,3.4,C2);
+  else tri([c2[0]-4,c2[1]],[c2[0],c2[1]-7],[c2[0]+4,c2[1]],C2)})};
+ const legs4=(lonF,lonB,lat,h)=>{for(const[lon,sd,off]of[[lonF,-1,0],[lonF,1,Math.PI],[lonB,-1,Math.PI],[lonB,1,0]])
+  part(D(lon,sd*lat),()=>{const s=walk?Math.sin(ph+off)*4:0,lf=walk?Math.max(0,Math.cos(ph+off))*3:0;
+   seg(P(lon,sd*lat,h),P(lon+s,sd*lat,lf),4.2,D(lon,sd*lat)<0?DK:C1);
+   ell(P(lon+s+1.6,sd*lat,lf+.8),2.8,1.5,D(lon,sd*lat)<0?DK:C1)})};
+ const bodySpots=(lon,h)=>{if(F.spot===1)for(const[sx,sy,sr]of spots)ell(P(lon+sx*.7,sy*.55,h+sy*.3),sr,sr*.7,C2);
+  else if(F.spot===2)for(let i=0;i<3;i++)seg(P(lon-7+i*7,-6,h+3),P(lon-7+i*7,6,h+3),2.6,C2)};
+ const crest=(lon,h,s)=>{if(!F.crest)return;
+  for(let i=0;i<3;i++)tri(P(lon-3+i*3,0,h),P(lon-2+i*3,0,h+(7-i*1.4)*s),P(lon+1+i*3,0,h),C2)};
+ const st=sp.stage,gs=1+st*.12;
+ switch(sp.body){
+ case 'best':case 'drake':{
+  wings(-2,24,sp.body==='drake'?1.15:.8);tail(-14,17);legs4(10,-10,5,13);
+  part(0,()=>{seg(P(-11,0,16),P(11,0,16),16*gs,C1);seg(P(-7,0,11),P(8,0,11),6.2,C3);
+   bodySpots(0,19);if(F.spike)spikes(-9,7,23,F.spike+1)});
+  const hl=17+atk*4;
+  part(D(hl,0)+.5,()=>{horns(hl,3.6,25,1);ears(hl,4,24,1);
+   circ(P(hl,0,21),7.2*gs,C1);ell(P(hl+6,0,19),5.2,3.8,C3);
+   circ(P(hl+10.6,0,20),1.9,'#1a2430');
+   if(atk){ell(P(hl+6,0,15.4),4.2,2.3,'#7a1a22');
+    for(let i=0;i<3;i++){const tp=P(hl+4+i*2.6,0,17.4);tri([tp[0]-1,tp[1]],[tp[0]+1,tp[1]],[tp[0],tp[1]+2.8],'#fff')}}
+   eyes(hl+3.4,3.9,23.4,1.6)});break}
+ case 'tvaben':{
+  tail(-4,14);wings(-2,30,.75);
+  for(const sd of[-1,1])part(D(0,sd*5),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*4:0;
+   seg(P(0,sd*5,15),P(s,sd*5,1),5,D(0,sd*5)<0?DK:C1);
+   ell(P(s+2.4,sd*5,1),3.6,1.8,D(0,sd*5)<0?DK:C1)});
+  for(const sd of[-1,1])part(D(0,sd*11),()=>{const sw=walk?Math.sin(ph+(sd>0?0:Math.PI))*4:Math.sin(tm*2+sd)*1.5;
+   const hx=atk?9:sw,hh=atk?24:17;
+   seg(P(0,sd*10,32),P(hx*.5,sd*13,25),4.6,D(0,sd*11)<0?DK:C1);
+   seg(P(hx*.5,sd*13,25),P(hx,sd*12,hh),4,D(0,sd*11)<0?DK:C1);
+   circ(P(hx,sd*12,hh-1.5),3.2,D(0,sd*11)<0?DK:C1)});
+  part(0,()=>{const hw=10.5*(.55+.45*Math.abs(sf))*gs;
+   const tl=P(0,0,38),bl=P(0,0,13);
+   ctx.fillStyle=C1;ctx.beginPath();
+   ctx.moveTo(tl[0]-hw,tl[1]);ctx.lineTo(tl[0]+hw,tl[1]);
+   ctx.lineTo(bl[0]+hw*.78,bl[1]);ctx.lineTo(bl[0]-hw*.78,bl[1]);ctx.closePath();ctx.fill();
+   if(sf>-.15)ell(P(3.5,0,24),6.2*Math.abs(sf)+1.5,8.5,C3);
+   bodySpots(0,29);if(F.spike)spikes(-3,3,38,F.spike)});
+  part(D(2,0)+.5,()=>{horns(1,3.4,45,1);ears(1,4,44,1);crest(0,46,1);
+   circ(P(1,0,44),6.8*gs,C1);ell(P(5.6,0,41.6),3.8,2.8,C3);
+   eyes(4.6,3.2,45.6,1.55);
+   if(atk)ell(P(6.4,0,39.6),2.8,1.8,'#7a1a22')});break}
+ case 'orm':{
+  for(let i=5;i>=1;i--)part(D(-i*6,0)-i*.1,()=>{
+   const sway=Math.sin(ph*.7-i*.9)*(walk?3.4:1.8);
+   circ(P(-i*6.2,sway,7-i*.7),7.6-i*.85,i%2?C1:DK);
+   if(F.spot)ell(P(-i*6.2,sway,10.5-i*.7),2.6,1.7,C2)});
+  if(F.tail)part(D(-36,0)-1,()=>{const sway=Math.sin(ph*.7-5.4)*3.4;
+   tri(P(-34,sway,5),P(-42,sway,9),P(-34,sway,1.5),C2)});
+  part(D(4,0),()=>{ /* huva bakom huvudet */
+   const hw=9.5*(.5+.5*Math.abs(sf))*gs,hp=P(1,0,23);
+   ctx.fillStyle=DK;ctx.beginPath();ctx.ellipse(hp[0],hp[1],hw,10.5,0,0,7);ctx.fill();
+   ctx.fillStyle=C2;ctx.beginPath();ctx.ellipse(hp[0],hp[1],hw*.55,6.4,0,0,7);ctx.fill()});
+  part(D(8,0)+.5,()=>{seg(P(0,0,7),P(6,0,20),8.5,C1);seg(P(2,0,9),P(7,0,19),4.6,C3);
+   horns(7,3,27,.85);crest(6,28,.9);
+   ell(P(9,0,23),7*gs,5.6*gs,C1);ell(P(14.6,0,21.4),4.4,3.2,C3);
+   if(sf>-.3){const tp=P(18.6,0,21);ctx.strokeStyle='#e84a6a';ctx.lineWidth=1.7;
+    ctx.beginPath();ctx.moveTo(tp[0],tp[1]);ctx.lineTo(tp[0]+cf*6,tp[1]+sf*2.7);
+    ctx.lineTo(tp[0]+cf*8.4-2,tp[1]+sf*3.8-2.4);ctx.moveTo(tp[0]+cf*6,tp[1]+sf*2.7);
+    ctx.lineTo(tp[0]+cf*8.4+2,tp[1]+sf*3.8+2.4);ctx.stroke()}
+   eyes(11.4,3.6,25.4,1.6)});break}
+ case 'fagel':{
+  part(D(-13,0)-2,()=>{for(let i=-1;i<=1;i++)
+   tri(P(-11,i*3,17),P(-23,i*6.5,11+Math.abs(i)*-2),P(-11,i*3+2.4,13),i?DK:C2)});
+  for(const sd of[-1,1])part(D(0,sd*4),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*3:0;
+   seg(P(0,sd*4,11),P(s,sd*4,1),2.6,'#d9a441');
+   seg(P(s,sd*4,1),P(s+4,sd*4,.4),2,'#d9a441')});
+  wings(0,24,1.05);
+  part(0,()=>{seg(P(-9,0,17),P(8,0,19),14.5*gs,C1);seg(P(-4,0,13.5),P(7,0,15),8,C3);
+   bodySpots(0,20);if(F.spike)spikes(-7,3,24,F.spike)});
+  const hl=13+atk*3;
+  part(D(hl,0)+.5,()=>{crest(hl-1,29,1.1);ears(hl,3.6,27,.9);
+   circ(P(hl,0,25),6.4*gs,C1);
+   tri(P(hl+4.6,0,27.4),P(hl+13,0,24.6),P(hl+4.6,0,22.4),'#d9a441');
+   if(atk)tri(P(hl+4.6,0,22.8),P(hl+11,0,21.2),P(hl+4.6,0,20.6),'#b8822e');
+   eyes(hl+3.2,3.5,27,1.7)});break}
+ case 'klump':{
+  for(const sd of[-1,1])part(D(0,sd*8),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*3:0;
+   ell(P(s+2,sd*8,1.6),4.6,2.4,D(0,sd*8)<0?DK:C1)});
+  for(const sd of[-1,1])part(D(2,sd*13),()=>{const sw=Math.sin(ph+(sd>0?0:Math.PI))*(walk?3.4:1.2);
+   seg(P(2,sd*11,17),P(5+(atk?6:sw),sd*14,atk?19:12),4.4,D(2,sd*13)<0?DK:C1);
+   circ(P(5+(atk?6:sw),sd*14,atk?19:12),3.1,D(2,sd*13)<0?DK:C1)});
+  tail(-12,10);
+  part(0,()=>{const hw=14.5*(.62+.38*Math.abs(sf))*gs;
+   ell(P(0,0,16),hw,15.5*gs,C1);
+   if(sf>-.15)ell(P(5,0,11),8.4*Math.abs(sf)+2,8.6,C3);
+   bodySpots(-2,22);if(F.spike)spikes(-8,6,29,F.spike+1);
+   horns(2,7,29,.95);ears(2,9,27,.95);crest(1,30.5,1);
+   eyes(9.5,5.2,21.5,2);
+   if(sf>-.1){const mp=P(11.5,0,15.5);
+    ell(mp,3.4,atk?3:1.7,'#7a1a22');
+    if(atk)for(let i=-1;i<=1;i++)tri([mp[0]+i*2.4-1,mp[1]-2.2],[mp[0]+i*2.4+1,mp[1]-2.2],[mp[0]+i*2.4,mp[1]+.4],'#fff')}});break}
+ case 'spindel':{
+  for(const sd of[-1,1])for(let i=0;i<4;i++){const lon=8-i*6;
+   part(D(lon,sd*12),()=>{const lift=walk?Math.max(0,Math.sin(ph+i*1.7+(sd>0?Math.PI:0)))*3.4:0;
+    const knee=P(lon+(i-1.5)*2.4,sd*17,15+lift);
+    seg(P(lon,sd*7,11),knee,3.1,D(lon,sd*12)<0?DK:C1);
+    seg(knee,P(lon+(i-1.5)*5.2,sd*21,lift*.4),2.5,D(lon,sd*12)<0?DK:C1)})}
+  part(D(-11,0),()=>{ell(P(-11,0,14),11.5*gs,10*gs,C1);bodySpots(-11,17);
+   if(F.spike)spikes(-17,-6,22,F.spike)});
+  part(D(7,0)+.5,()=>{circ(P(7,0,13),7*gs,C1);
+   horns(6,3.4,19,.8);crest(5,19.5,.85);
+   for(const sd of[-1,1]){const fp=P(13,sd*3,10);
+    tri([fp[0]-1.6,fp[1]-2],[fp[0]+1.8,fp[1]-2],[fp[0]+cf*2,fp[1]+3.6],'#f4f1e6')}
+   eyes(11.6,3.2,15.6,1.5);
+   if(F.eye===3&&sf>-.1){circ(P(12.4,-1.6,17.6),1.05,eyeCol);circ(P(12.4,1.6,17.6),1.05,eyeCol)}});break}
+ case 'spoke':{
+  for(const sd of[-1,1])part(D(0,sd*10),()=>{
+   ctx.globalAlpha*=.6;seg(P(0,sd*8,20),P(6+(atk?6:0),sd*13.5,15+Math.sin(ph+sd)*2.4),4.4,C1)});
+  part(0,()=>{const hw=11.5*(.5+.5*Math.abs(sf))*gs,top=-38*gs,hem=-4;
+   ctx.globalAlpha*=.82;ctx.fillStyle=C1;ctx.beginPath();
+   ctx.moveTo(-hw,hem);ctx.lineTo(-hw,top+hw);
+   ctx.quadraticCurveTo(-hw,top,0,top);ctx.quadraticCurveTo(hw,top,hw,top+hw);
+   ctx.lineTo(hw,hem);
+   for(let i=4;i>=0;i--){const xx=-hw+i*(hw*2/4);
+    ctx.lineTo(xx,hem+((i%2)?-3.6:0)+Math.sin(ph+i*1.35)*1.3)}
+   ctx.closePath();ctx.fill();ctx.globalAlpha/= .82;
+   horns(0,5,36,.9);crest(0,37.5,.95);
+   if(sf>-.2)for(const sd of[-1,1]){const ex=cf*4.6+sd*3.9*Math.abs(sf);
+    if(Math.abs(ex)<hw-1.4)ell([ex,-26*gs],2.4,3.6,eyeCol)}
+   if(F.eye===3&&sf>.2)ell([cf*4.6,-31*gs],1.9,2.6,eyeCol);
+   if(sf>.5)ell([cf*4.6,-19.5*gs],2.1,atk?3.4:2.3,eyeCol);
+   if(F.spot===2)for(let i=0;i<2;i++)seg([-hw*.7,-12-i*6],[hw*.7,-12-i*6],2,C2)});break}
+ case 'golem':{
+  for(const sd of[-1,1])part(D(0,sd*6),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*3:0;
+   seg(P(s*.4,sd*6,13),P(s,sd*6,2),8.6,D(0,sd*6)<0?DK:C1);
+   ell(P(s+2.4,sd*6,1.6),5.2,2.4,D(0,sd*6)<0?DK:C1)});
+  for(const sd of[-1,1])part(D(0,sd*16),()=>{
+   const sw=walk?Math.sin(ph+(sd>0?0:Math.PI))*3:0;
+   const hx=atk?10:sw,hh=atk?26:13;
+   seg(P(0,sd*14,35),P(hx*.5,sd*18,25),9.4,D(0,sd*16)<0?DK:LT);
+   seg(P(hx*.5,sd*18,25),P(hx,sd*17,hh),8.2,D(0,sd*16)<0?DK:LT);
+   circ(P(hx,sd*17,hh-2),6.2,D(0,sd*16)<0?DK:LT);
+   ctx.strokeStyle=C2;ctx.lineWidth=1.7;const fp=P(hx,sd*17,hh-2);
+   ctx.beginPath();ctx.moveTo(fp[0]-3,fp[1]-2);ctx.lineTo(fp[0]+1,fp[1]+1);
+   ctx.lineTo(fp[0]+4,fp[1]-3);ctx.stroke()});
+  part(0,()=>{const hw=14.5*(.55+.45*Math.abs(sf))*gs;
+   const tl=P(0,0,39),bl=P(0,0,12);
+   ctx.fillStyle=C1;ctx.beginPath();
+   ctx.moveTo(tl[0]-hw,tl[1]);ctx.lineTo(tl[0]+hw,tl[1]);
+   ctx.lineTo(bl[0]+hw*.8,bl[1]);ctx.lineTo(bl[0]-hw*.8,bl[1]);ctx.closePath();ctx.fill();
+   ctx.fillStyle=LT;ctx.beginPath();
+   ctx.moveTo(tl[0]-hw,tl[1]);ctx.lineTo(tl[0]+hw,tl[1]);
+   ctx.lineTo(tl[0]+hw*.9,tl[1]+5.5);ctx.lineTo(tl[0]-hw*.9,tl[1]+5.5);ctx.closePath();ctx.fill();
+   if(sf>-.1){const cp=P(4,0,27);
+    tri([cp[0]-4.6,cp[1]],[cp[0],cp[1]-8.5],[cp[0]+4.6,cp[1]],C2);
+    tri([cp[0]-4.6,cp[1]],[cp[0],cp[1]+7],[cp[0]+4.6,cp[1]],shadeC(C2,-.25))}
+   if(F.spike)spikes(-6,4,39,F.spike)});
+  part(D(2,0)+.5,()=>{horns(1,4.4,47,1.05);
+   ell(P(1,0,44),7.6*gs,6.4*gs,C1);ell(P(5.6,0,41.8),4.2,3,C3);
+   eyes(5,3.6,45.8,1.6)});break}
+ case 'fisk':{
+  part(D(-14,0)-2,()=>{const sw=Math.sin(ph*.8)*(walk?4:2);
+   tri(P(-12,sw*.3,15),P(-24,sw,23),P(-21,sw,8),C2);
+   tri(P(-12,sw*.3,13),P(-22,sw,4),P(-12,sw*.3,9),DK)});
+  for(const sd of[-1,1])part(D(2,sd*9),()=>{
+   const flap=Math.sin(ph+(sd>0?Math.PI:0))*(walk?3:1.4);
+   tri(P(4,sd*7,13),P(-3,sd*16,8+flap),P(-5,sd*7,16),C2);
+   const s=walk?Math.sin(ph+(sd>0?0:Math.PI))*3:0;
+   seg(P(5,sd*6,8),P(5+s,sd*7,1),3.4,D(2,sd*9)<0?DK:C1);
+   ell(P(7+s,sd*7,1),3.4,1.7,D(2,sd*9)<0?DK:C1)});
+  part(0,()=>{seg(P(-11,0,14),P(10,0,15),15*gs,C1);seg(P(-7,0,10),P(8,0,11),8,C3);
+   bodySpots(-1,17);if(F.spike)spikes(-8,5,21,F.spike+1);crest(6,22,.9)});
+  const hl=14+atk*3;
+  part(D(hl,0)+.5,()=>{horns(hl,3.4,23,.85);ears(hl,4,21,.85);
+   ell(P(hl,0,17),7.4*gs,6.2*gs,C1);ell(P(hl+6,0,15.4),4.6,3.4,C3);
+   if(sf>-.1)ell(P(hl+8.6,0,14.6),2.6,atk?2.6:1.5,'#7a1a22');
+   eyes(hl+3.6,3.8,19.6,1.7)});break}
+ }
+ parts.sort((a,b)=>a[0]-b[0]);for(const[,fn]of parts)fn();
+ ctx.restore()}
+VM.drawVM=drawVM;
+/* ---------- vilda valvmonster ---------- */
+const wildMons=()=>mobs.filter(m=>m.vmon&&!m.dead);
+function pickSpecies(zone){
+ const pool=SP.slice(1).filter(s=>s.zone===zone&&!s.leg);
+ const lv=lvAt(P.x,P.y),zr=ZLV[zone]||[1,60];
+ const w=s=>s.stage===0?62:s.stage===1?(lv>zr[0]+(zr[1]-zr[0])*.35?26:10):(lv>zr[0]+(zr[1]-zr[0])*.65?9:1.5);
+ let tot=0;for(const s of pool)tot+=w(s);
+ let r=Math.random()*tot;
+ for(const s of pool){r-=w(s);if(r<=0)return s}
+ return pool[0]}
+function spawnWild(forceId,near){
+ if(!hero||!Z)return null;
+ const zone=Z.z;if(!ZLV[zone]&&!forceId)return null;
+ const sp=forceId?spOf(forceId):pickSpecies(zone);
+ let x=P.x,y=P.y,ok=false;
+ for(let i=0;i<24&&!ok;i++){
+  const a=Math.random()*6.283,d=near?170+Math.random()*160:480+Math.random()*340;
+  x=P.x+Math.cos(a)*d;y=P.y+Math.sin(a)*d;
+  ok=x>60&&y>60&&x<Z.N*T-60&&y<Z.N*T-60&&!blocked(x,y,16)&&!safeAt(x,y)}
+ if(!ok)return null;
+ const zr=ZLV[zone]||[1,60];
+ const lv=sp.leg?60:Math.max(zr[0],Math.min(zr[1],
+  Math.round(lvAt(x,y)+(Math.random()*5-2)+(sp.stage===2?3:sp.stage===1?1:0))));
+ const m=mkMobFrom(BODY[sp.body].t,lv,x,y,{local:1});
+ const st=stats(sp,lv);
+ m.vmon=sp.id;m.rare=sp.n;m.el=sp.stage===2?1:0;m.intro=1;m.aggro=0;
+ m.mhp=st.mhp;m.hp=st.mhp;m.dmg=st.dmg;m.sp=sp.spd;m.r=sp.r;
+ m.xp=Math.round(6+lv*2.2*(1+sp.stage*.5));m.vface=Math.random()*6.283;
+ m.vborn=performance.now();m.tint=sp.c1;
+ mobs.push(m);
+ const v=ensure();if(v&&!v.seen.includes(sp.id)){v.seen.push(sp.id);dirty=1}
+ return m}
+VM.spawnWild=spawnWild;
+const catchChance=m=>{const sp=spOf(m.vmon);
+ const base=sp.leg?.06:sp.stage===0?.55:sp.stage===1?.36:.2;
+ return Math.max(.04,Math.min(.95,base+(1-m.hp/m.mhp)*.45-Math.max(0,m.lv-hero.lvl)*.012))};
+function startCatch(m){
+ const v=ensure();if(!v||VM.catch)return;
+ if(v.balls<=0){msg('Inga valvklot kvar — köp fler i Valvmonster-panelen (🔮)');return}
+ if(P.mounted)P.mounted=false;
+ v.balls--;dirty=1;
+ VM.catch={m,t:1.6,hp:P.hp,x:P.x,y:P.y};
+ P.face=Math.atan2(m.y-P.y,m.x-P.x);
+ try{snd('cast')}catch(e){}
+ pop(m.x,m.y-70,'🔮','#c8a8ff')}
+function finishCatch(){
+ const c=VM.catch;VM.catch=null;if(!c)return;
+ const m=c.m,sp=spOf(m.vmon),v=ensure();
+ if(m.dead||!v)return;
+ if(Math.random()<catchChance(m)){
+  m.dead=1;m.rewarded=1;m.xp=0;
+  fxAdd({k:'ring',x:m.x,y:m.y,r:80,c:sp.c2,t:.7,m:.7});
+  fxAdd({k:'pillar',x:m.x,y:m.y,t:1.1,m:1.1});
+  try{snd('lvl')}catch(e){}
+  const mon={id:sp.id,lv:m.lv,xp:0,hp:Math.max(1,Math.round(stats(sp,m.lv).mhp*(m.hp/m.mhp)))};
+  if(!v.dex.includes(sp.id))v.dex.push(sp.id);
+  let where;
+  if(v.team.length<6){v.team.push(mon);where='laget ('+v.team.length+'/6)';
+   if(v.team.length===1)v.act=0}
+  else if(v.box.length<90){v.box.push(mon);where='valvet'}
+  else where='dexet (lag+valv fulla — släpp någon)';
+  msg('🎉 Du fångade '+sp.n+' nivå '+m.lv+'! Den bor nu i '+where+
+      '. Dex: '+v.dex.length+'/151');
+  pop(m.x,m.y-84,sp.n+' fångad!','#ffd34d');
+  cntAdd('vmonCatch');dirty=1;save();
+  if(FIGHT&&!VM.own)VM.own=null;
+ }else{
+  pop(m.x,m.y-84,'Slet sig loss!','#ff8a6a');
+  try{snd('hurt')}catch(e){}
+  if(Math.random()<.25){fxAdd({k:'puff',x:m.x,y:m.y,c:sp.c1,t:.6,m:.6});
+   m.dead=1;m.rewarded=1;msg(sp.n+' flydde!')}
+  else{m.aggro=1;msg(sp.n+' slet sig loss och anfaller!')}
+  dirty=1}}
+/* neutral vandring tills den blir slagen/fångstförsök misslyckas */
+const _mobAIV=mobAI;
+mobAI=function(m,dt){
+ if(m&&m.vmon&&!m.dead&&!m.aggro){
+  m.hit-=dt;m.lunge-=dt;m.acd-=dt;
+  for(const k in m.db){const e=m.db[k];e.t-=dt;
+   if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}
+   if(e.t<=0)delete m.db[k]}
+  if(m.hp<m.mhp)m.aggro=1;
+  else{
+   m.wt-=dt;if(m.wt<=0){m.wt=1.6+Math.random()*2.4;m.wa=Math.random()*6.283;m.idle=Math.random()<.45}
+   if(!m.idle){move(m,Math.cos(m.wa)*m.sp*.32*dt,Math.sin(m.wa)*m.sp*.32*dt,1);m.vface=m.wa;m.vwalk=1}
+   else m.vwalk=0;
+   return}}
+ if(m&&m.vmon&&m.aggro)m.vface=Math.atan2(P.y-m.y,P.x-m.x);
+ return _mobAIV(m,dt)};
+/* ritning av vilda */
+const _drawMobV=drawMob;
+drawMob=function(m,tm){
+ if(m&&m.vmon){const sp=spOf(m.vmon);
+  drawVM(g,sp,m.x,m.y,m.vface!=null?m.vface:m.wa||0,1,tm,
+   {walk:m.aggro||m.vwalk,hit:m.hit>0,lunge:m.lunge,ph:m.ph});
+  return}
+ return _drawMobV.apply(this,arguments)};
+/* interaktion: fånga */
+const _findActV=findAct;
+findAct=function(){
+ if(hero&&P.dead<=0&&!VM.catch){
+  let best=null,bd=150;
+  for(const m of wildMons()){const d=Math.hypot(m.x-P.x,m.y-P.y);
+   if(d<bd){bd=d;best=m}}
+  if(best){const sp=spOf(best.vmon),v=ensure();
+   return{k:'vmcatch',show:1,
+    l:'Fånga '+sp.n+' · nv '+best.lv+' · '+Math.round(catchChance(best)*100)+'% · 🔮'+(v?v.balls:0),
+    f:()=>startCatch(best)}}}
+ return _findActV()};
+const _doActV=doAct;
+doAct=function(){if(ACT&&ACT.k==='vmcatch'){ACT.f();return}return _doActV()};
+/* död: normalisera loot (rare-plattan är bara namnet), bolldrop, kompanjons-XP */
+const _killV=kill;
+kill=function(m){
+ const was=m&&!m.dead;
+ if(was&&m.vmon){m.rare=undefined;m.el=0}
+ const r=_killV.apply(this,arguments);
+ try{if(was&&hero&&m&&!m.vmonOwn){
+   if(Math.random()<.08){const v=ensure();if(v){v.balls++;dirty=1;
+    pop(P.x,P.y-84,'+1 valvklot 🔮','#c8a8ff')}}
+   if(FIGHT)gainMonXp(m);
+  }}catch(e){}
+ return r};
+/* ---------- egen aktiv: följer, slåss, levlar ---------- */
+function gainMonXp(m){
+ const mon=activeMon();if(!mon||mon.hp<=0||!VM.own)return;
+ if(Math.hypot(m.x-P.x,m.y-P.y)>750)return;
+ let xp=Math.round((m.xp||0)*.6+m.lv*2);
+ mon.xp+=xp;dirty=1;
+ while(mon.lv<60&&mon.xp>=xpNeed(mon.lv)){
+  mon.xp-=xpNeed(mon.lv);mon.lv++;
+  const sp=spOf(mon.id),st=stats(sp,mon.lv);
+  mon.hp=Math.min(st.mhp,mon.hp+Math.round(st.mhp*.35));
+  fxAdd({k:'pillar',x:VM.own.x,y:VM.own.y,t:1.2,m:1.2});
+  fxAdd({k:'ring',x:VM.own.x,y:VM.own.y,r:90,c:sp.c2,t:.7,m:.7});
+  try{snd('lvl')}catch(e){}
+  pop(VM.own.x,VM.own.y-84,sp.n+' nivå '+mon.lv+'!','#ffd34d');
+  msg('⭐ '+sp.n+' nådde nivå '+mon.lv+'!');
+  const evoAt=sp.stage===0?16:sp.stage===1?32:0;
+  if(evoAt&&mon.lv>=evoAt&&sp.chain<50){
+   const ns=spOf(mon.id+1);mon.id=ns.id;
+   mon.hp=stats(ns,mon.lv).mhp;
+   const v=ensure();if(v&&!v.dex.includes(ns.id))v.dex.push(ns.id);
+   fxAdd({k:'pillar',x:VM.own.x,y:VM.own.y,t:1.8,m:1.8});
+   msg('✨ '+sp.n+' evolverade till '+ns.n+'!');
+   pop(VM.own.x,VM.own.y-104,'✨ '+ns.n+'!','#c8a8ff');
+   cntAdd('vmonEvo')}
+  save()}}
+function ownTick(dt){
+ const mon=activeMon();
+ if(!mon||mon.hp<=0||P.dead>0){VM.own=null;return}
+ const sp=spOf(mon.id),st=stats(sp,mon.lv);
+ if(!VM.own||VM.own.id!==mon.id)
+  VM.own={id:mon.id,x:P.x-44,y:P.y+18,face:P.face,wk:0,acd:0,lunge:0,hit:0,n:0,lastFight:0};
+ const o=VM.own;o.acd-=dt;if(o.lunge>0)o.lunge-=dt;if(o.hit>0)o.hit-=dt;
+ if(Math.hypot(o.x-P.x,o.y-P.y)>720){o.x=P.x-44;o.y=P.y+18}
+ /* mål: närmaste levande monster nära spelaren (aldrig egna/vilda neutrala
+    som du kanske vill fånga — bara aggro eller skadade) */
+ let best=null,bd=340;
+ if(FIGHT)for(const m of mobs){
+  if(m.dead||m.dummy||m.arb||m.ai||m.vmonOwn)continue;
+  if(m.vmon&&!m.aggro&&m.hp>=m.mhp)continue;
+  const d=Math.hypot(m.x-o.x,m.y-o.y);
+  if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<560&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}
+ const tx=best?best.x:P.x-Math.cos(P.face)*46,ty=best?best.y:P.y+20;
+ const d=Math.hypot(tx-o.x,ty-o.y)||1,reach=best?(best.r+sp.r*.8):26;
+ o.walk=0;
+ if(d>reach){const v=Math.min(sp.spd*1.55*dt,d-reach+1);
+  const nx=o.x+(tx-o.x)/d*v,ny=o.y+(ty-o.y)/d*v;
+  if(!blocked(nx,ny,12)||best){o.x=nx;o.y=ny}
+  o.face=Math.atan2(ty-o.y,tx-o.x);o.walk=1;o.wk+=dt*9}
+ else if(best)o.face=Math.atan2(best.y-o.y,best.x-o.x);
+ if(FIGHT&&best&&d<=reach+6&&o.acd<=0){
+  o.acd=1.05;o.lunge=.22;o.n++;o.lastFight=performance.now();
+  let dmg=st.dmg*(0.9+Math.random()*.25);
+  const big=o.n%4===0;
+  if(big){dmg*=1.7;
+   const deb=ELEM[sp.el].deb;
+   if(!best.dead)applyDeb(best,deb,3.5,dmg*.16,'vmon');
+   fxAdd({k:'ring',x:best.x,y:best.y,r:52,c:sp.c2,t:.35,m:.35});
+   pop(best.x,best.y-70,ELEM[sp.el].n+'!','#c8a8ff')}
+  emit(best.x,best.y-16,big?12:5,{e:sp.el==='eld'?'fire':sp.el==='frost'?'frost':'phys',
+   sp:130,life:.32,size:big?6:4});
+  try{sndAt('hit',best.x,best.y)}catch(e){}
+  hitMob(best,dmg,{nocrit:0,pet:1})}
+ /* kompanjons-skada: aggro-monster intill biter tillbaka */
+ if(FIGHT){let hurt=0;
+  for(const m of mobs){if(m.dead||!m.aggro||m.dummy)continue;
+   if(Math.hypot(m.x-o.x,m.y-o.y)<(m.r+sp.r+16))hurt+=m.dmg*.16*dt}
+  if(hurt>0){mon.hp-=hurt;o.hit=.12;o.lastFight=performance.now();dirty=1;
+   if(mon.hp<=0){mon.hp=0;VM.own=null;
+    msg('💫 '+sp.n+' svimmade! Hela laget i Valvmonster-panelen eller i Kronstad.');
+    fxAdd({k:'puff',x:o.x,y:o.y,c:sp.c1,t:.7,m:.7});save();return}}}
+ /* vila: långsam läkning utanför strid, full i Kronstad */
+ if(Z&&Z.z==='stad'&&mon.hp<st.mhp){mon.hp=st.mhp;dirty=1}
+ else if(performance.now()-(o.lastFight||0)>9000&&mon.hp<st.mhp){
+  mon.hp=Math.min(st.mhp,mon.hp+st.mhp*.02*dt);dirty=1}}
+/* ---------- tick ---------- */
+const _v6V=v6Update;
+v6Update=function(dt,now){_v6V(dt,now);try{vmTick(dt,now)}catch(e){VM.err=String(e&&e.message||e)}};
+function vmTick(dt,now){
+ if(!hero||!Z)return;ensure();
+ if(VM.zone!==Z.z){VM.zone=Z.z;VM.spawnT=Math.min(VM.spawnT,3);
+  for(const m of wildMons()){m.dead=1;m.rewarded=1}
+  VM.catch=null}
+ /* spawn vilda i vildzoner */
+ VM.spawnT-=dt;
+ if(VM.spawnT<=0){VM.spawnT=5;
+  if(ZLV[Z.z]&&P.dead<=0&&wildMons().length<2&&Math.random()<.8){
+   const legZone=['borg','egypt','vulkan'].includes(Z.z);
+   if(legZone&&hero.lvl>=55&&Math.random()<.006){
+    const m=spawnWild(151);
+    if(m){msg('🌌 Något enormt rör sig i mörkret… Valvhärskaren Ur-Mörk är här!');
+     try{snd('boss')}catch(e){}}}
+   else spawnWild()}}
+ /* städa långt borta/gamla neutrala */
+ for(const m of wildMons()){
+  if(!m.aggro&&(Math.hypot(m.x-P.x,m.y-P.y)>1500||
+     performance.now()-(m.vborn||0)>240000)){m.dead=1;m.rewarded=1}}
+ /* fångst-kanalisering */
+ if(VM.catch){const c=VM.catch;
+  if(c.m.dead||P.dead>0||Math.hypot(P.x-c.x,P.y-c.y)>36||P.hp<c.hp-.01){
+   VM.catch=null;msg('Fångsten avbröts')}
+  else{c.t-=dt;if(c.t<=0)finishCatch()}}
+ ownTick(dt)}
+/* ---------- ritning: egen + andras aktiva + fångstring ---------- */
+const _drawV=draw;
+draw=function(now){_drawV(now);
+ try{if(!hero||!Z)return;const tm=now/1000;
+  g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);g.translate(-camX,-camY);
+  /* andras valvmonster följer sin ägare */
+  for(const q of peers.values()){
+   if(q.z!==Z.z||!q.lk||!q.lk.vmon)continue;
+   const id=q.lk.vmon[0]|0;if(id<1||id>151)continue;
+   const tx=q.x-Math.cos(q.f||0)*46,ty=q.y+20;
+   if(q._vmx==null||Math.hypot(tx-q._vmx,ty-q._vmy)>720){q._vmx=tx;q._vmy=ty}
+   const k=Math.min(1,.09);q._vmx+=(tx-q._vmx)*k;q._vmy+=(ty-q._vmy)*k;
+   const mv=Math.hypot(tx-q._vmx,ty-q._vmy)>4;
+   drawVM(g,spOf(id),q._vmx,q._vmy,q.f||0,1,tm,{walk:mv,ph:id})}
+  const mon=activeMon(),o=VM.own;
+  if(mon&&o&&mon.hp>0){const sp=spOf(mon.id),st=stats(sp,mon.lv);
+   drawVM(g,sp,o.x,o.y,o.face,1,tm,{walk:o.walk,hit:o.hit>0,lunge:o.lunge,ph:mon.id});
+   /* namn + hp-platta */
+   const w=54,top=o.y-sp.r*2.1-16;
+   g.fillStyle='#000c';g.fillRect(o.x-w/2-1,top-1,w+2,7);
+   g.fillStyle='#7ad46a';g.fillRect(o.x-w/2,top,w*Math.max(0,mon.hp/st.mhp),5);
+   g.font='700 11px "Alegreya Sans",sans-serif';g.textAlign='center';
+   g.lineWidth=3;g.strokeStyle='#000';
+   const s=sp.n+' '+mon.lv;g.strokeText(s,o.x,top-5);
+   g.fillStyle='#d8f4c8';g.fillText(s,o.x,top-5)}
+  if(VM.catch){const m=VM.catch.m,p=1-VM.catch.t/1.6;
+   g.strokeStyle='#c8a8ff';g.lineWidth=3.4;g.beginPath();
+   g.ellipse(m.x,m.y+2,(m.r+16)*(1.25-p*.45),(m.r+16)*.48*(1.25-p*.45),0,0,7);g.stroke();
+   g.font='800 20px sans-serif';g.textAlign='center';
+   g.fillText('🔮',m.x,m.y-m.r*2.4-14+Math.sin(tm*7)*3)}
+ }catch(e){VM.err=String(e&&e.message||e)}};
+/* look-paket: andra ser ditt aktiva valvmonster */
+const _lkV=lkFull;
+lkFull=function(){const o=_lkV.apply(this,arguments);
+ try{const mon=FIGHT?activeMon():null;
+  if(mon&&mon.hp>0)o.vmon=[mon.id,mon.lv]}catch(e){}
+ return o};
+/* ---------- panel ---------- */
+function iconEl(sp,size,sil){
+ const cv=document.createElement('canvas');cv.width=size*2;cv.height=size*2;
+ cv.style.cssText='width:'+size+'px;height:'+size+'px;flex:none';
+ const ctx=cv.getContext('2d');
+ drawVM(ctx,sp,size,size+size*.42,Math.PI/2.6,size/33,1.3,{sil:!!sil,ph:sp.id});
+ return cv}
+function monRow(v,mon,i,where){
+ const sp=spOf(mon.id),st=stats(sp,mon.lv);
+ const evoAt=sp.stage===0?16:sp.stage===1?32:0;
+ const row=el('div',{style:'display:flex;gap:10px;align-items:center;padding:7px 8px;'+
+  'border:1px solid #c9a26a55;border-radius:10px;margin:5px 0;background:#00000033'});
+ row.append(iconEl(sp,52));
+ const mid=el('div',{style:'flex:1;min-width:0'});
+ mid.append(el('b',{textContent:'#'+sp.id+' '+sp.n+' · nivå '+mon.lv,
+   style:'color:'+sp.c2+';font-size:16px'}),
+  el('div',{className:'small',textContent:ELEM[sp.el].n+' · '+BODY[sp.body].n+
+   ' · stadium '+(sp.stage+1)+'/3 · '+ZN[sp.zone]+
+   (evoAt?' · evolverar vid nivå '+evoAt:' · fullt evolverad')}),
+  el('div',{className:'small',textContent:'Liv '+Math.ceil(mon.hp)+'/'+st.mhp+
+   ' · skada ~'+Math.round(st.dmg)+' · XP '+Math.floor(mon.xp)+'/'+xpNeed(mon.lv)}));
+ mid.append(bar(mon.hp/st.mhp,'#7ad46a'),bar(mon.xp/xpNeed(mon.lv),'#c8a8ff'));
+ row.append(mid);
+ const btns=el('div',{style:'display:flex;flex-direction:column;gap:5px'});
+ if(where==='team'){
+  btns.append(Bt(v.act===i?'Aktiv ✓':'Slåss',()=>{
+   v.act=i;VM.own=null;dirty=1;save();renderPnl();
+   msg(sp.n+' är nu ditt aktiva valvmonster')},v.act===i?'gold':'',v.act===i));
+  if(v.team.length>1)btns.append(Bt('Till valvet',()=>{
+   v.team.splice(i,1);v.box.push(mon);
+   v.act=Math.max(0,Math.min(v.act,v.team.length-1));VM.own=null;
+   dirty=1;save();renderPnl()}));
+ }else{
+  btns.append(Bt('Till laget',()=>{
+   if(v.team.length>=6){msg('Laget är fullt (6) — flytta någon till valvet först');return}
+   v.box.splice(i,1);v.team.push(mon);dirty=1;save();renderPnl()}));
+ }
+ const relKey=(where==='team'?1000:2000)+i;
+ btns.append(Bt(VM.relArm===relKey&&performance.now()-VM.relT<3500?'Säker? Släpp!':'Släpp',()=>{
+  if(VM.relArm!==relKey||performance.now()-VM.relT>=3500){
+   VM.relArm=relKey;VM.relT=performance.now();renderPnl();return}
+  VM.relArm=-1;
+  if(where==='team'){v.team.splice(i,1);
+   v.act=Math.max(0,Math.min(v.act,Math.max(0,v.team.length-1)))}
+  else v.box.splice(i,1);
+  VM.own=null;dirty=1;save();renderPnl();
+  msg(sp.n+' släpptes fri i världen 🕊️')}));
+ row.append(btns);
+ return row}
+PANELS.vmon=T2=>{
+ const v=ensure();T2.textContent='🔮 Valvmonster · dex '+v.dex.length+'/151';
+ const price=50+hero.lvl*5;
+ pnlB.append(Pp('Vilda valvmonster dyker upp i alla vildzoner — neutrala tills du slår dem. '+
+  'Försvaga dem och tryck Fånga: ju mindre liv kvar, desto högre chans. '+
+  (FIGHT?'Ditt aktiva monster följer med, slåss vid din sida, får XP av dina kills, '+
+   'levlar och evolverar vid nivå 16 och 32. Andra spelare ser det.':
+   'Den aktiva följer med dig.')));
+ const top=el('div',{className:'row',style:'align-items:center;gap:8px;flex-wrap:wrap'});
+ top.append(el('b',{textContent:'🔮 Valvklot: '+v.balls}),
+  Bt('Köp 5 för '+price+' guld',()=>{
+   if(hero.gold<price){msg('Du har inte råd ('+price+' guld)');return}
+   hero.gold-=price;v.balls+=5;dirty=1;save();renderPnl();
+   msg('+5 valvklot 🔮')}),
+  Bt(Z&&Z.z==='stad'?'Hela laget (gratis i Kronstad)':'Hela laget',()=>{
+   const hurt=[...v.team,...v.box].filter(m=>m.hp<stats(spOf(m.id),m.lv).mhp);
+   if(!hurt.length){msg('Alla valvmonster har fullt liv');return}
+   const cost=Z&&Z.z==='stad'?0:Math.max(10,Math.round(
+    hurt.reduce((a,m)=>a+m.lv,0)*1.5));
+   if(hero.gold<cost){msg('Läkningen kostar '+cost+' guld — du har inte råd');return}
+   hero.gold-=cost;
+   for(const m of[...v.team,...v.box])m.hp=stats(spOf(m.id),m.lv).mhp;
+   dirty=1;save();renderPnl();msg('💚 Alla valvmonster helade'+(cost?' (−'+cost+' guld)':''))}));
+ pnlB.append(top);
+ pnlB.append(tabs(VM.tab,[['lag','Laget ('+v.team.length+'/6)'],
+  ['valv','Valvet ('+v.box.length+')'],['dex','Valvdex '+v.dex.length+'/151']],
+  k=>VM.tab=k));
+ if(VM.tab==='lag'){
+  if(!v.team.length)pnlB.append(Pp('Inga valvmonster ännu. Gå ut i en vildzon — '+
+   'de dyker upp runt dig. Försvaga ett och tryck Fånga-knappen. Du har '+v.balls+' valvklot.',''));
+  v.team.forEach((m,i)=>pnlB.append(monRow(v,m,i,'team')));
+ }else if(VM.tab==='valv'){
+  if(!v.box.length)pnlB.append(Pp('Valvet är tomt. Fångade monster utöver lagets 6 hamnar här.',''));
+  v.box.forEach((m,i)=>pnlB.append(monRow(v,m,i,'box')));
+ }else{
+  pnlB.append(Pp('Fångade i färg · sedda som silhuett · osedda som ??? · '+
+   'varje kedja evolverar två gånger (16 → 32). #151 är legendarisk och ses bara '+
+   'sällsynt i Isborgen, Nilriket och Eldfjället.'));
+  const grid=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px'});
+  for(let id=1;id<=151;id++){const sp=spOf(id);
+   const caught=v.dex.includes(id),seen=v.seen.includes(id);
+   const cell=el('div',{style:'text-align:center;padding:5px 2px;border:1px solid '+
+    (caught?sp.c2+'88':'#ffffff22')+';border-radius:9px;background:#0000002a'});
+   cell.append(iconEl(sp,46,!caught));
+   cell.append(el('div',{className:'small',
+    textContent:'#'+id+' '+(caught?sp.n:seen?'??? (sedd)':'???'),
+    style:'font-size:10.5px;line-height:1.15;'+(caught?'color:'+sp.c2:'opacity:.65')}));
+   if(caught)cell.append(el('div',{className:'small',
+    textContent:ELEM[sp.el].n+' · '+ZN[sp.zone],style:'font-size:9.5px;opacity:.75'}));
+   grid.append(cell)}
+  pnlB.append(grid)}};
+/* HUD-knapp */
+try{const trb=document.querySelector('.trb');
+ if(trb&&!document.getElementById('bVmon')){
+  const b=document.createElement('button');
+  b.id='bVmon';b.className='mb';b.setAttribute('aria-label','Valvmonster');
+  b.title='Valvmonster';b.textContent='🔮';b.style.fontSize='21px';
+  b.onclick=()=>{if(pnlK==='vmon')closePnl();else openPnl('vmon')};
+  const bag=document.getElementById('bBag');
+  trb.insertBefore(b,bag?bag.nextSibling:trb.firstChild)}}catch(e){}
+/* admin-test: /valvmonster spawnar tre vilda intill + klot */
+const _sendChatV=sendChat;
+sendChat=function(t){const s=String(t||'').trim().toLowerCase();
+ if(s==='/valvmonster'||s==='/vmon'){
+  if(typeof isAdmin==='function'&&isAdmin()){
+   const v=ensure();if(v)v.balls+=10;
+   let n=0;for(let i=0;i<3;i++)if(spawnWild(null,true))n++;
+   msg('🔮 Valvmonster-test: '+n+' vilda spawnade intill dig, +10 valvklot. '+
+       'Försvaga och tryck Fånga.')}
+  else msg('Bara admins kan spawna valvmonster för test');
+  return}
+ return _sendChatV(t)};
+VM.ensure=ensure;VM.activeMon=activeMon;VM.stats=stats;VM.catchChance=catchChance;
+VM.startCatch=startCatch;VM.finishCatch=finishCatch;VM.xpNeed=xpNeed;
+})();

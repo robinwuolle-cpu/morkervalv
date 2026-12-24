@@ -26,7 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | 151 valvmonster 18 vinklar, fånga egna i världen, slåss, levla (Robin 2026-12-24) | js/valvmonster.js (ny), js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
+| Muse | 151 valvmonster 18 vinklar, fånga egna i världen, slåss, levla (Robin 2026-12-24) | js/valvmonster.js (ny), js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v701 · 2026-12-24 · Muse
+**Kategori:** Innehåll, Grafik 2D, UI
+**Ändringar:** 151 valvmonster steg 1 (Robin 2026-12-24: "151 valvmonster 18 vinklar fånga egna världen slåss level") — 50 evolutionskedjor × 3 stadier + legendariska #151 Valvhärskaren Ur-Mörk. Alla arter proceduralt ritade i 18 vinklar (10 kroppsplaner: best/tvåbening/orm/fågel/klump/spindel/spöke/golem/drake/amfibie × element/färger/horn/öron/taggar/fläckar/vingar/ögon/kam/svans ur deterministiskt frö; ögon bara mot betraktaren, svans bakom). 15 arter per vildzon (zonens element), vilda dyker upp runt spelaren i alla 10 vildzoner, neutrala tills man slår dem, nivå efter zon/plats. Fånga med valvklot via interaktionsknappen: chans visas, försvaga först för högre chans, misslyckande = anfall eller flykt. Lag max 6 + valvet, Valvdex 151 (fångade i färg/sedda silhuett/osedda ???), köp klot, hela laget (gratis i Kronstad), släpp med säkerhetsfråga. Aktivt monster följer med med namn/HP-platta. Sparas i hero.vmon (fixHero validerar; js/2-regler.js tillagd i claimen). HUD-knapp 🔮 + admin-test /valvmonster.
+**Att veta:** Steg 2 (v702) direkt efter: aktivt monster slåss, XP/levlar, evolverar vid 16/32, syns för andra spelare. Headless Chromium test.html-mock mobilvy: 151 arter/151 unika namn, 15/zon, spawn i Glödängarna neutrala, fångst lyckad till laget+dex, aktiv följer (48 px), panel+dex 151 celler renderar, fixHero round-trip behåller vmon, inga sidfel. 18-vinkelark för alla 10 kroppsplaner + kontaktark alla 151 fram/bak granskade (ögon bakifrån, ormhuva, spökfläckar, golemarmar fixade). Vilda är lokala per klient (andra ser ditt aktiva, inte dina vilda). Riktig iPhone/multiplayer otestat. Pages släpar vid push.
+**Filer:** js/valvmonster.js (ny), js/2-regler.js, js/10-v11.js (BUILD 701), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v700 · 2026-12-24 · Muse
 **Kategori:** Ljud, Innehåll
