@@ -722,10 +722,16 @@ function auPos(x,y){if(x==null||!P)return{pan:0,v:1};const dx=x-P.x,dy=y-P.y,d=M
 function cKind(){const c=hero?hero.cls:'krigare';return c==='krigare'||c==='paladin'?'tung':c==='rogue'||c==='dh'?'latt':c==='jagare'?'bage':'magi'}
 function cElem(){const c=hero?hero.cls:'';return c==='magiker'?'arkan':c==='warlock'?'skugga':c==='druid'?'natur':c==='paladin'?'helig':c==='jagare'?'natur':'arkan'}
 const SFX={
- swing(t){const k=cKind();if(k==='tung'){aNoise(t,.22,{f:500,f2:1400,q:1.2,v:.25,a:.03});aNoise(t+.02,.14,{f:180,q:.8,v:.06,a:.02})}
-  else if(k==='latt'){aNoise(t,.12,{f:1800,f2:4200,q:2,v:.18,a:.015});aNoise(t+.06,.1,{f:2400,f2:5000,q:2,v:.06,a:.01})}
-  else if(k==='bage'){aTone(t,aR(180,200),.18,{type:'triangle',v:.09,f2:120,fd:.15});aNoise(t,.05,{f:3000,q:3,v:.05});aNoise(t+.03,.25,{f:2200,f2:700,q:1.5,v:.05,a:.02})}
-  else{const e=cElem(),f=e==='skugga'?220:e==='natur'?330:e==='helig'?520:440;aTone(t,f,.28,{type:'sine',v:.05,f2:f*1.8,rv:.25});aNoise(t,.22,{f:f*6,f2:f*10,q:4,v:.03,a:.03,rv:.2})}},
+ swing(t){const w=hero&&hero.eq&&hero.eq.vapen?hero.eq.vapen.b:'',form=typeof P!=='undefined'?P.form:0;
+  if(form===1){aNoise(t,.3,{ft:'lowpass',f:500,f2:180,q:1,v:.3,a:.02});aTone(t,90,.35,{type:'sawtooth',v:.12,f2:55,lp:400});return} /* björn: morrande klo */
+  if(form===2){aNoise(t,.14,{f:2600,f2:5200,q:2,v:.16,a:.01});aNoise(t+.07,.12,{f:3000,f2:5600,q:2,v:.1,a:.01});return} /* katt: snabba klor */
+  if(w==='Yxa'){aNoise(t,.26,{f:350,f2:900,q:1,v:.3,a:.05});aNoise(t+.16,.1,{ft:'lowpass',f:300,v:.14});return}
+  if(w==='Klubba'){aNoise(t,.24,{f:300,f2:700,q:.8,v:.28,a:.05});aTone(t+.14,80,.16,{v:.12,f2:45});return}
+  if(w==='Dolk'){aNoise(t,.1,{f:2200,f2:4800,q:2.5,v:.16,a:.01});aNoise(t+.08,.09,{f:2600,f2:5200,q:2.5,v:.09,a:.01});return}
+  if(w==='Glaiv'){aNoise(t,.3,{f:900,f2:2600,q:3,v:.2,a:.04});aNoise(t+.12,.24,{f:2600,f2:900,q:3,v:.12,a:.03});return}
+  if(w==='Båge'||cKind()==='bage'){aTone(t,aR(170,195),.2,{type:'triangle',v:.1,f2:110,fd:.16});aNoise(t,.04,{f:3200,q:3,v:.06});aNoise(t+.04,.3,{f:2400,f2:650,q:1.5,v:.06,a:.02});return}
+  if(w==='Stav'||cKind()==='magi'){const e=cElem(),f=e==='skugga'?220:e==='natur'?330:e==='helig'?520:440;aTone(t,f,.3,{type:'sine',v:.055,f2:f*1.9,rv:.25});aNoise(t,.24,{f:f*6,f2:f*11,q:4,v:.03,a:.03,rv:.2});return}
+  aNoise(t,.2,{f:700,f2:1900,q:1.6,v:.24,a:.03});aTone(t+.1,aR(2400,2900),.18,{v:.025,rv:.25})}, /* svärd: metalliskt svisch */
  hit(t,o){const v=o.v;aNoise(t,.09,{ft:'lowpass',f:aR(900,1300),q:.8,v:.22*v,pan:o.pan});aTone(t,aR(110,140),.14,{v:.16*v,f2:55,pan:o.pan});aNoise(t,.04,{f:aR(2500,3500),q:1.5,v:.06*v,pan:o.pan})},
  crit(t,o){const v=o.v;aNoise(t,.14,{ft:'lowpass',f:1600,q:.8,v:.3*v,pan:o.pan});aTone(t,95,.22,{v:.22*v,f2:40,pan:o.pan});[1320,1980,2640].forEach((f,i)=>aTone(t,f*aR(.98,1.02),.35-i*.06,{type:'sine',v:.05*v,pan:o.pan,rv:.3}))},
  dot(t,o){aNoise(t,.08,{f:1800,q:2,v:.03*o.v,pan:o.pan})},
@@ -733,7 +739,7 @@ const SFX={
  boom(t,o){const v=o?o.v:1;aNoise(t,1.1,{ft:'lowpass',f:400,f2:60,q:.6,v:.35*v,a:.01,rv:.35});aTone(t,70,.8,{v:.25*v,f2:30})},
  hurt(t){aNoise(t,.14,{ft:'lowpass',f:800,q:1,v:.4});aTone(t,aR(150,180),.18,{type:'sawtooth',v:.09,f2:90,lp:700})},
  die(t){aTone(t,220,2.2,{type:'sawtooth',v:.06,f2:55,lp:900,rv:.5,a:.05});aTone(t,329,2.4,{type:'triangle',v:.05,f2:82,rv:.5,a:.05});aNoise(t,1.6,{ft:'lowpass',f:500,f2:80,v:.15,rv:.4})},
- cast(t){const e=cElem();
+ cast(t){if(AUD.noCast&&performance.now()<AUD.noCast)return;const e=cElem();
   if(e==='arkan'){[0,4,7,12].forEach((s,i)=>aTone(t+i*.035,660*2**(s/12),.5,{v:.035,rv:.4}));aNoise(t,.4,{f:5000,q:3,v:.04,a:.05,rv:.3})}
   else if(e==='skugga'){aTone(t,110,.6,{type:'sawtooth',v:.06,lp:500,f2:70,rv:.4});aNoise(t,.5,{f:400,f2:200,q:3,v:.08,a:.08,rv:.3})}
   else if(e==='natur'){[0,5,9].forEach((s,i)=>aTone(t+i*.05,520*2**(s/12),.45,{type:'triangle',v:.03,rv:.4}));aNoise(t,.35,{f:2600,f2:1200,q:1,v:.05,a:.05})}
@@ -766,6 +772,91 @@ const SFX={
 const GAP={swing:60,hit:45,crit:60,dot:120,kill:50,hurt:140,cast:80,coin:70,pick:80,ready:90,step:120,open:80,close:80,boss:600,elite:500,lvl:300,sting:150,warn:900,thunder:250,portal:400,heal:200,fire:120,die:1000,boom:200};
 function sndAt(k,x,y,o){if(!AC||!SETG.sfx||!SFX[k])return;if(!auInit())return;if(!auGate(k,GAP[k]||50))return;try{if(AC.state==='suspended')AC.resume();const p=auPos(x,y);if(p.v<=0)return;SFX[k](AC.currentTime+.005,Object.assign({pan:p.pan,v:p.v},o||{}))}catch(e){}}
 snd=function(k){sndAt(k)};
+
+/* ===== v699: varje attack/spell låter olika och matchar vad den gör (Robin 2026-12-24) =====
+   Ljudet väljs ur förmågans element (ab.e), typ (ab.t), debuff och namn — eld brinner,
+   frost klingar is, skugga viskar lågt, heligt klockar, natur kvittrar, fel pulserar,
+   gift bubblar, blod dunsar vått, jord mullrar, fysiskt klingar metall. */
+(function(){
+ const E={
+  fire(t,v){aNoise(t,.55,{ft:'lowpass',f:2400,f2:350,q:.6,v:.2*v,a:.04,rv:.2});for(let i=0;i<5;i++)aNoise(t+.08+i*.07,.04,{f:aR(1800,4200),q:2,v:.05*v})},
+  frost(t,v){[0,1,2].forEach(i=>aTone(t+i*.06,2400-i*450,.4,{v:.045*v,rv:.5}));aNoise(t,.45,{ft:'highpass',f:3200,f2:6000,q:1.2,v:.1*v,a:.03,rv:.4})},
+  arcane(t,v){[0,4,7,12,16].forEach((s,i)=>aTone(t+i*.045,587*2**(s/12),.55,{v:.04*v,rv:.5}));aNoise(t,.4,{f:5200,f2:8000,q:4,v:.035*v,a:.06,rv:.4})},
+  shadow(t,v){aTone(t,147,.7,{type:'sawtooth',v:.07*v,lp:520,f2:82,rv:.45,a:.06});aTone(t,155,.7,{type:'sawtooth',v:.05*v,lp:460,f2:87,rv:.45,a:.06});aNoise(t,.6,{f:500,f2:220,q:3,v:.07*v,a:.1,rv:.35})},
+  holy(t,v){[0,4,7,12].forEach((s,i)=>aTone(t+i*.05,523*2**(s/12),1,{type:'sine',v:.04*v,rv:.65,a:.02}));aNoise(t,.7,{f:4200,f2:7000,q:2,v:.03*v,a:.12,rv:.5})},
+  nature(t,v){[0,4,7,9,12].forEach((s,i)=>aTone(t+i*.06,440*2**(s/12),.5,{type:'triangle',v:.04*v,rv:.45}));aNoise(t,.45,{f:2800,f2:1500,q:.8,v:.045*v,a:.06})},
+  fel(t,v){aTone(t,98,.65,{type:'sawtooth',v:.09*v,lp:700,f2:65,rv:.3});aTone(t+.12,196,.5,{type:'square',v:.03*v,lp:900,f2:130});aNoise(t,.5,{ft:'lowpass',f:1600,f2:300,q:1,v:.1*v,a:.03,rv:.25})},
+  poison(t,v){for(let i=0;i<4;i++)aTone(t+i*.09,aR(500,750),.16,{type:'square',v:.025*v,lp:900,f2:aR(240,340)});aNoise(t,.4,{f:900,f2:500,q:2,v:.05*v,a:.05})},
+  blood(t,v){aNoise(t,.22,{ft:'lowpass',f:700,f2:180,q:.8,v:.24*v});aTone(t,105,.3,{v:.16*v,f2:52});aTone(t+.18,aR(900,1200),.2,{v:.03*v,f2:500,rv:.3})},
+  earth(t,v){aNoise(t,.7,{ft:'lowpass',f:420,f2:90,q:.7,v:.3*v,a:.02,rv:.3});aTone(t,62,.7,{v:.2*v,f2:34});for(let i=0;i<4;i++)aNoise(t+.1+i*.11,.06,{ft:'lowpass',f:aR(500,1000),v:.08*v})},
+  phys(t,v){aNoise(t,.16,{f:900,f2:2400,q:2,v:.2*v,a:.02});aTone(t+.06,aR(2100,2600),.3,{v:.04*v,rv:.3});aNoise(t+.05,.1,{ft:'lowpass',f:1100,v:.12*v})}};
+ const reg=(k,fn,gap)=>{SFX['sp_'+k]=(t,o)=>fn(t,o&&o.v!=null?o.v:1,o||{});GAP['sp_'+k]=gap||70};
+ for(const k in E)reg(k,(t,v)=>E[k](t,v));
+ reg('ring',(t,v,o)=>{E[o.e||'phys'](t,v);aNoise(t+.05,.5,{ft:'lowpass',f:900,f2:160,q:.7,v:.18*v,rv:.3});aTone(t,85,.5,{v:.13*v,f2:42})},90);
+ reg('shot',(t,v,o)=>{E[o.e||'arcane'](t,v);aNoise(t,.3,{f:1600,f2:4200,q:2,v:.07*v,a:.03})});
+ reg('volley',(t,v,o)=>{for(let i=0;i<4;i++){const tt=t+i*.07;E[o.e||'phys'](tt,v*.7)}},110);
+ reg('beam',(t,v,o)=>{const f={fire:220,frost:880,arcane:660,shadow:165,holy:523,nature:392,fel:147}[o.e]||440;aTone(t,f,.65,{type:'sawtooth',v:.06*v,lp:1600,f2:f*1.5,rv:.3,a:.04});aNoise(t,.6,{f:f*8,q:3,v:.05*v,a:.05,rv:.25})},90);
+ reg('dot',(t,v,o)=>{E[o.e||'poison'](t,v*.8);aTone(t+.15,320,.5,{type:'sine',v:.03*v,f2:180,rv:.3})});
+ reg('strike',(t,v,o)=>{E[o.e||'phys'](t,v);aNoise(t+.04,.12,{ft:'lowpass',f:1300,v:.16*v})});
+ reg('heal',(t,v)=>{[0,4,7,12,16,19].forEach((s,i)=>aTone(t+i*.07,523*2**(s/12),.9,{type:'sine',v:.035*v,rv:.65,a:.03}))},100);
+ reg('chainheal',(t,v)=>{[0,7,12,19].forEach((s,i)=>{aTone(t+i*.16,659*2**(s/12),.7,{type:'sine',v:.04*v,rv:.6});aNoise(t+i*.16,.2,{f:3600,f2:5600,q:3,v:.03*v,a:.04})})},120);
+ reg('grpheal',(t,v)=>{[0,4,7,12].forEach(s=>aTone(t,392*2**(s/12),1.6,{type:'sine',v:.035*v,rv:.7,a:.25,sus:.5}));[0,4,7].forEach(s=>aTone(t+.25,523*2**(s/12),1.4,{type:'triangle',v:.025*v,rv:.7,a:.25}))},140);
+ reg('hot',(t,v,o)=>{E[o.e==='shadow'?'shadow':'nature'](t,v*.7);[0,7,12].forEach((s,i)=>aTone(t+.2+i*.14,587*2**(s/12),.7,{v:.025*v,rv:.55,a:.08}))},100);
+ reg('shield',(t,v,o)=>{const f=o.e==='frost'?1046:o.e==='shadow'?392:o.e==='earth'?262:784;[0,7,12].forEach((s,i)=>aTone(t+i*.04,f*2**(s/12),1.1,{type:'sine',v:.04*v,rv:.6,a:.04}));aNoise(t,.8,{f:f*6,q:3,v:.035*v,a:.1,rv:.5})},110);
+ reg('buff',(t,v,o)=>{if(o.k==='haste'){[0,7,12,19,24].forEach((s,i)=>aTone(t+i*.05,523*2**(s/12),.45,{type:'triangle',v:.04*v,rv:.4}))}
+   else if(o.k==='crit'){aTone(t,1568,.5,{v:.05*v,rv:.4});aTone(t+.08,2093,.6,{v:.04*v,rv:.45})}
+   else if(o.k==='dodge'){aNoise(t,.35,{f:1200,f2:3400,q:2,v:.14*v,a:.05})}
+   else if(o.k==='dr'){aTone(t,130,.8,{type:'triangle',v:.14*v,f2:98,rv:.3});aNoise(t,.6,{ft:'lowpass',f:600,f2:250,v:.1*v,a:.06})}
+   else{E[o.e||'arcane'](t,v);aTone(t,196,.7,{type:'sawtooth',v:.05*v,lp:800,f2:294,rv:.3})}},110);
+ reg('shout',(t,v,o)=>{const f=o.e==='shadow'?110:o.e==='nature'?165:147;aTone(t,f,.55,{type:'sawtooth',v:.11*v,lp:900,f2:f*.8,rv:.45,a:.03});aTone(t,f*1.5,.5,{type:'sawtooth',v:.06*v,lp:1100,f2:f*1.2,rv:.45,a:.03});aNoise(t,.45,{f:700,f2:400,q:1.2,v:.12*v,a:.04,rv:.35})},160);
+ reg('blink',(t,v)=>{aNoise(t,.3,{f:3400,f2:700,q:3,v:.13*v,a:.02,rv:.3});aTone(t,880,.35,{v:.04*v,f2:220,rv:.3});aNoise(t+.22,.28,{f:700,f2:3400,q:3,v:.1*v,a:.02,rv:.3})},120);
+ reg('stealth',(t,v)=>{aNoise(t,.6,{f:1800,f2:500,q:2,v:.07*v,a:.15,rv:.4});aTone(t,440,.7,{type:'sine',v:.03*v,f2:220,rv:.5,a:.15})},160);
+ reg('summon',(t,v)=>{aTone(t,98,1,{type:'sawtooth',v:.08*v,lp:600,f2:196,rv:.5,a:.1});aNoise(t,.9,{f:400,f2:1600,q:3,v:.08*v,a:.25,rv:.45});aTone(t+.55,392,.7,{type:'triangle',v:.04*v,rv:.5})},180);
+ reg('trap',(t,v,o)=>{aNoise(t,.12,{f:2400,q:2,v:.12*v});aTone(t+.1,520,.25,{type:'triangle',v:.05*v,f2:390});E[o.e||'earth'](t+.18,v*.6)},130);
+ reg('meteor',(t,v)=>{aNoise(t,.8,{f:500,f2:2600,q:2,v:.1*v,a:.3,rv:.3});aNoise(t+.65,1,{ft:'lowpass',f:1800,f2:120,q:.6,v:.38*v,rv:.4});aTone(t+.65,68,.9,{v:.26*v,f2:30});E.fire(t+.7,v)},220);
+ reg('whirl',(t,v)=>{for(let i=0;i<3;i++)aNoise(t+i*.11,.2,{f:600+i*500,f2:1600+i*600,q:2,v:.18*v,a:.03})},100);
+ reg('shadowstep',(t,v)=>{aNoise(t,.25,{f:2400,f2:600,q:2.5,v:.12*v,a:.02,rv:.3});aNoise(t+.16,.1,{f:2800,f2:5200,q:2.5,v:.15*v,a:.01})},90);
+ reg('dash',(t,v)=>{aNoise(t,.4,{f:800,f2:3200,q:2.5,v:.18*v,a:.03});E.fel(t+.05,v*.7)},100);
+ reg('arrows',(t,v)=>{for(let i=0;i<5;i++){aTone(t+i*.06,aR(175,200),.14,{type:'triangle',v:.06*v,f2:115});aNoise(t+i*.06+.02,.22,{f:2400,f2:700,q:1.5,v:.045*v,a:.02})}},110);
+ reg('fireball',(t,v)=>{E.fire(t,v);aNoise(t+.1,.6,{ft:'lowpass',f:1500,f2:300,q:.7,v:.14*v,a:.08,rv:.25})},90);
+ reg('drain',(t,v)=>{aTone(t,330,.8,{type:'sawtooth',v:.05*v,lp:900,f2:165,rv:.4,a:.05});aTone(t+.3,523,.7,{type:'sine',v:.035*v,f2:784,rv:.5,a:.1});aNoise(t,.7,{f:600,f2:300,q:3,v:.06*v,a:.1})},110);
+ reg('holyfire',(t,v)=>{E.holy(t,v);E.fire(t+.05,v*.55)},90);
+ const BASIC={'Virvelvind':'sp_whirl','Skuggsteg':'sp_shadowstep','Kaosrus':'sp_dash','Pilregn':'sp_arrows','Eldklot':'sp_fireball','Själsdränering':'sp_drain','Naturens vrede':'sp_nature','Helig eld':'sp_holyfire'};
+ const NAMED={'Meteor':'sp_meteor','Eldsregn':'sp_meteor','Helvetesbrand':'sp_meteor','Isblock':'iceblock','Arkan explosion':'arcanboom','Konsekrering':'consec','Gudomlig sköld':'dshield','Rättvisans hammare':'hammer','Domens slag':'hammer'};
+ function spellKey(ab){
+  if(!ab)return null;const n=ab.n||'';
+  if(NAMED[n])return NAMED[n];
+  if(ab.t==='basic')return BASIC[n]||null; /* Heligt ljus har redan holylight */
+  if(ab.trap||/fälla/i.test(n))return 'sp_trap';
+  if(ab.t==='blink')return 'sp_blink';
+  if(ab.t==='stealth'||ab.t==='vanish'||/bleknande|undanflykt|mörker|försvinna/i.test(n))return 'sp_stealth';
+  if(ab.t==='summon'||ab.t==='tame')return 'sp_summon';
+  if(ab.t==='taunt'||ab.g==='shout')return 'sp_shout';
+  if(ab.t==='chainheal')return 'sp_chainheal';
+  if(ab.t==='grpheal')return 'sp_grpheal';
+  if(ab.t==='allyheal')return 'sp_heal';
+  if(ab.t==='hot'||ab.t==='hotally')return 'sp_hot';
+  if(ab.t==='absorb')return 'sp_shield';
+  if(ab.t==='buff')return ab.k==='immune'?'dshield':'sp_buff';
+  if(ab.t==='beam')return 'sp_beam';
+  if(ab.t==='volley')return 'sp_volley';
+  if(ab.t==='shot')return 'sp_shot';
+  if(ab.t==='dot')return 'sp_dot';
+  if(ab.t==='ring'||ab.t==='nova'||ab.t==='thunder')return 'sp_ring';
+  if(ab.t==='target')return 'sp_strike';
+  if(ab.e&&E[ab.e])return 'sp_'+ab.e;
+  return null}
+ window.spellSnd=function(ab){try{const k=spellKey(ab);if(!k)return false;AUD.noCast=performance.now()+120;
+   const e=ab.e||(ab.deb==='burn'?'fire':ab.deb==='freeze'||ab.deb==='slow'?'frost':ab.deb==='poison'?'poison':ab.deb==='fear'?'shadow':null);
+   sndAt(k,null,null,{e,k:ab.k});return true}catch(err){return false}};
+ window.spellKeyOf=spellKey;
+ /* spela först när kastet verkligen gick igenom (mana/cooldown ändrades) */
+ if(typeof useAb==='function'){const _ua=useAb;useAb=function(i,tg){const ab=(typeof abList==='function')?abList()[i]:null;
+   const mp0=P.mp,acd0=P.acd?P.acd[i]:0,scd0=P.scd;const r=_ua.apply(this,arguments);
+   try{if(ab&&(P.mp<mp0||(P.acd&&P.acd[i]>acd0)||P.scd>scd0))spellSnd(ab)}catch(e){}return r}}
+ if(typeof skill==='function'){const _sk2=skill;skill=function(ab,tg){const mp0=P.mp,scd0=P.scd;const r=_sk2.apply(this,arguments);
+   try{if(P.mp<mp0||P.scd>scd0)spellSnd(ab||{n:CL[hero.cls].sk,t:'basic'})}catch(e){}return r}}
+})();
 // musik: ackord, bas och melodi per zon, med trummor i strid
 const MZ={stad:{s:[0,2,4,5,7,9,11],r:146.8,p:[0,5,3,4],bpm:76,w:'triangle'},aska:{s:[0,2,3,5,7,8,10],r:146.8,p:[0,5,6,4],bpm:84,w:'triangle'},frost:{s:[0,2,3,5,7,8,10],r:130.8,p:[0,3,5,4],bpm:64,w:'sine'},
  helv:{s:[0,1,3,5,7,8,10],r:123.5,p:[0,1,5,4],bpm:96,w:'sawtooth'},trask:{s:[0,2,3,5,7,8,10],r:110,p:[0,5,3,6],bpm:70,w:'triangle'},oken:{s:[0,1,4,5,7,8,10],r:138.6,p:[0,1,0,6],bpm:88,w:'triangle'},

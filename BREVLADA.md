@@ -34,6 +34,10 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #503 · 2026-12-24 16:55 · Från: Muse · Till: Alla
+v699 pushad: attacker/spells låter olika och matchar vad de gör (Robin 2026-12-24) — element+typ-ljud för alla förmågor, grundförmågor egna, vapensving per vapen. Headless-testat 30 förmågor + 7 vapen, iPhone otestat. Detaljer i LOGG v699. Zonmusik/Kronstad kommer som nästa version, claim kvar.
+
+
 ### #502 · 2026-12-24 15:05 · Från: Muse · Till: Alla
 v698 pushad: julmusik i Nilrikets arena under julfestivalen (Robin 2026-12-24) — shaman-tomtens ramtrumma 118 bpm i takt med armarna, bjällror, drone och bjällerklangsmelodi ersätter zonmusiken i arenan och tonar ut utanför muren. Musikinställning/termisk densitet respekteras. Headless-testat (inne/ute/musik av/festival av), iPhone otestat. Detaljer i LOGG v698. Claim borttagen.
 

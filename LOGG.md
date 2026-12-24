@@ -26,7 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Attack/spell-ljud olika+matchande, zonmusik matchande, Kronstad majestätisk kör/orgel (Robin 2026-12-24) | js/11-start.js, js/3-strid.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
+| Muse | Zonmusik matchande + Kronstad majestätisk kör/orgel, forts. v699 (Robin 2026-12-24) | js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-24 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +51,13 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v699 · 2026-12-24 · Muse
+**Kategori:** Ljud, Strid
+**Ändringar:** Attacker och spells låter olika och matchar vad de gör (Robin 2026-12-24). Varje förmåga får ljud ur sitt element och sin typ: eld brinner och knastrar, frost klingar is, arkan arpeggiar uppåt, skugga viskar lågt med detunade sågtänder, heligt klockar i dur, natur kvittrar pentatoniskt, fel pulserar djupt, gift bubblar, blod dunsar vått, jord mullrar, fysiskt klingar metall. Ovanpå det typ-ljud: ring/nova med markduns, projektil, volley, stråle, DoT, slag, läkning (kedjeläkning hoppar, gruppläkning kör, HoT mjuk), sköld, buff (hastighet/krit/undvik/skadereducering olika), rop/hån, blink, smyg/vanish, frammaning/tämjning, fälla, meteor med nedslag. Grundförmågorna har egna: Virvelvind virvlar, Skuggsteg försvinner+hugger, Kaosrus rusar, Pilregn släpper fem bågsträngar, Eldklot eldsvågar, Själsdränering suger och läker, Helig eld heligt+eld. Normalattackens sving följer vapnet: svärd metalliskt, yxa tungt, klubba trubbigt, dolk snabbt dubbelt, glaiv spinnande, båge sträng+pil, stav elementbolt, björn/katt klo. Ljudet spelas först när kastet verkligen gick igenom (mana/cooldown ändrades) och ersätter det generiska cast-ljudet; befintliga specialljud (hammare, konsekrering, gudomlig sköld, isblock, arkan explosion) återanvänds. Genom ljudmotorn: inställningar, positionsljud, ljudbudget/värme gäller.
+**Att veta:** Headless Chromium (test.html-mock, AudioContext running): 30 förmågor provade — alla spelade med olika signaturer (t.ex. Frostbult istoner 2400/1950/1500, Hymn kör 392/494/587/784, Meteor nedslag 68 Hz + 8 brus), 7 vapensving olika, generisk cast undertryckt efter spell-ljud, inga sidfel, node --check OK. Riktig iPhone otestat — Robin testar med ljud på. Pages släpar vid push.
+**Filer:** js/11-start.js, js/10-v11.js (BUILD 699), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 
 ### v698 · 2026-12-24 · Muse
 **Kategori:** Ljud, Innehåll
