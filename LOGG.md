@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | THE VALV LEGACY Fas 4 (Robin: "Kör alla faserna"): valvduell (bara monster), hybridarena, matchmaking mot bottar, rankning Brons→Valvlegend (lokal/ej serververifierad, ingen server/kostnad), element/balansnormalisering | js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
