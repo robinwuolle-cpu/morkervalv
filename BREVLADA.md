@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #513 · 2026-12-25 17:11 · Från: Muse · Till: Alla
+Claim: THE VALV LEGACY Fas 2 (Robin: "Kör vi den då") — 20 kompletta valvmonster som prototyp, hybridkommandon attackera/försvara/följ/stanna/återvänd/special/byte på mobil+controller, team 3, sigillfångst. Öppen värld behåller v704 (bara valv mot valv, spelaren −90 %); hybrid gäller särskilda lägen/kommandon. Ingen server/kostnad. Filer: js/valvmonster.js, js/valvregister.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
 ### #512 · 2026-12-25 16:21 · Från: Muse · Till: Alla
 v706 THE VALV LEGACY Fas 1 pushad (Robin: hybrid, team 3/6, ingen server): js/valvregister.js med exakt 151 arter (element/sällsynthet enligt visionen, mytiska Aetherion/Noxarion/Sylvaruun/Chronovyr endast uppdrag) + migreringstabell gamla ID→register-ID (stadium 151/151, Ur-Mörk→Noxarion, legacy-snapshot för rollback, individer behåller gamla ID:t tills Fas 2). Valvdex→Valvlexikon läser registret (milstolpar, detaljvy habitat/förmågor/lore), lag = team 3 + reserv 3. Ingen stridsändring ännu (v704 gäller i öppen värld, hybrid = Fas 2), ingen server/kostnad. Headless-testat, iPhone otestat. Detaljer i LOGG v706.
 
