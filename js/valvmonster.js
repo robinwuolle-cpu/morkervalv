@@ -329,10 +329,31 @@ function drawVM(ctx,sp,x,y,face,scale,tm,o){
 VM.drawVM=drawVM;
 /* ---------- vilda valvmonster ---------- */
 const wildMons=()=>mobs.filter(m=>m.vmon&&!m.dead);
+/* habitat (Robin 2026-12-25): vattenarter vid vatten/fiskeplatser,
+   gräsarter (natur/fel/gift) vid gräs/växtlighet, eldarter aldrig
+   vid vatten. Artvalet viktas efter spelarens omgivning och
+   spawnpositionen måste matcha artens habitat. */
+const nearWaterAt=(x,y,r)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);
+ for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(at(tx+dx,ty+dy)===3)return true;return false};
+const nearFishAt=(x,y)=>!!(Z.fish&&Z.fish.some(f=>Math.hypot(f.x-x,f.y-y)<260));
+const VEGK=new Set(['barr','dodtrad','gran','pil','kaktus','palm','korall']);
+const nearVegAt=(x,y)=>!!(Z.decor&&Z.decor.some(d=>VEGK.has(d.k)&&Math.hypot(d.x-x,d.y-y)<210));
+const habitatOf=sp=>(sp.el==='eld'||sp.el==='blod')?'eld'
+ :(sp.el==='vatten'||sp.body==='fisk')?'vatten'
+ :(sp.el==='natur'||sp.el==='fel'||sp.el==='gift')?'gras':'fri';
 function pickSpecies(zone){
- const pool=SP.slice(1).filter(s=>s.zone===zone&&!s.leg);
+ let pool=SP.slice(1).filter(s=>s.zone===zone&&!s.leg);
+ const pWater=nearWaterAt(P.x,P.y,3)||nearFishAt(P.x,P.y);
+ const pGrass=nearVegAt(P.x,P.y)||zone==='aska'||zone==='trask';
+ if(pWater){const extra=SP.slice(1).filter(s=>!s.leg&&habitatOf(s)==='vatten'&&!pool.includes(s));
+  pool=pool.concat(extra)}
  const lv=lvAt(P.x,P.y),zr=ZLV[zone]||[1,60];
- const w=s=>s.stage===0?62:s.stage===1?(lv>zr[0]+(zr[1]-zr[0])*.35?26:10):(lv>zr[0]+(zr[1]-zr[0])*.65?9:1.5);
+ const w=s=>{let x=s.stage===0?62:s.stage===1?(lv>zr[0]+(zr[1]-zr[0])*.35?26:10):(lv>zr[0]+(zr[1]-zr[0])*.65?9:1.5);
+  const h=habitatOf(s);
+  if(h==='vatten')x*=pWater?7:.1;
+  else if(h==='gras')x*=pGrass?3.5:.5;
+  else if(h==='eld')x*=pWater?.12:1.6;
+  return x};
  let tot=0;for(const s of pool)tot+=w(s);
  let r=Math.random()*tot;
  for(const s of pool){r-=w(s);if(r<=0)return s}
@@ -341,12 +362,21 @@ function spawnWild(forceId,near){
  if(!hero||!Z)return null;
  const zone=Z.z;if(!ZLV[zone]&&!forceId)return null;
  const sp=forceId?spOf(forceId):pickSpecies(zone);
- let x=P.x,y=P.y,ok=false;
- for(let i=0;i<24&&!ok;i++){
+ if(!sp)return null;
+ const hab=habitatOf(sp),green=zone==='aska'||zone==='trask';
+ const posHab=(x,y)=>hab==='vatten'?(nearWaterAt(x,y,2)||nearFishAt(x,y))
+  :hab==='eld'?!nearWaterAt(x,y,2)
+  :hab==='gras'?(nearVegAt(x,y)||green):true;
+ let x=P.x,y=P.y,ok=false,fx=0,fy=0,fok=false;
+ for(let i=0;i<64&&!ok;i++){
   const a=Math.random()*6.283,d=near?170+Math.random()*160:480+Math.random()*340;
   x=P.x+Math.cos(a)*d;y=P.y+Math.sin(a)*d;
-  ok=x>60&&y>60&&x<Z.N*T-60&&y<Z.N*T-60&&!blocked(x,y,16)&&!safeAt(x,y)}
- if(!ok)return null;
+  if(!(x>60&&y>60&&x<Z.N*T-60&&y<Z.N*T-60&&!blocked(x,y,16)&&!safeAt(x,y)))continue;
+  if(!fok){fx=x;fy=y;fok=true}
+  ok=posHab(x,y)}
+ if(!ok){ /* vattenart utan strand i närheten: ingen spawn nu (admin-tvång undantaget) */
+  if(hab==='vatten'&&!forceId)return null;
+  if(!fok)return null;x=fx;y=fy}
  const zr=ZLV[zone]||[1,60];
  const lv=sp.leg?60:Math.max(zr[0],Math.min(zr[1],
   Math.round(lvAt(x,y)+(Math.random()*5-2)+(sp.stage===2?3:sp.stage===1?1:0))));
@@ -355,7 +385,7 @@ function spawnWild(forceId,near){
  m.vmon=sp.id;m.rare=sp.n;m.el=sp.stage===2?1:0;m.intro=1;m.aggro=0;
  m.mhp=st.mhp;m.hp=st.mhp;m.dmg=st.dmg;m.sp=sp.spd;m.r=sp.r;
  m.xp=Math.round(6+lv*2.2*(1+sp.stage*.5));m.vface=Math.random()*6.283;
- m.vborn=performance.now();m.tint=sp.c1;
+ m.vborn=performance.now();m.tint=sp.c1;m.hx=x;m.hy=y;
  mobs.push(m);
  const v=ensure();if(v&&!v.seen.includes(sp.id)){v.seen.push(sp.id);dirty=1}
  return m}
@@ -398,7 +428,7 @@ function finishCatch(){
   try{snd('hurt')}catch(e){}
   if(Math.random()<.25){fxAdd({k:'puff',x:m.x,y:m.y,c:sp.c1,t:.6,m:.6});
    m.dead=1;m.rewarded=1;msg(sp.n+' flydde!')}
-  else{m.aggro=1;msg(sp.n+' slet sig loss och anfaller!')}
+  else{m.aggro=1;msg(sp.n+' slet sig loss'+(VM.own?' och anfaller ditt valvmonster!':'!'))}
   dirty=1}}
 /* neutral vandring tills den blir slagen/fångstförsök misslyckas */
 const _mobAIV=mobAI;
@@ -410,11 +440,35 @@ mobAI=function(m,dt){
    if(e.t<=0)delete m.db[k]}
   if(m.hp<m.mhp)m.aggro=1;
   else{
-   m.wt-=dt;if(m.wt<=0){m.wt=1.6+Math.random()*2.4;m.wa=Math.random()*6.283;m.idle=Math.random()<.45}
+   m.wt-=dt;if(m.wt<=0){m.wt=1.6+Math.random()*2.4;m.idle=Math.random()<.45;
+    /* habitat: håll sig nära hemmet (stranden/gräset den spawnade vid) */
+    m.wa=(m.hx!=null&&Math.hypot(m.hx-m.x,m.hy-m.y)>240)
+     ?Math.atan2(m.hy-m.y,m.hx-m.x):Math.random()*6.283}
    if(!m.idle){move(m,Math.cos(m.wa)*m.sp*.32*dt,Math.sin(m.wa)*m.sp*.32*dt,1);m.vface=m.wa;m.vwalk=1}
    else m.vwalk=0;
    return}}
- if(m&&m.vmon&&m.aggro)m.vface=Math.atan2(P.y-m.y,P.x-m.x);
+ if(m&&m.vmon&&m.aggro&&!m.dead){
+  /* Robin 2026-12-25: valvmonster slåss bara mot valvmonster.
+     Aggro vild anfaller aldrig spelaren: den går på ditt aktiva
+     valvmonster om det finns, annars flyr den från spelaren. */
+  m.hit-=dt;m.lunge-=dt;m.acd-=dt;
+  for(const k in m.db){const e=m.db[k];e.t-=dt;
+   if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}
+   if(e.t<=0)delete m.db[k]}
+  const o=VM.own,mon=activeMon();
+  if(o&&mon&&mon.hp>0&&P.dead<=0){
+   const dx=o.x-m.x,dy=o.y-m.y,d=Math.hypot(dx,dy)||1;
+   m.vface=Math.atan2(dy,dx);
+   if(d>m.r+26){move(m,dx/d*m.sp*dt,dy/d*m.sp*dt,1);m.vwalk=1}
+   else{m.vwalk=0;if(m.acd<=0){m.acd=1.1;m.lunge=.2}}
+  }else{
+   const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1;
+   if(d>750){m.aggro=0;m.vwalk=0;return}
+   m.vface=Math.atan2(dy,dx);
+   if(d<280){const px=m.x,py=m.y;move(m,dx/d*m.sp*.85*dt,dy/d*m.sp*.85*dt,1);
+    if(m.x===px&&m.y===py)move(m,-dy/d*m.sp*.85*dt,dx/d*m.sp*.85*dt,1);m.vwalk=1}
+   else m.vwalk=0}
+  return}
  return _mobAIV(m,dt)};
 /* ritning av vilda */
 const _drawMobV=drawMob;
@@ -447,14 +501,19 @@ kill=function(m){
  try{if(was&&hero&&m&&!m.vmonOwn){
    if(Math.random()<.08){const v=ensure();if(v){v.balls++;dirty=1;
     pop(P.x,P.y-84,'+1 valvklot 🔮','#c8a8ff')}}
-   if(FIGHT)gainMonXp(m);
+   if(FIGHT&&m.vmon)gainMonXp(m);
   }}catch(e){}
  return r};
 /* ---------- egen aktiv: följer, slåss, levlar ---------- */
 function gainMonXp(m){
  const mon=activeMon();if(!mon||mon.hp<=0||!VM.own)return;
  if(Math.hypot(m.x-P.x,m.y-P.y)>750)return;
- let xp=Math.round((m.xp||0)*.6+m.lv*2);
+ /* levlar själv av sina egna strider: XP bara när det själv slagits
+    mot det vilda valvmonstret (träff inom 20 s), ~5-6 jämna vinster
+    per nivå, mer mot högre nivå/stadium. Evolverar vid 16 och 32. */
+ if(!m._vmHit||performance.now()-m._vmHit>20000)return;
+ const spW=spOf(m.vmon);
+ let xp=Math.round(xpNeed(mon.lv)*.17*Math.max(.4,Math.min(2.2,m.lv/Math.max(1,mon.lv)))*(1+spW.stage*.35));
  mon.xp+=xp;dirty=1;
  while(mon.lv<60&&mon.xp>=xpNeed(mon.lv)){
   mon.xp-=xpNeed(mon.lv);mon.lv++;
@@ -483,12 +542,13 @@ function ownTick(dt){
   VM.own={id:mon.id,x:P.x-44,y:P.y+18,face:P.face,wk:0,acd:0,lunge:0,hit:0,n:0,lastFight:0};
  const o=VM.own;o.acd-=dt;if(o.lunge>0)o.lunge-=dt;if(o.hit>0)o.hit-=dt;
  if(Math.hypot(o.x-P.x,o.y-P.y)>720){o.x=P.x-44;o.y=P.y+18}
- /* mål: närmaste levande monster nära spelaren (aldrig egna/vilda neutrala
-    som du kanske vill fånga — bara aggro eller skadade) */
+ /* mål (Robin 2026-12-25): bara andra valvmonster — vilda som är
+    aggro eller skadade (aldrig neutrala du kanske vill fånga,
+    aldrig vanliga monster/bossar/spelare) */
  let best=null,bd=340;
  if(FIGHT)for(const m of mobs){
-  if(m.dead||m.dummy||m.arb||m.ai||m.vmonOwn)continue;
-  if(m.vmon&&!m.aggro&&m.hp>=m.mhp)continue;
+  if(!m.vmon||m.dead)continue;
+  if(!m.aggro&&m.hp>=m.mhp)continue;
   const d=Math.hypot(m.x-o.x,m.y-o.y);
   if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<560&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}
  const tx=best?best.x:P.x-Math.cos(P.face)*46,ty=best?best.y:P.y+20;
@@ -511,10 +571,11 @@ function ownTick(dt){
   emit(best.x,best.y-16,big?12:5,{e:sp.el==='eld'?'fire':sp.el==='frost'?'frost':'phys',
    sp:130,life:.32,size:big?6:4});
   try{sndAt('hit',best.x,best.y)}catch(e){}
-  hitMob(best,dmg,{nocrit:0,pet:1})}
- /* kompanjons-skada: aggro-monster intill biter tillbaka */
+  best._vmHit=performance.now();hitMob(best,dmg,{nocrit:0,pet:1,vmon:1})}
+ /* skada bara från andra valvmonster: aggro vilda intill biter
+    tillbaka — vanliga monster/bossar kan aldrig skada det */
  if(FIGHT){let hurt=0;
-  for(const m of mobs){if(m.dead||!m.aggro||m.dummy)continue;
+  for(const m of mobs){if(!m.vmon||m.dead||!m.aggro)continue;
    if(Math.hypot(m.x-o.x,m.y-o.y)<(m.r+sp.r+16))hurt+=m.dmg*.16*dt}
   if(hurt>0){mon.hp-=hurt;o.hit=.12;o.lastFight=performance.now();dirty=1;
    if(mon.hp<=0){mon.hp=0;VM.own=null;
@@ -526,7 +587,7 @@ function ownTick(dt){
   mon.hp=Math.min(st.mhp,mon.hp+st.mhp*.02*dt);dirty=1}}
 /* ---------- tick ---------- */
 const _v6V=v6Update;
-v6Update=function(dt,now){_v6V(dt,now);try{vmTick(dt,now)}catch(e){VM.err=String(e&&e.message||e)}};
+v6Update=function(dt,now){_v6V(dt,now);try{vmTick(dt,now)}catch(e){VM.err=String(e&&e.stack||e)}};
 function vmTick(dt,now){
  if(!hero||!Z)return;ensure();
  if(VM.zone!==Z.z){VM.zone=Z.z;VM.spawnT=Math.min(VM.spawnT,3);
@@ -582,7 +643,7 @@ draw=function(now){_drawV(now);
    g.ellipse(m.x,m.y+2,(m.r+16)*(1.25-p*.45),(m.r+16)*.48*(1.25-p*.45),0,0,7);g.stroke();
    g.font='800 20px sans-serif';g.textAlign='center';
    g.fillText('🔮',m.x,m.y-m.r*2.4-14+Math.sin(tm*7)*3)}
- }catch(e){VM.err=String(e&&e.message||e)}};
+ }catch(e){VM.err=String(e&&e.stack||e)}};
 /* look-paket: andra ser ditt aktiva valvmonster */
 const _lkV=lkFull;
 lkFull=function(){const o=_lkV.apply(this,arguments);
@@ -643,8 +704,11 @@ PANELS.vmon=T2=>{
  const price=50+hero.lvl*5;
  pnlB.append(Pp('Vilda valvmonster dyker upp i alla vildzoner — neutrala tills du slår dem. '+
   'Försvaga dem och tryck Fånga: ju mindre liv kvar, desto högre chans. '+
-  (FIGHT?'Ditt aktiva monster följer med, slåss vid din sida, får XP av dina kills, '+
-   'levlar och evolverar vid nivå 16 och 32. Andra spelare ser det.':
+  'Vattenarter håller till vid vatten och fiskeplatser, gräsarter i gräset, eldarter långt från vatten. '+
+  (FIGHT?'Valvmonster slåss bara mot andra valvmonster: ditt aktiva monster '+
+   'anfaller vilda valvmonster (aldrig vanliga monster) och kan bara skadas av dem, '+
+   'vilda anfaller aldrig dig. Det levlar själv av sina vinster mot vilda '+
+   'valvmonster och evolverar vid nivå 16 och 32. Andra spelare ser det.':
    'Den aktiva följer med dig.')));
  const top=el('div',{className:'row',style:'align-items:center;gap:8px;flex-wrap:wrap'});
  top.append(el('b',{textContent:'🔮 Valvklot: '+v.balls}),

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Valvmonster bara slåss mot valvmonster (Robin 2026-12-25): eget aktivt mål/skada bara vilda valvmonster, vilda anfaller aldrig spelaren, pet/kompanjon/botar rör dem inte | js/valvmonster.js, js/4-system.js, js/9-v10.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v704 · 2026-12-25 · Muse
+**Kategori:** Strid, Innehåll
+**Ändringar:** Valvmonster slåss bara mot andra valvmonster (Robin 2026-12-25, tre beställningar i samma pass). (1) Ditt aktiva valvmonster anfaller bara vilda valvmonster (aggro/skadade, aldrig neutrala du vill fånga, aldrig vanliga monster/bossar) och kan bara skadas av vilda valvmonster — vanliga aggro-monster intill rör det inte längre. (2) Vilda valvmonster anfaller aldrig spelaren: aggro vild går på ditt aktiva valvmonster, finns inget (eller det svimmat) flyr den från dig och lugnar sig på avstånd. Misslyckad fångst: "anfaller ditt valvmonster" i stället för dig. Spelaren kan fortfarande försvaga vilda för fångst. Husdjur (petTick), kompanjon (cpUpdate) och gruppbotar (botEnemy/botPullTarget/botMobsNear/botHitTarget) rör aldrig vilda valvmonster. (3) Levlar själv av sina egna strider: XP bara från vilda valvmonster det själv slagits mot (träff inom 20 s), ~5–6 jämna vinster per nivå (mer mot högre nivå/stadium), evolverar vid nivå 16 och 32 som förut. Ingen XP längre från dina vanliga kills. (4) Habitat: vattenarter (vatten-element/amfibie) spawnar bara vid vatten/fiskeplatser och dyker upp där även i zoner utan vattenelement, gräsarter (natur/fel/gift) vid gräs/växtlighet, eldarter aldrig vid vatten (eld vinner över amfibiekropp). Artvalet viktas efter spelarens omgivning, spawnpositionen måste matcha habitatet, och neutrala håller sig nära hemmet de spawnade vid. Paneltexten beskriver reglerna.
+**Att veta:** Headless Chromium test.html-mock mobil liggande 844×390 i Glödängarna: A vanligt aggro-monster intill eget monster — varken det eller egna monstret tog skada på 3,2 s. B vild aggro mot eget: vilden 71→död, egna 253→248, spelarens HP exakt oförändrat, XP +355. C aggro vild utan eget monster flydde 60→280 px (spelarskada i proben kom från vanliga lägermonster vid teleportpunkten, inte vilden). D XP-tröskel vid nivå 15: egen vinst gav nivå 16 + evolution #31→#32, dex fylld. E ingen XP från vanlig kill eller vild kill utan egen medverkan. F botHitTarget mot vild: 0 skada. G vid strand/fiske: 14–16/16 spawns vattenhabitat vid vatten, eld aldrig vid vatten. H torrt inland: 0 vattenarter, bara eld/natur torrt. Inga sidfel, node --check OK på ändrade filer. Riktig iPhone/multiplayer otestat — Robin testar: försvaga ett vilt valvmonster med eget aktivt framme och se dem slåss; utan eget monster flyr den i stället för att anfalla dig; stå vid vatten/fiskeplats för vattenarter. Pages släpar vid push, ladda om om en minut.
+**Filer:** js/valvmonster.js, js/4-system.js, js/9-v10.js, js/10-v11.js (BUILD 704), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v703 · 2026-12-24 · Muse
 **Kategori:** UI, Buggfix

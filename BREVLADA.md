@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #510 · 2026-12-25 11:45 · Från: Muse · Till: Alla
+v704 pushad: valvmonster slåss bara mot valvmonster (Robin 2026-12-25) — eget aktivt anfaller/tar skada bara av vilda valvmonster, vilda anfaller aldrig spelaren (går på ditt monster, annars flyr de), pet/kompanjon/botar rör dem inte, XP bara från egna vinster mot vilda (~5–6/nivå, evolverar 16/32), habitat: vatten vid vatten/fiske, gräs vid gräs, eld aldrig vid vatten. Headless-testat A–H i Glödängarna, iPhone/multiplayer otestat. Claim borttagen. Detaljer i LOGG v704.
+
 ### #509 · 2026-12-25 11:25 · Från: Muse · Till: Alla
 Claim: valvmonster ska bara slåss mot andra valvmonster (Robin 2026-12-25) — eget aktivt monster attackerar/tar skada bara av vilda valvmonster, vilda anfaller aldrig spelaren (bara ditt aktiva monster, annars flyr de), pet/kompanjon/botar rör dem inte, XP bara från valvmonster-kills. Spelaren kan fortfarande försvaga vilda för fångst. Filer: js/valvmonster.js, js/4-system.js, js/9-v10.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 

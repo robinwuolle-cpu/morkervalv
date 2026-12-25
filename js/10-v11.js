@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=703;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=704;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -2601,11 +2601,11 @@ function mobPathStep(m,tx,ty,sp,dt){
    if(w){const wd=Math.hypot(w.x-m.x,w.y-m.y)||1;move(m,(w.x-m.x)/wd*sp*dt,(w.y-m.y)/wd*sp*dt,1);return}}
  }else m._mpath=null;
  move(m,dx/d*sp*dt,dy/d*sp*dt,1)}
-function botEnemy(){if(tgtOK(TGT))return TGT;
+function botEnemy(){if(tgtOK(TGT)&&!TGT.vmon)return TGT;
  // monster som redan är i strid med gruppen (t.ex. tankens pull) först, även lite längre bort
- let best=null,bd=720;for(const m of sphMobs(P.x,P.y,720)){if(m.dead||m.dummy||!m.aggro)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
+ let best=null,bd=720;for(const m of sphMobs(P.x,P.y,720)){if(m.dead||m.dummy||m.vmon||!m.aggro)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
  if(best)return best;
- bd=420;for(const m of sphMobs(P.x,P.y,420)){if(m.dead)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
+ bd=420;for(const m of sphMobs(P.x,P.y,420)){if(m.dead||m.vmon)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}return best}
 /* Formation (Robin 2026-12-15): tanken lite före, melee-dps på flankerna strax
    bakom tanken, range-dps och healer bakom med avstånd. Slots relativt spelarens
    rörelseriktning, spridda i stället för klumpade bredvid spelaren. */
@@ -2635,7 +2635,7 @@ function botPullTarget(tank){
  if(!wild()||safeAt(P.x,P.y))return null;
  let best=null,bd=1e9;
  for(const m of sphMobs(P.x,P.y,640)){
-  if(m.dead||m.dummy||m.aggro)continue;
+  if(m.dead||m.dummy||m.vmon||m.aggro)continue;
   const dP=Math.hypot(m.x-P.x,m.y-P.y),dT=Math.hypot(m.x-tank.x,m.y-tank.y);
   if(dP>620||dT>460)continue;
   const dot=((m.x-P.x)*Math.cos(grpHead)+(m.y-P.y)*Math.sin(grpHead))/(dP||1);
@@ -2644,7 +2644,7 @@ function botPullTarget(tank){
   if(!losClear(tank.x,tank.y,m.x,m.y))continue;
   if(dT<bd){bd=dT;best=m}}
  return best}
-function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d',0,'other')}} /* Precision: +2 % krit per rank */
+function botHitTarget(b,m,d){if(m&&m.vmon)return; /* valvmonster rörs bara av spelaren + egna valvmonster */if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr>0&&Math.random()<cr){d*=2;pop(b.x,b.y-80,'Kritisk!','#ffd34d',0,'other')}} /* Precision: +2 % krit per rank */
  if(m===DM||m.drb){if(!drTargetable())return;DM.hit=.12;if(DR.lead){DR.hp-=d;DR.thr[b.id]=(DR.thr[b.id]||0)+d*(b.role==='tank'?6:1)}botMtAdd(b,'d',d);return}
  if(m.raidb&&m.ri!=null){const x=RA.bs.find(y=>y.i===m.ri);m.hit=.12;if(RA.lead&&x)x.hp-=d/raMul(x.n).arm;botMtAdd(b,'d',x?d/raMul(x.n).arm:d);return}
  const hb=m.hp;hitMob(m,d,{noMeter:1});botMtAdd(b,'d',Math.max(0,(hb||0)-m.hp))}
@@ -2661,7 +2661,7 @@ function botHitTarget(b,m,d){if(b.role==='tank'){const cr=.02*botTalR(b,2);if(cr
 function botDmg(b){let m=1;if(b.buff&&b.buff.t>0&&b.buff.k==='dmg')m=b.buff.v;if(b.role==='tank')m*=1+.03*botTalR(b,0);return dmgNow()*m} /* Skärpa: +3 % skada per rank */
 function botAllies(){const a=[];if(P.dead<=0)a.push({o:'me',hp:P.hp,mhp:S.mhp,x:P.x,y:P.y});for(const o of BOTS)if(!o.dead)a.push({o,hp:o.hp,mhp:o.mhp,x:o.x,y:o.y});return a}
 function botLowAlly(b,th){let nl=null,nf=th==null?.92:th;for(const a of botAllies())if(a.hp/a.mhp<nf){nf=a.hp/a.mhp;nl=a}return nl}
-function botMobsNear(x,y,r){const a=[];for(const m of sphMobs(x,y,r)){if(m.dead||m.dummy)continue;if(Math.hypot(m.x-x,m.y-y)<r+(m.r||14)&&losClear(x,y,m.x,m.y))a.push(m)}return a}
+function botMobsNear(x,y,r){const a=[];for(const m of sphMobs(x,y,r)){if(m.dead||m.dummy||m.vmon)continue;if(Math.hypot(m.x-x,m.y-y)<r+(m.r||14)&&losClear(x,y,m.x,m.y))a.push(m)}return a}
 function botGrpHeal(b,x,y,r,f){let tot=0;
  if(P.dead<=0&&Math.hypot(P.x-x,P.y-y)<r){tot+=Math.min(S.mhp*f,S.mhp-P.hp);botHealPlayer(b,f)}
  for(const o of BOTS){if(o.dead||o===b)continue;if(Math.hypot(o.x-x,o.y-y)<r){tot+=Math.min(o.mhp*f,o.mhp-o.hp);botHeal(o,f,b)}}
