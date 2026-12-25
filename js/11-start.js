@@ -6686,6 +6686,36 @@ window.__unikNamn={clanNameTaken,heroNameTaken,clanDupCheck,heroDupCheck,clanRen
    spelaren öppnat fliken (localStorage mv_upd_seen). */
 (function(){try{
 const UPD_PATCHES=[{
+ id:711,from:701,to:711,dates:'24–25 december 2026',title:'THE VALV LEGACY — 151 valvmonster',
+ intro:'Valvmonster har vuxit till ett eget spel i spelet: 151 arter med element, sällsynthet och lexikon, team 3 + reserv 3, kommandon, sigillfångst, dueller och rankning — och nu endgame med mytiska prövningar, världshändelser och samlingsprestationer. Allt utan server och utan kostnad; handel/auktionshus väntar på ett serverbeslut.',
+ cats:[
+  ['🔮 Valvmonster & Valvlexikon',[
+   '151 egna arter i 12 element (Eld, Vatten, Natur, Jord, Blixt, Frost, Vind, Helig, Skugga, Demon, Ande, Kosmisk) och 6 sällsyntheter, ritade i 18 vinklar. Varje vildzon har sin artpool; vattenarter håller sig vid vatten, Natur vid gräs, Eld aldrig vid vatten.',
+   'Fånga med Valvsigill (starka sigill +18 % chans). Försvaga först — du själv gör 90 % mindre skada mot vilda valvmonster, så låt ditt monster slåss: i öppen värld slåss valvmonster bara mot valvmonster.',
+   'Team 3 + reserv 3, kommandon Attackera/Försvara/Följ/Stanna/Återvänd/Special/Byt (handkontroll: D-pad ◀/▶). I arena, slagfält, dungeon och raid slåss monstret hybrid vid din sida.',
+   '✦ Astral variant: 1 av 4096 möten får annan färg och gnistor — bara utseende, ingen styrkefördel.']],
+  ['⚔️ Duell & rankning',[
+   'Valvduell: ditt team 3 mot bottens team 3, bara monster slåss. Hybridarena: du + ditt monster mot arenabot + dess monster i Kolosseum.',
+   'Stats normaliseras och nivån matchas, elementfördel ger ×1,3 — sällsynthet auto-vinner inte. Rankning Brons → Valvlegend sparas på hjälten (lokal, ej serververifierad, kosmetisk).']],
+  ['🏆 Endgame (nytt)',[
+   'Mytiska Sylvaruun, Noxarion, Aetherion och Chronovyr fås bara via var sin prövning: lexikonframsteg + rätt element i teamet + besegra en väktare i rätt zon med ditt monster. Sedan är fångsten garanterad. Aldrig slump.',
+   'Världshändelser varannan timme (klockan halv, 30 min, samma schema för alla): 🌌 Astral storm (astralchans 1/64), 🌕 Blodmåne (Skugga/Demon flockas), 🌿 Andevandring (dubbel vänskap). Schema i 🔮 → 🏆 Endgame, förvarning i chatten.',
+   'Avancerade evolutioner utöver nivå: 💛 vänskap, 💎 elementsten (bossdrop: raidboss 60 %, dungeonboss 35 %) och 🌙 plats/tid på natten. Bossar kan också lämna en fångstbar avkomma 🐣.',
+   'Samlingsprestationer vid 25/50/75/100/125/151 arter med guld, sigill, stenar och titlar — komplett lexikon ger 🌟 Valvets fullbordare.']],
+ ],
+ vers:[
+  [711,'25 dec','Världshändelser: astral storm, blodmåne, andevandring + schema i Endgame-fliken'],
+  [710,'25 dec','Endgame: mytiska prövningar, bossdrop/avkomma, vänskap/sten/plats-evolution, prestationer'],
+  [709,'25 dec','Valvduell, hybridarena, matchmaking mot bottar, rankning Brons–Valvlegend'],
+  [708,'25 dec','Alla 151 arter kompletta, zonpooler, astral 1/4096'],
+  [707,'25 dec','20 prototyparter, kommandon, hybridstrid, starka sigill'],
+  [706,'25 dec','Register med 151 arter, Valvlexikon, team 3 + reserv 3'],
+  [705,'25 dec','Spelaren gör 90 % mindre skada mot valvmonster'],
+  [704,'25 dec','Valv mot valv i öppen värld, habitat vid vatten/gräs'],
+  [703,'25 dec','🔮-knapp i HUD'],
+  [702,'25 dec','Aktivt valvmonster slåss, levlar, evolverar, syns för andra'],
+  [701,'24 dec','151 valvmonster i 18 vinklar: fånga, lag, dex'],
+ ]},{
  id:684,from:562,to:684,dates:'13–23 december 2026',title:'Nilriket, julfestivalen & den stora putsningen',
  intro:'Tio dagar, över hundra versioner: en helt ny jättezon i nordväst med pyramider, sfinx och farao, ett arena-event två gånger om dagen, julfestival med shaman-tomte och magiska flugsvampar — plus unika ikoner på nästan allt, 20 designer per utrustningsplats, lägre ping och en mobil som inte längre blir varm. Här är allt, version för version längst ner.',
  cats:[

@@ -468,6 +468,78 @@ VM.tryEvolve=tryEvolve;VM.useStone=useStone;VM.regOfMon=regOfMon;
 VM.dispNameMon=dispNameMon;VM.statsMon=statsMon;
 VM.normStatsMon=normStatsMon;VM.bondName=bondName;
 VM.bondHearts=bondHearts;
+
+/* ---------- Fas 5 världshändelser (deterministiskt schema) ----------
+   Varannan timme (2-timmarsblock, minut 90–120 i blocket) i en
+   vildzon som alla klienter räknar fram likadant ur väggklockan
+   (samma mönster som meteorn wevWin) — ingen server. Typen roterar
+   astral storm → blodmåne → andevandring. Förvarning i chatten
+   5 min före + vid start, HUD-chip när händelsen är här/snart,
+   partiklar i världen (tak 20, ingen fullskärmspass). Admin kan
+   förhandsvisa lokalt: /valvevent astral|blod|ande|av (10 min). */
+const VEV={
+ astral:{n:'🌌 Astral storm',els:['Kosmisk','Helig'],c:'#c8a8ff',
+  text:'Astralchansen är 1/64 (annars 1/4096), Kosmisk/Helig dyker '+
+   'upp och sällsynta arter är vanligare.'},
+ blod:{n:'🌕 Blodmåne',els:['Skugga','Demon'],c:'#ff5a6a',
+  text:'Skugga/Demon flockas (upp till 3 vilda samtidigt) och '+
+   'Noxarion-prövningen räknar blodmånen som natt.'},
+ ande:{n:'🌿 Andevandring',els:['Natur','Ande'],c:'#8ae8a8',
+  text:'Natur/Ande vandrar genom zonen och vänskap växer dubbelt '+
+   'så snabbt här.'}};
+const VEVK=['astral','blod','ande'];
+function valvevAt(block){
+ const start=block*72e5+54e5; /* minut 90 i 2h-blocket */
+ return{k:VEVK[((block%3)+3)%3],z:WILD[hash('valvev'+block)%WILD.length],
+  start,end:start+18e5,block}}
+function valvevNow(now){
+ now=now||Date.now();
+ if(VM.eventPreview&&VM.eventPreview.until>now)
+  return{...VM.eventPreview,preview:1};
+ const block=Math.floor(now/72e5),ev=valvevAt(block);
+ return now>=ev.start&&now<ev.end?ev:null}
+function valvevNext(n,now){
+ now=now||Date.now();const out=[];
+ let block=Math.floor(now/72e5);
+ while(out.length<n){const ev=valvevAt(block);
+  if(ev.end>now)out.push(ev);block++}
+ return out}
+VM.valvevNow=valvevNow;VM.valvevNext=valvevNext;VM.VEV=VEV;
+let vevSaid={},vevChipEl=null,vevChipT=0;
+function vevAnnounce(ev,pre){
+ const t=VEV[ev.k];
+ const s=(pre?'⏳ Om 5 minuter: ':'')+t.n+' i '+ZN[ev.z]+'! '+t.text+
+  ' (30 min, samma schema för alla)';
+ msg(s);try{addChat('s','System',s)}catch(e){}}
+function vevTick(dt){
+ VM.vevT=(VM.vevT||0)+dt;if(VM.vevT<2)return;VM.vevT=0;
+ const now=Date.now(),ev=valvevNow(now);
+ VM.event=ev;
+ if(ev&&!ev.preview&&!vevSaid['on'+ev.block]){
+  vevSaid['on'+ev.block]=1;vevAnnounce(ev,false)}
+ const nxt=valvevNext(1,now)[0];
+ if(nxt&&nxt.start>now&&nxt.start-now<=3e5&&!vevSaid['pre'+nxt.block]){
+  vevSaid['pre'+nxt.block]=1;vevAnnounce(nxt,true)}
+ /* HUD-chip: aktiv här eller börjar snart */
+ if(performance.now()-vevChipT<1000)return;vevChipT=performance.now();
+ if(!vevChipEl){vevChipEl=document.createElement('div');vevChipEl.id='vmEv';
+  vevChipEl.style.cssText='position:fixed;z-index:64;left:50%;'+
+   'transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);'+
+   'background:rgba(16,10,24,.88);border:1.5px solid #c9a26a;border-radius:999px;'+
+   'padding:4px 12px;color:#f1e6cf;font:600 12.5px "Alegreya Sans",sans-serif;'+
+   'pointer-events:none;white-space:nowrap;max-width:96vw;overflow:hidden';
+  document.body.append(vevChipEl)}
+ const here=ev&&Z&&ev.z===Z.z&&!pnlK; /* chip döljs över öppen panel */
+ const soon=nxt&&nxt.start>now&&nxt.start-now<=6e5&&!pnlK;
+ if(here){const t=VEV[ev.k];
+  vevChipEl.style.display='block';vevChipEl.style.borderColor=t.c;
+  vevChipEl.textContent=t.n+' här · '+Math.max(1,Math.ceil((ev.end-now)/6e4))+
+   ' min kvar'+(ev.preview?' (admin-preview)':'')}
+ else if(soon){const t=VEV[nxt.k];
+  vevChipEl.style.display='block';vevChipEl.style.borderColor=t.c;
+  vevChipEl.textContent=t.n+' i '+ZN[nxt.z]+' om '+
+   Math.max(1,Math.ceil((nxt.start-now)/6e4))+' min'}
+ else vevChipEl.style.display='none'}
 /* ---------- ritning: 18 vinklar ---------- */
 function drawVM(ctx,sp,x,y,face,scale,tm,o){
  o=o||{};const step=Math.PI/9,f=Math.round(face/step)*step;
@@ -721,7 +793,8 @@ function pickSpecies(zone){
     mot zonens nivåer och habitat mot spelarens omgivning (v704:
     vatten vid vatten/fiske, gräs vid gräs, eld ej vid vatten).
     Mytiska har vikt 0 och filtreras bort — aldrig slumpspawn. */
- const poolEls=ZPOOL[zone]||[];
+ const vev=(VM.event&&VM.event.z===zone)?VM.event:null;
+ const poolEls=vev?[...(ZPOOL[zone]||[]),...VEV[vev.k].els]:(ZPOOL[zone]||[]);
  const pWater=nearWaterAt(P.x,P.y,3)||nearFishAt(P.x,P.y);
  const pGrass=nearVegAt(P.x,P.y)||zone==='aska'||zone==='trask';
  const lv=lvAt(P.x,P.y),zr=ZLV[zone]||[1,60];
@@ -733,6 +806,10 @@ function pickSpecies(zone){
   if(!main&&!sec&&!waterExtra)continue;
   const oid=oldInv(r.id);if(!oid)continue;
   let x=RARW[r.rar]||10;
+  if(vev){ /* Fas 5 världshändelse: typens element/sällsynthet upp */
+   if(vev.k==='astral')x*=r.rar==='Legendarisk'?4:r.rar==='Episk'?2.5:
+    r.rar==='Sällsynt'?1.6:1;
+   else x*=VEV[vev.k].els.includes(r.el)?2.2:.5}
   x*=r.stage===0?1:r.stage===1?(lv>zr[0]+(zr[1]-zr[0])*.35?.55:.22)
     :(lv>zr[0]+(zr[1]-zr[0])*.65?.3:.06);
   if(sec&&!main)x*=.35;
@@ -779,7 +856,9 @@ function spawnWild(forceId,near,opts){
  const st=vr?{mhp:Math.round((18+vr.stats[0]*.62)*(1+.34*(lv-1))),
   dmg:(3.4+vr.stats[1]*.075)*(1+.23*(lv-1))}:stats(sp,lv);
  /* Fas 3 astral: 1/4096 vid giltigt möte (admin kan tvinga via opts) */
- m.astral=(opts&&opts.astral)||VM.forceAstral?1:(Math.random()<1/4096?1:0);
+ const astralStorm=VM.event&&VM.event.k==='astral'&&VM.event.z===zone;
+ m.astral=(opts&&opts.astral)||VM.forceAstral?1:
+  (Math.random()<(astralStorm?1/64:1/4096)?1:0); /* Fas 5: storm 1/64 */
  if(VM.forceAstral)VM.forceAstral=0;
  m.vmon=sp.id;
  if(opts&&opts.vreg)m.vreg=opts.vreg;
@@ -1136,14 +1215,19 @@ const _v6V=v6Update;
 v6Update=function(dt,now){_v6V(dt,now);try{vmTick(dt,now)}catch(e){VM.err=String(e&&e.stack||e)}};
 function vmTick(dt,now){
  if(!hero||!Z)return;ensure();
+ try{vevTick(dt)}catch(e){VM.err=String(e&&e.stack||e)}
+ if(pnlK&&vevChipEl&&vevChipEl.style.display!=='none')
+  vevChipEl.style.display='none'; /* chip aldrig över öppen panel */
  if(VM.zone!==Z.z){VM.zone=Z.z;VM.spawnT=Math.min(VM.spawnT,3);
   for(const m of wildMons()){m.dead=1;m.rewarded=1}
   VM.catch=null;
   if(VM.duel)duelEnd(null,'Du lämnade duellområdet — matchen avbröts utan poäng.')}
  /* spawn vilda i vildzoner */
  VM.spawnT-=dt;
- if(VM.spawnT<=0){VM.spawnT=5;
-  if(ZLV[Z.z]&&P.dead<=0&&wildMons().length<2&&Math.random()<.8)spawnWild();
+ if(VM.spawnT<=0){const vevHere=VM.event&&VM.event.z===Z.z;
+  VM.spawnT=vevHere?3.5:5;
+  const cap=vevHere&&VM.event.k==='blod'?3:2;
+  if(ZLV[Z.z]&&P.dead<=0&&wildMons().length<cap&&Math.random()<.8)spawnWild();
   /* Fas 3: mytiska spawnar aldrig slumpmässigt (Ur-Mörk/Noxarion
      borttagen ur slumpspawnen) — endast uppdrag i Fas 5. */}
  /* städa långt borta/gamla neutrala */
@@ -1204,6 +1288,21 @@ draw=function(now){_drawV(now);
    g.lineWidth=3;g.strokeStyle='#000';
    const s=(mon.astral?'✦ ':'')+dispNameMon(mon)+' '+mon.lv;g.strokeText(s,o.x,top-5);
    g.fillStyle='#d8f4c8';g.fillText(s,o.x,top-5)}
+  /* Fas 5 världshändelse: partiklar i världen runt spelaren (tak 20) */
+  if(VM.event&&VM.event.z===Z.z&&P.dead<=0){
+   const t=VEV[VM.event.k];g.fillStyle=t.c;
+   for(let i=0;i<20;i++){
+    const seed=hash('vevp'+i+Math.floor(tm*2));
+    const a=(seed%628)/100+tm*.25,d=60+(seed%260);
+    const px=P.x+Math.cos(a)*d,py=P.y+Math.sin(a)*d*.7-
+     ((tm*22+i*17)%70);
+    g.globalAlpha=.35+.4*Math.abs(Math.sin(tm*2+i));
+    g.beginPath();g.arc(px,py,VM.event.k==='blod'?3.4:2.6,0,7);g.fill()}
+   g.globalAlpha=1;
+   g.font='700 13px "Alegreya Sans",sans-serif';g.textAlign='center';
+   g.lineWidth=3;g.strokeStyle='#000';
+   const es=t.n+' · '+Math.max(1,Math.ceil((VM.event.end-Date.now())/6e4))+' min';
+   g.strokeText(es,P.x,P.y-118);g.fillStyle=t.c;g.fillText(es,P.x,P.y-118)}
   if(VM.catch){const m=VM.catch.m,p=1-VM.catch.t/1.6;
    g.strokeStyle='#c8a8ff';g.lineWidth=3.4;g.beginPath();
    g.ellipse(m.x,m.y+2,(m.r+16)*(1.25-p*.45),(m.r+16)*.48*(1.25-p*.45),0,0,7);g.stroke();
@@ -1707,6 +1806,29 @@ PANELS.vmon=T2=>{
      (at===151?' + exklusiv titel/ram (komplett lexikon!)':'')+
      (done?' · hämtad':' · '+(at-caught)+' arter kvar')}));
    pnlB.append(row)}
+  /* världshändelser schema */
+  pnlB.append(el('b',{textContent:'🌌 Världshändelser (valv)',
+   style:'display:block;margin-top:12px;font-size:16px'}));
+  pnlB.append(Pp('Varannan timme i 30 minuter i en vildzon — samma schema '+
+   'för alla spelare (väggklocka, ingen server). Förvarning i chatten 5 min '+
+   'före. 🌌 Astral storm: astralchans 1/64 + Kosmisk/Helig + sällsyntare '+
+   'arter vanligare. 🌕 Blodmåne: Skugga/Demon flockas (3 vilda), räknas '+
+   'som natt för Noxarion. 🌿 Andevandring: Natur/Ande + dubbel vänskap.','small'));
+  {const now=Date.now();
+   for(const ev of valvevNext(6,now)){
+    const t=VEV[ev.k],on=now>=ev.start&&now<ev.end;
+    const d=new Date(ev.start);
+    const hh=String(d.getHours()).padStart(2,'0')+':'+
+     String(d.getMinutes()).padStart(2,'0');
+    const row=el('div',{style:'padding:7px 10px;border:1px solid '+
+     (on?t.c:'#c9a26a55')+';border-radius:10px;margin:5px 0;background:#00000033'});
+    row.append(el('b',{textContent:(on?'▶️ AKTIV · ':'')+t.n+' · '+ZN[ev.z]+
+      ' · '+hh+'–'+String(new Date(ev.end).getHours()).padStart(2,'0')+':'+
+      String(new Date(ev.end).getMinutes()).padStart(2,'0'),
+      style:'color:'+t.c}),
+     el('div',{className:'small',textContent:t.text+
+      (on?' · '+Math.max(1,Math.ceil((ev.end-now)/6e4))+' min kvar':'')}));
+    pnlB.append(row)}}
   /* evolutioner + stenar */
   pnlB.append(el('b',{textContent:'💎 Avancerade evolutioner · Elementstenar: '+v.stones,
    style:'display:block;margin-top:12px;font-size:16px'}));
@@ -1830,6 +1952,19 @@ sendChat=function(t){const s=String(t||'').trim().toLowerCase();
    if(VM.mode==='duell')duelStart();else hybridStart()}
   else msg('Bara admins kan starta testduell direkt — använd 🔮 → Duell & rankning');
   return}
+ if(s.startsWith('/valvevent')){
+  if(typeof isAdmin==='function'&&isAdmin()){
+   const k=s.split(/\s+/)[1]||'';
+   if(k==='av'){VM.eventPreview=null;VM.event=valvevNow();
+    msg('🌌 Världshändelse-preview avstängd');return}
+   if(!VEV[k]){msg('🌌 Test: /valvevent astral|blod|ande|av — förhandsvisar '+
+    'händelsen här i 10 min (bara lokalt för dig). Schema: 🔮 → 🏆 Endgame.');return}
+   VM.eventPreview={k,z:Z?Z.z:'aska',start:Date.now(),
+    end:Date.now()+6e5,until:Date.now()+6e5,block:-1};
+   VM.event=valvevNow();
+   msg(VEV[k].n+' förhandsvisas här i 10 min (admin, bara för dig). '+VEV[k].text)}
+  else msg('Bara admins kan förhandsvisa världshändelser — schemat finns i 🔮 → 🏆 Endgame');
+  return}
  if(s.startsWith('/valvmytisk')){
   if(typeof isAdmin==='function'&&isAdmin()){
    const name=s.split(/\s+/)[1]||'';
@@ -1855,6 +1990,7 @@ sendChat=function(t){const s=String(t||'').trim().toLowerCase();
   else msg('Bara admins kan spawna valvmonster för test');
   return}
  return _sendChatV(t)};
+VM.drawVM=drawVM;VM.iconEl=iconEl;
 VM.ensure=ensure;VM.regOf=regOf;VM.lexCaught=lexCaught;VM.lexSeen=lexSeen;VM.activeMon=activeMon;VM.stats=stats;VM.catchChance=catchChance;
 VM.startCatch=startCatch;VM.finishCatch=finishCatch;VM.xpNeed=xpNeed;
 })();

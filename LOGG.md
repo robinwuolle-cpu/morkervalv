@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | THE VALV LEGACY Fas 5 (endgame): mytiska uppdrag (Aetherion/Noxarion/Sylvaruun/Chronovyr endast via prövning), raid/dungeon-drop kopplat till valvmonster, 2+ världshändelser (astral storm/blodmåne m.fl.), avancerade evolutioner (vänskap/elementsten/plats), samlingsprestationer 25–151, Endgame-flik i 🔮-panelen. Ingen server/auktionshus (kräver serverbeslut). | js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v711 · 2026-12-25 · Muse
+**Kategori:** Innehåll, UI, Balans
+**Ändringar:** THE VALV LEGACY Fas 5 del 2: världshändelser + Uppdateringar-text. **Tre nya valvkopplade världshändelser** utöver demoninvasion/Nilriket/meteor: 🌌 Astral storm (astralchans 1/64 i stället för 1/4096, Kosmisk/Helig i poolen, sällsynta arter vanligare — legendarisk ×4, episk ×2,5), 🌕 Blodmåne (Skugga/Demon flockas, upp till 3 vilda samtidigt, räknas som natt för Noxarion-prövningen) och 🌿 Andevandring (Natur/Ande i poolen, dubbel vänskap). **Deterministiskt schema:** varannan timme klockan halv i 30 minuter (minut 90–120 i 2-timmarsblocket), typ roterar astral→blod→ande, zonen räknas fram ur väggklockan (hash, samma mönster som meteorn) så alla klienter ser samma händelse i samma zon — ingen server. Förvarning i chatten 5 min före + meddelande vid start, HUD-chip när händelsen är i din zon eller börjar inom 10 min (döljs över öppen panel), partiklar + namn/tid i världen runt spelaren (tak 20 partiklar, ingen fullskärmspass — mobilbudget). Schema med nästa 6 händelser (tid/zon/effekt) i 🔮 → 🏆 Endgame. Admin-preview lokalt: `/valvevent astral|blod|ande|av` (10 min i nuvarande zon, bara för dig). Spawnintervallet är 3,5 s under händelse i zonen (annars 5 s). **Uppdateringar:** ny patch "THE VALV LEGACY — 151 valvmonster v701–v711" överst i Uppdateringar-panelen. Därmed är Fas 5 komplett: mytiska prövningar, raid/dungeon-drop + avkomma, världshändelser, avancerade evolutioner (vänskap/elementsten/plats-tid), samlingsprestationer 25–151 och Endgame-flik. Auktionshus/handel med serververifiering är medvetet INTE byggt — kräver Robins serverbeslut (ärligt i panelen).
+**Att veta:** Headless Chromium test.html-mock mobil liggande 844×390: schemat deterministiskt (samma 6 händelser vid samma tid, typer roterar, tider klockan halv), fönster aktiv/inaktiv korrekt före/under/efter, astral storm-preview 400 spawns gav 3 astrala (~1/64 mot 1/4096) och 91 Kosmisk/Helig, blodmåne-pool 62 % Skugga/Demon (2000 rullningar), andevandring dubblade vänskap (+3→+6), riktig andevandring var aktiv i Glödängarna under testet och annonserades i chatten med HUD-chip, öppen värld kontrollerad (spelare 96 mot monstret 1076 på 1000 — −90 % intakt), Uppdateringar-panelen visar nya patchen. Skärmbilder granskade: astral storm/blodmåne i världen med chip, Endgame mytisk-kort med kravlista, evolutioner/stenar, teamrad med vänskapshjärtan + elementsten-knapp + ✅/⬜-krav, mytiska 18 vinklar-ark (Sylvaruun/Noxarion/Aetherion/Chronovyr — ögon fram, svans bak, rotation håller), Uppdateringar. Inga sidfel, node --check OK. Riktig multiplayer/iPhone otestat — Robin testar: 🔮 → 🏆 Endgame (schema + prövningar), gå till zonen för nästa händelse klockan halv; admin `/valvevent astral` och `/valvmytisk sylvaruun`. Pages släpar vid push, ladda om om en minut. Claim borttagen — Fas 5 klar.
+**Filer:** js/valvmonster.js, js/11-start.js (Uppdateringar v701–v711), js/2-regler.js, js/10-v11.js (BUILD 711), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v710 · 2026-12-25 · Muse
 **Kategori:** Innehåll, Strid, UI, Balans
