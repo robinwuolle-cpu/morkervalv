@@ -294,7 +294,7 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
    rd:String(pv.rd||'').slice(0,10)}}
  /* v701: valvmonster (151 arter) — dex/sedda/lag/valv/aktiv/klot överlever omladdning */
  {const v=h.vmon&&typeof h.vmon==='object'?h.vmon:{};
-  const fm=m=>m&&typeof m==='object'&&m.id>=1&&m.id<=151?{id:m.id|0,lv:Math.max(1,Math.min(60,num(m.lv,1)|0)),xp:Math.max(0,num(m.xp)),hp:Math.max(0,num(m.hp))}:null;
+  const fm=m=>m&&typeof m==='object'&&m.id>=1&&m.id<=151?{id:m.id|0,lv:Math.max(1,Math.min(60,num(m.lv,1)|0)),xp:Math.max(0,num(m.xp)),hp:Math.max(0,num(m.hp)),...(m.astral?{astral:1}:{})}:null; /* Fas 3 astral */
   n.vmon={dex:[...new Set((Array.isArray(v.dex)?v.dex:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))],
    seen:[...new Set((Array.isArray(v.seen)?v.seen:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))],
    team:(Array.isArray(v.team)?v.team:[]).map(fm).filter(Boolean).slice(0,6),
@@ -303,6 +303,7 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
   n.vmon.act=Math.max(0,Math.min(Math.max(0,n.vmon.team.length-1),num(v.act)|0));
   /* v706 VALV LEGACY Fas 1: registerflagga + legacy-snapshot (rollback) */
   n.vmon.reg=v.reg?1:0;
+  n.vmon.astral=[...new Set((Array.isArray(v.astral)?v.astral:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))];
   const lg=v.legacy&&typeof v.legacy==='object'?v.legacy:null;
   const ids=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))].slice(0,151);
   n.vmon.legacy=lg?{dex:ids(lg.dex),seen:ids(lg.seen),team:ids(lg.team),box:ids(lg.box)}:null}

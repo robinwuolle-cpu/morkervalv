@@ -79,7 +79,7 @@ SP.push({id:151,n:'Valvhärskaren Ur-Mörk',el:'skugga',body:'drake',stage:2,cha
  hpB:2.6,dmgB:2.2,spd:115,r:26,leg:1});
 VM.SP=SP;
 const spOf=id=>SP[Math.max(1,Math.min(151,id|0))];
-const stats=(sp,lv)=>{const r=(typeof protoReg==='function')?protoReg(sp.id):null;
+const stats=(sp,lv)=>{const r=window.VALVREG?window.VALVREG.byId[window.VALVREG.migOf(sp.id)]:null; /* Fas 3: alla 151 bär registrets grundstats */
  if(r)return{mhp:Math.round((18+r.stats[0]*.62)*(1+.34*(lv-1))),
   dmg:(3.4+r.stats[1]*.075)*(1+.23*(lv-1))};
  return{mhp:Math.round((20+sp.hpB*24)*(1+.34*(lv-1))),
@@ -93,7 +93,8 @@ function ensure(){
  for(const k of['dex','seen','team','box'])if(!Array.isArray(v[k]))v[k]=[];
  const fixMon=m=>m&&typeof m==='object'&&m.id>=1&&m.id<=151
   ?{id:m.id|0,lv:Math.max(1,Math.min(60,m.lv|0||1)),xp:Math.max(0,+m.xp||0),
-    hp:Math.max(0,Math.min(stats(spOf(m.id),Math.max(1,Math.min(60,m.lv|0||1))).mhp,+m.hp||0))}:null;
+    hp:Math.max(0,Math.min(stats(spOf(m.id),Math.max(1,Math.min(60,m.lv|0||1))).mhp,+m.hp||0)),
+    ...(m.astral?{astral:1}:{})}:null; /* Fas 3: astral följer individen */
  v.team=v.team.map(fixMon).filter(Boolean).slice(0,6);
  v.box=v.box.map(fixMon).filter(Boolean).slice(0,90);
  v.dex=[...new Set(v.dex.map(x=>x|0).filter(x=>x>=1&&x<=151))];
@@ -101,6 +102,7 @@ function ensure(){
  v.act=Math.max(0,Math.min(Math.max(0,v.team.length-1),v.act|0));
  v.balls=Math.max(0,Math.min(999,v.balls==null?10:v.balls|0));
  v.sig2=Math.max(0,Math.min(999,v.sig2|0)); /* starka Valvsigill (Fas 2) */
+ v.astral=[...new Set((Array.isArray(v.astral)?v.astral:[]).map(x=>x|0).filter(x=>x>=1&&x<=151))]; /* register-ID med fångad astral */
  /* v706 VALV LEGACY Fas 1 (Robin: hybrid, team 3/6, ingen server):
     migreringstabellen i js/valvregister.js kopplar gamla art-ID till
     nya registret. Individerna behåller gamla ID:t tills Fas 2 byter
@@ -126,9 +128,29 @@ const activeMon=()=>{const v=ensure();return v&&v.team.length?v.team[v.act]:null
    spawnar oftare, så prototypen går att speltesta innan Fas 3. */
 const PROTO=[1,2,3,46,47,48,92,93,94,104,105,106,131,132,133,141,142,143,16,58];
 const protoReg=oldId=>{const r=regOf(oldId);return r&&PROTO.includes(r.id)?r:null};
-const dispName=oldId=>{const r=protoReg(oldId);return r?r.n:spOf(oldId).n};
+const dispName=oldId=>{const r=regOf(oldId);return r?r.n:spOf(oldId).n}; /* Fas 3: alla 151 har registernamn */
 const REGEL={Eld:'eld',Vatten:'vatten',Natur:'natur',Jord:'jord',Blixt:'storm',Frost:'frost',Vind:'storm',Helig:'helig',Skugga:'skugga',Demon:'blod',Ande:'arkan',Kosmisk:'arkan'};
-const elOf=oldId=>{const r=protoReg(oldId);return r?(REGEL[r.el]||spOf(oldId).el):spOf(oldId).el};
+const elOf=oldId=>{const r=regOf(oldId);return r?(REGEL[r.el]||spOf(oldId).el):spOf(oldId).el};
+const evoAtOf=oldId=>{const r=regOf(oldId);if(!r||!r.to)return 0;
+ return /24/.test(r.method)?24:r.stage===0?16:32};
+const spdOf=oldId=>{const r=regOf(oldId);return r?Math.round(62+r.stats[3]*.62):spOf(oldId).spd};
+/* Fas 3 zonpooler: registerelement per vildzon. Unionen täcker alla
+   12 element, så varje icke-mytisk art kan förekomma vilt någonstans.
+   Mytiska (Aetherion/Noxarion/Sylvaruun/Chronovyr) spawnar ALDRIG
+   slumpmässigt — endast via uppdrag (Fas 5), ospawnbara tills dess. */
+const ZPOOL={aska:['Natur','Vind'],frost:['Frost','Vind'],helv:['Demon','Eld'],
+ trask:['Natur','Ande','Skugga'],oken:['Jord','Vind'],sjunken:['Vatten','Skugga','Ande'],
+ himmel:['Blixt','Vind','Helig','Kosmisk'],vulkan:['Eld','Jord'],
+ borg:['Frost','Skugga','Demon'],egypt:['Helig','Jord','Kosmisk']};
+const RARW={Vanlig:100,Ovanlig:58,'Sällsynt':34,Episk:16,Legendarisk:5,Mytisk:0};
+/* MT-adapter (gradvis, säkert): gamla generiska fiender MT[0..12]
+   behålls exakt som stridsarketyp för quest/dungeon/raid/bossar;
+   tabellen kopplar varje MT-typ till en valvidentitet för framtida
+   utseende/namnbyte utan att röra index eller mekanik. Vilda extra
+   fiender i öppen värld ÄR redan valvmonsterarter (spawn nedan). */
+const MTVM=['Ande/Skugga','Natur','Ande','Demon','Frost','Eld/Jord','Vatten/Natur',
+ 'Jord','Vatten/Ande','Blixt/Vind','Helig/Jord','Jord/Helig','Helig/Skugga'];
+VM.ZPOOL=ZPOOL;VM.RARW=RARW;VM.MTVM=MTVM;VM.evoAtOf=evoAtOf;VM.spdOf=spdOf;VM.regOf2=regOf;
 const oldInv=regId=>window.VALVREG?window.VALVREG.mig.indexOf(regId)+1:0;
 VM.PROTO=PROTO;VM.protoReg=protoReg;VM.dispName=dispName;
 /* hybridkontext: arena/slagfält/dungeon/raid — där slåss monstret
@@ -140,9 +162,10 @@ function drawVM(ctx,sp,x,y,face,scale,tm,o){
  o=o||{};const step=Math.PI/9,f=Math.round(face/step)*step;
  const cf=Math.cos(f),sf=Math.sin(f),K=.45;
  const sil=o.sil,fl=o.hit;
- const C1=fl?'#ffffff':sil?'#2a2438':sp.c1,
-       C2=fl?'#ffffff':sil?'#3a3450':sp.c2,
-       C3=fl?'#ffffff':sil?'#241f38':sp.c3,
+ const astr=o.astral&&!sil; /* Fas 3 astral: alternativ färg, ingen PvP-fördel */
+ const C1=fl?'#ffffff':sil?'#2a2438':astr?'#1e3a5e':sp.c1,
+       C2=fl?'#ffffff':sil?'#3a3450':astr?'#7ad4ff':sp.c2,
+       C3=fl?'#ffffff':sil?'#241f38':astr?'#ffe9a0':sp.c3,
        DK=fl?'#e8e8e8':shadeC(C1,-.32),LT=fl?'#ffffff':shadeC(C1,.26);
  const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*K-h];
  const D=(lon,lat)=>lon*sf+lat*cf;
@@ -361,6 +384,10 @@ function drawVM(ctx,sp,x,y,face,scale,tm,o){
    eyes(hl+3.6,3.8,19.6,1.7)});break}
  }
  parts.sort((a,b)=>a[0]-b[0]);for(const[,fn]of parts)fn();
+ if(astr&&!fl){ctx.fillStyle='#ffe9a0';for(let i=0;i<6;i++){
+  const a=tm*2.4+i*1.047,sx=Math.cos(a)*(sp.r+7),sy=-16+Math.sin(a*1.7+i)*13;
+  ctx.beginPath();ctx.arc(sx,sy,1.5+Math.sin(tm*6+i*2)*.7,0,7);ctx.fill()}
+  ctx.font='800 13px sans-serif';ctx.textAlign='center';ctx.fillText('✦',0,-sp.r*2-8)}
  ctx.restore()}
 VM.drawVM=drawVM;
 /* ---------- vilda valvmonster ---------- */
@@ -374,32 +401,48 @@ const nearWaterAt=(x,y,r)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);
 const nearFishAt=(x,y)=>!!(Z.fish&&Z.fish.some(f=>Math.hypot(f.x-x,f.y-y)<260));
 const VEGK=new Set(['barr','dodtrad','gran','pil','kaktus','palm','korall']);
 const nearVegAt=(x,y)=>!!(Z.decor&&Z.decor.some(d=>VEGK.has(d.k)&&Math.hypot(d.x-x,d.y-y)<210));
-const habitatOf=sp=>(sp.el==='eld'||sp.el==='blod')?'eld'
- :(sp.el==='vatten'||sp.body==='fisk')?'vatten'
- :(sp.el==='natur'||sp.el==='fel'||sp.el==='gift')?'gras':'fri';
+const habitatOf=sp=>{const r=regOf(sp.id),el=r?r.el:'';
+ return el==='Eld'?'eld':(el==='Vatten'||(r&&r.body==='amfibie'))?'vatten'
+ :el==='Natur'?'gras':'fri'};
 function pickSpecies(zone){
- let pool=SP.slice(1).filter(s=>s.zone===zone&&!s.leg);
+ /* Fas 3: pool ur registret efter zonens element (ZPOOL), viktad av
+    sällsynthet (vanliga vanligast, legendariska sällsynta), stadium
+    mot zonens nivåer och habitat mot spelarens omgivning (v704:
+    vatten vid vatten/fiske, gräs vid gräs, eld ej vid vatten).
+    Mytiska har vikt 0 och filtreras bort — aldrig slumpspawn. */
+ const poolEls=ZPOOL[zone]||[];
  const pWater=nearWaterAt(P.x,P.y,3)||nearFishAt(P.x,P.y);
  const pGrass=nearVegAt(P.x,P.y)||zone==='aska'||zone==='trask';
- if(pWater){const extra=SP.slice(1).filter(s=>!s.leg&&habitatOf(s)==='vatten'&&!pool.includes(s));
-  pool=pool.concat(extra)}
  const lv=lvAt(P.x,P.y),zr=ZLV[zone]||[1,60];
- const w=s=>{let x=s.stage===0?62:s.stage===1?(lv>zr[0]+(zr[1]-zr[0])*.35?26:10):(lv>zr[0]+(zr[1]-zr[0])*.65?9:1.5);
-  const h=habitatOf(s);
-  if(h==='vatten')x*=pWater?7:.1;
-  else if(h==='gras')x*=pGrass?3.5:.5;
-  else if(h==='eld')x*=pWater?.12:1.6;
-  if(protoReg(s.id))x*=3; /* Fas 2-prototypen ska gå att möta */
-  return x};
- let tot=0;for(const s of pool)tot+=w(s);
- let r=Math.random()*tot;
- for(const s of pool){r-=w(s);if(r<=0)return s}
- return pool[0]}
-function spawnWild(forceId,near){
+ const cand=[];
+ if(window.VALVREG)for(const r of window.VALVREG.list){
+  if(r.mythic)continue;
+  const main=poolEls.includes(r.el),sec=r.el2&&poolEls.includes(r.el2);
+  const waterExtra=pWater&&r.el==='Vatten';
+  if(!main&&!sec&&!waterExtra)continue;
+  const oid=oldInv(r.id);if(!oid)continue;
+  let x=RARW[r.rar]||10;
+  x*=r.stage===0?1:r.stage===1?(lv>zr[0]+(zr[1]-zr[0])*.35?.55:.22)
+    :(lv>zr[0]+(zr[1]-zr[0])*.65?.3:.06);
+  if(sec&&!main)x*=.35;
+  const h=habitatOf(spOf(oid));
+  if(h==='vatten')x*=pWater?2.2:.08;
+  if(waterExtra&&!main&&!sec)x*=.15; /* vattenarter vid strand i alla zoner, men zonpoolen dominerar */
+  else if(h==='gras')x*=pGrass?3:.45;
+  else if(h==='eld')x*=pWater?.35:1.8;
+  cand.push([oid,x])}
+ if(!cand.length)return null;
+ let tot=0;for(const[,x]of cand)tot+=x;
+ let rr=Math.random()*tot;
+ for(const[oid,x]of cand){rr-=x;if(rr<=0)return spOf(oid)}
+ return spOf(cand[0][0])}
+VM.pickSpecies=pickSpecies;
+function spawnWild(forceId,near,opts){
  if(!hero||!Z)return null;
  const zone=Z.z;if(!ZLV[zone]&&!forceId)return null;
  const sp=forceId?spOf(forceId):pickSpecies(zone);
  if(!sp)return null;
+ {const r=regOf(sp.id);if(r&&r.mythic&&!(opts&&opts.admin))return null} /* mytisk: aldrig slump */
  const hab=habitatOf(sp),green=zone==='aska'||zone==='trask';
  const posHab=(x,y)=>hab==='vatten'?(nearWaterAt(x,y,2)||nearFishAt(x,y))
   :hab==='eld'?!nearWaterAt(x,y,2)
@@ -419,8 +462,12 @@ function spawnWild(forceId,near){
   Math.round(lvAt(x,y)+(Math.random()*5-2)+(sp.stage===2?3:sp.stage===1?1:0))));
  const m=mkMobFrom(BODY[sp.body].t,lv,x,y,{local:1});
  const st=stats(sp,lv);
- m.vmon=sp.id;m.rare=dispName(sp.id);m.el=sp.stage===2?1:0;m.intro=1;m.aggro=0;
- m.mhp=st.mhp;m.hp=st.mhp;m.dmg=st.dmg;m.sp=sp.spd;m.r=sp.r;
+ /* Fas 3 astral: 1/4096 vid giltigt möte (admin kan tvinga via opts) */
+ m.astral=(opts&&opts.astral)||VM.forceAstral?1:(Math.random()<1/4096?1:0);
+ if(VM.forceAstral)VM.forceAstral=0;
+ m.vmon=sp.id;m.rare=(m.astral?'✦ ':'')+dispName(sp.id);
+ m.el=sp.stage===2?1:0;m.intro=1;m.aggro=0;
+ m.mhp=st.mhp;m.hp=st.mhp;m.dmg=st.dmg;m.sp=spdOf(sp.id);m.r=sp.r;
  m.xp=Math.round(6+lv*2.2*(1+sp.stage*.5));m.vface=Math.random()*6.283;
  m.vborn=performance.now();m.tint=sp.c1;m.hx=x;m.hy=y;
  mobs.push(m);
@@ -455,14 +502,16 @@ function finishCatch(){
   fxAdd({k:'ring',x:m.x,y:m.y,r:80,c:sp.c2,t:.7,m:.7});
   fxAdd({k:'pillar',x:m.x,y:m.y,t:1.1,m:1.1});
   try{snd('lvl')}catch(e){}
-  const mon={id:sp.id,lv:m.lv,xp:0,hp:Math.max(1,Math.round(stats(sp,m.lv).mhp*(m.hp/m.mhp)))};
+  const mon={id:sp.id,lv:m.lv,xp:0,hp:Math.max(1,Math.round(stats(sp,m.lv).mhp*(m.hp/m.mhp))),
+   ...(m.astral?{astral:1}:{})};
   if(!v.dex.includes(sp.id))v.dex.push(sp.id);
+  if(m.astral){const r=regOf(sp.id);if(r&&!v.astral.includes(r.id))v.astral.push(r.id)}
   let where;
   if(v.team.length<6){v.team.push(mon);where='laget ('+v.team.length+'/6)';
    if(v.team.length===1)v.act=0}
   else if(v.box.length<90){v.box.push(mon);where='valvet'}
   else where='dexet (lag+valv fulla — släpp någon)';
-  msg('🎉 Du fångade '+dispName(sp.id)+' nivå '+m.lv+'! Den bor nu i '+where+
+  msg('🎉 Du fångade '+(m.astral?'✦ ASTRAL ':'')+dispName(sp.id)+' nivå '+m.lv+'! Den bor nu i '+where+
       '. Dex: '+v.dex.length+'/151');
   pop(m.x,m.y-84,dispName(sp.id)+' fångad!','#ffd34d');
   cntAdd('vmonCatch');dirty=1;save();
@@ -534,7 +583,7 @@ const _drawMobV=drawMob;
 drawMob=function(m,tm){
  if(m&&m.vmon){const sp=spOf(m.vmon);
   drawVM(g,sp,m.x,m.y,m.vface!=null?m.vface:m.wa||0,1,tm,
-   {walk:m.aggro||m.vwalk,hit:m.hit>0,lunge:m.lunge,ph:m.ph});
+   {walk:m.aggro||m.vwalk,hit:m.hit>0,lunge:m.lunge,ph:m.ph,astral:m.astral});
   return}
  return _drawMobV.apply(this,arguments)};
 /* interaktion: fånga */
@@ -584,12 +633,13 @@ function gainMonXp(m){
   try{snd('lvl')}catch(e){}
   pop(VM.own.x,VM.own.y-84,dispName(mon.id)+' nivå '+mon.lv+'!','#ffd34d');
   msg('⭐ '+dispName(mon.id)+' nådde nivå '+mon.lv+'!');
-  const pr=protoReg(mon.id);
-  const evoAt=pr?(pr.to?(pr.stage===0?16:32):0):(sp.stage===0?16:sp.stage===1?32:0);
-  if(evoAt&&mon.lv>=evoAt&&(pr||sp.chain<50)){
-   const ns=spOf(pr?oldInv(pr.to):mon.id+1);const oldN=dispName(mon.id);mon.id=ns.id;
+  const pr=regOf(mon.id);
+  const evoAt=evoAtOf(mon.id);
+  if(evoAt&&mon.lv>=evoAt&&pr&&pr.to&&oldInv(pr.to)){
+   const ns=spOf(oldInv(pr.to));const oldN=dispName(mon.id);mon.id=ns.id;
    mon.hp=stats(ns,mon.lv).mhp;
    const v=ensure();if(v&&!v.dex.includes(ns.id))v.dex.push(ns.id);
+   if(v&&mon.astral){const r2=regOf(ns.id);if(r2&&!v.astral.includes(r2.id))v.astral.push(r2.id)}
    fxAdd({k:'pillar',x:VM.own.x,y:VM.own.y,t:1.8,m:1.8});
    msg('✨ '+oldN+' evolverade till '+dispName(ns.id)+'!');
    pop(VM.own.x,VM.own.y-104,'✨ '+dispName(ns.id)+'!','#c8a8ff');
@@ -602,9 +652,9 @@ function gainHybridXp(m){const mon=activeMon();if(!mon||mon.hp<=0||!VM.own)retur
  while(mon.lv<60&&mon.xp>=xpNeed(mon.lv)){mon.xp-=xpNeed(mon.lv);mon.lv++;
   const sp=spOf(mon.id);mon.hp=Math.min(stats(sp,mon.lv).mhp,mon.hp+Math.round(stats(sp,mon.lv).mhp*.35));
   msg('⭐ '+dispName(mon.id)+' nådde nivå '+mon.lv+'!');
-  const pr=protoReg(mon.id),evoAt=pr?(pr.to?(pr.stage===0?16:32):0):(sp.stage===0?16:sp.stage===1?32:0);
-  if(evoAt&&mon.lv>=evoAt&&(pr||sp.chain<50)){const oldN=dispName(mon.id);
-   mon.id=pr?oldInv(pr.to):mon.id+1;mon.hp=stats(spOf(mon.id),mon.lv).mhp;
+  const pr=regOf(mon.id),evoAt=evoAtOf(mon.id);
+  if(evoAt&&mon.lv>=evoAt&&pr&&pr.to&&oldInv(pr.to)){const oldN=dispName(mon.id);
+   mon.id=oldInv(pr.to);mon.hp=stats(spOf(mon.id),mon.lv).mhp;
    const v=ensure();if(v&&!v.dex.includes(mon.id))v.dex.push(mon.id);
    msg('✨ '+oldN+' evolverade till '+dispName(mon.id)+'!');cntAdd('vmonEvo')}
   save()}}
@@ -634,7 +684,7 @@ function useSpecial(){
  const mon=activeMon(),o=VM.own;
  if(!mon||mon.hp<=0||!o){msg('Inget aktivt valvmonster ute');return}
  if(VM.specCd>0){msg('Special laddar om ('+Math.ceil(VM.specCd)+' s)');return}
- const sp=spOf(mon.id),r=protoReg(mon.id),st=stats(sp,mon.lv);
+ const sp=spOf(mon.id),r=regOf(mon.id),st=stats(sp,mon.lv);
  const abil=r?r.abil[r.abil.length-1]:ELEM[elOf(mon.id)].n+'attack';
  const hyb=hybridCtx();let hits=0;
  for(const m of mobs){if(m.dead)continue;
@@ -676,7 +726,7 @@ function ownTick(dt){
  const tx=best?best.x:home.x,ty=best?best.y:home.y;
  const d=Math.hypot(tx-o.x,ty-o.y)||1,reach=best?(best.r+sp.r*.8):26;
  o.walk=0;
- if(d>reach){const v=Math.min(sp.spd*1.55*dt,d-reach+1);
+ if(d>reach){const v=Math.min(spdOf(mon.id)*1.55*dt,d-reach+1);
   const nx=o.x+(tx-o.x)/d*v,ny=o.y+(ty-o.y)/d*v;
   if(!blocked(nx,ny,12)||best){o.x=nx;o.y=ny}
   o.face=Math.atan2(ty-o.y,tx-o.x);o.walk=1;o.wk+=dt*9}
@@ -689,7 +739,7 @@ function ownTick(dt){
    const deb=ELEM[elOf(mon.id)].deb;
    if(!best.dead)applyDeb(best,deb,3.5,dmg*.16,'vmon');
    fxAdd({k:'ring',x:best.x,y:best.y,r:52,c:sp.c2,t:.35,m:.35});
-   pop(best.x,best.y-70,(protoReg(mon.id)?protoReg(mon.id).abil[Math.min(1,protoReg(mon.id).abil.length-1)]:ELEM[elOf(mon.id)].n)+'!','#c8a8ff')}
+   pop(best.x,best.y-70,((regOf(mon.id)?regOf(mon.id).abil[Math.min(1,regOf(mon.id).abil.length-1)]:ELEM[elOf(mon.id)].n))+'!','#c8a8ff')}
   emit(best.x,best.y-16,big?12:5,{e:elOf(mon.id)==='eld'?'fire':elOf(mon.id)==='frost'?'frost':'phys',
    sp:130,life:.32,size:big?6:4});
   try{sndAt('hit',best.x,best.y)}catch(e){}
@@ -700,6 +750,7 @@ function ownTick(dt){
   for(const m of mobs){if(m.dead||!m.aggro)continue;
    if(!m.vmon&&!hyb)continue;
    if(Math.hypot(m.x-o.x,m.y-o.y)<(m.r+sp.r+16))hurt+=m.dmg*.16*dt}
+  {const rr=regOf(mon.id);if(rr)hurt*=100/(100+rr.stats[2])} /* DEF ur registret */
   if(VM.cmd==='forsvara')hurt*=.5;
   if(hurt>0){mon.hp-=hurt;o.hit=.12;o.lastFight=performance.now();dirty=1;
    if(mon.hp<=0){mon.hp=0;VM.own=null;
@@ -720,13 +771,9 @@ function vmTick(dt,now){
  /* spawn vilda i vildzoner */
  VM.spawnT-=dt;
  if(VM.spawnT<=0){VM.spawnT=5;
-  if(ZLV[Z.z]&&P.dead<=0&&wildMons().length<2&&Math.random()<.8){
-   const legZone=['borg','egypt','vulkan'].includes(Z.z);
-   if(legZone&&hero.lvl>=55&&Math.random()<.006){
-    const m=spawnWild(151);
-    if(m){msg('🌌 Något enormt rör sig i mörkret… Valvhärskaren Ur-Mörk är här!');
-     try{snd('boss')}catch(e){}}}
-   else spawnWild()}}
+  if(ZLV[Z.z]&&P.dead<=0&&wildMons().length<2&&Math.random()<.8)spawnWild();
+  /* Fas 3: mytiska spawnar aldrig slumpmässigt (Ur-Mörk/Noxarion
+     borttagen ur slumpspawnen) — endast uppdrag i Fas 5. */}
  /* städa långt borta/gamla neutrala */
  for(const m of wildMons()){
   if(!m.aggro&&(Math.hypot(m.x-P.x,m.y-P.y)>1500||
@@ -758,19 +805,19 @@ draw=function(now){_drawV(now);
    if(q._vmx==null||Math.hypot(tx-q._vmx,ty-q._vmy)>720){q._vmx=tx;q._vmy=ty}
    const k=Math.min(1,.09);q._vmx+=(tx-q._vmx)*k;q._vmy+=(ty-q._vmy)*k;
    const mv=Math.hypot(tx-q._vmx,ty-q._vmy)>4;
-   drawVM(g,spOf(id),q._vmx,q._vmy,q.f||0,1,tm,{walk:mv,ph:id})}
+   drawVM(g,spOf(id),q._vmx,q._vmy,q.f||0,1,tm,{walk:mv,ph:id,astral:q.lk.vmon[2]})}
   const mon=activeMon(),o=VM.own;
   if(mon&&o&&mon.hp>0){const sp=spOf(mon.id),st=stats(sp,mon.lv);
-   if(protoReg(mon.id)){g.strokeStyle=sp.c2;g.globalAlpha=.55+.3*Math.sin(tm*4);g.lineWidth=2.4;
+   if(regOf(mon.id)){g.strokeStyle=mon.astral?'#ffe9a0':sp.c2;g.globalAlpha=.55+.3*Math.sin(tm*4);g.lineWidth=2.4;
     g.beginPath();g.ellipse(o.x,o.y+2,sp.r+9,(sp.r+9)*.42,0,0,7);g.stroke();g.globalAlpha=1}
-   drawVM(g,sp,o.x,o.y,o.face,1,tm,{walk:o.walk,hit:o.hit>0,lunge:o.lunge,ph:mon.id});
+   drawVM(g,sp,o.x,o.y,o.face,1,tm,{walk:o.walk,hit:o.hit>0,lunge:o.lunge,ph:mon.id,astral:mon.astral});
    /* namn + hp-platta */
    const w=54,top=o.y-sp.r*2.1-16;
    g.fillStyle='#000c';g.fillRect(o.x-w/2-1,top-1,w+2,7);
    g.fillStyle='#7ad46a';g.fillRect(o.x-w/2,top,w*Math.max(0,mon.hp/st.mhp),5);
    g.font='700 11px "Alegreya Sans",sans-serif';g.textAlign='center';
    g.lineWidth=3;g.strokeStyle='#000';
-   const s=dispName(mon.id)+' '+mon.lv;g.strokeText(s,o.x,top-5);
+   const s=(mon.astral?'✦ ':'')+dispName(mon.id)+' '+mon.lv;g.strokeText(s,o.x,top-5);
    g.fillStyle='#d8f4c8';g.fillText(s,o.x,top-5)}
   if(VM.catch){const m=VM.catch.m,p=1-VM.catch.t/1.6;
    g.strokeStyle='#c8a8ff';g.lineWidth=3.4;g.beginPath();
@@ -782,30 +829,30 @@ draw=function(now){_drawV(now);
 const _lkV=lkFull;
 lkFull=function(){const o=_lkV.apply(this,arguments);
  try{const mon=FIGHT?activeMon():null;
-  if(mon&&mon.hp>0&&VM.cmd!=='atervand')o.vmon=[mon.id,mon.lv]}catch(e){}
+  if(mon&&mon.hp>0&&VM.cmd!=='atervand')o.vmon=[mon.id,mon.lv,mon.astral?1:0]}catch(e){}
  return o};
 /* ---------- panel ---------- */
-function iconEl(sp,size,sil){
+function iconEl(sp,size,sil,astral){
  const cv=document.createElement('canvas');cv.width=size*2;cv.height=size*2;
  cv.style.cssText='width:'+size+'px;height:'+size+'px;flex:none';
  const ctx=cv.getContext('2d');
- drawVM(ctx,sp,size,size+size*.42,Math.PI/2.6,size/33,1.3,{sil:!!sil,ph:sp.id});
+ drawVM(ctx,sp,size,size+size*.42,Math.PI/2.6,size/33,1.3,{sil:!!sil,ph:sp.id,astral:astral});
  return cv}
 function monRow(v,mon,i,where){
  const sp=spOf(mon.id),st=stats(sp,mon.lv);
- const evoAt=sp.stage===0?16:sp.stage===1?32:0;
+ const evoAt=evoAtOf(mon.id);
  const row=el('div',{style:'display:flex;gap:10px;align-items:center;padding:7px 8px;'+
   'border:1px solid #c9a26a55;border-radius:10px;margin:5px 0;background:#00000033'});
- row.append(iconEl(sp,52));
+ row.append(iconEl(sp,52,false,mon.astral));
  const mid=el('div',{style:'flex:1;min-width:0'});
  const reg=regOf(mon.id);
- mid.append(el('b',{textContent:(protoReg(mon.id)?'✦ #'+protoReg(mon.id).id+' ':'#'+sp.id+' ')+dispName(mon.id)+' · nivå '+mon.lv+
+ mid.append(el('b',{textContent:(mon.astral?'✦ ASTRAL ':'')+(reg?'#'+reg.id+' ':'')+dispName(mon.id)+' · nivå '+mon.lv+
    (where==='team'?(i<3?' · Team':' · Reserv'):''),
    style:'color:'+sp.c2+';font-size:16px'}),
-  el('div',{className:'small',textContent:ELEM[sp.el].n+' · '+BODY[sp.body].n+
-   ' · stadium '+(sp.stage+1)+'/3 · '+ZN[sp.zone]+
-   (reg?' · Register #'+reg.id+' '+reg.n+' ('+reg.el+', '+reg.rar+')':'')+
+  el('div',{className:'small',textContent:(reg?(reg.el+(reg.el2?'/'+reg.el2:'')+' · '+reg.rar+
+   ' · '+reg.role+' · '+reg.pers+' · stadium '+(reg.stage+1)+' · '+reg.hab):ELEM[sp.el].n)+
    (evoAt?' · evolverar vid nivå '+evoAt:' · fullt evolverad')}),
+  el('div',{className:'small',textContent:reg?('Passiv: '+reg.passive+' · Förmågor: '+reg.abil.join(', ')):''}),
   el('div',{className:'small',textContent:'Liv '+Math.ceil(mon.hp)+'/'+st.mhp+
    ' · skada ~'+Math.round(st.dmg)+' · XP '+Math.floor(mon.xp)+'/'+xpNeed(mon.lv)}));
  mid.append(bar(mon.hp/st.mhp,'#7ad46a'),bar(mon.xp/xpNeed(mon.lv),'#c8a8ff'));
@@ -844,9 +891,9 @@ function monRow(v,mon,i,where){
 PANELS.vmon=T2=>{
  const v=ensure();T2.textContent='🔮 Valvmonster · Valvlexikon '+lexCaught(v).size+'/151';
  const price=50+hero.lvl*5;
- pnlB.append(Pp('Försvaga vilda valvmonster och tryck Fånga med Valvsigill (starkt sigill +18 %). '+
-  'Öppen värld: bara valv mot valv, du gör −90 % skada. Arena/dungeon/raid: hybrid — monstret slåss vid din sida. '+
-  '✦ = Fas 2-prototyp (20 arter). Team 3 + reserv 3.'));
+ pnlB.append(Pp('Alla 151 arter kompletta. Försvaga vilda och tryck Fånga (starkt sigill +18 %). '+
+  'Öppen värld: bara valv mot valv (−90 % för dig). Arena/dungeon/raid: hybrid. Team 3 + reserv 3. '+
+  '✦ Astral: 1/4096, annan färg, bara utseende. Sällsynthet & zoner: fliken Arter & zoner.'));
  const top=el('div',{className:'row',style:'align-items:center;gap:8px;flex-wrap:wrap'});
  top.append(el('b',{textContent:'🔮 Valvsigill: '+v.balls+' · ✦ Starka: '+v.sig2}),
   Bt('Köp 5 sigill för '+price+' guld',()=>{
@@ -877,7 +924,7 @@ PANELS.vmon=T2=>{
  cmdRow.append(el('span',{className:'small',textContent:'Handkontroll: ◀ byter kommando, ▶ special'}));
  pnlB.append(cmdRow);
  pnlB.append(tabs(VM.tab,[['lag','Team 3/6 ('+v.team.length+'/6)'],
-  ['valv','Valvet ('+v.box.length+')'],['proto','✦ Prototyp 20'],
+  ['valv','Valvet ('+v.box.length+')'],['zoner','Arter & zoner'],
   ['dex','Valvlexikon '+lexCaught(v).size+'/151']],
   k=>VM.tab=k));
  if(VM.tab==='lag'){
@@ -887,21 +934,19 @@ PANELS.vmon=T2=>{
  }else if(VM.tab==='valv'){
   if(!v.box.length)pnlB.append(Pp('Valvet är tomt. Fångade monster utöver lagets 6 hamnar här.',''));
   v.box.forEach((m,i)=>pnlB.append(monRow(v,m,i,'box')));
- }else if(VM.tab==='proto'){
-  const caught=lexCaught(v),seen=lexSeen(v);
-  pnlB.append(Pp('Fas 2-prototypen: 20 kompletta arter ur registret med namn, element, '+
-   'förmågor och evolution. De spawnar oftare i världen och bär ✦. '+
-   'Admin-test: /valvproto spawnar tre intill dig.'));
-  for(const rid of PROTO){const r=window.VALVREG.byId[rid],oid=oldInv(rid),sp=spOf(oid);
-   const row=el('div',{style:'display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid #c9a26a55;border-radius:10px;margin:5px 0;background:#00000033'});
-   row.append(iconEl(sp,48,!caught.has(rid)));
-   const mid=el('div',{style:'flex:1;min-width:0'});
-   mid.append(el('b',{textContent:'✦ #'+String(rid).padStart(3,'0')+' '+r.n+' · '+r.el+(r.el2?'/'+r.el2:'')+' · '+r.rar,
-     style:'color:'+sp.c2}),
-    el('div',{className:'small',textContent:(caught.has(rid)?'Fångad ✓':seen.has(rid)?'Sedd':'Osedd')+
-     ' · '+r.role+' · '+r.hab}),
-    el('div',{className:'small',textContent:'Förmågor: '+r.abil.join(', ')+' · Passiv: '+r.passive}));
-   row.append(mid);pnlB.append(row)}
+ }else if(VM.tab==='zoner'){
+  pnlB.append(Pp('Sällsynthet: Vanlig möter du ofta, Ovanlig ibland, Sällsynt sällan, Episk mycket sällan, '+
+   'Legendarisk extremt sällan. Mytiska (4 st) fås bara via uppdrag, aldrig slumpmässigt. '+
+   '✦ Astral variant: 1 av 4096 möten får annan färg + gnistor + ✦ i lexikon/team — bara utseende, ingen styrkefördel.'));
+  pnlB.append(Pp('Varje vildzon har sin artpool efter element. Vattenarter håller sig vid vatten/fiskeplatser, '+
+   'Naturarter vid gräs/växtlighet och Eldarter aldrig vid vatten. Vanliga arter spawnar oftast; '+
+   'legendariska är extremt sällsynta. Mytiska spawnar aldrig slumpmässigt.'));
+  for(const z of WILD){const els=ZPOOL[z]||[];
+   const n=window.VALVREG?window.VALVREG.list.filter(r=>!r.mythic&&(els.includes(r.el)||(r.el2&&els.includes(r.el2)))).length:0;
+   const row=el('div',{style:'padding:6px 8px;border:1px solid #c9a26a55;border-radius:10px;margin:5px 0;background:#00000033'});
+   row.append(el('b',{textContent:ZN[z]+' · nivå '+(ZLV[z]?ZLV[z][0]+'–'+ZLV[z][1]:'')}),
+    el('div',{className:'small',textContent:els.join(' + ')+' · '+n+' arter kan förekomma här'}));
+   pnlB.append(row)}
  }else{
   /* v706 Valvlexikon: läser registret (js/valvregister.js), framsteg
      mappas genom migreringstabellen. Ikonen är gamla artens tills
@@ -927,7 +972,10 @@ PANELS.vmon=T2=>{
     el('div',{className:'small',textContent:'Passiv: '+sel.passive+' · Förmågor: '+sel.abil.join(', ')}),
     el('div',{className:'small',textContent:'Evolution: '+chain.map(c=>c.n).join(' → ')+' ('+sel.method+') · Fångst: '+sel.catch}),
     el('div',{className:'small',textContent:'Grundstats HP '+sel.stats[0]+' · ATK '+sel.stats[1]+' · DEF '+sel.stats[2]+' · SPD '+sel.stats[3]}),
-    el('div',{className:'small',textContent:sel.lore}));
+    el('div',{className:'small',textContent:sel.lore}),
+    el('div',{className:'small',textContent:(v.astral&&v.astral.includes(sel.id))
+     ?'✦ Astral variant fångad! (1/4096, bara utseende)'
+     :'✦ Astral variant: 1/4096 vid möte, bara utseende — ej fångad ännu för denna art.'}));
    pnlB.append(d)}
   const grid=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px'});
   for(const r of list){
@@ -935,9 +983,9 @@ PANELS.vmon=T2=>{
    const sp=spOf(inv[r.id]||151);
    const cell=el('div',{style:'text-align:center;padding:5px 2px;border:1px solid '+
     (isC?RARCOL[r.rar]+'aa':'#ffffff22')+';border-radius:9px;background:#0000002a'+(isC?';cursor:pointer':'')});
-   cell.append(iconEl(sp,46,!isC));
+   cell.append(iconEl(sp,46,!isC,v.astral&&v.astral.includes(r.id)));
    cell.append(el('div',{className:'small',
-    textContent:'#'+String(r.id).padStart(3,'0')+' '+(isC?r.n:isS?'??? (sedd)':'???'),
+    textContent:'#'+String(r.id).padStart(3,'0')+' '+(v.astral&&v.astral.includes(r.id)?'✦ ':'')+(isC?r.n:isS?'??? (sedd)':'???'),
     style:'font-size:10.5px;line-height:1.15;'+(isC?'color:'+RARCOL[r.rar]:'opacity:.65')}));
    if(isC)cell.append(el('div',{className:'small',
     textContent:r.el+' · '+r.rar,style:'font-size:9.5px;opacity:.75'}));
@@ -960,8 +1008,16 @@ sendChat=function(t){const s=String(t||'').trim().toLowerCase();
   if(typeof isAdmin==='function'&&isAdmin()){
    const v=ensure();if(v){v.balls+=10;v.sig2+=5}
    let n=0;for(const rid of[1,16,58])if(spawnWild(oldInv(rid),true))n++;
-   msg('✦ Prototyp-test: '+n+' prototyparter spawnade intill dig, +10 sigill, +5 starka.')}
+   msg('✦ Valv-test: '+n+' arter spawnade intill dig, +10 sigill, +5 starka. /valvastral tvingar astral.')}
   else msg('Bara admins kan spawna prototypmonster för test');
+  return}
+ if(s==='/valvastral'){
+  if(typeof isAdmin==='function'&&isAdmin()){
+   const v=ensure();if(v)v.balls+=10;
+   const m=spawnWild(null,true,{astral:1});
+   msg(m?'✦ Astral-test: astral '+dispName(m.vmon)+' spawnad intill dig (annars 1/4096), +10 sigill.'
+        :'✦ Astral-test: ingen spawn här — gå till en vildzon.')}
+  else msg('Bara admins kan tvinga astral spawn för test');
   return}
  if(s==='/valvmonster'||s==='/vmon'){
   if(typeof isAdmin==='function'&&isAdmin()){

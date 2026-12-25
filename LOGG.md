@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | THE VALV LEGACY Fas 3 (Robin: "Kör alla faserna"): alla 151 arter spelbara, zon/habitatfördelning, sällsynthet, astrala varianter 1/4096, MT-adapter gradvis | js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v708 · 2026-12-25 · Muse
+**Kategori:** Innehåll, Strid, UI
+**Ändringar:** THE VALV LEGACY Fas 3 (Robin: "Kör alla faserna"). Alla 151 registerarter är nu kompletta och spelbara (inte bara Fas 2-prototypens 20): registernamn/element+sekundärt/grundstats (HP/ATK via stats, DEF som skadereduktion, SPD som fart)/förmågor/passiv/personlighet/habitat/sällsynthet gäller för alla, evolution följer registret (nivå 16/32, tvåstegsfamiljer 24), special/kommandon använder registrets förmågenamn för alla. Zonfördelning: varje vildzon har artpool efter element (Glödängarna Natur+Vind, Rimdalen Frost+Vind, Brandgapet Demon+Eld, Dimmyren Natur+Ande+Skugga, Sandhavet Jord+Vind, Djupviken Vatten+Skugga+Ande, Molntopparna Blixt+Vind+Helig+Kosmisk, Eldfjället Eld+Jord, Isborgen Frost+Skugga+Demon, Nilriket Helig+Jord+Kosmisk; unionen täcker alla 147 icke-mytiska arter), habitatreglerna v704 kvar (vatten vid vatten/fiske, Natur vid gräs, Eld ej vid vatten), sällsynthet styr spawnvikt (Vanlig vanligast, Legendarisk extremt sällsynt). Mytiska Aetherion/Noxarion/Sylvaruun/Chronovyr spawnar ALDRIG slumpmässigt (Ur-Mörk-slumpspawnen borttagen) — endast uppdrag i Fas 5, ospawnbara tills dess. Astrala varianter: 1/4096 vid giltigt möte, alternativ färg + gnistor + ✦ på namnplatta/lexikon/team, ingen styrke-/PvP-fördel, räknas inte som egen art; sparas på individen (mon.astral) + vmon.astral (register-ID) via ensure/fixHero, syns för andra via lk.vmon[2]; admin /valvastral tvingar astral spawn för test. Generiska fiender: MT[0..12] behålls exakt som adapter för quest/dungeon/raid/bossar (MTVM-tabell kopplar dem till valvidentitet för gradvis byte), vilda extra fiender i öppen värld är valvmonsterarter; migreringen v706 orörd (gamla individer behåller nivå/XP/dex). Panel: prototypfliken ersatt av "Arter & zoner" (sällsynthet/astral i klartext + zonpooler), lexikon visar ✦ för fångad astral, teamrader visar registerinfo för alla. Spawnbudget oförändrad (max 2 vilda, 5 s intervall), inga nya fullskärmspass, astral ingår i ritning/ikon/look så inget cache fryser fel utseende.
+**Att veta:** Headless Chromium test.html-mock mobil liggande 844×390: register exakt 151 (element/sällsynthet enligt spec), pooler i Glödängarna/Djupviken/Eldfjället/Nilriket med rätt element/habitat (1000 rullningar vardera), 20 000 pickSpecies-rullningar över alla zoner = 0 mytiska. Icke-prototyp Djupvakt (register #20) fångad/seedad med registernamn, evolverade till Djupjägare (#21) enligt registret och behöll astral. Astral tvingad spawn (✦ Djupling) fångad, sparad round-trip via fixHero (individ + astralDex), lexikon/team visar ✦. Skärmbilder granskade: lag, lexikon, Arter & zoner, astral i världen, 18 vinklar (astral Djupvakt + Isling + Demonklo). Inga sidfel, node --check OK. Riktig iPhone/multiplayer otestat — Robin testar: 🔮 → Arter & zoner + Valvlexikon, gå i en vildzon och fånga en ny art, admin /valvastral för astral. Pages släpar vid push, ladda om om en minut.
+**Filer:** js/valvmonster.js, js/2-regler.js (astral i fixHero), js/10-v11.js (BUILD 708), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v707 · 2026-12-25 · Muse
 **Kategori:** Innehåll, Strid, UI

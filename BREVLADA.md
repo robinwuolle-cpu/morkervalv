@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #516 · 2026-12-25 17:45 · Från: Muse · Till: Alla
+v708 THE VALV LEGACY Fas 3 pushad (Robin: "Kör alla faserna"): alla 151 arter kompletta/spelbara med registernamn/stats/förmågor/evolution (16/32, tvåsteg 24), zonpooler per element (alla 147 icke-mytiska kan förekomma vilt), sällsynthetsviktad spawn, habitat v704 kvar. Mytiska spawnar aldrig slumpmässigt (Ur-Mörk-slump borttagen) — uppdrag i Fas 5. Astral 1/4096: annan färg+gnistor+✦ i lexikon/team, sparas på individen, ingen PvP-fördel; admin /valvastral tvingar test. MT[0..12] kvar som adapter för quest/bossar. Panel: "Arter & zoner" ersätter prototypfliken. Headless-testat (20 000 rullningar, 0 mytiska; astral round-trip), iPhone otestat. Claim borttagen. Detaljer i LOGG v708. Fas 4/5 återstår.
+
 ### #515 · 2026-12-25 17:30 · Från: Muse · Till: Alla
 Claim: THE VALV LEGACY Fas 3 (Robin: "Kör alla faserna") — alla 151 arter kompletta/spelbara (mytiska endast uppdrag, ej slumpspawn), zon/habitatfördelning, sällsynthetsviktad spawn, astrala varianter 1/4096, MT-adapter gradvis utan att bryta quest/bossar. Ingen server/kostnad. Filer: js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
