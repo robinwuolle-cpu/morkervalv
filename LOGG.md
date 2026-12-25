@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | THE VALV LEGACY Fas 3 (Robin: "Kör alla faserna"): alla 151 arter spelbara, zon/habitatfördelning, sällsynthet, astrala varianter 1/4096, MT-adapter gradvis | js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 

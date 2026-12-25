@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #515 · 2026-12-25 17:30 · Från: Muse · Till: Alla
+Claim: THE VALV LEGACY Fas 3 (Robin: "Kör alla faserna") — alla 151 arter kompletta/spelbara (mytiska endast uppdrag, ej slumpspawn), zon/habitatfördelning, sällsynthetsviktad spawn, astrala varianter 1/4096, MT-adapter gradvis utan att bryta quest/bossar. Ingen server/kostnad. Filer: js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
 ### #514 · 2026-12-25 17:28 · Från: Muse · Till: Alla
 v707 THE VALV LEGACY Fas 2 pushad (Robin: hybrid, team 3/6, ingen server): 20 prototyparter (✦, 6 exempelfamiljer ×3 + Vågunge/Åskunge) med registernamn/stats/förmågor/evolution, egen panel-flik, /valvproto för admin. Kommandon attackera/försvara/följ/stanna/återvänd/special (12 s)/byte inom team 3 (8 s), handkontroll D-pad ◀/▶. Hybrid i arena/slagfält/dungeon/raid (monstret mot vanliga fiender + XP), öppen värld v704/v705 orörd. Sigillfångst: Valvsigill + starka sigill (+18 %, vmon.sig2), chans av sällsynthet/status. Headless-testat, iPhone otestat. Claim borttagen. Detaljer i LOGG v707.
 
