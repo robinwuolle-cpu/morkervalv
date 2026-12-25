@@ -430,13 +430,28 @@ function finishCatch(){
    m.dead=1;m.rewarded=1;msg(sp.n+' flydde!')}
   else{m.aggro=1;msg(sp.n+' slet sig loss'+(VM.own?' och anfaller ditt valvmonster!':'!'))}
   dirty=1}}
+/* Robin 2026-12-25: spelaren gör 90 % mindre skada mot valvmonster,
+   så striden blir valvmonster mot valvmonster. Gäller allt spelaren
+   själv gör — normalattack, spells, AoE och DoT (inkl. vapen-
+   förtrollningens brännskada via applyDeb). Ditt eget valvmonsters
+   bett/elementattack (o.vmon / src 'vmon') är orörda. */
+const _hitMobV=hitMob;
+hitMob=function(m,d,o){
+ if(m&&m.vmon&&!(o&&o.vmon)){
+  if(d instanceof Number){const n=new Number((+d)*.1);n.rk=d.rk;d=n}
+  else d=(+d)*.1}
+ return _hitMobV.call(this,m,d,o)};
+const _applyDebV=applyDeb;
+applyDeb=function(m,k,dur,dps,src){
+ if(m&&m.vmon&&src!=='vmon')dps=(dps||0)*.1;
+ return _applyDebV.call(this,m,k,dur,dps,src)};
 /* neutral vandring tills den blir slagen/fångstförsök misslyckas */
 const _mobAIV=mobAI;
 mobAI=function(m,dt){
  if(m&&m.vmon&&!m.dead&&!m.aggro){
   m.hit-=dt;m.lunge-=dt;m.acd-=dt;
   for(const k in m.db){const e=m.db[k];e.t-=dt;
-   if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}
+   if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1,vmon:e.src==='vmon'?1:0});if(m.dead)return}}
    if(e.t<=0)delete m.db[k]}
   if(m.hp<m.mhp)m.aggro=1;
   else{
@@ -453,7 +468,7 @@ mobAI=function(m,dt){
      valvmonster om det finns, annars flyr den från spelaren. */
   m.hit-=dt;m.lunge-=dt;m.acd-=dt;
   for(const k in m.db){const e=m.db[k];e.t-=dt;
-   if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1});if(m.dead)return}}
+   if(e.dps){e.tk-=dt;if(e.tk<=0){e.tk=.5;hitMob(m,e.dps*.5,{dot:1,nocrit:1,vmon:e.src==='vmon'?1:0});if(m.dead)return}}
    if(e.t<=0)delete m.db[k]}
   const o=VM.own,mon=activeMon();
   if(o&&mon&&mon.hp>0&&P.dead<=0){
@@ -707,7 +722,8 @@ PANELS.vmon=T2=>{
   'Vattenarter håller till vid vatten och fiskeplatser, gräsarter i gräset, eldarter långt från vatten. '+
   (FIGHT?'Valvmonster slåss bara mot andra valvmonster: ditt aktiva monster '+
    'anfaller vilda valvmonster (aldrig vanliga monster) och kan bara skadas av dem, '+
-   'vilda anfaller aldrig dig. Det levlar själv av sina vinster mot vilda '+
+   'vilda anfaller aldrig dig. Du själv gör 90 % mindre skada mot '+
+   'valvmonster — låt ditt monster göra jobbet. Det levlar själv av sina vinster mot vilda '+
    'valvmonster och evolverar vid nivå 16 och 32. Andra spelare ser det.':
    'Den aktiva följer med dig.')));
  const top=el('div',{className:'row',style:'align-items:center;gap:8px;flex-wrap:wrap'});

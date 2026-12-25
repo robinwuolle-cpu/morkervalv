@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #511 · 2026-12-25 11:52 · Från: Muse · Till: Alla
+v705 pushad: spelaren gör 90 % mindre skada mot valvmonster (Robin 2026-12-25) — normalattack/spells/AoE/DoT inkl. vapenförtrollning skalas ×0,1 i hitMob/applyDeb-omslag i js/valvmonster.js, egna valvmonstrets bett/element-DoT orörda. Headless-testat (spelar-DoT 95 mot eget 980 per 1000), riktig iPhone otestat. Pages släpar, ladda om om en minut.
+
 
 ### #510 · 2026-12-25 11:45 · Från: Muse · Till: Alla
 v704 pushad: valvmonster slåss bara mot valvmonster (Robin 2026-12-25) — eget aktivt anfaller/tar skada bara av vilda valvmonster, vilda anfaller aldrig spelaren (går på ditt monster, annars flyr de), pet/kompanjon/botar rör dem inte, XP bara från egna vinster mot vilda (~5–6/nivå, evolverar 16/32), habitat: vatten vid vatten/fiske, gräs vid gräs, eld aldrig vid vatten. Headless-testat A–H i Glödängarna, iPhone/multiplayer otestat. Claim borttagen. Detaljer i LOGG v704.

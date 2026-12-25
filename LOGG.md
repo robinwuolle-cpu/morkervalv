@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Spelare 90 % mindre skada mot valvmonster (Robin 2026-12-25) | js/valvmonster.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v705 · 2026-12-25 · Muse
+**Kategori:** Balans, Strid
+**Ändringar:** Spelaren gör 90 % mindre skada mot valvmonster (Robin 2026-12-25: "jag som spelare gör 90% mindre damage mot alla valv monster, på så sätt blir det mer valv monster mot valv monster"). Gäller allt spelaren själv gör mot vilda valvmonster — normalattack, spells, AoE och DoT, inklusive vapenförtrollningens brännskada (applyDeb skalas också, annars hade den tickat fullt). Ditt eget valvmonsters bett och elementattack/DoT är orörda (o.vmon/src 'vmon' undantagna i hitMob/applyDeb-omslagen i js/valvmonster.js; DoT-tickarna i vildas mobAI skickar nu med källan). Paneltexten säger regeln. Fångst fungerar som förut, men försvagning tar längre tid själv — låt ditt monster slåss.
+**Att veta:** Headless Chromium test.html-mock mobil liggande 844×390 i Glödängarna (aska): spelar-DoT 1000→95 HP mot egna monstret 1000→980, spelardirekt 1000→96 mot eget 1000→1043 (varians/krit i hitMob gör det inte exakt 100), applyDeb-dps spelare 200→20 mot eget 200 och vanlig mob 200, vanlig mob-DoT orörd av omslaget. Eget monster sänkte aggro vild 5000→4938 på 4,2 s. Inga sidfel, node --check OK. Riktig iPhone/multiplayer otestat — Robin testar: slå ett vilt valvmonster själv (små siffror), låt sedan ditt aktiva monster slåss (normala siffror). Pages släpar vid push, ladda om om en minut.
+**Filer:** js/valvmonster.js, js/10-v11.js (BUILD 705), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v704 · 2026-12-25 · Muse
 **Kategori:** Strid, Innehåll
