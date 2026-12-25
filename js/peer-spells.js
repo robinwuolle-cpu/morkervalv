@@ -11,7 +11,7 @@
    bara visning. Osynlighet skickar aldrig event (skulle avslöja
    rogues position); melee ur osynlighet bryter den ändå via actBreak. */
 const PS_VAR={
- 'Virvelvind':'whirl','Storma':'trail','Sköldslag':'bash',
+ 'Virvelvind':'whirl','Virvelslice':'whirl','Jordbävning':'whirl','Storma':'trail','Sköldslag':'bash',
  'Exekvera':'exec','Dödsstöt':'exec',
  'Gift':'poison','Garrott':'garrot','Blind':'blind',
  'Ryggstöt':'dagger','Njurstöt':'kidney','Smygattack':'smyg',

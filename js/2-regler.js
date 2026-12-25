@@ -357,6 +357,7 @@ function st(){const c=CL[hero.cls],l=hero.lvl;let d=0,df=0,hp=0,mp=0,res=0,cr=0,
  const o={dmg:dm,def:Math.round(de),res,mhp:Math.round(mhp),mmp:Math.round(mmp),crit:Math.min(.7,.05+s.agi*.0005+.02*talR(2)+cr/100),dodge:Math.min(.35,.03+s.agi*.0004+(role==='tank'?.02*talR(3):0)+dg/100),
   block:(hero.cls==='krigare'||hero.cls==='paladin')?Math.min(.4,.08+de*.0001+bl/100):0,hit:Math.min(.2,ht/100),abm:1+(role==='dmg'?.08*talR(3):0),healm:1+(role==='heal'?.3+.12*talR(3):0),cdm:1-(role==='speed'?.06*talR(3):0),spd:1+(role==='speed'?.03*talR(3):0),haste:role==='speed'?1.1:1,xpm:1,regen:0};
 {const wt=hero.wing|0;if(wt){const f=1+.02*wt;o.dmg*=f;o.mhp=Math.round(o.mhp*f);o.mmp=Math.round(o.mmp*f);o.def=Math.round(o.def*f);o.res=Math.round(o.res*f)}}
+ if(typeof P!=='undefined'&&P.buffs&&buffV('ultpriest')){o.def=Math.round(o.def*1.25);o.crit=Math.min(.72,o.crit+.02);o.hit=Math.min(.21,o.hit+.01)} /* Välsignelsens ring (ultimates.js) */
  if(cl==='krigare'){o.mhp=Math.round(o.mhp*1.1);o.block=Math.min(.45,o.block+.04)}if(cl==='paladin'){o.healm+=.1;o.def=Math.round(o.def*1.1)}if(cl==='rogue'){o.crit=Math.min(.65,o.crit+.05);o.spd*=1.1}if(cl==='dh'){o.dodge=Math.min(.4,o.dodge+.05);o.haste*=1.1}if(cl==='jagare')o.spd*=1.2;if(cl==='druid')o.healm+=.1;
  if(P.form===1){o.def=Math.round(o.def*1.5+5);o.mhp=Math.round(o.mhp*1.2)}if(P.form===2)o.dmg*=1.1;
  const f=hero.food&&hero.food.until>Date.now()?hero.food.k:'';if(f==='liv')o.mhp=Math.round(o.mhp*1.1);if(f==='skada')o.dmg*=1.08;if(f==='regen')o.regen=2;

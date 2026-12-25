@@ -22,7 +22,7 @@ const SpellMotion = (() => {
    ['cast','shadow','ray','Smärta','Sinnesplåga'], ['rise','heal','halo','Ljusbrunn'],
    ['guard','shadow','halo','Bleknande'], ['rise','shadow','burst','Psykiskt skrik'],
    ['rise','holy','burst','Helig nova'], ['cast','holy','cross','Botgöring'],
-   ['rise','holy','crown','Gudomlig hymn']
+   ['rise','holy','crown','Gudomlig hymn','Välsignelsens ring']
   ],
   rogue: [
    ['dash','shadow','streak','Skuggsteg','Skuggsprång','Smygattack'],
@@ -30,7 +30,7 @@ const SpellMotion = (() => {
    ['thrust','steel','streak','Dolkkast'], ['thrust','poison','burst','Gift'],
    ['sweep','steel','arc','Fläkta knivar','Klingstorm'], ['guard','steel','halo','Undanflykt'],
    ['dash','shadow','halo','Försvinna'], ['thrust','shadow','burst','Blind'],
-   ['sweep','shadow','arc','Skuggdans'], ['sweep','cut','crown','Tusen dolkar']
+   ['sweep','shadow','arc','Skuggdans'], ['sweep','cut','crown','Tusen dolkar','Virvelslice']
   ],
   krigare: [
    ['sweep','steel','arc','Virvelvind'], ['rise','rage','burst','Hån','Stridsrop','Skräckrop'],
@@ -38,13 +38,19 @@ const SpellMotion = (() => {
    ['dash','steel','streak','Storma'], ['thrust','guard','ray','Sköldslag'],
    ['slam','cut','arc','Exekvera','Dödsstöt'], ['guard','guard','halo','Sköldblock','Sköldvägg'],
    ['guard','rage','halo','Sista striden'], ['sweep','rage','arc','Blodtörst'],
-   ['slam','earth','crown','Titanslaget']
+   ['slam','earth','crown','Titanslaget','Jordbävning']
+  ],
+  paladin: [
+   ['rise','holy','crown','Gudomligt sken','Gryningens dom'],
+   ['guard','holy','halo','Gudomlig sköld','Helig sköld'],
+   ['slam','holy','burst','Domens slag','Rättvisans hammare','Konsekrering'],
+   ['rise','heal','cross','Läkande hand','Läkande ljus','Försoning']
   ],
   magiker: [
    ['cast','fire','ray','Eldklot','Flamstråle'], ['cast','frost','ray','Frostbult','Isspjut'],
    ['guard','arcane','halo','Magisk mur','Manasköld'], ['rise','arcane','burst','Arkan explosion'],
    ['slam','frost','burst','Frostnova'], ['cast','arcane','burst','Förvandla'],
-   ['dash','arcane','streak','Blink'], ['guard','frost','halo','Isblock'],
+   ['dash','arcane','streak','Blink','Teleport'], ['guard','frost','halo','Isblock'],
    ['slam','fire','crown','Meteor','Meteorregn'], ['cast','arcane','ray','Arkana missiler'],
    ['rise','fire','ray','Pyroblast'], ['rise','frost','crown','Isstorm']
   ]
