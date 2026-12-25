@@ -15,7 +15,7 @@
 (function(){
 'use strict';
 const FIGHT=1; /* v701 arter/vilda/fånga/lag/dex, v702 slåss+levla+evolvera+syns för andra */
-const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:'',lexSel:0,cmd:'folj',stay:null,specCd:0,swapCd:0,useStrong:0,padPrev:[]};
+const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:'',lexSel:0,cmd:'folj',stay:null,specCd:0,swapCd:0,useStrong:0,padPrev:[],duel:null,hybrid:null,queue:null,opp:null,diff:'normal',mode:'duell'}; /* Fas 4: duell/hybrid/kö */
 window.__vmon=VM;
 /* ---------- deterministisk slump ---------- */
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -103,6 +103,22 @@ function ensure(){
  v.balls=Math.max(0,Math.min(999,v.balls==null?10:v.balls|0));
  v.sig2=Math.max(0,Math.min(999,v.sig2|0)); /* starka Valvsigill (Fas 2) */
  v.astral=[...new Set((Array.isArray(v.astral)?v.astral:[]).map(x=>x|0).filter(x=>x>=1&&x<=151))]; /* register-ID med fångad astral */
+ /* Fas 4 rankning: sparas på hjälten (hero.vmon.rank), lokal och EJ
+    serververifierad (ingen server/kostnad per Robin) — kosmetisk. */
+ {const rk=v.rank&&typeof v.rank==='object'?v.rank:{};
+  const one=o=>({pts:Math.max(0,Math.min(99999,(o&&o.pts)|0)),
+   w:Math.max(0,(o&&o.w)|0),l:Math.max(0,(o&&o.l)|0)});
+  v.rank={d:one(rk.d),h:one(rk.h),
+   season:typeof rk.season==='string'?rk.season:'',
+   best:typeof rk.best==='string'?rk.best.slice(0,24):''};
+  const nowS=new Date().toISOString().slice(0,7);
+  if(v.rank.season&&v.rank.season!==nowS&&(v.rank.d.pts||v.rank.h.pts)){
+   v.rank.best=rankTier(Math.max(v.rank.d.pts,v.rank.h.pts)).n;
+   v.rank.d.pts=Math.floor(v.rank.d.pts/2);v.rank.h.pts=Math.floor(v.rank.h.pts/2);
+   v.rank.season=nowS;dirty=1;
+   setTimeout(()=>msg('🏆 Ny valvsäsong! Förra säsongens bästa rank: '+v.rank.best+
+    ' (kosmetisk titel/ram). Poängen halverades.'),600)}
+  else if(!v.rank.season)v.rank.season=nowS}
  /* v706 VALV LEGACY Fas 1 (Robin: hybrid, team 3/6, ingen server):
     migreringstabellen i js/valvregister.js kopplar gamla art-ID till
     nya registret. Individerna behåller gamla ID:t tills Fas 2 byter
@@ -157,6 +173,86 @@ VM.PROTO=PROTO;VM.protoReg=protoReg;VM.dispName=dispName;
    vid din sida mot vanliga fiender. Öppen värld behåller v704. */
 const hybridCtx=()=>{try{return !!(Z&&(arenaZone()||Z.z==='larena'||Z.z==='bg'||inArena(P.x,P.y)||isDung(Z.z)||/^raid/.test(Z.z)||(typeof vdz==='function'&&vdz(Z.z))))}catch(e){return false}};
 VM.hybridCtx=hybridCtx;
+/* ================= Fas 4: valvduell, hybridarena, kö, rankning =====
+   Robin: "Kör alla faserna", ingen server/kostnad. Rankningen är
+   därför LOKAL på hjälten och ej serververifierad (fuskbar) — den
+   ger bara kosmetisk titel/ram, aldrig köpkraft. Spelarduell med
+   synk byggs inte utan server; matchmaking fyller med bottar och
+   säger det ärligt i panelen. Balans: i duell/hybrid normaliseras
+   grundstats mot medelvärdet (kompression 0,35) och nivån matchas,
+   så en legendarisk art inte auto-vinner mot en vanlig på samma
+   nivå — elementfördel (x1,3) och kommandon avgör. Astral ger
+   ingen fördel. Sällsynthet syns i utseende/fångst, inte auto-vinst. */
+const ELSTRONG={Eld:['Natur','Frost'],Vatten:['Eld','Jord'],
+ Natur:['Vatten','Jord'],Jord:['Blixt','Eld'],Blixt:['Vatten','Vind'],
+ Frost:['Natur','Vind'],Vind:['Jord','Natur'],Helig:['Skugga','Demon'],
+ Skugga:['Helig','Ande'],Demon:['Ande','Helig'],Ande:['Kosmisk','Demon'],
+ Kosmisk:['Demon','Ande']};
+const ELWEAK={};for(const a in ELSTRONG)for(const b of ELSTRONG[a])
+ (ELWEAK[b]=ELWEAK[b]||[]).push(a);
+function elemMult(attOldId,defOldId){
+ const ra=regOf(attOldId),rd=regOf(defOldId);if(!ra||!rd)return 1;
+ const defs=[rd.el,rd.el2].filter(Boolean),atts=[ra.el,ra.el2].filter(Boolean);
+ if(defs.some(d=>(ELSTRONG[ra.el]||[]).includes(d)))return 1.3;
+ if(atts.some(a=>(ELSTRONG[rd.el]||[]).includes(a)))return .77;
+ return 1}
+const normStat=x=>62+(x-62)*.35; /* kompression mot medel */
+function normStats(oldId,lv){const r=regOf(oldId);
+ if(!r)return stats(spOf(oldId),lv);
+ return{mhp:Math.round((18+normStat(r.stats[0])*.62)*(1+.34*(lv-1))),
+  dmg:(3.4+normStat(r.stats[1])*.075)*(1+.23*(lv-1)),
+  def:normStat(r.stats[2])}}
+const RANKS=[['Brons',0,'#c98a5a'],['Silver',100,'#c9d4e0'],['Guld',250,'#ffd34d'],
+ ['Platina',450,'#7ae8d4'],['Diamant',700,'#7ab8ff'],['Mästare',1000,'#c45cff'],
+ ['Valvlegend',1400,'#ff8a3a']];
+function rankTier(pts){let t=RANKS[0];for(const r of RANKS)if(pts>=r[1])t={n:r[0],at:r[1],c:r[2]};
+ return t}
+function rankNext(pts){for(const r of RANKS)if(pts<r[1])return{n:r[0],at:r[1],c:r[2]};return null}
+const DIFF={latt:{n:'Lätt',mul:.72,win:16,lose:-18,rar:['Vanlig','Ovanlig']},
+ normal:{n:'Normal',mul:1,win:24,lose:-14,rar:['Vanlig','Ovanlig','Sällsynt','Episk']},
+ svar:{n:'Svår',mul:1.22,win:32,lose:-10,rar:['Sällsynt','Episk','Legendarisk']}};
+const BOTN=['Valvvaktaren Runa','Sigillmästaren Tor','Djurviskaren Mira',
+ 'Kolosseumets Ylva','Valvriddaren Sten','Månväktaren Loke','Askprästinnan Freja',
+ 'Djupets Signe','Stormriddaren Vale','Runväktaren Odd'];
+function teamAvgLv(){const v=ensure();if(!v||!v.team.length)return hero?hero.lvl:1;
+ const t=v.team.slice(0,3);return Math.max(1,Math.round(
+  t.reduce((a,m)=>a+m.lv,0)/t.length))}
+function makeOppTeam(diff,lv){
+ const pool=window.VALVREG?window.VALVREG.list.filter(r=>!r.mythic&&
+  DIFF[diff].rar.includes(r.rar)):[];
+ const team=[];const used=new Set();
+ for(let i=0;i<3&&pool.length;i++){
+  let r=null,tries=0;
+  while(tries++<40){const c=pool[Math.floor(Math.random()*pool.length)];
+   if(!used.has(c.id)&&oldInv(c.id)){r=c;break}}
+  if(!r)break;used.add(r.id);
+  team.push({id:oldInv(r.id),reg:r.id,lv})}
+ return team}
+function rankApply(kind,win,diff){
+ const v=ensure();if(!v)return null;
+ const rec=v.rank[kind],d=DIFF[diff]||DIFF.normal;
+ const delta=win?d.win:d.lose;
+ rec.pts=Math.max(0,rec.pts+delta);if(win)rec.w++;else rec.l++;
+ dirty=1;save();
+ return{delta,pts:rec.pts,tier:rankTier(rec.pts)}}
+VM.ELSTRONG=ELSTRONG;VM.ELWEAK=ELWEAK;VM.elemMult=elemMult;
+VM.normStats=normStats;VM.rankTier=rankTier;VM.RANKS=RANKS;VM.DIFF=DIFF;
+VM.balanceProbe=function(){
+ /* vanlig vs legendarisk, samma nivå 30, normaliserat + element */
+ const list=window.VALVREG?window.VALVREG.list:[];
+ const van=list.find(r=>r.rar==='Vanlig'&&ELSTRONG[r.el]);
+ const leg=list.find(r=>r.rar==='Legendarisk'&&
+  (ELSTRONG[van.el]||[]).includes(r.el))||list.find(r=>r.rar==='Legendarisk');
+ if(!van||!leg)return null;
+ const lv=30,vo=oldInv(van.id),lo=oldInv(leg.id);
+ const vn=normStats(vo,lv),ln=normStats(lo,lv);
+ const em=elemMult(vo,lo),em2=elemMult(lo,vo);
+ const ttk=(att,def,mult)=>def.mhp/(att.dmg*mult); /* sekunder, 1 slag/s */
+ return{vanlig:van.n+' ('+van.el+')',legendarisk:leg.n+' ('+leg.el+')',lv,
+  vanHp:vn.mhp,legHp:ln.mhp,vanDmg:+vn.dmg.toFixed(1),legDmg:+ln.dmg.toFixed(1),
+  elemVanMotLeg:em,elemLegMotVan:em2,
+  ttkVanDödarLeg:+ttk(vn,ln,em).toFixed(1),ttkLegDödarVan:+ttk(ln,vn,em2).toFixed(1),
+  råStyrkaVan:stats(spOf(vo),lv),råStyrkaLeg:stats(spOf(lo),lv)}};
 /* ---------- ritning: 18 vinklar ---------- */
 function drawVM(ctx,sp,x,y,face,scale,tm,o){
  o=o||{};const step=Math.PI/9,f=Math.round(face/step)*step;
@@ -530,10 +626,16 @@ function finishCatch(){
    bett/elementattack (o.vmon / src 'vmon') är orörda. */
 const _hitMobV=hitMob;
 hitMob=function(m,d,o){
+ if(m&&m.vduel&&!(o&&o.vmon))return 0; /* Fas 4: spelaren skadar aldrig duellmonster */
+ if(m&&m.vduel&&m.vstance>performance.now())d=(+d)*.5; /* bottens Försvara */
  if(m&&m.vmon&&!(o&&o.vmon)){
   if(d instanceof Number){const n=new Number((+d)*.1);n.rk=d.rk;d=n}
   else d=(+d)*.1}
  return _hitMobV.call(this,m,d,o)};
+const _hurtPV=hurtP;
+hurtP=function(d,pvp,src){
+ if(VM.duel)return 0; /* Fas 4 valvduell: bara monster slåss */
+ return _hurtPV.apply(this,arguments)};
 const _applyDebV=applyDeb;
 applyDeb=function(m,k,dur,dps,src){
  if(m&&m.vmon&&src!=='vmon')dps=(dps||0)*.1;
@@ -591,7 +693,7 @@ const _findActV=findAct;
 findAct=function(){
  if(hero&&P.dead<=0&&!VM.catch){
   let best=null,bd=150;
-  for(const m of wildMons()){const d=Math.hypot(m.x-P.x,m.y-P.y);
+  for(const m of wildMons()){if(m.vduel)continue;const d=Math.hypot(m.x-P.x,m.y-P.y);
    if(d<bd){bd=d;best=m}}
   if(best){const sp=spOf(best.vmon),v=ensure();
    return{k:'vmcatch',show:1,
@@ -604,10 +706,14 @@ doAct=function(){if(ACT&&ACT.k==='vmcatch'){ACT.f();return}return _doActV()};
 const _killV=kill;
 kill=function(m){
  const was=m&&!m.dead;
+ if(was&&m.vduel){m.rare=undefined;m.el=0;m.rewarded=1;m.xp=0;
+  const r0=_killV.apply(this,arguments);
+  try{duelEnemyFaint(m)}catch(e){VM.err=String(e&&e.stack||e)}
+  return r0}
  if(was&&m.vmon){m.rare=undefined;m.el=0}
  const r=_killV.apply(this,arguments);
  try{if(was&&hero&&m&&!m.vmonOwn){
-   if(Math.random()<.08){const v=ensure();if(v){v.balls++;dirty=1;
+   if(!m.vduel&&Math.random()<.08){const v=ensure();if(v){v.balls++;dirty=1;
     pop(P.x,P.y-84,'+1 Valvsigill 🔮','#c8a8ff')}}
    if(FIGHT&&m.vmon)gainMonXp(m);
    else if(FIGHT&&hybridCtx()&&m._vmHit&&performance.now()-m._vmHit<20000)gainHybridXp(m);
@@ -691,8 +797,10 @@ function useSpecial(){
   if(!m.vmon&&!hyb)continue; /* öppen värld: bara valvmonster */
   if(Math.hypot(m.x-o.x,m.y-o.y)>190)continue;
   hits++;m._vmHit=performance.now();if(m.vmon)m.aggro=1;
-  applyDeb(m,ELEM[elOf(mon.id)].deb,3.5,st.dmg*.22,'vmon');
-  hitMob(m,st.dmg*2.1,{nocrit:0,pet:1,vmon:1})}
+  let sd=st.dmg*2.1;
+  if(m.vduel)sd*=normStats(mon.id,m.lv).dmg/Math.max(1,st.dmg)*elemMult(mon.id,m.vmon);
+  applyDeb(m,ELEM[elOf(mon.id)].deb,3.5,sd*.1,'vmon');
+  hitMob(m,sd,{nocrit:0,pet:1,vmon:1})}
  if(!hits){msg('✨ '+abil+': ingen fiende inom räckhåll');return}
  VM.specCd=12;o.lunge=.3;
  fxAdd({k:'ring',x:o.x,y:o.y,r:190,c:sp.c2,t:.55,m:.55});
@@ -719,9 +827,13 @@ function ownTick(dt){
   else if(!hyb)continue; /* öppen värld v704: aldrig vanliga monster */
   else if(VM.cmd==='folj'&&!m.aggro)continue;
   else if(VM.cmd==='forsvara'&&Math.hypot(m.x-P.x,m.y-P.y)>260)continue;
-  const d=Math.hypot(m.x-o.x,m.y-o.y);
+  const d=Math.hypot(m.x-o.x,m.y-o.y)*(m.vduel?.45:1); /* Fas 4: valv mot valv först */
   if(VM.cmd==='stanna'&&VM.stay&&Math.hypot(m.x-VM.stay.x,m.y-VM.stay.y)>220)continue;
   if(d<bd&&Math.hypot(m.x-P.x,m.y-P.y)<640&&losClear(P.x,P.y,m.x,m.y)){bd=d;best=m}}
+ if(FIGHT&&best&&!best.vduel&&(VM.duel||VM.hybrid))
+  for(const m of mobs)if(m.vduel&&!m.dead&&
+   Math.hypot(m.x-o.x,m.y-o.y)<520&&Math.hypot(m.x-P.x,m.y-P.y)<640&&
+   losClear(P.x,P.y,m.x,m.y)){best=m;break} /* valv mot valv före botten */
  const home=VM.cmd==='stanna'&&VM.stay?VM.stay:{x:P.x-Math.cos(P.face)*46,y:P.y+20};
  const tx=best?best.x:home.x,ty=best?best.y:home.y;
  const d=Math.hypot(tx-o.x,ty-o.y)||1,reach=best?(best.r+sp.r*.8):26;
@@ -734,6 +846,8 @@ function ownTick(dt){
  if(FIGHT&&best&&d<=reach+6&&o.acd<=0){
   o.acd=1.05;o.lunge=.22;o.n++;o.lastFight=performance.now();
   let dmg=st.dmg*(0.9+Math.random()*.25)*(VM.cmd==='forsvara'?.8:1);
+  if(best.vduel)dmg*=normStats(mon.id,best.lv).dmg/Math.max(1,st.dmg)*
+   elemMult(mon.id,best.vmon); /* Fas 4 normaliserat + element */
   const big=o.n%4===0;
   if(big){dmg*=1.7;
    const deb=ELEM[elOf(mon.id)].deb;
@@ -749,16 +863,28 @@ function ownTick(dt){
  if(FIGHT){let hurt=0;
   for(const m of mobs){if(m.dead||!m.aggro)continue;
    if(!m.vmon&&!hyb)continue;
-   if(Math.hypot(m.x-o.x,m.y-o.y)<(m.r+sp.r+16))hurt+=m.dmg*.16*dt}
-  {const rr=regOf(mon.id);if(rr)hurt*=100/(100+rr.stats[2])} /* DEF ur registret */
+   if(Math.hypot(m.x-o.x,m.y-o.y)>=(m.r+sp.r+16))continue;
+   let h=m.dmg*.16*dt;
+   if(m.vduel)h*=elemMult(m.vmon,mon.id); /* element båda vägar */
+   else if(!m.vmon)h=Math.min(h,st.mhp*.025*dt); /* arenabot/boss: tak, monstret ska hinna slåss */
+   hurt+=h}
+  {const rr=regOf(mon.id);
+   if(rr)hurt*=100/(100+((VM.duel||VM.hybrid)?normStat(rr.stats[2]):rr.stats[2]))}
   if(VM.cmd==='forsvara')hurt*=.5;
-  if(hurt>0){mon.hp-=hurt;o.hit=.12;o.lastFight=performance.now();dirty=1;
-   if(mon.hp<=0){mon.hp=0;VM.own=null;
-    msg('💫 '+dispName(mon.id)+' svimmade! Hela laget i Valvmonster-panelen eller i Kronstad.');
-    fxAdd({k:'puff',x:o.x,y:o.y,c:sp.c1,t:.7,m:.7});save();return}}}
+  if(hurt>0){o.hit=.12;o.lastFight=performance.now();dirty=1;
+   if(VM.duel){const my=VM.duel.my[ensure().act];
+    if(my){my.hp-=hurt;
+     mon.hp=Math.max(0,Math.round(st.mhp*Math.max(0,my.hp)/my.mhp))}
+    if(my&&my.hp<=0){mon.hp=0;VM.own=null;
+     fxAdd({k:'puff',x:o.x,y:o.y,c:sp.c1,t:.7,m:.7});
+     duelMyFaint(mon);return}}
+   else{mon.hp-=hurt;
+    if(mon.hp<=0){mon.hp=0;VM.own=null;
+     msg('💫 '+dispName(mon.id)+' svimmade! Hela laget i Valvmonster-panelen eller i Kronstad.');
+     fxAdd({k:'puff',x:o.x,y:o.y,c:sp.c1,t:.7,m:.7});save();return}}}}
  /* vila: långsam läkning utanför strid, full i Kronstad */
- if(Z&&Z.z==='stad'&&mon.hp<st.mhp){mon.hp=st.mhp;dirty=1}
- else if(performance.now()-(o.lastFight||0)>9000&&mon.hp<st.mhp){
+ if(!VM.duel&&Z&&Z.z==='stad'&&mon.hp<st.mhp){mon.hp=st.mhp;dirty=1}
+ else if(!VM.duel&&performance.now()-(o.lastFight||0)>9000&&mon.hp<st.mhp){
   mon.hp=Math.min(st.mhp,mon.hp+st.mhp*.02*dt);dirty=1}}
 /* ---------- tick ---------- */
 const _v6V=v6Update;
@@ -767,7 +893,8 @@ function vmTick(dt,now){
  if(!hero||!Z)return;ensure();
  if(VM.zone!==Z.z){VM.zone=Z.z;VM.spawnT=Math.min(VM.spawnT,3);
   for(const m of wildMons()){m.dead=1;m.rewarded=1}
-  VM.catch=null}
+  VM.catch=null;
+  if(VM.duel)duelEnd(null,'Du lämnade duellområdet — matchen avbröts utan poäng.')}
  /* spawn vilda i vildzoner */
  VM.spawnT-=dt;
  if(VM.spawnT<=0){VM.spawnT=5;
@@ -791,7 +918,12 @@ function vmTick(dt,now){
    setCmd(order[(order.indexOf(VM.cmd)+1)%order.length])}
   if(edge(15))useSpecial();
   VM.padPrev=Array.prototype.map.call(bt,x=>!!(x&&x.pressed))}catch(e){}
- ownTick(dt)}
+ if(VM.hybrid&&VM.hybrid.mob&&!VM.hybrid.mob.dead&&
+   !mobs.includes(VM.hybrid.mob))mobs.push(VM.hybrid.mob);
+  /* arenans tick rensar mobs till bara botten efter varje update —
+     bottens monster återinförs FÖRE ownTick/mobAI, annars finns det
+     inte i världen för målval, AI eller skada */
+ ownTick(dt);try{duelTick(dt)}catch(e){VM.err=String(e&&e.stack||e)}}
 /* ---------- ritning: egen + andras aktiva + fångstring ---------- */
 const _drawV=draw;
 draw=function(now){_drawV(now);
@@ -831,6 +963,240 @@ lkFull=function(){const o=_lkV.apply(this,arguments);
  try{const mon=FIGHT?activeMon():null;
   if(mon&&mon.hp>0&&VM.cmd!=='atervand')o.vmon=[mon.id,mon.lv,mon.astral?1:0]}catch(e){}
  return o};
+
+/* ---------- Fas 4 motor: kö, duell, hybrid ---------- */
+function gainDuelXp(mon,frac){
+ if(!mon)return;const xp=Math.round(xpNeed(mon.lv)*frac);
+ mon.xp+=xp;dirty=1;
+ while(mon.lv<60&&mon.xp>=xpNeed(mon.lv)){mon.xp-=xpNeed(mon.lv);mon.lv++;
+  const sp=spOf(mon.id);mon.hp=Math.min(stats(sp,mon.lv).mhp,
+   Math.max(mon.hp,Math.round(stats(sp,mon.lv).mhp*.35)));
+  msg('⭐ '+dispName(mon.id)+' nådde nivå '+mon.lv+'!');
+  const pr=regOf(mon.id),evoAt=evoAtOf(mon.id);
+  if(evoAt&&mon.lv>=evoAt&&pr&&pr.to&&oldInv(pr.to)){
+   const oldN=dispName(mon.id);mon.id=oldInv(pr.to);
+   mon.hp=stats(spOf(mon.id),mon.lv).mhp;
+   const v=ensure();if(v&&!v.dex.includes(mon.id))v.dex.push(mon.id);
+   msg('✨ '+oldN+' evolverade till '+dispName(mon.id)+'!');cntAdd('vmonEvo')}}
+ save()}
+function spawnDuelMon(entry,x,y,kind,diff){
+ const sp=spOf(entry.id),ns=normStats(entry.id,entry.lv);
+ const m=mkMobFrom(BODY[sp.body].t,entry.lv,x,y,{local:1});
+ m.vmon=entry.id;m.vduel=kind;m.rare=dispName(entry.id);m.el=0;m.intro=1;
+ m.aggro=1;m.mhp=ns.mhp;m.hp=entry.hp!=null?entry.hp:ns.mhp;
+ m.dmg=ns.dmg*6.25*(DIFF[diff]||DIFF.normal).mul; /* dps via ownTick .16 */
+ m.sp=spdOf(entry.id);m.r=sp.r;m.xp=0;m.rewarded=1;
+ m.vface=Math.atan2(P.y-y,P.x-x);m.vborn=performance.now();
+ m.tint=sp.c1;m.hx=x;m.hy=y;m.vspecT=9+Math.random()*6;m.vstance=0;
+ mobs.push(m);return m}
+function queueStart(mode,diff){
+ const v=ensure();
+ if(!v||!v.team.slice(0,3).some(m=>m.hp>0)){
+  msg('Du behöver minst ett vaket valvmonster i teamet (plats 1–3) för duell/hybrid');return}
+ if(VM.duel||VM.hybrid||VM.queue){msg('En match/kö pågår redan');return}
+ VM.mode=mode;VM.diff=diff;VM.opp=null;
+ VM.queue={mode,diff,t:2.4};
+ msg('🔎 Söker motståndare till '+(mode==='duell'?'valvduell':'hybridarena')+
+  ' ('+DIFF[diff].n+')… bottar fyller kön (spelarduell kräver server/synk — ingen server per Robin).');
+ if(pnlK==='vmon')renderPnl()}
+function queueCancel(){VM.queue=null;VM.opp=null;msg('Kön avbruten');
+ if(pnlK==='vmon')renderPnl()}
+function duelStart(){
+ const q=VM.opp;if(!q)return;
+ const v=ensure(),lv=q.lv;
+ VM.opp=null;closePnl();
+ const my=v.team.slice(0,3).map(m=>{const ns=normStats(m.id,lv);
+  return{id:m.id,hp:m.hp>0?ns.mhp:0,mhp:ns.mhp}});
+ /* aktiv ska vara vaken */
+ if(my[v.act]&&my[v.act].hp<=0){const i=my.findIndex(x=>x.hp>0);if(i>=0)v.act=i}
+ VM.duel={diff:q.diff,opp:q.opp,team:q.team,idx:0,lv,my,t:0,
+  state:'fight',mob:null,swapped:{}};
+ VM.cmd='attackera';VM.own=null;VM.specCd=0;VM.swapCd=0;
+ const a=P.face||0;
+ VM.duel.mob=spawnDuelMon(q.team[0],
+  P.x+Math.cos(a)*240,P.y+Math.sin(a)*240,1,q.diff);
+ msg('🔮 Valvduell mot '+q.opp+' ('+DIFF[q.diff].n+')! Bara monster slåss — '+
+  'du tar och ger ingen skada. Kommandon: Attackera/Försvara/Special/Byt '+
+  '(knapparna nere, D-pad ◀/▶). Normaliserade stats, nivå '+lv+'.');
+ try{snd('boss')}catch(e){}vdHud(true)}
+function duelMyFaint(mon){
+ const D=VM.duel;if(!D)return;
+ msg('💫 '+dispName(mon.id)+' svimmade i duellen (återhämtas efter matchen).');
+ const v=ensure(),nxt=D.my.findIndex(x=>x.hp>0);
+ if(nxt<0){duelEnd(false);return}
+ v.act=nxt;VM.own=null;VM.swapCd=Math.max(VM.swapCd,3);dirty=1;
+ msg('🔁 '+dispName(v.team[nxt].id)+' skickas in!');vdHud(true)}
+function duelEnemyFaint(m){
+ const D=VM.duel,H=VM.hybrid;
+ const mon=activeMon();
+ if(D&&m===D.mob){
+  msg('💫 Motståndarens '+dispName(m.vmon)+' svimmade!');
+  gainDuelXp(mon,.12);
+  D.team[D.idx].hp=0;
+  const ni=D.team.findIndex(e=>e.hp==null||e.hp>0);
+  if(ni<0){duelEnd(true);return}
+  D.idx=ni;
+  const a=Math.random()*6.283;
+  D.mob=spawnDuelMon(D.team[D.idx],
+   P.x+Math.cos(a)*240,P.y+Math.sin(a)*240,1,D.diff);
+  msg('Motståndaren skickar in '+dispName(D.team[D.idx].id)+' nivå '+D.lv+'!');
+  vdHud(true);return}
+ if(H&&m===H.mob){
+  msg('💫 Arenabottens '+dispName(m.vmon)+' svimmade!');
+  gainDuelXp(mon,.1);H.idx++;H.mob=null;
+  if(H.idx<H.team.length)H.respawnT=2.5;
+  else msg('🏆 Bottens hela valvteam är besegrat — vinn arenamatchen för hybridpoäng!');
+  return}}
+function duelEnd(win,note){
+ const D=VM.duel;if(!D)return;VM.duel=null;
+ for(const m of mobs)if(m.vduel===1){m.dead=1;m.rewarded=1}
+ const v=ensure();
+ /* svimmade återhämtas till 30 %, övriga behåller andel av duell-livet */
+ if(v)v.team.slice(0,3).forEach((mon,i)=>{const my=D.my[i];if(!my)return;
+  const st=stats(spOf(mon.id),mon.lv);
+  mon.hp=my.hp<=0?Math.round(st.mhp*.3)
+   :Math.max(1,Math.round(st.mhp*Math.min(1,my.hp/my.mhp)))});
+ vdHud(false);
+ if(win==null){msg(note||'Duellen avbröts utan poäng.');dirty=1;save();return}
+ const r=rankApply('d',win,D.diff);
+ const gold=win?20+D.lv*2:0;
+ if(win){hero.gold+=gold;gainDuelXp(activeMon(),.15)}
+ msg((win?'🏆 Valvduell vunnen mot ':'💀 Valvduell förlorad mot ')+D.opp+
+  '! Rankpoäng '+(r.delta>0?'+':'')+r.delta+' → '+r.pts+' ('+r.tier.n+')'+
+  (gold?' · +'+gold+' guld':'')+'. Rankningen är lokal/ej serververifierad.');
+ try{snd(win?'lvl':'hurt')}catch(e){}
+ dirty=1;save()}
+function hybridStart(){
+ const q=VM.opp;if(!q)return;VM.opp=null;closePnl();
+ if(typeof arPractice!=='function'){msg('Arenan är inte tillgänglig just nu');return}
+ VM.hybrid={diff:q.diff,opp:q.opp,team:q.team,idx:0,lv:q.lv,mob:null,
+  respawnT:0,spawned:0};
+ VM.cmd='attackera';
+ msg('🏟️ Hybridarena mot '+q.opp+' ('+DIFF[q.diff].n+'): du + ditt valvmonster '+
+  'mot arenabot + dess valvmonster (normaliserat, samma nivå — inte starkare än ditt).');
+ arPractice(q.diff);vdHud(true)}
+function hybridEnd(win){
+ const H=VM.hybrid;if(!H)return;VM.hybrid=null;
+ for(const m of mobs)if(m.vduel===2){m.dead=1;m.rewarded=1}
+ vdHud(false);
+ const r=rankApply('h',win,H.diff);
+ if(win)gainDuelXp(activeMon(),.15);
+ msg((win?'🏆 Hybridarena vunnen! ':'💀 Hybridarena förlorad. ')+
+  'Hybridrank '+(r.delta>0?'+':'')+r.delta+' → '+r.pts+' ('+r.tier.n+
+  '). Lokal/ej serververifierad rankning.')}
+function duelTick(dt){
+ /* kö: bottar fyller efter kort sök (ärligt i panelen) */
+ if(VM.queue){VM.queue.t-=dt;
+  if(VM.queue.t<=0){const q=VM.queue;VM.queue=null;
+   const lv=teamAvgLv();
+   VM.opp={mode:q.mode,diff:q.diff,lv,
+    opp:BOTN[Math.floor(Math.random()*BOTN.length)],
+    team:makeOppTeam(q.diff,lv)};
+   msg('⚔️ Motståndare hittad: '+VM.opp.opp+' ('+DIFF[q.diff].n+
+    ', nivå '+lv+'). Se teamet i 🔮-panelen och tryck Starta.');
+   if(pnlK==='vmon')renderPnl()}}
+ const D=VM.duel;
+ if(D){D.t+=dt;
+  if(D.t>300){duelEnd(null,'⏱️ Duellen tog för lång tid — oavgjort, inga poäng.');return}
+  const m=D.mob,mon=activeMon();
+  if(m&&!m.dead&&VM.own&&Math.hypot(m.x-VM.own.x,m.y-VM.own.y)>700){
+   m.x=VM.own.x+180;m.y=VM.own.y} /* leash: duellen hålls ihop */
+  if(m&&!m.dead&&mon&&mon.hp>0){
+   m.vspecT-=dt;
+   if(m.vspecT<=0){m.vspecT=11+Math.random()*5;
+    if(Math.random()<.45){m.vstance=performance.now()+3000;
+     pop(m.x,m.y-80,'🛡️ Försvara!','#9fd8ff')}
+    else{const ns=normStats(m.vmon,D.lv);
+     const my=D.my[ensure().act];
+     if(my&&VM.own&&Math.hypot(m.x-VM.own.x,m.y-VM.own.y)<210){
+      const sd=ns.dmg*1.6*(DIFF[D.diff].mul)*elemMult(m.vmon,mon.id)*
+       (VM.cmd==='forsvara'?.5:1)*100/(100+normStat((regOf(mon.id)||{stats:[0,0,62]}).stats[2]));
+      my.hp-=sd;m.lunge=.3;
+      pop(VM.own.x,VM.own.y-84,'✨ '+(regOf(m.vmon)?regOf(m.vmon).abil.slice(-1)[0]:'Special')+'!','#ff9a6a');
+      fxAdd({k:'ring',x:m.x,y:m.y,r:120,c:spOf(m.vmon).c2,t:.45,m:.45});
+      const st=stats(spOf(mon.id),mon.lv);
+      mon.hp=Math.max(0,Math.round(st.mhp*Math.max(0,my.hp)/my.mhp));
+      if(my.hp<=0){mon.hp=0;VM.own=null;duelMyFaint(mon);return}}}}
+   /* bot byter vid lågt liv (normal/svår, en gång per monster) */
+   if(D.diff!=='latt'&&m.hp<m.mhp*.25&&!D.swapped[D.idx]&&
+      D.team.some((e,i)=>i!==D.idx&&e.hp==null)){
+    D.swapped[D.idx]=1;D.team[D.idx].hp=m.hp;
+    const ni=D.team.findIndex((e,i)=>i!==D.idx&&e.hp==null);
+    m.dead=1;m.rewarded=1;D.idx=ni;
+    D.mob=spawnDuelMon(D.team[ni],m.x,m.y,1,D.diff);
+    msg('🔁 '+D.opp+' byter till '+dispName(D.team[ni].id)+'!')}}
+  vdHud(false,true)}
+ const H=VM.hybrid;
+ if(H){
+  const inAr=typeof arIn==='function'&&arIn();
+  const bot=mobs.find(x=>x.arb&&!x.dead);
+  if(inAr&&bot&&!H.mob&&H.idx<H.team.length){
+   H.respawnT-=dt;
+   if(H.spawned===0||H.respawnT<=0){
+    H.spawned=1;
+    H.mob=spawnDuelMon(H.team[H.idx],bot.x-60,bot.y+40,2,H.diff);
+    msg('🔮 Bottens '+dispName(H.team[H.idx].id)+' nivå '+H.lv+
+     ' slåss vid dess sida! Ditt monster kan skada/svimma — kommandon som vanligt.')}}
+  if(H.mob&&!H.mob.dead&&!mobs.includes(H.mob))mobs.push(H.mob);
+   /* arenans tick rensar mobs till bara botten — bottens monster
+      måste återinföras, annars finns det inte i världen */
+  if(H.mob&&!H.mob.dead&&bot&&Math.hypot(H.mob.x-bot.x,H.mob.y-bot.y)>280){
+   H.mob.x=bot.x-60;H.mob.y=bot.y+40} /* leash: fastnar inte i startrummet */
+  if(H.mob&&!H.mob.dead){const mon2=activeMon();
+   if(mon2){const ns2=normStats(H.mob.vmon,H.lv);
+    H.mob.dmg=ns2.dmg*6.25*(DIFF[H.diff]||DIFF.normal).mul*
+     stats(spOf(mon2.id),mon2.lv).mhp/Math.max(1,normStats(mon2.id,H.lv).mhp)}
+   H.mob.vspecT-=dt;
+   if(H.mob.vspecT<=0){H.mob.vspecT=12+Math.random()*5;
+    H.mob.vstance=performance.now()+2500;
+    pop(H.mob.x,H.mob.y-80,'🛡️ Försvara!','#9fd8ff')}}
+  if(!inAr&&H.spawned&&!(typeof AR!=='undefined'&&AR.m)){
+   /* lämnade arenan utan resultat via arEnd: städa tyst */
+   VM.hybrid=null;for(const m of mobs)if(m.vduel===2){m.dead=1;m.rewarded=1}
+   vdHud(false)}
+  else vdHud(false,true)}}
+/* HUD under duell/hybrid: kommandon nåbara på mobil */
+let vdHudEl=null,vdHudT=0;
+function vdHud(show,refresh){
+ if(!show&&!refresh){if(vdHudEl)vdHudEl.style.display='none';return}
+ if(refresh&&performance.now()-vdHudT<250)return;
+ vdHudT=performance.now();
+ if(!vdHudEl){
+  vdHudEl=document.createElement('div');vdHudEl.id='vdHud';
+  vdHudEl.style.cssText='position:fixed;z-index:65;left:50%;transform:translateX(-50%);'+
+   'bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(560px,96vw);'+
+   'background:rgba(16,10,24,.92);border:2px solid #c9a26a;border-radius:14px;'+
+   'padding:8px 10px;color:#f1e6cf;font:600 13px "Alegreya Sans",sans-serif;text-align:center';
+  document.body.append(vdHudEl)}
+ const D=VM.duel,H=VM.hybrid;
+ if(!D&&!H){vdHudEl.style.display='none';return}
+ vdHudEl.style.display='block';
+ const v=ensure(),mon=activeMon();
+ const myHp=D&&mon?D.my[v.act]:null;
+ const myTxt=mon?((mon.astral?'✦ ':'')+dispName(mon.id)+' nv '+mon.lv+' · '+
+  (myHp?Math.max(0,Math.ceil(myHp.hp))+'/'+myHp.mhp
+       :Math.ceil(mon.hp)+'/'+stats(spOf(mon.id),mon.lv).mhp)):'—';
+ const em=(D?D.mob:H.mob);
+ const enTxt=em&&!em.dead?dispName(em.vmon)+' nv '+em.lv+' · '+
+  Math.max(0,Math.ceil(em.hp))+'/'+em.mhp:'—';
+ const title=D?('🔮 Valvduell mot '+D.opp+' · '+DIFF[D.diff].n)
+              :('🏟️ Hybridarena · '+DIFF[H.diff].n);
+ vdHudEl.innerHTML='';
+ const head=el('div',{textContent:title+' · '+myTxt+'  ⚔️  '+enTxt,
+  style:'margin-bottom:6px'});
+ const row=el('div',{className:'row',style:'justify-content:center;gap:6px;flex-wrap:wrap'});
+ for(const[k,label]of[['attackera','⚔️ Attackera'],['forsvara','🛡️ Försvara'],
+   ['special','✨ Special'+(VM.specCd>0?' ('+Math.ceil(VM.specCd)+'s)':'')],
+   ['byte','🔁 Byt'+(VM.swapCd>0?' ('+Math.ceil(VM.swapCd)+'s)':'')]])
+  row.append(Bt(label,()=>{setCmd(k);vdHud(true)},VM.cmd===k?'gold':''));
+ if(D)row.append(Bt('Ge upp',()=>duelEnd(false),'red'));
+ vdHudEl.append(head,row)}
+try{if(typeof arEnd==='function'){const _arEndV=arEnd;
+ arEnd=function(win){const had=!!VM.hybrid;const r=_arEndV.apply(this,arguments);
+  if(had&&VM.hybrid)hybridEnd(!!win);return r}}}catch(e){}
+VM.queueStart=queueStart;VM.queueCancel=queueCancel;VM.duelStart=duelStart;
+VM.hybridStart=hybridStart;VM.duelEnd=duelEnd;VM.makeOppTeam=makeOppTeam;
+VM.teamAvgLv=teamAvgLv;
 /* ---------- panel ---------- */
 function iconEl(sp,size,sil,astral){
  const cv=document.createElement('canvas');cv.width=size*2;cv.height=size*2;
@@ -893,7 +1259,7 @@ PANELS.vmon=T2=>{
  const price=50+hero.lvl*5;
  pnlB.append(Pp('Alla 151 arter kompletta. Försvaga vilda och tryck Fånga (starkt sigill +18 %). '+
   'Öppen värld: bara valv mot valv (−90 % för dig). Arena/dungeon/raid: hybrid. Team 3 + reserv 3. '+
-  '✦ Astral: 1/4096, annan färg, bara utseende. Sällsynthet & zoner: fliken Arter & zoner.'));
+  '✦ Astral: 1/4096, annan färg, bara utseende. Duell & rankning: egen flik.'));
  const top=el('div',{className:'row',style:'align-items:center;gap:8px;flex-wrap:wrap'});
  top.append(el('b',{textContent:'🔮 Valvsigill: '+v.balls+' · ✦ Starka: '+v.sig2}),
   Bt('Köp 5 sigill för '+price+' guld',()=>{
@@ -916,15 +1282,16 @@ PANELS.vmon=T2=>{
    hero.gold-=cost;
    for(const m of[...v.team,...v.box])m.hp=stats(spOf(m.id),m.lv).mhp;
    dirty=1;save();renderPnl();msg('💚 Alla valvmonster helade'+(cost?' (−'+cost+' guld)':''))}));
- pnlB.append(top);
+ if(VM.tab!=='duell')pnlB.append(top);
  const cmdRow=el('div',{className:'row',style:'flex-wrap:wrap;gap:6px;align-items:center'});
  cmdRow.append(el('b',{textContent:'Kommando:'}));
  for(const[k,label]of CMDS)cmdRow.append(Bt(label+(k==='special'&&VM.specCd>0?' ('+Math.ceil(VM.specCd)+'s)':'')+(k==='byte'&&VM.swapCd>0?' ('+Math.ceil(VM.swapCd)+'s)':''),
   ()=>setCmd(k),VM.cmd===k?'gold':'',false));
  cmdRow.append(el('span',{className:'small',textContent:'Handkontroll: ◀ byter kommando, ▶ special'}));
- pnlB.append(cmdRow);
+ if(VM.tab!=='duell')pnlB.append(cmdRow);
  pnlB.append(tabs(VM.tab,[['lag','Team 3/6 ('+v.team.length+'/6)'],
-  ['valv','Valvet ('+v.box.length+')'],['zoner','Arter & zoner'],
+  ['valv','Valvet ('+v.box.length+')'],['duell','⚔️ Duell & rankning'],
+  ['zoner','Arter & zoner'],
   ['dex','Valvlexikon '+lexCaught(v).size+'/151']],
   k=>VM.tab=k));
  if(VM.tab==='lag'){
@@ -934,6 +1301,94 @@ PANELS.vmon=T2=>{
  }else if(VM.tab==='valv'){
   if(!v.box.length)pnlB.append(Pp('Valvet är tomt. Fångade monster utöver lagets 6 hamnar här.',''));
   v.box.forEach((m,i)=>pnlB.append(monRow(v,m,i,'box')));
+ }else if(VM.tab==='duell'){
+  const rk=v.rank;
+  const rankRow=(label,rec)=>{
+   const t=rankTier(rec.pts),nx=rankNext(rec.pts);
+   const row=el('div',{style:'padding:8px 10px;border:2px solid '+t.c+
+    ';border-radius:12px;margin:6px 0;background:#00000033'});
+   row.append(el('b',{textContent:label+': '+t.n+' · '+rec.pts+' poäng',
+     style:'color:'+t.c+';font-size:16px'}),
+    el('div',{className:'small',textContent:'Vinster '+rec.w+' · förluster '+rec.l+
+     (nx?' · nästa rank '+nx.n+' vid '+nx.at+' ('+(nx.at-rec.pts)+' kvar)'
+        :' · högsta ranken!')+
+     ' · säsong '+rk.season+(rk.best?' · förra säsongens bästa: '+rk.best:'')}));
+   return row};
+  pnlB.append(Pp('Valvduell: bara era valvmonster slåss (team 3, kommandon '+
+   'Attackera/Försvara/Special/Byt) — du tar och ger ingen skada. '+
+   'Hybridarena: du + ditt monster mot arenabot + dess monster i Kolosseum. '+
+   'Stats normaliseras och nivån matchas, så sällsynthet/astral ger ingen '+
+   'auto-vinst — elementfördel (×1,3) och kommandon avgör. Svimmade '+
+   'återhämtas efter matchen, ingen permanent död.'));
+  pnlB.append(Pp('⚠️ Rankningen sparas lokalt på din hjälte och är EJ '+
+   'serververifierad (ingen server/kostnad) — den är kosmetisk '+
+   '(titel/ram i denna panel) och ger ingen köpkraft. Spelarduell med '+
+   'synk kräver server, så matchmaking fyller kön med bottar.','small'));
+  pnlB.append(rankRow('🔮 Valvduell-rank',rk.d),rankRow('🏟️ Hybrid-rank',rk.h));
+  pnlB.append(el('div',{className:'small',textContent:'Rankstegen: '+
+   RANKS.map(r=>r[0]+' '+r[1]).join(' → ')+
+   ' poäng. Vinst +16/+24/+32 och förlust −18/−14/−10 (Lätt/Normal/Svår). '+
+   'Ny säsong (månadsskifte): poängen halveras, bästa ranken sparas som titel.'}));
+  const myTeam=v.team.slice(0,3);
+  pnlB.append(el('b',{textContent:'Ditt team (plats 1–3, nivåmatchas till ~'+
+   teamAvgLv()+'):'}));
+  if(!myTeam.length)pnlB.append(Pp('Inga monster i teamet ännu — fånga ett i en vildzon först.',''));
+  myTeam.forEach((m,i)=>{const r=regOf(m.id);
+   pnlB.append(el('div',{className:'small',textContent:(i+1)+'. '+
+    (m.astral?'✦ ':'')+dispName(m.id)+' · nivå '+m.lv+' · '+
+    (r?r.el+(r.el2?'/'+r.el2:'')+' · '+r.rar:'')+
+    (m.hp<=0?' · 💫 svimmad (hela laget först)':'')}))});
+  if(VM.duel||VM.hybrid){
+   pnlB.append(Pp('⚔️ Match pågår — kommandoknapparna nere på skärmen styr ditt monster.',''));
+  }else if(VM.queue){
+   pnlB.append(Pp('🔎 Söker motståndare till '+
+    (VM.queue.mode==='duell'?'valvduell':'hybridarena')+' ('+
+    DIFF[VM.queue.diff].n+')… bottar fyller kön.',''),
+    el('div',{className:'row'},Bt('Avbryt kö',()=>queueCancel(),'red')));
+  }else if(VM.opp){
+   const q=VM.opp;
+   const card=el('div',{style:'padding:9px 11px;border:2px solid #ffd34d;'+
+    'border-radius:12px;margin:7px 0;background:#00000033'});
+   card.append(el('b',{textContent:'⚔️ '+q.opp+' · '+
+     (q.mode==='duell'?'Valvduell':'Hybridarena')+' · '+DIFF[q.diff].n+
+     ' · nivå '+q.lv,style:'color:#ffd34d;font-size:16px'}));
+   q.team.forEach((e,i)=>{const r=regOf(e.id);
+    const row=el('div',{style:'display:flex;gap:8px;align-items:center;margin:3px 0'});
+    row.append(iconEl(spOf(e.id),40),
+     el('span',{className:'small',textContent:(i+1)+'. '+dispName(e.id)+
+      ' · '+(r?r.el+(r.el2?'/'+r.el2:'')+' · '+r.rar:'')+' · nivå '+e.lv}));
+    card.append(row)});
+   card.append(el('div',{className:'row',style:'gap:8px;margin-top:7px'},
+    Bt('▶️ Starta matchen',()=>q.mode==='duell'?duelStart():hybridStart(),'gold'),
+    Bt('Avbryt',()=>queueCancel(),'red')));
+   pnlB.append(card);
+  }else{
+   for(const[mode,label,desc]of[
+     ['duell','🔮 Valvduell (bara monster)','Ditt team 3 mot bottens team 3. Du är oskadlig och kan inte skada.'],
+     ['hybrid','🏟️ Hybridarena (du + monster)','Kolosseum mot arenabot + dess valvmonster vid dess sida.']]){
+    const row=el('div',{className:'row',style:'align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0'});
+    row.append(el('b',{textContent:label}));
+    for(const dk of['latt','normal','svar'])
+     row.append(Bt(DIFF[dk].n,()=>queueStart(mode,dk),dk==='normal'?'gold':'',
+      !myTeam.some(m=>m.hp>0)));
+    pnlB.append(row,el('div',{className:'small',textContent:desc}))}
+  }
+  pnlB.append(el('b',{textContent:'Elementtabell (stark mot = ×1,3 skada, svag mot = ×0,77):',
+   style:'display:block;margin-top:10px'}));
+  const grid=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;margin:5px 0'});
+  for(const elN of Object.keys(ELSTRONG)){
+   const cell=el('div',{style:'padding:6px 8px;border:1px solid #c9a26a55;border-radius:9px;background:#0000002a'});
+   cell.append(el('b',{textContent:elN}),
+    el('div',{className:'small',textContent:'Stark mot: '+ELSTRONG[elN].join(', ')}),
+    el('div',{className:'small',textContent:'Svag mot: '+(ELWEAK[elN]||[]).join(', ')}));
+   grid.append(cell)}
+  pnlB.append(grid);
+  const bp=VM.balanceProbe();
+  if(bp)pnlB.append(el('div',{className:'small',textContent:'Balansprov (nivå '+bp.lv+
+   ', normaliserat): '+bp.vanlig+' har '+bp.vanHp+' liv/~'+bp.vanDmg+' skada, '+
+   bp.legendarisk+' har '+bp.legHp+' liv/~'+bp.legDmg+' skada. Med elementfördel '+
+   '×'+bp.elemVanMotLeg+' dödar den vanliga den legendariska på ~'+bp.ttkVanDödarLeg+
+   ' s mot ~'+bp.ttkLegDödarVan+' s åt andra hållet — sällsynthet auto-vinner inte.'}));
  }else if(VM.tab==='zoner'){
   pnlB.append(Pp('Sällsynthet: Vanlig möter du ofta, Ovanlig ibland, Sällsynt sällan, Episk mycket sällan, '+
    'Legendarisk extremt sällan. Mytiska (4 st) fås bara via uppdrag, aldrig slumpmässigt. '+
@@ -1018,6 +1473,17 @@ sendChat=function(t){const s=String(t||'').trim().toLowerCase();
    msg(m?'✦ Astral-test: astral '+dispName(m.vmon)+' spawnad intill dig (annars 1/4096), +10 sigill.'
         :'✦ Astral-test: ingen spawn här — gå till en vildzon.')}
   else msg('Bara admins kan tvinga astral spawn för test');
+  return}
+ if(s==='/valvduell'||s==='/valvhybrid'){
+  if(typeof isAdmin==='function'&&isAdmin()){
+   const v=ensure();
+   if(!v||!v.team.length){msg('🔮 Test: fånga ett valvmonster först (admin /valvmonster)');return}
+   VM.mode=s==='/valvduell'?'duell':'hybrid';VM.diff='normal';
+   const lv=teamAvgLv();
+   VM.opp={mode:VM.mode,diff:'normal',lv,opp:'Testbotten Valvprovet',
+    team:makeOppTeam('normal',lv)};
+   if(VM.mode==='duell')duelStart();else hybridStart()}
+  else msg('Bara admins kan starta testduell direkt — använd 🔮 → Duell & rankning');
   return}
  if(s==='/valvmonster'||s==='/vmon'){
   if(typeof isAdmin==='function'&&isAdmin()){

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | THE VALV LEGACY Fas 4 (Robin: "Kör alla faserna"): valvduell (bara monster), hybridarena, matchmaking mot bottar, rankning Brons→Valvlegend (lokal/ej serververifierad, ingen server/kostnad), element/balansnormalisering | js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v709 · 2026-12-25 · Muse
+**Kategori:** Strid, Innehåll, UI, Balans
+**Ändringar:** THE VALV LEGACY Fas 4 (Robin: "Kör alla faserna", ingen server/kostnad). Ny flik "⚔️ Duell & rankning" i 🔮-panelen. **Valvduell:** team 3 mot bottens team 3 (Lätt/Normal/Svår), bara monster slåss — spelaren tar ingen skada och kan inte skada duellmonster; kommandon Attackera/Försvara/Special/Byt med cooldowns (knappar nere på skärmen under match + D-pad ◀/▶), botten använder Special/Försvara och byter vid lågt liv (Normal/Svår), svimmade återhämtas efter matchen (30 % liv, ingen permanent död), XP till monstret + guld vid vinst, ge upp = förlust, 5 min = oavgjort. **Hybridarena:** Kolosseum mot arenabot + dess valvmonster vid dess sida (team 3 i turordning, normaliserat/samma nivå som ditt — inte starkare), ditt monster deltar vid din sida, kan skadas/svimma, prioriterar bottens monster, kommandon fungerar, andra ser ditt monster som förut (lk.vmon). Arenans tick rensar mobs till bara botten, så bottens monster återinförs före ownTick/mobAI varje tick + leash så det inte fastnar i startrummet. **Matchmaking:** kö med avbryt, motståndarkort med team/nivå/svårighet före start; bottar fyller kön — spelarduell med synk kräver server och byggs inte (ärligt i panelen). **Rankning:** Brons→Silver→Guld→Platina→Diamant→Mästare→Valvlegend, separata poäng för duell/hybrid (vinst +16/+24/+32, förlust −18/−14/−10 efter svårighet), sparas på hjälten (hero.vmon.rank, fixHero round-trip), säsong per månad (poäng halveras, bästa rank sparas som kosmetisk titel/ram i panelen, ingen köpkraft). Rankningen är LOKAL och EJ serververifierad/fuskbar — märks ärligt i panelen. **Balans:** stats normaliseras (kompression 0,35 mot medel) + nivåmatchning i duell/hybrid, elementtabell synlig i panelen (stark ×1,3 / svag ×0,77, alla 12 element), sällsynthet/astral ger ingen auto-vinst; balansprov i panelen (vanlig Glödunge mot legendarisk Glaciärväktare nivå 30: 573 liv/~58 skada mot 684/~68, med elementfördel dödar den vanliga på ~9 s mot ~11 s). Admin: /valvduell och /valvhybrid startar testmatch direkt. Öppen värld v704/v705 orörd (spelaren −90 % mot vilda, bara valv mot valv), quest/dungeon/raid orörda, inga nya fullskärmspass.
+**Att veta:** Headless Chromium test.html-mock mobil liggande 844×390: kö→motståndarkort→valvduell mot bot (Attackera/Försvara/Special/Byt fungerar, spelaren oskadad och skadar 0, vinst +24 rankpoäng/XP/guld, förlust −18 på Lätt, svimmade återhämtade, rank round-trip via fixHero), hybridarena i Kolosseum (bottens monster spawnar, skadar och skadas — 449→202 liv på 5 s i centrumtest, eget monster 342→221, hybridvinst +24), öppen värld kontrollerad (−90 % spelarskada mot vild, full monstertträff), balansprov ovan. Skärmbilder granskade: duellpanel/rank, elementtabell, duell-HUD, hybrid-HUD. Inga sidfel, node --check OK. Riktig multiplayer/iPhone/handkontroll otestat — Robin testar: 🔮 → Duell & rankning → välj Valvduell/Hybridarena + svårighet → Starta matchen; admin /valvduell. Pages släpar vid push, ladda om om en minut. Fas 5 återstår.
+**Filer:** js/valvmonster.js, js/2-regler.js (rank i fixHero), js/10-v11.js (BUILD 709), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v708 · 2026-12-25 · Muse
 **Kategori:** Innehåll, Strid, UI

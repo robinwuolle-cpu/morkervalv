@@ -306,7 +306,14 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
   n.vmon.astral=[...new Set((Array.isArray(v.astral)?v.astral:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))];
   const lg=v.legacy&&typeof v.legacy==='object'?v.legacy:null;
   const ids=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))].slice(0,151);
-  n.vmon.legacy=lg?{dex:ids(lg.dex),seen:ids(lg.seen),team:ids(lg.team),box:ids(lg.box)}:null}
+  n.vmon.legacy=lg?{dex:ids(lg.dex),seen:ids(lg.seen),team:ids(lg.team),box:ids(lg.box)}:null;
+  /* Fas 4: duell/hybrid-rank (lokal, ej serververifierad) överlever omladdning */
+  {const rk=v.rank&&typeof v.rank==='object'?v.rank:{};
+   const one=o=>({pts:Math.max(0,Math.min(99999,num(o&&o.pts)|0)),
+    w:Math.max(0,num(o&&o.w)|0),l:Math.max(0,num(o&&o.l)|0)});
+   n.vmon.rank={d:one(rk.d),h:one(rk.h),
+    season:typeof rk.season==='string'?rk.season.slice(0,7):'',
+    best:typeof rk.best==='string'?rk.best.slice(0,24):''}}}
  if(!n.ach.length&&n.unl.length===0){}
  return n}
 function itemStat(it,k){let v=(it[k]||0)*(1+.08*(it.up||0))*(1+.12*(it.lp||0));if(it.so)for(const gk of it.so)if(GEMS[gk]&&GEMS[gk].k===k)v+=GEMS[gk].v;if(k==='def'&&it.en==='skydd')v*=1.1;return Math.round(v)}
