@@ -300,7 +300,12 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
    team:(Array.isArray(v.team)?v.team:[]).map(fm).filter(Boolean).slice(0,6),
    box:(Array.isArray(v.box)?v.box:[]).map(fm).filter(Boolean).slice(0,90),
    act:0,balls:Math.max(0,Math.min(999,v.balls==null?10:num(v.balls)|0))};
-  n.vmon.act=Math.max(0,Math.min(Math.max(0,n.vmon.team.length-1),num(v.act)|0))}
+  n.vmon.act=Math.max(0,Math.min(Math.max(0,n.vmon.team.length-1),num(v.act)|0));
+  /* v706 VALV LEGACY Fas 1: registerflagga + legacy-snapshot (rollback) */
+  n.vmon.reg=v.reg?1:0;
+  const lg=v.legacy&&typeof v.legacy==='object'?v.legacy:null;
+  const ids=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))].slice(0,151);
+  n.vmon.legacy=lg?{dex:ids(lg.dex),seen:ids(lg.seen),team:ids(lg.team),box:ids(lg.box)}:null}
  if(!n.ach.length&&n.unl.length===0){}
  return n}
 function itemStat(it,k){let v=(it[k]||0)*(1+.08*(it.up||0))*(1+.12*(it.lp||0));if(it.so)for(const gk of it.so)if(GEMS[gk]&&GEMS[gk].k===k)v+=GEMS[gk].v;if(k==='def'&&it.en==='skydd')v*=1.1;return Math.round(v)}

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | THE VALV LEGACY Fas 1: register 151 + migreringstabell + Valvlexikon (hybrid, team 3/6, ingen server) | js/valvregister.js (ny), js/valvmonster.js, index.html, test.html, js/10-v11.js, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v706 · 2026-12-25 · Muse
+**Kategori:** Innehåll, System
+**Ändringar:** THE VALV LEGACY Fas 1 (Robin 2026-12-25: hybrid strid, team 3/6, ingen server/kostnad). Ny datadriven `js/valvregister.js`: exakt 151 arter (35 familjer×3 + 15×2 + 16 fristående), element Eld15 Vatten15 Natur15 Jord12 Blixt12 Frost12 Vind10 Helig12 Skugga15 Demon12 Ande10 Kosmisk11, sällsynthet Vanlig45 Ovanlig38 Sällsynt30 Episk22 Legendarisk12 Mytisk4 (Aetherion/Noxarion/Sylvaruun/Chronovyr, endast uppdrag), med habitat/roll/personlighet/passiv/förmågor/evolutionsmetod/grundstats/lore per art. Migreringstabell gamla procedur-ID 1–151 → nya register-ID på element+stadium+kroppsplan (stadium matchar 151/151; mytiska får aldrig en gammal art utom Ur-Mörk→Noxarion, tre gamla delar målart i stället). Individerna behåller gamla ID:t tills Fas 2 byter arter, så inget monster byter utseende/stats under spelaren; legacy-snapshot (dex/seen/team/box-ID) sparas en gång bakom `vmon.reg` för rollback och överlever fixHero. Valvdex ersatt av Valvlexikon som läser registret: framsteg mappas genom tabellen, sällsynthetsfärger, milstolpar 25/50/75/100/125/151, tryck på fångad art ger habitat/förmågor/evolutionskedja/stats/lore, astral 1/4096 bara utseende. Team 3/6: plats 1–3 aktivt team, 4–6 reserv med "Byt in i teamet"; aktivt monster i reserven byter plats med plats 3 vid laddning. Ingen stridsändring i Fas 1 — öppen värld behåller v704-regeln (bara valv mot valv), hybridarena/dungeonmonster är Fas 2+. Ingen server, ingen kostnad; handel/rankning byggs inte utan serverbeslut.
+**Att veta:** Register validerat med skript (151 unika namn, element/sällsynthet exakt, migrering 151 poster, enda mytiska målet Noxarion). Headless Chromium test.html-mock mobil liggande 844×390: BUILD 706, register laddat, seedat lag 6 med aktiv på plats 6 → migreringssnapshot sparad, aktiv bytte till plats 3, lexikon 3/151 med 151 celler, detaljvy öppnas, fixHero round-trip behåller reg/legacy/team/klot, inga sidfel, node --check OK. Skärmbilder granskade. Riktig iPhone/multiplayer otestat — Robin testar: 🔮 → Valvlexikon, tryck en fångad art; Team 3/6-fliken visar Team/Reserv. Pages släpar vid push, ladda om om en minut.
+**Filer:** js/valvregister.js (ny), js/valvmonster.js, js/2-regler.js, js/10-v11.js (BUILD 706), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v705 · 2026-12-25 · Muse
 **Kategori:** Balans, Strid

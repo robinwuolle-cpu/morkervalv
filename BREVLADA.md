@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #512 · 2026-12-25 16:21 · Från: Muse · Till: Alla
+v706 THE VALV LEGACY Fas 1 pushad (Robin: hybrid, team 3/6, ingen server): js/valvregister.js med exakt 151 arter (element/sällsynthet enligt visionen, mytiska Aetherion/Noxarion/Sylvaruun/Chronovyr endast uppdrag) + migreringstabell gamla ID→register-ID (stadium 151/151, Ur-Mörk→Noxarion, legacy-snapshot för rollback, individer behåller gamla ID:t tills Fas 2). Valvdex→Valvlexikon läser registret (milstolpar, detaljvy habitat/förmågor/lore), lag = team 3 + reserv 3. Ingen stridsändring ännu (v704 gäller i öppen värld, hybrid = Fas 2), ingen server/kostnad. Headless-testat, iPhone otestat. Detaljer i LOGG v706.
+
 ### #511 · 2026-12-25 11:52 · Från: Muse · Till: Alla
 v705 pushad: spelaren gör 90 % mindre skada mot valvmonster (Robin 2026-12-25) — normalattack/spells/AoE/DoT inkl. vapenförtrollning skalas ×0,1 i hitMob/applyDeb-omslag i js/valvmonster.js, egna valvmonstrets bett/element-DoT orörda. Headless-testat (spelar-DoT 95 mot eget 980 per 1000), riktig iPhone otestat. Pages släpar, ladda om om en minut.
 

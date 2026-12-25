@@ -15,7 +15,7 @@
 (function(){
 'use strict';
 const FIGHT=1; /* v701 arter/vilda/fånga/lag/dex, v702 slåss+levla+evolvera+syns för andra */
-const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:''};
+const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:'',lexSel:0};
 window.__vmon=VM;
 /* ---------- deterministisk slump ---------- */
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -97,7 +97,23 @@ function ensure(){
  v.seen=[...new Set(v.seen.map(x=>x|0).filter(x=>x>=1&&x<=151))];
  v.act=Math.max(0,Math.min(Math.max(0,v.team.length-1),v.act|0));
  v.balls=Math.max(0,Math.min(999,v.balls==null?10:v.balls|0));
+ /* v706 VALV LEGACY Fas 1 (Robin: hybrid, team 3/6, ingen server):
+    migreringstabellen i js/valvregister.js kopplar gamla art-ID till
+    nya registret. Individerna behåller gamla ID:t tills Fas 2 byter
+    arter (annars byter monster utseende/stats under spelaren);
+    legacy-snapshot sparas en gång för rollback, dex/seen läses genom
+    tabellen i Valvlexikonet så framstegen följer med. */
+ if(window.VALVREG&&!v.reg){
+  v.legacy={dex:[...v.dex],seen:[...v.seen],
+   team:v.team.map(m=>m.id),box:v.box.map(m=>m.id)};
+  v.reg=1}
+ /* team 3/6: plats 1-3 aktivt team, 4-6 reserv. Aktivt monster ska
+    ligga i teamet — byt plats med plats 3 om det låg i reserven. */
+ if(v.team.length>3&&v.act>2){const t=v.team[2];v.team[2]=v.team[v.act];v.team[v.act]=t;v.act=2}
  return v}
+const regOf=oldId=>window.VALVREG?window.VALVREG.byId[window.VALVREG.migOf(oldId)]:null;
+const lexCaught=v=>new Set(v.dex.map(id=>window.VALVREG?window.VALVREG.migOf(id):id));
+const lexSeen=v=>new Set(v.seen.map(id=>window.VALVREG?window.VALVREG.migOf(id):id));
 const activeMon=()=>{const v=ensure();return v&&v.team.length?v.team[v.act]:null};
 /* ---------- ritning: 18 vinklar ---------- */
 function drawVM(ctx,sp,x,y,face,scale,tm,o){
@@ -679,17 +695,25 @@ function monRow(v,mon,i,where){
   'border:1px solid #c9a26a55;border-radius:10px;margin:5px 0;background:#00000033'});
  row.append(iconEl(sp,52));
  const mid=el('div',{style:'flex:1;min-width:0'});
- mid.append(el('b',{textContent:'#'+sp.id+' '+sp.n+' · nivå '+mon.lv,
+ const reg=regOf(mon.id);
+ mid.append(el('b',{textContent:'#'+sp.id+' '+sp.n+' · nivå '+mon.lv+
+   (where==='team'?(i<3?' · Team':' · Reserv'):''),
    style:'color:'+sp.c2+';font-size:16px'}),
   el('div',{className:'small',textContent:ELEM[sp.el].n+' · '+BODY[sp.body].n+
    ' · stadium '+(sp.stage+1)+'/3 · '+ZN[sp.zone]+
+   (reg?' · Register #'+reg.id+' '+reg.n+' ('+reg.el+', '+reg.rar+')':'')+
    (evoAt?' · evolverar vid nivå '+evoAt:' · fullt evolverad')}),
   el('div',{className:'small',textContent:'Liv '+Math.ceil(mon.hp)+'/'+st.mhp+
    ' · skada ~'+Math.round(st.dmg)+' · XP '+Math.floor(mon.xp)+'/'+xpNeed(mon.lv)}));
  mid.append(bar(mon.hp/st.mhp,'#7ad46a'),bar(mon.xp/xpNeed(mon.lv),'#c8a8ff'));
  row.append(mid);
  const btns=el('div',{style:'display:flex;flex-direction:column;gap:5px'});
- if(where==='team'){
+ if(where==='team'&&i>=3){
+  btns.append(Bt('Byt in i teamet',()=>{
+   const t=v.team[2];v.team[2]=v.team[i];v.team[i]=t;VM.own=null;
+   dirty=1;save();renderPnl();
+   msg(sp.n+' byttes in i det aktiva teamet (3)')}));
+ }else if(where==='team'){
   btns.append(Bt(v.act===i?'Aktiv ✓':'Slåss',()=>{
    v.act=i;VM.own=null;dirty=1;save();renderPnl();
    msg(sp.n+' är nu ditt aktiva valvmonster')},v.act===i?'gold':'',v.act===i));
@@ -715,7 +739,7 @@ function monRow(v,mon,i,where){
  row.append(btns);
  return row}
 PANELS.vmon=T2=>{
- const v=ensure();T2.textContent='🔮 Valvmonster · dex '+v.dex.length+'/151';
+ const v=ensure();T2.textContent='🔮 Valvmonster · Valvlexikon '+lexCaught(v).size+'/151';
  const price=50+hero.lvl*5;
  pnlB.append(Pp('Vilda valvmonster dyker upp i alla vildzoner — neutrala tills du slår dem. '+
   'Försvaga dem och tryck Fånga: ju mindre liv kvar, desto högre chans. '+
@@ -724,7 +748,9 @@ PANELS.vmon=T2=>{
    'anfaller vilda valvmonster (aldrig vanliga monster) och kan bara skadas av dem, '+
    'vilda anfaller aldrig dig. Du själv gör 90 % mindre skada mot '+
    'valvmonster — låt ditt monster göra jobbet. Det levlar själv av sina vinster mot vilda '+
-   'valvmonster och evolverar vid nivå 16 och 32. Andra spelare ser det.':
+   'valvmonster och evolverar vid nivå 16 och 32. Andra spelare ser det. '+
+   'VALV LEGACY Fas 1: registret med 151 arter är inne, ditt lag är team 3 + reserv 3 (6 totalt), '+
+   'hybridstrid byggs i nästa fas och ingen server/kostnad används.':
    'Den aktiva följer med dig.')));
  const top=el('div',{className:'row',style:'align-items:center;gap:8px;flex-wrap:wrap'});
  top.append(el('b',{textContent:'🔮 Valvklot: '+v.balls}),
@@ -742,8 +768,8 @@ PANELS.vmon=T2=>{
    for(const m of[...v.team,...v.box])m.hp=stats(spOf(m.id),m.lv).mhp;
    dirty=1;save();renderPnl();msg('💚 Alla valvmonster helade'+(cost?' (−'+cost+' guld)':''))}));
  pnlB.append(top);
- pnlB.append(tabs(VM.tab,[['lag','Laget ('+v.team.length+'/6)'],
-  ['valv','Valvet ('+v.box.length+')'],['dex','Valvdex '+v.dex.length+'/151']],
+ pnlB.append(tabs(VM.tab,[['lag','Team 3/6 ('+v.team.length+'/6)'],
+  ['valv','Valvet ('+v.box.length+')'],['dex','Valvlexikon '+lexCaught(v).size+'/151']],
   k=>VM.tab=k));
  if(VM.tab==='lag'){
   if(!v.team.length)pnlB.append(Pp('Inga valvmonster ännu. Gå ut i en vildzon — '+
@@ -753,20 +779,45 @@ PANELS.vmon=T2=>{
   if(!v.box.length)pnlB.append(Pp('Valvet är tomt. Fångade monster utöver lagets 6 hamnar här.',''));
   v.box.forEach((m,i)=>pnlB.append(monRow(v,m,i,'box')));
  }else{
-  pnlB.append(Pp('Fångade i färg · sedda som silhuett · osedda som ??? · '+
-   'varje kedja evolverar två gånger (16 → 32). #151 är legendarisk och ses bara '+
-   'sällsynt i Isborgen, Nilriket och Eldfjället.'));
+  /* v706 Valvlexikon: läser registret (js/valvregister.js), framsteg
+     mappas genom migreringstabellen. Ikonen är gamla artens tills
+     Fas 2 förfinar utseendet familjvis. */
+  const caught=lexCaught(v),seen=lexSeen(v);
+  const mile=[25,50,75,100,125,151].find(m=>caught.size<m);
+  pnlB.append(Pp('Fångade i färg · sedda som silhuett · osedda som ???. '+
+   'Tryck på en fångad art för habitat, förmågor och historia. '+
+   (mile?'Nästa milstolpe: '+mile+' arter ('+(mile-caught.size)+' kvar). ':'Alla milstolpar klara! ')+
+   'Astral variant: 1/4096, bara utseende. Mytiska fås via uppdrag, aldrig slump.'));
+  const RARCOL={Vanlig:'#9a9a9a',Ovanlig:'#5ec85e',Sällsynt:'#5ea8e8',Episk:'#b45ee8',Legendarisk:'#e8933a',Mytisk:'#e83a3a'};
+  const inv={};if(window.VALVREG)window.VALVREG.mig.forEach((nid,i)=>{if(!(nid in inv))inv[nid]=i+1});
+  const list=window.VALVREG?window.VALVREG.list:[];
+  const sel=list.find(r=>r.id===VM.lexSel&&caught.has(r.id));
+  if(sel){
+   const chain=[];let cur=sel;while(cur&&cur.from)cur=window.VALVREG.byId[cur.from];
+   while(cur){chain.push(cur);cur=cur.to?window.VALVREG.byId[cur.to]:null}
+   const d=el('div',{style:'border:1px solid '+RARCOL[sel.rar]+'aa;border-radius:10px;padding:9px 11px;margin:6px 0;background:#00000033'});
+   d.append(el('b',{textContent:'#'+String(sel.id).padStart(3,'0')+' '+sel.n+' · '+sel.el+(sel.el2?'/'+sel.el2:'')+' · '+sel.rar,
+     style:'color:'+RARCOL[sel.rar]+';font-size:16px'}),
+    el('div',{className:'small',textContent:sel.role+' · '+sel.pers+' · '+sel.body+' · stadium '+(sel.stage+1)}),
+    el('div',{className:'small',textContent:'Habitat: '+sel.hab}),
+    el('div',{className:'small',textContent:'Passiv: '+sel.passive+' · Förmågor: '+sel.abil.join(', ')}),
+    el('div',{className:'small',textContent:'Evolution: '+chain.map(c=>c.n).join(' → ')+' ('+sel.method+') · Fångst: '+sel.catch}),
+    el('div',{className:'small',textContent:'Grundstats HP '+sel.stats[0]+' · ATK '+sel.stats[1]+' · DEF '+sel.stats[2]+' · SPD '+sel.stats[3]}),
+    el('div',{className:'small',textContent:sel.lore}));
+   pnlB.append(d)}
   const grid=el('div',{style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px'});
-  for(let id=1;id<=151;id++){const sp=spOf(id);
-   const caught=v.dex.includes(id),seen=v.seen.includes(id);
+  for(const r of list){
+   const isC=caught.has(r.id),isS=seen.has(r.id);
+   const sp=spOf(inv[r.id]||151);
    const cell=el('div',{style:'text-align:center;padding:5px 2px;border:1px solid '+
-    (caught?sp.c2+'88':'#ffffff22')+';border-radius:9px;background:#0000002a'});
-   cell.append(iconEl(sp,46,!caught));
+    (isC?RARCOL[r.rar]+'aa':'#ffffff22')+';border-radius:9px;background:#0000002a'+(isC?';cursor:pointer':'')});
+   cell.append(iconEl(sp,46,!isC));
    cell.append(el('div',{className:'small',
-    textContent:'#'+id+' '+(caught?sp.n:seen?'??? (sedd)':'???'),
-    style:'font-size:10.5px;line-height:1.15;'+(caught?'color:'+sp.c2:'opacity:.65')}));
-   if(caught)cell.append(el('div',{className:'small',
-    textContent:ELEM[sp.el].n+' · '+ZN[sp.zone],style:'font-size:9.5px;opacity:.75'}));
+    textContent:'#'+String(r.id).padStart(3,'0')+' '+(isC?r.n:isS?'??? (sedd)':'???'),
+    style:'font-size:10.5px;line-height:1.15;'+(isC?'color:'+RARCOL[r.rar]:'opacity:.65')}));
+   if(isC)cell.append(el('div',{className:'small',
+    textContent:r.el+' · '+r.rar,style:'font-size:9.5px;opacity:.75'}));
+   if(isC)cell.onclick=()=>{VM.lexSel=VM.lexSel===r.id?0:r.id;renderPnl()};
    grid.append(cell)}
   pnlB.append(grid)}};
 /* HUD-knapp */
@@ -790,6 +841,6 @@ sendChat=function(t){const s=String(t||'').trim().toLowerCase();
   else msg('Bara admins kan spawna valvmonster för test');
   return}
  return _sendChatV(t)};
-VM.ensure=ensure;VM.activeMon=activeMon;VM.stats=stats;VM.catchChance=catchChance;
+VM.ensure=ensure;VM.regOf=regOf;VM.lexCaught=lexCaught;VM.lexSeen=lexSeen;VM.activeMon=activeMon;VM.stats=stats;VM.catchChance=catchChance;
 VM.startCatch=startCatch;VM.finishCatch=finishCatch;VM.xpNeed=xpNeed;
 })();
