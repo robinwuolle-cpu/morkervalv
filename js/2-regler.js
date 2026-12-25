@@ -294,7 +294,7 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
    rd:String(pv.rd||'').slice(0,10)}}
  /* v701: valvmonster (151 arter) — dex/sedda/lag/valv/aktiv/klot överlever omladdning */
  {const v=h.vmon&&typeof h.vmon==='object'?h.vmon:{};
-  const fm=m=>m&&typeof m==='object'&&m.id>=1&&m.id<=151?{id:m.id|0,lv:Math.max(1,Math.min(60,num(m.lv,1)|0)),xp:Math.max(0,num(m.xp)),hp:Math.max(0,num(m.hp)),...(m.astral?{astral:1}:{})}:null; /* Fas 3 astral */
+  const fm=m=>m&&typeof m==='object'&&m.id>=1&&m.id<=151?{id:m.id|0,lv:Math.max(1,Math.min(60,num(m.lv,1)|0)),xp:Math.max(0,num(m.xp)),hp:Math.max(0,num(m.hp)),bond:Math.max(0,Math.min(999,num(m.bond)|0)),...(m.astral?{astral:1}:{}),...([45,118,150,151].includes(num(m.reg)|0)?{reg:num(m.reg)|0}:{})}:null; /* Fas 3 astral, Fas 5 vänskap+mytisk reg */
   n.vmon={dex:[...new Set((Array.isArray(v.dex)?v.dex:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))],
    seen:[...new Set((Array.isArray(v.seen)?v.seen:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))],
    team:(Array.isArray(v.team)?v.team:[]).map(fm).filter(Boolean).slice(0,6),
@@ -307,6 +307,15 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
   const lg=v.legacy&&typeof v.legacy==='object'?v.legacy:null;
   const ids=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))].slice(0,151);
   n.vmon.legacy=lg?{dex:ids(lg.dex),seen:ids(lg.seen),team:ids(lg.team),box:ids(lg.box)}:null;
+  /* Fas 5 endgame: elementstenar/prestationer/titel/mytiska prövningar */
+  n.vmon.stones=Math.max(0,Math.min(999,num(v.stones)|0));
+  n.vmon.mile=[...new Set((Array.isArray(v.mile)?v.mile:[]).map(x=>num(x)|0).filter(x=>[25,50,75,100,125,151].includes(x)))];
+  n.vmon.title=typeof v.title==='string'?v.title.slice(0,48):'';
+  n.vmon.mythDex=[...new Set((Array.isArray(v.mythDex)?v.mythDex:[]).map(x=>num(x)|0).filter(x=>[45,118,150,151].includes(x)))];
+  n.vmon.mythSeen=[...new Set((Array.isArray(v.mythSeen)?v.mythSeen:[]).map(x=>num(x)|0).filter(x=>[45,118,150,151].includes(x)))];
+  {const my=v.myth&&typeof v.myth==='object'?v.myth:{};n.vmon.myth={};
+   for(const k of[45,118,150,151]){const o=my[k];
+    if(o&&typeof o==='object')n.vmon.myth[k]={g:o.g?1:0,done:o.done?1:0}}}
   /* Fas 4: duell/hybrid-rank (lokal, ej serververifierad) överlever omladdning */
   {const rk=v.rank&&typeof v.rank==='object'?v.rank:{};
    const one=o=>({pts:Math.max(0,Math.min(99999,num(o&&o.pts)|0)),

@@ -91,10 +91,15 @@ function ensure(){
  let v=hero.vmon;
  if(!v||typeof v!=='object')v=hero.vmon={dex:[],seen:[],team:[],box:[],act:0,balls:10};
  for(const k of['dex','seen','team','box'])if(!Array.isArray(v[k]))v[k]=[];
- const fixMon=m=>m&&typeof m==='object'&&m.id>=1&&m.id<=151
-  ?{id:m.id|0,lv:Math.max(1,Math.min(60,m.lv|0||1)),xp:Math.max(0,+m.xp||0),
-    hp:Math.max(0,Math.min(stats(spOf(m.id),Math.max(1,Math.min(60,m.lv|0||1))).mhp,+m.hp||0)),
-    ...(m.astral?{astral:1}:{})}:null; /* Fas 3: astral följer individen */
+ const fixMon=m=>{if(!m||typeof m!=='object'||!(m.id>=1&&m.id<=151))return null;
+  const lv=Math.max(1,Math.min(60,m.lv|0||1));
+  const reg=[45,118,150,151].includes(m.reg|0)?m.reg|0:0; /* Fas 5: mytisk identitet */
+  const rr=reg&&window.VALVREG?window.VALVREG.byId[reg]:null;
+  const mhp=rr?Math.round((18+rr.stats[0]*.62)*(1+.34*(lv-1))):stats(spOf(m.id),lv).mhp;
+  return{id:m.id|0,lv,xp:Math.max(0,+m.xp||0),
+   hp:Math.max(0,Math.min(mhp,+m.hp||0)),
+   bond:Math.max(0,Math.min(999,m.bond|0)), /* Fas 5 vänskap */
+   ...(m.astral?{astral:1}:{}),...(reg?{reg}:{})}};
  v.team=v.team.map(fixMon).filter(Boolean).slice(0,6);
  v.box=v.box.map(fixMon).filter(Boolean).slice(0,90);
  v.dex=[...new Set(v.dex.map(x=>x|0).filter(x=>x>=1&&x<=151))];
@@ -102,6 +107,21 @@ function ensure(){
  v.act=Math.max(0,Math.min(Math.max(0,v.team.length-1),v.act|0));
  v.balls=Math.max(0,Math.min(999,v.balls==null?10:v.balls|0));
  v.sig2=Math.max(0,Math.min(999,v.sig2|0)); /* starka Valvsigill (Fas 2) */
+ /* Fas 5 endgame: elementstenar, samlingsprestationer, titel,
+    mytiska prövningar (steg per register-ID) — allt på hjälten,
+    ingen server. mythDex/mythSeen = mytiska i lexikonet (de har
+    inget gammalt art-ID utom Noxarion=151). */
+ v.stones=Math.max(0,Math.min(999,v.stones|0));
+ v.mile=[...new Set((Array.isArray(v.mile)?v.mile:[]).map(x=>x|0)
+  .filter(x=>[25,50,75,100,125,151].includes(x)))];
+ v.title=typeof v.title==='string'?v.title.slice(0,48):'';
+ v.mythDex=[...new Set((Array.isArray(v.mythDex)?v.mythDex:[]).map(x=>x|0)
+  .filter(x=>[45,118,150,151].includes(x)))];
+ v.mythSeen=[...new Set((Array.isArray(v.mythSeen)?v.mythSeen:[]).map(x=>x|0)
+  .filter(x=>[45,118,150,151].includes(x)))];
+ {const my=v.myth&&typeof v.myth==='object'?v.myth:{};v.myth={};
+  for(const k of[45,118,150,151]){const o=my[k];
+   if(o&&typeof o==='object')v.myth[k]={g:o.g?1:0,done:o.done?1:0}}}
  v.astral=[...new Set((Array.isArray(v.astral)?v.astral:[]).map(x=>x|0).filter(x=>x>=1&&x<=151))]; /* register-ID med fångad astral */
  /* Fas 4 rankning: sparas på hjälten (hero.vmon.rank), lokal och EJ
     serververifierad (ingen server/kostnad per Robin) — kosmetisk. */
@@ -134,8 +154,10 @@ function ensure(){
  if(v.team.length>3&&v.act>2){const t=v.team[2];v.team[2]=v.team[v.act];v.team[v.act]=t;v.act=2}
  return v}
 const regOf=oldId=>window.VALVREG?window.VALVREG.byId[window.VALVREG.migOf(oldId)]:null;
-const lexCaught=v=>new Set(v.dex.map(id=>window.VALVREG?window.VALVREG.migOf(id):id));
-const lexSeen=v=>new Set(v.seen.map(id=>window.VALVREG?window.VALVREG.migOf(id):id));
+const lexCaught=v=>{const s=new Set(v.dex.map(id=>window.VALVREG?window.VALVREG.migOf(id):id));
+ for(const id of(v.mythDex||[]))s.add(id);return s}; /* Fas 5: mytiska räknas */
+const lexSeen=v=>{const s=new Set(v.seen.map(id=>window.VALVREG?window.VALVREG.migOf(id):id));
+ for(const id of(v.mythSeen||[]))s.add(id);return s};
 const activeMon=()=>{const v=ensure();return v&&v.team.length?v.team[v.act]:null};
 /* v707 VALV LEGACY Fas 2 (Robin: hybrid, team 3/6, ingen server):
    20 kompletta prototyparter ur registret — de 6 exempelfamiljerna
@@ -253,6 +275,199 @@ VM.balanceProbe=function(){
   elemVanMotLeg:em,elemLegMotVan:em2,
   ttkVanDödarLeg:+ttk(vn,ln,em).toFixed(1),ttkLegDödarVan:+ttk(ln,vn,em2).toFixed(1),
   råStyrkaVan:stats(spOf(vo),lv),råStyrkaLeg:stats(spOf(lo),lv)}};
+
+/* ================= Fas 5: endgame =================
+   Robin: "Kör alla faserna", ingen server/kostnad. Mytiska fås
+   ENDAST via var sin prövning (lexikon + elementteam + besegra
+   väktare i rätt zon med ditt valvmonster) — aldrig slump, en per
+   hjälte åt gången, garanterad fångst med sigill efter prövningen.
+   Auktionshus/handel med serververifiering byggs INTE (kräver
+   serverbeslut) — sägs ärligt i Endgame-fliken. Tre av de mytiska
+   saknar gammalt art-ID: individen bär reg (register-ID) och id är
+   bara visuell proxy (kroppsplan/färger); namn/stats/element läses
+   alltid via regOfMon/dispNameMon/statsMon. Noxarion = gamla 151. */
+const MYTH_PROXY={45:3,118:151,150:51,151:132};
+const regOfMon=mon=>mon?(mon.reg&&window.VALVREG?window.VALVREG.byId[mon.reg]
+ :regOf(mon.id)):null;
+const dispNameMon=mon=>{const r=regOfMon(mon);return r?r.n:dispName(mon.id)};
+const elOfMon=mon=>{const r=regOfMon(mon);
+ return r?(REGEL[r.el]||spOf(mon.id).el):elOf(mon.id)};
+function statsMon(mon){const r=regOfMon(mon);
+ if(r)return{mhp:Math.round((18+r.stats[0]*.62)*(1+.34*(mon.lv-1))),
+  dmg:(3.4+r.stats[1]*.075)*(1+.23*(mon.lv-1))};
+ return stats(spOf(mon.id),mon.lv)}
+function normStatsMon(mon,lv){const r=regOfMon(mon);
+ if(!r)return normStats(mon.id,lv);
+ return{mhp:Math.round((18+normStat(r.stats[0])*.62)*(1+.34*(lv-1))),
+  dmg:(3.4+normStat(r.stats[1])*.075)*(1+.23*(lv-1)),
+  def:normStat(r.stats[2])}}
+const regOfMob=m=>m&&m.vreg&&window.VALVREG?window.VALVREG.byId[m.vreg]
+ :regOf(m.vmon);
+const dispNameMob=m=>{const r=regOfMob(m);return r?r.n:dispName(m.vmon)};
+const MYTH={
+ 45:{zones:['aska','trask'],lex:50,els:['Natur','Ande'],lv:35,
+  guard:'Urskogens väktare',guardEl:'Natur',
+  text:'Sylvaruun vakar över urskogen. Visa att du känner världen '+
+   '(50 arter i lexikonet), ta med ett Natur- eller Andemonster '+
+   'nivå 35+ och besegra Urskogens väktare i Glödängarna eller '+
+   'Dimmyren — med ditt valvmonster, valv mot valv.'},
+ 118:{zones:['borg','helv','trask'],lex:75,els:['Skugga','Demon'],lv:40,
+  guard:'Avgrundens väktare',guardEl:'Skugga',night:1,
+  text:'Noxarion stiger bara i mörker. 75 arter i lexikonet, ett '+
+   'Skugga- eller Demonmonster nivå 40+, och besegra Avgrundens '+
+   'väktare på natten i Isborgen, Brandgapet eller Dimmyren.'},
+ 150:{zones:['himmel','egypt'],lex:100,els:['Kosmisk','Helig'],lv:45,
+  guard:'Stjärnornas väktare',guardEl:'Kosmisk',
+  text:'Aetherion hör stjärnorna. 100 arter i lexikonet, ett '+
+   'Kosmisk- eller Heligmonster nivå 45+, och besegra Stjärnornas '+
+   'väktare på Molntopparna eller i Nilriket.'},
+ 151:{zones:['himmel'],lex:125,els:['Kosmisk','Blixt'],lv:50,
+  guard:'Tidens väktare',guardEl:'Kosmisk',
+  text:'Chronovyr vaktar tiden själv. 125 arter i lexikonet, ett '+
+   'Kosmisk- eller Blixtmonster nivå 50+, och besegra Tidens '+
+   'väktare på Molntopparna.'}};
+function mythOwned(v,regId){return[...v.team,...v.box].some(m=>
+ m.reg===regId||(regId===118&&m.id===151&&!m.reg))}
+function mythReq(v,regId){const t=MYTH[regId],r=window.VALVREG.byId[regId];
+ const caught=lexCaught(v).size;
+ const teamOk=v.team.slice(0,3).some(m=>{const mr=regOfMon(m);
+  return mr&&m.lv>=t.lv&&(t.els.includes(mr.el)||t.els.includes(mr.el2))});
+ const zoneOk=!!(Z&&t.zones.includes(Z.z));
+ const nightOk=!t.night||(typeof isNight==='function'&&isNight())||
+  (VM.event&&VM.event.k==='blod'&&VM.event.z===(Z&&Z.z));
+ return[{ok:caught>=t.lex,text:'Lexikon: '+caught+'/'+t.lex+' arter'},
+  {ok:teamOk,text:'I teamet: '+t.els.join('/')+'-monster nivå '+t.lv+'+'},
+  {ok:zoneOk,text:'Plats: '+t.zones.map(z=>ZN[z]).join(' eller ')},
+  ...(t.night?[{ok:nightOk,text:'Tid: natt (eller blodmåne här)'}]:[]),
+  {ok:!!(v.myth[regId]&&v.myth[regId].g),
+   text:'Besegra '+t.guard+' med ditt valvmonster'}]}
+function mythSpawnTrial(regId){
+ const r=window.VALVREG.byId[regId];
+ const m=spawnWild(MYTH_PROXY[regId],true,
+  {vreg:regId,vmythTrial:regId,lv:50,admin:1});
+ if(m){m.rare='🌟 '+r.n+' (mytisk prövning)';m.aggro=0;
+  msg('🌟 '+r.n+' visar sig! Fånga den med ett Valvsigill — efter '+
+   'prövningen är bandet garanterat (100 %).')}
+ return m}
+function mythStartGuard(regId){
+ const v=ensure();if(!v)return;
+ const t=MYTH[regId],r=window.VALVREG.byId[regId];
+ if(mythOwned(v,regId)){msg('Du har redan '+r.n+' — en mytisk per hjälte');return}
+ const req=mythReq(v,regId);
+ const pre=req.slice(0,-1);
+ if(pre.some(x=>!x.ok)){msg('Prövningen är inte redo: '+
+  pre.filter(x=>!x.ok).map(x=>x.text).join(' · '));return}
+ if(wildMons().some(m=>m.vguard===regId)){
+  msg(t.guard+' är redan här — låt ditt valvmonster slåss!');return}
+ /* väktare: legendarisk/episk art i rätt element, stark men
+    besegbar med team i prövningens nivå */
+ const pool=window.VALVREG.list.filter(x=>!x.mythic&&x.stage===2&&
+  (x.el===t.guardEl||x.el2===t.guardEl)&&oldInv(x.id));
+ pool.sort((a,b)=>(b.rar==='Legendarisk')-(a.rar==='Legendarisk'));
+ const g=pool[0];if(!g){msg('Ingen väktare hittades');return}
+ const lv=Math.min(60,Math.max(t.lv+8,teamAvgLv()+5));
+ const m=spawnWild(oldInv(g.id),true,{lv,admin:1});
+ if(!m){msg('Väktaren kunde inte kallas fram här — flytta dig lite');return}
+ m.vguard=regId;m.aggro=1;m.mhp=Math.round(m.mhp*2.2);m.hp=m.mhp;
+ m.dmg*=1.25;m.rare='⚔️ '+t.guard+' ('+g.n+' nv '+lv+')';
+ closePnl();
+ msg('⚔️ '+t.guard+' ('+g.n+' nivå '+lv+') anfaller ditt valvmonster! '+
+  'Besegra den valv mot valv — du själv gör −90 % som vanligt.')}
+function mythRecall(regId){
+ const v=ensure();if(!v)return;
+ const r=window.VALVREG.byId[regId];
+ if(mythOwned(v,regId)){msg('Du har redan '+r.n);return}
+ if(!(v.myth[regId]&&v.myth[regId].g)){
+  msg('Klara prövningen först (besegra '+MYTH[regId].guard+')');return}
+ closePnl();mythSpawnTrial(regId)}
+/* ---------- samlingsprestationer ---------- */
+const MILE=[[25,500,5,0,0,'Valvspanare'],[50,1500,0,5,0,'Valvsamlare'],
+ [75,3000,0,5,1,'Valvmästare'],[100,6000,0,10,1,'Valvets väktare'],
+ [125,12000,0,10,2,'Valvlegendens arvtagare'],
+ [151,25000,0,20,3,'🌟 Valvets fullbordare']];
+function checkMilestones(){
+ const v=ensure();if(!v)return[];
+ const n=lexCaught(v).size,got=[];
+ for(const[at,gold,sig,sig2,stones,title]of MILE){
+  if(n<at||v.mile.includes(at))continue;
+  v.mile.push(at);hero.gold+=gold;v.balls+=sig;v.sig2+=sig2;
+  v.stones+=stones;v.title=title;got.push(at);
+  msg('🏆 Samlingsprestation: '+at+'/151 arter! Titel: '+title+
+   ' · +'+gold+' guld'+(sig?' · +'+sig+' sigill':'')+
+   (sig2?' · +'+sig2+' starka sigill':'')+
+   (stones?' · +'+stones+' elementsten':'')+
+   (at===151?' · KOMPLETT LEXIKON! 🌟':''))}
+ if(got.length){dirty=1;save()}
+ return got}
+/* ---------- vänskap + avancerade evolutioner ---------- */
+const bondHearts=b=>Math.min(5,Math.floor((b||0)/20));
+const bondName=b=>b>=100?'Själfrände':b>=60?'Nära vän':b>=30?'Vän'
+ :b>=10?'Nyfiken':'Främling';
+function bondGain(mon,n,why){
+ if(!mon)return;const before=mon.bond||0;
+ mon.bond=Math.min(999,before+(VM.event&&VM.event.k==='ande'&&
+  VM.event.z===(Z&&Z.z)?n*2:n));dirty=1;
+ if(bondHearts(mon.bond)>bondHearts(before))
+  msg('💛 '+dispNameMon(mon)+' litar mer på dig ('+
+   '♥'.repeat(bondHearts(mon.bond))+' '+bondName(mon.bond)+')');
+ tryEvolve(mon)}
+function evoInfo(mon){
+ const r=regOfMon(mon);if(!r||!r.to)return null;
+ const to=window.VALVREG.byId[r.to];
+ const lvAt=r.stage===0?(/24/.test(r.method)?24:16):32;
+ const ways=[{k:'level',ok:mon.lv>=lvAt,
+  text:'Nivå '+lvAt+' (nu '+mon.lv+')'}];
+ if(/vänskap/.test(r.method))ways.push({k:'bond',
+  ok:mon.lv>=24&&(mon.bond||0)>=60,
+  text:'Vänskap: nivå 24 + ♥♥♥ (vänskap '+(mon.bond||0)+'/60, nu nivå '+mon.lv+')'});
+ if(/elementsten/.test(r.method))ways.push({k:'stone',
+  ok:mon.lv>=20,text:'Elementsten från nivå 20 (nu '+mon.lv+')'});
+ if(/plats/.test(r.method)){
+  const zoneOk=!!(Z&&ZPOOL[Z.z]&&(ZPOOL[Z.z].includes(r.el)||
+   (r.el2&&ZPOOL[Z.z].includes(r.el2))));
+  const night=typeof isNight==='function'&&isNight();
+  ways.push({k:'place',ok:mon.lv>=18&&zoneOk&&night,
+   text:'Plats/tid: nivå 18+ i '+r.el+'-zon på natten (nu nivå '+
+    mon.lv+(zoneOk?', rätt zon':', fel zon')+(night?', natt':', dag')+')'})}
+ return{to,ways,method:r.method}}
+function tryEvolve(mon,why){
+ const info=evoInfo(mon);if(!info)return false;
+ const way=why?info.ways.find(w=>w.k===why&&w.ok)
+  :info.ways.find(w=>w.k!=='stone'&&w.ok);
+ if(!way)return false;
+ const oldN=dispNameMon(mon),nsId=oldInv(info.to.id);
+ if(!nsId)return false;
+ mon.id=nsId;delete mon.reg;
+ mon.hp=statsMon(mon).mhp;
+ const v=ensure();
+ if(v&&!v.dex.includes(nsId))v.dex.push(nsId);
+ if(v&&mon.astral&&!v.astral.includes(info.to.id))v.astral.push(info.to.id);
+ if(VM.own&&VM.own.id!==mon.id)VM.own=null;
+ const whyText={level:'nivå',bond:'vänskap 💛',stone:'elementsten 💎',
+  place:'plats & natt 🌙'}[way.k]||way.k;
+ msg('✨ '+oldN+' evolverade till '+info.to.n+' ('+whyText+')!');
+ if(VM.own)pop(VM.own.x,VM.own.y-104,'✨ '+info.to.n+'!','#c8a8ff');
+ try{snd('lvl')}catch(e){}
+ cntAdd('vmonEvo');dirty=1;save();checkMilestones();
+ return true}
+function useStone(mon){
+ const v=ensure();if(!v)return;
+ const info=evoInfo(mon);
+ if(!info||!info.ways.some(w=>w.k==='stone')){
+  msg(dispNameMon(mon)+' evolverar inte med elementsten');return}
+ if(mon.lv<20){msg('Elementsten kräver nivå 20 (nu '+mon.lv+')');return}
+ if(v.stones<1){msg('Inga elementstenar — köp i Endgame-fliken eller '+
+  'besegra en raid-/dungeonboss (drop)');return}
+ if(tryEvolve(mon,'stone')){v.stones--;dirty=1;save();
+  if(pnlK==='vmon')renderPnl()}}
+VM.MYTH=MYTH;VM.mythReq=mythReq;VM.mythOwned=mythOwned;
+VM.mythStartGuard=mythStartGuard;VM.mythRecall=mythRecall;
+VM.mythSpawnTrial=mythSpawnTrial;VM.checkMilestones=checkMilestones;
+VM.MILE=MILE;VM.bondGain=bondGain;VM.evoInfo=evoInfo;
+VM.tryEvolve=tryEvolve;VM.useStone=useStone;VM.regOfMon=regOfMon;
+VM.dispNameMon=dispNameMon;VM.statsMon=statsMon;
+VM.normStatsMon=normStatsMon;VM.bondName=bondName;
+VM.bondHearts=bondHearts;
 /* ---------- ritning: 18 vinklar ---------- */
 function drawVM(ctx,sp,x,y,face,scale,tm,o){
  o=o||{};const step=Math.PI/9,f=Math.round(face/step)*step;
@@ -538,7 +753,10 @@ function spawnWild(forceId,near,opts){
  const zone=Z.z;if(!ZLV[zone]&&!forceId)return null;
  const sp=forceId?spOf(forceId):pickSpecies(zone);
  if(!sp)return null;
- {const r=regOf(sp.id);if(r&&r.mythic&&!(opts&&opts.admin))return null} /* mytisk: aldrig slump */
+ {const r=(opts&&opts.vreg&&window.VALVREG)?window.VALVREG.byId[opts.vreg]
+   :regOf(sp.id);
+  if(r&&r.mythic&&!(opts&&(opts.admin||opts.vmythTrial)))return null}
+ /* mytisk: aldrig slump — endast prövning/admin-test (Fas 5) */
  const hab=habitatOf(sp),green=zone==='aska'||zone==='trask';
  const posHab=(x,y)=>hab==='vatten'?(nearWaterAt(x,y,2)||nearFishAt(x,y))
   :hab==='eld'?!nearWaterAt(x,y,2)
@@ -554,23 +772,31 @@ function spawnWild(forceId,near,opts){
   if(hab==='vatten'&&!forceId)return null;
   if(!fok)return null;x=fx;y=fy}
  const zr=ZLV[zone]||[1,60];
- const lv=sp.leg?60:Math.max(zr[0],Math.min(zr[1],
+ const lv=(opts&&opts.lv)?opts.lv:sp.leg?60:Math.max(zr[0],Math.min(zr[1],
   Math.round(lvAt(x,y)+(Math.random()*5-2)+(sp.stage===2?3:sp.stage===1?1:0))));
  const m=mkMobFrom(BODY[sp.body].t,lv,x,y,{local:1});
- const st=stats(sp,lv);
+ const vr=(opts&&opts.vreg&&window.VALVREG)?window.VALVREG.byId[opts.vreg]:null;
+ const st=vr?{mhp:Math.round((18+vr.stats[0]*.62)*(1+.34*(lv-1))),
+  dmg:(3.4+vr.stats[1]*.075)*(1+.23*(lv-1))}:stats(sp,lv);
  /* Fas 3 astral: 1/4096 vid giltigt möte (admin kan tvinga via opts) */
  m.astral=(opts&&opts.astral)||VM.forceAstral?1:(Math.random()<1/4096?1:0);
  if(VM.forceAstral)VM.forceAstral=0;
- m.vmon=sp.id;m.rare=(m.astral?'✦ ':'')+dispName(sp.id);
+ m.vmon=sp.id;
+ if(opts&&opts.vreg)m.vreg=opts.vreg;
+ if(opts&&opts.vmythTrial)m.vmythTrial=opts.vmythTrial;
+ m.rare=(m.astral?'✦ ':'')+(vr?vr.n:dispName(sp.id));
  m.el=sp.stage===2?1:0;m.intro=1;m.aggro=0;
  m.mhp=st.mhp;m.hp=st.mhp;m.dmg=st.dmg;m.sp=spdOf(sp.id);m.r=sp.r;
  m.xp=Math.round(6+lv*2.2*(1+sp.stage*.5));m.vface=Math.random()*6.283;
  m.vborn=performance.now();m.tint=sp.c1;m.hx=x;m.hy=y;
  mobs.push(m);
- const v=ensure();if(v&&!v.seen.includes(sp.id)){v.seen.push(sp.id);dirty=1}
+ const v=ensure();
+ if(v&&vr&&vr.mythic){if(!v.mythSeen.includes(vr.id)){v.mythSeen.push(vr.id);dirty=1}}
+ else if(v&&!v.seen.includes(sp.id)){v.seen.push(sp.id);dirty=1}
  return m}
 VM.spawnWild=spawnWild;
-const catchChance=m=>{const sp=spOf(m.vmon),r=regOf(m.vmon);
+const catchChance=m=>{const sp=spOf(m.vmon),r=regOfMob(m);
+ if(r&&r.mythic)return m.vmythTrial?1:0; /* Fas 5: endast prövning, då garanterad */
  /* sigillfångst (Fas 2): sällsynthet, status på monstret och
     sigillets kvalitet påverkar chansen, utöver liv/nivå. */
  let base=sp.leg?.06:sp.stage===0?.55:sp.stage===1?.36:.2;
@@ -598,26 +824,30 @@ function finishCatch(){
   fxAdd({k:'ring',x:m.x,y:m.y,r:80,c:sp.c2,t:.7,m:.7});
   fxAdd({k:'pillar',x:m.x,y:m.y,t:1.1,m:1.1});
   try{snd('lvl')}catch(e){}
-  const mon={id:sp.id,lv:m.lv,xp:0,hp:Math.max(1,Math.round(stats(sp,m.lv).mhp*(m.hp/m.mhp))),
-   ...(m.astral?{astral:1}:{})};
-  if(!v.dex.includes(sp.id))v.dex.push(sp.id);
-  if(m.astral){const r=regOf(sp.id);if(r&&!v.astral.includes(r.id))v.astral.push(r.id)}
+  const mr=regOfMob(m);
+  const mon={id:sp.id,lv:m.lv,xp:0,bond:10,
+   hp:Math.max(1,Math.round(statsMon({id:sp.id,lv:m.lv,reg:m.vreg}).mhp*(m.hp/m.mhp))),
+   ...(m.astral?{astral:1}:{}),...(m.vreg?{reg:m.vreg}:{})};
+  if(mr&&mr.mythic){if(!v.mythDex.includes(mr.id))v.mythDex.push(mr.id);
+   v.myth[mr.id]={g:1,done:1}}
+  else if(!v.dex.includes(sp.id))v.dex.push(sp.id);
+  if(m.astral){const r=mr||regOf(sp.id);if(r&&!v.astral.includes(r.id))v.astral.push(r.id)}
   let where;
   if(v.team.length<6){v.team.push(mon);where='laget ('+v.team.length+'/6)';
    if(v.team.length===1)v.act=0}
   else if(v.box.length<90){v.box.push(mon);where='valvet'}
   else where='dexet (lag+valv fulla — släpp någon)';
-  msg('🎉 Du fångade '+(m.astral?'✦ ASTRAL ':'')+dispName(sp.id)+' nivå '+m.lv+'! Den bor nu i '+where+
-      '. Dex: '+v.dex.length+'/151');
-  pop(m.x,m.y-84,dispName(sp.id)+' fångad!','#ffd34d');
-  cntAdd('vmonCatch');dirty=1;save();
+  msg('🎉 Du fångade '+(m.astral?'✦ ASTRAL ':'')+dispNameMob(m)+' nivå '+m.lv+'! Den bor nu i '+where+
+      '. Lexikon: '+lexCaught(v).size+'/151');
+  pop(m.x,m.y-84,dispNameMob(m)+' fångad!','#ffd34d');
+  cntAdd('vmonCatch');dirty=1;save();checkMilestones();
   if(FIGHT&&!VM.own)VM.own=null;
  }else{
   pop(m.x,m.y-84,'Slet sig loss!','#ff8a6a');
   try{snd('hurt')}catch(e){}
   if(Math.random()<.25){fxAdd({k:'puff',x:m.x,y:m.y,c:sp.c1,t:.6,m:.6});
    m.dead=1;m.rewarded=1;msg(dispName(sp.id)+' flydde!')}
-  else{m.aggro=1;msg(dispName(sp.id)+' slet sig loss'+(VM.own?' och anfaller ditt valvmonster!':'!'))}
+  else{m.aggro=1;msg(dispNameMob(m)+' slet sig loss'+(VM.own?' och anfaller ditt valvmonster!':'!'))}
   dirty=1}}
 /* Robin 2026-12-25: spelaren gör 90 % mindre skada mot valvmonster,
    så striden blir valvmonster mot valvmonster. Gäller allt spelaren
@@ -697,7 +927,7 @@ findAct=function(){
    if(d<bd){bd=d;best=m}}
   if(best){const sp=spOf(best.vmon),v=ensure();
    return{k:'vmcatch',show:1,
-    l:'Fånga '+dispName(best.vmon)+' · nv '+best.lv+' · '+Math.round(catchChance(best)*100)+'% · '+(VM.useStrong&&v&&v.sig2>0?'✦':'')+'🔮'+(v?(VM.useStrong?v.sig2:v.balls):0),
+    l:'Fånga '+dispNameMob(best)+' · nv '+best.lv+' · '+Math.round(catchChance(best)*100)+'% · '+(VM.useStrong&&v&&v.sig2>0?'✦':'')+'🔮'+(v?(VM.useStrong?v.sig2:v.balls):0),
     f:()=>startCatch(best)}}}
  return _findActV()};
 const _doActV=doAct;
@@ -715,9 +945,38 @@ kill=function(m){
  try{if(was&&hero&&m&&!m.vmonOwn){
    if(!m.vduel&&Math.random()<.08){const v=ensure();if(v){v.balls++;dirty=1;
     pop(P.x,P.y-84,'+1 Valvsigill 🔮','#c8a8ff')}}
+   /* Fas 5 mytisk prövning: väktaren måste falla för ditt monster */
+   if(m.vguard&&m._vmHit&&performance.now()-m._vmHit<30000){
+    const v=ensure(),regId=m.vguard;
+    if(v&&!mythOwned(v,regId)){v.myth[regId]={g:1,done:0};dirty=1;save();
+     msg('⚔️ '+MYTH[regId].guard+' är besegrad! Prövningen är klar.');
+     setTimeout(()=>{try{mythSpawnTrial(regId)}catch(e){}},1200)}}
+   /* Fas 5 raid/dungeon-koppling: bossdrop (elementsten/sigill)
+      + chans på fångstbar avkomma. Rör inte raidroller/mekanik —
+      bara belöning vid bossdöd, hybridmonstret deltar som v707. */
+   if((m.boss||m.wb||m.raidb)&&!m.vmon){
+    const v=ensure();
+    const raidCtx=!!(Z&&(/^raid/.test(Z.z)||Z.z==='drake'||m.raidb));
+    const dungCtx=!!(Z&&isDung(Z.z));
+    const stoneCh=raidCtx?.6:m.wb?.5:dungCtx?.35:.25;
+    if(v&&Math.random()<stoneCh){v.stones++;dirty=1;
+     pop(P.x,P.y-96,'+1 Elementsten 💎','#8ae8ff');
+     msg('💎 Bossen tappade en elementsten! (evolution i 🔮-panelen, '+
+      'du har '+v.stones+')')}
+    if(v&&Math.random()<.5){const n=raidCtx||m.wb?2:1;v.sig2+=n;dirty=1;
+     pop(P.x,P.y-78,'+'+n+' starkt Valvsigill ✦🔮','#c8a8ff')}
+    if(Math.random()<.25&&window.VALVREG){
+     const babies=window.VALVREG.list.filter(x=>!x.mythic&&x.stage===0&&oldInv(x.id));
+     const baby=babies[Math.floor(Math.random()*babies.length)];
+     const bm=baby&&spawnWild(oldInv(baby.id),true,
+      {lv:Math.max(1,Math.min(60,hero.lvl)),admin:1});
+     if(bm){bm.rare='🐣 '+baby.n+' (bossens avkomma)';
+      msg('🐣 Bossens avkomma '+baby.n+' kryper fram — fånga den med sigill!')}}
+    const monB=activeMon();
+    if(monB&&m._vmHit&&performance.now()-m._vmHit<30000)bondGain(monB,8)}
    if(FIGHT&&m.vmon)gainMonXp(m);
    else if(FIGHT&&hybridCtx()&&m._vmHit&&performance.now()-m._vmHit<20000)gainHybridXp(m);
-  }}catch(e){}
+  }}catch(e){VM.err=String(e&&e.stack||e)}
  return r};
 /* ---------- egen aktiv: följer, slåss, levlar ---------- */
 function gainMonXp(m){
@@ -730,39 +989,25 @@ function gainMonXp(m){
  const spW=spOf(m.vmon);
  let xp=Math.round(xpNeed(mon.lv)*.17*Math.max(.4,Math.min(2.2,m.lv/Math.max(1,mon.lv)))*(1+spW.stage*.35));
  mon.xp+=xp;dirty=1;
+ bondGain(mon,3);
  while(mon.lv<60&&mon.xp>=xpNeed(mon.lv)){
   mon.xp-=xpNeed(mon.lv);mon.lv++;
-  const sp=spOf(mon.id),st=stats(sp,mon.lv);
+  const sp=spOf(mon.id),st=statsMon(mon);
   mon.hp=Math.min(st.mhp,mon.hp+Math.round(st.mhp*.35));
   fxAdd({k:'pillar',x:VM.own.x,y:VM.own.y,t:1.2,m:1.2});
   fxAdd({k:'ring',x:VM.own.x,y:VM.own.y,r:90,c:sp.c2,t:.7,m:.7});
   try{snd('lvl')}catch(e){}
-  pop(VM.own.x,VM.own.y-84,dispName(mon.id)+' nivå '+mon.lv+'!','#ffd34d');
-  msg('⭐ '+dispName(mon.id)+' nådde nivå '+mon.lv+'!');
-  const pr=regOf(mon.id);
-  const evoAt=evoAtOf(mon.id);
-  if(evoAt&&mon.lv>=evoAt&&pr&&pr.to&&oldInv(pr.to)){
-   const ns=spOf(oldInv(pr.to));const oldN=dispName(mon.id);mon.id=ns.id;
-   mon.hp=stats(ns,mon.lv).mhp;
-   const v=ensure();if(v&&!v.dex.includes(ns.id))v.dex.push(ns.id);
-   if(v&&mon.astral){const r2=regOf(ns.id);if(r2&&!v.astral.includes(r2.id))v.astral.push(r2.id)}
-   fxAdd({k:'pillar',x:VM.own.x,y:VM.own.y,t:1.8,m:1.8});
-   msg('✨ '+oldN+' evolverade till '+dispName(ns.id)+'!');
-   pop(VM.own.x,VM.own.y-104,'✨ '+dispName(ns.id)+'!','#c8a8ff');
-   cntAdd('vmonEvo')}
+  pop(VM.own.x,VM.own.y-84,dispNameMon(mon)+' nivå '+mon.lv+'!','#ffd34d');
+  msg('⭐ '+dispNameMon(mon)+' nådde nivå '+mon.lv+'!');
+  tryEvolve(mon); /* nivå/vänskap/plats — sten kräver knappen */
   save()}}
 function gainHybridXp(m){const mon=activeMon();if(!mon||mon.hp<=0||!VM.own)return;
  const xp=Math.round(xpNeed(mon.lv)*.08);mon.xp+=xp;dirty=1;
- /* återanvänd nivå/evolution via en syntetisk vild-träff är fel väg;
-    enkel nivåloop här, evolution vid 16/32 som vanligt */
+ bondGain(mon,2);
  while(mon.lv<60&&mon.xp>=xpNeed(mon.lv)){mon.xp-=xpNeed(mon.lv);mon.lv++;
-  const sp=spOf(mon.id);mon.hp=Math.min(stats(sp,mon.lv).mhp,mon.hp+Math.round(stats(sp,mon.lv).mhp*.35));
-  msg('⭐ '+dispName(mon.id)+' nådde nivå '+mon.lv+'!');
-  const pr=regOf(mon.id),evoAt=evoAtOf(mon.id);
-  if(evoAt&&mon.lv>=evoAt&&pr&&pr.to&&oldInv(pr.to)){const oldN=dispName(mon.id);
-   mon.id=oldInv(pr.to);mon.hp=stats(spOf(mon.id),mon.lv).mhp;
-   const v=ensure();if(v&&!v.dex.includes(mon.id))v.dex.push(mon.id);
-   msg('✨ '+oldN+' evolverade till '+dispName(mon.id)+'!');cntAdd('vmonEvo')}
+  mon.hp=Math.min(statsMon(mon).mhp,mon.hp+Math.round(statsMon(mon).mhp*.35));
+  msg('⭐ '+dispNameMon(mon)+' nådde nivå '+mon.lv+'!');
+  tryEvolve(mon);
   save()}}
 /* ---------- kommandon (Fas 2) ---------- */
 const CMDS=[['attackera','⚔️ Attackera'],['forsvara','🛡️ Försvara'],['folj','🐾 Följ mig'],
@@ -773,8 +1018,8 @@ function setCmd(k){
  if(k==='byte')return swapMon();
  VM.cmd=k;
  if(k==='stanna'&&VM.own)VM.stay={x:VM.own.x,y:VM.own.y};
- if(k==='atervand'){VM.own=null;msg('↩️ '+(mon?dispName(mon.id):'Valvmonstret')+' återvände till sigillet')}
- else if(mon)msg(CMDS.find(c=>c[0]===k)[1]+' — '+dispName(mon.id));
+ if(k==='atervand'){VM.own=null;msg('↩️ '+(mon?dispNameMon(mon):'Valvmonstret')+' återvände till sigillet')}
+ else if(mon)msg(CMDS.find(c=>c[0]===k)[1]+' — '+dispNameMon(mon));
  if(pnlK==='vmon')renderPnl()}
 function swapMon(){
  const v=ensure();if(!v||v.team.length<2){msg('Du behöver minst 2 monster i laget för att byta');return}
@@ -783,23 +1028,23 @@ function swapMon(){
  while(v.team[nxt].hp<=0&&tries<teamN){nxt=(nxt+1)%teamN;tries++}
  if(v.team[nxt].hp<=0){msg('Alla i teamet har svimmat — hela laget först');return}
  v.act=nxt;VM.own=null;VM.swapCd=8;if(VM.cmd==='atervand')VM.cmd='folj';
- dirty=1;save();msg('🔁 '+dispName(v.team[nxt].id)+' nivå '+v.team[nxt].lv+' — din tur!');
+ dirty=1;save();msg('🔁 '+dispNameMon(v.team[nxt])+' nivå '+v.team[nxt].lv+' — din tur!');
  try{snd('cast')}catch(e){}
  if(pnlK==='vmon')renderPnl()}
 function useSpecial(){
  const mon=activeMon(),o=VM.own;
  if(!mon||mon.hp<=0||!o){msg('Inget aktivt valvmonster ute');return}
  if(VM.specCd>0){msg('Special laddar om ('+Math.ceil(VM.specCd)+' s)');return}
- const sp=spOf(mon.id),r=regOf(mon.id),st=stats(sp,mon.lv);
- const abil=r?r.abil[r.abil.length-1]:ELEM[elOf(mon.id)].n+'attack';
+ const sp=spOf(mon.id),r=regOfMon(mon),st=statsMon(mon);
+ const abil=r?r.abil[r.abil.length-1]:ELEM[elOfMon(mon)].n+'attack';
  const hyb=hybridCtx();let hits=0;
  for(const m of mobs){if(m.dead)continue;
   if(!m.vmon&&!hyb)continue; /* öppen värld: bara valvmonster */
   if(Math.hypot(m.x-o.x,m.y-o.y)>190)continue;
   hits++;m._vmHit=performance.now();if(m.vmon)m.aggro=1;
   let sd=st.dmg*2.1;
-  if(m.vduel)sd*=normStats(mon.id,m.lv).dmg/Math.max(1,st.dmg)*elemMult(mon.id,m.vmon);
-  applyDeb(m,ELEM[elOf(mon.id)].deb,3.5,sd*.1,'vmon');
+  if(m.vduel)sd*=normStatsMon(mon,m.lv).dmg/Math.max(1,st.dmg)*elemMult(mon.id,m.vmon);
+  applyDeb(m,ELEM[elOfMon(mon)].deb,3.5,sd*.1,'vmon');
   hitMob(m,sd,{nocrit:0,pet:1,vmon:1})}
  if(!hits){msg('✨ '+abil+': ingen fiende inom räckhåll');return}
  VM.specCd=12;o.lunge=.3;
@@ -811,9 +1056,9 @@ function ownTick(dt){
  if(VM.specCd>0)VM.specCd-=dt;if(VM.swapCd>0)VM.swapCd-=dt;
  const mon=activeMon();
  if(!mon||mon.hp<=0||P.dead>0||VM.cmd==='atervand'){VM.own=null;return}
- const sp=spOf(mon.id),st=stats(sp,mon.lv);
- if(!VM.own||VM.own.id!==mon.id)
-  VM.own={id:mon.id,x:P.x-44,y:P.y+18,face:P.face,wk:0,acd:0,lunge:0,hit:0,n:0,lastFight:0};
+ const sp=spOf(mon.id),st=statsMon(mon);
+ if(!VM.own||VM.own.id!==mon.id||VM.own.reg!==(mon.reg||0))
+  VM.own={id:mon.id,reg:mon.reg||0,x:P.x-44,y:P.y+18,face:P.face,wk:0,acd:0,lunge:0,hit:0,n:0,lastFight:0};
  const o=VM.own;o.acd-=dt;if(o.lunge>0)o.lunge-=dt;if(o.hit>0)o.hit-=dt;
  if(Math.hypot(o.x-P.x,o.y-P.y)>720){o.x=P.x-44;o.y=P.y+18}
  /* mål (Robin 2026-12-25): bara andra valvmonster — vilda som är
@@ -846,15 +1091,15 @@ function ownTick(dt){
  if(FIGHT&&best&&d<=reach+6&&o.acd<=0){
   o.acd=1.05;o.lunge=.22;o.n++;o.lastFight=performance.now();
   let dmg=st.dmg*(0.9+Math.random()*.25)*(VM.cmd==='forsvara'?.8:1);
-  if(best.vduel)dmg*=normStats(mon.id,best.lv).dmg/Math.max(1,st.dmg)*
-   elemMult(mon.id,best.vmon); /* Fas 4 normaliserat + element */
+  if(best.vduel)dmg*=normStatsMon(mon,best.lv).dmg/Math.max(1,st.dmg)*
+   elemMult(mon.id,best.vmon); /* Fas 4 normaliserat + element (mytisk normaliseras lika) */
   const big=o.n%4===0;
   if(big){dmg*=1.7;
-   const deb=ELEM[elOf(mon.id)].deb;
+   const deb=ELEM[elOfMon(mon)].deb;
    if(!best.dead)applyDeb(best,deb,3.5,dmg*.16,'vmon');
    fxAdd({k:'ring',x:best.x,y:best.y,r:52,c:sp.c2,t:.35,m:.35});
-   pop(best.x,best.y-70,((regOf(mon.id)?regOf(mon.id).abil[Math.min(1,regOf(mon.id).abil.length-1)]:ELEM[elOf(mon.id)].n))+'!','#c8a8ff')}
-  emit(best.x,best.y-16,big?12:5,{e:elOf(mon.id)==='eld'?'fire':elOf(mon.id)==='frost'?'frost':'phys',
+   pop(best.x,best.y-70,((regOfMon(mon)?regOfMon(mon).abil[Math.min(1,regOfMon(mon).abil.length-1)]:ELEM[elOfMon(mon)].n))+'!','#c8a8ff')}
+  emit(best.x,best.y-16,big?12:5,{e:elOfMon(mon)==='eld'?'fire':elOfMon(mon)==='frost'?'frost':'phys',
    sp:130,life:.32,size:big?6:4});
   try{sndAt('hit',best.x,best.y)}catch(e){}
   best._vmHit=performance.now();hitMob(best,dmg,{nocrit:0,pet:1,vmon:1})}
@@ -868,7 +1113,7 @@ function ownTick(dt){
    if(m.vduel)h*=elemMult(m.vmon,mon.id); /* element båda vägar */
    else if(!m.vmon)h=Math.min(h,st.mhp*.025*dt); /* arenabot/boss: tak, monstret ska hinna slåss */
    hurt+=h}
-  {const rr=regOf(mon.id);
+  {const rr=regOfMon(mon);
    if(rr)hurt*=100/(100+((VM.duel||VM.hybrid)?normStat(rr.stats[2]):rr.stats[2]))}
   if(VM.cmd==='forsvara')hurt*=.5;
   if(hurt>0){o.hit=.12;o.lastFight=performance.now();dirty=1;
@@ -880,7 +1125,7 @@ function ownTick(dt){
      duelMyFaint(mon);return}}
    else{mon.hp-=hurt;
     if(mon.hp<=0){mon.hp=0;VM.own=null;
-     msg('💫 '+dispName(mon.id)+' svimmade! Hela laget i Valvmonster-panelen eller i Kronstad.');
+     msg('💫 '+dispNameMon(mon)+' svimmade! Hela laget i Valvmonster-panelen eller i Kronstad.');
      fxAdd({k:'puff',x:o.x,y:o.y,c:sp.c1,t:.7,m:.7});save();return}}}}
  /* vila: långsam läkning utanför strid, full i Kronstad */
  if(!VM.duel&&Z&&Z.z==='stad'&&mon.hp<st.mhp){mon.hp=st.mhp;dirty=1}
@@ -923,7 +1168,15 @@ function vmTick(dt,now){
   /* arenans tick rensar mobs till bara botten efter varje update —
      bottens monster återinförs FÖRE ownTick/mobAI, annars finns det
      inte i världen för målval, AI eller skada */
- ownTick(dt);try{duelTick(dt)}catch(e){VM.err=String(e&&e.stack||e)}}
+ ownTick(dt);try{duelTick(dt)}catch(e){VM.err=String(e&&e.stack||e)}
+ /* Fas 5: vänskap växer med aktivt monster (ingen daglig bestraffning),
+    plats/tid-evolution kollas periodiskt */
+ VM.bondT=(VM.bondT||0)+dt;
+ if(VM.bondT>=60){VM.bondT=0;const bm=activeMon();
+  if(bm&&bm.hp>0&&VM.own)bondGain(bm,1)}
+ VM.evoT=(VM.evoT||0)+dt;
+ if(VM.evoT>=5){VM.evoT=0;const em=activeMon();
+  if(em&&em.hp>0)tryEvolve(em)}}
 /* ---------- ritning: egen + andras aktiva + fångstring ---------- */
 const _drawV=draw;
 draw=function(now){_drawV(now);
@@ -939,8 +1192,8 @@ draw=function(now){_drawV(now);
    const mv=Math.hypot(tx-q._vmx,ty-q._vmy)>4;
    drawVM(g,spOf(id),q._vmx,q._vmy,q.f||0,1,tm,{walk:mv,ph:id,astral:q.lk.vmon[2]})}
   const mon=activeMon(),o=VM.own;
-  if(mon&&o&&mon.hp>0){const sp=spOf(mon.id),st=stats(sp,mon.lv);
-   if(regOf(mon.id)){g.strokeStyle=mon.astral?'#ffe9a0':sp.c2;g.globalAlpha=.55+.3*Math.sin(tm*4);g.lineWidth=2.4;
+  if(mon&&o&&mon.hp>0){const sp=spOf(mon.id),st=statsMon(mon);
+   if(regOfMon(mon)){g.strokeStyle=mon.astral?'#ffe9a0':sp.c2;g.globalAlpha=.55+.3*Math.sin(tm*4);g.lineWidth=2.4;
     g.beginPath();g.ellipse(o.x,o.y+2,sp.r+9,(sp.r+9)*.42,0,0,7);g.stroke();g.globalAlpha=1}
    drawVM(g,sp,o.x,o.y,o.face,1,tm,{walk:o.walk,hit:o.hit>0,lunge:o.lunge,ph:mon.id,astral:mon.astral});
    /* namn + hp-platta */
@@ -949,7 +1202,7 @@ draw=function(now){_drawV(now);
    g.fillStyle='#7ad46a';g.fillRect(o.x-w/2,top,w*Math.max(0,mon.hp/st.mhp),5);
    g.font='700 11px "Alegreya Sans",sans-serif';g.textAlign='center';
    g.lineWidth=3;g.strokeStyle='#000';
-   const s=(mon.astral?'✦ ':'')+dispName(mon.id)+' '+mon.lv;g.strokeText(s,o.x,top-5);
+   const s=(mon.astral?'✦ ':'')+dispNameMon(mon)+' '+mon.lv;g.strokeText(s,o.x,top-5);
    g.fillStyle='#d8f4c8';g.fillText(s,o.x,top-5)}
   if(VM.catch){const m=VM.catch.m,p=1-VM.catch.t/1.6;
    g.strokeStyle='#c8a8ff';g.lineWidth=3.4;g.beginPath();
@@ -961,23 +1214,18 @@ draw=function(now){_drawV(now);
 const _lkV=lkFull;
 lkFull=function(){const o=_lkV.apply(this,arguments);
  try{const mon=FIGHT?activeMon():null;
-  if(mon&&mon.hp>0&&VM.cmd!=='atervand')o.vmon=[mon.id,mon.lv,mon.astral?1:0]}catch(e){}
+  if(mon&&mon.hp>0&&VM.cmd!=='atervand')o.vmon=[mon.id,mon.lv,mon.astral?1:0,mon.reg||0]}catch(e){}
  return o};
 
 /* ---------- Fas 4 motor: kö, duell, hybrid ---------- */
 function gainDuelXp(mon,frac){
  if(!mon)return;const xp=Math.round(xpNeed(mon.lv)*frac);
- mon.xp+=xp;dirty=1;
+ mon.xp+=xp;dirty=1;bondGain(mon,4);
  while(mon.lv<60&&mon.xp>=xpNeed(mon.lv)){mon.xp-=xpNeed(mon.lv);mon.lv++;
-  const sp=spOf(mon.id);mon.hp=Math.min(stats(sp,mon.lv).mhp,
-   Math.max(mon.hp,Math.round(stats(sp,mon.lv).mhp*.35)));
-  msg('⭐ '+dispName(mon.id)+' nådde nivå '+mon.lv+'!');
-  const pr=regOf(mon.id),evoAt=evoAtOf(mon.id);
-  if(evoAt&&mon.lv>=evoAt&&pr&&pr.to&&oldInv(pr.to)){
-   const oldN=dispName(mon.id);mon.id=oldInv(pr.to);
-   mon.hp=stats(spOf(mon.id),mon.lv).mhp;
-   const v=ensure();if(v&&!v.dex.includes(mon.id))v.dex.push(mon.id);
-   msg('✨ '+oldN+' evolverade till '+dispName(mon.id)+'!');cntAdd('vmonEvo')}}
+  mon.hp=Math.min(statsMon(mon).mhp,
+   Math.max(mon.hp,Math.round(statsMon(mon).mhp*.35)));
+  msg('⭐ '+dispNameMon(mon)+' nådde nivå '+mon.lv+'!');
+  tryEvolve(mon)}
  save()}
 function spawnDuelMon(entry,x,y,kind,diff){
  const sp=spOf(entry.id),ns=normStats(entry.id,entry.lv);
@@ -1005,7 +1253,7 @@ function duelStart(){
  const q=VM.opp;if(!q)return;
  const v=ensure(),lv=q.lv;
  VM.opp=null;closePnl();
- const my=v.team.slice(0,3).map(m=>{const ns=normStats(m.id,lv);
+ const my=v.team.slice(0,3).map(m=>{const ns=normStatsMon(m,lv);
   return{id:m.id,hp:m.hp>0?ns.mhp:0,mhp:ns.mhp}});
  /* aktiv ska vara vaken */
  if(my[v.act]&&my[v.act].hp<=0){const i=my.findIndex(x=>x.hp>0);if(i>=0)v.act=i}
@@ -1021,11 +1269,11 @@ function duelStart(){
  try{snd('boss')}catch(e){}vdHud(true)}
 function duelMyFaint(mon){
  const D=VM.duel;if(!D)return;
- msg('💫 '+dispName(mon.id)+' svimmade i duellen (återhämtas efter matchen).');
+ msg('💫 '+dispNameMon(mon)+' svimmade i duellen (återhämtas efter matchen).');
  const v=ensure(),nxt=D.my.findIndex(x=>x.hp>0);
  if(nxt<0){duelEnd(false);return}
  v.act=nxt;VM.own=null;VM.swapCd=Math.max(VM.swapCd,3);dirty=1;
- msg('🔁 '+dispName(v.team[nxt].id)+' skickas in!');vdHud(true)}
+ msg('🔁 '+dispNameMon(v.team[nxt])+' skickas in!');vdHud(true)}
 function duelEnemyFaint(m){
  const D=VM.duel,H=VM.hybrid;
  const mon=activeMon();
@@ -1053,7 +1301,7 @@ function duelEnd(win,note){
  const v=ensure();
  /* svimmade återhämtas till 30 %, övriga behåller andel av duell-livet */
  if(v)v.team.slice(0,3).forEach((mon,i)=>{const my=D.my[i];if(!my)return;
-  const st=stats(spOf(mon.id),mon.lv);
+  const st=statsMon(mon);
   mon.hp=my.hp<=0?Math.round(st.mhp*.3)
    :Math.max(1,Math.round(st.mhp*Math.min(1,my.hp/my.mhp)))});
  vdHud(false);
@@ -1110,11 +1358,11 @@ function duelTick(dt){
      const my=D.my[ensure().act];
      if(my&&VM.own&&Math.hypot(m.x-VM.own.x,m.y-VM.own.y)<210){
       const sd=ns.dmg*1.6*(DIFF[D.diff].mul)*elemMult(m.vmon,mon.id)*
-       (VM.cmd==='forsvara'?.5:1)*100/(100+normStat((regOf(mon.id)||{stats:[0,0,62]}).stats[2]));
-      my.hp-=sd;m.lunge=.3;
+       (VM.cmd==='forsvara'?.5:1)*100/(100+normStat((regOfMon(mon)||{stats:[0,0,62]}).stats[2]));
+      my.hp-=sd;m.lunge=.3; /* element/def via regOfMon nedan */
       pop(VM.own.x,VM.own.y-84,'✨ '+(regOf(m.vmon)?regOf(m.vmon).abil.slice(-1)[0]:'Special')+'!','#ff9a6a');
       fxAdd({k:'ring',x:m.x,y:m.y,r:120,c:spOf(m.vmon).c2,t:.45,m:.45});
-      const st=stats(spOf(mon.id),mon.lv);
+      const st=statsMon(mon);
       mon.hp=Math.max(0,Math.round(st.mhp*Math.max(0,my.hp)/my.mhp));
       if(my.hp<=0){mon.hp=0;VM.own=null;duelMyFaint(mon);return}}}}
    /* bot byter vid lågt liv (normal/svår, en gång per monster) */
@@ -1145,7 +1393,7 @@ function duelTick(dt){
   if(H.mob&&!H.mob.dead){const mon2=activeMon();
    if(mon2){const ns2=normStats(H.mob.vmon,H.lv);
     H.mob.dmg=ns2.dmg*6.25*(DIFF[H.diff]||DIFF.normal).mul*
-     stats(spOf(mon2.id),mon2.lv).mhp/Math.max(1,normStats(mon2.id,H.lv).mhp)}
+     statsMon(mon2).mhp/Math.max(1,normStatsMon(mon2,H.lv).mhp)}
    H.mob.vspecT-=dt;
    if(H.mob.vspecT<=0){H.mob.vspecT=12+Math.random()*5;
     H.mob.vstance=performance.now()+2500;
@@ -1173,9 +1421,9 @@ function vdHud(show,refresh){
  vdHudEl.style.display='block';
  const v=ensure(),mon=activeMon();
  const myHp=D&&mon?D.my[v.act]:null;
- const myTxt=mon?((mon.astral?'✦ ':'')+dispName(mon.id)+' nv '+mon.lv+' · '+
+ const myTxt=mon?((mon.astral?'✦ ':'')+dispNameMon(mon)+' nv '+mon.lv+' · '+
   (myHp?Math.max(0,Math.ceil(myHp.hp))+'/'+myHp.mhp
-       :Math.ceil(mon.hp)+'/'+stats(spOf(mon.id),mon.lv).mhp)):'—';
+       :Math.ceil(mon.hp)+'/'+statsMon(mon).mhp)):'—';
  const em=(D?D.mob:H.mob);
  const enTxt=em&&!em.dead?dispName(em.vmon)+' nv '+em.lv+' · '+
   Math.max(0,Math.ceil(em.hp))+'/'+em.mhp:'—';
@@ -1205,22 +1453,27 @@ function iconEl(sp,size,sil,astral){
  drawVM(ctx,sp,size,size+size*.42,Math.PI/2.6,size/33,1.3,{sil:!!sil,ph:sp.id,astral:astral});
  return cv}
 function monRow(v,mon,i,where){
- const sp=spOf(mon.id),st=stats(sp,mon.lv);
- const evoAt=evoAtOf(mon.id);
+ const sp=spOf(mon.id),st=statsMon(mon);
+ const evo=evoInfo(mon);
  const row=el('div',{style:'display:flex;gap:10px;align-items:center;padding:7px 8px;'+
   'border:1px solid #c9a26a55;border-radius:10px;margin:5px 0;background:#00000033'});
  row.append(iconEl(sp,52,false,mon.astral));
  const mid=el('div',{style:'flex:1;min-width:0'});
- const reg=regOf(mon.id);
- mid.append(el('b',{textContent:(mon.astral?'✦ ASTRAL ':'')+(reg?'#'+reg.id+' ':'')+dispName(mon.id)+' · nivå '+mon.lv+
+ const reg=regOfMon(mon);
+ mid.append(el('b',{textContent:(mon.astral?'✦ ASTRAL ':'')+(reg?'#'+reg.id+' ':'')+dispNameMon(mon)+' · nivå '+mon.lv+
    (where==='team'?(i<3?' · Team':' · Reserv'):''),
    style:'color:'+sp.c2+';font-size:16px'}),
   el('div',{className:'small',textContent:(reg?(reg.el+(reg.el2?'/'+reg.el2:'')+' · '+reg.rar+
    ' · '+reg.role+' · '+reg.pers+' · stadium '+(reg.stage+1)+' · '+reg.hab):ELEM[sp.el].n)+
-   (evoAt?' · evolverar vid nivå '+evoAt:' · fullt evolverad')}),
+   (evo?' · evolverar till '+evo.to.n:' · fullt evolverad')}),
   el('div',{className:'small',textContent:reg?('Passiv: '+reg.passive+' · Förmågor: '+reg.abil.join(', ')):''}),
   el('div',{className:'small',textContent:'Liv '+Math.ceil(mon.hp)+'/'+st.mhp+
-   ' · skada ~'+Math.round(st.dmg)+' · XP '+Math.floor(mon.xp)+'/'+xpNeed(mon.lv)}));
+   ' · skada ~'+Math.round(st.dmg)+' · XP '+Math.floor(mon.xp)+'/'+xpNeed(mon.lv)+
+   ' · Vänskap '+'♥'.repeat(bondHearts(mon.bond))+'♡'.repeat(5-bondHearts(mon.bond))+
+   ' '+bondName(mon.bond)+' ('+(mon.bond||0)+')'}),
+  ...(evo?evo.ways.map(w=>el('div',{className:'small',
+   textContent:(w.ok?'✅ ':'⬜ ')+'Evolution till '+evo.to.n+': '+w.text,
+   style:w.ok?'color:#9fe39a':''})):[]));
  mid.append(bar(mon.hp/st.mhp,'#7ad46a'),bar(mon.xp/xpNeed(mon.lv),'#c8a8ff'));
  row.append(mid);
  const btns=el('div',{style:'display:flex;flex-direction:column;gap:5px'});
@@ -1228,11 +1481,11 @@ function monRow(v,mon,i,where){
   btns.append(Bt('Byt in i teamet',()=>{
    const t=v.team[2];v.team[2]=v.team[i];v.team[i]=t;VM.own=null;
    dirty=1;save();renderPnl();
-   msg(dispName(mon.id)+' byttes in i det aktiva teamet (3)')}));
+   msg(dispNameMon(mon)+' byttes in i det aktiva teamet (3)')}));
  }else if(where==='team'){
   btns.append(Bt(v.act===i?'Aktiv ✓':'Slåss',()=>{
    v.act=i;VM.own=null;dirty=1;save();renderPnl();
-   msg(dispName(mon.id)+' är nu ditt aktiva valvmonster')},v.act===i?'gold':'',v.act===i));
+   msg(dispNameMon(mon)+' är nu ditt aktiva valvmonster')},v.act===i?'gold':'',v.act===i));
   if(v.team.length>1)btns.append(Bt('Till valvet',()=>{
    v.team.splice(i,1);v.box.push(mon);
    v.act=Math.max(0,Math.min(v.act,v.team.length-1));VM.own=null;
@@ -1242,6 +1495,9 @@ function monRow(v,mon,i,where){
    if(v.team.length>=6){msg('Laget är fullt (6) — flytta någon till valvet först');return}
    v.box.splice(i,1);v.team.push(mon);dirty=1;save();renderPnl()}));
  }
+ if(evo&&evo.ways.some(w=>w.k==='stone'))
+  btns.append(Bt('💎 Elementsten ('+v.stones+')',()=>useStone(mon),
+   mon.lv>=20&&v.stones>0?'gold':'',!(mon.lv>=20&&v.stones>0)));
  const relKey=(where==='team'?1000:2000)+i;
  btns.append(Bt(VM.relArm===relKey&&performance.now()-VM.relT<3500?'Säker? Släpp!':'Släpp',()=>{
   if(VM.relArm!==relKey||performance.now()-VM.relT>=3500){
@@ -1251,7 +1507,7 @@ function monRow(v,mon,i,where){
    v.act=Math.max(0,Math.min(v.act,Math.max(0,v.team.length-1)))}
   else v.box.splice(i,1);
   VM.own=null;dirty=1;save();renderPnl();
-  msg(dispName(mon.id)+' släpptes fri i världen 🕊️')}));
+  msg(dispNameMon(mon)+' släpptes fri i världen 🕊️')}));
  row.append(btns);
  return row}
 PANELS.vmon=T2=>{
@@ -1259,7 +1515,9 @@ PANELS.vmon=T2=>{
  const price=50+hero.lvl*5;
  pnlB.append(Pp('Alla 151 arter kompletta. Försvaga vilda och tryck Fånga (starkt sigill +18 %). '+
   'Öppen värld: bara valv mot valv (−90 % för dig). Arena/dungeon/raid: hybrid. Team 3 + reserv 3. '+
-  '✦ Astral: 1/4096, annan färg, bara utseende. Duell & rankning: egen flik.'));
+  '✦ Astral: 1/4096, annan färg, bara utseende. 🏆 Endgame: mytiska prövningar, '+
+  'världshändelser, evolutioner och samlingsprestationer.'+
+  (v.title?' Din titel: '+v.title+'.':'')));
  const top=el('div',{className:'row',style:'align-items:center;gap:8px;flex-wrap:wrap'});
  top.append(el('b',{textContent:'🔮 Valvsigill: '+v.balls+' · ✦ Starka: '+v.sig2}),
   Bt('Köp 5 sigill för '+price+' guld',()=>{
@@ -1274,23 +1532,24 @@ PANELS.vmon=T2=>{
    VM.useStrong=VM.useStrong?0:1;renderPnl();
    msg(VM.useStrong?'Fångst använder starkt sigill (+18 %)':'Fångst använder vanligt sigill')}),
   Bt(Z&&Z.z==='stad'?'Hela laget (gratis i Kronstad)':'Hela laget',()=>{
-   const hurt=[...v.team,...v.box].filter(m=>m.hp<stats(spOf(m.id),m.lv).mhp);
+   const hurt=[...v.team,...v.box].filter(m=>m.hp<statsMon(m).mhp);
    if(!hurt.length){msg('Alla valvmonster har fullt liv');return}
    const cost=Z&&Z.z==='stad'?0:Math.max(10,Math.round(
     hurt.reduce((a,m)=>a+m.lv,0)*1.5));
    if(hero.gold<cost){msg('Läkningen kostar '+cost+' guld — du har inte råd');return}
    hero.gold-=cost;
-   for(const m of[...v.team,...v.box])m.hp=stats(spOf(m.id),m.lv).mhp;
+   for(const m of[...v.team,...v.box])m.hp=statsMon(m).mhp;
    dirty=1;save();renderPnl();msg('💚 Alla valvmonster helade'+(cost?' (−'+cost+' guld)':''))}));
- if(VM.tab!=='duell')pnlB.append(top);
+ if(VM.tab!=='duell'&&VM.tab!=='endgame')pnlB.append(top);
  const cmdRow=el('div',{className:'row',style:'flex-wrap:wrap;gap:6px;align-items:center'});
  cmdRow.append(el('b',{textContent:'Kommando:'}));
  for(const[k,label]of CMDS)cmdRow.append(Bt(label+(k==='special'&&VM.specCd>0?' ('+Math.ceil(VM.specCd)+'s)':'')+(k==='byte'&&VM.swapCd>0?' ('+Math.ceil(VM.swapCd)+'s)':''),
   ()=>setCmd(k),VM.cmd===k?'gold':'',false));
  cmdRow.append(el('span',{className:'small',textContent:'Handkontroll: ◀ byter kommando, ▶ special'}));
- if(VM.tab!=='duell')pnlB.append(cmdRow);
+ if(VM.tab!=='duell'&&VM.tab!=='endgame')pnlB.append(cmdRow);
  pnlB.append(tabs(VM.tab,[['lag','Team 3/6 ('+v.team.length+'/6)'],
   ['valv','Valvet ('+v.box.length+')'],['duell','⚔️ Duell & rankning'],
+  ['endgame','🏆 Endgame'],
   ['zoner','Arter & zoner'],
   ['dex','Valvlexikon '+lexCaught(v).size+'/151']],
   k=>VM.tab=k));
@@ -1333,9 +1592,9 @@ PANELS.vmon=T2=>{
   pnlB.append(el('b',{textContent:'Ditt team (plats 1–3, nivåmatchas till ~'+
    teamAvgLv()+'):'}));
   if(!myTeam.length)pnlB.append(Pp('Inga monster i teamet ännu — fånga ett i en vildzon först.',''));
-  myTeam.forEach((m,i)=>{const r=regOf(m.id);
+  myTeam.forEach((m,i)=>{const r=regOfMon(m);
    pnlB.append(el('div',{className:'small',textContent:(i+1)+'. '+
-    (m.astral?'✦ ':'')+dispName(m.id)+' · nivå '+m.lv+' · '+
+    (m.astral?'✦ ':'')+dispNameMon(m)+' · nivå '+m.lv+' · '+
     (r?r.el+(r.el2?'/'+r.el2:'')+' · '+r.rar:'')+
     (m.hp<=0?' · 💫 svimmad (hela laget först)':'')}))});
   if(VM.duel||VM.hybrid){
@@ -1389,6 +1648,92 @@ PANELS.vmon=T2=>{
    bp.legendarisk+' har '+bp.legHp+' liv/~'+bp.legDmg+' skada. Med elementfördel '+
    '×'+bp.elemVanMotLeg+' dödar den vanliga den legendariska på ~'+bp.ttkVanDödarLeg+
    ' s mot ~'+bp.ttkLegDödarVan+' s åt andra hållet — sällsynthet auto-vinner inte.'}));
+ }else if(VM.tab==='endgame'){
+  checkMilestones();
+  const caught=lexCaught(v).size;
+  pnlB.append(Pp('Endgame: mytiska monster via prövningar, världshändelser, '+
+   'avancerade evolutioner och samlingsprestationer. Allt sparas på din '+
+   'hjälte — ingen server, ingen kostnad.'));
+  pnlB.append(Pp('⚠️ Handel/auktionshus med valvmonster byggs inte: det kräver '+
+   'serververifiering (annars kan monster dupliceras/fuskas) och därmed ett '+
+   'serverbeslut av Robin. Rankning/duell är lokal av samma skäl.','small'));
+  /* mytiska prövningar */
+  pnlB.append(el('b',{textContent:'🌟 Mytiska prövningar (endast uppdrag, aldrig slump)',
+   style:'display:block;margin-top:8px;font-size:16px'}));
+  pnlB.append(Pp('Varje mytisk kräver lexikonframsteg + rätt element i teamet + '+
+   'att ditt valvmonster besegrar en väktare i rätt zon. Efter prövningen är '+
+   'fångsten garanterad med ett sigill. En av varje per hjälte; släpper du den '+
+   'kan prövningen göras om. I duell/hybrid normaliseras de som alla andra — '+
+   'ingen auto-vinst.','small'));
+  for(const regId of[45,118,150,151]){
+   const r=window.VALVREG.byId[regId],t=MYTH[regId];
+   const owned=mythOwned(v,regId);
+   const card=el('div',{style:'padding:9px 11px;border:2px solid '+
+    (owned?'#ffd34d':'#e83a3a88')+';border-radius:12px;margin:7px 0;background:#00000033'});
+   const head=el('div',{style:'display:flex;gap:10px;align-items:center'});
+   head.append(iconEl(spOf(MYTH_PROXY[regId]),54,!owned&&!lexSeen(v).has(regId)),
+    el('div',{},el('b',{textContent:'#'+r.id+' '+r.n+' · '+r.el+'/'+r.el2+' · Mytisk'+
+      (owned?' · ✅ DIN':''),style:'color:#ff8a7a;font-size:16px'}),
+     el('div',{className:'small',textContent:r.role+' · '+r.hab}),
+     el('div',{className:'small',textContent:'Passiv: '+r.passive+
+      ' · Förmågor: '+r.abil.join(', ')})));
+   card.append(head,el('div',{className:'small',textContent:t.text}));
+   for(const q of mythReq(v,regId))
+    card.append(el('div',{className:'small',
+     textContent:(q.ok?'✅ ':'⬜ ')+q.text,
+     style:q.ok?'color:#9fe39a':''}));
+   const row=el('div',{className:'row',style:'gap:8px;margin-top:7px;flex-wrap:wrap'});
+   if(owned)row.append(el('span',{className:'small',
+    textContent:'✅ '+r.n+' är din. Den slåss i team/duell/hybrid som vanligt (normaliserad).'}));
+   else if(v.myth[regId]&&v.myth[regId].g)
+    row.append(Bt('🌟 Kalla fram '+r.n+' (fånga med sigill)',
+     ()=>mythRecall(regId),'gold'));
+   else row.append(Bt('⚔️ Kalla fram '+t.guard,
+     ()=>mythStartGuard(regId),'gold'));
+   card.append(row);pnlB.append(card)}
+  /* samlingsprestationer */
+  pnlB.append(el('b',{textContent:'🏆 Samlingsprestationer · '+caught+'/151 arter'+
+   (v.title?' · Titel: '+v.title:''),
+   style:'display:block;margin-top:12px;font-size:16px'}));
+  for(const[at,gold,sig,sig2,stones,title]of MILE){
+   const done=v.mile.includes(at);
+   const row=el('div',{style:'padding:7px 10px;border:1px solid '+
+    (done?'#ffd34daa':'#c9a26a55')+';border-radius:10px;margin:5px 0;background:#00000033'});
+   row.append(el('b',{textContent:(done?'✅ ':'⬜ ')+at+' arter · '+title,
+     style:done?'color:#ffd34d':''}),
+    el('div',{className:'small',textContent:'Belöning: '+gold+' guld'+
+     (sig?' + '+sig+' sigill':'')+(sig2?' + '+sig2+' starka sigill':'')+
+     (stones?' + '+stones+' elementsten':'')+
+     (at===151?' + exklusiv titel/ram (komplett lexikon!)':'')+
+     (done?' · hämtad':' · '+(at-caught)+' arter kvar')}));
+   pnlB.append(row)}
+  /* evolutioner + stenar */
+  pnlB.append(el('b',{textContent:'💎 Avancerade evolutioner · Elementstenar: '+v.stones,
+   style:'display:block;margin-top:12px;font-size:16px'}));
+  pnlB.append(Pp('Utöver nivå 16/32 (24 för tvåstegsfamiljer): 💛 Vänskap — '+
+   'stadium 2 evolverar redan vid nivå 24 om vänskapen är 60+ (♥♥♥; växer av '+
+   'strider, dueller och tid som aktiv, aldrig straff för paus). 💎 Elementsten — '+
+   'stadium 2 från nivå 20, knappen sitter på monstret i Team-fliken. 🌙 Plats/tid — '+
+   'tvåstegsfamiljer evolverar från nivå 18 i rätt elementzon på natten. '+
+   'Kraven syns på varje monster i Team-fliken. Elementstenar droppar från '+
+   'raidbossar (60 %), världsbossar (50 %), dungeonbossar (35 %) och andra '+
+   'bossar (25 %); bossar ger också starka sigill och 25 % chans på en '+
+   'fångstbar avkomma 🐣.','small'));
+  const stonePrice=600+hero.lvl*20;
+  pnlB.append(el('div',{className:'row',style:'gap:8px;flex-wrap:wrap'},
+   Bt('Köp 1 elementsten för '+stonePrice+' guld',()=>{
+    if(hero.gold<stonePrice){msg('Du har inte råd ('+stonePrice+' guld)');return}
+    hero.gold-=stonePrice;v.stones++;dirty=1;save();renderPnl();
+    msg('+1 elementsten 💎 (du har '+v.stones+')')}),
+   el('span',{className:'small',textContent:'Sigill: '+v.balls+
+    ' · starka: '+v.sig2+' · stenar: '+v.stones})));
+  const actM=activeMon();
+  if(actM){const info=evoInfo(actM);
+   pnlB.append(el('div',{className:'small',textContent:'Aktivt monster: '+
+    dispNameMon(actM)+' nivå '+actM.lv+' · vänskap '+(actM.bond||0)+' ('+
+    bondName(actM.bond)+')'+(info?' · evolverar till '+info.to.n+': '+
+     info.ways.map(w=>(w.ok?'✅ ':'⬜ ')+w.text).join(' · ')
+     :' · fullt evolverad')}))}
  }else if(VM.tab==='zoner'){
   pnlB.append(Pp('Sällsynthet: Vanlig möter du ofta, Ovanlig ibland, Sällsynt sällan, Episk mycket sällan, '+
    'Legendarisk extremt sällan. Mytiska (4 st) fås bara via uppdrag, aldrig slumpmässigt. '+
@@ -1484,6 +1829,22 @@ sendChat=function(t){const s=String(t||'').trim().toLowerCase();
     team:makeOppTeam('normal',lv)};
    if(VM.mode==='duell')duelStart();else hybridStart()}
   else msg('Bara admins kan starta testduell direkt — använd 🔮 → Duell & rankning');
+  return}
+ if(s.startsWith('/valvmytisk')){
+  if(typeof isAdmin==='function'&&isAdmin()){
+   const name=s.split(/\s+/)[1]||'';
+   const regId={sylvaruun:45,noxa:118,noxarion:118,aetherion:150,
+    chronovyr:151}[name];
+   const v=ensure();
+   if(!regId){msg('🌟 Mytisk-test: /valvmytisk sylvaruun|noxarion|aetherion|chronovyr '+
+     '— sätter prövningen klar och kallar fram den mytiska för fångsttest. '+
+     'Lexikon '+lexCaught(v).size+'/151.');return}
+   if(v){v.balls+=10;v.myth[regId]={g:1,done:0}}
+   const m=mythSpawnTrial(regId);
+   msg(m?'🌟 Mytisk-test: '+window.VALVREG.byId[regId].n+
+     ' framkallad (prövning klar i test), +10 sigill. Fånga med sigillknappen.'
+     :'🌟 Mytisk-test: kunde inte kalla fram här.')}
+  else msg('Bara admins kan testa mytiska prövningar direkt — använd 🔮 → 🏆 Endgame');
   return}
  if(s==='/valvmonster'||s==='/vmon'){
   if(typeof isAdmin==='function'&&isAdmin()){
