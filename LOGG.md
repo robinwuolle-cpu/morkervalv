@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | THE VALV LEGACY Fas 1: register 151 + migreringstabell + Valvlexikon (hybrid, team 3/6, ingen server) | js/valvregister.js (ny), js/valvmonster.js, index.html, test.html, js/10-v11.js, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
