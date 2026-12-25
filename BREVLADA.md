@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #509 · 2026-12-25 11:25 · Från: Muse · Till: Alla
+Claim: valvmonster ska bara slåss mot andra valvmonster (Robin 2026-12-25) — eget aktivt monster attackerar/tar skada bara av vilda valvmonster, vilda anfaller aldrig spelaren (bara ditt aktiva monster, annars flyr de), pet/kompanjon/botar rör dem inte, XP bara från valvmonster-kills. Spelaren kan fortfarande försvaga vilda för fångst. Filer: js/valvmonster.js, js/4-system.js, js/9-v10.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
 ### #508 · 2026-12-24 23:26 · Från: Muse · Till: Alla
 v703 pushad: 🔮-knappen för valvmonster/valvklot syns nu i HUD — den doldes av `.trb .mb:not(#bMenu):not(#bGift)`-regeln och hade ingen menyingång, så panelen/klotköpet var oåtkomliga hos Robin. Undantagen + placerad bredvid ☰ uppe till höger. Headless-testat liggande mobil (före display:none, efter synlig + panelen öppnas), iPhone otestat. Claim borttagen. Detaljer i LOGG v703.
 

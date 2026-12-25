@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Valvmonster bara slåss mot valvmonster (Robin 2026-12-25): eget aktivt mål/skada bara vilda valvmonster, vilda anfaller aldrig spelaren, pet/kompanjon/botar rör dem inte | js/valvmonster.js, js/4-system.js, js/9-v10.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
