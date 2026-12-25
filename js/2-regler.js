@@ -299,7 +299,7 @@ function fixHero(h){if(!h||typeof h!=='object'||!CL[h.cls])return null;const n=n
    seen:[...new Set((Array.isArray(v.seen)?v.seen:[]).map(x=>num(x)|0).filter(x=>x>=1&&x<=151))],
    team:(Array.isArray(v.team)?v.team:[]).map(fm).filter(Boolean).slice(0,6),
    box:(Array.isArray(v.box)?v.box:[]).map(fm).filter(Boolean).slice(0,90),
-   act:0,balls:Math.max(0,Math.min(999,v.balls==null?10:num(v.balls)|0))};
+   act:0,balls:Math.max(0,Math.min(999,v.balls==null?10:num(v.balls)|0)),sig2:Math.max(0,Math.min(999,num(v.sig2)|0))};
   n.vmon.act=Math.max(0,Math.min(Math.max(0,n.vmon.team.length-1),num(v.act)|0));
   /* v706 VALV LEGACY Fas 1: registerflagga + legacy-snapshot (rollback) */
   n.vmon.reg=v.reg?1:0;

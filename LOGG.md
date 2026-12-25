@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | THE VALV LEGACY Fas 2: 20 kompletta valvmonster, hybridkommandon (attackera/försvara/följ/stanna/återvänd/special/byte), team 3, sigillfångst | js/valvmonster.js, js/valvregister.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v707 · 2026-12-25 · Muse
+**Kategori:** Innehåll, Strid, UI
+**Ändringar:** THE VALV LEGACY Fas 2 (Robin 2026-12-25: "Kör vi den då"; hybrid, team 3/6, ingen server). 20 kompletta prototyparter ur registret (✦): de 6 exempelfamiljerna Eld/Jord/Helig/Skugga/Ande/Kosmisk ×3 (Glödunge→Flamklo→Infernodrake, Stenknopp→Stenväktare→Bergstitan, Ljusunge→Solvakt→Seraflejon, Skuggfrö→Nattvävare→Avgrundsjägare, Själsflamma→Ekovandrare→Själsväktare, Stjärnfrö→Astralvinge→Nebulaväktare) + Vågunge + Åskunge. De bär registrets namn/element/grundstats/förmågor, evolverar till rätt registerart vid 16/32, spawnar oftare (×3 vikt) och har egen flik "✦ Prototyp 20" i panelen; admin /valvproto spawnar tre intill. Kommandon i panelen: ⚔️ Attackera (även neutrala vilda), 🛡️ Försvara (nära dig, halverad skada in, −20 % ut), 🐾 Följ mig, ✋ Stanna (håller punkten, slåss inom 220 px), ↩️ Återvänd (döljs, syns inte för andra), ✨ Special (registrets slutförmåga, AoE + elementstatus, 12 s cooldown), 🔁 Byt monster (inom team 3, 8 s cooldown). Handkontroll: D-pad ◀ cyklar kommando, ▶ special. Hybridstrid: i arena/slagfält/dungeon/raid slåss monstret mot vanliga fiender vid din sida, kan skadas av dem och får XP av kills det medverkat i; öppen värld behåller v704/v705 exakt (bara valv mot valv, spelaren −90 %). Sigillfångst: valvklot heter nu Valvsigill, starka sigill (✦, köp 5 för 3× priset, +18 % chans, sparas i vmon.sig2 via fixHero) kan väljas i panelen; fångstchansen påverkas nu även av sällsynthet (−0…−30 %) och status på monstret (+12 %). Panelintrot kortat så kommandona syns direkt.
+**Att veta:** Headless Chromium test.html-mock mobil liggande 844×390: BUILD 707, 20 prototyper, seedat team Glödunge/Vågunge/Åskunge med registernamn, sig2 round-trip via fixHero. Glödängarna: Attackera dödade vild Glödunge, vanligt aggro-monster intill orört (5000/5000 HP) — v704 håller i öppen värld. Special 89→28,5 HP + 12 s cooldown. Byt till Vågunge (8 s), Återvänd dolde monstret + lk.vmon borta, Följ tog fram det igen. Sigillchans 77,5 % vanlig → 95 % stark (tak). Dungeon (hybrid): vanligt monster 5000→4925 HP av monstret. Panel/prototypflik skärmbildsgranskade, inga sidfel, node --check OK. Riktig iPhone/multiplayer/handkontroll otestat — Robin testar: 🔮 → kommandona + ✦ Prototyp 20-fliken, /valvproto som admin, ta monstret i en dungeon och se det slåss hybrid. Pages släpar vid push, ladda om om en minut.
+**Filer:** js/valvmonster.js, js/2-regler.js (sig2 i fixHero, utöver claimens fillista), js/10-v11.js (BUILD 707), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v706 · 2026-12-25 · Muse
 **Kategori:** Innehåll, System
