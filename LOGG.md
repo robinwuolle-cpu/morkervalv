@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | THE VALV LEGACY Fas 5 (endgame): mytiska uppdrag (Aetherion/Noxarion/Sylvaruun/Chronovyr endast via prövning), raid/dungeon-drop kopplat till valvmonster, 2+ världshändelser (astral storm/blodmåne m.fl.), avancerade evolutioner (vänskap/elementsten/plats), samlingsprestationer 25–151, Endgame-flik i 🔮-panelen. Ingen server/auktionshus (kräver serverbeslut). | js/valvmonster.js, js/valvregister.js, js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-25 |
 
 ## Att göra (från Robin)
 
