@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Maskot: Glödunge (#001) egen sprite 18 vinklar + idle/attack + läte + startskärm + MASKOT i Valvlexikonet (Robins val 2026-12-26) | js/valvmonster.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-26 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v713 · 2026-12-26 · Muse
+**Kategori:** Maskot, Animation, Ljud, UI
+**Ändringar:** Robin valde Glödunge (#001) som Mörkervalvs maskot (2026-12-26). Egen igenkännbar sprite i 18 vinklar var 20:e grad (`drawGlodunge` i js/valvmonster.js, kopplas in i drawVM så vild/egen/andra spelares/ikoner alla använder den): liten glöddrake i obsidianfärgat skinn med glödande lavasprickor, krämfärgad mage/mule, små vingar med lavakant, horn, ryggtaggar, stora gyllene ögon med blinkning, rosiga kinder, liten huggtand och hjärtformad låga på svansspetsen. Idle: andas/gungar, svanslågan fladdrar, gnistor stiger, benen svänger vid gång. Attack: utfall med öppen mun och riktad eldandning. Silhuett (osedd), träffblink och astral variant (✦) fungerar. Eget diskret läte via befintliga ljudmotorn (SFX.glodunge/glodungeAtk, aTone/aNoise, samma inställningar/termiska budget): två stigande pip + glödbrus vid fångst och på startskärmen, attackpip + eld vid egen Glödunges bett. Start-/inloggningsskärmen: animerad Glödunge nere till höger med etiketten "⭐ Glödunge · maskot", täcker inga knappar (liggande/stående testat), tryck ger attackanimation + läte, mjukt pip högst var 14:e sekund bara om ljudet är på; döljs vid karaktärsskapande och när panel är öppen. Valvlexikonet #001 markerad ⭐ MASKOT i rutnät, detalj och introtext; lag-/valvrader visar "⭐ MASKOT". Exakt 151 arter kvar, ingen ny art, befintliga Glödunge-sparningar (register #001 = gamla art-id 133) fungerar oförändrat och får nya utseendet automatiskt.
+**Att veta:** Headless-testat mobil 844×390 + 390×844, inga pageerrors: startskärm/inloggning/hjälteval med maskot synlig utan att täcka knappar, numrerat vinkelark 0–17 granskat (ögon bara framåt/profil, svanslåga/vingar djupsorterade), idle/attack-frames, Valvlexikonet innehåller MASKOT/Glödunge, registret exakt 151, SFX.glodunge registrerad. Riktig iPhone/multiplayer otestad — Robins speltest är beviset, särskilt att maskoten inte täcker något på hans skärm och att lätet är lagom diskret.
+**Filer:** `js/valvmonster.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`.
 
 ### v712 · 2026-12-25 · Muse
 **Kategori:** Strid, Balans, Animation

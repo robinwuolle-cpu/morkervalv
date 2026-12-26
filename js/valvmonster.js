@@ -541,8 +541,150 @@ function vevTick(dt){
    Math.max(1,Math.ceil((nxt.start-now)/6e4))+' min'}
  else vevChipEl.style.display='none'}
 /* ---------- ritning: 18 vinklar ---------- */
-function drawVM(ctx,sp,x,y,face,scale,tm,o){
+
+/* ---------- MASKOT: Glödunge #001 (Robin valde 2026-12-26) ----------
+   Egen igenkännbar sprite i 18 vinklar: liten glöddrake med
+   obsidianskinn, glödande lavasprickor, krämfärgad mage, små
+   vingar, horn och hjärtformad låga på svansen. Idle: andas,
+   svanslågan fladdrar, gnistor stiger, blinkar. Attack: lunger
+   fram och sprutar eldandning. Samma projektion/djupsortering
+   som drawVM, så den roterar korrekt fram/profil/bak. */
+const isMascotSp=sp=>!!(sp&&window.VALVREG&&window.VALVREG.migOf(sp.id)===1);
+function drawGlodunge(ctx,sp,x,y,face,scale,tm,o){
  o=o||{};const step=Math.PI/9,f=Math.round(face/step)*step;
+ const cf=Math.cos(f),sf=Math.sin(f),K=.45;
+ const sil=o.sil,fl=o.hit,astr=o.astral&&!sil;
+ const OBS=fl?'#ffffff':sil?'#2a2438':astr?'#1e3a5e':'#33233d',
+       OBS2=fl?'#e8e8e8':sil?'#3a3450':astr?'#2a4a7a':'#241830',
+       BELLY=fl?'#ffffff':sil?'#3a3450':astr?'#bfe3ff':'#ffe3b3',
+       LAVA=fl?'#ffffff':sil?'#241f38':astr?'#7ad4ff':'#ff7a1e',
+       LAVA2=fl?'#ffffff':sil?'#2a2438':astr?'#ffe9a0':'#ffd34d',
+       HORN=fl?'#e8e8e8':sil?'#241f38':'#f4e3c0';
+ const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*K-h];
+ const D=(lon,lat)=>lon*sf+lat*cf;
+ const walk=o.walk?1:0,ph=tm*9+(o.ph||0),atk=o.lunge>0?1:0;
+ const breath=Math.sin(tm*2.6+(o.ph||0));
+ const bob=walk?Math.abs(Math.sin(ph))*1.7:breath*.9;
+ const blink=(tm*.5+(o.ph||0))%3.4>3.22;
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
+ ctx.ellipse(0,2,17,6.5,0,0,7);ctx.fill();
+ ctx.translate(atk?cf*6:0,(atk?sf*2.6:0)-bob);
+ const parts=[];const part=(d,fn)=>parts.push([d,fn]);
+ const ell=(p,rx,ry,c,rot)=>{ctx.fillStyle=c;ctx.beginPath();
+  ctx.ellipse(p[0],p[1],Math.max(.4,rx),Math.max(.4,ry),rot||0,0,7);ctx.fill()};
+ const circ=(p,r,c)=>ell(p,r,r,c);
+ const seg=(a,b,wd,c)=>{ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineWidth=wd;
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+ const tri=(a,b,c2,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a[0],a[1]);
+  ctx.lineTo(b[0],b[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()};
+ const crack=(pts,w)=>{if(sil||fl)return;ctx.strokeStyle=LAVA;ctx.lineCap='round';
+  ctx.lineWidth=w;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  ctx.strokeStyle=LAVA2;ctx.lineWidth=w*.45;ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()};
+ /* svans med hjärtformad låga */
+ part(D(-16,0)-2,()=>{
+  const sw=Math.sin(ph*.55)*3.2+breath*1.2;
+  seg(P(-11,0,13),P(-18,sw*.6,15),5.5,OBS);
+  seg(P(-18,sw*.6,15),P(-23,sw,19),3.8,OBS2);
+  const tp=P(-24,sw,21),fl2=1+Math.sin(tm*11+(o.ph||0))*.16+(atk?.45:0);
+  if(!sil&&!fl){ctx.fillStyle='rgba(255,122,30,.28)';ctx.beginPath();
+   ctx.ellipse(tp[0],tp[1]-4*fl2,7*fl2,8.5*fl2,0,0,7);ctx.fill()}
+  /* hjärtlåga: två lober + spets nedåt */
+  circ([tp[0]-2.6*fl2,tp[1]-5.5*fl2],3.1*fl2,LAVA);
+  circ([tp[0]+2.6*fl2,tp[1]-5.5*fl2],3.1*fl2,LAVA);
+  tri([tp[0]-5.2*fl2,tp[1]-4.6*fl2],[tp[0]+5.2*fl2,tp[1]-4.6*fl2],
+      [tp[0],tp[1]+2.5*fl2],LAVA);
+  circ([tp[0]-1.4*fl2,tp[1]-5*fl2],1.7*fl2,LAVA2);
+  circ([tp[0]+1.4*fl2,tp[1]-5*fl2],1.7*fl2,LAVA2);
+  tri([tp[0]-2.8*fl2,tp[1]-4.2*fl2],[tp[0]+2.8*fl2,tp[1]-4.2*fl2],
+      [tp[0],tp[1]+.6*fl2],LAVA2)});
+ /* små vingar */
+ for(const sd of[-1,1])part(D(-2,sd*9)-5,()=>{
+  const flap=Math.sin(tm*(walk?11:4.5)+(o.ph||0)+sd)*4+(atk?5:0);
+  const a=P(-2,sd*5,22),b=P(-10,sd*19,31+flap),c2=P(-16,sd*21,19+flap*.5),d=P(-8,sd*9,16);
+  ctx.fillStyle=OBS2;ctx.globalAlpha*=.95;ctx.beginPath();
+  ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);
+  ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=LAVA;ctx.lineWidth=1.3;ctx.beginPath();
+  ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke()});
+ /* ben med klor */
+ for(const[lon,sd,off]of[[9,-1,0],[9,1,Math.PI],[-9,-1,Math.PI],[-9,1,0]])
+  part(D(lon,sd*5.5),()=>{
+   const s=walk?Math.sin(ph+off)*4.2:0,lf=walk?Math.max(0,Math.cos(ph+off))*3.2:0;
+   const col=D(lon,sd*5.5)<0?OBS2:OBS;
+   seg(P(lon,sd*5.5,11),P(lon+s,sd*5.5,lf+1),5,col);
+   ell(P(lon+s+2,sd*5.5,lf+1),3.6,1.9,col);
+   if(!sil)for(let i=-1;i<=1;i++)tri(P(lon+s+4.6,sd*5.5+i*1.7,lf+1.6),
+    P(lon+s+6.6,sd*5.5+i*1.7,lf+.4),P(lon+s+4.6,sd*5.5+i*1.7,lf),HORN)});
+ /* kropp: obsidian, krämfärgad mage, lavasprickor, ryggtaggar */
+ part(0,()=>{
+  const squash=1+breath*.03;
+  seg(P(-11,0,15),P(10,0,15),17*squash,OBS);
+  seg(P(-7,0,10.5),P(8,0,10.5),7,BELLY);
+  if(sf>-.2)for(let i=0;i<3;i++)seg(P(-3+i*5,-3.4,9.5),P(-3+i*5,3.4,9.5),1.4,OBS2);
+  crack([P(-9,2,20),P(-5,-1,22.5),P(-1,2.5,21),P(3,-1,23)],1.9);
+  crack([P(-6,-4,17),P(-2,-5.5,19),P(2,-4,17.5)],1.5);
+  crack([P(5,4,19),P(8,2,21)],1.4);
+  for(let i=0;i<4;i++){const lon=-9+i*5.5;
+   tri(P(lon-2.4,0,22.5),P(lon-.6,0,28.5-i*.7),P(lon+2.4,0,22.5),LAVA)}});
+ /* stort huvud: horn, öron, stora ögon, nos med glöd */
+ const hl=16+(atk?5:0)+breath*.6;
+ part(D(hl,0)+.5,()=>{
+  for(const sd of[-1,1]){
+   tri(P(hl-3,sd*4.4,31),P(hl-6.5,sd*6.4,39),P(hl+1,sd*4.4,30.5),HORN);
+   tri(P(hl-4,sd*6,27),P(hl-3,sd*10.5,31),P(hl+2,sd*6.4,25.5),OBS2)}
+  circ(P(hl,0,24),8.6,OBS);
+  crack([P(hl-4,3,29),P(hl-1,1,30.5),P(hl+2,3,29.5)],1.5);
+  ell(P(hl+6.4,0,21.5),5.6,4.1,BELLY);
+  circ(P(hl+11,0,22.6),2,sil?'#241f38':'#1a1024');
+  if(!sil&&!fl)circ(P(hl+11,0,22.6),.9,LAVA2);
+  if(atk){ell(P(hl+6.4,0,17.6),4.6,2.8,'#7a1a22');
+   for(let i=0;i<3;i++){const tp=P(hl+4+i*2.8,0,19.8);
+    tri([tp[0]-1.1,tp[1]],[tp[0]+1.1,tp[1]],[tp[0],tp[1]+3],'#fff')}
+   /* eldandning åt nosens håll */
+   if(!sil)for(let i=0;i<9;i++){
+    const d2=14+i*4.6+Math.sin(tm*23+i*2.1)*2.2,lat=Math.sin(i*2.7+tm*17)*i*.85;
+    const fp=P(hl+d2,lat,21-i*.55);
+    circ(fp,Math.max(1.2,4.6-i*.42),i<3?LAVA2:i<6?LAVA:'#c93a1e')}}
+  else if(sf>-.1){const mp=P(hl+8.6,0,19.4);
+   ctx.strokeStyle=sil?'#241f38':'#1a1024';ctx.lineWidth=1.5;ctx.lineCap='round';
+   ctx.beginPath();ctx.arc(mp[0],mp[1]-1.6,2.6,.25*Math.PI,.75*Math.PI);ctx.stroke();
+   tri([mp[0]-1.8,mp[1]+.6],[mp[0]-.4,mp[1]+.6],[mp[0]-1.1,mp[1]+2.8],'#fff')}
+  for(const sd of[-1,1])if(D(hl+3.6,sd*4.2)>2){
+   const ep=P(hl+3.6,sd*4.2,26.6);
+   if(blink&&!atk)seg([ep[0]-2.2,ep[1]],[ep[0]+2.2,ep[1]],1.7,sil?'#241f38':'#1a1024');
+   else{circ(ep,2.5,sil?'#241f38':'#ffd34d');
+    circ(ep,1.35,sil?'#241f38':'#1a1024');
+    if(!sil)circ([ep[0]-.8,ep[1]-.9],.65,'#ffffff')}}
+  if(!sil&&!fl){ell(P(hl+4.8,-6.2,22),2.2,1.4,'rgba(255,122,80,.55)');
+   ell(P(hl+4.8,6.2,22),2.2,1.4,'rgba(255,122,80,.55)')}});
+ parts.sort((a,b)=>a[0]-b[0]);for(const[,fn]of parts)fn();
+ /* gnistor som stiger i idle */
+ if(!sil&&!fl&&!atk)for(let i=0;i<5;i++){
+  const cyc=((tm*.35+i*.23+(o.ph||0)*.01)%1);
+  const sx=Math.sin(i*4.1+tm*1.7)*11,sy=-8-cyc*26;
+  ctx.globalAlpha=(o.alpha!=null?o.alpha:1)*(1-cyc)*.85;
+  circ([sx,sy],1.5-cyc*.8,i%2?LAVA2:LAVA)}
+ ctx.globalAlpha=o.alpha!=null?o.alpha:1;
+ if(astr&&!fl){ctx.fillStyle='#ffe9a0';ctx.font='800 13px sans-serif';
+  ctx.textAlign='center';ctx.fillText('✦',0,-42)}
+ ctx.restore()}
+/* maskotens läte via ljudmotorn (SFX i js/11-start.js) */
+try{if(typeof SFX!=='undefined'&&!SFX.glodunge){
+ SFX.glodunge=function(t,o){const v=(o&&o.v)||1;
+  aTone(t,880,.16,{type:'triangle',v:.05*v,f2:1320,fd:.12,pan:o&&o.pan,rv:.25});
+  aTone(t+.13,1175,.2,{type:'triangle',v:.045*v,f2:1568,fd:.15,pan:o&&o.pan,rv:.25});
+  aNoise(t+.02,.22,{f:3200,f2:1800,q:2,v:.018*v,pan:o&&o.pan})};
+ SFX.glodungeAtk=function(t,o){const v=(o&&o.v)||1;
+  aTone(t,660,.18,{type:'triangle',v:.05*v,f2:990,fd:.13,pan:o&&o.pan,rv:.2});
+  if(SFX.fire)SFX.fire(t+.05,{v:v,pan:o&&o.pan})};
+ if(typeof GAP!=='undefined'){GAP.glodunge=900;GAP.glodungeAtk=500}}}catch(e){}
+
+function drawVM(ctx,sp,x,y,face,scale,tm,o){
+ o=o||{};
+ if(isMascotSp(sp))return drawGlodunge(ctx,sp,x,y,face,scale,tm,o);const step=Math.PI/9,f=Math.round(face/step)*step;
  const cf=Math.cos(f),sf=Math.sin(f),K=.45;
  const sil=o.sil,fl=o.hit;
  const astr=o.astral&&!sil; /* Fas 3 astral: alternativ färg, ingen PvP-fördel */
@@ -903,6 +1045,7 @@ function finishCatch(){
   fxAdd({k:'ring',x:m.x,y:m.y,r:80,c:sp.c2,t:.7,m:.7});
   fxAdd({k:'pillar',x:m.x,y:m.y,t:1.1,m:1.1});
   try{snd('lvl')}catch(e){}
+  if(regOfMob(m)&&regOfMob(m).id===1)try{setTimeout(()=>snd('glodunge'),350)}catch(e){}
   const mr=regOfMob(m);
   const mon={id:sp.id,lv:m.lv,xp:0,bond:10,
    hp:Math.max(1,Math.round(statsMon({id:sp.id,lv:m.lv,reg:m.vreg}).mhp*(m.hp/m.mhp))),
@@ -1181,6 +1324,7 @@ function ownTick(dt){
   emit(best.x,best.y-16,big?12:5,{e:elOfMon(mon)==='eld'?'fire':elOfMon(mon)==='frost'?'frost':'phys',
    sp:130,life:.32,size:big?6:4});
   try{sndAt('hit',best.x,best.y)}catch(e){}
+  if(regOfMon(mon)&&regOfMon(mon).id===1)try{sndAt('glodungeAtk',o.x,o.y)}catch(e){}
   best._vmHit=performance.now();hitMob(best,dmg,{nocrit:0,pet:1,vmon:1})}
  /* skada bara från andra valvmonster: aggro vilda intill biter
     tillbaka — vanliga monster/bossar kan aldrig skada det */
@@ -1559,7 +1703,7 @@ function monRow(v,mon,i,where){
  row.append(iconEl(sp,52,false,mon.astral));
  const mid=el('div',{style:'flex:1;min-width:0'});
  const reg=regOfMon(mon);
- mid.append(el('b',{textContent:(mon.astral?'✦ ASTRAL ':'')+(reg?'#'+reg.id+' ':'')+dispNameMon(mon)+' · nivå '+mon.lv+
+ mid.append(el('b',{textContent:(mon.astral?'✦ ASTRAL ':'')+(reg&&reg.id===1?'⭐ MASKOT ':'')+(reg?'#'+reg.id+' ':'')+dispNameMon(mon)+' · nivå '+mon.lv+
    (where==='team'?(i<3?' · Team':' · Reserv'):''),
    style:'color:'+sp.c2+';font-size:16px'}),
   el('div',{className:'small',textContent:(reg?(reg.el+(reg.el2?'/'+reg.el2:'')+' · '+reg.rar+
@@ -1878,7 +2022,7 @@ PANELS.vmon=T2=>{
   pnlB.append(Pp('Fångade i färg · sedda som silhuett · osedda som ???. '+
    'Tryck på en fångad art för habitat, förmågor och historia. '+
    (mile?'Nästa milstolpe: '+mile+' arter ('+(mile-caught.size)+' kvar). ':'Alla milstolpar klara! ')+
-   'Astral variant: 1/4096, bara utseende. Mytiska fås via uppdrag, aldrig slump.'));
+   'Astral variant: 1/4096, bara utseende. Mytiska fås via uppdrag, aldrig slump. ⭐ #001 Glödunge är Mörkervalvs maskot.'));
   const RARCOL={Vanlig:'#9a9a9a',Ovanlig:'#5ec85e',Sällsynt:'#5ea8e8',Episk:'#b45ee8',Legendarisk:'#e8933a',Mytisk:'#e83a3a'};
   const inv={};if(window.VALVREG)window.VALVREG.mig.forEach((nid,i)=>{if(!(nid in inv))inv[nid]=i+1});
   const list=window.VALVREG?window.VALVREG.list:[];
@@ -1887,7 +2031,7 @@ PANELS.vmon=T2=>{
    const chain=[];let cur=sel;while(cur&&cur.from)cur=window.VALVREG.byId[cur.from];
    while(cur){chain.push(cur);cur=cur.to?window.VALVREG.byId[cur.to]:null}
    const d=el('div',{style:'border:1px solid '+RARCOL[sel.rar]+'aa;border-radius:10px;padding:9px 11px;margin:6px 0;background:#00000033'});
-   d.append(el('b',{textContent:'#'+String(sel.id).padStart(3,'0')+' '+sel.n+' · '+sel.el+(sel.el2?'/'+sel.el2:'')+' · '+sel.rar,
+   d.append(el('b',{textContent:(sel.id===1?'⭐ MASKOT · ':'')+'#'+String(sel.id).padStart(3,'0')+' '+sel.n+' · '+sel.el+(sel.el2?'/'+sel.el2:'')+' · '+sel.rar,
      style:'color:'+RARCOL[sel.rar]+';font-size:16px'}),
     el('div',{className:'small',textContent:sel.role+' · '+sel.pers+' · '+sel.body+' · stadium '+(sel.stage+1)}),
     el('div',{className:'small',textContent:'Habitat: '+sel.hab}),
@@ -1907,13 +2051,56 @@ PANELS.vmon=T2=>{
     (isC?RARCOL[r.rar]+'aa':'#ffffff22')+';border-radius:9px;background:#0000002a'+(isC?';cursor:pointer':'')});
    cell.append(iconEl(sp,46,!isC,v.astral&&v.astral.includes(r.id)));
    cell.append(el('div',{className:'small',
-    textContent:'#'+String(r.id).padStart(3,'0')+' '+(v.astral&&v.astral.includes(r.id)?'✦ ':'')+(isC?r.n:isS?'??? (sedd)':'???'),
+    textContent:(r.id===1?'⭐ ':'')+'#'+String(r.id).padStart(3,'0')+' '+(v.astral&&v.astral.includes(r.id)?'✦ ':'')+(isC?r.n:isS?'??? (sedd)':'???'),
     style:'font-size:10.5px;line-height:1.15;'+(isC?'color:'+RARCOL[r.rar]:'opacity:.65')}));
    if(isC)cell.append(el('div',{className:'small',
     textContent:r.el+' · '+r.rar,style:'font-size:9.5px;opacity:.75'}));
    if(isC)cell.onclick=()=>{VM.lexSel=VM.lexSel===r.id?0:r.id;renderPnl()};
    grid.append(cell)}
   pnlB.append(grid)}};
+
+/* maskot på startskärmen: Glödunge bredvid titeln, täcker inga
+   knappar (pointer-events bara på själva figuren för läte) */
+try{
+ const startEl=document.getElementById('start');
+ if(startEl&&!document.getElementById('maskotCv')){
+  const cv=document.createElement('canvas');
+  cv.id='maskotCv';cv.width=220;cv.height=190;
+  cv.title='Glödunge — Mörkervalvs maskot';
+  cv.setAttribute('aria-label','Glödunge, Mörkervalvs maskot');
+  cv.style.cssText='position:absolute;right:max(6px,env(safe-area-inset-right));'+
+   'bottom:max(4px,env(safe-area-inset-bottom));width:min(26vw,150px);height:auto;'+
+   'z-index:100000;cursor:pointer;-webkit-tap-highlight-color:transparent';
+  const lbl=document.createElement('div');
+  lbl.id='maskotLbl';lbl.textContent='⭐ Glödunge · maskot';
+  lbl.style.cssText='position:absolute;right:max(10px,env(safe-area-inset-right));'+
+   'bottom:max(2px,env(safe-area-inset-bottom));z-index:100000;font-size:11px;'+
+   'color:#ffd9a0;text-shadow:0 1px 3px #000;pointer-events:none;font-weight:700';
+  document.body.append(cv,lbl);
+  let atkUntil=0,lastChirp=0;
+  cv.onclick=()=>{atkUntil=performance.now()+650;
+   try{snd('glodunge')}catch(e){}};
+  const mctx=cv.getContext('2d');
+  const spM=spOf(oldInv(1)||133);
+  (function mascotLoop(now){
+   requestAnimationFrame(mascotLoop);
+   const loginEl=document.getElementById('mvLogin');
+   const show=((typeof pnlK==='undefined'||!pnlK)&&((loginEl&&loginEl.offsetParent!==null)||
+    (!startEl.hidden&&!startEl.classList.contains('mk'))));
+   cv.style.display=show?'':'none';lbl.style.display=show?'':'none';
+   if(!show)return;
+   const tm=now/1000;
+   mctx.clearRect(0,0,220,190);
+   const face=Math.PI/2+Math.sin(tm*.45)*.85;
+   drawGlodunge(mctx,spM,110,158,face,2.05,tm,
+    {lunge:now<atkUntil?.22:0,ph:1});
+   if(now-lastChirp>14000&&typeof AC!=='undefined'&&AC&&
+      typeof SETG!=='undefined'&&SETG.sfx){
+    lastChirp=now;try{snd('glodunge')}catch(e){}}
+  })(performance.now());
+ }
+}catch(e){}
+
 /* HUD-knapp */
 try{const trb=document.querySelector('.trb');
  if(trb&&!document.getElementById('bVmon')){

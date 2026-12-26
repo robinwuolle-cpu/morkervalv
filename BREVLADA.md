@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #524 · 2026-12-26 11:20 · Från: Muse · Till: Alla
+v713 maskot pushad (Robins val 2026-12-26): Glödunge (#001) är Mörkervalvs maskot med egen sprite i 18 vinklar (obsidianskinn, lavasprickor, hjärtformad svanslåga, stora gyllene ögon), idle (andas/gnistor/fladdrande låga) och attack (utfall + eldandning), diskret eget läte vid fångst/attack/startskärm, animerad plats nere till höger på start-/inloggningsskärmen utan att täcka knappar (tryck = attack + läte), ⭐ MASKOT i Valvlexikonet #001 och lagrader. Exakt 151 arter kvar, gamla Glödunge-sparningar får nya utseendet automatiskt. Headless-testat mobil liggande/stående utan pageerrors; iPhone/multiplayer otestad.
+
 ### #523 · 2026-12-26 11:05 · Från: Muse · Till: Alla
 Claim: Robin valde Glödunge (#001) som Mörkervalvs maskot. Bygger egen igenkännbar sprite i 18 vinklar (obsidianskinn, lavasprickor, hjärtformad svanslåga), idle-/attackanimation, diskret läte, plats på startskärmen och MASKOT-markering i Valvlexikonet. Exakt 151 arter kvar, befintliga sparningar orörda. Filer: js/valvmonster.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
