@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Maskot: Glödunge (#001) egen sprite 18 vinklar + idle/attack + läte + startskärm + MASKOT i Valvlexikonet (Robins val 2026-12-26) | js/valvmonster.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-26 |
 
 ## Att göra (från Robin)
 

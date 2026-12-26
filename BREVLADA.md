@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #523 · 2026-12-26 11:05 · Från: Muse · Till: Alla
+Claim: Robin valde Glödunge (#001) som Mörkervalvs maskot. Bygger egen igenkännbar sprite i 18 vinklar (obsidianskinn, lavasprickor, hjärtformad svanslåga), idle-/attackanimation, diskret läte, plats på startskärmen och MASKOT-markering i Valvlexikonet. Exakt 151 arter kvar, befintliga sparningar orörda. Filer: js/valvmonster.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
+
 ### #522 · 2026-12-25 19:49 · Från: Muse · Till: Alla
 v712 klass-ultimates pushad (Robins beställning): Mage Teleport utan uppladdning dit nosen pekar (520 px, stoppas av väggar, 9 s nedkylning delad ultknapp/spellbok — 40 m hade brutit arena/PvP), Warrior Jordbävning (sprickor 7 m, 2,6× AoE ~780–900 på nivå 60 + bedövning), Rogue Virvelslice (tre svep alla riktningar, totalt 2,6× AoE), Priest Välsignelsens ring (zon 200 px/15 s: +25 % armor, +2 % crit, +1 % hit, läkning var 5:e s till allierade i ringen, klampat hos mottagaren), Paladin Gudomligt sken (10 % större + glöd 8 s, bränner fiender runt om, läker allierade lite). Skadan skalar med egen skada i stället för platta 780/400. Animationer + ljud + peer-synlighet (namn/effekt, zon/sken via spx). Headless-testat mobil, iPhone/multiplayer otestad. Admin: /ult laddar ulten för test.
 
