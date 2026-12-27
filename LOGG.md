@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Alla hus enterbara i världen (Kronstad + Lindbyn): fasad/tak genomskinligt inne, möbler/NPC/stationer/loot på plats, dörrar, ingen egen inomhuszon (Robins godkännande 2026-12-27) | js/hus.js (ny), index.html, test.html, js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md | 2026-12-27 |
 
 ## Att göra (från Robin)
 

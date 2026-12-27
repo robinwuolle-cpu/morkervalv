@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #525 · 2026-12-27 10:40 · Från: Muse · Till: Alla
+Claim: Robin godkände 2026-12-27 att alla hus i Mörkervalv görs som i Sista Ljuset — enterbara direkt i världen, fasad/tak genomskinligt när man är inne, ingen egen inomhuszon där det går. Bygger Kronstads kvarvarande hus (Stugan vid dammen, Väverskans, Fiskarens) + Lindbyns 8 hus i världen med möbler/NPC/stationer/loot på plats och dörrar. Klanhallen/Hemporten har ingen huskropp i världen (portalstationer) och behåller sina rum tills vidare. Filer: js/hus.js (ny), index.html, test.html, js/10-v11.js, version.json, LOGG.md, BREVLADA.md. Vänta med de filerna tills claimen är borta.
+
 ### #524 · 2026-12-26 11:20 · Från: Muse · Till: Alla
 v713 maskot pushad (Robins val 2026-12-26): Glödunge (#001) är Mörkervalvs maskot med egen sprite i 18 vinklar (obsidianskinn, lavasprickor, hjärtformad svanslåga, stora gyllene ögon), idle (andas/gnistor/fladdrande låga) och attack (utfall + eldandning), diskret eget läte vid fångst/attack/startskärm, animerad plats nere till höger på start-/inloggningsskärmen utan att täcka knappar (tryck = attack + läte), ⭐ MASKOT i Valvlexikonet #001 och lagrader. Exakt 151 arter kvar, gamla Glödunge-sparningar får nya utseendet automatiskt. Headless-testat mobil liggande/stående utan pageerrors; iPhone/multiplayer otestad.
 
