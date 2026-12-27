@@ -5193,20 +5193,20 @@ function lindHouse(i,tm){
  lindWin(x+wd*.80-34,wy1,34,42,S,!S.dead);
  lindWin(x+wd*.13,wy2,36,46,S,!S.dead);
  lindWin(x+wd*.81-36,wy2,36,46,S,!S.dead);
- const dx=cx-24,dw=48,dh=86,dy=base-dh;
+ const dcx=(H0[0]+Math.floor(H0[2]/2)+.5)*T,dx=dcx-24,dw=48,dh=86,dy=base-dh; /* dörr centrerad i öppningen, inte husets mitt (Robin 2026-12-27) */
  g.fillStyle='#fff6e0';g.beginPath();g.moveTo(dx-5,base);g.lineTo(dx-5,dy+18);
- g.quadraticCurveTo(cx,dy-16,dx+dw+5,dy+18);g.lineTo(dx+dw+5,base);g.closePath();g.fill();
+ g.quadraticCurveTo(dcx,dy-16,dx+dw+5,dy+18);g.lineTo(dx+dw+5,base);g.closePath();g.fill();
  g.fillStyle=S.door;g.beginPath();g.moveTo(dx,base);g.lineTo(dx,dy+18);
- g.quadraticCurveTo(cx,dy-8,dx+dw,dy+18);g.lineTo(dx+dw,base);g.closePath();g.fill();
+ g.quadraticCurveTo(dcx,dy-8,dx+dw,dy+18);g.lineTo(dx+dw,base);g.closePath();g.fill();
  g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=2;
  for(let k=1;k<4;k++){g.beginPath();g.moveTo(dx+k*dw/4,dy+12);g.lineTo(dx+k*dw/4,base);g.stroke()}
  g.fillStyle='#ffd34d';g.beginPath();g.arc(dx+dw-10,base-42,4,0,7);g.fill();
- g.fillStyle='#b8a888';g.beginPath();g.ellipse(cx,base+6,40,9,0,0,7);g.fill();
- g.fillStyle='#cbb894';g.beginPath();g.ellipse(cx,base+15,30,7,0,0,7);g.fill();
+ g.fillStyle='#b8a888';g.beginPath();g.ellipse(dcx,base+6,40,9,0,0,7);g.fill();
+ g.fillStyle='#cbb894';g.beginPath();g.ellipse(dcx,base+15,30,7,0,0,7);g.fill();
  if(!S.dead){const lx=dx+dw+22,ly=dy+26;
   g.fillStyle='rgba(255,190,90,.4)';g.beginPath();g.arc(lx,ly,26+Math.sin(tm*5+i)*3,0,7);g.fill();
   g.fillStyle='#3a2a1e';g.fillRect(lx-6,ly-10,12,18);g.fillStyle='#ffd98a';g.fillRect(lx-4,ly-7,8,12)}
- for(let k=0;k<7;k++){const bx=x+18+k*(wd-36)/6;if(Math.abs(bx-cx)<44)continue;
+ for(let k=0;k<7;k++){const bx=x+18+k*(wd-36)/6;if(Math.abs(bx-dcx)<44)continue;
   g.fillStyle=k%2?'#4a7a3a':'#557f3e';g.beginPath();g.arc(bx,base-4,15,0,7);g.arc(bx+11,base-1,11,0,7);g.fill();
   const cols=['#e86a8a','#f2d04a','#ffffff'];
   for(let j=0;j<4;j++){g.fillStyle=cols[(k+j)%3];g.beginPath();

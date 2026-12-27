@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Smedjan i Lindbyn ses över (Robin 2026-12-27): ute/inne, dörr, fasad, ässja/städ, Torvald, station, skylt, ljus + syskonhus | js/hus.js, index.html, test.html, js/10-v11.js, version.json, LOGG.md, BREVLADA.md | 2026-12-27 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v715 · 2026-12-27 · Muse
+**Kategori:** Buggfix, Grafik 2D
+**Ändringar:** Ylvas örtstuga sedd över (Robin 2026-12-27, rättelse från smedjan) + dörrarna generellt lite off. Rotorsak dörr: Lindbyns fasaddörr och dörrblad ritades i husets mitt, men öppningen ligger en halv ruta vid sidan på hus med jämn bredd — man gick genom väggen bredvid dörren. Dörr, båge, trappsteg, lykta och buskar centrerade i öppningen (js/11-start.js lindHouse + js/hus.js drawLindDoor); Kronstads fasad använde redan öppningens mitt. Örtstugan: Ylva finns nu inne vid örtkitteln med repliker (förut bara ute), liten kista som loot inne, stationen alkemist fungerar inne. Syskon: Torvald inne i smedjan och Holger inne i värdshuset likadant, och de gamla stationsdubbletterna ute (smed/alkemist/kock) borttagna — stationerna bor inne, Asta säljer fortfarande ute.
+**Att veta:** Headless mobil 844×390 utan pageerrors: gång in/ut rakt genom dörren testad alla 8 Lindbyn-hus (drift 0), örtstugan ute/dörr/inne skärmbilder, alkemistpanelen öppnad inne, stationer exakt en per sort. Känt: Lindbyns folk finns fortfarande både ute (questgivare) och inne som förut. Riktig iPhone/multiplayer otestad.
+**Filer:** `js/hus.js`, `js/11-start.js`, `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`.
 
 ### v714 · 2026-12-27 · Muse
 **Kategori:** Innehåll, Grafik 2D, UI

@@ -27,11 +27,11 @@ const LAY_LIND=[
  /* Borgmästarens hus 10x7, inne 8x5, dörr lx4 */
  {f:[['shelf',0,0,3],['shelf',5,0,3],['chand',4,1],['table',3,2,2],['chair',2,2],['chair',5,2],['rug',2,3,4],['chest',7,4],['barrel',0,4]],npc:[4.5,1.3]},
  /* Smedjan 10x5, inne 8x3, dörr lx4 */
- {f:[['forge',0,0,2],['rack',6,0,2],['anvil',3,1],['barrel',7,1],['crate',0,2],['sack',6,2],['barrel',1,2]],st:[1.6,1.7]},
+ {f:[['forge',0,0,2],['rack',6,0,2],['anvil',3,1],['barrel',7,1],['crate',0,2],['sack',6,2],['barrel',1,2]],st:[1.6,1.7],npcPos:[4.6,1.6],npcLines:['Hör du hammaren? Det är Lindbyns hjärta, det.','Järnmalm finns i skogen om du letar. Jag betalar bra.']},
  /* Värdshuset Linden 11x7, inne 9x5, dörr lx4 */
- {f:[['shelf',5,0,2],['fire',7,0,2],['counter',0,1,4],['table',5,2,2],['barrel',8,2],['table',1,3,2],['table',6,3,2],['chair',4,3],['chair',7,2],['rug',3,4,3],['chand',6,1]],st:[2,0.6],pat:[[6.2,4.3]]},
+ {f:[['shelf',5,0,2],['fire',7,0,2],['counter',0,1,4],['table',5,2,2],['barrel',8,2],['table',1,3,2],['table',6,3,2],['chair',4,3],['chair',7,2],['rug',3,4,3],['chand',6,1]],st:[2,0.6],pat:[[6.2,4.3]],npcPos:[4.6,1.4],npcLines:['Välkommen till Linden! Bästa soppan norr om Kronstad.','Betala med guld eller med en bra historia. Båda duger.']},
  /* Ylvas örtstuga 6x5, inne 4x3, dörr lx2 */
- {f:[['cauldron',0,0],['shelf',2,0,2],['table',0,2,2],['herbs',3,2],['sack',3,1]],st:[0.6,1.5]},
+ {f:[['cauldron',0,0],['shelf',2,0,2],['table',0,2,2],['herbs',3,2]],st:[0.6,1.5],npcPos:[2.5,1.55],npcLines:['Kom in, men rör inte kitteln. Den vet vad den gör.','Läkeört växer där solen når mellan träden. Plocka försiktigt.','Te? Det smakar tallbarr och lugn.'],chest:[3.5,1.5,2,'lindbyn:hus4']},
  /* Jägaren Björns stuga 6x5, inne 4x3, dörr lx2 */
  {f:[['bed',0,0],['fire',2,0,2],['rack',3,1],['table',0,2,2],['rug',2,2,2]],npc:[1.5,1.5]},
  /* Majas hus 6x4, inne 4x2, dörr lx2 */
@@ -90,6 +90,7 @@ function buildHouse(Zn,rect,i,kind,lay,src){
   const n=mkNpc([nm,'folk','bask',x0+1+pos[0],y0+1+pos[1],rad]);
   n.k='husbo';n.lines=Array.isArray(lines)?lines:[lines];Zn.npcs.push(n)};
  if(src&&src.npc)addNpc(src.npc[0],src.npc[1],lay.npc,.8);
+ if(src&&src.st&&lay.npcPos)addNpc(src.st[1],lay.npcLines||'...',lay.npcPos,.6); /* stationsägaren inne i sitt hus */
  if(src&&src.pat)src.pat.forEach((p,j)=>addNpc(p[0],p[1],lay.pat&&lay.pat[j],.6));
  /* loot på plats */
  if(lay.chest)Zn.chests.push({id:lay.chest[3],x:(x0+1+lay.chest[0])*T,y:(y0+1+lay.chest[1])*T,lv:lay.chest[2]});
@@ -105,7 +106,8 @@ function buildHouse(Zn,rect,i,kind,lay,src){
 function husBuild(Zn){
  if(!Zn||Zn.husDone)return Zn;
  if(Zn.z==='lindbyn'&&typeof LIND_HOUSES!=='undefined'){
-  Zn.husDone=1;Zn.hus=LIND_HOUSES.map((r,i)=>buildHouse(Zn,r,i,'lind',LAY_LIND[i],typeof LIND_IN!=='undefined'?LIND_IN[i]:null));
+  Zn.husDone=1;Zn.st=(Zn.st||[]).filter(s=>!['smith','alch','kock'].includes(s.k)); /* stationerna bor inne nu, ingen dubblett ute */
+  Zn.hus=LIND_HOUSES.map((r,i)=>buildHouse(Zn,r,i,'lind',LAY_LIND[i],typeof LIND_IN!=='undefined'?LIND_IN[i]:null));
   Zn.doors=(Zn.doors||[]).filter(d=>!String(d.to).startsWith('lindhus:'));
  }else if(Zn.z==='stad'&&typeof HOUSES!=='undefined'){
   Zn.husDone=1;Zn.hus=Object.keys(LAY_STAD).map(k=>{const i=+k;
@@ -179,10 +181,10 @@ if(typeof lindHouse==='function'){const _lh=lindHouse;lindHouse=function(i,tm){
 function drawLindDoor(h,tm){
  const open=doorOpen(h);if(open<=.02)return;
  const H0=LIND_HOUSES[h.i],x=H0[0]*T-8,wd=H0[2]*T+16,cx=x+wd/2,base=(H0[1]+H0[3])*T+8;
- const dx=cx-24,dw=48,dh=86,dy=base-dh;
+ const dx=h.doorX-24,dw=48,dh=86,dy=base-dh;
  g.save();g.globalAlpha=Math.max(husAlpha(h,tm),.35+.6*open);
  g.fillStyle='#160d06';g.beginPath();g.moveTo(dx,base);g.lineTo(dx,dy+18);
- g.quadraticCurveTo(cx,dy-8,dx+dw,dy+18);g.lineTo(dx+dw,base);g.closePath();g.fill();
+ g.quadraticCurveTo(h.doorX,dy-8,dx+dw,dy+18);g.lineTo(dx+dw,base);g.closePath();g.fill();
  g.fillStyle='rgba(255,214,140,.5)';g.fillRect(dx+4,base-5,dw-8,4);
  /* dörrbladet svänger inåt/utåt mot gångjärnet */
  const sw=open*.92,leafW=dw*Math.cos(sw),lift=Math.sin(sw)*16;

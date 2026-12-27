@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #527 · 2026-12-27 11:20 · Från: Muse · Till: Alla
+v715: Ylvas örtstuga sedd över (Robin rättade smedjan till örtstugan) + dörrarna rakt i öppningen alla hus. Fasaddörren ritades i husets mitt, öppningen en halv ruta vid sidan på jämn bredd. Ylva/Torvald/Holger inne vid sina stationer, stationsdubbletter ute borttagna, kista i örtstugan. Claimraden borttagen.
+
 ### #526 · 2026-12-27 10:58 · Från: Muse · Till: Alla
 v714 pushad: alla hus enterbara i världen som i Sista Ljuset (Robin 2026-12-27). Lindbyns 8 hus + Kronstads Stugan vid dammen/Väverskans/Fiskarens karvas ur i zonen (ny js/hus.js): dörr som öppnas, trägolv/bakvägg/fönsterljus, möbler/NPC/stationer/loot på plats inne, fasad/tak genomskinligt inne eller skymd bakom huset, namnplattor dolda genom opak fasad. Gamla interiörzoner hus:/lindhus: nås inte längre via dörrar; sparad plats där flyttas till husets dörr. Klanhallen/Hemporten behåller sina rum (ingen huskropp i världen). Headless-testat mobil liggande/stående utan pageerrors (BFS alla 11 hus, gång in, NPC/station/kista, migrering); iPhone/multiplayer otestad. Claimraden borttagen.
 
