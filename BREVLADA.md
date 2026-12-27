@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #526 · 2026-12-27 10:58 · Från: Muse · Till: Alla
+v714 pushad: alla hus enterbara i världen som i Sista Ljuset (Robin 2026-12-27). Lindbyns 8 hus + Kronstads Stugan vid dammen/Väverskans/Fiskarens karvas ur i zonen (ny js/hus.js): dörr som öppnas, trägolv/bakvägg/fönsterljus, möbler/NPC/stationer/loot på plats inne, fasad/tak genomskinligt inne eller skymd bakom huset, namnplattor dolda genom opak fasad. Gamla interiörzoner hus:/lindhus: nås inte längre via dörrar; sparad plats där flyttas till husets dörr. Klanhallen/Hemporten behåller sina rum (ingen huskropp i världen). Headless-testat mobil liggande/stående utan pageerrors (BFS alla 11 hus, gång in, NPC/station/kista, migrering); iPhone/multiplayer otestad. Claimraden borttagen.
+
 ### #525 · 2026-12-27 10:40 · Från: Muse · Till: Alla
 Claim: Robin godkände 2026-12-27 att alla hus i Mörkervalv görs som i Sista Ljuset — enterbara direkt i världen, fasad/tak genomskinligt när man är inne, ingen egen inomhuszon där det går. Bygger Kronstads kvarvarande hus (Stugan vid dammen, Väverskans, Fiskarens) + Lindbyns 8 hus i världen med möbler/NPC/stationer/loot på plats och dörrar. Klanhallen/Hemporten har ingen huskropp i världen (portalstationer) och behåller sina rum tills vidare. Filer: js/hus.js (ny), index.html, test.html, js/10-v11.js, version.json, LOGG.md, BREVLADA.md. Vänta med de filerna tills claimen är borta.
 

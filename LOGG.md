@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Alla hus enterbara i världen (Kronstad + Lindbyn): fasad/tak genomskinligt inne, möbler/NPC/stationer/loot på plats, dörrar, ingen egen inomhuszon (Robins godkännande 2026-12-27) | js/hus.js (ny), index.html, test.html, js/10-v11.js (BUILD), version.json, LOGG.md, BREVLADA.md | 2026-12-27 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v714 · 2026-12-27 · Muse
+**Kategori:** Innehåll, Grafik 2D, UI
+**Ändringar:** Alla hus enterbara i världen som i Sista Ljuset (Robins godkännande 2026-12-27), ny fil `js/hus.js`. Lindbyns 8 hus och Kronstads kvarvarande 3 hus (Stugan vid dammen, Väverskans hus, Fiskarens hus — övriga Kronstad-hus är redan utomhusstånd) karvas ur i sin egen zon: väggar runt om, dörröppning i söder med dörrblad som öppnas när man närmar sig, trägolv, bakvägg med fönster, sidoväggar och fönsterljus. Möbler, NPC:er med sina repliker, stationer (smed/kock/alkemist inne i Lindbyn) och loot (ny kista i övergivna stugan och hos Fiskaren) står på plats inne i husen. Fasad/tak mot kameran tonas till genomskinligt när spelaren är inne eller skymd bakom huset; namnplattor/pratbubblor inne syns inte genom opak fasad. Dörrarna till de gamla interiörzonerna (hus:/lindhus:) är borttagna — man går bara in; sparad plats/resa till en gammal huszon flyttas till husets dörr i världen. Husnamn i HUD + meddelande när man går in, minikartan visar golv/väggar/dörr. Klanhallen och Hemporten har ingen huskropp i världen (portalstationer på torget) och behåller sina rum (ghall/hem:) tills vidare.
+**Att veta:** Headless-testat mobil 844×390 + 390×844, inga pageerrors: BFS visar alla 11 husens innerrutor nåbara från dörren och NPC/station/kista inom interaktionsräckvidd; gång in genom dörren med tangentbord i bageriet och Stugan vid dammen (fasad-alpha 0,16 inne, 0,22 bakom huset, opak ute), prata med Asta inne, smedjan inne, kistan i övergivna stugan öppnad, migrering lindhus:3/hus:5 till husen i världen, klanhall/hem fortfarande rum, sparad plats inne i hus. Skärmbilder granskade ute/inne/bakom/dörrtröskel för alla hus. Känt: Lindbyns folk finns både ute (questgivare) och inne i sitt hus som förut — båda syns samtidigt först när fasaden är genomskinlig. Riktig iPhone/multiplayer/handkontroll otestad — Robins speltest är beviset, särskilt gångkänslan genom dörrarna och att fasaden tonar lagom.
+**Filer:** `js/hus.js` (ny), `js/10-v11.js` (BUILD), `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`.
 
 ### v713 · 2026-12-26 · Muse
 **Kategori:** Maskot, Animation, Ljud, UI
