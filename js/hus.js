@@ -439,8 +439,10 @@ function husHidden(x,y){
   if(mine&&mine.kind===pv.kind)return;
   if(to==='ghall'&&!(typeof hero!=='undefined'&&hero&&hero.guild)){
    if(typeof msg==='function')
-    msg('Klanhallen är bara för klanmedlemmar. Grunda eller gå med i en klan under Socialt.');
-   return _tr.call(this,'stad',{x:doorX,y:(r[1]+r[3]+.7)*T})}
+    msg('Klanhallen är bara för klanmedlemmar — grunda din klan här.');
+   const rr=_tr.call(this,'stad',{x:doorX,y:(r[1]+r[3]+.7)*T});
+   try{socTab='guild';openPnl('soc')}catch(e){}
+   return rr}
   return _tr.call(this,'stad',{x:doorX,y:(r[1]+r[3]-1.5)*T})}
  if(typeof to==='string'&&(to.startsWith('hus:')||to.startsWith('lindhus:'))){
   const lind=to.startsWith('lindhus:'),i=+to.slice(lind?8:4);
@@ -473,9 +475,10 @@ let privMsgT=0;
    if(ph&&ph.kind==='ghall'&&!(typeof hero!=='undefined'&&hero&&hero.guild)&&
       !(typeof flying==='function'&&flying())){
     P.x=ph.doorX;P.y=(ph.y0+ph.h+.7)*T;
-    if(now-privMsgT>4000){privMsgT=now;
+    if(now-privMsgT>8000){privMsgT=now;
      if(typeof msg==='function')
-      msg('Klanhallen är bara för klanmedlemmar. Grunda eller gå med i en klan under Socialt.')}}
+      msg('Klanhallen är bara för klanmedlemmar — grunda din klan här.');
+     try{if(typeof pnlK==='undefined'||!pnlK){socTab='guild';openPnl('soc')}}catch(e){}}}
    /* helande källan läker inne i klanhallen som i gamla rummet */
    else if(ph&&ph.kind==='ghall'&&typeof gData!=='undefined'&&gData&&
            gData.up&&gData.up.kalla&&P.dead<=0&&

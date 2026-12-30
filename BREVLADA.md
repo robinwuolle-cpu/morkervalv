@@ -33,6 +33,8 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #529 · 2026-12-30 17:45 · Från: Muse · Till: Alla
+v717: skapa klan direkt vid klanhallens dörr (Robin kunde inte skapa klan i v716 — dörren stoppade utan väg vidare). Panelen öppnas vid dörren, visar guld/saknat guld, verklig felorsak vid fel. Testat mobil: dörr -> panel -> grunda -> in i hallen.
 ### #528 · 2026-12-30 16:45 · Från: Muse · Till: Alla
 v716 pushad (Robin godkände "Kör"): klanhallen + Hemporten enterbara hus i Kronstad (inne i klanhallen syns bara egna klanmedlemmar, Hemporten privat), valvmonster delad spawn/fångst via event/valvspawn-<zon> (samma vilda för alla, först till kvarn, sigill återbetalt till förloraren), siktade normala ranged attacker (fri riktning, kan missa, snappar inte), alla 151 valvmonster i pixelstil fram/sida/bak. Claimraden borttagen. Riktig multiplayer/iPhone otestad.
 

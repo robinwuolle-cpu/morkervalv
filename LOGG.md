@@ -51,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v717 · 2026-12-30 · Muse
+**Kategori:** Klan, Hus
+**Ändringar:** Robin kunde inte skapa klan i v716. Rotorsak: utan klan stoppades man vid klanhallens dörr med bara en textrad om Socialt — ingen väg att grunda där man stod. Nu öppnas Socialt/Klan-panelen direkt vid dörren (och vid resa till klanhallen utan klan), panelen visar ditt guld och hur mycket som saknas till 100, och guildCreate visar verklig felorsak i stället för generiskt fel.
+**Att veta:** Testat headless mobil 844x390: utan klan vid dörren öppnas skapa-klan-panelen, touch på Grunda skapar klanen (100 guld draget), sedan går det att gå in i klanhallen. Inga pageerrors. Riktig iPhone/multiplayer otestad.
+**Filer:** `js/hus.js`, `js/3-strid.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`.
+
 ### v716 · 2026-12-30 · Muse
 **Kategori:** Hus, Valvmonster, Strid, Multiplayer
 **Ändringar:** Fyra delar (Robin valde 2, 3, 7 + pixelstil 2026-12-30, "allting ska vara samma i spelet då det är online"). (1) Klanhallen och Hemporten är riktiga hus norr om monumentet i Kronstad, enterbara i världen som alla andra hus med genomskinlig fasad/tak inne, möbler och stationer på plats; gamla rummen nås inte längre och sparad plats flyttas till husets insida. Inne i klanhallen syns bara egna klanmedlemmar (figur, namnplatta, pratbubbla, husdjur, minikarta, klick, målsökning), inne i Hemporten syns man för ingen annan; utan klan stoppas man vid klanhallens dörr. (2) Valvmonster delad spawn/fångst: register event/valvspawn-<zon> i Firestore (befintligt event-mönster, ingen ny samling/regeländring/server), alla i zonen ser samma vilda med samma identitet, fångst avgörs under lås — först till kvarn, förloraren får sigillet tillbaka; död/flykt stänger posten för alla; mytiska förblir personliga, offline spawnar lokalt som förut. (3) Siktade normala ranged attacker: siktet från v331 påslaget igen, skottet snappar inte till närmaste fiende och vägrar inte på tom mark — fri riktning, träff/miss av banan, först i banan tar träffen. Touch dra från attackknappen, J+mus/Esc, A+höger spak/B; snabbt tryck skjuter rakt framåt/i spakriktningen. (4) Alla 151 valvmonster i pixelstil (Robins referens): äkta pixelsprites 56×52, mörk kontur, elementpalett, fram/sida/bak för alla 10 kroppsplaner, 6 frames idle/blink/gång/attack, Glödunge behåller identiteten; egna monster, ingen Pokémon-kopia.
