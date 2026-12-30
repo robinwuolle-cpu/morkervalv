@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | klan permission-denied färsk auth-uid omförsök | firebase-bridge.js js/3-strid.js | 2026-12-31 |
 
 ## Att göra (från Robin)
 
