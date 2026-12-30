@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Integrerar klanhall/Hemport i världen + delad valvmonster-spawn/fångst + siktade normala ranged attacker + valvmonster pixelstil (Robin 2026-12-30) | js/hus.js, js/valvmonster.js, js/valvspawn.js, js/11-start.js, js/3-strid.js, js/6-v5.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-30 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v716 · 2026-12-30 · Muse
+**Kategori:** Hus, Valvmonster, Strid, Multiplayer
+**Ändringar:** Fyra delar (Robin valde 2, 3, 7 + pixelstil 2026-12-30, "allting ska vara samma i spelet då det är online"). (1) Klanhallen och Hemporten är riktiga hus norr om monumentet i Kronstad, enterbara i världen som alla andra hus med genomskinlig fasad/tak inne, möbler och stationer på plats; gamla rummen nås inte längre och sparad plats flyttas till husets insida. Inne i klanhallen syns bara egna klanmedlemmar (figur, namnplatta, pratbubbla, husdjur, minikarta, klick, målsökning), inne i Hemporten syns man för ingen annan; utan klan stoppas man vid klanhallens dörr. (2) Valvmonster delad spawn/fångst: register event/valvspawn-<zon> i Firestore (befintligt event-mönster, ingen ny samling/regeländring/server), alla i zonen ser samma vilda med samma identitet, fångst avgörs under lås — först till kvarn, förloraren får sigillet tillbaka; död/flykt stänger posten för alla; mytiska förblir personliga, offline spawnar lokalt som förut. (3) Siktade normala ranged attacker: siktet från v331 påslaget igen, skottet snappar inte till närmaste fiende och vägrar inte på tom mark — fri riktning, träff/miss av banan, först i banan tar träffen. Touch dra från attackknappen, J+mus/Esc, A+höger spak/B; snabbt tryck skjuter rakt framåt/i spakriktningen. (4) Alla 151 valvmonster i pixelstil (Robins referens): äkta pixelsprites 56×52, mörk kontur, elementpalett, fram/sida/bak för alla 10 kroppsplaner, 6 frames idle/blink/gång/attack, Glödunge behåller identiteten; egna monster, ingen Pokémon-kopia.
+**Att veta:** Delarna byggda/testade var för sig, sammanslagna på v715 med trevägsmerge (pixel+spawn båda i js/valvmonster.js, inga konflikter) och omtestade sammanslaget headless mobil 844×390 utan pageerrors: klanhall/Hemport BFS nåbara, utan klan stoppad, peer-gate klanmedlem synlig/annan klan+klanlös+Hemport dold, källan läker, möbelköp inne, travel-migrering; BUILD 716, 151 arter ritade fram/sida/bak (453 anrop) utan fel, delad spawn-API laddad, atkAimOk aktiv. Riktig iPhone/multiplayer med två enheter otestad — delad fångst och klanhall-synlighet är mock-bevisade, inte live-bevisade.
+**Filer:** `js/hus.js`, `js/valvmonster.js`, `js/valvspawn.js` (ny), `js/11-start.js`, `js/3-strid.js`, `js/6-v5.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`.
 
 ### v715 · 2026-12-27 · Muse
 **Kategori:** Buggfix, Grafik 2D

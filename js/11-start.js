@@ -4097,9 +4097,13 @@ function essGain(key,base,mul,name){const wk=weekNo(),c=hero.cnt||(hero.cnt={});
    box.append(Bt('⬆ Uppgradera',()=>{if((hero.mat.essens|0)<c){msg('Du behöver '+c+' Raidessens · fås från raidbossar');return}hero.mat.essens-=c;up[k]=u+1;recalc();try{snd('lvl')}catch(e){}fxAdd({k:'ring',x:P.x,y:P.y,r:70,c:'#c08cff',t:.5,m:.5});pop(P.x,P.y-90,(voN[k]||k)+' nivå '+(u+1),'#c08cff');dirty=1;try{save&&save()}catch(e){}renderPnl()},'gold',have<c))}
   buttons=(buttons||[]).concat([box])}}catch(e){}return _f.call(this,it,buttons)}}
 
-/* ---------- v331 Basattack för casters utan sikte (Robin 22:44): håll/tryck som närstrid, skjuter på närmaste fiende ---------- */
-atkAimOk=function(){return false};
-{const _a=attack;attack=function(tg){try{if(tg&&cs().st!=='m')tg=undefined}catch(e){}return _a.call(this,tg)}}
+/* ---------- Siktad normalattack (ersätter v331:s "casters utan sikte"): ranged
+   normalattack siktas fritt som cone-spells — dra från attackknappen (touch),
+   håll J + mus (tangentbord, Esc avbryter) eller håll A + höger spak
+   (handkontroll, B avbryter); släpp skjuter exakt dit du siktar och kan missa.
+   atkAimOk/atkAimFire i js/3-strid.js gäller igen; attack(tg) snappar aldrig
+   till närmaste fiende. Håll/tryck utan sikte (atkHeld, höger musknapp,
+   canvas-tryck) går fortfarande gamla vägen via aim(). ---------- */
 
 /* Kategorierna styr både menyinnehåll och hjälteanimation. */
 let selectedMenuGesture=null,menuGestureSequence=0;

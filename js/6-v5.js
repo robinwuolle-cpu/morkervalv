@@ -61,8 +61,9 @@ const UT={magiker:{n:'Magisk mur',lvl:5,mp:25,cd:16,t:'wall',len:5,dur:18,wk:'ar
 AB.magiker[1]={n:'Teleport',lvl:5,mp:14,cd:7,t:'tele',range:380,el:'arcane',aim:1};
 const isAim=ab=>!!(ab&&(ab.aim||ab.aimT||ab.cone));
 /* förmågan som siktas just nu — en vanlig förmåga via abList, eller normalattacken
-   som en pseudo-förmåga med vapnets räckvidd och aimT (cirkel-overlay) */
-function aimAb(){if(!AIM)return null;if(AIM.atk){const c=typeof cs==='function'?cs():null;if(!c)return null;return{range:c.rng,aimT:1,n:'Attack'}}return abList()[AIM.i]}
+   som en pseudo-förmåga med vapnets räckvidd och cone (fri riktning som cone-spells:
+   siktet börjar framför dig via aimDefault, inte under dig som aimT-markmål) */
+function aimAb(){if(!AIM)return null;if(AIM.atk){const c=typeof cs==='function'?cs():null;if(!c)return null;return{range:c.rng,cone:1,n:'Attack'}}return abList()[AIM.i]}
 /* v244 · siktet börjar på spelaren (Robin): läkning, markmål och markytor startar under dig och dras ut därifrån.
    Språng, teleport, mur och riktningskonor börjar fortfarande framför dig (annars hoppar man ingenstans). */
 function aimHome(ab){
@@ -265,9 +266,9 @@ function drawSkillGuide(ab,t,tm){
  const charge=ab.t==='charge',beam=ab.t==='beam',volley=ab.t==='volley';
  if(!(attack||fire||hunter||dash||charge||beam||volley||ab.t==='shot'))return false;
  const k=attack?cs().st:fire?'eld':hunter?'pil':volley?ab.k2:'big';
- const snapped=attack?nearAimSeg(t.x,t.y,130):charge?aimedEnemy(ab,t):null;
+ const snapped=charge?aimedEnemy(ab,t):null;/* normalattack: fri sikte — guiden snappar aldrig till en fiende bredvid siktlinjen */
  const goal=snapped&&!snapped.lk?.st?snapped:t;
- const a=Math.atan2(goal.y-P.y,goal.x-P.x);
+ const a=attack&&Math.hypot(goal.x-P.x,goal.y-P.y)<=12?P.face:Math.atan2(goal.y-P.y,goal.x-P.x);/* död zon: samma rakt-framåt som attack() */
  const e=ab.e||ICON[ab.n]?.[0];
  const color=fire||e==='fire'?'#ff8b30':e==='frost'?'#72dfff':k==='pil'||charge?'#ffda80':attack?'#9bcaff':dash?'#a1f566':aimCol(ab)[1];
  g.save();g.globalCompositeOperation='source-over';
@@ -282,14 +283,13 @@ function drawSkillGuide(ab,t,tm){
   }else if(hunter||volley||(attack&&P.cmb===2&&performance.now()-P.cmbT<900)){
    aimFan(a,hunter?5:volley?ab.n2:3,hunter ? .17 : volley ? ab.spread : .14,k,color);
   }else{
-   const hit=aimShotTrace(a,k,targets(),pvpTargets());
-   if(attack&&!snapped)g.globalAlpha*=.42;
+   const hit=aimShotTrace(a,k,targets(),pvpTargets());/* banan stannar vid vägg/första träff — det guiden visar är det skottet gör */
    if(fire){
     g.strokeStyle='#ff9a45a6';g.lineWidth=1.5;g.setLineDash([6,6]);
     g.beginPath();g.arc(hit.x,hit.y,95,0,Math.PI*2);g.stroke();g.setLineDash([]);
    }
    aimLane(a,hit.length,16,color,tm,-10);
-   if(!attack||snapped)aimHighlight(hit.target,tm);
+   aimHighlight(hit.target,tm);/* bara den som faktiskt står i banan markeras; tom bana = ingen markering, skottet missar */
   }
  }finally{g.restore()}
  return true;

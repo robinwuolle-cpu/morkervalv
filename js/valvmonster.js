@@ -11,11 +11,18 @@
    bor i laget (max 6) + valvet, den aktiva följer med, slåss,
    får XP, levlar och evolverar (stadium 1 vid nivå 16, 2 vid 32).
    Andra spelare ser ditt aktiva valvmonster via look-paketet (lk.vmon).
-   Sparas i hero.vmon (fixHero i js/2-regler.js validerar). */
+   Sparas i hero.vmon (fixHero i js/2-regler.js validerar).
+   Delad spawn/fångst (del 3): online är de vilda gemensamma via
+   Firestore event/valvspawn-<zon> (js/valvspawn.js) — alla i zonen
+   ser samma vilda, fångst/död/flykt avgörs först-till-kvarn under
+   acquire-lås, position/liv går via befintlig cid-synk (mpos/mhp).
+   Offline (ingen db/uid) spawnar de lokalt som förut. Mytiska
+   prövningar/väktare/bossavkomma förblir personliga/lokala. */
 (function(){
 'use strict';
 const FIGHT=1; /* v701 arter/vilda/fånga/lag/dex, v702 slåss+levla+evolvera+syns för andra */
-const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:'',lexSel:0,cmd:'folj',stay:null,specCd:0,swapCd:0,useStrong:0,padPrev:[],duel:null,hybrid:null,queue:null,opp:null,diff:'normal',mode:'duell'}; /* Fas 4: duell/hybrid/kö */
+const VM={tab:'lag',spawnT:3,catch:null,own:null,zone:'',relArm:-1,relT:0,err:'',lexSel:0,cmd:'folj',stay:null,specCd:0,swapCd:0,useStrong:0,padPrev:[],duel:null,hybrid:null,queue:null,opp:null,diff:'normal',mode:'duell',
+ vs:{zone:'',doc:null,unsub:null,chain:Promise.resolve(),matT:0,seq:0}}; /* Fas 4: duell/hybrid/kö · vs: delad spawn */
 window.__vmon=VM;
 /* ---------- deterministisk slump ---------- */
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -540,137 +547,754 @@ function vevTick(dt){
   vevChipEl.textContent=t.n+' i '+ZN[nxt.z]+' om '+
    Math.max(1,Math.ceil((nxt.start-now)/6e4))+' min'}
  else vevChipEl.style.display='none'}
-/* ---------- ritning: 18 vinklar ---------- */
-
-/* ---------- MASKOT: Glödunge #001 (Robin valde 2026-12-26) ----------
-   Egen igenkännbar sprite i 18 vinklar: liten glöddrake med
-   obsidianskinn, glödande lavasprickor, krämfärgad mage, små
-   vingar, horn och hjärtformad låga på svansen. Idle: andas,
-   svanslågan fladdrar, gnistor stiger, blinkar. Attack: lunger
-   fram och sprutar eldandning. Samma projektion/djupsortering
-   som drawVM, så den roterar korrekt fram/profil/bak. */
+/* ---------- ritning: PIXELSPRITES fram/sida/bak ----------
+   Robin 2026-12-30: alla 151 valvmonster i samma pixelstil —
+   egna monster, ingen Pokémon-kopia. Varje art ritas på ett
+   56×52-pixelnät (kroppsplan × elementpalett × drag ur artens
+   deterministiska frö × stadium) i tre vyer: fram, sida
+   (speglas för vänster) och bak. Animation: idle A/B (andas,
+   svans/vinge), blink, gång A/B (ben/armar), attack (öppen
+   mun/klo fram + elementgnistor). Spriten cachas som canvas
+   och blitas med imageSmoothing av, så pixlarna är skarpa
+   i världen, i panelikoner och på startskärmen. Samma
+   drawVM-API som förut — inget annat system rörs. */
 const isMascotSp=sp=>!!(sp&&window.VALVREG&&window.VALVREG.migOf(sp.id)===1);
-function drawGlodunge(ctx,sp,x,y,face,scale,tm,o){
- o=o||{};const step=Math.PI/9,f=Math.round(face/step)*step;
- const cf=Math.cos(f),sf=Math.sin(f),K=.45;
- const sil=o.sil,fl=o.hit,astr=o.astral&&!sil;
- const OBS=fl?'#ffffff':sil?'#2a2438':astr?'#1e3a5e':'#33233d',
-       OBS2=fl?'#e8e8e8':sil?'#3a3450':astr?'#2a4a7a':'#241830',
-       BELLY=fl?'#ffffff':sil?'#3a3450':astr?'#bfe3ff':'#ffe3b3',
-       LAVA=fl?'#ffffff':sil?'#241f38':astr?'#7ad4ff':'#ff7a1e',
-       LAVA2=fl?'#ffffff':sil?'#2a2438':astr?'#ffe9a0':'#ffd34d',
-       HORN=fl?'#e8e8e8':sil?'#241f38':'#f4e3c0';
- const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*K-h];
- const D=(lon,lat)=>lon*sf+lat*cf;
- const walk=o.walk?1:0,ph=tm*9+(o.ph||0),atk=o.lunge>0?1:0;
- const breath=Math.sin(tm*2.6+(o.ph||0));
- const bob=walk?Math.abs(Math.sin(ph))*1.7:breath*.9;
- const blink=(tm*.5+(o.ph||0))%3.4>3.22;
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- if(o.alpha!=null)ctx.globalAlpha=o.alpha;
- ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
- ctx.ellipse(0,2,17,6.5,0,0,7);ctx.fill();
- ctx.translate(atk?cf*6:0,(atk?sf*2.6:0)-bob);
- const parts=[];const part=(d,fn)=>parts.push([d,fn]);
- const ell=(p,rx,ry,c,rot)=>{ctx.fillStyle=c;ctx.beginPath();
-  ctx.ellipse(p[0],p[1],Math.max(.4,rx),Math.max(.4,ry),rot||0,0,7);ctx.fill()};
- const circ=(p,r,c)=>ell(p,r,r,c);
- const seg=(a,b,wd,c)=>{ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineWidth=wd;
-  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
- const tri=(a,b,c2,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a[0],a[1]);
-  ctx.lineTo(b[0],b[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()};
- const crack=(pts,w)=>{if(sil||fl)return;ctx.strokeStyle=LAVA;ctx.lineCap='round';
-  ctx.lineWidth=w;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
-  ctx.strokeStyle=LAVA2;ctx.lineWidth=w*.45;ctx.beginPath();
-  pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()};
- /* svans med hjärtformad låga */
- part(D(-16,0)-2,()=>{
-  const sw=Math.sin(ph*.55)*3.2+breath*1.2;
-  seg(P(-11,0,13),P(-18,sw*.6,15),5.5,OBS);
-  seg(P(-18,sw*.6,15),P(-23,sw,19),3.8,OBS2);
-  const tp=P(-24,sw,21),fl2=1+Math.sin(tm*11+(o.ph||0))*.16+(atk?.45:0);
-  if(!sil&&!fl){ctx.fillStyle='rgba(255,122,30,.28)';ctx.beginPath();
-   ctx.ellipse(tp[0],tp[1]-4*fl2,7*fl2,8.5*fl2,0,0,7);ctx.fill()}
-  /* hjärtlåga: två lober + spets nedåt */
-  circ([tp[0]-2.6*fl2,tp[1]-5.5*fl2],3.1*fl2,LAVA);
-  circ([tp[0]+2.6*fl2,tp[1]-5.5*fl2],3.1*fl2,LAVA);
-  tri([tp[0]-5.2*fl2,tp[1]-4.6*fl2],[tp[0]+5.2*fl2,tp[1]-4.6*fl2],
-      [tp[0],tp[1]+2.5*fl2],LAVA);
-  circ([tp[0]-1.4*fl2,tp[1]-5*fl2],1.7*fl2,LAVA2);
-  circ([tp[0]+1.4*fl2,tp[1]-5*fl2],1.7*fl2,LAVA2);
-  tri([tp[0]-2.8*fl2,tp[1]-4.2*fl2],[tp[0]+2.8*fl2,tp[1]-4.2*fl2],
-      [tp[0],tp[1]+.6*fl2],LAVA2)});
- /* små vingar */
- for(const sd of[-1,1])part(D(-2,sd*9)-5,()=>{
-  const flap=Math.sin(tm*(walk?11:4.5)+(o.ph||0)+sd)*4+(atk?5:0);
-  const a=P(-2,sd*5,22),b=P(-10,sd*19,31+flap),c2=P(-16,sd*21,19+flap*.5),d=P(-8,sd*9,16);
-  ctx.fillStyle=OBS2;ctx.globalAlpha*=.95;ctx.beginPath();
-  ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);
-  ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=LAVA;ctx.lineWidth=1.3;ctx.beginPath();
-  ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke()});
- /* ben med klor */
- for(const[lon,sd,off]of[[9,-1,0],[9,1,Math.PI],[-9,-1,Math.PI],[-9,1,0]])
-  part(D(lon,sd*5.5),()=>{
-   const s=walk?Math.sin(ph+off)*4.2:0,lf=walk?Math.max(0,Math.cos(ph+off))*3.2:0;
-   const col=D(lon,sd*5.5)<0?OBS2:OBS;
-   seg(P(lon,sd*5.5,11),P(lon+s,sd*5.5,lf+1),5,col);
-   ell(P(lon+s+2,sd*5.5,lf+1),3.6,1.9,col);
-   if(!sil)for(let i=-1;i<=1;i++)tri(P(lon+s+4.6,sd*5.5+i*1.7,lf+1.6),
-    P(lon+s+6.6,sd*5.5+i*1.7,lf+.4),P(lon+s+4.6,sd*5.5+i*1.7,lf),HORN)});
- /* kropp: obsidian, krämfärgad mage, lavasprickor, ryggtaggar */
- part(0,()=>{
-  const squash=1+breath*.03;
-  seg(P(-11,0,15),P(10,0,15),17*squash,OBS);
-  seg(P(-7,0,10.5),P(8,0,10.5),7,BELLY);
-  if(sf>-.2)for(let i=0;i<3;i++)seg(P(-3+i*5,-3.4,9.5),P(-3+i*5,3.4,9.5),1.4,OBS2);
-  crack([P(-9,2,20),P(-5,-1,22.5),P(-1,2.5,21),P(3,-1,23)],1.9);
-  crack([P(-6,-4,17),P(-2,-5.5,19),P(2,-4,17.5)],1.5);
-  crack([P(5,4,19),P(8,2,21)],1.4);
-  for(let i=0;i<4;i++){const lon=-9+i*5.5;
-   tri(P(lon-2.4,0,22.5),P(lon-.6,0,28.5-i*.7),P(lon+2.4,0,22.5),LAVA)}});
- /* stort huvud: horn, öron, stora ögon, nos med glöd */
- const hl=16+(atk?5:0)+breath*.6;
- part(D(hl,0)+.5,()=>{
+const PXW=56,PXH=52,PXGROUND=49;
+const pxCache=new Map();
+function pxPalette(sp,mascot,astral,sil,hit){
+ if(hit)return{B:'#ffffff',D:'#e8e8e8',L:'#ffffff',A:'#ffffff',a:'#e8e8e8',
+  C:'#ffffff',O:'#cfcfcf',E:'#ffffff',W:'#ffffff',M:'#ffffff',G:'#ffffff',R:'#ffffff',P:'#ffffff'};
+ if(sil)return{B:'#2a2438',D:'#241f38',L:'#3a3450',A:'#2a2438',a:'#241f38',
+  C:'#3a3450',O:'#17121f',E:'#2a2438',W:'#2a2438',M:'#241f38',G:'#2a2438',R:'#2a2438',P:'#2a2438'};
+ if(mascot&&!astral)return{B:'#3a2a4a',D:'#241830',L:'#5a4470',A:'#ff7a1e',
+  a:'#c93a1e',C:'#ffe3b3',O:'#171021',E:'#1a1024',W:'#ffffff',M:'#7a1a22',
+  G:'#f4e3c0',R:'#ffd34d',P:'#ff8a7a'};
+ const c1=astral?'#1e3a5e':sp.c1,c2=astral?'#7ad4ff':sp.c2,c3=astral?'#ffe9a0':sp.c3;
+ return{B:c1,D:shadeC(c1,-.34),L:shadeC(c1,.30),A:c2,a:shadeC(c2,-.30),
+  C:c3,O:shadeC(c1,-.62),E:(sp.el==='skugga'||sp.el==='fel')?'#a8ff5e':
+  sp.el==='eld'?'#ffd34d':'#141c28',W:'#ffffff',M:'#7a1a22',
+  G:'#e8b34a',R:'#e84a6a',P:'#ff9a8a'}}
+/* Bygg pixelkartan för en art. view: 'front'|'side'|'back',
+   fr: 0 idleA 1 idleB 2 gångA 3 gångB 4 attack 5 blink.
+   Returnerar {rows:[52 strängar],pal:{tecken:färg}}. */
+function pxSprite(sp,view,fr,opt){
+ opt=opt||{};const mascot=!!opt.mascot;
+ const F=sp.feat,R=rng(F.seed^0x51ab);
+ const seedVar=[R(),R(),R(),R(),R(),R()];
+ const gs=Math.min(1.02,mascot?.87:(sp.stage===0?.81:sp.stage===1?.92:1.01)*(sp.leg?1.05:1));
+ const grid=[];for(let y=0;y<PXH;y++)grid.push(new Array(PXW).fill('.'));
+ let collect=null;
+ const put=(x,y,ch)=>{
+  x=Math.round(28+(x-24)*gs);y=Math.round(PXGROUND+(y-45)*gs);
+  if(collect){collect.push([x,y]);return}
+  if(x>=0&&x<PXW&&y>=0&&y<PXH)grid[y][x]=ch;
+  if(gs>1.04){ /* stadium 3: fyll glipor från uppskalningen */
+   if(x+1<PXW&&y>=0&&y<PXH&&grid[y][x+1]==='.')grid[y][x+1]=ch;
+   if(y>=0&&y+1<PXH&&x>=0&&x<PXW&&grid[y+1][x]==='.')grid[y+1][x]=ch}};
+ const rect=(x,y,w,h,ch)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(x+i,y+j,ch)};
+ const ell=(cx,cy,rx,ry,ch)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)
+  for(let x=Math.floor(cx-rx);x<=cx+rx;x++){
+   const dx=(x-cx)/rx,dy=(y-cy)/ry;if(dx*dx+dy*dy<=1)put(x,y,ch)}};
+ const tri=(x0,y0,x1,y1,x2,y2,ch)=>{
+  const minx=Math.min(x0,x1,x2),maxx=Math.max(x0,x1,x2),
+        miny=Math.min(y0,y1,y2),maxy=Math.max(y0,y1,y2);
+  const d=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2);if(!d)return;
+  for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
+   const a=((y1-y2)*(x-x2)+(x2-x1)*(y-y2))/d,
+         b=((y2-y0)*(x-x2)+(x0-x2)*(y-y2))/d;
+   if(a>=-.02&&b>=-.02&&a+b<=1.02)put(x,y,ch)}};
+ const line=(x0,y0,x1,y1,w,ch)=>{
+  const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*1.6));
+  for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;
+   if(w<=1)put(Math.round(x),Math.round(y),ch);
+   else ell(x,y,w/2,w/2,ch)}};
+ /* form med mörk kontur: dilatera silhuetten 1 px i 'O', fyll sedan */
+ const shape=(fn,ch,outline)=>{
+  if(outline===false){fn(ch);return}
+  collect=[];fn(ch);const pts=collect;collect=null;
+  for(const[x,y]of pts)for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=x+dx,ny=y+dy;
+   if(nx>=0&&nx<PXW&&ny>=0&&ny<PXH)grid[ny][nx]='O'}
+  for(const[x,y]of pts)if(x>=0&&x<PXW&&y>=0&&y<PXH)grid[y][x]=ch};
+ const atk=fr===4,walk=fr===2||fr===3,ph2=fr===3?1:fr===2?-1:0;
+ const bob=fr===1?1:0,blink=fr===5;
+ const sway=(fr===1?2:fr===3?2:fr===2?-2:0);
+ const eyeStyle=Math.floor(seedVar[0]*3); /* 0 rund 1 arg 2 sömnig */
+ /* --- gemensamma delar --- */
+ const eye=(x,y,big)=>{
+  if(blink){rect(x-2,y,5,1,'O');return}
+  ell(x,y,big?2.2:1.6,big?3:2.2,'O');
+  ell(x,y,big?1.3:.9,big?2:1.4,'E');
+  put(x,y,'O');put(x-1,y-2,'W');
+  if(eyeStyle===1)line(x-2,y-4,x+2,y-3,1,'O');
+  if(eyeStyle===2)rect(x-2,y-4,5,1,'O')};
+ const eyeSide=(x,y)=>{
+  if(blink){rect(x-1,y,4,1,'O');return}
+  ell(x,y,1.8,2.4,'O');ell(x,y,1,1.6,'E');
+  put(x,y,'O');put(x-1,y-1,'W');
+  if(eyeStyle===1)line(x-2,y-3,x+2,y-2,1,'O')};
+ const hornsF=(cx,cy,spread,s)=>{
+  if(mascot||F.horn)for(const sd of[-1,1]){
+   if(F.horn===2&&!mascot)shape(c=>{line(cx+sd*spread,cy,cx+sd*(spread+4),cy-4*s,3,c);
+    line(cx+sd*(spread+4),cy-4*s,cx+sd*(spread+2),cy-9*s,2,c)},'C');
+   else shape(c=>tri(cx+sd*(spread-2),cy+1,cx+sd*(spread+2),cy-8*s,
+    cx+sd*(spread+3),cy+1,c),'C')}};
+ const earsF=(cx,cy,spread,s)=>{
+  if(!F.ear&&!mascot)return;
   for(const sd of[-1,1]){
-   tri(P(hl-3,sd*4.4,31),P(hl-6.5,sd*6.4,39),P(hl+1,sd*4.4,30.5),HORN);
-   tri(P(hl-4,sd*6,27),P(hl-3,sd*10.5,31),P(hl+2,sd*6.4,25.5),OBS2)}
-  circ(P(hl,0,24),8.6,OBS);
-  crack([P(hl-4,3,29),P(hl-1,1,30.5),P(hl+2,3,29.5)],1.5);
-  ell(P(hl+6.4,0,21.5),5.6,4.1,BELLY);
-  circ(P(hl+11,0,22.6),2,sil?'#241f38':'#1a1024');
-  if(!sil&&!fl)circ(P(hl+11,0,22.6),.9,LAVA2);
-  if(atk){ell(P(hl+6.4,0,17.6),4.6,2.8,'#7a1a22');
-   for(let i=0;i<3;i++){const tp=P(hl+4+i*2.8,0,19.8);
-    tri([tp[0]-1.1,tp[1]],[tp[0]+1.1,tp[1]],[tp[0],tp[1]+3],'#fff')}
-   /* eldandning åt nosens håll */
-   if(!sil)for(let i=0;i<9;i++){
-    const d2=14+i*4.6+Math.sin(tm*23+i*2.1)*2.2,lat=Math.sin(i*2.7+tm*17)*i*.85;
-    const fp=P(hl+d2,lat,21-i*.55);
-    circ(fp,Math.max(1.2,4.6-i*.42),i<3?LAVA2:i<6?LAVA:'#c93a1e')}}
-  else if(sf>-.1){const mp=P(hl+8.6,0,19.4);
-   ctx.strokeStyle=sil?'#241f38':'#1a1024';ctx.lineWidth=1.5;ctx.lineCap='round';
-   ctx.beginPath();ctx.arc(mp[0],mp[1]-1.6,2.6,.25*Math.PI,.75*Math.PI);ctx.stroke();
-   tri([mp[0]-1.8,mp[1]+.6],[mp[0]-.4,mp[1]+.6],[mp[0]-1.1,mp[1]+2.8],'#fff')}
-  for(const sd of[-1,1])if(D(hl+3.6,sd*4.2)>2){
-   const ep=P(hl+3.6,sd*4.2,26.6);
-   if(blink&&!atk)seg([ep[0]-2.2,ep[1]],[ep[0]+2.2,ep[1]],1.7,sil?'#241f38':'#1a1024');
-   else{circ(ep,2.5,sil?'#241f38':'#ffd34d');
-    circ(ep,1.35,sil?'#241f38':'#1a1024');
-    if(!sil)circ([ep[0]-.8,ep[1]-.9],.65,'#ffffff')}}
-  if(!sil&&!fl){ell(P(hl+4.8,-6.2,22),2.2,1.4,'rgba(255,122,80,.55)');
-   ell(P(hl+4.8,6.2,22),2.2,1.4,'rgba(255,122,80,.55)')}});
- parts.sort((a,b)=>a[0]-b[0]);for(const[,fn]of parts)fn();
- /* gnistor som stiger i idle */
- if(!sil&&!fl&&!atk)for(let i=0;i<5;i++){
-  const cyc=((tm*.35+i*.23+(o.ph||0)*.01)%1);
-  const sx=Math.sin(i*4.1+tm*1.7)*11,sy=-8-cyc*26;
-  ctx.globalAlpha=(o.alpha!=null?o.alpha:1)*(1-cyc)*.85;
-  circ([sx,sy],1.5-cyc*.8,i%2?LAVA2:LAVA)}
- ctx.globalAlpha=o.alpha!=null?o.alpha:1;
- if(astr&&!fl){ctx.fillStyle='#ffe9a0';ctx.font='800 13px sans-serif';
-  ctx.textAlign='center';ctx.fillText('✦',0,-42)}
- ctx.restore()}
+   if(F.ear===2&&!mascot)shape(c=>ell(cx+sd*spread,cy,3*s,4*s,c),'D');
+   else{shape(c=>tri(cx+sd*(spread-3),cy+2,cx+sd*(spread+1),cy-7*s,
+     cx+sd*(spread+3),cy+2,c),'B');
+    tri(cx+sd*(spread-1),cy+1,cx+sd*(spread+1),cy-4*s,cx+sd*(spread+2),cy+1,'R')}}};
+ const crestF=(cx,cy,s)=>{
+  const n=mascot?0:F.crest;if(!n)return;
+  for(let i=0;i<2+n;i++){const x=cx-4+i*(8/Math.max(1,1+n));
+   shape(c=>tri(x-2,cy+1,x,cy-(7-Math.abs(i-(1+n)/2)*1.6)*s,x+2,cy+1,c),'A')}};
+ const spikesBack=(x0,x1,y,n)=>{
+  if(!F.spike&&!mascot)return;const m=Math.min(5,(F.spike||2)+2);
+  for(let i=0;i<m;i++){const x=x0+(x1-x0)*(m===1?.5:i/(m-1));
+   shape(c=>tri(x-2,y+1,x-1,y-5,x+2,y+1,c),'A')}};
+ const spotsOn=(cx,cy,rx,ry)=>{
+  if(mascot){ /* lavasprickor */
+   line(cx-7,cy-2,cx-3,cy+1,1,'A');line(cx-3,cy+1,cx+1,cy-2,1,'A');
+   line(cx+1,cy-2,cx+6,cy+1,1,'A');line(cx-5,cy+4,cx-1,cy+6,1,'A');
+   line(cx+3,cy+5,cx+7,cy+3,1,'R');return}
+  if(F.spot===1){const rr=rng(F.seed^0x77);
+   for(let i=0;i<6;i++){const a=rr()*6.28,d=rr()*.75;
+    ell(cx+Math.cos(a)*rx*d,cy+Math.sin(a)*ry*d,1+rr()*1.6,1+rr(),i%2?'A':'a')}}
+  else if(F.spot===2){for(let i=-1;i<=1;i++)
+   line(cx+i*rx*.45,cy-ry*.8,cx+i*rx*.45,cy+ry*.8,2,'A')}};
+ const wingF=(cx,cy,s,back)=>{
+  if(!F.wing&&!mascot)return;const lift=fr===1||fr===3?-3:atk?-5:0;
+  for(const sd of[-1,1]){
+   shape(c=>{tri(cx+sd*4,cy,cx+sd*(17*s),cy-13*s+lift,cx+sd*(18*s),cy+3*s+lift*.4,c);
+    tri(cx+sd*4,cy+4,cx+sd*(18*s),cy+3*s+lift*.4,cx+sd*(12*s),cy+11*s,c)},back?'D':'a');
+   line(cx+sd*5,cy+1,cx+sd*(16*s),cy-10*s+lift,1,'A');
+   line(cx+sd*6,cy+4,cx+sd*(15*s),cy+3*s+lift*.4,1,'A')}};
+ const wingSide=(cx,cy,s)=>{
+  if(!F.wing&&!mascot)return;const lift=fr===1||fr===3?-3:atk?-5:0;
+  shape(c=>{tri(cx,cy,cx-16*s,cy-14*s+lift,cx-19*s,cy+2*s+lift*.4,c);
+   tri(cx,cy+5,cx-19*s,cy+2*s+lift*.4,cx-11*s,cy+12*s,c)},'a');
+  line(cx-1,cy+1,cx-15*s,cy-11*s+lift,1,'A');
+  line(cx-2,cy+5,cx-16*s,cy+2*s+lift*.4,1,'A')};
+ const tailTip=(x,y)=>{
+  if(mascot){ /* hjärtformad låga */
+   const f=atk?1:0;
+   ell(x-2,y-2,2+f,2+f,'A');ell(x+2,y-2,2+f,2+f,'A');
+   tri(x-4-f,y-1,x+4+f,y-1,x,y+4+f,'A');
+   ell(x-1,y-2,1,1,'R');ell(x+1,y-2,1,1,'R');
+   tri(x-2,y-1,x+2,y-1,x,y+2,'R');return}
+  if(F.tail===1)shape(c=>ell(x,y,3,3,c),'A');
+  else if(F.tail===2)shape(c=>tri(x-3,y+2,x,y-6,x+3,y+2,c),'A')};
+ const tailSide=(x,y,len)=>{
+  if(!F.tail&&!mascot)return;
+  const ty=y-6+sway;
+  shape(c=>{line(x,y,x-len*.55,y-3+sway*.6,4,c);
+   line(x-len*.55,y-3+sway*.6,x-len,ty,3,c)},'B');
+  tailTip(x-len,ty)};
+ const tailFront=(cx,cy)=>{
+  if(!F.tail&&!mascot)return;
+  const sd=seedVar[1]<.5?-1:1;
+  shape(c=>{line(cx+sd*10,cy,cx+sd*16,cy+2,4,c);
+   line(cx+sd*16,cy+2,cx+sd*17,cy-6+sway,3,c)},'B');
+  tailTip(cx+sd*17,cy-8+sway)};
+ const tailBack=(cx,cy)=>{
+  if(!F.tail&&!mascot)return;
+  shape(c=>{line(cx,cy,cx+sway,cy+8,4,c);
+   line(cx+sway,cy+8,cx+sway*1.6,cy+13,3,c)},'B');
+  tailTip(cx+sway*1.6,cy+14)};
+ const mouthF=(cx,cy,w)=>{
+  if(atk){ell(cx,cy,w,w*.75,'M');
+   for(let i=-1;i<=1;i++)tri(cx+i*w*.55-1,cy-w*.6,cx+i*w*.55+1,cy-w*.6,
+    cx+i*w*.55,cy-w*.1,'W');
+   tri(cx-1,cy+w*.6,cx+1,cy+w*.6,cx,cy+w*.15,'W')}
+  else{line(cx-w,cy,cx,cy+2,1,'O');line(cx,cy+2,cx+w,cy,1,'O');
+   tri(cx+w-2,cy+1,cx+w,cy+1,cx+w-1,cy+4,'W')}};
+ const burst=(x,y,dir)=>{
+  if(!atk)return;const rr=rng(F.seed^0x99);
+  for(let i=0;i<6;i++){const d=1+i*.6,off=(rr()-.5)*(2+i*.9);
+   const px=x+dir*d,py=y+off*.7;
+   put(Math.round(px),Math.round(py),i<3?'R':i<6?'A':'a');
+   if(i<5)put(Math.round(px),Math.round(py)+1,i<2?'R':'A')}};
+ const legF=(x,y,len,ch,step)=>{
+  shape(c=>{rect(x-2,y,5,len,c);ell(x+step,y+len,4,2,c)},ch||'B')};
+ const armF=(cx,cy,sd,len)=>{
+  const sw=walk?ph2*sd*3:atk?0:sway*.5;
+  const hx=cx+sd*13+(atk?sd*2:0),hy=cy+len+(atk?-6:sw*.4);
+  shape(c=>line(cx+sd*9,cy,hx,hy,5,c),'B');
+  shape(c=>ell(hx,hy+1,3,3,c),'B');
+  for(let i=-1;i<=1;i++)put(hx+i*2,hy+4,'C')};
+ /* mjuk skuggning: ljus kant uppe/vänster, mörk nere/höger på B/A */
+ const shadePass=()=>{
+  const src=grid.map(r=>r.slice());
+  for(let y=0;y<PXH;y++)for(let x=0;x<PXW;x++){
+   const ch=src[y][x];if(ch!=='B'&&ch!=='A')continue;
+   const up=y>0?src[y-1][x]:'.',dn=y<PXH-1?src[y+1][x]:'.',
+         lf=x>0?src[y][x-1]:'.',rt=x<PXW-1?src[y][x+1]:'.';
+   if(ch==='B'&&(up==='O'||up==='.')&&y>2)grid[y][x]='L';
+   else if(ch==='B'&&lf==='O'&&up!=='O')grid[y][x]='L';
+   else if((dn==='O'||dn==='.')&&y<PXH-3)grid[y][x]=ch==='B'?'D':'a';
+   else if(ch==='B'&&rt==='O')grid[y][x]='D'}};
+ const body=sp.body;
+ /* ================= kroppsplaner ================= */
+ if(body==='best'||body==='drake'){
+  const drake=body==='drake';
+  if(view==='side'){
+   wingSide(24,26,drake?.95:.8);
+   tailSide(12,32,10);
+   for(const[fx,ch]of[[15,'D'],[31,'D']])
+    shape(c=>{line(fx,34,fx+(walk?-ph2*4:0),43,5,c);
+     ell(fx+(walk?-ph2*4:0)+2,44,4,2,c)},ch);
+   shape(c=>ell(22,31+bob,14,9,c),'B');
+   ell(23,35+bob,7.5,3.4,'C');spotsOn(19,28+bob,9,5);
+   spikesBack(12,30,23+bob,4);
+   for(const[fx]of[[17],[34]])
+    shape(c=>{line(fx,35,fx+(walk?ph2*4:0),43,5,c);
+     ell(fx+(walk?ph2*4:0)+2,44,4,2,c);
+     put(fx+(walk?ph2*4:0)+5,44,'C')},'B');
+   const hx=34+(atk?3:0),hy=21+bob;
+   shape(c=>ell(hx,hy,8,7,c),'B');
+   earsF(hx-2,hy-6,4,.8);hornsF(hx-2,hy-6,4,.9);
+   shape(c=>ell(hx+7,hy+3,5,3.5,c),'C');
+   put(hx+11,hy+2,'O');put(hx+10,hy+1,'O');
+   if(atk){ell(hx+7,hy+6,4,2,'M');
+    tri(hx+4,hy+5,hx+6,hy+5,hx+5,hy+8,'W');
+    tri(hx+8,hy+5,hx+10,hy+5,hx+9,hy+8,'W');burst(hx+7,hy+4,1)}
+   else line(hx+5,hy+6,hx+10,hy+5,1,'O');
+   eyeSide(hx+2,hy-2);
+   if(F.eye===3)eyeSide(hx-2,hy-5);
+  }else if(view==='front'){
+   wingF(24,27,drake?1.05:.8,false);
+   tailFront(24,36);
+   legF(15,36,7,'D',0);legF(33,36,7,'D',0);
+   shape(c=>ell(24,33+bob,12,9,c),'B');
+   ell(24,37+bob,7,5,'C');
+   if(drake)for(let i=0;i<2;i++)line(20,35+i*3+bob,28,35+i*3+bob,1,'D');
+   legF(19,38,6,'B',walk?ph2*2:0);legF(29,38,6,'B',walk?-ph2*2:0);
+   const hy=18+bob+(atk?2:0);
+   earsF(24,hy-7,7,1);hornsF(24,hy-7,5,1);crestF(24,hy-8,1);
+   shape(c=>ell(24,hy,9,8,c),'B');
+   for(const sd of[-1,1])shape(c=>tri(24+sd*8,hy+2,24+sd*12,hy+6,24+sd*7,hy+7,c),'D');
+   spotsOn(24,hy-4,6,3);
+   shape(c=>ell(24,hy+5,6,4,c),'C');
+   put(23,hy+3,'O');put(25,hy+3,'O');put(24,hy+4,'O');
+   mouthF(24,hy+7,4);
+   eye(19,hy-2,true);eye(29,hy-2,true);
+   if(F.eye===3)eye(24,hy-6,false);
+   if(mascot&&!opt.sil&&!opt.hit){ell(16,hy+4,2,1,'P');ell(32,hy+4,2,1,'P')}
+   if(atk)burst(24,hy+13,0);
+  }else{ /* bak */
+   wingF(24,27,drake?1.1:.85,true);
+   shape(c=>ell(24,33+bob,12,9,c),'B');
+   spotsOn(24,31+bob,9,6);spikesBack(16,32,25+bob,4);
+   legF(16,37,7,'B',walk?ph2*2:0);legF(32,37,7,'B',walk?-ph2*2:0);
+   const hy=18+bob;
+   earsF(24,hy-7,7,1);hornsF(24,hy-7,5,1);crestF(24,hy-8,1);
+   shape(c=>ell(24,hy,9,8,c),'B');
+   spotsOn(24,hy,6,5);spikesBack(19,29,hy-6,3);
+   tailBack(24,38+bob);
+  }
+ }
+ else if(body==='tvaben'){
+  if(view==='side'){
+   wingSide(22,24,.75);tailSide(18,34,12);
+   shape(c=>{line(22,34,22+(walk?-ph2*5:0),43,6,c);
+    ell(24+(walk?-ph2*5:0),44,4,2,c)},'D');
+   shape(c=>ell(23,27+bob,8,11,c),'B');
+   ell(27,30+bob,4,8,'C');spotsOn(20,24+bob,5,7);
+   shape(c=>{line(25,35,25+(walk?ph2*5:0),43,6,c);
+    ell(27+(walk?ph2*5:0),44,4,2,c)},'B');
+   const sw=walk?-ph2*4:atk?7:sway;
+   shape(c=>line(26,22+bob,31+sw*.6,31+(atk?-4:0),5,c),'B');
+   shape(c=>ell(32+sw*.6,32+(atk?-5:0),3,3,c),'B');
+   for(let i=-1;i<=1;i++)put(34+sw*.6,32+i*2+(atk?-5:0),'C');
+   const hx=27+(atk?2:0),hy=13+bob;
+   earsF(hx-2,hy-6,4,.85);hornsF(hx-2,hy-6,4,.9);crestF(hx-1,hy-7,.9);
+   shape(c=>ell(hx,hy,7.5,7,c),'B');
+   shape(c=>ell(hx+6,hy+3,4,3,c),'C');put(hx+9,hy+2,'O');
+   if(atk){ell(hx+6,hy+5,3,2,'M');burst(hx+11,hy+4,1)}
+   else line(hx+4,hy+5,hx+8,hy+4,1,'O');
+   eyeSide(hx+2,hy-2);if(F.eye===3)eyeSide(hx-2,hy-5);
+  }else if(view==='front'){
+   wingF(24,24,.75,false);tailFront(24,36);
+   legF(18,36,8,'B',walk?ph2*2:0);legF(30,36,8,'B',walk?-ph2*2:0);
+   shape(c=>ell(24,27+bob,10,11,c),'B');
+   ell(24,30+bob,6,8,'C');spotsOn(24,22+bob,7,4);
+   armF(24,22+bob,-1,13);armF(24,22+bob,1,13);
+   const hy=13+bob+(atk?1:0);
+   earsF(24,hy-6,6,1);hornsF(24,hy-6,4.5,1);crestF(24,hy-7,1);
+   shape(c=>ell(24,hy,8,7.5,c),'B');
+   shape(c=>ell(24,hy+4,5,3.5,c),'C');
+   put(23,hy+2,'O');put(25,hy+2,'O');
+   mouthF(24,hy+6,3.5);
+   eye(20,hy-2,true);eye(28,hy-2,true);
+   if(F.eye===3)eye(24,hy-5,false);
+   if(atk)burst(24,hy+12,0);
+  }else{
+   wingF(24,24,.8,true);
+   legF(18,36,8,'B',walk?ph2*2:0);legF(30,36,8,'B',walk?-ph2*2:0);
+   shape(c=>ell(24,27+bob,10,11,c),'B');
+   spotsOn(24,27+bob,8,9);spikesBack(18,30,17+bob,3);
+   armF(24,22+bob,-1,13);armF(24,22+bob,1,13);
+   const hy=13+bob;
+   earsF(24,hy-6,6,1);hornsF(24,hy-6,4.5,1);crestF(24,hy-7,1);
+   shape(c=>ell(24,hy,8,7.5,c),'B');spotsOn(24,hy,5,5);
+   tailBack(24,35+bob);
+  }
+ }
+ else if(body==='orm'){
+  if(view==='side'){
+   shape(c=>ell(16,41,13,5,c),'D');
+   shape(c=>ell(18,37+bob,11,4.5,c),'B');
+   line(9,36+bob,27,36+bob,1,'a');line(6,40,28,40,1,'a');
+   tailTip(4,36+sway);
+   shape(c=>{line(24,36+bob,30,26+bob,9,c);line(30,26+bob,34,19+bob,8,c)},'B');
+   ell(29,29+bob,3,7,'C');
+   shape(c=>ell(31,20+bob,7,10,c),'D'); /* huva */
+   ell(31,20+bob,4,7,'A');
+   const hx=36+(atk?3:walk?ph2*2:0),hy=16+bob;
+   hornsF(hx-3,hy-5,3.5,.8);crestF(hx-2,hy-6,.9);
+   shape(c=>ell(hx,hy,7,5.5,c),'B');
+   shape(c=>ell(hx+6,hy+2,4,3,c),'C');
+   if(atk){ell(hx+6,hy+4,3,2,'M');
+    tri(hx+4,hy+3,hx+6,hy+3,hx+5,hy+6,'W');burst(hx+7,hy+3,1)}
+   line(hx+8,hy+3,hx+11,hy+3,1,'R');
+   line(hx+11,hy+3,hx+13,hy+1,1,'R');line(hx+11,hy+3,hx+13,hy+5,1,'R');
+   eyeSide(hx+2,hy-2);if(F.eye===3)eyeSide(hx-2,hy-4);
+  }else if(view==='front'){
+   shape(c=>ell(24+(walk?ph2:0),42,14,4.5,c),'D');
+   shape(c=>ell(24+(walk?-ph2:0),38+bob,11,4,c),'B');
+   line(15,37+bob,33,37+bob,1,'a');line(13,41,35,41,1,'a');
+   shape(c=>ell(24,19+bob,13,12,c),'D'); /* huva */
+   ell(24,19+bob,9,9,'A');ell(24,19+bob,6,6,'a');
+   shape(c=>rect(20,24+bob,9,13,c),'B');
+   ell(24,31+bob,4,7,'C');
+   const hy=16+bob+(atk?2:0);
+   hornsF(24,hy-6,5,.9);crestF(24,hy-7,1);
+   shape(c=>ell(24,hy,8,7,c),'B');
+   shape(c=>ell(24,hy+4,5,3.5,c),'C');
+   put(23,hy+2,'O');put(25,hy+2,'O');
+   mouthF(24,hy+6,3.5);
+   line(24,hy+8,24,hy+12,1,'R');
+   line(24,hy+12,21,hy+14,1,'R');line(24,hy+12,27,hy+14,1,'R');
+   eye(20,hy-2,true);eye(28,hy-2,true);
+   if(F.eye===3)eye(24,hy-5,false);
+   if(atk)burst(24,hy+13,0);
+  }else{
+   shape(c=>ell(24+(walk?ph2:0),42,14,4.5,c),'D');
+   shape(c=>ell(24+(walk?-ph2:0),38+bob,11,4,c),'B');
+   shape(c=>ell(24,19+bob,13,12,c),'D');
+   ell(24,19+bob,9,9,'A');
+   ell(18,16+bob,3,4,'C');ell(30,16+bob,3,4,'C'); /* huvans mönster */
+   ell(18,16+bob,1.4,2,'O');ell(30,16+bob,1.4,2,'O');
+   shape(c=>line(24,24+bob,24,37+bob,9,c),'B');spotsOn(24,31+bob,4,6);
+   const hy=13+bob;
+   hornsF(24,hy-4,5,.9);crestF(24,hy-5,1);
+   shape(c=>ell(24,hy,7,6,c),'B');spotsOn(24,hy,4,4);
+   tailTip(38,40+sway);
+  }
+ }
+ else if(body==='fagel'){
+  const crestBird=(cx,cy,dir)=>{
+   for(let i=0;i<3;i++)shape(c=>tri(cx+dir*i*2-1,cy+2,
+    cx+dir*(2+i*3),cy-6-i,cx+dir*i*2+2,cy+2,c),'A')};
+  if(view==='side'){
+   for(let i=-1;i<=1;i++)shape(c=>tri(13,32+bob+i*3,2,40+i*4+sway*.5,
+    13,37+bob+i*3,c),i?'D':'A');
+   shape(c=>{line(24,38,24+(walk?-ph2*3:0),44,2,c);
+    line(24+(walk?-ph2*3:0),44,29+(walk?-ph2*3:0),45,2,c)},'G');
+   shape(c=>ell(23,30+bob,12,10,c),'B');
+   ell(28,34+bob,7,6,'C');spotsOn(19,25+bob,7,4);
+   const lift=fr===1||fr===3?-3:atk?-6:0;
+   shape(c=>{tri(28,24+bob,10,20+bob+lift,12,36+bob+lift*.4,c);
+    tri(28,30+bob,12,36+bob+lift*.4,24,38+bob,c)},'a');
+   line(26,27+bob,14,24+bob+lift,1,'A');
+   line(25,31+bob,15,32+bob+lift*.4,1,'A');
+   shape(c=>{line(27,38,27+(walk?ph2*3:0),44,2,c);
+    line(27+(walk?ph2*3:0),44,32+(walk?ph2*3:0),45,2,c)},'G');
+   const hx=34+(atk?2:0),hy=18+bob;
+   crestBird(hx-3,hy-5,-1);earsF(hx-2,hy-5,3.5,.8);
+   shape(c=>ell(hx,hy,7,6.5,c),'B');
+   shape(c=>tri(hx+5,hy-2,hx+13,hy+1,hx+5,hy+3,c),'G');
+   if(atk){shape(c=>tri(hx+5,hy+3,hx+11,hy+6,hx+5,hy+6,c),'a');
+    burst(hx+9,hy+2,1)}
+   eyeSide(hx+2,hy-2);if(F.eye===3)eyeSide(hx-2,hy-4);
+   ell(hx+1,hy+4,3,2,'C');
+  }else if(view==='front'){
+   for(const sd of[-1,1])for(let i=0;i<2;i++)
+    shape(c=>tri(24+sd*7,38+bob,24+sd*(13+i*3),45,24+sd*4,41+bob,c),i?'D':'A');
+   shape(c=>ell(24,30+bob,11,12,c),'B');
+   ell(24,34+bob,7,8,'C');spotsOn(24,25+bob,7,4);
+   const lift=atk?-5:fr===1?-2:0;
+   for(const sd of[-1,1]){
+    shape(c=>{tri(24+sd*9,22+bob,24+sd*16,30+bob+lift,24+sd*10,40+bob,c)},'a');
+    line(24+sd*11,27+bob+lift*.5,24+sd*13,36+bob,1,'A')}
+   for(const sd of[-1,1]){const stp=walk?ph2*sd*2:0;
+    shape(c=>{line(24+sd*4,42,24+sd*4+stp,45,2,c);
+    line(24+sd*4+stp,45,24+sd*4+stp-3,46,1,c);
+    line(24+sd*4+stp,45,24+sd*4+stp+3,46,1,c)},'G')}
+   const hy=15+bob+(atk?1:0);
+   crestBird(24,hy-6,0);earsF(24,hy-6,6,.9);
+   shape(c=>ell(24,hy,8.5,7.5,c),'B');
+   ell(24,hy+4,5,3.5,'C');
+   shape(c=>tri(20,hy+1,28,hy+1,24,hy+(atk?9:7),c),'G');
+   if(atk)burst(24,hy+12,0);
+   eye(18,hy-2,true);eye(30,hy-2,true);
+   if(F.eye===3)eye(24,hy-5,false);
+  }else{
+   for(let i=-2;i<=2;i++)shape(c=>tri(24+i*3,36+bob,24+i*5+(walk?ph2*2:0),46,
+    24+i*3+3,36+bob,c),i%2?'D':'A');
+   shape(c=>ell(24,29+bob,11,12,c),'B');
+   spotsOn(24,28+bob,8,9);
+   for(const sd of[-1,1]){
+    shape(c=>tri(24+sd*8,20+bob,24+sd*15,30+bob,24+sd*8,40+bob,c),'a');
+    line(24+sd*10,25+bob,24+sd*11,35+bob,1,'A')}
+   const hy=14+bob;
+   crestBird(24,hy-6,0);earsF(24,hy-6,6,.9);
+   shape(c=>ell(24,hy,8.5,7.5,c),'B');spotsOn(24,hy,5,5);
+  }
+ }
+ else if(body==='klump'){
+  if(view==='side'){
+   tailSide(12,36,9);
+   shape(c=>ell(16+(walk?-ph2*3:0),44,5,2.5,c),'D');
+   shape(c=>ell(23,29+bob,14,15,c),'B');
+   ell(29,36+bob,7,8,'C');spotsOn(18,22+bob,8,6);
+   hornsF(20,16+bob,4,.9);earsF(20,16+bob,6,.9);crestF(22,15+bob,1);
+   spikesBack(12,26,16+bob,3);
+   shape(c=>ell(31+(walk?ph2*3:0),44,5,2.5,c),'B');
+   const ax=34+(atk?4:walk?ph2*3:0),ay=30+bob+(atk?-4:0);
+   shape(c=>line(32,28+bob,ax,ay,5,c),'B');
+   shape(c=>ell(ax,ay,3,3,c),'B');
+   eyeSide(31,24+bob);if(F.eye===3)eyeSide(25,20+bob);
+   if(atk){ell(35,31+bob,3.5,2.5,'M');burst(40,30+bob,1)}
+   else line(32,31+bob,36,30+bob,1,'O');
+   ell(33,28+bob,2,1.4,'R');
+  }else if(view==='front'){
+   tailFront(24,38);
+   shape(c=>ell(15,44,5,2.5,c),'D');shape(c=>ell(33,44,5,2.5,c),'D');
+   shape(c=>ell(24,29+bob,15,15,c),'B');
+   ell(24,36+bob,8,8,'C');spotsOn(24,20+bob,10,5);
+   hornsF(24,16+bob,7,1);earsF(24,16+bob,10,1);crestF(24,15+bob,1);
+   armF(24,28+bob,-1,9);armF(24,28+bob,1,9);
+   eye(18,25+bob,true);eye(30,25+bob,true);
+   if(F.eye===3)eye(24,19+bob,false);
+   mouthF(24,32+bob,4.5);
+   ell(15,30+bob,2.4,1.6,'R');ell(33,30+bob,2.4,1.6,'R');
+   if(atk)burst(24,40+bob,0);
+  }else{
+   shape(c=>ell(15,44,5,2.5,c),'D');shape(c=>ell(33,44,5,2.5,c),'D');
+   shape(c=>ell(24,29+bob,15,15,c),'B');
+   spotsOn(24,28+bob,11,11);spikesBack(15,33,16+bob,4);
+   hornsF(24,16+bob,7,1);earsF(24,16+bob,10,1);crestF(24,15+bob,1);
+   armF(24,28+bob,-1,9);armF(24,28+bob,1,9);
+   tailBack(19,37+bob);
+  }
+ }
+ else if(body==='spindel'){
+  const legsSide=(ch,off,far)=>{
+   for(let i=0;i<4;i++){if(far&&i%2)continue;
+    const hx=17+i*3.5,kx=7+i*8.5+off,
+     fx=3+i*11+off,lift=walk&&((i+(ph2>0?1:0))%2)?3:0;
+    shape(c=>{line(hx,32+bob,kx,17+bob,2.2,c);
+     line(kx,17+bob,fx,45-lift,2.2,c)},ch);
+    if(!far)ell(kx,17+bob,1.7,1.7,'A')}};
+  if(view==='side'){
+   legsSide('D',-3,true);
+   legsSide('B',1);
+   shape(c=>ell(14,27+bob,10.5,9,c),'B');
+   ell(12,24+bob,6.5,6,'A');ell(12,24+bob,3.2,3.2,'C');
+   ell(12,24+bob,1.5,1.5,'a');spotsOn(17,33+bob,6,4);
+   if(F.spike>2)spikesBack(6,19,19+bob,2);
+   shape(c=>ell(29,27+bob,7.5,6.5,c),'B');
+   ell(32,30+bob,4,3,'C');
+   hornsF(27,22+bob,3.5,.75);crestF(27,21+bob,.8);
+   shape(c=>tri(34,32+bob,37,32+bob,35,38+bob,c),'C');
+   if(atk){ell(36,32+bob,3,2,'M');burst(41,31+bob,1)}
+   eyeSide(32,25+bob);eyeSide(28,23+bob);
+   if(F.eye===3)eyeSide(33,23+bob);
+  }else if(view==='front'){
+   for(const sd of[-1,1])for(let i=0;i<4;i++){
+    const hy=24+i*5+bob,fx=24+sd*(20-i),fy=34+i*3+(walk?((i%2)?ph2:-ph2)*2:0);
+    shape(c=>{line(24+sd*9,hy,24+sd*17,hy-7,2,c);
+     line(24+sd*17,hy-7,fx,fy+8,2,c)},i%2?'D':'B')}
+   shape(c=>ell(24,37+bob,12,9,c),'B');
+   ell(24,36+bob,7,6,'A');ell(24,36+bob,3.5,3,'a');
+   const hy=21+bob+(atk?1:0);
+   hornsF(24,hy-6,4.5,.8);crestF(24,hy-7,.9);
+   shape(c=>ell(24,hy,9,8,c),'B');
+   spotsOn(24,hy-4,5,3);
+   for(const sd of[-1,1])shape(c=>tri(24+sd*3-2,hy+6,24+sd*3+2,hy+6,
+    24+sd*3,hy+(atk?13:11),c),'C');
+   if(atk){ell(24,hy+6,4,2.5,'M');burst(24,hy+15,0)}
+   eye(19,hy-1,true);eye(29,hy-1,true);
+   eye(15,hy+2,false);eye(33,hy+2,false);
+   if(F.eye===3)eye(24,hy-5,false);
+  }else{
+   shape(c=>ell(24,33+bob,12.5,12,c),'B');
+   ell(24,32+bob,8.5,8,'A');ell(24,32+bob,5,4.5,'a');
+   ell(24,32+bob,2,2,'C');spotsOn(24,38+bob,9,4);
+   spikesBack(15,33,22+bob,4);
+   const hy=17+bob;
+   hornsF(24,hy-5,4.5,.8);crestF(24,hy-6,.9);
+   shape(c=>ell(24,hy,8,7,c),'B');spotsOn(24,hy,5,4);
+   for(const sd of[-1,1])for(let i=0;i<4;i++){
+    const ly=23+i*5+bob,lift=walk&&((i+(ph2>0?1:0))%2)?3:0;
+    shape(c=>{line(24+sd*8,ly,24+sd*16,ly-7,2,c);
+     line(24+sd*16,ly-7,24+sd*(21-i*1.5),43+i*.7-lift,2,c)},i%2?'D':'B')}
+  }
+ }
+ else if(body==='spoke'){
+  const sheet=(cx,top,w)=>{
+   shape(c=>{ell(cx,top+w*.55,w,w*.75,c);
+    rect(cx-w,top+w*.55,w*2,26,c);
+    for(let i=0;i<5;i++){const x=cx-w+i*(w*2/5);
+     tri(x,top+w*.55+26,x+w*2/5,top+w*.55+26,
+      x+w/5,top+w*.55+26+4+((i%2)?2:-1)+(fr===1?1:0)+(walk?((i+(ph2>0?1:0))%2?2:-2):0),c)}},'B')};
+  if(view==='side'){
+   shape(c=>line(20,26+bob,11,32+bob+sway,5,c),'D');
+   sheet(23,10+bob,11);
+   spotsOn(20,30+bob,7,8);
+   const ax=34+(atk?5:0),ay=27+bob+(atk?-3:sway);
+   shape(c=>line(30,25+bob,ax,ay,5,c),'B');
+   shape(c=>ell(ax,ay,3,3.5,c),'B');
+   hornsF(21,12+bob,4,.85);crestF(21,11+bob,.95);
+   if(blink)rect(29,21+bob,5,1,'O');
+   else{ell(31,21+bob,2.4,3.8,'O');ell(31,21+bob,1.4,2.8,'A');
+    put(30,18+bob,'W')}
+   if(atk){ell(32,28+bob,2.5,3.5,'M');burst(40,26+bob,1)}
+   else ell(31,28+bob,1.6,2.2,'O');
+  }else if(view==='front'){
+   armF(24,24+bob,-1,10);armF(24,24+bob,1,10);
+   sheet(24,9+bob,12);
+   if(F.spot===2){line(15,32+bob,33,32+bob,2,'A');
+    line(16,38+bob,32,38+bob,2,'A')}
+   else spotsOn(24,34+bob,8,6);
+   hornsF(24,11+bob,6,.9);crestF(24,10+bob,1);earsF(24,12+bob,9,.9);
+   if(blink){rect(17,21+bob,5,1,'O');rect(27,21+bob,5,1,'O')}
+   else{ell(19,21+bob,2.6,4,'O');ell(29,21+bob,2.6,4,'O');
+    ell(19,21+bob,1.6,3,'A');ell(29,21+bob,1.6,3,'A');
+    put(18,18+bob,'W');put(28,18+bob,'W')}
+   if(F.eye===3){ell(24,15+bob,2,3,'O');ell(24,15+bob,1.2,2,'A')}
+   ell(24,29+bob,2.4,atk?4:2.8,atk?'M':'O');
+   if(atk)burst(24,38+bob,0);
+  }else{
+   armF(24,24+bob,-1,10);armF(24,24+bob,1,10);
+   sheet(24,9+bob,12);
+   spotsOn(24,28+bob,9,10);spikesBack(17,31,13+bob,3);
+   hornsF(24,11+bob,6,.9);crestF(24,10+bob,1);earsF(24,12+bob,9,.9);
+  }
+ }
+ else if(body==='golem'){
+  const rock=(cx,cy,w,h,ch)=>{
+   shape(c=>{rect(cx-w,cy-h,w*2,h*2,c);
+    ell(cx-w,cy-h,3,3,c);ell(cx+w,cy-h,3,3,c);
+    ell(cx-w,cy+h,3,3,c);ell(cx+w,cy+h,3,3,c)},ch||'B')};
+  const crystal=(cx,cy,s)=>{
+   shape(c=>{tri(cx-4*s,cy,cx,cy-8*s,cx+4*s,cy,c);
+    tri(cx-4*s,cy,cx,cy+7*s,cx+4*s,cy,c)},'A');
+   line(cx,cy-7*s,cx,cy+6*s,1,'C')};
+  if(view==='side'){
+   shape(c=>{line(20,36,20+(walk?-ph2*3:0),43,8,c);
+    ell(22+(walk?-ph2*3:0),44,5,2.5,c)},'D');
+   rock(22,27+bob,10,11);
+   spotsOn(18,24+bob,6,8);
+   spikesBack(13,24,17+bob,3);crystal(16,22+bob,.8);
+   shape(c=>{line(26,36,26+(walk?ph2*3:0),43,8,c);
+    ell(28+(walk?ph2*3:0),44,5,2.5,c)},'B');
+   const fx=36+(atk?5:walk?-ph2*3:0),fy=36+(atk?-8:0);
+   shape(c=>line(29,22+bob,fx,fy-4,9,c),'B');
+   shape(c=>ell(fx,fy,6,5.5,c),'D');
+   line(fx-4,fy-2,fx+3,fy+2,1,'A');
+   const hx=30+(atk?2:0),hy=13+bob;
+   hornsF(hx-2,hy-5,4,.9);
+   rock(hx,hy,7,6);
+   rect(hx+1,hy-3,7,2,'D'); /* ögonbryn */
+   if(blink)rect(hx+4,hy,4,1,'R');else{ell(hx+5,hy,2,2,'R');put(hx+5,hy,'O')}
+   shape(c=>rect(hx+3,hy+4,6,3,c),'D');
+   tri(hx+4,hy+4,hx+6,hy+4,hx+5,hy+7,'C')
+   if(atk){ell(hx+7,hy+4,2.5,2,'M');burst(hx+12,hy+3,1)}
+  }else if(view==='front'){
+   legF(16,37,7,'D',0);legF(32,37,7,'D',0);
+   rock(24,28+bob,12,11);
+   line(15,21+bob,20,27+bob,1,'D');line(33,23+bob,29,30+bob,1,'D');
+   crystal(24,29+bob,1);
+   for(const sd of[-1,1]){
+    shape(c=>ell(24+sd*14,20+bob,6,6,c),'D');
+    const fx=24+sd*16,fy=38+(atk?-9:walk?ph2*sd*2:0);
+    shape(c=>line(24+sd*14,24+bob,fx,fy-4,9,c),'B');
+    shape(c=>ell(fx,fy,6,5.5,c),'D');
+    line(fx-4,fy-2,fx+3,fy+2,1,'A')}
+   const hy=12+bob+(atk?1:0);
+   hornsF(24,hy-5,6,1);crestF(24,hy-6,.9);
+   rock(24,hy,8,6.5);
+   rect(17,hy-3,14,2,'D');
+   if(blink){rect(19,hy,4,1,'R');rect(26,hy,4,1,'R')}
+   else{ell(20,hy,2.1,2.1,'R');ell(28,hy,2.1,2.1,'R');
+    put(20,hy,'O');put(28,hy,'O')}
+   if(F.eye===3)ell(24,hy-5,1.8,1.8,'R');
+   shape(c=>rect(20,hy+4,9,3,c),'D');
+   tri(21,hy+4,23,hy+4,22,hy+7,'C');tri(26,hy+4,28,hy+4,27,hy+7,'C');
+   if(atk){ell(24,hy+5,3.5,2,'M');burst(24,hy+12,0)}
+   else line(21,hy+5,28,hy+5,1,'O');
+  }else{
+   legF(16,37,7,'B',walk?ph2*2:0);legF(32,37,7,'B',walk?-ph2*2:0);
+   rock(24,28+bob,12,11);
+   line(15,22+bob,33,22+bob,2,'D');line(15,32+bob,33,32+bob,2,'D');
+   crystal(24,26+bob,1.15);spikesBack(15,33,18+bob,4);
+   for(const sd of[-1,1]){
+    shape(c=>ell(24+sd*14,20+bob,6,6,c),'D');
+    const fx=24+sd*16,fy=38+(walk?ph2*sd*2:0);
+    shape(c=>line(24+sd*14,24+bob,fx,fy-4,9,c),'B');
+    shape(c=>ell(fx,fy,6,5.5,c),'D')}
+   const hy=12+bob;
+   hornsF(24,hy-5,6,1);crestF(24,hy-6,.9);
+   rock(24,hy,8,6.5);spotsOn(24,hy,5,4);
+  }
+ }
+ else{ /* fisk / amfibie */
+  if(view==='side'){
+   shape(c=>{tri(13,28+bob,5,20+bob+sway,7,30+bob,c);
+    tri(13,33+bob,6,40+bob,8,31+bob,c)},'A');
+   shape(c=>{line(24,36,24+(walk?-ph2*3:0),43,5,c);
+    ell(26+(walk?-ph2*3:0),44,4,2,c)},'D');
+   shape(c=>ell(23,30+bob,13,9,c),'B');
+   ell(25,35+bob,9,5,'C');spotsOn(18,26+bob,8,4);
+   spikesBack(13,27,22+bob,4);
+   shape(c=>tri(24,30+bob,16,38+bob+(fr===1?2:0),27,37+bob,c),'A');
+   shape(c=>{line(30,37,30+(walk?ph2*3:0),43,5,c);
+    ell(32+(walk?ph2*3:0),44,4,2,c)},'B');
+   const hx=36+(atk?2:0),hy=26+bob;
+   hornsF(hx-3,hy-6,3.5,.8);earsF(hx-3,hy-6,5,.8);
+   shape(c=>ell(hx,hy,8,6.5,c),'B');
+   ell(hx+4,hy+3,4,2.5,'C');
+   if(atk){ell(hx+6,hy+3,3,2.2,'M');burst(hx+8,hy+2,1)}
+   else line(hx+3,hy+4,hx+8,hy+3,1,'O');
+   shape(c=>ell(hx+1,hy-7,3,3,c),'B');
+   eyeSide(hx+1,hy-7);
+   if(F.eye===3)eyeSide(hx-4,hy-4);
+  }else if(view==='front'){
+   for(const sd of[-1,1])
+    shape(c=>tri(24+sd*10,30+bob,24+sd*18,36+bob+(fr===1?2:0),
+     24+sd*9,39+bob,c),'A');
+   shape(c=>ell(14+(walk?ph2*2:0),44,5,2.5,c),'D');shape(c=>ell(34-(walk?ph2*2:0),44,5,2.5,c),'D');
+   shape(c=>ell(24,33+bob,12,10,c),'B');
+   ell(24,37+bob,7,6,'C');spotsOn(24,28+bob,8,4);
+   crestF(24,22+bob,1.1);spikesBack(17,31,24+bob,3);
+   const hy=21+bob+(atk?1:0);
+   hornsF(24,hy-6,6,.85);earsF(24,hy-6,8,.85);
+   shape(c=>ell(24,hy,11,8,c),'B');
+   ell(24,hy+4,8,4,'C');
+   mouthF(24,hy+5,4.5);
+   for(const sd of[-1,1])shape(c=>ell(24+sd*6,hy-7,3.5,3.5,c),'B');
+   eye(18,hy-7,true);eye(30,hy-7,true);
+   if(F.eye===3)eye(24,hy-3,false);
+   ell(14,hy+3,2.2,1.5,'R');ell(34,hy+3,2.2,1.5,'R');
+   if(atk)burst(24,hy+13,0);
+  }else{
+   for(const sd of[-1,1])
+    shape(c=>tri(24+sd*10,30+bob,24+sd*18,36+bob,24+sd*9,39+bob,c),'A');
+   shape(c=>{tri(24,34+bob,16+(walk?ph2*3:0),45,24,42+bob,c);
+    tri(24,34+bob,32+(walk?ph2*3:0),45,24,42+bob,c)},'A');
+   shape(c=>ell(14+(walk?ph2*2:0),44,5,2.5,c),'D');
+   shape(c=>ell(34-(walk?ph2*2:0),44,5,2.5,c),'D');
+   shape(c=>ell(24,32+bob,12,11,c),'B');
+   spotsOn(24,31+bob,9,8);
+   shape(c=>tri(21,24+bob,24,12+bob,27,24+bob,c),'A');
+   line(24,14+bob,24,24+bob,1,'a');
+   const hy=19+bob;
+   hornsF(24,hy-6,6,.85);earsF(24,hy-6,8,.85);
+   shape(c=>ell(24,hy,10,7.5,c),'B');spotsOn(24,hy,7,5);
+  }
+ }
+ shadePass();
+ /* elementgnistor runt kroppen (idle/attack), deterministiska */
+ if(atk&&!opt.sil&&!opt.hit){ /* elementaura vid attack, alla vyer */
+  for(let i=0;i<14;i++){const a=i/14*6.283+seedVar[2];
+   const x=Math.round(28+Math.cos(a)*24),y=Math.round(27+Math.sin(a)*22);
+   if(x>0&&x<PXW-1&&y>0&&y<PXH-1&&grid[y][x]==='.')
+    put(x,y,i%2?'A':'R')}}
+ if(!opt.sil&&!opt.hit&&(fr===1||atk)){
+  const rr=rng(F.seed^0x33);
+  for(let i=0;i<(atk?6:4);i++){
+   const x=6+Math.floor(rr()*44),y=6+Math.floor(rr()*34);
+   if(grid[y][x]==='.'){put(x,y,i%2?'A':'R');
+    if(i%2)put(x,y-1,'A')}}}
+ return{rows:grid.map(r=>r.join('')),
+  pal:pxPalette(sp,mascot,opt.astral,opt.sil,opt.hit)}}
+function pxCanvas(sp,view,fr,opt){
+ const key=sp.id+'|'+view+'|'+fr+'|'+(opt.mascot?1:0)+
+  (opt.astral?1:0)+(opt.sil?1:0)+(opt.hit?1:0);
+ let cv=pxCache.get(key);if(cv)return cv;
+ if(pxCache.size>900)pxCache.clear();
+ const spr=pxSprite(sp,view,fr,opt);
+ cv=document.createElement('canvas');cv.width=PXW;cv.height=PXH;
+ const g=cv.getContext('2d');
+ for(let y=0;y<PXH;y++)for(let x=0;x<PXW;x++){
+  const ch=spr.rows[y][x];if(ch==='.')continue;
+  g.fillStyle=spr.pal[ch]||'#f0f';g.fillRect(x,y,1,1)}
+ pxCache.set(key,cv);return cv}
+function drawPixelVM(ctx,sp,x,y,face,scale,tm,o){
+ o=o||{};const mascot=isMascotSp(sp);
+ const sf=Math.sin(face),cf=Math.cos(face);
+ const view=sf>.42?'front':sf<-.42?'back':'side';
+ const flip=view==='side'&&cf<0;
+ const ph=o.ph||0;
+ let fr;
+ if(o.lunge>0)fr=4;
+ else if(o.walk)fr=Math.floor(tm*7+ph)%2?3:2;
+ else if((tm*.45+ph*.13)%3.4>3.22)fr=5;
+ else fr=Math.floor(tm*2.2+ph)%2?1:0;
+ const cv=pxCanvas(sp,view,fr,{mascot,astral:o.astral&&!o.sil,
+  sil:o.sil,hit:o.hit});
+ const hov=(sp.body==='spoke'||sp.body==='fagel')?
+  5+Math.sin(tm*2.6+ph)*1.8:0;
+ const bobY=o.walk?Math.abs(Math.sin(tm*9+ph))*1.6:
+  Math.sin(tm*2.2+ph)*.7;
+ const atk=o.lunge>0?1:0;
+ const DISP=68*scale;
+ ctx.save();
+ if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+ /* chunky markskugga */
+ ctx.fillStyle='rgba(0,0,0,.35)';
+ const sw=(sp.r*1.15)*scale,sh2=sw*.32;
+ ctx.fillRect(x-sw*.8,y+1*scale,sw*1.6,Math.max(2,sh2*.55));
+ ctx.fillRect(x-sw,y+2.2*scale,sw*2,Math.max(2,sh2*.5));
+ ctx.translate(x+(atk?cf*6*scale:0),
+  y+3*scale-(hov+bobY)*scale+(atk?sf*2.4*scale:0));
+ if(flip)ctx.scale(-1,1);
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(cv,-DISP*PXW/PXH/2,-DISP,DISP*PXW/PXH,DISP);
+ ctx.restore();
+ if(o.astral&&!o.sil&&!o.hit){
+  ctx.save();ctx.fillStyle='#ffe9a0';
+  for(let i=0;i<5;i++){const a=tm*2.4+i*1.257+ph;
+   const sx=x+Math.cos(a)*(sp.r+9)*scale,
+         sy=y-24*scale+Math.sin(a*1.7+i)*13*scale;
+   const s=Math.max(1.4,scale*1.6);
+   ctx.fillRect(sx-s,sy-s/3,s*2,s*.66);
+   ctx.fillRect(sx-s/3,sy-s,s*.66,s*2)}
+  ctx.font='800 '+Math.round(13*scale)+'px sans-serif';
+  ctx.textAlign='center';ctx.fillText('✦',x,y-(sp.r*2+10)*scale);
+  ctx.restore()}
+ /* maskotens gnistor i idle */
+ if(mascot&&!o.sil&&!o.hit&&!atk){
+  ctx.save();
+  for(let i=0;i<5;i++){
+   const cyc=((tm*.35+i*.23+ph*.01)%1);
+   const sx=x+Math.sin(i*4.1+tm*1.7)*13*scale,
+         sy=y-(10+cyc*30)*scale;
+   ctx.globalAlpha=(o.alpha!=null?o.alpha:1)*(1-cyc)*.85;
+   ctx.fillStyle=i%2?'#ffd34d':'#ff7a1e';
+   const s=Math.max(1.2,(2-cyc)*scale);
+   ctx.fillRect(sx-s/2,sy-s/2,s,s)}
+  ctx.restore()}}
+function drawGlodunge(ctx,sp,x,y,face,scale,tm,o){
+ drawPixelVM(ctx,sp,x,y,face,scale,tm,o)}
+function drawVM(ctx,sp,x,y,face,scale,tm,o){
+ drawPixelVM(ctx,sp,x,y,face,scale,tm,o)}
+VM.drawVM=drawVM;VM.pxSprite=pxSprite;VM.pxCanvas=pxCanvas;
+
 /* maskotens läte via ljudmotorn (SFX i js/11-start.js) */
 try{if(typeof SFX!=='undefined'&&!SFX.glodunge){
  SFX.glodunge=function(t,o){const v=(o&&o.v)||1;
@@ -681,240 +1305,6 @@ try{if(typeof SFX!=='undefined'&&!SFX.glodunge){
   aTone(t,660,.18,{type:'triangle',v:.05*v,f2:990,fd:.13,pan:o&&o.pan,rv:.2});
   if(SFX.fire)SFX.fire(t+.05,{v:v,pan:o&&o.pan})};
  if(typeof GAP!=='undefined'){GAP.glodunge=900;GAP.glodungeAtk=500}}}catch(e){}
-
-function drawVM(ctx,sp,x,y,face,scale,tm,o){
- o=o||{};
- if(isMascotSp(sp))return drawGlodunge(ctx,sp,x,y,face,scale,tm,o);const step=Math.PI/9,f=Math.round(face/step)*step;
- const cf=Math.cos(f),sf=Math.sin(f),K=.45;
- const sil=o.sil,fl=o.hit;
- const astr=o.astral&&!sil; /* Fas 3 astral: alternativ färg, ingen PvP-fördel */
- const C1=fl?'#ffffff':sil?'#2a2438':astr?'#1e3a5e':sp.c1,
-       C2=fl?'#ffffff':sil?'#3a3450':astr?'#7ad4ff':sp.c2,
-       C3=fl?'#ffffff':sil?'#241f38':astr?'#ffe9a0':sp.c3,
-       DK=fl?'#e8e8e8':shadeC(C1,-.32),LT=fl?'#ffffff':shadeC(C1,.26);
- const P=(lon,lat,h)=>[lon*cf-lat*sf,(lon*sf+lat*cf)*K-h];
- const D=(lon,lat)=>lon*sf+lat*cf;
- const walk=o.walk?1:0,ph=tm*9+(o.ph||0),atk=o.lunge>0?1:0;
- const bob=o.walk?Math.abs(Math.sin(ph))*1.6:Math.sin(tm*2.2+(o.ph||0))*.8;
- const hov=(sp.body==='spoke'||sp.body==='fagel')?7+Math.sin(tm*2.6+(o.ph||0))*2:0;
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- if(o.alpha!=null)ctx.globalAlpha=o.alpha;
- /* skugga på marken */
- ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
- ctx.ellipse(0,2,sp.r*1.05,sp.r*.42,0,0,7);ctx.fill();
- ctx.translate(atk?cf*5:0,(atk?sf*2.2:0)-bob-hov);
- const parts=[];const part=(d,fn)=>parts.push([d,fn]);
- const ell=(p,rx,ry,c,rot)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(p[0],p[1],Math.max(.4,rx),Math.max(.4,ry),rot||0,0,7);ctx.fill()};
- const circ=(p,r,c)=>ell(p,r,r,c);
- const seg=(a,b,wd,c)=>{ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
- const tri=(a,b,c2,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()};
- const F=sp.feat,R=rng(F.seed);
- const spots=[];for(let i=0;i<7;i++)spots.push([(R()-.5)*22,(R()-.5)*10,1.6+R()*2.2]);
- const eyeCol=sil?'#2a2438':(sp.el==='skugga'||sp.el==='fel'?'#a8ff5e':sp.el==='eld'?'#ffd34d':'#1a2430');
- const eyes=(lon,lat,h,rr)=>{ /* ögon bara när ansiktet vänds mot betraktaren/profil */
-  for(const sd of[-1,1])if(D(lon,sd*lat)>2.2)circ(P(lon,sd*lat,h),rr,eyeCol);
-  if(F.eye===3&&sf>-.1)circ(P(lon,0,h+4.5),rr*.9,eyeCol)};
- const horns=(lon,lat,h,s)=>{if(!F.horn)return;
-  for(const sd of[-1,1]){const a=P(lon-2,sd*lat,h);
-   if(F.horn===1)tri(a,P(lon-4,sd*(lat+2),h+9*s),P(lon+2,sd*lat,h+1),C3);
-   else{ctx.strokeStyle=C3;ctx.lineCap='round';ctx.lineWidth=2.6*s;ctx.beginPath();
-    ctx.moveTo(a[0],a[1]);const b=P(lon-7,sd*(lat+3),h+7*s),c2=P(lon-3,sd*(lat+1),h+12*s);
-    ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke()}}};
- const ears=(lon,lat,h,s)=>{if(!F.ear)return;
-  for(const sd of[-1,1]){if(F.ear===1)tri(P(lon-2,sd*lat,h),P(lon-1,sd*(lat+1),h+8*s),P(lon+3,sd*lat,h),DK);
-   else ell(P(lon-1,sd*(lat+2.5),h+2),3.2*s,4.4*s,DK)}};
- const spikes=(lon0,lon1,h,n)=>{for(let i=0;i<n;i++){const lon=lon0+(lon1-lon0)*(n===1?.5:i/(n-1));
-  tri(P(lon-2.4,0,h),P(lon-1,0,h+6.5),P(lon+2.4,0,h),C2)}};
- const wings=(lon,h,s)=>{if(!F.wing)return;const flap=Math.sin(tm*(o.walk?11:5)+(o.ph||0))*5;
-  for(const sd of[-1,1])part(D(lon,sd*10)-6,()=>{
-   const a=P(lon,sd*6,h),b=P(lon-9,sd*(24*s),h+13*s+flap),c2=P(lon-15,sd*(27*s),h-3*s+flap*.5),d=P(lon-7,sd*11,h-7*s);
-   ctx.fillStyle=DK;ctx.globalAlpha*=.92;ctx.beginPath();ctx.moveTo(a[0],a[1]);
-   ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill();
-   ctx.strokeStyle=C2;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(a[0],a[1]);
-   ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke()})};
- const tail=(lon,h)=>{if(!F.tail)return;part(D(lon-12,0)-2,()=>{
-  const sw=Math.sin(ph*.55)*3;
-  ctx.strokeStyle=C1;ctx.lineCap='round';ctx.lineWidth=4.2;ctx.beginPath();
-  const a=P(lon,0,h),b=P(lon-9,sw,h+2),c2=P(lon-15,sw*1.4,h+7);
-  ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(b[0],b[1],c2[0],c2[1]);ctx.stroke();
-  if(F.tail===1)circ(c2,3.4,C2);
-  else tri([c2[0]-4,c2[1]],[c2[0],c2[1]-7],[c2[0]+4,c2[1]],C2)})};
- const legs4=(lonF,lonB,lat,h)=>{for(const[lon,sd,off]of[[lonF,-1,0],[lonF,1,Math.PI],[lonB,-1,Math.PI],[lonB,1,0]])
-  part(D(lon,sd*lat),()=>{const s=walk?Math.sin(ph+off)*4:0,lf=walk?Math.max(0,Math.cos(ph+off))*3:0;
-   seg(P(lon,sd*lat,h),P(lon+s,sd*lat,lf),4.2,D(lon,sd*lat)<0?DK:C1);
-   ell(P(lon+s+1.6,sd*lat,lf+.8),2.8,1.5,D(lon,sd*lat)<0?DK:C1)})};
- const bodySpots=(lon,h)=>{if(F.spot===1)for(const[sx,sy,sr]of spots)ell(P(lon+sx*.7,sy*.55,h+sy*.3),sr,sr*.7,C2);
-  else if(F.spot===2)for(let i=0;i<3;i++)seg(P(lon-7+i*7,-6,h+3),P(lon-7+i*7,6,h+3),2.6,C2)};
- const crest=(lon,h,s)=>{if(!F.crest)return;
-  for(let i=0;i<3;i++)tri(P(lon-3+i*3,0,h),P(lon-2+i*3,0,h+(7-i*1.4)*s),P(lon+1+i*3,0,h),C2)};
- const st=sp.stage,gs=1+st*.12;
- switch(sp.body){
- case 'best':case 'drake':{
-  wings(-2,24,sp.body==='drake'?1.15:.8);tail(-14,17);legs4(10,-10,5,13);
-  part(0,()=>{seg(P(-11,0,16),P(11,0,16),16*gs,C1);seg(P(-7,0,11),P(8,0,11),6.2,C3);
-   bodySpots(0,19);if(F.spike)spikes(-9,7,23,F.spike+1)});
-  const hl=17+atk*4;
-  part(D(hl,0)+.5,()=>{horns(hl,3.6,25,1);ears(hl,4,24,1);
-   circ(P(hl,0,21),7.2*gs,C1);ell(P(hl+6,0,19),5.2,3.8,C3);
-   circ(P(hl+10.6,0,20),1.9,'#1a2430');
-   if(atk){ell(P(hl+6,0,15.4),4.2,2.3,'#7a1a22');
-    for(let i=0;i<3;i++){const tp=P(hl+4+i*2.6,0,17.4);tri([tp[0]-1,tp[1]],[tp[0]+1,tp[1]],[tp[0],tp[1]+2.8],'#fff')}}
-   eyes(hl+3.4,3.9,23.4,1.6)});break}
- case 'tvaben':{
-  tail(-4,14);wings(-2,30,.75);
-  for(const sd of[-1,1])part(D(0,sd*5),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*4:0;
-   seg(P(0,sd*5,15),P(s,sd*5,1),5,D(0,sd*5)<0?DK:C1);
-   ell(P(s+2.4,sd*5,1),3.6,1.8,D(0,sd*5)<0?DK:C1)});
-  for(const sd of[-1,1])part(D(0,sd*11),()=>{const sw=walk?Math.sin(ph+(sd>0?0:Math.PI))*4:Math.sin(tm*2+sd)*1.5;
-   const hx=atk?9:sw,hh=atk?24:17;
-   seg(P(0,sd*10,32),P(hx*.5,sd*13,25),4.6,D(0,sd*11)<0?DK:C1);
-   seg(P(hx*.5,sd*13,25),P(hx,sd*12,hh),4,D(0,sd*11)<0?DK:C1);
-   circ(P(hx,sd*12,hh-1.5),3.2,D(0,sd*11)<0?DK:C1)});
-  part(0,()=>{const hw=10.5*(.55+.45*Math.abs(sf))*gs;
-   const tl=P(0,0,38),bl=P(0,0,13);
-   ctx.fillStyle=C1;ctx.beginPath();
-   ctx.moveTo(tl[0]-hw,tl[1]);ctx.lineTo(tl[0]+hw,tl[1]);
-   ctx.lineTo(bl[0]+hw*.78,bl[1]);ctx.lineTo(bl[0]-hw*.78,bl[1]);ctx.closePath();ctx.fill();
-   if(sf>-.15)ell(P(3.5,0,24),6.2*Math.abs(sf)+1.5,8.5,C3);
-   bodySpots(0,29);if(F.spike)spikes(-3,3,38,F.spike)});
-  part(D(2,0)+.5,()=>{horns(1,3.4,45,1);ears(1,4,44,1);crest(0,46,1);
-   circ(P(1,0,44),6.8*gs,C1);ell(P(5.6,0,41.6),3.8,2.8,C3);
-   eyes(4.6,3.2,45.6,1.55);
-   if(atk)ell(P(6.4,0,39.6),2.8,1.8,'#7a1a22')});break}
- case 'orm':{
-  for(let i=5;i>=1;i--)part(D(-i*6,0)-i*.1,()=>{
-   const sway=Math.sin(ph*.7-i*.9)*(walk?3.4:1.8);
-   circ(P(-i*6.2,sway,7-i*.7),7.6-i*.85,i%2?C1:DK);
-   if(F.spot)ell(P(-i*6.2,sway,10.5-i*.7),2.6,1.7,C2)});
-  if(F.tail)part(D(-36,0)-1,()=>{const sway=Math.sin(ph*.7-5.4)*3.4;
-   tri(P(-34,sway,5),P(-42,sway,9),P(-34,sway,1.5),C2)});
-  part(D(4,0),()=>{ /* huva bakom huvudet */
-   const hw=9.5*(.5+.5*Math.abs(sf))*gs,hp=P(1,0,23);
-   ctx.fillStyle=DK;ctx.beginPath();ctx.ellipse(hp[0],hp[1],hw,10.5,0,0,7);ctx.fill();
-   ctx.fillStyle=C2;ctx.beginPath();ctx.ellipse(hp[0],hp[1],hw*.55,6.4,0,0,7);ctx.fill()});
-  part(D(8,0)+.5,()=>{seg(P(0,0,7),P(6,0,20),8.5,C1);seg(P(2,0,9),P(7,0,19),4.6,C3);
-   horns(7,3,27,.85);crest(6,28,.9);
-   ell(P(9,0,23),7*gs,5.6*gs,C1);ell(P(14.6,0,21.4),4.4,3.2,C3);
-   if(sf>-.3){const tp=P(18.6,0,21);ctx.strokeStyle='#e84a6a';ctx.lineWidth=1.7;
-    ctx.beginPath();ctx.moveTo(tp[0],tp[1]);ctx.lineTo(tp[0]+cf*6,tp[1]+sf*2.7);
-    ctx.lineTo(tp[0]+cf*8.4-2,tp[1]+sf*3.8-2.4);ctx.moveTo(tp[0]+cf*6,tp[1]+sf*2.7);
-    ctx.lineTo(tp[0]+cf*8.4+2,tp[1]+sf*3.8+2.4);ctx.stroke()}
-   eyes(11.4,3.6,25.4,1.6)});break}
- case 'fagel':{
-  part(D(-13,0)-2,()=>{for(let i=-1;i<=1;i++)
-   tri(P(-11,i*3,17),P(-23,i*6.5,11+Math.abs(i)*-2),P(-11,i*3+2.4,13),i?DK:C2)});
-  for(const sd of[-1,1])part(D(0,sd*4),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*3:0;
-   seg(P(0,sd*4,11),P(s,sd*4,1),2.6,'#d9a441');
-   seg(P(s,sd*4,1),P(s+4,sd*4,.4),2,'#d9a441')});
-  wings(0,24,1.05);
-  part(0,()=>{seg(P(-9,0,17),P(8,0,19),14.5*gs,C1);seg(P(-4,0,13.5),P(7,0,15),8,C3);
-   bodySpots(0,20);if(F.spike)spikes(-7,3,24,F.spike)});
-  const hl=13+atk*3;
-  part(D(hl,0)+.5,()=>{crest(hl-1,29,1.1);ears(hl,3.6,27,.9);
-   circ(P(hl,0,25),6.4*gs,C1);
-   tri(P(hl+4.6,0,27.4),P(hl+13,0,24.6),P(hl+4.6,0,22.4),'#d9a441');
-   if(atk)tri(P(hl+4.6,0,22.8),P(hl+11,0,21.2),P(hl+4.6,0,20.6),'#b8822e');
-   eyes(hl+3.2,3.5,27,1.7)});break}
- case 'klump':{
-  for(const sd of[-1,1])part(D(0,sd*8),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*3:0;
-   ell(P(s+2,sd*8,1.6),4.6,2.4,D(0,sd*8)<0?DK:C1)});
-  for(const sd of[-1,1])part(D(2,sd*13),()=>{const sw=Math.sin(ph+(sd>0?0:Math.PI))*(walk?3.4:1.2);
-   seg(P(2,sd*11,17),P(5+(atk?6:sw),sd*14,atk?19:12),4.4,D(2,sd*13)<0?DK:C1);
-   circ(P(5+(atk?6:sw),sd*14,atk?19:12),3.1,D(2,sd*13)<0?DK:C1)});
-  tail(-12,10);
-  part(0,()=>{const hw=14.5*(.62+.38*Math.abs(sf))*gs;
-   ell(P(0,0,16),hw,15.5*gs,C1);
-   if(sf>-.15)ell(P(5,0,11),8.4*Math.abs(sf)+2,8.6,C3);
-   bodySpots(-2,22);if(F.spike)spikes(-8,6,29,F.spike+1);
-   horns(2,7,29,.95);ears(2,9,27,.95);crest(1,30.5,1);
-   eyes(9.5,5.2,21.5,2);
-   if(sf>-.1){const mp=P(11.5,0,15.5);
-    ell(mp,3.4,atk?3:1.7,'#7a1a22');
-    if(atk)for(let i=-1;i<=1;i++)tri([mp[0]+i*2.4-1,mp[1]-2.2],[mp[0]+i*2.4+1,mp[1]-2.2],[mp[0]+i*2.4,mp[1]+.4],'#fff')}});break}
- case 'spindel':{
-  for(const sd of[-1,1])for(let i=0;i<4;i++){const lon=8-i*6;
-   part(D(lon,sd*12),()=>{const lift=walk?Math.max(0,Math.sin(ph+i*1.7+(sd>0?Math.PI:0)))*3.4:0;
-    const knee=P(lon+(i-1.5)*2.4,sd*17,15+lift);
-    seg(P(lon,sd*7,11),knee,3.1,D(lon,sd*12)<0?DK:C1);
-    seg(knee,P(lon+(i-1.5)*5.2,sd*21,lift*.4),2.5,D(lon,sd*12)<0?DK:C1)})}
-  part(D(-11,0),()=>{ell(P(-11,0,14),11.5*gs,10*gs,C1);bodySpots(-11,17);
-   if(F.spike)spikes(-17,-6,22,F.spike)});
-  part(D(7,0)+.5,()=>{circ(P(7,0,13),7*gs,C1);
-   horns(6,3.4,19,.8);crest(5,19.5,.85);
-   for(const sd of[-1,1]){const fp=P(13,sd*3,10);
-    tri([fp[0]-1.6,fp[1]-2],[fp[0]+1.8,fp[1]-2],[fp[0]+cf*2,fp[1]+3.6],'#f4f1e6')}
-   eyes(11.6,3.2,15.6,1.5);
-   if(F.eye===3&&sf>-.1){circ(P(12.4,-1.6,17.6),1.05,eyeCol);circ(P(12.4,1.6,17.6),1.05,eyeCol)}});break}
- case 'spoke':{
-  for(const sd of[-1,1])part(D(0,sd*10),()=>{
-   ctx.globalAlpha*=.6;seg(P(0,sd*8,20),P(6+(atk?6:0),sd*13.5,15+Math.sin(ph+sd)*2.4),4.4,C1)});
-  part(0,()=>{const hw=11.5*(.5+.5*Math.abs(sf))*gs,top=-38*gs,hem=-4;
-   ctx.globalAlpha*=.82;ctx.fillStyle=C1;ctx.beginPath();
-   ctx.moveTo(-hw,hem);ctx.lineTo(-hw,top+hw);
-   ctx.quadraticCurveTo(-hw,top,0,top);ctx.quadraticCurveTo(hw,top,hw,top+hw);
-   ctx.lineTo(hw,hem);
-   for(let i=4;i>=0;i--){const xx=-hw+i*(hw*2/4);
-    ctx.lineTo(xx,hem+((i%2)?-3.6:0)+Math.sin(ph+i*1.35)*1.3)}
-   ctx.closePath();ctx.fill();ctx.globalAlpha/= .82;
-   horns(0,5,36,.9);crest(0,37.5,.95);
-   if(sf>-.2)for(const sd of[-1,1]){const ex=cf*4.6+sd*3.9*Math.abs(sf);
-    if(Math.abs(ex)<hw-1.4)ell([ex,-26*gs],2.4,3.6,eyeCol)}
-   if(F.eye===3&&sf>.2)ell([cf*4.6,-31*gs],1.9,2.6,eyeCol);
-   if(sf>.5)ell([cf*4.6,-19.5*gs],2.1,atk?3.4:2.3,eyeCol);
-   if(F.spot===2)for(let i=0;i<2;i++)seg([-hw*.7,-12-i*6],[hw*.7,-12-i*6],2,C2)});break}
- case 'golem':{
-  for(const sd of[-1,1])part(D(0,sd*6),()=>{const s=walk?Math.sin(ph+(sd>0?Math.PI:0))*3:0;
-   seg(P(s*.4,sd*6,13),P(s,sd*6,2),8.6,D(0,sd*6)<0?DK:C1);
-   ell(P(s+2.4,sd*6,1.6),5.2,2.4,D(0,sd*6)<0?DK:C1)});
-  for(const sd of[-1,1])part(D(0,sd*16),()=>{
-   const sw=walk?Math.sin(ph+(sd>0?0:Math.PI))*3:0;
-   const hx=atk?10:sw,hh=atk?26:13;
-   seg(P(0,sd*14,35),P(hx*.5,sd*18,25),9.4,D(0,sd*16)<0?DK:LT);
-   seg(P(hx*.5,sd*18,25),P(hx,sd*17,hh),8.2,D(0,sd*16)<0?DK:LT);
-   circ(P(hx,sd*17,hh-2),6.2,D(0,sd*16)<0?DK:LT);
-   ctx.strokeStyle=C2;ctx.lineWidth=1.7;const fp=P(hx,sd*17,hh-2);
-   ctx.beginPath();ctx.moveTo(fp[0]-3,fp[1]-2);ctx.lineTo(fp[0]+1,fp[1]+1);
-   ctx.lineTo(fp[0]+4,fp[1]-3);ctx.stroke()});
-  part(0,()=>{const hw=14.5*(.55+.45*Math.abs(sf))*gs;
-   const tl=P(0,0,39),bl=P(0,0,12);
-   ctx.fillStyle=C1;ctx.beginPath();
-   ctx.moveTo(tl[0]-hw,tl[1]);ctx.lineTo(tl[0]+hw,tl[1]);
-   ctx.lineTo(bl[0]+hw*.8,bl[1]);ctx.lineTo(bl[0]-hw*.8,bl[1]);ctx.closePath();ctx.fill();
-   ctx.fillStyle=LT;ctx.beginPath();
-   ctx.moveTo(tl[0]-hw,tl[1]);ctx.lineTo(tl[0]+hw,tl[1]);
-   ctx.lineTo(tl[0]+hw*.9,tl[1]+5.5);ctx.lineTo(tl[0]-hw*.9,tl[1]+5.5);ctx.closePath();ctx.fill();
-   if(sf>-.1){const cp=P(4,0,27);
-    tri([cp[0]-4.6,cp[1]],[cp[0],cp[1]-8.5],[cp[0]+4.6,cp[1]],C2);
-    tri([cp[0]-4.6,cp[1]],[cp[0],cp[1]+7],[cp[0]+4.6,cp[1]],shadeC(C2,-.25))}
-   if(F.spike)spikes(-6,4,39,F.spike)});
-  part(D(2,0)+.5,()=>{horns(1,4.4,47,1.05);
-   ell(P(1,0,44),7.6*gs,6.4*gs,C1);ell(P(5.6,0,41.8),4.2,3,C3);
-   eyes(5,3.6,45.8,1.6)});break}
- case 'fisk':{
-  part(D(-14,0)-2,()=>{const sw=Math.sin(ph*.8)*(walk?4:2);
-   tri(P(-12,sw*.3,15),P(-24,sw,23),P(-21,sw,8),C2);
-   tri(P(-12,sw*.3,13),P(-22,sw,4),P(-12,sw*.3,9),DK)});
-  for(const sd of[-1,1])part(D(2,sd*9),()=>{
-   const flap=Math.sin(ph+(sd>0?Math.PI:0))*(walk?3:1.4);
-   tri(P(4,sd*7,13),P(-3,sd*16,8+flap),P(-5,sd*7,16),C2);
-   const s=walk?Math.sin(ph+(sd>0?0:Math.PI))*3:0;
-   seg(P(5,sd*6,8),P(5+s,sd*7,1),3.4,D(2,sd*9)<0?DK:C1);
-   ell(P(7+s,sd*7,1),3.4,1.7,D(2,sd*9)<0?DK:C1)});
-  part(0,()=>{seg(P(-11,0,14),P(10,0,15),15*gs,C1);seg(P(-7,0,10),P(8,0,11),8,C3);
-   bodySpots(-1,17);if(F.spike)spikes(-8,5,21,F.spike+1);crest(6,22,.9)});
-  const hl=14+atk*3;
-  part(D(hl,0)+.5,()=>{horns(hl,3.4,23,.85);ears(hl,4,21,.85);
-   ell(P(hl,0,17),7.4*gs,6.2*gs,C1);ell(P(hl+6,0,15.4),4.6,3.4,C3);
-   if(sf>-.1)ell(P(hl+8.6,0,14.6),2.6,atk?2.6:1.5,'#7a1a22');
-   eyes(hl+3.6,3.8,19.6,1.7)});break}
- }
- parts.sort((a,b)=>a[0]-b[0]);for(const[,fn]of parts)fn();
- if(astr&&!fl){ctx.fillStyle='#ffe9a0';for(let i=0;i<6;i++){
-  const a=tm*2.4+i*1.047,sx=Math.cos(a)*(sp.r+7),sy=-16+Math.sin(a*1.7+i)*13;
-  ctx.beginPath();ctx.arc(sx,sy,1.5+Math.sin(tm*6+i*2)*.7,0,7);ctx.fill()}
-  ctx.font='800 13px sans-serif';ctx.textAlign='center';ctx.fillText('✦',0,-sp.r*2-8)}
- ctx.restore()}
-VM.drawVM=drawVM;
 /* ---------- vilda valvmonster ---------- */
 const wildMons=()=>mobs.filter(m=>m.vmon&&!m.dead);
 /* habitat (Robin 2026-12-25): vattenarter vid vatten/fiskeplatser,
@@ -981,6 +1371,7 @@ function spawnWild(forceId,near,opts){
   :hab==='eld'?!nearWaterAt(x,y,2)
   :hab==='gras'?(nearVegAt(x,y)||green):true;
  let x=P.x,y=P.y,ok=false,fx=0,fy=0,fok=false;
+ if(opts&&opts.shared){x=opts.shared.x;y=opts.shared.y;ok=true;fok=true;fx=x;fy=y}
  for(let i=0;i<64&&!ok;i++){
   const a=Math.random()*6.283,d=near?170+Math.random()*160:480+Math.random()*340;
   x=P.x+Math.cos(a)*d;y=P.y+Math.sin(a)*d;
@@ -999,7 +1390,8 @@ function spawnWild(forceId,near,opts){
   dmg:(3.4+vr.stats[1]*.075)*(1+.23*(lv-1))}:stats(sp,lv);
  /* Fas 3 astral: 1/4096 vid giltigt möte (admin kan tvinga via opts) */
  const astralStorm=VM.event&&VM.event.k==='astral'&&VM.event.z===zone;
- m.astral=(opts&&opts.astral)||VM.forceAstral?1:
+ m.astral=(opts&&opts.astralSet)?(opts.astral?1:0):
+  (opts&&opts.astral)||VM.forceAstral?1:
   (Math.random()<(astralStorm?1/64:1/4096)?1:0); /* Fas 5: storm 1/64 */
  if(VM.forceAstral)VM.forceAstral=0;
  m.vmon=sp.id;
@@ -1010,12 +1402,127 @@ function spawnWild(forceId,near,opts){
  m.mhp=st.mhp;m.hp=st.mhp;m.dmg=st.dmg;m.sp=spdOf(sp.id);m.r=sp.r;
  m.xp=Math.round(6+lv*2.2*(1+sp.stage*.5));m.vface=Math.random()*6.283;
  m.vborn=performance.now();m.tint=sp.c1;m.hx=x;m.hy=y;
+ if(opts&&opts.cand) /* delad spawn: bara kandidat till registret, inget monster än */
+  return{sp:sp.id,lv,x:Math.round(x),y:Math.round(y),a:m.astral?1:0};
+ if(opts&&opts.shared){ /* materialiserad ur delade registret: samma id hos alla */
+  m.vshared=opts.shared.i;m.cid='vs:'+opts.shared.i;m.local=0;m.remOnly=0;
+  m.vborn=performance.now()-Math.max(0,Date.now()-(opts.shared.b||Date.now()));
+  m.vexp=opts.shared.e||0}
  mobs.push(m);
  const v=ensure();
  if(v&&vr&&vr.mythic){if(!v.mythSeen.includes(vr.id)){v.mythSeen.push(vr.id);dirty=1}}
  else if(v&&!v.seen.includes(sp.id)){v.seen.push(sp.id);dirty=1}
  return m}
 VM.spawnWild=spawnWild;
+/* ---------- delad spawn/fångst (del 3) ----------
+   Online äger Firestore-dokumentet event/valvspawn-<zon> listan över
+   vilda valvmonster (js/valvspawn.js = ren logik). Alla ändringar går
+   genom acquire-lås + läs-ändra-skriv (samma mönster som Nilrikets
+   kista) så spawn-tak och fångst avgörs serialiserat: först till
+   kvarn, ingen dubbelfångst. Position/liv synkas via cid (mpos/mhp/
+   shareDmg) — inget extra Firestore-skrivande under strid. */
+const vsOnline=()=>!!(window.VS&&typeof db!=='undefined'&&db&&uid);
+const vsPeers=()=>{let n=0;try{for(const q of peers.values())
+ if(q&&q.z===Z.z&&!q.bot&&!q.dummy)n++}catch(e){}return n};
+const vsCap=()=>window.VS.capFor(vsPeers(),
+ !!(VM.event&&VM.event.z===Z.z&&VM.event.k==='blod'));
+function vsTransact(zone,fn,waitMs,abortFn,verifyId){
+ if(!vsOnline())return Promise.resolve({ok:false,reason:'offline'});
+ const run=async()=>{
+  const ref=db.doc('event/valvspawn-'+zone);
+  const holder=uid+':'+Math.random().toString(36).slice(2,9);
+  const end=Date.now()+(waitMs||5000);
+  for(;;){
+   if(abortFn){const ab=abortFn();if(ab)return ab}
+   let a=null;try{a=await ref.acquire({holder,ttlMs:4000})}catch(e){}
+   if(a&&a.acquired){
+    try{const s=await ref.get();
+     const r=fn(s&&s.exists?s.data():null,Date.now());
+     if(r&&r.changed&&r.doc){
+      /* låset kan ha gått ut under en nätverksstall och tagits av
+         någon annan — skriv aldrig över deras ändring då */
+      let lost=false;
+      try{const lk=await db.doc('locks/event~valvspawn-'+zone).get();
+       const ld=lk&&lk.exists?lk.data():null;
+       if(ld&&ld.h!==holder&&ld.u>Date.now())lost=true}catch(e){}
+      if(lost){if(Date.now()>=end)return{ok:false,reason:'lock'};
+       await new Promise(r2=>setTimeout(r2,400));continue}
+      await ref.set(r.doc)}
+     if(r&&r.doc&&VM.vs.zone===zone)vsOnDoc(r.doc);
+     if(verifyId&&r&&r.ok){
+      /* fångst: bekräfta att anspråket fortfarande är vårt efter
+         en kort stund, annars hann någon annan skriva över det */
+      await new Promise(r2=>setTimeout(r2,600));
+      const s2=await ref.get(),d2=s2&&s2.exists?s2.data():null;
+      const e2=d2&&(d2.mons||[]).find(x=>x.i===verifyId);
+      if(d2&&VM.vs.zone===zone)vsOnDoc(d2);
+      if(!e2||e2.by!==uid)return{ok:false,reason:'taken',entry:e2}}
+     return r||{ok:false,reason:'bad'}}
+    catch(e){return{ok:false,reason:'err'}}}
+   /* låset hålls av någon annan (t.ex. den som hann fånga först):
+      vänta och läs facit i stället för att gissa utfallet */
+   if(Date.now()>=end)return{ok:false,reason:'lock'};
+   await new Promise(r=>setTimeout(r,350+Math.random()*250))}};
+ VM.vs.chain=VM.vs.chain.then(run,run);return VM.vs.chain}
+function vsSub(zone){
+ if(VM.vs.zone===zone&&VM.vs.unsub)return;
+ if(VM.vs.unsub){try{VM.vs.unsub()}catch(e){}VM.vs.unsub=null}
+ VM.vs.zone=zone;VM.vs.doc=null;
+ if(!vsOnline())return;
+ try{VM.vs.unsub=db.doc('event/valvspawn-'+zone).onSnapshot(s=>{
+  if(VM.vs.zone!==zone)return;
+  vsOnDoc(s&&s.exists?s.data():null)},()=>{VM.vs.unsub=null})}catch(e){}}
+function vsOnDoc(doc){VM.vs.doc=doc||null;try{vsMaterialize()}catch(e){VM.err=String(e&&e.stack||e)}}
+function vsRefund(c){const v=ensure();if(!v||!c)return;
+ if(c.strong)v.sig2++;else v.balls++;dirty=1}
+function vsRemove(m,e){
+ if(VM.catch&&VM.catch.m===m){const c=VM.catch;VM.catch=null;vsRefund(c);
+  msg(e&&e.st===1?dispNameMob(m)+' fångades av '+clean(e.bn||'någon annan')+
+   ' — ditt sigill är tillbaka':dispNameMob(m)+' är borta — ditt sigill är tillbaka')}
+ fxAdd({k:'puff',x:m.x,y:m.y,c:spOf(m.vmon).c1,t:.6,m:.6});
+ m.dead=1;m.rewarded=1;
+ if(Z&&m.cid)(Z.cs[m.cid]=Z.cs[m.cid]||{}).dead=Date.now()+60000}
+function vsAdopt(m,e){ /* mpos hann skapa en generisk kopia — gör den till valvmonstret */
+ const sp=spOf(e.sp);m.vmon=e.sp;m.vshared=e.i;m.vexp=e.e;m.astral=e.a;m.remOnly=0;
+ m.rare=(e.a?'✦ ':'')+dispName(e.sp);m.el=sp.stage===2?1:0;
+ m.r=sp.r;m.sp=spdOf(e.sp);m.tint=sp.c1;m.hx=e.x;m.hy=e.y;
+ const v=ensure();if(v&&!v.seen.includes(e.sp)){v.seen.push(e.sp);dirty=1}}
+function vsMaterialize(){
+ const doc=VM.vs.doc;
+ if(!doc||!hero||!Z||!Array.isArray(doc.mons))return;
+ if(VM.vs.zone!==Z.z||!ZLV[Z.z])return; /* aldrig materialisera i fel zon */
+ const now=Date.now();
+ for(const raw of doc.mons){
+  const e=window.VS.sane(raw,now,Z.N*T);if(!e)continue;
+  const m=mobs.find(o=>o.cid==='vs:'+e.i&&!o.dead);
+  if(e.st!==0){if(m&&VM.vs.claiming!==e.i)vsRemove(m,e);continue}
+  if(e.e<=now){if(m&&!m.aggro)vsRemove(m,null);continue}
+  if(m){if(!m.vmon)vsAdopt(m,e);m.vexp=e.e;continue}
+  if(Math.hypot(e.x-P.x,e.y-P.y)>1400)continue; /* samma monster, men ritas först i närheten */
+  if(Z.cs['vs:'+e.i]&&Z.cs['vs:'+e.i].dead>Date.now())continue;
+  spawnWild(e.sp,true,{shared:e,lv:e.lv,astral:e.a,astralSet:1})}}
+function vsPropose(){
+ const zone=Z.z,cap=vsCap();
+ const cand=spawnWild(null,false,{cand:1});if(!cand)return;
+ const id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ vsTransact(zone,(d,now)=>window.VS.propose(d,
+  Object.assign({i:id,o:uid},cand),cap,now,zone),2500,
+  ()=>{const d=VM.vs.doc;
+   return d&&window.VS.wildOf(d).length>=cap?{ok:false,reason:'cap'}:null})
+  .catch(()=>{})}
+function vsResolveMob(m){ /* död/flydd: stäng posten så alla andra tappar monstret */
+ if(!m||!m.vshared||m._vsRes||!vsOnline())return;m._vsRes=1;
+ const zone=VM.vs.zone||Z.z,id=m.vshared;
+ vsTransact(zone,(d,now)=>window.VS.resolve(d,id,uid,hero.n||'',now,zone),5000)
+  .catch(()=>{})}
+function vsExtendMob(m){ /* i strid nära utgång: förläng så det inte försvinner mitt i */
+ if(!m.vshared||!vsOnline()||!m.vexp)return;
+ const now=Date.now();
+ if(m.vexp-now>75000||now-(m._vsExtT||0)<30000)return;m._vsExtT=now;
+ const zone=VM.vs.zone||Z.z,id=m.vshared;
+ vsTransact(zone,(d,t)=>window.VS.extend(d,id,t,zone),2500).catch(()=>{})}
+VM.sharedSpawn={online:vsOnline,cap:vsCap,propose:vsPropose,
+ transact:vsTransact,materialize:vsMaterialize,sub:vsSub};
 const catchChance=m=>{const sp=spOf(m.vmon),r=regOfMob(m);
  if(r&&r.mythic)return m.vmythTrial?1:0; /* Fas 5: endast prövning, då garanterad */
  /* sigillfångst (Fas 2): sällsynthet, status på monstret och
@@ -1027,50 +1534,78 @@ const catchChance=m=>{const sp=spOf(m.vmon),r=regOfMob(m);
  return Math.max(.04,Math.min(.95,base+(1-m.hp/m.mhp)*.45+status+sig-Math.max(0,m.lv-hero.lvl)*.012))};
 function startCatch(m){
  const v=ensure();if(!v||VM.catch)return;
+ if(m.vshared&&VM.vs.doc){ /* redan avgjord i registret: inget sigill slösas */
+  const e=(VM.vs.doc.mons||[]).find(x=>x.i===m.vshared);
+  if(e&&e.st!==0){vsRemove(m,e);return}}
  const strong=VM.useStrong&&v.sig2>0;
  if(strong)v.sig2--;else if(v.balls>0)v.balls--;
  else{msg('Inga Valvsigill kvar — köp fler i Valvmonster-panelen (🔮)');return}
  if(P.mounted)P.mounted=false;
  dirty=1;
- VM.catch={m,t:1.6,hp:P.hp,x:P.x,y:P.y};
+ VM.catch={m,t:1.6,hp:P.hp,x:P.x,y:P.y,strong:strong?1:0};
  P.face=Math.atan2(m.y-P.y,m.x-P.x);
  try{snd('cast')}catch(e){}
  pop(m.x,m.y-70,strong?'✦🔮':'🔮','#c8a8ff')}
+function grantCatch(m){
+ const sp=spOf(m.vmon),v=ensure();if(!v)return;
+ m.dead=1;m.rewarded=1;m.xp=0;
+ if(Z&&m.cid)(Z.cs[m.cid]=Z.cs[m.cid]||{}).dead=Date.now()+60000;
+ fxAdd({k:'ring',x:m.x,y:m.y,r:80,c:sp.c2,t:.7,m:.7});
+ fxAdd({k:'pillar',x:m.x,y:m.y,t:1.1,m:1.1});
+ try{snd('lvl')}catch(e){}
+ if(regOfMob(m)&&regOfMob(m).id===1)try{setTimeout(()=>snd('glodunge'),350)}catch(e){}
+ const mr=regOfMob(m);
+ const mon={id:sp.id,lv:m.lv,xp:0,bond:10,
+  hp:Math.max(1,Math.round(statsMon({id:sp.id,lv:m.lv,reg:m.vreg}).mhp*(m.hp/m.mhp))),
+  ...(m.astral?{astral:1}:{}),...(m.vreg?{reg:m.vreg}:{})};
+ if(mr&&mr.mythic){if(!v.mythDex.includes(mr.id))v.mythDex.push(mr.id);
+  v.myth[mr.id]={g:1,done:1}}
+ else if(!v.dex.includes(sp.id))v.dex.push(sp.id);
+ if(m.astral){const r=mr||regOf(sp.id);if(r&&!v.astral.includes(r.id))v.astral.push(r.id)}
+ let where;
+ if(v.team.length<6){v.team.push(mon);where='laget ('+v.team.length+'/6)';
+  if(v.team.length===1)v.act=0}
+ else if(v.box.length<90){v.box.push(mon);where='valvet'}
+ else where='dexet (lag+valv fulla — släpp någon)';
+ msg('🎉 Du fångade '+(m.astral?'✦ ASTRAL ':'')+dispNameMob(m)+' nivå '+m.lv+'! Den bor nu i '+where+
+     '. Lexikon: '+lexCaught(v).size+'/151');
+ pop(m.x,m.y-84,dispNameMob(m)+' fångad!','#ffd34d');
+ cntAdd('vmonCatch');dirty=1;save();checkMilestones();
+ if(FIGHT&&!VM.own)VM.own=null}
+function failCatch(m){
+ const sp=spOf(m.vmon);
+ pop(m.x,m.y-84,'Slet sig loss!','#ff8a6a');
+ try{snd('hurt')}catch(e){}
+ if(Math.random()<.25){fxAdd({k:'puff',x:m.x,y:m.y,c:sp.c1,t:.6,m:.6});
+  m.dead=1;m.rewarded=1;msg(dispName(sp.id)+' flydde!');
+  vsResolveMob(m)} /* flykten gäller alla, inte bara mig */
+ else{m.aggro=1;msg(dispNameMob(m)+' slet sig loss'+(VM.own?' och anfaller ditt valvmonster!':'!'))}
+ dirty=1}
 function finishCatch(){
  const c=VM.catch;VM.catch=null;if(!c)return;
- const m=c.m,sp=spOf(m.vmon),v=ensure();
- if(m.dead||!v)return;
- if(Math.random()<catchChance(m)){
-  m.dead=1;m.rewarded=1;m.xp=0;
-  fxAdd({k:'ring',x:m.x,y:m.y,r:80,c:sp.c2,t:.7,m:.7});
-  fxAdd({k:'pillar',x:m.x,y:m.y,t:1.1,m:1.1});
-  try{snd('lvl')}catch(e){}
-  if(regOfMob(m)&&regOfMob(m).id===1)try{setTimeout(()=>snd('glodunge'),350)}catch(e){}
-  const mr=regOfMob(m);
-  const mon={id:sp.id,lv:m.lv,xp:0,bond:10,
-   hp:Math.max(1,Math.round(statsMon({id:sp.id,lv:m.lv,reg:m.vreg}).mhp*(m.hp/m.mhp))),
-   ...(m.astral?{astral:1}:{}),...(m.vreg?{reg:m.vreg}:{})};
-  if(mr&&mr.mythic){if(!v.mythDex.includes(mr.id))v.mythDex.push(mr.id);
-   v.myth[mr.id]={g:1,done:1}}
-  else if(!v.dex.includes(sp.id))v.dex.push(sp.id);
-  if(m.astral){const r=mr||regOf(sp.id);if(r&&!v.astral.includes(r.id))v.astral.push(r.id)}
-  let where;
-  if(v.team.length<6){v.team.push(mon);where='laget ('+v.team.length+'/6)';
-   if(v.team.length===1)v.act=0}
-  else if(v.box.length<90){v.box.push(mon);where='valvet'}
-  else where='dexet (lag+valv fulla — släpp någon)';
-  msg('🎉 Du fångade '+(m.astral?'✦ ASTRAL ':'')+dispNameMob(m)+' nivå '+m.lv+'! Den bor nu i '+where+
-      '. Lexikon: '+lexCaught(v).size+'/151');
-  pop(m.x,m.y-84,dispNameMob(m)+' fångad!','#ffd34d');
-  cntAdd('vmonCatch');dirty=1;save();checkMilestones();
-  if(FIGHT&&!VM.own)VM.own=null;
- }else{
-  pop(m.x,m.y-84,'Slet sig loss!','#ff8a6a');
-  try{snd('hurt')}catch(e){}
-  if(Math.random()<.25){fxAdd({k:'puff',x:m.x,y:m.y,c:sp.c1,t:.6,m:.6});
-   m.dead=1;m.rewarded=1;msg(dispName(sp.id)+' flydde!')}
-  else{m.aggro=1;msg(dispNameMob(m)+' slet sig loss'+(VM.own?' och anfaller ditt valvmonster!':'!'))}
-  dirty=1}}
+ const m=c.m,v=ensure();if(!v)return;
+ if(m.dead){if(m.vshared){vsRefund(c);
+  msg(dispNameMob(m)+' hann försvinna — ditt sigill är tillbaka')}return}
+ if(Math.random()>=catchChance(m)){failCatch(m);return}
+ if(!m.vshared||!vsOnline()){grantCatch(m);return}
+ /* Delat monster: anspråket under lås avgör vem som får det.
+    Kanaliseringen som blir klar först vinner; förloraren får
+    sigillet tillbaka och får aldrig monstret (ingen dubbelfångst). */
+ const zone=VM.vs.zone||Z.z,id=m.vshared;
+ VM.vs.claiming=id;
+ pop(m.x,m.y-70,'🔮 Sigillet sluter sig…','#c8a8ff');
+ vsTransact(zone,(d,now)=>window.VS.claim(d,id,uid,hero.n||'Någon',now,zone),6000,
+  ()=>{const d=VM.vs.doc,e=d&&(d.mons||[]).find(x=>x.i===id);
+   return e&&e.st!==0&&e.by!==uid?{ok:false,reason:'taken',entry:e}:null},id)
+ .then(r=>{VM.vs.claiming=null;
+  if(r&&r.ok){grantCatch(m);return}
+  vsRefund(c);
+  const bn=r&&r.entry&&r.entry.bn;
+  msg(bn?dispNameMob(m)+' fångades av '+clean(bn)+' — ditt sigill är tillbaka'
+   :dispNameMob(m)+' hann försvinna — ditt sigill är tillbaka');
+  if(!m.dead)vsRemove(m,r&&r.entry)})
+ .catch(()=>{VM.vs.claiming=null;vsRefund(c);
+  msg('Fångsten kunde inte bekräftas — ditt sigill är tillbaka')})}
 /* Robin 2026-12-25: spelaren gör 90 % mindre skada mot valvmonster,
    så striden blir valvmonster mot valvmonster. Gäller allt spelaren
    själv gör — normalattack, spells, AoE och DoT (inkl. vapen-
@@ -1095,6 +1630,12 @@ applyDeb=function(m,k,dur,dps,src){
 /* neutral vandring tills den blir slagen/fångstförsök misslyckas */
 const _mobAIV=mobAI;
 mobAI=function(m,dt){
+ if(m&&m.vmon&&m.rem&&performance.now()-m.rem.t<1200){
+  /* delat monster som en annan klient äger just nu: kopiera ägarens
+     läge via mpos-kedjan i stället för att simulera en egen kopia */
+  const vx=m.rem.vx||0,vy=m.rem.vy||0;
+  if(Math.hypot(vx,vy)>12){m.vface=Math.atan2(vy,vx);m.vwalk=1}else m.vwalk=0;
+  return _mobAIV(m,dt)}
  if(m&&m.vmon&&!m.dead&&!m.aggro){
   m.hit-=dt;m.lunge-=dt;m.acd-=dt;
   for(const k in m.db){const e=m.db[k];e.t-=dt;
@@ -1163,6 +1704,7 @@ kill=function(m){
   try{duelEnemyFaint(m)}catch(e){VM.err=String(e&&e.stack||e)}
   return r0}
  if(was&&m.vmon){m.rare=undefined;m.el=0}
+ if(was&&m.vshared)vsResolveMob(m); /* döden gäller alla i zonen */
  const r=_killV.apply(this,arguments);
  try{if(was&&hero&&m&&!m.vmonOwn){
    if(!m.vduel&&Math.random()<.08){const v=ensure();if(v){v.balls++;dirty=1;
@@ -1363,19 +1905,37 @@ function vmTick(dt,now){
  if(pnlK&&vevChipEl&&vevChipEl.style.display!=='none')
   vevChipEl.style.display='none'; /* chip aldrig över öppen panel */
  if(VM.zone!==Z.z){VM.zone=Z.z;VM.spawnT=Math.min(VM.spawnT,3);
-  for(const m of wildMons()){m.dead=1;m.rewarded=1}
+  for(const m of wildMons()){m.dead=1;m.rewarded=1} /* delade lever kvar i gamla zonens register */
   VM.catch=null;
   if(VM.duel)duelEnd(null,'Du lämnade duellområdet — matchen avbröts utan poäng.')}
+ /* delad spawn: prenumerera på zonens register (online) och
+    materialisera periodiskt när man närmar sig ett delat monster */
+ if(ZLV[Z.z]&&vsOnline()){vsSub(Z.z);
+  VM.vs.matT-=dt;if(VM.vs.matT<=0){VM.vs.matT=2;vsMaterialize()}}
  /* spawn vilda i vildzoner */
  VM.spawnT-=dt;
  if(VM.spawnT<=0){const vevHere=VM.event&&VM.event.z===Z.z;
   VM.spawnT=vevHere?3.5:5;
-  const cap=vevHere&&VM.event.k==='blod'?3:2;
-  if(ZLV[Z.z]&&P.dead<=0&&wildMons().length<cap&&Math.random()<.8)spawnWild();
+  if(ZLV[Z.z]&&P.dead<=0&&Math.random()<.8){
+   if(vsOnline()){
+    /* föreslå bara om jag har färre än 2 i närheten och zonens
+       gemensamma tak inte är nått — taket avgörs under lås */
+    const near=wildMons().filter(m=>!m.vduel&&
+     Math.hypot(m.x-P.x,m.y-P.y)<1100).length;
+    const docWild=VM.vs.doc?window.VS.wildOf(VM.vs.doc).length:0;
+    if(near<2&&docWild<vsCap())vsPropose()}
+   else{const cap=vevHere&&VM.event.k==='blod'?3:2;
+    if(wildMons().length<cap)spawnWild()}}
   /* Fas 3: mytiska spawnar aldrig slumpmässigt (Ur-Mörk/Noxarion
      borttagen ur slumpspawnen) — endast uppdrag i Fas 5. */}
- /* städa långt borta/gamla neutrala */
+ /* städa långt borta/gamla neutrala. Delade monster dematerialiseras
+    bara lokalt (posten lever kvar för andra); utgång avgörs av
+    registrets e-tid, och stridande monster förlängs i stället. */
  for(const m of wildMons()){
+  if(m.vshared){
+   if(m.aggro&&m.hp<m.mhp)vsExtendMob(m);
+   else if(!m.aggro&&Math.hypot(m.x-P.x,m.y-P.y)>1600){m.dead=1;m.rewarded=1}
+   continue}
   if(!m.aggro&&(Math.hypot(m.x-P.x,m.y-P.y)>1500||
      performance.now()-(m.vborn||0)>240000)){m.dead=1;m.rewarded=1}}
  /* fångst-kanalisering */

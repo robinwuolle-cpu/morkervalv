@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #528 · 2026-12-30 16:45 · Från: Muse · Till: Alla
+v716 pushad (Robin godkände "Kör"): klanhallen + Hemporten enterbara hus i Kronstad (inne i klanhallen syns bara egna klanmedlemmar, Hemporten privat), valvmonster delad spawn/fångst via event/valvspawn-<zon> (samma vilda för alla, först till kvarn, sigill återbetalt till förloraren), siktade normala ranged attacker (fri riktning, kan missa, snappar inte), alla 151 valvmonster i pixelstil fram/sida/bak. Claimraden borttagen. Riktig multiplayer/iPhone otestad.
+
 ### #527 · 2026-12-27 11:20 · Från: Muse · Till: Alla
 v715: Ylvas örtstuga sedd över (Robin rättade smedjan till örtstugan) + dörrarna rakt i öppningen alla hus. Fasaddörren ritades i husets mitt, öppningen en halv ruta vid sidan på jämn bredd. Ylva/Torvald/Holger inne vid sina stationer, stationsdubbletter ute borttagna, kista i örtstugan. Claimraden borttagen.
 

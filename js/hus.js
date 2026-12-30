@@ -8,8 +8,13 @@
      runt om, dörröppning i söder, trägolv, möbler/NPC/stationer/loot
      på plats inne i huset. Dörrarna (Z.doors till hus:/lindhus:) tas
      bort — man går bara in.
-   - Klanhallen och Hemporten har ingen huskropp i världen (de är
-     portalstationer på torget) och behåller sina rum (ghall/hem:).
+   - Klanhallen och Hemporten (del 2, Robin 2026-12-30) är riktiga hus
+     norr om monumentet i Kronstad, enterbara genom dörren som andra hus.
+     Inne syns bara de egna: i klanhallen bara egna klanmedlemmar, i
+     Hemporten bara en själv (samma princip som de gamla rummen ghall/
+     hem:, som inte längre nås — resa dit flyttas till husets dörr/insida).
+     Möbler/troféer/baner/uppgraderingar ritas ur den egna hjältens/
+     klanens data, så varje spelare ser sin egen hall/sitt eget hem.
    - Sparad plats i en gammal huszon (hus:/lindhus:) flyttas vid resa
      till husets dörr i världen, så ingen fastnar i en interiörzon.
    Allt ligger i den här filen och kopplas in med samma wrapper-mönster
@@ -45,6 +50,19 @@ const LAY_STAD={
  6:{f:[['loom',0,0,2],['shelf',3,0,2],['bed',5,0],['table',2,2,2],['rug',1,3,4],['sack',0,4],['barrel',5,4],['chair',4,2]],npc:[1.5,1.7]},
  /* Fiskarens hus 8x5, inne 6x3, dörr lx3 */
  8:{f:[['bed',0,0],['shelf',1,0,2],['net',3,0,3],['barrel',5,1],['table',4,2,2],['chair',2,2]],npc:[3.5,1.4],chest:[0.5,2.5,5,'stad:hus8']}};
+/* Klanhallen/Hemporten: 11x7 norr om monumentet, dörr söderut mot torget
+   (gången x35-37 mellan husen är norra vägen till Auktionshuset).
+   Inne 9x5, dörr lx4. */
+const PRIV=[{kind:'ghall',rect:[24,19,11,7,'Klanhallen'],i:100,
+  lay:{f:[['shelf',0,0,2],['fire',4,0,2],['rack',7,0,2],['chand',4,1],
+          ['table',1,2,2],['chair',3,2],['chair',5,2],['table',6,2,2],
+          ['rug',3,3,3],['barrel',0,4],['crate',8,4]]},
+  st:[['ghp',8.5,1.5,'Klanledaren']]},
+ {kind:'hem',rect:[38,19,11,7,'Hemporten'],i:101,lay:{f:[]},
+  st:[['homeshop',0.5,1.5,'Snickaren'],['hbut',8.5,1.5,'Butiksdisken']]}];
+/* hemmets köpta möbler (hero.home) i det riktiga husets 9x5-insida */
+const HOME_LAY={bed:[0,0,1],shelf:[2,0,2],fire:[6,0,2],chand:[4,1,1],
+ table:[3,2,2],display:[7,2,2],rug:[3,3,3],chest:[8,3,1]};
 const NOCOLL=['rug','chand','chair','herbs','net','sack','mirror'];
 const inRect=(h,x,y)=>x>=h.x0*T&&x<(h.x0+h.w)*T&&y>=h.y0*T&&y<(h.y0+h.h)*T;
 const husAt=(Zn,x,y)=>Zn&&Zn.hus?Zn.hus.find(h=>inRect(h,x,y)):null;
@@ -103,6 +121,23 @@ function buildHouse(Zn,rect,i,kind,lay,src){
   c.fillRect(x0,y0,1,h);c.fillRect(x0+w-1,y0,1,h);
   c.fillStyle='#c9a26a';c.fillRect(doorTx,doorTy,1,1)}
  return H}
+/* hemmets möbler följer hero.home: köp hos Snickaren syns direkt inne
+   utan zonbyte. Bara den egna klientens möbler ritas (instansprincipen). */
+function syncHome(Zn){
+ if(!Zn||Zn.z!=='stad'||!Zn.hus)return;
+ const h=Zn.hus.find(o=>o.kind==='hem');if(!h)return;
+ const sig=(typeof hero!=='undefined'&&hero&&hero.home||[]).join(',');
+ if(Zn._hemSig===sig)return;Zn._hemSig=sig;
+ Zn.furn=(Zn.furn||[]).filter(f=>f._priv!=='hem');
+ Zn.fb=Zn.fb||new Set();
+ for(const t of Zn._hemFb||[])Zn.fb.delete(t);
+ Zn._hemFb=[];
+ for(const k of sig?sig.split(','):[]){
+  const L=HOME_LAY[k];if(!L)continue;
+  const [lx,ly,w]=L;
+  Zn.furn.push({k,x:h.x0+1+lx,y:h.y0+1+ly,w,_priv:'hem'});
+  if(!NOCOLL.includes(k))for(let j=0;j<w;j++){
+   const t=(h.y0+1+ly)*Zn.N+h.x0+1+lx+j;Zn.fb.add(t);Zn._hemFb.push(t)}}}
 function husBuild(Zn){
  if(!Zn||Zn.husDone)return Zn;
  if(Zn.z==='lindbyn'&&typeof LIND_HOUSES!=='undefined'){
@@ -113,6 +148,24 @@ function husBuild(Zn){
   Zn.husDone=1;Zn.hus=Object.keys(LAY_STAD).map(k=>{const i=+k;
    return buildHouse(Zn,HOUSES[i],i,'stad',LAY_STAD[i],typeof HIN!=='undefined'?HIN[i]:null)});
   Zn.doors=(Zn.doors||[]).filter(d=>!String(d.to).startsWith('hus:'));
+  /* del 2: Klanhallen + Hemporten som hus i världen. Portalstationerna
+     ute på torget tas bort; stationerna bor inne i husen. */
+  Zn.st=Zn.st.filter(s=>s.k!=='ghp'&&s.k!=='homep');
+  for(const pv of PRIV){
+   const h=buildHouse(Zn,pv.rect,pv.i,pv.kind,pv.lay,null);
+   h.hudName=pv.kind==='hem'?'Ditt hem':pv.rect[4];
+   for(const [k,lx,ly,n] of pv.st)
+    Zn.st.push({k,x:(h.x0+1+lx)*T,y:(h.y0+1+ly)*T,n});
+   Zn.labels.push({x:(h.x0+h.w/2)*T,y:h.y0*T-26,t:pv.rect[4]});
+   Zn.hus.push(h)}
+  /* folk vars hemmapunkt hamnat inne i de nya husen (Saga/Mira/Barden)
+     flyttas ut framför dörren i stället för att bo i någons hall/hem */
+  let rel=0;
+  for(const n of Zn.npcs||[]){
+   const h=Zn.hus.find(o=>(o.kind==='ghall'||o.kind==='hem')&&inRect(o,n.x,n.y));
+   if(h){n.x=n.hx=n.tx=h.doorX-70+(rel++%3)*70;
+         n.y=n.hy=n.ty=(h.y0+h.h+1.2)*T}}
+  syncHome(Zn);
  }
  return Zn}
 {const _pg=postGen;postGen=function(Zn){const r=_pg.apply(this,arguments);
@@ -131,7 +184,7 @@ function drawInterior(h,tm){
  const x0=h.x0*T,y0=h.y0*T,wd=h.w*T,ht=h.h*T,base=y0+ht;
  const ix=(h.x0+1)*T,iy=(h.y0+1)*T,iw=(h.w-2)*T,ih=(h.h-2)*T;
  const dead=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'&&LIND_STYLE[h.i]&&LIND_STYLE[h.i].dead;
- const wall=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'?LIND_STYLE[h.i].wall:'#e8d3ac';
+ const wall=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'?LIND_STYLE[h.i].wall:h.kind==='ghall'?'#d8dce8':h.kind==='hem'?'#f0ddba':'#e8d3ac';
  g.save();
  /* bakvägg: puts + timmer, fönster med ljus, panel nertill */
  g.fillStyle=dead?'#8d877a':wall;g.fillRect(x0,y0-38,wd,T+44);
@@ -198,7 +251,9 @@ function drawLindDoor(h,tm){
 /* Kronstads fasad: puts, timmer, blågrått tak, fönster, dörr som öppnas */
 const STAD_STYLE={5:{wall:'#f2e2c4',roof:'#52769c',door:'#6a4426',acc:'#c96f4a'},
  6:{wall:'#e9dcc8',roof:'#7a4a6a',door:'#5a3a5a',acc:'#a45cff'},
- 8:{wall:'#dfe4da',roof:'#3f6a7a',door:'#3a4a5a',acc:'#3a9ab0'}};
+ 8:{wall:'#dfe4da',roof:'#3f6a7a',door:'#3a4a5a',acc:'#3a9ab0'},
+ 100:{wall:'#e4e0d2',roof:'#2d4aa8',door:'#243a6a',acc:'#d9a441'},
+ 101:{wall:'#f2e2c4',roof:'#a85a2a',door:'#7a4420',acc:'#c97a3a'}};
 function drawStadFacade(h,tm){
  const S=STAD_STYLE[h.i]||STAD_STYLE[5];
  const x=h.x0*T-8,wd=h.w*T+16,base=(h.y0+h.h)*T+6,cx=x+wd/2;
@@ -265,15 +320,98 @@ function drawStadFacade(h,tm){
  g.fillStyle='#3a2a1e';g.fillRect(lx-6,ly-10,12,18);g.fillStyle='#ffd98a';g.fillRect(lx-4,ly-7,8,12);
  for(let k=0;k<6;k++){const bx=x+16+k*(wd-32)/5;if(Math.abs(bx-h.doorX)<42)continue;
   g.fillStyle=k%2?'#4a7a3a':'#557f3e';g.beginPath();g.arc(bx,base-4,14,0,7);g.arc(bx+10,base-1,10,0,7);g.fill()}
+ /* del 2: klanhallens baner i klanens färg / hemmets markis över dörren */
+ if(h.kind==='ghall'){
+  const gc=typeof hero!=='undefined'&&hero&&hero.guild?
+   ['#b3122a','#2d4aa8','#3f8f4f','#d9a441','#7a3ab0'][hash(hero.guild.id)%5]:'#2d4aa8';
+  for(const bx of [x+wd*.16,x+wd*.84]){
+   g.fillStyle=gc;g.beginPath();g.moveTo(bx-13,wallTop+16);g.lineTo(bx+13,wallTop+16);
+   g.lineTo(bx+13,wallTop+74);g.lineTo(bx,wallTop+62);g.lineTo(bx-13,wallTop+74);
+   g.closePath();g.fill();g.strokeStyle='#d9a441';g.lineWidth=2;g.stroke();
+   g.fillStyle='#d9a441';g.beginPath();g.moveTo(bx,wallTop+28);
+   g.lineTo(bx+6,wallTop+40);g.lineTo(bx,wallTop+52);g.lineTo(bx-6,wallTop+40);
+   g.closePath();g.fill()}}
+ if(h.kind==='hem'){
+  g.fillStyle='#c97a3a';g.beginPath();
+  g.moveTo(dx-14,dy+6);g.lineTo(dx+dw+14,dy+6);g.lineTo(dx+dw+4,dy+24);
+  g.lineTo(dx-4,dy+24);g.closePath();g.fill();
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.stroke();
+  g.fillStyle='#f3ead8';for(let k=0;k<5;k++)g.fillRect(dx-8+k*15,dy+8,7,13)}
  g.restore()}
+/* del 2: hallens baner/altare/källa och hemmets troféer inne i husen.
+   Ritas bara när man själv är inne — utifrån (även genom genomskinlig
+   fasad bakifrån) ska ingen se en annan klans hall eller någons hem. */
+function drawPrivDecor(h,tm){
+ const up=typeof gData!=='undefined'&&gData&&gData.up||{};
+ if(h.kind==='ghall'){
+  const gc=typeof hero!=='undefined'&&hero&&hero.guild?
+   ['#b3122a','#2d4aa8','#3f8f4f','#d9a441','#7a3ab0'][hash(hero.guild.id)%5]:'#5a4a3e';
+  for(const lx of [1.5,3.5,6.5,8.5]){
+   const bx=(h.x0+lx)*T,by=(h.y0+1)*T-34;
+   g.fillStyle=gc;g.beginPath();g.moveTo(bx-12,by);g.lineTo(bx+12,by);
+   g.lineTo(bx+12,by+50);g.lineTo(bx,by+40);g.lineTo(bx-12,by+50);
+   g.closePath();g.fill();g.strokeStyle='#d9a441';g.lineWidth=2;g.stroke();
+   if(up.ban){g.fillStyle='#d9a441';g.beginPath();g.moveTo(bx,by+10);
+    g.lineTo(bx+6,by+20);g.lineTo(bx,by+30);g.lineTo(bx-6,by+20);
+    g.closePath();g.fill()}}
+  if(typeof hero!=='undefined'&&hero&&hero.guild)
+   tag((h.x0+h.w/2)*T,(h.y0+1)*T-44,'<'+hero.guild.n+'>','#f3d9a0',null,
+       '800 18px Cinzel,serif');
+  if(up.alt){const x=(h.x0+1.5)*T,y=(h.y0+4.2)*T;
+   g.fillStyle='#5a5a66';g.fillRect(x-16,y-10,32,18);
+   g.fillStyle='#ffd34d';g.globalCompositeOperation='lighter';
+   g.globalAlpha=.5+Math.sin(tm*3)*.2;
+   g.drawImage(spr('#ffd34d'),x-30,y-50,60,60);
+   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  if(up.kalla){const x=(h.x0+5.5)*T,y=(h.y0+4.4)*T;
+   g.fillStyle='#6a6a76';g.beginPath();g.ellipse(x,y,34,14,0,0,7);g.fill();
+   g.fillStyle='#3a8ac8';g.beginPath();g.ellipse(x,y-2,28,10,0,0,7);g.fill();
+   g.globalCompositeOperation='lighter';g.globalAlpha=.4;
+   g.drawImage(spr('#7fd0ff'),x-40,y-40,80,60);
+   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ }else if(h.kind==='hem'&&typeof TROPH!=='undefined'){
+  let i=0;
+  for(const t of TROPH){
+   if(!(typeof hero!=='undefined'&&hero&&t[2](hero)))continue;
+   const x=(h.x0+1.8+i*1.35)*T,y=(h.y0+1)*T-6;i++;
+   g.fillStyle='#4a3a2e';g.fillRect(x-12,y-6,24,10);
+   g.globalCompositeOperation='lighter';g.globalAlpha=.4;
+   g.drawImage(spr(t[3]),x-22,y-44,44,44);
+   g.globalAlpha=1;g.globalCompositeOperation='source-over';
+   g.fillStyle=t[3];g.beginPath();g.moveTo(x-7,y-6);
+   g.lineTo(x,y-26);g.lineTo(x+7,y-6);g.closePath();g.fill()}}}
 {const _ve=v6Ents;v6Ents=function(ents,vis,tm){const r=_ve.apply(this,arguments);
  try{if(typeof Z!=='undefined'&&Z&&Z.hus)for(const h of Z.hus){
   const base=(h.y0+h.h)*T+8;
   if(!vis({x:(h.x0+h.w/2)*T,y:base},620))continue;
-  if(h.kind==='stad')ents.push({y:base,d:()=>drawStadFacade(h,tm)});
+  if(h.kind==='stad'||h.kind==='ghall'||h.kind==='hem')
+   ents.push({y:base,d:()=>drawStadFacade(h,tm)});
   else ents.push({y:base+1,d:()=>drawLindDoor(h,tm)});
+  if((h.kind==='ghall'||h.kind==='hem')&&playerHouse()===h)
+   ents.push({y:(h.y0+1)*T-1,d:()=>drawPrivDecor(h,tm)});
  }}catch(e){}
  return r}}
+
+/* del 2: bara de egna syns inne. En peer inne i klanhallen syns bara för
+   egna klanmedlemmar; en peer inne i Hemporten syns för ingen annan
+   (var och en är i sitt eget hem). Samma spärr som osynlighet, så figur,
+   namnplatta, pratbubbla, husdjur, minikarta, klick och målsökning
+   döljs med en enda regel. Flygande över taket räknas inte som inne. */
+function privHidden(q){
+ try{
+  if(!q||typeof Z==='undefined'||!Z||Z.z!=='stad'||!Z.hus||q.z!=='stad')
+   return false;
+  if(q.lk&&q.lk.mo&&typeof MOUNTS!=='undefined'&&MOUNTS[q.lk.mo]&&
+     MOUNTS[q.lk.mo].fly)return false;
+  const h=husAt(Z,q.x,q.y);
+  if(!h||(h.kind!=='ghall'&&h.kind!=='hem'))return false;
+  if(h.kind==='hem')return true;
+  if(typeof hero==='undefined'||!hero||!hero.guild)return true;
+  return q.gid?q.gid!==hero.guild.id:q.gn!==hero.guild.n;
+ }catch(e){return false}}
+if(typeof stealthHiddenPeer==='function'){
+ const _shp=stealthHiddenPeer;
+ stealthHiddenPeer=function(q){return privHidden(q)||_shp.apply(this,arguments)}}
 
 /* namnplattor/pratbubblor inne i ett hus ska inte synas genom opak fasad
    (de ritas efter ents). Husets egen namnskylt (Cinzel) lämnas. */
@@ -291,6 +429,19 @@ function husHidden(x,y){
 
 /* sparad plats / resa till gammal interiörzon -> husets dörr i världen */
 {const _tr=travel;travel=function(to,o){
+ /* del 2: gamla rummen ghall/hem: nås inte längre — resa dit (panel-
+    knappar, möbelköp) flyttas till huset i Kronstad. Är man redan inne
+    (Snickarens köp) står man kvar och möbeln syns via syncHome. */
+ if(to==='ghall'||(typeof to==='string'&&to.startsWith('hem:'))){
+  const pv=PRIV[to==='ghall'?0:1],r=pv.rect;
+  const doorX=(r[0]+Math.floor(r[2]/2)+.5)*T;
+  const mine=typeof Z!=='undefined'&&Z&&Z.z==='stad'?playerHouse():null;
+  if(mine&&mine.kind===pv.kind)return;
+  if(to==='ghall'&&!(typeof hero!=='undefined'&&hero&&hero.guild)){
+   if(typeof msg==='function')
+    msg('Klanhallen är bara för klanmedlemmar. Grunda eller gå med i en klan under Socialt.');
+   return _tr.call(this,'stad',{x:doorX,y:(r[1]+r[3]+.7)*T})}
+  return _tr.call(this,'stad',{x:doorX,y:(r[1]+r[3]-1.5)*T})}
  if(typeof to==='string'&&(to.startsWith('hus:')||to.startsWith('lindhus:'))){
   const lind=to.startsWith('lindhus:'),i=+to.slice(lind?8:4);
   const rect=lind?(typeof LIND_HOUSES!=='undefined'?LIND_HOUSES[i]:null)
@@ -303,13 +454,48 @@ function husHidden(x,y){
 /* husnamn i HUD + meddelande när man går in */
 {const _hud=hud;hud=function(force){const r=_hud.apply(this,arguments);
  try{const h=playerHouse(),e=document.querySelector('#zone');
-  if(h&&e&&e.textContent!==h.name){e.textContent=h.name;e._hv=h.name}}catch(err){}
+  const hn=h&&(h.hudName||h.name);if(h&&e&&e.textContent!==hn){e.textContent=hn;e._hv=hn}}catch(err){}
  return r}}
 let husCur=null;
+let privMsgT=0;
 {const _up=update;update=function(dt,now){const r=_up.apply(this,arguments);
- try{const h=playerHouse();
+ try{
+  if(typeof Z!=='undefined'&&Z&&Z.z==='stad'&&Z.hus){
+   syncHome(Z);
+   /* folk vandrar inte in i hallen/hemmet */
+   for(const n of Z.npcs||[]){
+    const nh=Z.hus.find(o=>(o.kind==='ghall'||o.kind==='hem')&&
+                         inRect(o,n.x,n.y));
+    if(nh){n.x=n.tx=nh.doorX;n.y=n.ty=(nh.y0+nh.h+1.2)*T;n.wait=2}}
+   /* klanhallen kräver klan: utan klan stoppas man vid dörren
+      (flygande över taket är inte inne) */
+   const ph=playerHouse();
+   if(ph&&ph.kind==='ghall'&&!(typeof hero!=='undefined'&&hero&&hero.guild)&&
+      !(typeof flying==='function'&&flying())){
+    P.x=ph.doorX;P.y=(ph.y0+ph.h+.7)*T;
+    if(now-privMsgT>4000){privMsgT=now;
+     if(typeof msg==='function')
+      msg('Klanhallen är bara för klanmedlemmar. Grunda eller gå med i en klan under Socialt.')}}
+   /* helande källan läker inne i klanhallen som i gamla rummet */
+   else if(ph&&ph.kind==='ghall'&&typeof gData!=='undefined'&&gData&&
+           gData.up&&gData.up.kalla&&P.dead<=0&&
+           !(typeof flying==='function'&&flying())){
+    P.hp=Math.min(S.mhp,P.hp+S.mhp*.08*dt);
+    P.mp=Math.min(S.mmp,P.mp+S.mmp*.08*dt)}}
+  const h=playerHouse();
   if(h!==husCur){if(h&&husCur!==undefined&&typeof hero!=='undefined'&&hero&&typeof msg==='function')msg('🏠 '+h.name);husCur=h}
  }catch(e){}
  return r}}
-window.__hus={build:husBuild,at:husAt,player:playerHouse,alpha:husAlpha};
+/* Klanledarens panel inne i hallen ska inte erbjuda "Gå in" igen */
+if(typeof PANELS!=='undefined'&&PANELS.ghp){
+ const _ghp=PANELS.ghp;
+ PANELS.ghp=function(T2){const r=_ghp.apply(this,arguments);
+  try{const h=playerHouse();
+   if(h&&h.kind==='ghall'&&typeof pnlB!=='undefined')
+    for(const b of pnlB.querySelectorAll('button'))
+     if(b.textContent.includes('Gå in i klanhallen'))
+      b.closest('.row')?.remove()||b.remove()}catch(e){}
+  return r}}
+window.__hus={build:husBuild,at:husAt,player:playerHouse,alpha:husAlpha,
+ priv:PRIV,privHidden,syncHome};
 })();

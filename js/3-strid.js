@@ -124,14 +124,17 @@ function stealthTick(){if(!P.stealth||P.dead>0)return;
  for(const q of peers.values()){if(enemyPeer(q)&&Math.hypot(q.x-P.x,q.y-P.y)<67){if(stealthBreak('proximity'))pop(P.x,P.y-72,'Upptäckt!','#ffd34d');return}}}
 function actBreak(){P.swingT=performance.now(); /* Robin 2026-12-16: ett slag i luften ger inte strid – P.lastAct sätts bara av träff (combatHit) eller skada *//* osynlighet bryts först när träffen landar (hitMob/pvpHit), inte av slag i luften */if(!(hero&&ELEM(hero.mount)))P.mounted=false;if(P.em&&P.em.k==='sitt')P.em=null}
 function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun||P.db.fear)return;const c=cs();
- /* siktad ranged-attack: aimT-markmål (som v177:s aimT-spells) — närmaste fiende vid
-    siktpunkten eller längs pilens bana dit (nearAimSeg); tom siktpunkt = inget skott,
-    ingen cooldown (msg 'Inget mål där'). Båge (pil) och stav (bolt) siktas likadant:
-    båda är enstaka precisionsprojektiler, och en kona skulle alltid skjuta även vid
-    felsikte — ett basanfall får aldrig slösas bort på tom mark. Närstrid (st 'm')
-    och anrop utan siktpunkt (quick-tap/håll/mus) går gamla vägen via aim(). */
+ /* siktad ranged-attack = fri sikte som cone-spells (castCone): skottet går exakt
+    mot siktpunkten, utan snap till närmaste fiende och utan vägran på tom mark.
+    Träff eller miss avgörs av projektilens bana (js/4-system.js: vägg, monster
+    m.r+8, PvP-spelare 20) — siktar du bredvid missar du, siktar du på träffar du,
+    och den som står först i banan tar träffen. Cooldown tas alltid, som vid ett
+    cone-kast. Båge (pil) och stav (bolt) siktas likadant. Siktpunkt på spelaren
+    (död zon, t.ex. släppt spak/finger tillbaka till mitten) = skjut rakt framåt
+    i P.face i stället för atan2(0,0) rakt österut. Närstrid (st 'm') och anrop
+    utan siktpunkt (håll/mus-höger/canvas-tryck) går gamla vägen via aim(). */
  let aimed=false;
- if(tg&&c.st!=='m'){const cl=clampAim({range:c.rng},tg.x,tg.y),t=nearAimSeg(cl.x,cl.y,130);if(!t){msg('Inget mål där');return}P.face=Math.atan2(t.y-P.y,t.x-P.x);P.lock=.35;aimed=true}
+ if(tg&&c.st!=='m'){const cl=clampAim({range:c.rng},tg.x,tg.y);if(Math.hypot(cl.x-P.x,cl.y-P.y)>12)P.face=Math.atan2(cl.y-P.y,cl.x-P.x);P.lock=.35;aimed=true}
  const MM=mountMul(),dual=typeof dualOK==='function'&&dualOK();P.cd=c.cd*(dual?1.4:1)*MM.s/((buffV('haste')||1)*S.haste);const mult=P.stealth?2:1;const wasStealth=P.stealth;P._atkHit=0;actBreak();if(!aimed)aim(c.rng+40);P.swing=dual?.34:.25;P.swc++;let D=dmgNow()*mult*MM.d;const Dbase=D;const nw=performance.now();P.cmb=nw-(P.cmbT||0)<900?((P.cmb||0)%3)+1:1;P.cmbT=nw;const fin=P.cmb===3;if(fin){D*=1.6;pop(P.x,P.y-80,'Kombo!','#ffb84a');addShake(3)}snd('swing');
  if(c.st==='m'){fxAdd({k:'arc',x:P.x,y:P.y,a:P.face,r:c.rng+10,t:.2,m:.2});const inArc=(x,y,r)=>Math.hypot(x-P.x,y-P.y)<c.rng+r&&Math.abs(angDiff(Math.atan2(y-P.y,x-P.x),P.face))<1.2;
   for(const m of sphMobs(P.x,P.y,c.rng))if(!m.dead&&inArc(m.x,m.y,m.r)&&losClear(P.x,P.y,m.x,m.y)){hitMob(m,D);if(fin&&!m.dead&&!m.boss&&!m.wb&&!m.raidb){const a=Math.atan2(m.y-P.y,m.x-P.x);for(let i=0;i<6;i++)move(m,Math.cos(a)*7,Math.sin(a)*7,1);m.hit=.2}}if(fin){fxAdd({k:'shock',x:P.x+Math.cos(P.face)*30,y:P.y+Math.sin(P.face)*15,r:70,c:'#ffd9a0',t:.3,m:.3})} /* ingen hitstop (Robin 2026-12-15) */for(const q of sphPeers(P.x,P.y,c.rng))if(enemyPeer(q)&&inArc(q.x,q.y,14)&&losClear(P.x,P.y,q.x,q.y))pvpHit(q,D*(.85+Math.random()*.3));
@@ -227,13 +230,6 @@ function aimedEnemy(ab,t){
  return nearPoint(home?P:clampAim(ab,t.x,t.y),home?ab.range:130,ab.range);
 }
 function castAimTarget(ab,t){const best=aimedEnemy(ab,t);if(!best){msg('Inget mål där');return false}return castAb(ab,best)}
-/* siktad normalattack: närmaste fiende längs pilens bana P→siktpunkt (inom rad) —
-   den som ligger närmast banan vinner, inte den som ligger närmast spelaren. En fiende
-   rakt fram men närmare än siktpunkten räknas också (den ligger på sträckan), så
-   quick-tap rakt fram träffar fienden framför dig även när den står nära. */
-function nearAimSeg(tx,ty,rad){let best=null,bd=1e9;const dx=tx-P.x,dy=ty-P.y,L2=dx*dx+dy*dy||1;
- const chk=(m,r)=>{if(m.dead||m.stealth||stealthHiddenPeer(m))return;const t=Math.max(0,Math.min(1,((m.x-P.x)*dx+(m.y-P.y)*dy)/L2));const cx=P.x+dx*t,cy=P.y+dy*t;const d=Math.hypot(m.x-cx,m.y-cy)-r;if(d<rad&&d<bd){bd=d;best=m}};
- const mx=(P.x+tx)/2,my=(P.y+ty)/2,qr=Math.hypot(dx,dy)/2+rad;for(const m of sphMobs(mx,my,qr))chk(m,m.r||14);for(const q of sphPeers(mx,my,qr))if(enemyPeer(q))chk(q,14);return best}
 /* ---------- siktad normalattack: aim-läge på attack-knappen ---------- */
 /* får normalattacken siktas just nu? Samma princip som padAimOk för spells: pågående
    cooldown / frys / bedövning / hopp = ingen aim — trycket går gamla vägen (atkHeld)
@@ -395,7 +391,7 @@ const keys=new Set();let joy=null,atkHeld=0,atkPtr=null;
    namnfältet) påverkas inte. Samma fälla slog ut ALLA enkel-tangenter (P/C/L/U/m.fl.) — de delar typing(). */
 const typing=()=>{const a=document.activeElement;return!!(a&&(a.tagName==='INPUT'||a.tagName==='SELECT')&&a.isConnected&&a.getClientRects().length)};
 addEventListener('keydown',e=>{if(!hero||typing())return;const k=e.key.toLowerCase();keys.add(k);
- if(k==='j'&&!e.repeat&&!atkAimStartKb())atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape')closePnl()});
+ if(k==='j'&&!e.repeat&&!atkAimStartKb())atkHeld=1;if(k===' ')e.preventDefault();if(GM.on)return;if(k==='q'||k==='1')aimMouse(0);if(k==='2')aimMouse(1);if(k==='3')aimMouse(2);if(k==='4')aimMouse(3);if(k==='5')aimMouse(4);if(k==='e'||k==='h')potion();if(k==='i'||k==='b')toggleInv();if(k==='o')openPnl('soc');if(k==='f')doAct();if(k==='x')toggleMount();if(k==='g')toggleForm();if(k==='shift')roll();if(k==='v')openPnl('emo');if(k==='escape'&&PHOTO)setPhoto(false);if(k==='m')openPnl('map');if(k==='enter'){e.preventDefault();openChat()}if(k==='escape'){if(AIM&&AIM.atk&&AIM.kb)atkAimCancel();closePnl()}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='j'){if(AIM&&AIM.atk&&AIM.kb){const a=AIM;AIM=null;atkAimFire(a)}atkHeld=0}});
 /* v215 · B/I stänger väskan ALLTID (Robins buggrapport 22:00: varken B eller ✕ stängde live):
    B/I-grenen körs nu före fokus-grinden — väskan stängs oavsett var fokus ligger, även i chatten
