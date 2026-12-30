@@ -6578,19 +6578,30 @@ const clanAge=d=>{const m=(d&&d.m)||{};let t=Infinity;for(const k in m)t=Math.mi
 async function scanGuilds(){try{const s=await db.collection('guilds').limit(400).get();return s.docs.map(d=>({id:d.id,d:d.data()||{}}))}catch(e){return[]}}
 async function clanNameTaken(name,exceptId){
  const n=nnNorm(name);if(!db)return false;
- try{const r=await db.doc('klannamn/'+nnKey(name)).get();if(r.exists&&(r.data()||{}).gid!==exceptId)return true}catch(e){}
+ try{const r=await db.doc('klannamn/'+nnKey(name)).get();const gid=r.exists?(r.data()||{}).gid:null;
+  if(gid&&gid!==exceptId){/* registerpost vars klan raderats ska inte blockera namnet för evigt */
+   try{const g=await db.doc('guilds/'+gid).get();if(g.exists)return true}catch(e){return true}}}catch(e){}
  const all=await scanGuilds();
  return all.some(g=>g.id!==exceptId&&nnNorm(g.d.n)===n)}
+/* egen klan med samma namn (grundad vid tidigare försök men hjälten hann
+   inte sparas): återta den i stället för "namnet är upptaget" för evigt */
+async function ownClanByName(name){
+ const n=nnNorm(name);const all=await scanGuilds();
+ const hit=all.find(g=>nnNorm(g.d.n)===n&&(g.d.o===uid||(g.d.m&&g.d.m[uid])));
+ return hit?{id:hit.id,n:clean(hit.d.n).slice(0,20)}:null}
 async function claimClanName(name,gid){try{await db.doc('klannamn/'+nnKey(name)).set({n:clean(name).slice(0,20),gid,o:uid,t:Date.now()})}catch(e){}}
 /* skapa klan: neka upptaget namn */
 const _guildCreate=guildCreate;
 guildCreate=async function(name){
  name=clean(name).slice(0,20);
- if(name.length>=3&&db&&uid&&hero&&hero.gold>=100){
-  if(await clanNameTaken(name,null)){msg('Klannamnet "'+name+'" är redan upptaget — välj ett annat');return}}
+ if(name.length>=3&&db&&uid&&hero&&!hero.guild){
+  const own=await ownClanByName(name);
+  if(own){hero.guild=own;guildSub();dirty=1;try{save()}catch(e){}msg('Du är redan med i klanen '+own.n+' — den är återtagen');renderPnl();return null}
+  if(hero.gold>=100&&await clanNameTaken(name,null)){const t='Klannamnet "'+name+'" är redan upptaget — välj ett annat';msg(t);return t}}
  const before=hero&&hero.guild;
- await _guildCreate(name);
- if(hero&&hero.guild&&hero.guild!==before)claimClanName(hero.guild.n,hero.guild.id)};
+ const err=await _guildCreate(name);
+ if(hero&&hero.guild&&hero.guild!==before)claimClanName(hero.guild.n,hero.guild.id);
+ return err};
 /* tvingande namnbyte för ledare av yngre dubblettklan; avbryt = upplös klanen */
 let clanDlgOpen=false;
 function clanRenameDialog(){

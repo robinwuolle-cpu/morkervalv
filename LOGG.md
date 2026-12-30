@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Klanfix: skapa klan fel synligt i panel + död klanreferens + egen klan återtas (Robin kan ej skapa v717) | js/3-strid.js, js/11-start.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-31 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v718 · 2026-12-31 · Muse
+**Kategori:** Klan, Buggfix, UI
+**Ändringar:** Robin kunde fortfarande inte skapa klan i v717. Rotorsak: feltexten från guildCreate gick via msg() i HUD (z-index 5) bakom panelen (z-index 35) — medan klanpanelen var öppen syntes aldrig varför det stoppade (upptaget namn, för lite guld, inloggning, Firestore-fel). Nu står fel/status i själva panelen (och i systemchatten), namnet bevaras vid omritning, Enter grundar, dubbeltryck spärras. Dessutom: död klanreferens (klanen raderad) rensas i stället för evigt "Hämtar klanen…", med kontrollknapp i panelen; egen klan med samma namn från tidigare försök återtas i stället för "namnet är upptaget" för evigt; registerpost vars klan raderats blockerar inte namnet.
+**Att veta:** Testat headless mobil 844x390 touch, inga pageerrors: upptaget namn visar fel i panelen + namnet kvar, för lite guld visar saknat belopp i panelen, egen klan återtas utan guldavdrag, död referens ger skapa-formulär igen, normalt grundande drar 100 guld och sedan går det in i klanhallen (inside=ghall). Riktig iPhone/multiplayer otestad — Robin testar: ladda om till v718, Socialt/Klan eller klanhallens dörr, skriv namn, Grunda; fel ska nu synas i panelen.
+**Filer:** `js/3-strid.js`, `js/11-start.js`, `js/10-v11.js`, `index.html`, `test.html`, `version.json`, `LOGG.md`, `BREVLADA.md`.
 
 ### v717 · 2026-12-30 · Muse
 **Kategori:** Klan, Hus
