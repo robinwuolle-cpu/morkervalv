@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Integrerar klanhall/Hemport i världen + delad valvmonster-spawn/fångst + siktade normala ranged attacker + valvmonster pixelstil (Robin 2026-12-30) | js/hus.js, js/valvmonster.js, js/valvspawn.js, js/11-start.js, js/3-strid.js, js/6-v5.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2026-12-30 |
 
 ## Att göra (från Robin)
 
