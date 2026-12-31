@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Inbjudningsrutor enhetliga (klan/grupp/duell/handel/arena, kö, nedräkning, stående mobil) | index.html, js/*.js, test.html, version.json | 2026-12-31 |
 
 ## Att göra (från Robin)
 
