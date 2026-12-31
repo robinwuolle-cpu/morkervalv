@@ -901,7 +901,13 @@ async function guildCreate(name){name=clean(name).slice(0,20);
  if(!db||!uid)return fail('Klaner kräver att du är inloggad (inte offline/gäst utan uppkoppling)');
  if(hero.gold<100)return fail('Det kostar 100 guld — du har '+hero.gold+', det saknas '+(100-hero.gold));
  guildCreating=true;
- const id='g'+nid();try{await db.doc('guilds/'+id).set({n:name,o:uid,m:{[uid]:{n:hero.name,r:'Mästare',t:Date.now()}},xp:0,g:0,bank:[]});hero.gold-=100;hero.guild={id,n:name};guildSub();msg('Klanen '+name+' är grundad!');save();renderPnl();return null}catch(e){console.warn('guildCreate',e);return fail('Det gick inte att skapa klanen: '+((e&&e.code)||(e&&e.message)||'okänt fel')+'. Är du inloggad? Försök igen.')}finally{guildCreating=false}}
+ /* permission-denied (Robin v718, online): reglerna kräver o == auth.uid.
+    Hämta färsk auth-uid precis före skrivning (inloggning kan ha bytts
+    sedan boot) och försök en gång till med nytt id vid denied. */
+ try{const u=await cl.use('user');const fresh=u&&await u.id();if(fresh)uid=fresh}catch(e){}
+ const attempt=async()=>{const id='g'+nid();await db.doc('guilds/'+id).set({n:name,o:uid,m:{[uid]:{n:hero.name,r:'Mästare',t:Date.now()}},xp:0,g:0,bank:[]});return id};
+ try{let id;try{id=await attempt()}catch(e){if(!e||e.code!=='permission-denied')throw e;try{const u=await cl.use('user');const fresh=u&&await u.id();if(fresh)uid=fresh}catch(e2){}id=await attempt()}
+ hero.gold-=100;hero.guild={id,n:name};guildSub();msg('Klanen '+name+' är grundad!');save();renderPnl();return null}catch(e){console.warn('guildCreate',e);const denied=e&&e.code==='permission-denied';return fail('Det gick inte att skapa klanen: '+((e&&e.code)||(e&&e.message)||'okänt fel')+(denied?'. Firestore-reglerna nekade skrivningen trots inloggning — reglerna i Firebase Console måste tillåta create på guilds med o = din uid (se firestore.rules).':'. Är du inloggad? Försök igen.'))}finally{guildCreating=false}}
 async function guildJoin(id,n){if(!db||!uid)return;try{await db.doc('guilds/'+id).update({m:{[uid]:{n:hero.name,r:'Medlem',t:Date.now()}}});hero.guild={id,n};guildSub();msg('Välkommen till '+n+'!');save()}catch(e){msg('Det gick inte att gå med')}}
 async function guildLeave(){if(!hero.guild||!db)return;const id=hero.guild.id;try{await db.doc('guilds/'+id).update({m:{[uid]:null}})}catch(e){}hero.guild=null;guildSub();msg('Du lämnade klanen');save();renderPnl()}
 async function guildMod(fn){if(!db||!hero.guild)return false;const ref=db.doc('guilds/'+hero.guild.id);try{const a=await ref.acquire({holder:uid,ttlMs:4000});if(!a.acquired){msg('Försök igen');return false}const s=await ref.get();if(!s.exists)return false;const d=s.data();const patch=fn(d);if(!patch)return false;await ref.update(patch);return true}catch(e){msg('Försök igen');return false}}

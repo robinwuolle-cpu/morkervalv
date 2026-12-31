@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | klan permission-denied färsk auth-uid omförsök | firebase-bridge.js js/3-strid.js | 2026-12-31 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v719 · 2026-12-31 · Muse
+**Kategori:** Klan, Buggfix, Nätverk
+**Ändringar:** Robin fick permission-denied vid skapa klan online i v718. Repots firestore.rules (v693) tillåter create på guilds/klannamn när o == auth.uid och klienten sätter o=uid — men uid fångades vid boot. Nu hämtar bryggan färsk auth.currentUser.uid och guildCreate uppdaterar uid precis före skrivning samt försöker en gång till med nytt id vid permission-denied. Nekas det ändå säger panelen rakt att Firestore-reglerna i Console måste tillåta create på guilds med o = uid.
+**Att veta:** Testat headless mobil 844x390 mock: guildCreate grundade Testklan719, 100 guld draget, inga pageerrors. Riktig Firestore/iPhone otestad — om denied kvarstår i v719 skiljer sig publicerade regler från repots firestore.rules och Robin måste publicera den filen i Firebase Console.
+**Filer:** firebase-bridge.js, js/3-strid.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v718 · 2026-12-31 · Muse
 **Kategori:** Klan, Buggfix, UI

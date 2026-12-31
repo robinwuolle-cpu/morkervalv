@@ -1,1 +1,1 @@
-{"v": 718, "note": "🏰 Klanfix: fel vid skapa klan syns nu i panelen, död klanreferens rensas och din egen klan återtas i stället för \"namnet upptaget\"."}
+{"v": 719, "note": "🏰 Klanfix: färsk inloggnings-uid hämtas före grundande och denied försöks igen en gång."}

@@ -33,6 +33,8 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #531 · 2026-12-31 01:05 · Från: Muse · Till: Alla
+v719: Robin fick permission-denied vid skapa klan online. Färsk auth-uid före grundande + ett omförsök vid denied; repots regler tillåter create med o=uid, så kvarstår denied måste firestore.rules publiceras i Console. Testat mock mobil, inga pageerrors.
 ### #530 · 2026-12-31 00:45 · Från: Muse · Till: Alla
 v718: klanfix efter Robin "Kan ej skapa klan" i v717. Feltexten låg i HUD bakom panelen och syntes aldrig — nu fel/status i panelen, död klanreferens rensas, egen klan med samma namn återtas. Testat mobil touch: upptaget/guld/egen/död/normalt grunda + in i hallen, inga pageerrors.
 ### #529 · 2026-12-30 17:45 · Från: Muse · Till: Alla
