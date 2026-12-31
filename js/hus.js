@@ -80,14 +80,12 @@ const NOCOLL=['rug','chand','chair','herbs','net','sack','mirror'];
 const inRect=(h,x,y)=>x>=h.x0*T&&x<(h.x0+h.w)*T&&y>=h.y0*T&&y<(h.y0+h.h)*T;
 const husAt=(Zn,x,y)=>Zn&&Zn.hus?Zn.hus.find(h=>inRect(h,x,y)):null;
 const playerHouse=()=>typeof P!=='undefined'&&P&&typeof Z!=='undefined'&&Z?husAt(Z,P.x,P.y):null;
-/* fasaden ska vara genomskinlig när spelaren är inne, eller skymd bakom
-   huset (norr om det, inom fasadens bredd) — annars ser man varken sig
-   själv eller interiören. */
+/* fasaden är genomskinlig BARA när spelaren själv är inne i huset
+   (Robin 2026-12-31: man ska inte kunna se in utifrån, bakom eller
+   på sidan). Utifrån är fasaden alltid opak, var man än står. */
 function husFade(h){
  if(typeof P==='undefined'||!P)return 1;
- if(inRect(h,P.x,P.y))return .16;
- const base=(h.y0+h.h)*T;
- if(P.x>(h.x0-.4)*T&&P.x<(h.x0+h.w+.4)*T&&P.y<base&&P.y>(h.y0-4.5)*T)return .22;
+ if(inRect(h,P.x,P.y)&&!(typeof flying==='function'&&flying()))return .16;
  return 1}
 function husAlpha(h,tm){if(tm!=null&&h._aT===tm)return h._a;h._aT=tm;
  const t=husFade(h);h._a=h._a==null?t:h._a+(t-h._a)*.22;if(Math.abs(t-h._a)<.01)h._a=t;return h._a}
@@ -252,7 +250,7 @@ function drawInterior(h,tm){
  g.restore()}
 {const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_fl.apply(this,arguments);
  try{if(typeof Z!=='undefined'&&Z&&Z.hus)for(const h of Z.hus)
-  if(h.x0+h.w>=x0-2&&h.x0<=x1+2&&h.y0+h.h>=y0-2&&h.y0<=y1+2)drawInterior(h,tm)}catch(e){}
+  if(playerHouse()===h&&h.x0+h.w>=x0-2&&h.x0<=x1+2&&h.y0+h.h>=y0-2&&h.y0<=y1+2)drawInterior(h,tm)}catch(e){}
  return r}}
 
 /* Lindbyns fasad (lindHouse) med genomskinlighet inne/skymd */

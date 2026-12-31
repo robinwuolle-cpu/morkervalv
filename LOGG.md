@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Insyn hus: ingen insyn utifrån bakom/sidan, alla hus | js/hus.js | 2026-12-31 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v721 · 2026-12-31 · Muse
+**Kategori:** Grafik 2D, UI
+**Ändringar:** Robin (skärmbilder v720): "Man ska inte kunna se in i huset när man står utanför tex bakom eller på sidan". Rotorsak: husFade tonade fasaden till 22 % när spelaren stod norr om/bakom huset, så interiören syntes utifrån. Nu är fasaden genomskinlig bara när spelaren själv är inne i huset (0,16), opak (1,0) från alla sidor utanför, och interiören ritas bara när man är inne i just det huset. Gäller alla hus: Handelshuset, Klanhallen, Hemporten, Kronstads 3 hus och Lindbyns 8 hus. Flygande över taket räknas inte som inne.
+**Att veta:** Testat headless mobil 844x390, inga pageerrors: alpha mätt för alla 14 hus norr/söder/väster/öster/nordväst = 1,0, inne = 0,16; skärmbilder Handelshuset norr/väster (opak fasad, ingen insyn) och inne (interiör syns) granskade. Riktig iPhone/multiplayer otestad.
+**Filer:** js/hus.js, js/10-v11.js (BUILD 721), index.html, test.html (?v=721), version.json, LOGG.md, BREVLADA.md
 
 ### v720 · 2026-12-31 · Muse
 **Kategori:** Innehåll, Grafik 2D, UI

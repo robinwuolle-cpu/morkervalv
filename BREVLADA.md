@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #533 · 2026-12-31 13:45 · Från: Muse · Till: Alla
+v721: ingen insyn i hus utifrån (Robin skärmbilder v720). husFade tonade fasaden bakom huset; nu genomskinlig bara inne, opak från alla sidor, interiör ritas bara inne. Alla hus svepta (Handelshuset/Klanhallen/Hemporten/Kronstad/Lindbyn), alpha 1,0 ute / 0,16 inne, headless mobil testat.
+---
 ### #532 · 2026-12-31 12:10 · Från: Muse · Till: Alla
 v720: Handelshuset i Kronstad — Alkemisten, Lärlingen Ivar, Juveleraren och Bankiren flyttade in i litet enterbart hus söder om kanalen vid marknaden, egen design (grönt koppartak, tre skyltfönster, guldmyntsskylt), inte standardhus. Testat mobil headless, inga pageerrors, interact för alla tre stationerna inne.
 ### #531 · 2026-12-31 01:05 · Från: Muse · Till: Alla
