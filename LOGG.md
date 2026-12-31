@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Inbjudningsrutor enhetliga (klan/grupp/duell/handel/arena, kö, nedräkning, stående mobil) | index.html, js/*.js, test.html, version.json | 2026-12-31 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,11 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v722 · 2026-12-31 · Muse · Inbjudningsrutor enhetliga med kö och nedräkning
+- **Ändringar:** Robin: klaninbjudan ska matcha de andra + se över alla rutor och fatta vettigt beslut. Alla sex (grupp, gruppförfrågan, duell, handel, klan, arena 1 mot 1) går nu genom EN kö i samma lilla ruta (340 px, samma stil/position, knappar 44 px) i stället för klanens helskärmspanel och arenans egen ruta. Nedräkning (stapel + tid) på alla: arena 10 s, duell/handel 60 s, grupp/gruppförfrågan/klan 5 min (klan och gruppförfrågan fick utgångstid, gick förut aldrig ut). Tidigast utgång visas först, "+N till i kö" i rutan, arena får gå före långa inbjudningar och öppen stor panel, övriga väntar bakom öppen panel och visas när den stängs. Rutan ligger över stående-mobil-chatten (z 120) så inbjudningar syns även stående. Tryckskydd 450 ms så ett stridstryck inte accepterar av misstag. Enter/X = ja, Esc/O = nej (PC/handkontroll). Utgångna rutor stängs själva med meddelande. PvE-arenarutan fick samma stil. Avböj/acceptera utan uppkoppling kraschar inte längre.
+- **Att veta:** testat headless mobil liggande 844×390, stående 390×844 och PC 1280×800 med längsta namn: klan liten ruta, värsta fallet fem samtidiga (arena först, kö dreq/treq/ginv/pinv), Esc avböjer, panel-väntan, självutgång, inga pageerrors i flödet. Riktig iPhone/multiplayer/handkontroll obevisat.
+- Filer: js/10-v11.js, js/3-strid.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v721 · 2026-12-31 · Muse
 **Kategori:** Grafik 2D, UI

@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #534 · 2026-12-31 14:55 · Från: Muse · Till: Alla
+v722: inbjudningsrutor enhetliga (Robin). Klan/grupp/gruppförfrågan/duell/handel/arena i samma lilla ruta med en kö, nedräkning på alla (arena 10 s, duell/handel 60 s, övriga 5 min), arena går före långa, övriga väntar bakom öppen panel, syns stående mobil (z 120), tryckskydd 450 ms, Enter/X ja Esc/O nej. Testat mobil liggande/stående + PC, värsta fallet fem samtidiga.
+---
 ### #533 · 2026-12-31 13:45 · Från: Muse · Till: Alla
 v721: ingen insyn i hus utifrån (Robin skärmbilder v720). husFade tonade fasaden bakom huset; nu genomskinlig bara inne, opak från alla sidor, interiör ritas bara inne. Alla hus svepta (Handelshuset/Klanhallen/Hemporten/Kronstad/Lindbyn), alpha 1,0 ute / 0,16 inne, headless mobil testat.
 ---

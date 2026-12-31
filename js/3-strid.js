@@ -877,14 +877,14 @@ function onParty(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;
  else if(d.op==='lv'){if(P.party&&P.party.lead===myLab&&d.pid===P.party.id&&P.party.mem.some(x=>x.p===m.peer)){P.party.mem=P.party.mem.filter(x=>x.p!==m.peer);partyBroadcast();if(P.party.mem.length<=1)P.party=null}}
  else if(d.op==='dis'){/* bara ledaren kan upplösa/sparka (kick skickar också dis, från ledaren) */
   if(P.party&&P.party.id===d.pid&&m.peer===P.party.lead){P.party=null;pSentInv.clear();pSentAcc.clear();msg('Gruppen upplöstes')}}
- else if(d.op==='jreq'){if(P.party&&P.party.lead!==myLab){room.emit('party',{to:m.peer,op:'jno'}).catch(()=>{});return}pTrack(pRecvJreq,m.peer);jreq={from:m.peer,n:clean(d.n).slice(0,16)};openPnl('jreq')}
+ else if(d.op==='jreq'){if(P.party&&P.party.lead!==myLab){room.emit('party',{to:m.peer,op:'jno'}).catch(()=>{});return}pTrack(pRecvJreq,m.peer);jreq={from:m.peer,n:clean(d.n).slice(0,16),until:Date.now()+PINV_TTL};openPnl('jreq')}
  else if(d.op==='jno'){if(pTracked(pSentJreq,m.peer)){pSentJreq.delete(m.peer);msg('Tackade nej till att du går med i gruppen')}}
  else if(d.op==='no'){if(pTracked(pSentInv,m.peer)){pSentInv.delete(m.peer);msg('Personen är redan i en grupp')}}}
-PANELS.pinv=T2=>{T2.textContent='Gruppinbjudan';if(!pinv){closePnl();return}pnlB.append(Pp(pinv.n+' bjuder in dig i en grupp. I grupp delar ni erfarenhet och har en egen chattkanal.',''),el('div',{className:'row'},
- Bt('Gå med',()=>{if(pinv.until&&pinv.until<Date.now()){pinv=null;closePnl();msg('Inbjudan har gått ut');return}pTrack(pSentAcc,pinv.from,{pid:pinv.pid});room.emit('party',{to:pinv.from,op:'acc',pid:pinv.pid,n:hero.name}).catch(()=>{});P.party=null;pinv=null;closePnl()},'gold'),Bt('Nej tack',()=>{pinv=null;closePnl()})))};
+PANELS.pinv=T2=>{T2.textContent='Gruppinbjudan';if(!pinv){askDone();return}pnlB.append(Pp(pinv.n+' bjuder in dig i en grupp. I grupp delar ni erfarenhet och har en egen chattkanal.',''),el('div',{className:'row'},
+ Bt('Gå med',()=>{if(pinv.until&&pinv.until<Date.now()){pinv=null;askDone();msg('Inbjudan har gått ut');return}pTrack(pSentAcc,pinv.from,{pid:pinv.pid});if(room)room.emit('party',{to:pinv.from,op:'acc',pid:pinv.pid,n:hero.name})?.catch(()=>{});P.party=null;pinv=null;askDone()},'gold'),Bt('Nej tack',()=>{pinv=null;askDone()})))};
 let jreq=null;
-PANELS.jreq=T2=>{T2.textContent='Gruppförfrågan';if(!jreq){closePnl();return}pnlB.append(Pp(jreq.n+' vill gå med i din grupp.',''),el('div',{className:'row'},
- Bt('Bjud in',()=>{const q=peers.get(jreq.from),n=jreq.n;jreq=null;closePnl();if(q)partyInvite(q);else msg(n+' är inte här längre')},'gold'),Bt('Nej tack',()=>{pRecvJreq.delete(jreq.from);room.emit('party',{to:jreq.from,op:'jno'}).catch(()=>{});jreq=null;closePnl()})))};
+PANELS.jreq=T2=>{T2.textContent='Gruppförfrågan';if(!jreq){askDone();return}pnlB.append(Pp(jreq.n+' vill gå med i din grupp.',''),el('div',{className:'row'},
+ Bt('Bjud in',()=>{const q=peers.get(jreq.from),n=jreq.n;jreq=null;askDone();if(q)partyInvite(q);else msg(n+' är inte här längre')},'gold'),Bt('Nej tack',()=>{pRecvJreq.delete(jreq.from);if(room)room.emit('party',{to:jreq.from,op:'jno'})?.catch(()=>{});jreq=null;askDone()})))};
 /* =================== guild (db) =================== */
 let gUnsub=null,gData=null,gInv=null;
 const guildLv=()=>gData?Math.min(20,Math.floor(Math.sqrt((gData.xp||0)/300))+1):0;
@@ -971,7 +971,7 @@ async function ginvCheck(m,d){const gid=String(d.gid||''),gn=clean(d.gn).slice(0
  else{if(!db)return;const now=Date.now();for(const [k,t] of ginvSeen)if(now-t>60000)ginvSeen.delete(k);
   const key=m.peer+':'+gid;if(now-(ginvSeen.get(key)||0)<5000||ginvSeen.size>=30)return;ginvSeen.set(key,now);
   try{const s=await db.doc('guilds/'+gid).get();if(!s.exists)return;const gd=s.data()||{};if(!(gd.m&&gd.m[by]))return;docN=clean(gd.n).slice(0,20)||gn}catch(e){return}}
- if(!hero)return;gInv={gid,gn:docN,n};openPnl('ginv')}
+ if(!hero)return;gInv={gid,gn:docN,n,until:Date.now()+300000};openPnl('ginv')}
 function onSocial(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return;if(d.op==='lak'){killMsg('lak',m);return}if(d.op==='gwk'){const q=peers.get(m.peer);if(q&&gwOn(q)){onGwKill();msg('Seger i klankriget!')}return}
  if(d.op==='ginv'){ginvCheck(m,d)}
  else if(d.op==='duel'){const q=peers.get(m.peer),now=Date.now();
@@ -989,8 +989,8 @@ function onSocial(m){const d=m.data||{};if(d.to!==myLab||m.sameTab||!hero)return
   if(q&&(q.dead||q.hp<=.01))duelWin();else P.duel.endPend=Date.now()}
  else if(d.op==='dno'){if(dOut&&dOut.to===m.peer){dOut=null;msg('Personen är upptagen')}}}
 function duelLost(){if(!P.duel)return;if(room)room.emit('social',{to:P.duel.with,op:'dend'}).catch(()=>{});msg('Du förlorade duellen mot '+P.duel.n);P.duel=null}
-PANELS.ginv=T2=>{T2.textContent='Klaninbjudan';if(!gInv){closePnl();return}pnlB.append(Pp(gInv.n+' bjuder in dig till klanen '+gInv.gn+'.',''),el('div',{className:'row'},Bt('Gå med',()=>{if(hero.guild){msg('Lämna din klan först');return}const g2=gInv;gInv=null;closePnl();guildJoin(g2.gid,g2.gn)},'gold'),Bt('Nej tack',()=>{gInv=null;closePnl()})))};
-PANELS.dreq=T2=>{T2.textContent='Duell';if(!dreq){closePnl();return}pnlB.append(Pp(dreq.n+' utmanar dig på duell. Ingen dör, den som når 1 liv förlorar.',''),el('div',{className:'row'},Bt('Anta',()=>{const r=dreq;if(!r||Date.now()-r.at>DUEL_REQ_MS||P.duel||!duelNear(peers.get(r.from))){dreq=null;closePnl();msg('Utmaningen har gått ut eller motståndaren är för långt bort');return}room.emit('social',{to:r.from,op:'dacc'}).catch(()=>{});duelStart(r.from,r.n);closePnl();msg('Duell! Kämpa!')},'gold'),Bt('Nej tack',()=>{room.emit('social',{to:dreq.from,op:'dno'}).catch(()=>{});dreq=null;closePnl()})))};
+PANELS.ginv=T2=>{T2.textContent='Klaninbjudan';if(!gInv){askDone();return}pnlB.append(Pp(gInv.n+' bjuder in dig till klanen '+gInv.gn+'.',''),el('div',{className:'row'},Bt('Gå med',()=>{if(hero.guild){msg('Lämna din klan först');return}const g2=gInv;gInv=null;askDone();guildJoin(g2.gid,g2.gn)},'gold'),Bt('Nej tack',()=>{gInv=null;askDone()})))};
+PANELS.dreq=T2=>{T2.textContent='Duell';if(!dreq){askDone();return}pnlB.append(Pp(dreq.n+' utmanar dig på duell. Ingen dör, den som når 1 liv förlorar.',''),el('div',{className:'row'},Bt('Anta',()=>{const r=dreq;if(!r||Date.now()-r.at>DUEL_REQ_MS||P.duel||!duelNear(peers.get(r.from))){dreq=null;askDone();msg('Utmaningen har gått ut eller motståndaren är för långt bort');return}if(room)room.emit('social',{to:r.from,op:'dacc'})?.catch(()=>{});duelStart(r.from,r.n);askDone();msg('Duell! Kämpa!')},'gold'),Bt('Nej tack',()=>{if(room)room.emit('social',{to:dreq.from,op:'dno'})?.catch(()=>{});dreq=null;askDone()})))};
 function gearScore(){let s=0;for(const k of SLOTS){const it=hero.eq[k];if(it)s+=Math.round(it.lv*(1+it.r*.25)+(it.up||0)*3)}return s}
 function inspectData(){return{gs:gearScore(),sp:specOf()?specOf().n:'',gu:hero.guild?hero.guild.n:'',ac:achPts(),ar:hero.ar,eq:SLOTS.map(k=>{const it=hero.eq[k];return it?[k,iname(it).slice(0,30),it.r,it.lv]:null}).filter(Boolean)}}
 PANELS.plr=T2=>{const q=peers.get(plrSel);if(!q){T2.textContent='Spelare';pnlB.append(Pp('Spelaren är inte här längre.'));return}T2.textContent=dispName(q.n,q.lk.ti);const iv=q.iv||{};
@@ -1171,9 +1171,9 @@ function onTrade(m){const d=m.data||{};if(!d||d.to!==myLab||m.sameTab||!hero)ret
   TR.theirs={items,gold:Math.max(0,Math.min(100000000,num(d.gold)|0))};TR.myOk='';TR.thOk='';TR.exp=Date.now()+TR_TTL;if(pnlK==='trade')renderPnl()}
  else if(d.op==='ok'){TR.thOk=String(d.h||'');TR.exp=Date.now()+TR_TTL;if(pnlK==='trade')renderPnl();trTry()}
  else if(d.op==='x'){trDone.set(TR.tn,Date.now());TR=null;if(pnlK==='trade'){pnlK=null;pnl.hidden=true}msg('Handeln avbröts')}}
-PANELS.treq=T2=>{T2.textContent='Handel';if(!treq){closePnl();return}pnlB.append(Pp(treq.n+' vill handla med dig.',''),el('div',{className:'row'},
- Bt('Handla',()=>{const f=treq;treq=null;if(!f||f.exp<Date.now()||trDone.has(f.tn)){msg('Handelsförfrågan har gått ut');closePnl();return}room.emit('trade',{to:f.from,op:'acc',tn:f.tn}).catch(()=>{});TR=trNew(f.from,f.n,f.tn);openPnl('trade')},'gold'),
- Bt('Nej tack',()=>{room.emit('trade',{to:treq.from,op:'x',tn:treq.tn}).catch(()=>{});treq=null;closePnl()})))};
+PANELS.treq=T2=>{T2.textContent='Handel';if(!treq){askDone();return}pnlB.append(Pp(treq.n+' vill handla med dig.',''),el('div',{className:'row'},
+ Bt('Handla',()=>{const f=treq;treq=null;if(!f||f.exp<Date.now()||trDone.has(f.tn)){msg('Handelsförfrågan har gått ut');askDone();return}if(room)room.emit('trade',{to:f.from,op:'acc',tn:f.tn})?.catch(()=>{});TR=trNew(f.from,f.n,f.tn);askDone();openPnl('trade')},'gold'),
+ Bt('Nej tack',()=>{if(room)room.emit('trade',{to:treq.from,op:'x',tn:treq.tn})?.catch(()=>{});treq=null;askDone()})))};
 PANELS.trade=T2=>{if(!TR){closePnl();return}T2.textContent='Handel med '+TR.name;const h=trHash();
  pnlB.append(H3('Du ger (högst 4 föremål)'),bagGrid(it=>{const i=TR.mine.ids.indexOf(it.id);if(i>=0)TR.mine.ids.splice(i,1);else if(TR.mine.ids.length<4)TR.mine.ids.push(it.id);sel=null;trOffer()},it=>!TR.mine.ids.includes(it.id)));
  const gi=el('input',{type:'number',inputMode:'numeric',min:0,value:String(TR.mine.gold),style:'width:130px'});gi.onchange=()=>{TR.mine.gold=Math.max(0,Math.min(hero.gold,num(gi.value)|0));trOffer();renderPnl()};

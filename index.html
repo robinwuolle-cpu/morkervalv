@@ -459,7 +459,7 @@ body.pc .spcard{cursor:grab}
 .x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#0f0a0a;font-size:20px;flex:none}
 #pmenu{position:fixed;z-index:60;display:grid;gap:5px;min-width:170px;padding:8px;background:#140c0bf2;border:1px solid #c9a26a;border-radius:10px;box-shadow:0 8px 24px #000c}
 #pmenu .pmh{display:grid;text-align:center;border-bottom:1px solid #3a2a20;padding-bottom:5px;margin-bottom:2px}#pmenu .pmh b{font-family:Cinzel,serif;color:var(--gold)}#pmenu .pmh small{color:var(--mut);font-size:11px}#pmenu .btn{min-height:36px;font-size:14px}
-#askBox{position:fixed;z-index:70;left:50%;top:42%;transform:translate(-50%,-50%);width:min(340px,92vw);background:#140c0bf4;border:1px solid #c9a26a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #000d;display:grid;gap:6px}#askBox[hidden]{display:none}#askBox .mnh{font-family:Cinzel,serif;color:var(--gold);font-size:17px;text-align:center}#askBox .row{justify-content:center}
+#askBox,#arBox{position:fixed;z-index:120;left:50%;top:42%;transform:translate(-50%,-50%);width:min(340px,92vw);box-sizing:border-box;background:#140c0bf7;border:2px solid #c9a26a;border-radius:14px;padding:12px 14px;box-shadow:0 12px 40px #000;display:grid;gap:6px;text-align:center;color:#f1e6cf;font:600 14px 'Alegreya Sans',sans-serif}#askBox[hidden]{display:none}#askBox .mnh,#arBox h3{font-family:Cinzel,serif;color:#ffcf6a;font-size:17px;text-align:center;margin:0}#askBox .row,#arBox .row{display:flex;gap:8px;justify-content:center}#askBox .row .btn,#arBox .row .btn{flex:1;min-height:44px}#askBox .askBar{height:6px;background:#000a;border-radius:3px;overflow:hidden}#askBox .askBar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3a,#ffcf6a);transition:width .25s linear}#askBox .askMeta{font-size:12px;color:#cbb98f}@media(orientation:portrait){#askBox,#arBox{top:38%}}
 
 #tgtF{position:fixed;z-index:30;top:10px;left:300px;width:190px;background:#140c0bb3;border:1px solid #6b523088;border-radius:8px;padding:4px 7px 5px}#tgtF .tn{font:800 13px Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}#tgtF .tb{position:relative;height:10px;background:#000a;border-radius:3px;margin-top:3px;overflow:hidden}#tgtF .tb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#e04040,#a01818)}#tgtF .tb span{position:absolute;inset:0;text-align:center;font:700 10px sans-serif;color:#fff;line-height:10px}#tgtF .td{font-size:10px;color:#ffcf6a;min-height:0}#tgtF .fa-lv{font-size:10px!important;line-height:1.15!important;margin-top:1px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tgtF .tx{position:absolute;top:2px;right:4px;background:none;border:0;color:var(--mut);font-size:16px;cursor:pointer}
 #partyF{position:fixed;z-index:30;left:max(10px,env(safe-area-inset-left));top:215px;display:flex;flex-direction:column;gap:4px;width:170px}.pf{display:block;text-align:left;background:#140c0bdd;border:1px solid #3a2a22;border-radius:8px;padding:4px 6px;color:var(--ink);cursor:pointer}.pf.sel{border-color:#7dff9a;box-shadow:0 0 0 1px #7dff9a}.pf.far{opacity:.5}.pf.dead{filter:grayscale(1)}.pn{display:flex;align-items:center;gap:5px;font:700 12px 'Alegreya Sans',sans-serif}.pn i{width:8px;height:8px;border-radius:2px}.pn span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn em{font-style:normal}.pb{position:relative;height:12px;background:#000a;border-radius:3px;margin-top:3px;overflow:hidden}.pb b{position:absolute;left:0;top:0;bottom:0}.pb small{position:absolute;inset:0;text-align:center;font:700 10px sans-serif;line-height:12px;color:#fff}
@@ -761,7 +761,7 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/kamera.js?v=570"></script>
 <script src="js/2-regler.js?v=712"></script>
 <script src="js/itemikoner.js?v=686"></script>
-<script src="js/3-strid.js?v=721"></script>
+<script src="js/3-strid.js?v=722"></script>
 <script src="js/4-system.js?v=704"></script>
 <script src="js/hero360.js?v=637"></script>
 <script src="js/5-grafik.js?v=686"></script>
@@ -770,8 +770,8 @@ body.bright #cv{filter:brightness(1.16) contrast(1.05)}
 <script src="js/8-v7-v9.js?v=664"></script>
 <script src="js/9-v10.js?v=704"></script>
 <script src="js/spell-motion.js?v=712"></script>
-<script src="js/10-v11.js?v=721"></script>
-<script src="js/11-start.js?v=721"></script>
+<script src="js/10-v11.js?v=722"></script>
+<script src="js/11-start.js?v=722"></script>
 <script src="js/boss-anim.js?v=613"></script>
 <script src="js/provning.js?v=640"></script>
 <script src="js/duel.js?v=673"></script>

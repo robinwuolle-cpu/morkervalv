@@ -58,7 +58,7 @@ function begin(h){hero=h;P.lastAct=-1e9;P.bE=0;P.bF=0;P.dead=0;P.immCd=0;P.form=
 function toStart(){if(TR)tradeCancel(true);if(P.party)partyLeave();topWrite();save();closePnl();if(gUnsub){gUnsub();gUnsub=null}hero=null;Z=null;mobs=[];poolClear('shots',shots);loot=[];document.body.classList.remove('playing');$('#start').hidden=false;showMk(0);
  if(room)room.presence({z:null,x:null,y:null,b:null,exit:1}).catch(()=>{});presK=''}
 addEventListener('pagehide',event=>{
- if(!event.persisted&&hero&&room?.leave)room.leave().catch(()=>{});
+ if(!event.persisted&&hero&&room?.leave)room.leave()?.catch(()=>{});
 });
 let last=performance.now(),nextF=0,bspAct=0,bspIv=1000/60,fcA=8,cap30=0;/* steg 5: bildrutekostnad EMA + 30fps-auto-latch */
 /* Batterisparläge (Robin 2026-12-16 "mobilen blir varm"): ritningen (fyllnad av ~1,3 Mpx canvas 60 ggr/s)
@@ -1430,10 +1430,18 @@ function arMatchTick(){const n=performance.now();for(const [id,v] of AR.QL)if(n-
  if(!AR.q||AR.pend||AR.m)return;const c=[...AR.QL.entries()].sort((a,b)=>a[1].t-b[1].t)[0];if(!c)return;const [id,v]=c;if(String(myLab)<String(id)){const mid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);AR.pend={mid,w:id,n:v.n||'Någon',l:v.l,side:0,exp:n+10000,me:0,them:0};arE('arm',{to:id,mid,n:hero.name,l:hero.lvl});arPop()}}
 // rutan: vill du slåss?
 let arBox=null;
-function arPop(){arClose();const p=AR.pend;if(!p)return;arBox=el('div',{id:'arBox'});const st=document.getElementById('arCss')||(()=>{const s2=document.createElement('style');s2.id='arCss';s2.textContent='#arBox{position:fixed;z-index:70;left:50%;top:22%;transform:translateX(-50%);width:min(320px,86vw);background:rgba(20,12,10,.96);border:2px solid #c9a26a;border-radius:14px;padding:14px;text-align:center;box-shadow:0 12px 40px #000;font:600 14px "Alegreya Sans",sans-serif;color:#f1e6cf}#arBox h3{margin:0 0 6px;font:800 17px Cinzel,serif;color:#ffcf6a}#arBox .bar{height:6px;background:#000a;border-radius:3px;overflow:hidden;margin:10px 0}#arBox .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3a,#ffcf6a)}#arBox .row{display:flex;gap:8px;justify-content:center}#arBox .btn{min-width:110px}';document.head.append(s2);return s2})();
- const bar=el('i');arBox.append(el('h3',{textContent:'Arena 1 mot 1'}),el('div',{textContent:'Vill du slåss mot '+p.n+' (nivå '+p.l+')?'}),el('div',{className:'bar'},bar),el('div',{className:'row'},Bt('Ja, slåss!',()=>{if(!AR.pend)return;AR.pend.me=1;arE('ara',{to:AR.pend.w,mid:AR.pend.mid,ok:1});arBox.querySelector('.row').replaceChildren(el('div',{textContent:'Väntar på '+AR.pend.n+' …'}));arTry()},'gold'),Bt('Nej',()=>{if(!AR.pend)return;arE('ara',{to:AR.pend.w,mid:AR.pend.mid,ok:0});AR.pend=null;arClose();arLeave()})));
- document.body.append(arBox);arBox._bar=bar;try{snd('warn')}catch(e){}}
-function arClose(){if(arBox){arBox.remove();arBox=null}}
+function arPop(){const p=AR.pend;if(!p)return;
+ /* arenan går genom samma kö/ruta som alla inbjudningar (Robin 2026-12-31);
+    10 s = brådskande, går före långa inbjudningar och öppen panel */
+ askEnqueue({key:'arena',exp:Date.now()+Math.max(0,p.exp-performance.now()),total:10000,
+  valid:()=>!!AR.pend,expire:()=>arCancel(AR.pend&&AR.pend.me?'Motståndaren svarade inte':'Tiden gick ut'),
+  render:(T2,B)=>{T2.textContent='Arena 1 mot 1';
+   B.append(Pp('Vill du slåss mot '+p.n+' (nivå '+p.l+')?',''),el('div',{className:'row'},
+    Bt('Ja, slåss!',()=>{if(!AR.pend)return;AR.pend.me=1;arE('ara',{to:AR.pend.w,mid:AR.pend.mid,ok:1});
+     const r=$('#askBox .mnb .row');if(r)r.replaceChildren(el('div',{textContent:'Väntar på '+AR.pend.n+' …'}));arTry()},'gold'),
+    Bt('Nej',()=>{if(!AR.pend)return;arE('ara',{to:AR.pend.w,mid:AR.pend.mid,ok:0});AR.pend=null;arClose();arLeave()})))}});
+ try{snd('warn')}catch(e){}}
+function arClose(){askResolve('arena');if(arBox){arBox.remove();arBox=null}}
 function arCancel(t,keep){if(AR.pend&&!AR.pend.me&&!keep)arLeave(true);AR.pend=null;arClose();if(t)msg(t)}
 function arTry(){const p=AR.pend;if(!p||!p.me||!p.them)return;AR.pend=null;arClose();AR.q=0;arE('arq',{q:0});arStart({mid:p.mid,opp:p.w,n:p.n,side:p.side})}
 // matchen börjar
@@ -1449,7 +1457,7 @@ function arEnd(win){const m=AR.m;if(!m||m.state==='done')return;m.state='done';P
 {const _di=die;die=function(pvp){if(arIn()&&AR.m){if(AR.m.state==='done')return;P.hp=0;P.dead=6;P.db={};if(!AR.m.bot&&room)arE('arw',{to:AR.m.opp,mid:AR.m.mid});arEnd(false);return}return _di.apply(this,arguments)}}
 // varje bildruta
 function arTick(dt){if(!hero)return;arNet();const n=performance.now();AR.bt=(AR.bt||0)-dt;if(AR.bt<=0){AR.bt=2.5;arBeat()}arMatchTick();
- if(AR.pend){const left=(AR.pend.exp-n)/1000;if(arBox&&arBox._bar)arBox._bar.style.width=Math.max(0,left/10*100)+'%';if(left<=0)arCancel(AR.pend.me?'Motståndaren svarade inte':'Tiden gick ut')}
+ if(AR.pend&&(AR.pend.exp-n)<=0&&!(typeof askCur!=='undefined'&&askCur&&askCur.key==='arena'))arCancel(AR.pend.me?'Motståndaren svarade inte':'Tiden gick ut')
  const m=AR.m;if(!m)return;if(!arIn()){if(m.state!=='done'){AR.m=null;P.duel=null}return}
  if(m.state==='wait'&&n>=m.open)arOpen();
  if(m.state==='wait')arWaitClamp();
@@ -4551,7 +4559,7 @@ async function arPveStart(){if(AR.m){msg('Du är redan i en match');return}arLea
 let arPveBox=null;
 function arPveCloseBox(){if(arPveBox){arPveBox.remove();arPveBox=null}}
 function arPveShowBox(title,text,btns){arPveCloseBox();
- if(!document.getElementById('arCss')){const st=document.createElement('style');st.id='arCss';st.textContent='#arBox{position:fixed;z-index:70;left:50%;top:22%;transform:translateX(-50%);width:min(320px,86vw);background:rgba(20,12,10,.96);border:2px solid #c9a26a;border-radius:14px;padding:14px;text-align:center;box-shadow:0 12px 40px #000;font:600 14px "Alegreya Sans",sans-serif;color:#f1e6cf}#arBox h3{margin:0 0 6px;font:800 17px Cinzel,serif;color:#ffcf6a}#arBox .bar{height:6px;background:#000a;border-radius:3px;overflow:hidden;margin:10px 0}#arBox .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6a3a,#ffcf6a)}#arBox .row{display:flex;gap:8px;justify-content:center}#arBox .btn{min-width:110px}';document.head.append(st)}
+ 
  arPveBox=el('div',{id:'arBox'});arPveBox.append(el('h3',{textContent:title}),el('div',{textContent:text}),
   el('div',{className:'row',style:'margin-top:12px'},...btns.map(([t,f,gold])=>Bt(t,()=>{arPveCloseBox();f()},gold?'gold':''))),
   el('div',{textContent:'✕ / Mellanslag: '+btns[0][0]+' · ○ / Esc: '+btns[1][0],style:'margin-top:8px;font-size:12px;opacity:.75'}));

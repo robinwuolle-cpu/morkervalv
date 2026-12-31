@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=721;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=722;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1090,14 +1090,80 @@ addEventListener('keydown',e=>{if(e.key==='Escape')pmClose()},true);
 cv.addEventListener('pointerdown',e=>{if(!hero||GM.on||!Z)return;if(e.pointerType==='mouse'&&e.button!==0)return;const w=gmWorld(e.clientX,e.clientY),q=peerAt(w.x,w.y);if(!q)return;e.preventDefault();e.stopImmediatePropagation();peerMenu(q,e.clientX,e.clientY)},true);
 /* F/mellanslag vid en spelare öppnar menyn i stället för hela panelen */
 const _openPnlS=openPnl;
+/* ===== Inbjudningsrutor (Robin 2026-12-31): EN kö för grupp/gruppförfrågan/
+   duell/handel/klan/arena. Samma lilla ruta, samma storlek, nedräkning på
+   alla, tidigast utgång först. Arena (10 s) får gå före långa inbjudningar;
+   övriga väntar bakom öppen stor panel i stället för att poppa över den.
+   Rutan ligger över stående-mobil-chatten (z 120 > 90) så den alltid syns. */
+let miniK=null;const askQ=[];let askCur=null,askShownAt=0,askPumpT=0;
+const ASK_KINDS=['dreq','treq','pinv','jreq','ginv'];
+function askMeta(k){const now=Date.now();
+ if(k==='pinv'&&pinv)return{exp:pinv.until||now+300000,total:300000,valid:()=>!!pinv,expire:()=>{pinv=null;msg('Gruppinbjudan gick ut')}};
+ if(k==='jreq'&&jreq)return{exp:jreq.until||now+300000,total:300000,valid:()=>!!jreq,expire:()=>{pRecvJreq.delete(jreq.from);jreq=null;msg('Gruppförfrågan gick ut')}};
+ if(k==='ginv'&&gInv)return{exp:gInv.until||now+300000,total:300000,valid:()=>!!gInv,expire:()=>{gInv=null;msg('Klaninbjudan gick ut')}};
+ if(k==='dreq'&&dreq)return{exp:dreq.at+60000,total:60000,valid:()=>!!dreq,expire:()=>{dreq=null;msg('Duellutmaningen gick ut')}};
+ if(k==='treq'&&treq)return{exp:treq.exp,total:60000,valid:()=>!!treq,expire:()=>{treq=null;msg('Handelsförfrågan gick ut')}};
+ return null}
+function askEnqueue(e){const i=askQ.findIndex(x=>x.key===e.key);if(i>=0)askQ.splice(i,1);
+ if(askCur&&askCur.key===e.key){askCur=e;askRender();return}
+ askQ.push(e);askQ.sort((a,b)=>a.exp-b.exp);
+ /* brådskande (arena) går före en långsam ruta som visas; den återköas */
+ if(askCur&&e.exp-Date.now()<15000&&askCur.exp-Date.now()>30000){askQ.push(askCur);askQ.sort((a,b)=>a.exp-b.exp);askCur=null}
+ askPump()}
+function askEnqueueKind(k){const m=askMeta(k);if(!m)return;
+ askEnqueue(Object.assign({key:k,render:(T2,B)=>{pnlB.replaceChildren();PANELS[k](T2);B.replaceChildren(...[...pnlB.children])}},m))}
+function askBoxEl(){let box=$('#askBox');if(!box){box=el('div',{id:'askBox',role:'dialog','aria-live':'polite'},
+ el('div',{className:'mnh'}),el('div',{className:'mnb'}),
+ el('div',{className:'askBar'},el('i')),el('div',{className:'askMeta'}));document.body.append(box)}return box}
+function askRender(){const box=askBoxEl(),e=askCur;if(!e){box.hidden=true;miniK=null;return}
+ miniK=e.key;box.hidden=false;askShownAt=Date.now();
+ const T2=box.querySelector('.mnh'),B=box.querySelector('.mnb');T2.textContent='';B.replaceChildren();e.render(T2,B);
+ if(!B.children.length){askResolve(e.key);return}
+ /* tryckskydd: en ruta som poppar upp mitt i strid ska inte kunna
+    accepteras av ett tryck som var menat för spelet */
+ B.style.pointerEvents='none';setTimeout(()=>{if(askCur===e)B.style.pointerEvents=''},450);
+ askTick()}
+function askPump(){if(askCur)return;
+ const now=Date.now();
+ for(let i=askQ.length-1;i>=0;i--){const e=askQ[i];
+  if(e.valid&&!e.valid())askQ.splice(i,1);
+  else if(e.exp<=now){askQ.splice(i,1);try{e.expire&&e.expire()}catch(_){}}}
+ if(!askQ.length){const b=$('#askBox');if(b)b.hidden=true;miniK=null;return}
+ const e=askQ[0],urgent=e.exp-now<15000;
+ if(!urgent&&typeof pnlK!=='undefined'&&pnlK)return; /* vänta bakom stor panel */
+ askQ.shift();askCur=e;askRender()}
+function askPumpSoon(){clearTimeout(askPumpT);askPumpT=setTimeout(askPump,60)}
+function askResolve(key){const i=askQ.findIndex(x=>x.key===key);if(i>=0)askQ.splice(i,1);
+ if(askCur&&askCur.key===key){askCur=null;const b=$('#askBox');if(b)b.hidden=true;miniK=null;askPumpSoon()}}
+function askDone(){if(askCur)askResolve(askCur.key)}
+function miniClose(){askDone()}
+function askTick(){const box=$('#askBox');if(!box)return;
+ if(askCur){const left=askCur.exp-Date.now();
+  if((askCur.valid&&!askCur.valid())){askResolve(askCur.key);return}
+  if(left<=0){const e=askCur;askCur=null;box.hidden=true;miniK=null;try{e.expire&&e.expire()}catch(_){}askPumpSoon();return}
+  const bar=box.querySelector('.askBar i'),meta=box.querySelector('.askMeta');
+  if(bar)bar.style.width=Math.max(0,Math.min(100,left/askCur.total*100))+'%';
+  const s=Math.ceil(left/1000),t=s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' s';
+  if(meta)meta.textContent='Går ut om '+t+(askQ.length?' · +'+askQ.length+' till i kö':'')+' · Enter/X: ja · Esc/O: nej'}
+ else if(askQ.length)askPump()}
+setInterval(()=>{try{askTick()}catch(e){}},250);
+/* PC + handkontroll: Enter/X = första valet, Esc/O = andra, med samma
+   tryckskydd och släppkrav som PvE-arenarutan */
+addEventListener('keydown',e=>{if(!askCur||Date.now()-askShownAt<450)return;
+ const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT'||tag==='TEXTAREA')return;
+ if(e.key!=='Enter'&&e.key!=='Escape')return;
+ const btns=$('#askBox').querySelectorAll('.mnb button');const b=btns[e.key==='Enter'?0:1];
+ if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
+{let prev=[true,true];
+ setInterval(()=>{if(!askCur){prev=[true,true];return}
+  let gp=null;try{for(const q of navigator.getGamepads())if(q&&q.connected){gp=q;break}}catch(e){}
+  if(!gp)return;const bs=gp.buttons||[];
+  for(const i of[0,1]){const pr=!!(bs[i]&&bs[i].pressed);
+   if(pr&&!prev[i]&&Date.now()-askShownAt>=450){const b=$('#askBox').querySelectorAll('.mnb button')[i];if(b)b.click()}
+   prev[i]=pr}},50)}
 openPnl=function(k){if(k==='plr'&&plrSel){const q=peers.get(plrSel);if(q){const sx=(q.x-camX)*ZOOM,sy=(q.y-60-camY)*ZOOM;peerMenu(q,sx,sy);return}}
- if(k==='dreq'||k==='treq'||k==='pinv'||k==='jreq'){miniOpen(k);return}if(miniK)miniClose();return _openPnlS(k)};
-/* liten ruta mitt på skärmen för duell, handel och gruppinbjudan */
-let miniK=null;
-function miniOpen(k){miniK=k;let box=$('#askBox');if(!box){box=el('div',{id:'askBox'},el('div',{className:'mnh'}),el('div',{className:'mnb'}));document.body.append(box)}box.hidden=false;
- const T2=box.querySelector('.mnh'),B=box.querySelector('.mnb');pnlB.replaceChildren();const f=PANELS[k];if(!f){miniClose();return}f(T2);const kids=[...(pnlB.children||[])];B.replaceChildren(...kids);if(!kids.length)miniClose()}
-function miniClose(){miniK=null;const b=$('#askBox');if(b)b.hidden=true}
-const _closePnlS=closePnl;closePnl=function(){if(miniK){miniClose();return}return _closePnlS()};
+ if(ASK_KINDS.includes(k)){askEnqueueKind(k);return}return _openPnlS(k)};
+const _closePnlS=closePnl;closePnl=function(){const r=_closePnlS.apply(this,arguments);askPumpSoon();return r};
 /* inspektera en annan spelare som karaktärsfönstret */
 let inspSel=null,inspTab='char',inspF=Math.PI/2,inspDrag=null;
 function inspDraw(){const c=$('#inspCv'),q=peers.get(inspSel);if(!c||!q||!q.lk)return;const lk=Object.assign({},q.lk);delete lk.mo;delete lk.gx;delete lk.em;delete lk.rl;delete lk.st;delete lk.au;drawPrevOn(c,q.c,q.r,lk,inspF)}
