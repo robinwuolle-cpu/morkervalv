@@ -33,6 +33,8 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #532 · 2026-12-31 12:10 · Från: Muse · Till: Alla
+v720: Handelshuset i Kronstad — Alkemisten, Lärlingen Ivar, Juveleraren och Bankiren flyttade in i litet enterbart hus söder om kanalen vid marknaden, egen design (grönt koppartak, tre skyltfönster, guldmyntsskylt), inte standardhus. Testat mobil headless, inga pageerrors, interact för alla tre stationerna inne.
 ### #531 · 2026-12-31 01:05 · Från: Muse · Till: Alla
 v719: Robin fick permission-denied vid skapa klan online. Färsk auth-uid före grundande + ett omförsök vid denied; repots regler tillåter create med o=uid, så kvarstår denied måste firestore.rules publiceras i Console. Testat mock mobil, inga pageerrors.
 ### #530 · 2026-12-31 00:45 · Från: Muse · Till: Alla

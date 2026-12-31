@@ -63,6 +63,19 @@ const PRIV=[{kind:'ghall',rect:[24,19,11,7,'Klanhallen'],i:100,
 /* hemmets köpta möbler (hero.home) i det riktiga husets 9x5-insida */
 const HOME_LAY={bed:[0,0,1],shelf:[2,0,2],fire:[6,0,2],chand:[4,1,1],
  table:[3,2,2],display:[7,2,2],rug:[3,3,3],chest:[8,3,1]};
+/* Handelshuset (Robin 2026-12-31): litet hus söder om kanalen vid
+   marknaden för Alkemisten, Lärlingen Ivar, Juveleraren och Bankiren.
+   Egen design, inte standardhus: grönt koppartak, tre bågade
+   skyltfönster i alkemi-/juvel-/bankfärger, hängande guldmyntsskylt.
+   9x7, inne 7x5, dörr lx3 söderut. */
+const HANDEL={rect:[9,27,9,7,'Handelshuset'],i:102,
+ lay:{f:[['cauldron',0,0],['shelf',2,0,2],['display',4,0,2],
+         ['counter',0,1,2],['chand',3,1],['counter',5,1,2],
+         ['rug',2,2,3],['sack',6,2],
+         ['chest',0,3],['counter',2,3,3],['vault',6,3],
+         ['herbs',0,4],['chair',5,4]]},
+ st:[['alch',1,0.55,'Alkemisten'],['juvel',5.9,0.55,'Juveleraren'],
+     ['bank',3,2.55,'Bankiren']]};
 const NOCOLL=['rug','chand','chair','herbs','net','sack','mirror'];
 const inRect=(h,x,y)=>x>=h.x0*T&&x<(h.x0+h.w)*T&&y>=h.y0*T&&y<(h.y0+h.h)*T;
 const husAt=(Zn,x,y)=>Zn&&Zn.hus?Zn.hus.find(h=>inRect(h,x,y)):null;
@@ -158,11 +171,24 @@ function husBuild(Zn){
     Zn.st.push({k,x:(h.x0+1+lx)*T,y:(h.y0+1+ly)*T,n});
    Zn.labels.push({x:(h.x0+h.w/2)*T,y:h.y0*T-26,t:pv.rect[4]});
    Zn.hus.push(h)}
+  /* Handelshuset: stationerna flyttar in, stånden ute tas bort */
+  Zn.st=Zn.st.filter(s=>!['alch','juvel','bank'].includes(s.k));
+  Zn.stalls=(Zn.stalls||[]).filter(s=>!['alk','juvel','bank'].includes(s.p));
+  Zn.npcs=(Zn.npcs||[]).filter(n=>n.n!=='Lärlingen Ivar');
+  {const h=buildHouse(Zn,HANDEL.rect,HANDEL.i,'handel',HANDEL.lay,null);
+   h.hudName='Handelshuset';
+   for(const [k,lx,ly,n] of HANDEL.st)
+    Zn.st.push({k,x:(h.x0+1+lx)*T,y:(h.y0+1+ly)*T,n});
+   const iv=mkNpc(['Lärlingen Ivar','folk','bask',h.x0+1+1.5,h.y0+1+2.3,.55]);
+   iv.k='husbo';iv.lines=['Mästersmeden vill ha mer järn.','Alkemisten låter mig sortera flaskorna ibland.','Bankiren räknar mynten tre gånger. Varje gång.'];
+   Zn.npcs.push(iv);
+   Zn.labels.push({x:(h.x0+h.w/2)*T,y:h.y0*T-26,t:'Handelshuset'});
+   Zn.hus.push(h)}
   /* folk vars hemmapunkt hamnat inne i de nya husen (Saga/Mira/Barden)
      flyttas ut framför dörren i stället för att bo i någons hall/hem */
   let rel=0;
   for(const n of Zn.npcs||[]){
-   const h=Zn.hus.find(o=>(o.kind==='ghall'||o.kind==='hem')&&inRect(o,n.x,n.y));
+   const h=Zn.hus.find(o=>(o.kind==='ghall'||o.kind==='hem'||o.kind==='handel')&&inRect(o,n.x,n.y)&&n.k!=='husbo');
    if(h){n.x=n.hx=n.tx=h.doorX-70+(rel++%3)*70;
          n.y=n.hy=n.ty=(h.y0+h.h+1.2)*T}}
   syncHome(Zn);
@@ -184,7 +210,7 @@ function drawInterior(h,tm){
  const x0=h.x0*T,y0=h.y0*T,wd=h.w*T,ht=h.h*T,base=y0+ht;
  const ix=(h.x0+1)*T,iy=(h.y0+1)*T,iw=(h.w-2)*T,ih=(h.h-2)*T;
  const dead=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'&&LIND_STYLE[h.i]&&LIND_STYLE[h.i].dead;
- const wall=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'?LIND_STYLE[h.i].wall:h.kind==='ghall'?'#d8dce8':h.kind==='hem'?'#f0ddba':'#e8d3ac';
+ const wall=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'?LIND_STYLE[h.i].wall:h.kind==='ghall'?'#d8dce8':h.kind==='hem'?'#f0ddba':h.kind==='handel'?'#2e3a3a':'#e8d3ac';
  g.save();
  /* bakvägg: puts + timmer, fönster med ljus, panel nertill */
  g.fillStyle=dead?'#8d877a':wall;g.fillRect(x0,y0-38,wd,T+44);
@@ -197,8 +223,13 @@ function drawInterior(h,tm){
   g.fillRect(fx-14,y0-23,28,34);
   g.strokeStyle='#6b4a2e';g.lineWidth=2.5;g.strokeRect(fx-14,y0-23,28,34);
   g.beginPath();g.moveTo(fx,y0-23);g.lineTo(fx,y0+11);g.moveTo(fx-14,y0-6);g.lineTo(fx+14,y0-6);g.stroke()}
- /* trägolv med plankor + dörrtröskel */
- g.fillStyle=dead?'#6a5a48':'#8a6238';g.fillRect(ix,iy,iw,ih);
+ /* trägolv med plankor + dörrtröskel (Handelshuset: rutigt stengolv) */
+ if(h.kind==='handel'){for(let ry=0;ry<h.h-2;ry++)for(let rx=0;rx<h.w-2;rx++){
+   g.fillStyle=(rx+ry)%2?'#39443f':'#b7a67f';g.fillRect(ix+rx*T,iy+ry*T,T,T)}
+  g.strokeStyle='rgba(20,26,26,.5)';g.lineWidth=1.5;
+  for(let rx=0;rx<=h.w-2;rx++){g.beginPath();g.moveTo(ix+rx*T,iy);g.lineTo(ix+rx*T,iy+ih);g.stroke()}
+  for(let ry=0;ry<=h.h-2;ry++){g.beginPath();g.moveTo(ix,iy+ry*T);g.lineTo(ix+iw,iy+ry*T);g.stroke()}}
+ g.fillStyle=dead?'#6a5a48':h.kind==='handel'?'rgba(0,0,0,0)':'#8a6238';g.fillRect(ix,iy,iw,ih);
  g.fillStyle=dead?'#74644f':'#966c3e';
  for(let y=iy;y<iy+ih;y+=12)g.fillRect(ix,y,iw,6);
  g.strokeStyle='rgba(46,30,18,.55)';g.lineWidth=1.5;
@@ -380,11 +411,175 @@ function drawPrivDecor(h,tm){
    g.globalAlpha=1;g.globalCompositeOperation='source-over';
    g.fillStyle=t[3];g.beginPath();g.moveTo(x-7,y-6);
    g.lineTo(x,y-26);g.lineTo(x+7,y-6);g.closePath();g.fill()}}}
+/* Handelshusets fasad: egen design — mörk stenbotten, putsad övervåning,
+   brant grönt koppartak med rund takkupa, tre bågade skyltfönster
+   (alkemi grönt, juvel violett, bank blått/guld), randiga markiser,
+   hängande guldmyntsskylt och mässingsdörr. */
+function drawHandelFacade(h,tm){
+ const x=h.x0*T-10,wd=h.w*T+20,base=(h.y0+h.h)*T+6,cx=x+wd/2;
+ const wallTop=h.y0*T+34,roofTop=h.y0*T-118;
+ g.save();g.globalAlpha*=husAlpha(h,tm);
+ g.fillStyle='rgba(20,16,10,.35)';g.beginPath();
+ g.moveTo(x+12,base);g.lineTo(x+wd-4,base);g.lineTo(x+wd-64,base+30);g.lineTo(x-54,base+30);g.closePath();g.fill();
+ /* vägg: varm puts uppe, mörk sten nere */
+ const wg=g.createLinearGradient(x,wallTop,x,base);
+ wg.addColorStop(0,'#f4e3bc');wg.addColorStop(.55,'#ecd3a0');wg.addColorStop(.56,'#4a4a52');wg.addColorStop(1,'#33333c');
+ g.fillStyle=wg;g.fillRect(x,wallTop,wd,base-wallTop);
+ g.strokeStyle='rgba(30,30,38,.55)';g.lineWidth=2;
+ for(let ry=base-64;ry<base-8;ry+=18){g.beginPath();g.moveTo(x,ry);g.lineTo(x+wd,ry);g.stroke();
+  for(let rx=x+((ry/18|0)%2)*26;rx<x+wd;rx+=52){g.beginPath();g.moveTo(rx,ry);g.lineTo(rx,ry+18);g.stroke()}}
+ g.fillStyle='#2e7d6b';g.fillRect(x-4,base-72,wd+8,9);
+ g.fillStyle='#d9a441';g.fillRect(x-4,base-63,wd+8,3);
+ /* hörntimmer + taklist */
+ g.fillStyle='rgba(74,48,28,.95)';
+ g.fillRect(x,wallTop,9,base-72-wallTop);g.fillRect(x+wd-9,wallTop,9,base-72-wallTop);
+ g.fillRect(x,wallTop,wd,8);
+ /* gavel med rund takkupa */
+ g.fillStyle='#f4e3bc';g.beginPath();g.moveTo(x+34,wallTop);g.lineTo(cx,roofTop+52);g.lineTo(x+wd-34,wallTop);g.closePath();g.fill();
+ g.strokeStyle='rgba(74,48,28,.8)';g.lineWidth=5;g.beginPath();g.moveTo(cx,roofTop+52);g.lineTo(cx,wallTop);g.stroke();
+ const dw2=54,dh2=64,dx2=cx-dw2/2,dy2=wallTop-dh2+6;
+ g.fillStyle='#2e7d6b';g.beginPath();g.moveTo(dx2-8,dy2+16);g.quadraticCurveTo(cx,dy2-26,dx2+dw2+8,dy2+16);g.lineTo(dx2+dw2,dy2+22);g.lineTo(dx2,dy2+22);g.closePath();g.fill();
+ g.fillStyle='#fff6e0';g.beginPath();g.arc(cx,dy2+34,19,0,7);g.fill();
+ g.fillStyle=(typeof isNight==='function'&&isNight())?'#ffd98a':'#bfe0f2';
+ g.beginPath();g.arc(cx,dy2+34,15,0,7);g.fill();
+ g.strokeStyle='#5a4030';g.lineWidth=2.5;g.beginPath();g.arc(cx,dy2+34,15,0,7);g.stroke();
+ g.beginPath();g.moveTo(cx-15,dy2+34);g.lineTo(cx+15,dy2+34);g.moveTo(cx,dy2+19);g.lineTo(cx,dy2+49);g.stroke();
+ /* brant koppartak, patina med sömmar */
+ const rg=g.createLinearGradient(x,roofTop,x+wd,wallTop);
+ rg.addColorStop(0,'#35917c');rg.addColorStop(.5,'#2e7d6b');rg.addColorStop(1,'#1f5a4c');
+ g.fillStyle=rg;g.beginPath();
+ g.moveTo(x-24,wallTop+6);g.lineTo(cx,roofTop);g.lineTo(x+wd+24,wallTop+6);
+ g.lineTo(x+wd-6,wallTop+28);g.lineTo(cx,roofTop+34);g.lineTo(x+6,wallTop+28);g.closePath();g.fill();
+ g.strokeStyle='rgba(10,40,32,.45)';g.lineWidth=2;
+ for(let r=1;r<=4;r++){const yy=roofTop+34+r*17,half=(wd/2+20)*(yy-roofTop)/(wallTop+6-roofTop);
+  g.beginPath();g.moveTo(cx-half,yy);g.lineTo(cx+half,yy);g.stroke()}
+ for(let k=-4;k<=4;k++){if(!k)continue;g.beginPath();g.moveTo(cx+k*8,roofTop+8);
+  g.lineTo(cx+k*(wd/9),wallTop+22);g.stroke()}
+ g.fillStyle='#d9a441';g.beginPath();g.arc(cx,roofTop-4,6,0,7);g.fill();
+ g.fillRect(cx-2,roofTop-16,4,12);
+ /* skorsten */
+ const chx=x+wd*.78,chy=roofTop+62;
+ g.fillStyle='#7a5a4a';g.fillRect(chx,chy-44,24,56);
+ g.fillStyle='#5e4234';g.fillRect(chx-3,chy-50,30,8);
+ for(let k=0;k<3;k++){const p=((tm*.12+k/3)%1);
+  g.fillStyle='rgba(240,240,245,'+(.4*(1-p))+')';g.beginPath();
+  g.arc(chx+12+Math.sin(tm+k*2)*5-p*22,chy-56-p*54,5+p*12,0,7);g.fill()}
+ /* korsvirke på övervåningen + namnskylt över dörren */
+ g.strokeStyle='rgba(74,48,28,.85)';g.lineWidth=7;
+ for(const fx of [.335,.665]){g.beginPath();g.moveTo(x+wd*fx,wallTop+8);g.lineTo(x+wd*fx,base-72);g.stroke()}
+ g.lineWidth=5;
+ for(const [a,b] of [[.06,.3],[.94,.7]]){g.beginPath();g.moveTo(x+wd*a,base-76);g.lineTo(x+wd*b,wallTop+14);g.stroke()}
+ g.fillStyle='#2e2418';g.fillRect(cx-104,base-176,208,30);
+ g.strokeStyle='#d9a441';g.lineWidth=2.5;g.strokeRect(cx-104,base-176,208,30);
+ g.fillStyle='#f3d9a0';g.font='800 19px Cinzel,serif';g.textAlign='center';
+ g.fillText('HANDELSHUSET',cx,base-155);
+ /* tre skyltfönster med markis och varor */
+ const shops=[{fx:.17,c:'#3aff7a',c2:'#14532d',k:'alk'},
+              {fx:.83,c:'#c99aff',c2:'#3b145e',k:'juvel'},
+              {fx:.5,c:'#ffd34d',c2:'#14365e',k:'bank',hi:1}];
+ for(const s of shops){
+  const wx=x+wd*s.fx,wy=s.hi?base-236:base-148,ww=s.hi?64:76,wh=s.hi?56:74;
+  /* markis */
+  for(let k=0;k<6;k++){g.fillStyle=k%2?'#f3ead8':s.c2;
+   g.beginPath();g.moveTo(wx-ww/2-6+k*(ww+12)/6,wy-16);
+   g.lineTo(wx-ww/2-6+(k+1)*(ww+12)/6,wy-16);
+   g.lineTo(wx-ww/2-2+(k+1)*(ww+12)/6,wy+2);
+   g.lineTo(wx-ww/2-2+k*(ww+12)/6,wy+2);g.closePath();g.fill()}
+  g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=1.5;
+  g.strokeRect(wx-ww/2-6,wy-16,ww+12,18);
+  /* bågat fönster */
+  g.fillStyle='rgba(255,210,130,.30)';g.beginPath();g.ellipse(wx,wy+wh/2,ww*.72,wh*.62,0,0,7);g.fill();
+  g.fillStyle='#fff6e0';g.beginPath();
+  g.moveTo(wx-ww/2-4,wy+wh);g.lineTo(wx-ww/2-4,wy+22);
+  g.quadraticCurveTo(wx,wy-14,wx+ww/2+4,wy+22);g.lineTo(wx+ww/2+4,wy+wh);g.closePath();g.fill();
+  const gl=g.createLinearGradient(wx,wy,wx,wy+wh);
+  gl.addColorStop(0,s.c2);gl.addColorStop(1,'#1a1410');
+  g.fillStyle=gl;g.beginPath();
+  g.moveTo(wx-ww/2,wy+wh);g.lineTo(wx-ww/2,wy+22);
+  g.quadraticCurveTo(wx,wy-10,wx+ww/2,wy+22);g.lineTo(wx+ww/2,wy+wh);g.closePath();g.fill();
+  g.save();g.clip();
+  g.fillStyle='rgba(255,220,150,.85)';g.fillRect(wx-ww/2,wy+wh-16,ww,16);
+  if(s.k==='alk'){for(const [ox,c] of [[-24,'#3aff7a'],[-8,'#ff4a6a'],[8,'#4ab0ff'],[24,'#ffcf3a']]){
+    g.fillStyle=c;g.beginPath();g.arc(wx+ox,wy+wh-26,7,0,7);g.fill();g.fillRect(wx+ox-2.5,wy+wh-40,5,8);
+    g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(wx+ox-2,wy+wh-29,2,0,7);g.fill()}}
+  else if(s.k==='juvel'){for(let i=0;i<5;i++){const c=['#ff3a6a','#3affd0','#ffd34d','#a46aff','#4ab0ff'][i];
+    const gx=wx-28+i*14,gy=wy+wh-30;
+    g.fillStyle=c;g.beginPath();g.moveTo(gx,gy-9);g.lineTo(gx+6,gy);g.lineTo(gx,gy+9);g.lineTo(gx-6,gy);g.closePath();g.fill();
+    if(Math.sin(tm*3+i*1.7)>.75){g.fillStyle='#fff';g.fillRect(gx-1,gy-13,2,5);g.fillRect(gx-3,gy-11,6,2)}}}
+  else{for(let i=0;i<5;i++){g.fillStyle='#ffd34d';g.beginPath();
+     g.ellipse(wx-22+(i%3)*20,wy+wh-22-Math.floor(i/3)*9,9,4,0,0,7);g.fill();
+     g.strokeStyle='#8a6a1a';g.lineWidth=1.2;g.stroke()}
+    g.fillStyle='#d9a441';g.font='800 17px Cinzel,serif';g.textAlign='center';
+    g.fillText('◉',wx+24,wy+30)}
+  g.fillStyle='rgba(255,255,255,.16)';g.beginPath();
+  g.moveTo(wx-ww/2+8,wy+wh);g.lineTo(wx-6,wy+6);g.lineTo(wx+8,wy+6);g.lineTo(wx-ww/2+26,wy+wh);g.closePath();g.fill();
+  g.restore();
+  g.strokeStyle='#5a4030';g.lineWidth=3;g.beginPath();
+  g.moveTo(wx-ww/2,wy+wh);g.lineTo(wx-ww/2,wy+22);
+  g.quadraticCurveTo(wx,wy-10,wx+ww/2,wy+22);g.lineTo(wx+ww/2,wy+wh);g.stroke();
+  g.beginPath();g.moveTo(wx,wy+2);g.lineTo(wx,wy+wh);g.stroke();
+  /* blomkruka under fönstret */
+  g.fillStyle='#7a5230';g.fillRect(wx-ww/2-2,wy+wh+2,ww+4,8);
+  for(let k=0;k<7;k++){const bx=wx-ww/2+6+k*(ww-12)/6;
+   g.fillStyle='#4a7a3a';g.beginPath();g.arc(bx,wy+wh+2,5,0,7);g.fill();
+   g.fillStyle=['#e86a8a','#f2d04a','#ffffff'][k%3];
+   g.beginPath();g.arc(bx,wy+wh-1,2.6,0,7);g.fill()}}
+ /* hängande guldmyntsskylt vid hörnet */
+ const sx=x+18,sy=wallTop+52,sw2=Math.sin(tm*1.6)*.06;
+ g.strokeStyle='#3a2a1e';g.lineWidth=4;g.beginPath();
+ g.moveTo(sx,sy-34);g.lineTo(sx-34,sy-34);g.stroke();
+ g.save();g.translate(sx-30,sy-34);g.rotate(sw2);
+ g.strokeStyle='#3a2a1e';g.lineWidth=2.5;
+ g.beginPath();g.moveTo(-12,0);g.lineTo(-12,14);g.moveTo(12,0);g.lineTo(12,14);g.stroke();
+ g.fillStyle='#d9a441';g.beginPath();g.arc(0,34,21,0,7);g.fill();
+ g.strokeStyle='#8a6a1a';g.lineWidth=3;g.beginPath();g.arc(0,34,21,0,7);g.stroke();
+ g.beginPath();g.arc(0,34,15,0,7);g.stroke();
+ g.fillStyle='#8a6a1a';g.font='800 19px Cinzel,serif';g.textAlign='center';
+ g.fillText('H',0,41);g.restore();
+ /* mässingsdörr med runt fönster, öppnas nära */
+ const dx=h.doorX-25,dw=50,dh=92,dy=base-dh,open=doorOpen(h);
+ g.fillStyle='#fff6e0';g.beginPath();g.moveTo(dx-6,base);g.lineTo(dx-6,dy+20);
+ g.quadraticCurveTo(h.doorX,dy-16,dx+dw+6,dy+20);g.lineTo(dx+dw+6,base);g.closePath();g.fill();
+ g.fillStyle='#120c06';g.beginPath();g.moveTo(dx,base);g.lineTo(dx,dy+20);
+ g.quadraticCurveTo(h.doorX,dy-10,dx+dw,dy+20);g.lineTo(dx+dw,base);g.closePath();g.fill();
+ if(open>.02){g.fillStyle='rgba(255,214,140,.6)';g.fillRect(dx+4,base-5,dw-8,4)}
+ const leafW=dw*Math.cos(open*.92),lift=Math.sin(open*.92)*16;
+ const dg=g.createLinearGradient(dx,dy,dx+leafW,base);
+ dg.addColorStop(0,'#7a4a24');dg.addColorStop(1,'#54300f');
+ g.fillStyle=dg;g.beginPath();
+ g.moveTo(dx,base);g.lineTo(dx,dy+18);
+ g.quadraticCurveTo(dx+leafW*.5,dy-6-lift*.4,dx+leafW,dy+18-lift);
+ g.lineTo(dx+leafW,base-lift*.35);g.closePath();g.fill();
+ g.strokeStyle='#d9a441';g.lineWidth=2.5;g.stroke();
+ g.save();g.beginPath();g.rect(dx,dy-10,leafW,base-dy+10);g.clip();
+ g.fillStyle=(typeof isNight==='function'&&isNight())?'#ffd98a':'#bfe0f2';
+ g.beginPath();g.arc(dx+leafW/2,dy+30-lift*.5,11,0,7);g.fill();
+ g.strokeStyle='#d9a441';g.lineWidth=3;g.beginPath();g.arc(dx+leafW/2,dy+30-lift*.5,11,0,7);g.stroke();
+ g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;
+ for(let k=1;k<4;k++){g.beginPath();g.moveTo(dx+k*leafW/4,dy+52);g.lineTo(dx+k*leafW/4,base-8);g.stroke()}
+ g.restore();
+ g.fillStyle='#ffd34d';g.beginPath();g.arc(dx+leafW-8,base-44-lift*.5,4,0,7);g.fill();
+ /* lyktor på båda sidor om dörren */
+ for(const lx of [dx-22,dx+dw+22]){
+  g.fillStyle='rgba(255,190,90,.42)';g.beginPath();
+  g.arc(lx,dy+30,25+Math.sin(tm*5+lx)*3,0,7);g.fill();
+  g.fillStyle='#2e2418';g.fillRect(lx-7,dy+18,14,22);
+  g.fillStyle='#ffd98a';g.fillRect(lx-4.5,dy+21,9,15);
+  g.fillStyle='#2e2418';g.beginPath();g.moveTo(lx-9,dy+18);g.lineTo(lx,dy+9);g.lineTo(lx+9,dy+18);g.fill()}
+ /* trappsteg + buskar */
+ g.fillStyle='#6a6a74';g.fillRect(dx-12,base, dw+24,7);
+ g.fillStyle='#7d7d88';g.fillRect(dx-7,base-6,dw+14,7);
+ for(let k=0;k<6;k++){const bx=x+22+k*(wd-44)/5;if(Math.abs(bx-h.doorX)<58)continue;
+  g.fillStyle=k%2?'#3f7034':'#4c7f3e';g.beginPath();
+  g.arc(bx,base-5,15,0,7);g.arc(bx+11,base-2,10,0,7);g.fill();
+  g.fillStyle='#e86a8a';g.beginPath();g.arc(bx-4,base-12,2.6,0,7);g.arc(bx+7,base-8,2.6,0,7);g.fill()}
+ g.restore()}
 {const _ve=v6Ents;v6Ents=function(ents,vis,tm){const r=_ve.apply(this,arguments);
  try{if(typeof Z!=='undefined'&&Z&&Z.hus)for(const h of Z.hus){
   const base=(h.y0+h.h)*T+8;
   if(!vis({x:(h.x0+h.w/2)*T,y:base},620))continue;
-  if(h.kind==='stad'||h.kind==='ghall'||h.kind==='hem')
+  if(h.kind==='handel')ents.push({y:base,d:()=>drawHandelFacade(h,tm)});
+  else if(h.kind==='stad'||h.kind==='ghall'||h.kind==='hem')
    ents.push({y:base,d:()=>drawStadFacade(h,tm)});
   else ents.push({y:base+1,d:()=>drawLindDoor(h,tm)});
   if((h.kind==='ghall'||h.kind==='hem')&&playerHouse()===h)
@@ -466,8 +661,8 @@ let privMsgT=0;
    syncHome(Z);
    /* folk vandrar inte in i hallen/hemmet */
    for(const n of Z.npcs||[]){
-    const nh=Z.hus.find(o=>(o.kind==='ghall'||o.kind==='hem')&&
-                         inRect(o,n.x,n.y));
+    const nh=Z.hus.find(o=>(o.kind==='ghall'||o.kind==='hem'||o.kind==='handel')&&
+                         inRect(o,n.x,n.y)&&n.k!=='husbo');
     if(nh){n.x=n.tx=nh.doorX;n.y=n.ty=(nh.y0+nh.h+1.2)*T;n.wait=2}}
    /* klanhallen kräver klan: utan klan stoppas man vid dörren
       (flygande över taket är inte inne) */

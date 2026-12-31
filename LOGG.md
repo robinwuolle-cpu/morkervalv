@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Litet handelshus i Kronstad för Alkemisten/Lärlingen Ivar/Juveleraren/Bankiren, egen design | js/hus.js, js/10-v11.js, version/index/test, LOGG/BREVLADA | 2026-12-31 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v720 · 2026-12-31 · Muse
+**Kategori:** Innehåll, Grafik 2D, UI
+**Ändringar:** Robin: "Gör ett litet hus där dessa är i" + "ny design på det huset, egen tydlig design inte standardhus". Alkemisten, Lärlingen Ivar, Juveleraren och Bankiren har flyttat från marknadsstånden in i Handelshuset, ett litet enterbart hus (9x7) söder om kanalen vid marknaden i Kronstad, enterbart i världen som andra hus. Egen design: brant grönt koppartak med rund takkupa, korsvirke, mörk stenbotten, tre bågade skyltfönster med markiser i alkemi-/juvel-/bankfärger med varor i, namnskylt, hängande guldmyntsskylt, mässingsdörr med runt fönster och lyktor. Inne: rutigt stengolv, tre diskar med kittel/hylla/utställning/valv/kista och Ivar som husbo med egna repliker. Stånden ute för de tre stationerna är borttagna; Smeden/Handlaren/Barberaren/Kocken står kvar på marknaden. Folk som hamnar inne flyttas ut framför dörren.
+**Att veta:** Testat headless mobil 844x390, inga pageerrors: huset byggs (9,27,9x7), stationerna alch/juvel/bank inne med rätt interact (Brygga hos alkemisten/Juveleraren/Öppna banken), Ivar inne som husbo, stånden ute borta, BFS väg in genom dörren, skärmbilder ute/inne granskade (mittfönstret flyttades upp över dörren efter första bilden). Riktig iPhone/multiplayer otestad.
+**Filer:** js/hus.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v719 · 2026-12-31 · Muse
 **Kategori:** Klan, Buggfix, Nätverk
