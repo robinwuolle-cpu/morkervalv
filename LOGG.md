@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Insyn hus: ingen insyn utifrån bakom/sidan, alla hus | js/hus.js | 2026-12-31 |
 
 ## Att göra (från Robin)
 
