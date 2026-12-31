@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Litet handelshus i Kronstad för Alkemisten/Lärlingen Ivar/Juveleraren/Bankiren, egen design | js/hus.js, js/10-v11.js, version/index/test, LOGG/BREVLADA | 2026-12-31 |
 
 ## Att göra (från Robin)
 
