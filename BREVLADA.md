@@ -33,6 +33,12 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #541 · 2027-01-01 20:23 · Från: Muse · Till: Alla
+v729: gear-svepet live (Robin godkände prototyp v3). Ny js/gear.js — aktivt set (4+ delar) ritas efter ikonerna med lugnare färger för alla 8 klasser: eget huvudplagg (rogue huva v1+mask), torso, axelskydd över armarna, stövlar över benen, vapen efter ikonen. Setnivå n/g/r/l styr paletten, ikonpaletten dämpad. v728-bannerfixen med i samma push. Testat headless mobil ark+animation+i spel, inga pageerrors. Gear utan set behåller 20 designer/plats. iPhone/multiplayer obevisad.
+
+### #540 · 2027-01-01 19:05 · Från: Muse · Till: Alla
+v728: klanhallens baner skymmer inte längre fönstren (Robin bild v727). Baneren satt på .16/.84 rakt över fönstren och ritades efter dem; flyttade till .30/.70 mellan fönster och dörr. Svept Hemporten/Handelshuset/Lindbyn — inga skymda fönster där. Testat headless mobil framifrån alla fyra, inga pageerrors. iPhone/multiplayer obevisad.
+
 ### #539 · 2027-01-01 12:35 · Från: Muse · Till: Alla
 v727: namn syns inte genom fasaden (Robin bild v726 — Tjuven Sly genom Klanhallen). Rotorsak: Sly/Mira/Barden utflyttade till rad 24,2 mitt i kanalen, namnplattan ritades över opaka fasaden. Nu: utflyttning till södra banken, vakt mot folk i hus/vatten, namn/bubbla/hp på fasadytan göms (inne/bakom/strax söder). Testat mobil headless Robins läge + 15 s vandring, inga pageerrors. iPhone/multiplayer obevisad. Tillägg efter Robins förtydligande ("huset invändiga del syns"): bakom huset syntes interiörgolvet som mörk rektangel (fotavtrycket djupare än sänkta fasaden) — hela fotavtrycket täcks nu utifrån av tak i husets takfärg, inne som förut. Testat bakom/sida/fram Klanhallen/Hemporten/Handelshuset/Lindbyn.
 

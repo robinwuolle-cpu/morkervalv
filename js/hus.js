@@ -398,7 +398,10 @@ function drawStadFacade(h,tm){
  if(h.kind==='ghall'){
   const gc=typeof hero!=='undefined'&&hero&&hero.guild?
    ['#b3122a','#2d4aa8','#3f8f4f','#d9a441','#7a3ab0'][hash(hero.guild.id)%5]:'#2d4aa8';
-  for(const bx of [x+wd*.16,x+wd*.84]){
+  /* Robin 2027-01-01 (bild v727): baneren satt på .16/.84 — rakt över
+     fönstren (.13 och .87-34, samma höjd) och skymde dem helt.
+     Nu mellan fönster och dörr, fönstren fria. */
+  for(const bx of [x+wd*.30,x+wd*.70]){
    g.fillStyle=gc;g.beginPath();g.moveTo(bx-13,wallTop+16);g.lineTo(bx+13,wallTop+16);
    g.lineTo(bx+13,wallTop+74);g.lineTo(bx,wallTop+62);g.lineTo(bx-13,wallTop+74);
    g.closePath();g.fill();g.strokeStyle='#d9a441';g.lineWidth=2;g.stroke();

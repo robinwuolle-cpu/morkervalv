@@ -10,13 +10,14 @@ const II_CACHE=new Map(),II_MAX=256;
 function iiHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function iiRnd(h){let x=h||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
 /* rarity-paletter: metall, mörk, tyg, accent, glöd */
+/* lugnare färger (Robin 2027-01-01, gear-svepet): samma material, dämpad accent/glöd */
 const II_PAL=[
- {m:'#9aa0a6',d:'#565b60',t:'#6a5138',a:'#c8c8c8',g:null},
- {m:'#8fae94',d:'#3f5a44',t:'#3a6a3a',a:'#3ade4a',g:null},
- {m:'#7fb6d8',d:'#2a5a7a',t:'#2a4a8a',a:'#38bdf8',g:'#38bdf855'},
- {m:'#b48ad8',d:'#5a2a7a',t:'#4a1a6a',a:'#b45cff',g:'#b45cff66'},
- {m:'#f2b04a',d:'#8a4a10',t:'#7a1a1a',a:'#ff8a1e',g:'#ff8a1e77'},
- {m:'#ff6a5a',d:'#7a0e0e',t:'#2a0a2a',a:'#ff3a3a',g:'#ff3a3a88'}];
+ {m:'#9aa0a6',d:'#565b60',t:'#6a5138',a:'#b8b8b8',g:null},
+ {m:'#8fae94',d:'#3f5a44',t:'#3a5a3a',a:'#5aa86a',g:null},
+ {m:'#7fa8c4',d:'#2e526e',t:'#2e466e',a:'#5a96bc',g:'#5a96bc44'},
+ {m:'#a884c4',d:'#52306e',t:'#42265c',a:'#9a6ec4',g:'#9a6ec455'},
+ {m:'#d8a04e',d:'#7d4a1c',t:'#6e2a24',a:'#d07c34',g:'#d07c3466'},
+ {m:'#d86a5e',d:'#6e1c1c',t:'#2c1a2c',a:'#c44a42',g:'#c44a4277'}];
 const II_SET={n:'#7dff6a',g:'#ff5a5a',r:'#c45cff',l:'#ffd34d'};
 const II_GEMC={rubin:'#ff3b5a',safir:'#3a7aff',smaragd:'#3fd07a',topas:'#ffcf3a'};
 /* namngivna föremål → eget motiv (Legendary, Odödlighetens mantel, rykte, Avgrund) */
