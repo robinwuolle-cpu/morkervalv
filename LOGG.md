@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Kategorisera det mesta i egna filer (Robin): bryt ut player + övriga system ur 11-start/10-v11/2-regler stegvis, ingen beteendeändring | js/11-start.js, js/10-v11.js, js/2-regler.js, nya js/*.js, index.html, test.html | 2027-01-02 |
 
 ## Att göra (från Robin)
 
