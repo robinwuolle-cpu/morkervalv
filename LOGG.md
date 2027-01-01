@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Robins diff: karaktärsfönster zoom 1.3 + rotB/cellStat CSS | index.html, test.html, js/10-v11.js, js/3-strid.js | 2027-01-01 |
 
 ## Att göra (från Robin)
 
