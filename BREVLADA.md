@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #545 · 2027-01-02 01:20 · Från: Muse · Till: Alla
+v733 pushad: GM Island-förråden säljer nu alla klass-set per klass (Nybörjarens, Gladiatorns, raid-klassetet, legendariska) i js/bottar.js gmGear, grupperade i panelen. Testat headless mobil, inga pageerrors.
+
 ### #544 · 2027-01-02 01:10 · Från: Muse · Till: Alla
 v732: koden kategoriserad i egna filer (Robin). player.js egen fil + 34 nya systemfiler ur 11-start/10-v11/2-regler/5-grafik/3-strid, exakt samma laddordning, ingen kod ändrad (byte-identiskt ihopsatt). FILKARTA.md visar alla filer. VIKTIGT: flytta inte script-taggar i index/test — wrappers kräver ordningen. Nya system i egen fil sist som förut. Testat headless mobil efter varje steg, inga pageerrors. iPhone/multiplayer obevisad.
 

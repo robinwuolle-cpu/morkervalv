@@ -15,12 +15,17 @@ const GMLV=()=>60;
 function gmGear(cls){const lv=GMLV(),out=[],w=(CLW[cls]||['Svärd'])[0];
  for(const s of SLOTS){if(s==='pet')continue;const b=s==='vapen'?w:SL[s][0];out.push(admMk(s,b,4,lv))}
  if(cls==='krigare'||cls==='paladin'){const sk=[admMk('skold','Tornsköld',4,lv,'Bastionen · tornsköld'),admMk('skold','Rundsköld',4,lv,'Ekovalvet · rundsköld'),admMk('skold','Drakfjällssköld',4,lv,'Gryningsmuren · drakfjällssköld'),admMk('skold','Riddarsköld',4,lv,'Ljusets vakt · riddarsköld'),admMk('skold','Spiksköld',4,lv,'Järnigeln · spiksköld'),admMk('skold','Skallsköld',4,lv,'Gravvaktarens sköld · skallsköld'),admMk('skold','Solsköld',4,lv,'Gryningens sol · solsköld'),admMk('skold','Drakfjällssköld',5,lv,'Odödlig drakfjällssköld')];out.unshift(...sk)}
- for(const s of SETSLOTS)out.push(mkSet('l',s,lv,cls));out.push(mkSet('l','vapen',lv,cls));out.push(mkImmortal());
+ /* Robin 2027-01-02: vendors på GM Island säljer de nya klass-itemsen —
+    alla setnivåer per klass (n/g/r/l), inte bara legendariska. */
+ for(const k of ['n','g','r','l'])for(const s of SETSLOTS)out.push(mkSet(k,s,lv,cls));
+ out.push(mkSet('l','vapen',lv,cls));out.push(mkImmortal());
  return out.map(it=>fixItem(it)||it)}
 for(const c of Object.keys(CL)){PANELS['gmv_'+c]=T2=>{T2.textContent=CL[c].n+'-förrådet';if(!isAdmin()){pnlB.append(Pp('Bara för admins.'));return}
- const items=gmGear(c);pnlB.append(Pp('Toppgrejer för '+CL[c].n+' på nivå '+GMLV()+'. Allt är gratis för admins.'+(c==='krigare'||c==='paladin'?' Sköldarna ligger först i listan.':'')+(hero.cls!==c?' Obs: du spelar '+CL[hero.cls].n+', så vissa föremål passar inte din klass.':''),'small'));
+ const items=gmGear(c);pnlB.append(Pp('Toppgrejer för '+CL[c].n+' på nivå '+GMLV()+', inklusive alla klass-set (Nybörjarens, Gladiatorns, '+setName('r',c)+' raid-set och legendariska). Allt är gratis för admins.'+(c==='krigare'||c==='paladin'?' Sköldarna ligger först i listan.':'')+(hero.cls!==c?' Obs: du spelar '+CL[hero.cls].n+', så vissa föremål passar inte din klass.':''),'small'));
  pnlB.append(el('div',{className:'row'},Bt('Utrusta allt direkt',()=>{const g2=gmGear(c);for(const it of g2){if(it.s==='skold'){if((hero.cls==='krigare'||hero.cls==='paladin')&&(!hero.eq.skold||it.r>hero.eq.skold.r))hero.eq.skold=it;continue}if(SLOTS.includes(it.s)&&!(it.set==='l'&&hero.eq[it.s]&&hero.eq[it.s].set==='l'))hero.eq[it.s]=it}recalc();LK=look();LKF=lkFull();P.hp=S.mhp;P.mp=S.mmp;dirty=1;msg('Fullt utrustad med toppgrejer');renderPnl()},'gold'),Bt('Fyll på drycker',()=>{hero.pots=Math.max(hero.pots,99);dirty=1;msg('99 drycker')})));
- pnlB.append(el('div',{className:'list'},...items.map(it=>{const row=LI(it.n,SLN[it.s]+' · nivå '+it.lv+' · '+RAR[it.r].n+(it.set?' · set':''),RAR[it.r].c);row.append(Bt('Ta',()=>{if(!bagAdd(it)){msg('Väskan är full');return}dirty=1;msg('La '+it.n+' i väskan');row.remove()}));return row})))}}
+ const GRP=[['l','Legendariska setet'],['r',setName('r',c)+' set (raid)'],['g','Gladiatorns set'],['n','Nybörjarens set'],[null,'Övriga toppgrejer']];
+ for(const [k,gn] of GRP){const gi=items.filter(it=>(it.set||null)===k);if(!gi.length)continue;
+  pnlB.append(H3(gn),el('div',{className:'list'},...gi.map(it=>{const row=LI(it.n,SLN[it.s]+' · nivå '+it.lv+' · '+RAR[it.r].n+(it.set?' · '+setName(it.set,c)+' set':''),RAR[it.r].c);row.append(Bt('Ta',()=>{if(!bagAdd(it)){msg('Väskan är full');return}dirty=1;msg('La '+it.n+' i väskan');row.remove()}));return row})))}}}
 /* ---------- botar ---------- */
 const BOTS=[];let botN=0;
 const BOTDEF={tank:{cls:'krigare',n:'Tank',lk:{h:'Hjälm',a:'Pansar',w:'Svärd',sh:1}},heal:{cls:'prast',n:'Healer',lk:{h:'Huva',a:'Klädnad',w:'Stav'}},dps:{cls:'magiker',n:'DPS',lk:{h:'Spetshatt',a:'Klädnad',w:'Stav'}}};

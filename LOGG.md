@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | GM Island-vendors säljer nya klass-items/set-delar (Robin) | js/bottar.js, js/10-v11.js, index.html, test.html, version.json | 2027-01-02 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v733 · 2027-01-02 · Muse · GM Island-vendors säljer nya klass-items/set-delar
+- **Ändringar:** Robin: "Kan du göra så vendors in gm Island säljer de nya klass item". Förråden per klass (gmGear i js/bottar.js) hade bara legendariska set-delar; nu finns alla setnivåer per klass: Nybörjarens, Gladiatorns, raid-klassetet (t.ex. Skuggvävarens för rogue) och legendariska, 5 delar vardera plus legendariskt vapen, grupperade med rubriker i panelen. Gratis för admins som förut, "Utrusta allt direkt" ger fortfarande legendariska setet.
+- **Att veta:** testat headless mobil 844×390, inga pageerrors: alla 9 klasser har n/g/r/l ×5 (+l-vapen), rogue-panelen visar 5 rubriker/31 rader, Ta på Skuggvävarens hjälm la den i väskan, utrusta-allt lämnade legendariskt set på. Riktig iPhone/multiplayer obevisad.
+- Filer: js/bottar.js, js/10-v11.js (BUILD 733), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 ### v732 · 2027-01-02 · Muse · Koden kategoriserad i egna filer (player + system)
 - **Ändringar:** Robin: "Kan du kategorisera det mesta?" + player egen fil. De fem stora filerna uppdelade mekaniskt i 35 nya systemfiler, exakt samma laddordning och ingen kod ändrad (ihopsatta delar byte-identiska med originalen, bara filhuvuden tillagda): 2-regler → player.js (hero/P/newHero/look), state.js, raid.js. 11-start (9241 rader) → lore, ljud, klass-effekter, arena, berattelse, dungeon, spelsystem, raid-bottar, nidhogg, lindbyn, patchnotes, kartor-chatt, natverk, magi-vagn. 10-v11 → figurer, inbjudningar, admin, raid-nidhogg, varldskarta, spellbok, kronstad, bottar, hjaltefigurer, atmosfar, raid-verktyg. 5-grafik → hjalteritning, monsterritning, ritloop. 3-strid → input, paneler, socialt, multiplayer. FILKARTA.md ny: karta över alla filer + regeln att laddordningen inte får ändras (wrappers). 43 → 78 js-filer; största kvar är valvmonster.js/demoner.js/boss-anim.js/lindbyn.js som redan är egna system.
 - **Att veta:** stegvis testat headless mobil 844×390 efter varje av de 5 stegen (boot, gästinloggning, skapa hjälte, Lindbyn, rörelse, paneler C/B/M, skärmbild), inga pageerrors; node --check på alla js-filer. Ingen beteendeändring avsedd. Riktig iPhone/multiplayer obevisad.
