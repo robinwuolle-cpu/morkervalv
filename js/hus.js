@@ -211,7 +211,7 @@ function drawInterior(h,tm){
  const ix=(h.x0+1)*T,iy=(h.y0+1)*T,iw=(h.w-2)*T,ih=(h.h-2)*T;
  const dead=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'&&LIND_STYLE[h.i]&&LIND_STYLE[h.i].dead;
  const wall=h.kind==='lind'&&typeof LIND_STYLE!=='undefined'?LIND_STYLE[h.i].wall:h.kind==='ghall'?'#d8dce8':h.kind==='hem'?'#f0ddba':h.kind==='handel'?'#2e3a3a':'#e8d3ac';
- g.save();
+ g.save();g.beginPath();g.rect(x0,y0-38,wd,ht+38);g.clip();
  /* bakvägg: puts + timmer, fönster med ljus, panel nertill */
  g.fillStyle=dead?'#8d877a':wall;g.fillRect(x0,y0-38,wd,T+44);
  g.fillStyle='rgba(107,74,46,.9)';g.fillRect(x0,y0-38,wd,7);g.fillRect(x0,iy-4,wd,6);
@@ -616,8 +616,26 @@ if(typeof stealthHiddenPeer==='function'){
 function husHidden(x,y){
  if(typeof Z==='undefined'||!Z||!Z.hus)return false;
  const h=husAt(Z,x,y);if(!h)return false;
- const mine=playerHouse();if(mine===h)return false;
- return husFade(h)>.5}
+ const mine=(typeof flying==='function'&&flying())?null:playerHouse();
+ if(mine===h)return false;
+ return true}
+/* Robin 2027-01-01 (bild v725): insidan syntes över taket bakom huset.
+   Interiörgolvet ritades redan bara inne, men möbler/NPC/stationer/
+   kistor/facklor är världsentiteter och stack upp över den lägre
+   fasaden. Allt som står inne i ett hus göms nu för den som inte själv
+   är inne i just det huset (flygande över taket räknas som ute). */
+const husWrap=(name,pt)=>{if(typeof window[name]!=='function')return;
+ const _f=window[name];window[name]=function(){const q=pt.apply(null,arguments);
+  if(q&&husHidden(q[0],q[1]))return;return _f.apply(this,arguments)}};
+husWrap('drawFurn',f=>[(f.x+(f.w||1)/2)*T,(f.y+.5)*T]);
+husWrap('drawStation',s=>[s.x,s.y]);
+husWrap('drawChest',c=>[c.x,c.y]);
+husWrap('drawTorch',t=>[t.x,t.y]);
+husWrap('drawHero',(x,y)=>[x,y]);
+husWrap('drawMob',m=>[m.x,m.y]);
+husWrap('drawPet',(k,x,y)=>[x,y]);
+husWrap('drawCp',(k,t,x,y)=>[x,y]);
+husWrap('drawVM',(ctx,sp,x,y)=>ctx===g?[x,y]:null);
 {const _tag=tag;tag=function(x,y,name,col,hp,font){
  if((!font||/1[12]px/.test(font))&&husHidden(x,y+92))return;
  return _tag.apply(this,arguments)}}

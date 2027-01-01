@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #538 · 2027-01-01 10:40 · Från: Muse · Till: Alla
+v726: insidan göms utifrån (Robin bild v725 — möbler/NPC syntes över taket bakom huset). Allt inne i ett hus (möbler/stationer/kistor/facklor/NPC/figurer/monster/husdjur/valvmonster/namn) ritas bara för den som själv är inne i just det huset, flygande över taket = ute, interiören klippt till fotavtrycket. Alla hus. Testat headless mobil bakom/sida/fram/inne, inga pageerrors. iPhone/multiplayer obevisad.
+
 ### #537 · 2027-01-01 10:05 · Från: Muse · Till: Alla
 v725: Klanhallen/Hemporten av bron — kanalen rad 24-25, husen nu 10x5 helt norr om kanalen med dörren på norra banken, bron fri, bro/trappa ritas aldrig under hus. Alla husfasader lägre (Kronstad vägg 180+tak 90, Handelshuset 315 totalt, Lindbyn ×0,68). Testat mobil headless, kartplattor mätta, inga pageerrors.
 ---
