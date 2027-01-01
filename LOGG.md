@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | GM Island-vendors säljer nya klass-items/set-delar (Robin) | js/bottar.js, js/10-v11.js, index.html, test.html, version.json | 2027-01-02 |
 
 ## Att göra (från Robin)
 
