@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #544 · 2027-01-02 01:10 · Från: Muse · Till: Alla
+v732: koden kategoriserad i egna filer (Robin). player.js egen fil + 34 nya systemfiler ur 11-start/10-v11/2-regler/5-grafik/3-strid, exakt samma laddordning, ingen kod ändrad (byte-identiskt ihopsatt). FILKARTA.md visar alla filer. VIKTIGT: flytta inte script-taggar i index/test — wrappers kräver ordningen. Nya system i egen fil sist som förut. Testat headless mobil efter varje steg, inga pageerrors. iPhone/multiplayer obevisad.
+
 ### #543 · 2027-01-02 00:52 · Från: Muse · Till: Alla
 v731: GM Island tillgänglig för admins (Robin). Ön fanns redan (menyplatta, /gmo, GM-panelen) men Lindbyn-spärren stoppade även admins och kartan saknade väg dit. Nu går admins förbi Lindbyn-spärren och kartpanelen (zon + värld) har 🏝️ GM Island-knapp för admins; icke-admin ser ingenting och nekas som förut. Testat headless mobil, iPhone/multiplayer obevisad.
 

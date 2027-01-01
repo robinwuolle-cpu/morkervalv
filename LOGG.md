@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Kategorisera det mesta i egna filer (Robin): bryt ut player + övriga system ur 11-start/10-v11/2-regler stegvis, ingen beteendeändring | js/11-start.js, js/10-v11.js, js/2-regler.js, nya js/*.js, index.html, test.html | 2027-01-02 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v732 · 2027-01-02 · Muse · Koden kategoriserad i egna filer (player + system)
+- **Ändringar:** Robin: "Kan du kategorisera det mesta?" + player egen fil. De fem stora filerna uppdelade mekaniskt i 35 nya systemfiler, exakt samma laddordning och ingen kod ändrad (ihopsatta delar byte-identiska med originalen, bara filhuvuden tillagda): 2-regler → player.js (hero/P/newHero/look), state.js, raid.js. 11-start (9241 rader) → lore, ljud, klass-effekter, arena, berattelse, dungeon, spelsystem, raid-bottar, nidhogg, lindbyn, patchnotes, kartor-chatt, natverk, magi-vagn. 10-v11 → figurer, inbjudningar, admin, raid-nidhogg, varldskarta, spellbok, kronstad, bottar, hjaltefigurer, atmosfar, raid-verktyg. 5-grafik → hjalteritning, monsterritning, ritloop. 3-strid → input, paneler, socialt, multiplayer. FILKARTA.md ny: karta över alla filer + regeln att laddordningen inte får ändras (wrappers). 43 → 78 js-filer; största kvar är valvmonster.js/demoner.js/boss-anim.js/lindbyn.js som redan är egna system.
+- **Att veta:** stegvis testat headless mobil 844×390 efter varje av de 5 stegen (boot, gästinloggning, skapa hjälte, Lindbyn, rörelse, paneler C/B/M, skärmbild), inga pageerrors; node --check på alla js-filer. Ingen beteendeändring avsedd. Riktig iPhone/multiplayer obevisad.
+- Filer: index.html, test.html, version.json, FILKARTA.md, LOGG.md, BREVLADA.md + js/2-regler.js, js/3-strid.js, js/5-grafik.js, js/10-v11.js, js/11-start.js och 35 nya js/*.js (se FILKARTA.md).
 ### v731 · 2027-01-02 · Muse · GM Island tillgänglig för admins
 - **Ändringar:** Robin: "Gör gm Island tillgänglig för admins". Ön (gmo, förråd per klass + Botmästaren) fanns redan med menyplatta, /gmo och GM-panelen, men Lindbyn-spärren stoppade även admins från att resa dit (återskapat headless: admin i Lindbyn stannade kvar), och på kartan fanns ingen väg dit. Nu: admins går förbi Lindbyn-spärren, och kartpanelen (zon- och världfliken) har en 🏝️ GM Island-knapp för admins. Icke-admin ser ingen knapp/platta och travel('gmo') nekas som förut.
 - **Att veta:** testat headless mobil 844×390, inga pageerrors (se test-731). Riktig iPhone/multiplayer obevisad; admin känns igen via Google-adressen i MV_ADMINS eller uid i meta/admins — gästinloggning är inte admin.
