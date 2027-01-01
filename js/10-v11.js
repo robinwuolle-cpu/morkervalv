@@ -174,7 +174,7 @@ PANELS.hsida=T2=>{T2.textContent='Hjältesidor';if(!db||!uid){pnlB.append(Pp('Hj
 const _kill11=kill;kill=function(m){if(m.dummy){m.hp=m.mhp;return}const was=m.dead;_kill11(m);if(!was&&m.dead&&hero)try{v11Kill(m)}catch(e){repErr(e.message,'v11Kill')}};
 function v11Kill(m){const x=X11(),cid=String(m.cid||'');if(m.el&&!m.rare&&!m.boss){const dc=dcGet();dc.el++}gqPend++;if(gqPend>=25)gqFlush();
  if(m.night&&Math.random()<.02){gainMat('orb',1);pop(m.x,m.y-50,'+1 orb','#ff8a1e')}
- if(cid.startsWith('raid2:b')&&lkRaid2(cid,m)){const q=cid==='raid2:b2';gainMat('orb',q?6:3);bagAdd(mkItem(hero.lvl+3,.99,hero.cls,undefined,true));cntAdd('raid2b');if(q){cntAdd('raid2q');const s=SETSLOTS[Math.random()*SETSLOTS.length|0];bagAdd(mkSet('l',s,hero.lvl,hero.cls));msg('Isdrottningen har fallit! +6 orbar, ett Legendary-föremål och en del av det legendariska setet')}else msg(m.rare+' har fallit! +3 orbar och ett Legendary-föremål');snd('lvl')}
+ if(cid.startsWith('raid2:b')&&lkRaid2(cid,m)){const q=cid==='raid2:b2';gainMat('orb',q?6:3);bagAdd(mkItem(hero.lvl+3,.99,hero.cls,undefined,true));cntAdd('raid2b');if(q){cntAdd('raid2q');bagAdd(mkSet('l',setSlotPick('l'),hero.lvl,hero.cls));msg('Isdrottningen har fallit! +6 orbar, ett Legendary-föremål och en del av det legendariska setet')}else{bagAdd(mkSet('r',setSlotPick('r'),hero.lvl,hero.cls));msg(m.rare+' har fallit! +3 orbar, ett Legendary-föremål och en set-del')};snd('lvl')}
  if(cid.endsWith(':secb')){gainMat('orb',3);bagAdd(mkItem(hero.lvl+2,.99,hero.cls,undefined,true));msg('Runväktaren är besegrad! +3 orbar och ett Legendary-föremål')}
  if(cid.startsWith('wev:')){wevMine++;wevPend++;if(m.boss){gainMat('orb',1);msg('Meteorjätten är besegrad! +1 orb')}}
  const h=x.hunt;if(h&&h.d===dayKey()&&!h.done&&m.rare===h.r){h.done=1;hero.gold+=hero.lvl*150;gainMat('orb',2);cntAdd('hunt');msg('Bossjakten är klar! +'+hero.lvl*150+' guld och 2 orbar')}dirty=1}
@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=729;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=730;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1494,7 +1494,7 @@ function n1Ok(m,topic,cd,perId,near){const q=peers.get(m.peer);if(!q||q.z!==Z.z|
  if(perId){const k=topic+':'+m.peer+':'+String(m.data&&m.data.id);if(N1T.has(k))return false;N1T.set(k,now)}
  if(cd){const k=topic+':'+m.peer;if(now-(N1T.get(k)||-1e9)<cd)return false;N1T.set(k,now)}return true}
 function drReward(){if(Z.z!=='drake')return;cntAdd('nid');hero.cnt.nid=(hero.cnt.nid||0);msg('Nidhögg har fallit!');bossFx(DM.x,DM.y,true);gainMat('orb',5);bpXp(80);hero.gold+=800;pop(P.x,P.y-90,'+5 legendariska orber · +800 guld','#ff8a1e');fxAdd({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});
- const ilv=Math.max(60,hero.lvl)+4,drops=[mkItem(ilv,.99,hero.cls,undefined,true),mkItem(ilv,.5,hero.cls,undefined,true),mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls)];if(Math.random()<.3)drops.push(mkPet('drake'));if(Math.random()<.15)drops.push(mkImmortal());
+ const ilv=Math.max(60,hero.lvl)+4,drops=[mkItem(ilv,.99,hero.cls,undefined,true),mkItem(ilv,.5,hero.cls,undefined,true),raidSetDrop('r',ilv)];if(Math.random()<.15)drops.push(raidSetDrop('l',ilv));if(Math.random()<.3)drops.push(mkPet('drake'));if(Math.random()<.15)drops.push(mkImmortal());
  for(const it of drops){const a=Math.random()*6.28;loot.push({x:DM.x+Math.cos(a)*70,y:DM.y+50+Math.sin(a)*40,k:'sak',it})}dirty=1;save()}
 
 /* ---------- koppling mot spelet ---------- */
@@ -1661,8 +1661,8 @@ function raTick(){if(!raOn&&room&&room.on){raOn=1;try{
 function raReward(k){const i=k.i,n=k.n,df=k.df,rb=RB[i];cntAdd('rboss');const ilv=Math.max(26,hero.lvl)+DIFF[df].ilv+6*(n-1);
  msg(rb.n+' har fallit!'+(n>1?' ('+n+' bossar samtidigt · starkare loot)':''));bossFx(RAM[i]?RAM[i].x:P.x,RAM[i]?RAM[i].y:P.y,true);
  const orbs=((i===3?2:1)+df)*n*n;gainMat('orb',orbs);bpXp(40*n);pop(P.x,P.y-90,'+'+orbs+' legendarisk'+(orbs>1?'a orber':' orb'),'#ff8a1e');fxAdd({k:'pillar',x:P.x,y:P.y,t:1.6,m:1.6});
- const boost=Math.min(.99,.35+df*.1+.15*(n-1)),drops=[];for(let j=0;j<n;j++)drops.push(mkItem(ilv,boost,hero.cls,undefined,true));if(Math.random()<.12)drops.push(mkSet('l',SLOTS[Math.random()*SLOTS.length|0],ilv,hero.cls));if(Math.random()<Math.min(1,.5*n))drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));
- if(i===3){hero.raids++;cntAdd('raids');if(df===1)cntAdd('raidH');if(df===2)cntAdd('raidM');const gd=250*(1+df)*n;hero.gold+=gd;pop(P.x,P.y-60,'+'+gd+' guld','#f2d04a');drops.push(mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));
+ const boost=Math.min(.99,.35+df*.1+.15*(n-1)),drops=[];for(let j=0;j<n;j++)drops.push(mkItem(ilv,boost,hero.cls,undefined,true));drops.push(raidSetDrop('r',ilv));if(Math.random()<[.1,.2,.35][df])drops.push(raidSetDrop('l',ilv));
+ if(i===3){hero.raids++;cntAdd('raids');if(df===1)cntAdd('raidH');if(df===2)cntAdd('raidM');const gd=250*(1+df)*n;hero.gold+=gd;pop(P.x,P.y-60,'+'+gd+' guld','#f2d04a');drops.push(raidSetDrop('r',ilv));
   if(Math.random()<.3*n)drops.push(mkPet(['drake','spokkatt','kraka'][Math.random()*3|0]));if(Math.random()<(.25+df*.1)*n){drops.push(mkImmortal());setTimeout(()=>msg('Odödlighetens mantel föll!'),2700)}storyProg('raid')}
  const bx=RAM[i]?RAM[i].x:P.x,by=RAM[i]?RAM[i].y:P.y;for(const it of drops){const a=Math.random()*6.28;loot.push({x:bx+Math.cos(a)*50,y:by+40+Math.sin(a)*30,k:'sak',it})}dirty=1;save()}
 raidUpdate=function(dt,now){if(!Z.rtorch)return;raTick();BM.dead=1;BM.mhp=1;
@@ -4336,7 +4336,7 @@ const DRFX={[DRP.ring]:[300,400],[DRP.cone]:[500,600],[DRP.ice]:[280,360],[DRP.p
 function drClaw(st){if(P.dead>0||!S)return;hrSrc='Brännande klor';try{const m=(HRD[hrDf()]||HRD[0]).dmg;gvHurt((myRole()==='tank'?100+Math.random()*50:180+Math.random()*70)*(1+.2*(st-1))*hrStkMul(st)*m*(DM.en?2.5:1))}finally{hrSrc=null}}
 function hrStkMul(n){const th=(HRD[hrDf()]||HRD[0]).stk;if(!th||n<th)return 1;return 2+(n-th)}
 {const _rw=drReward;drReward=function(){_rw();try{const df=hrDf();if(!df||Z.z!=='drake')return;cntAdd(df===2?'nidM':'nidH');const ilv=Math.max(60,hero.lvl)+4+df*8;
- const drops=[mkItem(ilv,.99,hero.cls,undefined,true)];if(df===2)drops.push(mkItem(ilv,.99,hero.cls,undefined,true),mkSet('r',SETSLOTS[Math.random()*5|0],ilv,hero.cls));gainMat('orb',df*3);hero.gold+=600*df;
+ const drops=[mkItem(ilv,.99,hero.cls,undefined,true)];if(df===1&&Math.random()<.25)drops.push(raidSetDrop('l',ilv));if(df===2)drops.push(mkItem(ilv,.99,hero.cls,undefined,true),raidSetDrop('r',ilv),raidSetDrop('l',ilv));gainMat('orb',df*3);hero.gold+=600*df;
  for(const it of drops){const a=Math.random()*6.28;loot.push({x:DM.x+Math.cos(a)*80,y:DM.y+60+Math.sin(a)*40,k:'sak',it})}msg((df===2?'Mytisk':'Heroisk')+' Nidhögg fälld · extra loot!');save()}catch(e){}}}
 TI.nidH={t:'Drakdräparen',c:'#7fd0ff',req:'Fäll Nidhögg på Heroisk',ok:h=>(h.cnt.nidH||0)>=1};
 TI.nidM={t:'Mytisk drakdräpare',c:'#ff7a3a',req:'Fäll Nidhögg på Mytisk',ok:h=>(h.cnt.nidM||0)>=1};

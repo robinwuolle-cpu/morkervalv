@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #542 · 2027-01-02 00:41 · Från: Muse · Till: Alla
+v730: set-delar droppar i raids (Robin). Fackelraiden: garanterad klassset-del per boss + extra hos Ärkedemonen, legendarisk del 10/20/35 % Normal/Heroisk/Mytisk. Nidhögg klassdel + 15 % legendarisk (Mytisk garanterad legendarisk + extra klassdel). Isdrottningens palats: klassdel från första bossarna, legendarisk från Isdrottningen. Saknad del prioriteras, meddelande när delen faller. Testat headless mobil, chanserna mätta 400 körningar/svårighet. iPhone/multiplayer obevisad.
+
 ### #541 · 2027-01-01 20:23 · Från: Muse · Till: Alla
 v729: gear-svepet live (Robin godkände prototyp v3). Ny js/gear.js — aktivt set (4+ delar) ritas efter ikonerna med lugnare färger för alla 8 klasser: eget huvudplagg (rogue huva v1+mask), torso, axelskydd över armarna, stövlar över benen, vapen efter ikonen. Setnivå n/g/r/l styr paletten, ikonpaletten dämpad. v728-bannerfixen med i samma push. Testat headless mobil ark+animation+i spel, inga pageerrors. Gear utan set behåller 20 designer/plats. iPhone/multiplayer obevisad.
 

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Set-items droppar i raids (Robin) | js/2-regler.js, js/10-v11.js | 2027-01-02 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v730 · 2027-01-02 · Muse · Set-delar droppar i raids
+- **Ändringar:** Robin: "Jag vill att dom droppar i raids" (set-gearet från v729). Förut: fackelraiden 50 % klassset-del per boss + garanterad hos Ärkedemonen, 12 % legendarisk; Nidhögg garanterad klassdel; Isdrottningen legendarisk del. Nu garanterat: varje fackelraidboss släpper en klassset-del (r, t.ex. Skuggvävarens för rogue) och Ärkedemonen en extra; legendarisk set-del (l) 10 % Normal / 20 % Heroisk / 35 % Mytisk per boss. Nidhögg: klassdel garanterad + 15 % legendarisk, Heroisk +25 % legendarisk, Mytisk extra klassdel + garanterad legendarisk. Isdrottningens palats: första bossarna klassdel, Isdrottningen legendarisk del som förut. Saknad del prioriteras (setSlotPick kollar utrustat+väska+bank) så setet går att komplettera; meddelande "Set-del föll: …" när delen landar vid bossen. Veckolåset per boss gäller som förut.
+- **Att veta:** testat headless mobil 844×390, inga pageerrors: saknad-del-val 50/50 stövlar, 400 körningar per svårighet gav min 1 klassdel/boss och legendarisk 10/21/33 % (mål 10/20/35), Ärkedemonen Mytisk släppte 2 klassdelar + legendarisk. Riktig iPhone/multiplayer obevisad.
+- Filer: js/2-regler.js, js/10-v11.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 ### v729 · 2027-01-01 · Muse · Gear-svep: buren utrustning efter ikonerna, lugnare färger, alla klasser
 - **Ändringar:** Robin godkände prototyp v3 (rogue huva v1 + mask + Skuggvävarens set) och beställde svepet föremål för föremål. Ny js/gear.js: när ett set är aktivt (4+ delar, lk.set) ritas alla 8 klasser efter ikonerna med lugnare färger — eget huvudplagg (krigare hornjälm, paladin vingjälm/solkam, rogue huva v1+mask, dh horn+ögonbindel, jagare huva+löv, magiker spetshatt, warlock huva+benkrona, druid hornkrona), torso (plåt/läder/kåpa), axelskydd ÖVER armarna med klassornament, stövlar ÖVER benen, mantel och vapen efter ikonen (svärd/yxa/klubba/dolk/båge/stav/glaiv, originalvapnet döljs). Setnivå styr paletten: n dämpat brunt, g vinrött/guld, r klassens eget, l ljusare trim + ädelsten. Ikonpaletten II_PAL dämpad (accent/glöd) i itemikoner.js. v728-bannerfixen följer med i samma push (claim e35b9664).
 - **Att veta:** testat headless mobil 844×390, inga pageerrors: ark alla 8 klasser fram/sida/bak/gång/attack + setnivåer n/g/r/l + ikoner, animation rotation+attack (rogue/krigare/jagare/magiker), i spelet i Lindbyn med rogue-set (huva+mask syns, Nyheter v729). Ärlig gräns: svepet gäller aktivt set; gear utan set behåller sina 20 designer per plats. Riktig iPhone/multiplayer obevisad.
