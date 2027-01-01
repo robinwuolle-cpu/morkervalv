@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Set-items droppar i raids (Robin) | js/2-regler.js, js/10-v11.js | 2027-01-02 |
 
 ## Att göra (från Robin)
 
