@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Hus av bron + lägre husfasader alla hus (Robin 2027-01-01) | js/hus.js, js/11-start.js | 2027-01-01 |
 
 ## Att göra (från Robin)
 
