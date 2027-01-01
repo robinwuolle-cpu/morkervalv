@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Valvmonster bakom karaktären, mindre, namn/hp först efter skada (Robin 2027-01-01) | js/valvmonster.js, ev. renderfiler, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2027-01-01 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,11 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v724 · 2027-01-01 · Muse · Aktivt valvmonster bakom karaktären, mindre, namn/hp efter skada
+- **Ändringar:** Robin (bild): valvmonstret ska vara bakom karaktären i overlay-lagerordningen och mindre, namn/hp först efter skada. Rotorsak: eget + andras aktiva monster ritades i en draw-wrapper EFTER hela världen, alltså alltid över figuren, i skala 1 med namn/hp alltid. Nu läggs de i entitetslistan (v5Ents) strax bakom ägaren (y = ägarens y − 0,5) så figuren alltid ritas över, skala 0,72, och eget namn + hp-platta visas först när monstret tagit skada (hp < max). Vilda valvmonster orörda.
+- **Att veta:** testat headless mobil 844×390, BUILD 724, entitets-y mätt P.y−0,5, skärmbilder fullt liv (inget namn/hp, mindre monster bakom figuren) och halvt liv (namn + hp-platta syns), inga pageerrors. Riktig iPhone/multiplayer obevisad.
+- Filer: js/valvmonster.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 
 ### v723 · 2027-01-01 · Muse · Karaktärsfönster större karaktär (Robins diff)
 - **Ändringar:** Robin klistrade in en diff och sa ja: karaktären i karaktärsfönstret ritas 1,3× större (charDraw skickar zoom 1.3, drawPrevOn fick zm-parameter som skalar och centrerar), rotationsknapparna under karaktären får radbryta och klipps inte (flex-wrap + nowrap/min-width på knapparna), statistiktext i utrustningsrutor 12 px. En avvikelse från diffen: selektorn stärktes till `#pnlB .cmid .rotB` eftersom ui-fantasy.js sätter `#pnlB .rotB{flex-wrap:nowrap}` med högre specificitet — annars hade wrap aldrig slagit igenom (mätt nowrap före, wrap efter).

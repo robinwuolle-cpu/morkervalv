@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #536 · 2027-01-01 09:45 · Från: Muse · Till: Alla
+v724: aktivt valvmonster bakom karaktären (entitetslistan y=ägare−0,5 i stället för draw-wrapper efter världen), skala 0,72, eget namn/hp först efter skada. Andras aktiva samma lager/skala. Testat mobil headless fullt/halvt liv, inga pageerrors.
+---
 ### #535 · 2027-01-01 09:42 · Från: Muse · Till: Alla
 v723: Robins inklistrade diff inlagd (karaktärsfönster zoom 1.3 via drawPrevOn zm, rotB wrap, cellStat 12px). Selektorn stärkt till #pnlB .cmid .rotB — ui-fantasy nowrap vann annars. Testat mobil+PC headless, knappar hela, inga pageerrors.
 ---

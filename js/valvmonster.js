@@ -1966,32 +1966,40 @@ function vmTick(dt,now){
  if(VM.evoT>=5){VM.evoT=0;const em=activeMon();
   if(em&&em.hp>0)tryEvolve(em)}}
 /* ---------- ritning: egen + andras aktiva + fångstring ---------- */
-const _drawV=draw;
-draw=function(now){_drawV(now);
- try{if(!hero||!Z)return;const tm=now/1000;
-  g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);g.translate(-camX,-camY);
-  /* andras valvmonster följer sin ägare */
+/* Robin 2027-01-01: aktivt valvmonster bakom karaktären i lager-
+   ordningen (entitetslistan, strax bakom ägaren — aldrig overlay
+   över figuren), mindre (0,72), namn + hp först efter skada. */
+const VM_SCALE=.72;
+const _v5EntsV=v5Ents;
+v5Ents=function(ents,vis,tm){_v5EntsV(ents,vis,tm);
+ try{if(!hero||!Z)return;
   for(const q of peers.values()){
    if(q.z!==Z.z||!q.lk||!q.lk.vmon)continue;
    const id=q.lk.vmon[0]|0;if(id<1||id>151)continue;
    const tx=q.x-Math.cos(q.f||0)*46,ty=q.y+20;
    if(q._vmx==null||Math.hypot(tx-q._vmx,ty-q._vmy)>720){q._vmx=tx;q._vmy=ty}
    const k=Math.min(1,.09);q._vmx+=(tx-q._vmx)*k;q._vmy+=(ty-q._vmy)*k;
-   const mv=Math.hypot(tx-q._vmx,ty-q._vmy)>4;
-   drawVM(g,spOf(id),q._vmx,q._vmy,q.f||0,1,tm,{walk:mv,ph:id,astral:q.lk.vmon[2]})}
+   const mv=Math.hypot(tx-q._vmx,ty-q._vmy)>4,px=q._vmx,py=q._vmy,pf=q.f||0,pa=q.lk.vmon[2];
+   ents.push({y:q.y-.5,d:()=>drawVM(g,spOf(id),px,py,pf,VM_SCALE,tm,{walk:mv,ph:id,astral:pa})})}
   const mon=activeMon(),o=VM.own;
-  if(mon&&o&&mon.hp>0){const sp=spOf(mon.id),st=statsMon(mon);
-   if(regOfMon(mon)){g.strokeStyle=mon.astral?'#ffe9a0':sp.c2;g.globalAlpha=.55+.3*Math.sin(tm*4);g.lineWidth=2.4;
-    g.beginPath();g.ellipse(o.x,o.y+2,sp.r+9,(sp.r+9)*.42,0,0,7);g.stroke();g.globalAlpha=1}
-   drawVM(g,sp,o.x,o.y,o.face,1,tm,{walk:o.walk,hit:o.hit>0,lunge:o.lunge,ph:mon.id,astral:mon.astral});
-   /* namn + hp-platta */
-   const w=54,top=o.y-sp.r*2.1-16;
-   g.fillStyle='#000c';g.fillRect(o.x-w/2-1,top-1,w+2,7);
-   g.fillStyle='#7ad46a';g.fillRect(o.x-w/2,top,w*Math.max(0,mon.hp/st.mhp),5);
-   g.font='700 11px "Alegreya Sans",sans-serif';g.textAlign='center';
-   g.lineWidth=3;g.strokeStyle='#000';
-   const s=(mon.astral?'✦ ':'')+dispNameMon(mon)+' '+mon.lv;g.strokeText(s,o.x,top-5);
-   g.fillStyle='#d8f4c8';g.fillText(s,o.x,top-5)}
+  if(mon&&o&&mon.hp>0&&P.dead<=0){
+   ents.push({y:P.y-.5,d:()=>{const sp=spOf(mon.id),st=statsMon(mon);
+    if(regOfMon(mon)){g.strokeStyle=mon.astral?'#ffe9a0':sp.c2;g.globalAlpha=.55+.3*Math.sin(tm*4);g.lineWidth=2.4;
+     g.beginPath();g.ellipse(o.x,o.y+2,(sp.r+9)*VM_SCALE,(sp.r+9)*VM_SCALE*.42,0,0,7);g.stroke();g.globalAlpha=1}
+    drawVM(g,sp,o.x,o.y,o.face,VM_SCALE,tm,{walk:o.walk,hit:o.hit>0,lunge:o.lunge,ph:mon.id,astral:mon.astral});
+    /* namn + hp-platta först när monstret tagit skada */
+    if(mon.hp<st.mhp){const w=54,top=o.y-sp.r*2.1*VM_SCALE-16;
+     g.fillStyle='#000c';g.fillRect(o.x-w/2-1,top-1,w+2,7);
+     g.fillStyle='#7ad46a';g.fillRect(o.x-w/2,top,w*Math.max(0,mon.hp/st.mhp),5);
+     g.font='700 11px "Alegreya Sans",sans-serif';g.textAlign='center';
+     g.lineWidth=3;g.strokeStyle='#000';
+     const s2=(mon.astral?'✦ ':'')+dispNameMon(mon)+' '+mon.lv;g.strokeText(s2,o.x,top-5);
+     g.fillStyle='#d8f4c8';g.fillText(s2,o.x,top-5)}}})}
+ }catch(e){VM.err=String(e&&e.stack||e)}};
+const _drawV=draw;
+draw=function(now){_drawV(now);
+ try{if(!hero||!Z)return;const tm=now/1000;
+  g.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,0,0);g.translate(-camX,-camY);
   /* Fas 5 världshändelse: partiklar i världen runt spelaren (tak 20) */
   if(VM.event&&VM.event.z===Z.z&&P.dead<=0){
    const t=VEV[VM.event.k];g.fillStyle=t.c;
