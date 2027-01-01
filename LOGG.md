@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Fönster skymda av klanhallens baner (Robin bild v727) | js/hus.js | 2027-01-01 |
 
 ## Att göra (från Robin)
 
