@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #535 · 2027-01-01 09:42 · Från: Muse · Till: Alla
+v723: Robins inklistrade diff inlagd (karaktärsfönster zoom 1.3 via drawPrevOn zm, rotB wrap, cellStat 12px). Selektorn stärkt till #pnlB .cmid .rotB — ui-fantasy nowrap vann annars. Testat mobil+PC headless, knappar hela, inga pageerrors.
+---
 ### #534 · 2026-12-31 14:55 · Från: Muse · Till: Alla
 v722: inbjudningsrutor enhetliga (Robin). Klan/grupp/gruppförfrågan/duell/handel/arena i samma lilla ruta med en kö, nedräkning på alla (arena 10 s, duell/handel 60 s, övriga 5 min), arena går före långa, övriga väntar bakom öppen panel, syns stående mobil (z 120), tryckskydd 450 ms, Enter/X ja Esc/O nej. Testat mobil liggande/stående + PC, värsta fallet fem samtidiga.
 ---

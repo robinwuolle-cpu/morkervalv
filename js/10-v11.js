@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=722;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=723;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1038,7 +1038,7 @@ const _hurtPC=hurtP;hurtP=function(d,pvp,src){const r=_hurtPC.apply(this,argumen
 const _v11StCh=v11St;v11St=function(o){_v11StCh(o);if(!hero)return;const cap=wskCap(),w=Math.min(1,wskGet(curWb())/cap),dsk=Math.min(1,(X11().dsk||1)/cap);o.dmg*=1+.05*w;o.dodge=Math.min(.45,(o.dodge||0)+.02*dsk);o.wsk=w;o.dskR=dsk};
 let charTab='char',charF=Math.PI/2,charDrag=null;
 function charLook(){const o=Object.assign({},typeof LKF==='object'&&LKF?LKF:look());delete o.mo;delete o.gx;delete o.em;delete o.rl;delete o.sk;delete o.st;delete o.au;o.ap=hero.app;return o}
-function charDraw(){const c=$('#charCv');if(!c||!hero)return;drawPrevOn(c,hero.cls,hero.race,charLook(),charF)}
+function charDraw(){const c=$('#charCv');if(!c||!hero)return;drawPrevOn(c,hero.cls,hero.race,charLook(),charF,1.3)}
 setInterval(()=>{if(pnlK==='char'&&charTab==='char')charDraw()},50);
 function ilvlAvg(){let s=0,n=0;for(const k of SLOTS){const it=hero.eq[k];if(it){s+=it.lv+(it.up||0)*2;n++}}return n?Math.round(s/SLOTS.length*10)/10:0}
 const pct=v=>(Math.round(v*1000)/10)+' %';

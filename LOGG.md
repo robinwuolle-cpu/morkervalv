@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Robins diff: karaktärsfönster zoom 1.3 + rotB/cellStat CSS | index.html, test.html, js/10-v11.js, js/3-strid.js | 2027-01-01 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,11 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v723 · 2027-01-01 · Muse · Karaktärsfönster större karaktär (Robins diff)
+- **Ändringar:** Robin klistrade in en diff och sa ja: karaktären i karaktärsfönstret ritas 1,3× större (charDraw skickar zoom 1.3, drawPrevOn fick zm-parameter som skalar och centrerar), rotationsknapparna under karaktären får radbryta och klipps inte (flex-wrap + nowrap/min-width på knapparna), statistiktext i utrustningsrutor 12 px. En avvikelse från diffen: selektorn stärktes till `#pnlB .cmid .rotB` eftersom ui-fantasy.js sätter `#pnlB .rotB{flex-wrap:nowrap}` med högre specificitet — annars hade wrap aldrig slagit igenom (mätt nowrap före, wrap efter).
+- **Att veta:** testat headless mobil 844×390 + PC 1280×800, karaktärsfönstret öppet: BUILD 723, karaktären syns större och centrerad, knapparna ⟲/Framifrån/⟳ hela utan klippning, panelen inom skärmen, inga pageerrors. cellStat är display:none i panelen via ui-fantasy, så 12px-regeln syns först om den visas igen. Riktig iPhone obevisad.
+- Filer: index.html, test.html, js/10-v11.js, js/3-strid.js, version.json, LOGG.md, BREVLADA.md.
 
 ### v722 · 2026-12-31 · Muse · Inbjudningsrutor enhetliga med kö och nedräkning
 - **Ändringar:** Robin: klaninbjudan ska matcha de andra + se över alla rutor och fatta vettigt beslut. Alla sex (grupp, gruppförfrågan, duell, handel, klan, arena 1 mot 1) går nu genom EN kö i samma lilla ruta (340 px, samma stil/position, knappar 44 px) i stället för klanens helskärmspanel och arenans egen ruta. Nedräkning (stapel + tid) på alla: arena 10 s, duell/handel 60 s, grupp/gruppförfrågan/klan 5 min (klan och gruppförfrågan fick utgångstid, gick förut aldrig ut). Tidigast utgång visas först, "+N till i kö" i rutan, arena får gå före långa inbjudningar och öppen stor panel, övriga väntar bakom öppen panel och visas när den stängs. Rutan ligger över stående-mobil-chatten (z 120) så inbjudningar syns även stående. Tryckskydd 450 ms så ett stridstryck inte accepterar av misstag. Enter/X = ja, Esc/O = nej (PC/handkontroll). Utgångna rutor stängs själva med meddelande. PvE-arenarutan fick samma stil. Avböj/acceptera utan uppkoppling kraschar inte längre.

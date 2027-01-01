@@ -751,7 +751,7 @@ function pVendor(T2){T2.textContent='Handlaren';
  pnlB.append(H3('Husdjur'),LI('Flygande lykta','Lyser upp mörkret runt dig','',Bt('500 guld',()=>{if(hero.gold<500)return;if(!bagAdd(mkPet('lykta'))){msg('Väskan är full');return}hero.gold-=500;msg('Lyktan ligger i väskan');dirty=1;renderPnl()},'gold',hero.gold<500)))}
 PANELS.vendor=pVendor;
 let barbAp=null;
-function drawPrevOn(c2,cls2,race2,lk,pf){const pc=c2.getContext('2d'),old=g,K=2.25*c2.width/240;g=pc;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,c2.width,c2.height);pc.setTransform(K,0,0,K,0,0);try{drawHero(53,86,cls2,race2,lk,pf==null?Math.PI/2:pf,0,0,0,0,false,performance.now()/1000)}finally{g=old}}
+function drawPrevOn(c2,cls2,race2,lk,pf,zm){const pc=c2.getContext('2d'),old=g,z=zm||1,K=2.25*c2.width/240*z;g=pc;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,c2.width,c2.height);pc.setTransform(K,0,0,K,53*K*(1/z-1),93*K*(1/z-1));try{drawHero(53,86,cls2,race2,lk,pf==null?Math.PI/2:pf,0,0,0,0,false,performance.now()/1000)}finally{g=old}}
 function bagDraw(){const c=$('#bagCv');if(!c||!hero)return;try{drawPrevOn(c,hero.cls,hero.race,charLook(),bagF)}catch(e){}}
 function setGen(ap,j){ap[9]=j;if(j===1){ap[2]=0;if(!ap[0]||ap[0]===4)ap[0]=1}}
 function genButtons(ap,onCh){return el('div',{className:'tabs'},...GEN.map((v,j)=>{const b=el('button',{type:'button',textContent:v,on:()=>{setGen(ap,j);onCh()}});b.setAttribute('aria-pressed',String((ap[9]|0)===j));return b}))}
