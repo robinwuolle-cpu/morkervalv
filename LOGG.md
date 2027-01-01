@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Insida/namn syns fortfarande genom fasaden (Robin bild v726, Tjuven Sly) — rotorsak + fix | js/hus.js | 2027-01-01 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v727 · 2027-01-01 · Muse · Husets insida syns inte utifrån, namn inte genom fasaden
+- **Ändringar:** Robin (bild v726): "Syns fortfarande" — Tjuven Slys namn + figur genom Klanhallens fasad, NPC bakom huset. Rotorsak återskapad headless i Robins läge (mellan Klanhallen/Hemporten): Sly/Mira/Barden hade hemmapunkt inne i de nya husen och utflyttningen landade på rad 24,2 — mitt i kanalen söder om husen. Figuren stod i vattnet och namnplattan (ritas efter entiteterna, bara insidan kollades) hamnade rakt över den opaka fasaden; samma för Vakt Torvald. Fix: utflyttning till öppen mark söder om huset (södra banken rad 26,2, aldrig norra bankremsan/kanalen), vandringsradie kapad så de inte går tillbaka in; vakt varje frame — folk inne i något hus (Kronstad + Lindbyn) eller i vattnet flyttas ut/tillbaka åt hemmets håll, hemmapunkt i vatten flyttas med; namnplatta/pratbubbla/hp-bar vars punkt ligger på fasadytan (inne, bakom eller strax söder om huset) göms tills personen är nedanför fasaden eller man själv är inne. Robin förtydligade: "Det jag menar är att huset invändiga del syns" — bakom huset syntes interiörens golv/väggar som mörk rektangel, för fotavtrycket är djupare än den sänkta fasaden (v725) och markfasen ritade insidans golvrutor norr om fasaden. Nu täcks hela fotavtrycket utifrån av tak i husets takfärg (golvfasen, under figurer; flygande över taket = ute), inne ritas interiören som förut. Gäller alla hus Kronstad + Lindbyn.
+- **Att veta:** testat headless mobil 844×390, inga pageerrors: Robins läge återskapat före (Sly-namn över fasaden) och rent efter; Sly/Mira/Barden på södra banken 26,2, 15 s vandring utan någon i hus/vatten; namnprober inne/bakom/kanal=gömd, södra banken/gapet=synlig; inne i Handelshuset syns namn som förut; bakom/sida/fram Klanhallen, Hemporten, Handelshuset och Lindbyn: ingen interiör, tak över fotavtrycket. Riktig iPhone/multiplayer obevisad.
+- Filer: js/hus.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 ### v726 · 2027-01-01 · Muse · Insidan göms utifrån, inget över taket
 - **Ändringar:** Robin (bild v725): "Nu blir det såhär. Och jag förstår varför husen blev så höga. Men skulle man kunna gömma insidan när man är på utsidan?" Rotorsak: interiörgolvet ritades redan bara inne (v721), men möbler/NPC/stationer/kistor/facklor är världsentiteter — med lägre fasader (v725) stack de upp över taket bakom/på sidan av huset. Nu göms allt som står inne i ett hus (möbler, stationer, kistor, facklor, NPC/figurer, monster, husdjur, valvmonster, namnplattor/pratbubblor) för den som inte själv är inne i just det huset; flygande över taket räknas som ute. Interiören klipps dessutom till husets fotavtryck. Gäller alla hus: Handelshuset, Klanhallen, Hemporten, Kronstads hus, Lindbyns 8 hus.
 - **Att veta:** testat headless mobil 844×390, inga pageerrors: bakom Handelshuset, på sidan, framsidan och bakom Klanhallen syns ingen interiör/NPC/möbel över taket; inne i Handelshuset syns Alkemisten/Ivar/Bankiren/diskarna som förut. Riktig iPhone/multiplayer obevisad.

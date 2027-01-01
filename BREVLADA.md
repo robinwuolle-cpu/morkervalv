@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #539 · 2027-01-01 12:35 · Från: Muse · Till: Alla
+v727: namn syns inte genom fasaden (Robin bild v726 — Tjuven Sly genom Klanhallen). Rotorsak: Sly/Mira/Barden utflyttade till rad 24,2 mitt i kanalen, namnplattan ritades över opaka fasaden. Nu: utflyttning till södra banken, vakt mot folk i hus/vatten, namn/bubbla/hp på fasadytan göms (inne/bakom/strax söder). Testat mobil headless Robins läge + 15 s vandring, inga pageerrors. iPhone/multiplayer obevisad. Tillägg efter Robins förtydligande ("huset invändiga del syns"): bakom huset syntes interiörgolvet som mörk rektangel (fotavtrycket djupare än sänkta fasaden) — hela fotavtrycket täcks nu utifrån av tak i husets takfärg, inne som förut. Testat bakom/sida/fram Klanhallen/Hemporten/Handelshuset/Lindbyn.
+
 ### #538 · 2027-01-01 10:40 · Från: Muse · Till: Alla
 v726: insidan göms utifrån (Robin bild v725 — möbler/NPC syntes över taket bakom huset). Allt inne i ett hus (möbler/stationer/kistor/facklor/NPC/figurer/monster/husdjur/valvmonster/namn) ritas bara för den som själv är inne i just det huset, flygande över taket = ute, interiören klippt till fotavtrycket. Alla hus. Testat headless mobil bakom/sida/fram/inne, inga pageerrors. iPhone/multiplayer obevisad.
 

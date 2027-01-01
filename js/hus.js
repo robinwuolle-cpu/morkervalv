@@ -151,6 +151,19 @@ function syncHome(Zn){
   Zn.furn.push({k,x:h.x0+1+lx,y:h.y0+1+ly,w,_priv:'hem'});
   if(!NOCOLL.includes(k))for(let j=0;j<w;j++){
    const t=(h.y0+1+ly)*Zn.N+h.x0+1+lx+j;Zn.fb.add(t);Zn._hemFb.push(t)}}}
+/* öppen mark söder om huset: första raden söderut som varken är vatten
+   (kanalen rad 24-25), vägg eller inne i ett annat hus */
+function husOutSpot(Zn,h,rel){
+ const x=h.doorX-70+((rel||0)%3)*70;
+ for(let dy=.7;dy<8;dy+=.5){const y=(h.y0+h.h+dy)*T;
+  const tx=x/T|0,ty=y/T|0;
+  /* inte norra bankremsan mellan fasad och kanal (vatten direkt söderut) */
+  if(Zn.M[ty*Zn.N+tx]===0&&Zn.M[(ty+1)*Zn.N+tx]!==3&&!husAt(Zn,x,y))return{x,y}}
+ return{x,y:(h.y0+h.h+.7)*T}}
+function husRelocate(Zn,n,h,rel){
+ const s=husOutSpot(Zn,h,rel);
+ n.x=n.hx=n.tx=s.x;n.y=n.hy=n.ty=s.y;n.wait=2;
+ if(n.rad>1.4*T)n.rad=1.4*T} /* vandra inte tillbaka in i huset/kanalen */
 function husBuild(Zn){
  if(!Zn||Zn.husDone)return Zn;
  if(Zn.z==='lindbyn'&&typeof LIND_HOUSES!=='undefined'){
@@ -184,13 +197,16 @@ function husBuild(Zn){
    Zn.npcs.push(iv);
    Zn.labels.push({x:(h.x0+h.w/2)*T,y:h.y0*T-26,t:'Handelshuset'});
    Zn.hus.push(h)}
-  /* folk vars hemmapunkt hamnat inne i de nya husen (Saga/Mira/Barden)
-     flyttas ut framför dörren i stället för att bo i någons hall/hem */
+  /* folk vars hemmapunkt hamnat inne i de nya husen (Sly/Mira/Barden)
+     flyttas ut på öppen mark söder om huset i stället för att bo i
+     någons hall/hem. Robin 2027-01-01 (bild v726): förra utflyttningen
+     landade på (y0+h+1,2) = rad 24,2, mitt i kanalen söder om
+     Klanhallen/Hemporten — Tjuven Sly stod i vattnet med namnplattan
+     ritad över fasaden, så insidan såg ut att synas fortfarande. */
   let rel=0;
   for(const n of Zn.npcs||[]){
    const h=Zn.hus.find(o=>(o.kind==='ghall'||o.kind==='hem'||o.kind==='handel')&&inRect(o,n.x,n.y)&&n.k!=='husbo');
-   if(h){n.x=n.hx=n.tx=h.doorX-70+(rel++%3)*70;
-         n.y=n.hy=n.ty=(h.y0+h.h+1.2)*T}}
+   if(h)husRelocate(Zn,n,h,rel++)}
   syncHome(Zn);
  }
  return Zn}
@@ -250,9 +266,33 @@ function drawInterior(h,tm){
    g.fillStyle=gr;g.beginPath();g.ellipse(fx,iy+ih*.45,iw*.42,ih*.4,-.3,0,7);g.fill()}
   g.globalCompositeOperation='source-over'}
  g.restore()}
+/* Robin 2027-01-01: "Det jag menar är att huset invändiga del syns."
+   Bakom huset syntes interiörens golv/väggar som en mörk rektangel:
+   fotavtrycket är djupare än den sänkta fasaden (v725), så markfasen
+   ritade insidans golvrutor norr om/över fasaden. Utifrån täcks hela
+   fotavtrycket nu av tak i husets takfärg (golvfasen, under figurer);
+   inne ritas interiören som förut. Flygande över taket = ute. */
+function drawRoofCover(h){
+ const x=h.x0*T-4,y=h.y0*T-4,wd=h.w*T+8,ht=h.h*T+8;
+ const col=h.kind==='handel'?'#2e6a5a':h.kind==='lind'&&typeof LIND_STYLE!=='undefined'?LIND_STYLE[h.i].roof:
+  (typeof STAD_STYLE!=='undefined'&&STAD_STYLE[h.i]?STAD_STYLE[h.i].roof:'#52769c');
+ const gr=g.createLinearGradient(x,y,x,y+ht);
+ gr.addColorStop(0,col);gr.addColorStop(.5,col);gr.addColorStop(1,'rgba(0,0,0,.28)');
+ g.fillStyle=col;g.fillRect(x,y,wd,ht);
+ g.fillStyle=gr;g.fillRect(x,y,wd,ht);
+ /* takpannor + nock öst–väst mitt på huset */
+ g.strokeStyle='rgba(0,0,0,.20)';g.lineWidth=2;
+ for(let yy=y+16;yy<y+ht-4;yy+=16){g.beginPath();g.moveTo(x+3,yy);g.lineTo(x+wd-3,yy);g.stroke()}
+ for(let xx=x+24;xx<x+wd-4;xx+=24){g.beginPath();g.moveTo(xx,y+3);g.lineTo(xx,y+ht-3);g.stroke()}
+ g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x,y,wd,ht/2);
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y+ht/2-3,wd,6);
+ g.strokeStyle='rgba(30,18,10,.65)';g.lineWidth=3;g.strokeRect(x+1.5,y+1.5,wd-3,ht-3)}
 {const _fl=v5Floor;v5Floor=function(x0,x1,y0,y1,tm){const r=_fl.apply(this,arguments);
- try{if(typeof Z!=='undefined'&&Z&&Z.hus)for(const h of Z.hus)
-  if(playerHouse()===h&&h.x0+h.w>=x0-2&&h.x0<=x1+2&&h.y0+h.h>=y0-2&&h.y0<=y1+2)drawInterior(h,tm)}catch(e){}
+ try{if(typeof Z!=='undefined'&&Z&&Z.hus){
+  const mine=(typeof flying==='function'&&flying())?null:playerHouse();
+  for(const h of Z.hus)
+   if(h.x0+h.w>=x0-2&&h.x0<=x1+2&&h.y0+h.h>=y0-2&&h.y0<=y1+2)
+    if(mine===h)drawInterior(h,tm);else drawRoofCover(h)}}catch(e){}
  return r}}
 
 /* Lindbyns fasad (lindHouse) med genomskinlighet inne/skymd */
@@ -636,12 +676,33 @@ husWrap('drawMob',m=>[m.x,m.y]);
 husWrap('drawPet',(k,x,y)=>[x,y]);
 husWrap('drawCp',(k,t,x,y)=>[x,y]);
 husWrap('drawVM',(ctx,sp,x,y)=>ctx===g?[x,y]:null);
+/* Robin 2027-01-01 (bild v726): namnplattor/pratbubblor ritas efter
+   entiteterna, så en person inne i, bakom eller strax söder om ett hus
+   fick namnet ritat rakt över den opaka fasaden (Tjuven Sly i kanalen,
+   Vakt Torvald) — det lästes som att insidan syntes genom väggen.
+   Namn/bubbla vars punkt ligger på fasadytan göms tills personen är
+   så långt söder om huset att namnet hamnar nedanför fasaden, eller
+   tills man själv går in i huset. */
+function husFacadeRect(h){
+ const base=(h.y0+h.h)*T+(h.kind==='lind'?8:6);
+ const top=h.kind==='handel'?base-315:h.kind==='lind'?base-232:base-270;
+ return{x:h.x0*T-10,wd:h.w*T+20,top,base}}
+function husTagHidden(x,y,feetY){
+ if(typeof Z==='undefined'||!Z||!Z.hus)return false;
+ const mine=(typeof flying==='function'&&flying())?null:playerHouse();
+ for(const h of Z.hus){if(mine===h)continue;
+  const r=husFacadeRect(h);
+  if(x>=r.x&&x<=r.x+r.wd&&y>=r.top-130&&y<=r.base&&feetY<r.base+62)return true}
+ return false}
 {const _tag=tag;tag=function(x,y,name,col,hp,font){
- if((!font||/1[12]px/.test(font))&&husHidden(x,y+92))return;
+ if((!font||/1[12]px/.test(font))&&(husHidden(x,y+104)||husTagHidden(x,y,y+104)))return;
  return _tag.apply(this,arguments)}}
 {const _bub=bubble;bubble=function(x,y,s,imgU){
- if(husHidden(x,y+112))return;
+ if(husHidden(x,y+118)||husTagHidden(x,y,y+118))return;
  return _bub.apply(this,arguments)}}
+if(typeof hpBar==='function'){const _hpb=hpBar;hpBar=function(x,y,f){
+ if(husHidden(x,y+85)||husTagHidden(x,y,y+85))return;
+ return _hpb.apply(this,arguments)}}
 
 /* sparad plats / resa till gammal interiörzon -> husets dörr i världen */
 {const _tr=travel;travel=function(to,o){
@@ -680,11 +741,21 @@ let privMsgT=0;
  try{
   if(typeof Z!=='undefined'&&Z&&Z.z==='stad'&&Z.hus){
    syncHome(Z);
-   /* folk vandrar inte in i hallen/hemmet */
-   for(const n of Z.npcs||[]){
-    const nh=Z.hus.find(o=>(o.kind==='ghall'||o.kind==='hem'||o.kind==='handel')&&
-                         inRect(o,n.x,n.y)&&n.k!=='husbo');
-    if(nh){n.x=n.tx=nh.doorX;n.y=n.ty=(nh.y0+nh.h+1.2)*T;n.wait=2}}
+   /* folk vandrar inte in i husen och står aldrig i kanalen: den som
+      hamnat inne i ett hus eller i vattnet flyttas till öppen mark
+      söder om huset (Robin bild v726: Sly i kanalen, namn över fasaden).
+      Hemmapunkt i vatten (Torvald/Bertil) flyttas med, annars vandrar
+      de tillbaka ut i kanalen. */
+   for(const n of Z.npcs||[]){if(n.k==='husbo')continue;
+    const nh=Z.hus.find(o=>inRect(o,n.x,n.y));
+    if(nh){husRelocate(Z,n,nh,0);continue}
+    const tile=(x,y)=>Z.M[(y/T|0)*Z.N+(x/T|0)];
+    if(tile(n.x,n.y)===3||tile(n.hx,n.hy)===3){
+     const dir=n.hy<n.y?-1:1; /* tillbaka åt hemmets håll, inte över kanalen */
+     let y=n.y;while(y/T>1&&y/T<Z.N-2&&tile(n.x,y)===3)y+=dir*T/2;
+     if(tile(n.x,y)===0&&!husAt(Z,n.x,y)){
+      n.y=n.ty=y;if(tile(n.hx,n.hy)===3){n.hx=n.x;n.hy=y;
+       if(n.rad>2.5*T)n.rad=2.5*T}}}}
    /* klanhallen kräver klan: utan klan stoppas man vid dörren
       (flygande över taket är inte inne) */
    const ph=playerHouse();
@@ -701,6 +772,10 @@ let privMsgT=0;
            !(typeof flying==='function'&&flying())){
     P.hp=Math.min(S.mhp,P.hp+S.mhp*.08*dt);
     P.mp=Math.min(S.mmp,P.mp+S.mmp*.08*dt)}}
+  if(typeof Z!=='undefined'&&Z&&Z.z==='lindbyn'&&Z.hus)
+   for(const n of Z.npcs||[]){if(n.k==='husbo')continue;
+    const nh=Z.hus.find(o=>inRect(o,n.x,n.y));
+    if(nh)husRelocate(Z,n,nh,0)}
   const h=playerHouse();
   if(h!==husCur){if(h&&husCur!==undefined&&typeof hero!=='undefined'&&hero&&typeof msg==='function')msg('🏠 '+h.name);husCur=h}
  }catch(e){}
@@ -721,5 +796,5 @@ if(typeof zeDrawObj==='function'){const _zdo=zeDrawObj;zeDrawObj=function(o,tm){
  if(typeof Z!=='undefined'&&Z&&Z.hus&&husAt(Z,o.x,o.y))return;
  return _zdo.apply(this,arguments)}}
 window.__hus={build:husBuild,at:husAt,player:playerHouse,alpha:husAlpha,
- priv:PRIV,privHidden,syncHome};
+ priv:PRIV,privHidden,syncHome,tagHidden:husTagHidden,hidden:husHidden};
 })();
