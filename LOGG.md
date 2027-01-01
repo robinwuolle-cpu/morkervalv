@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Valvmonster bakom karaktären, mindre, namn/hp först efter skada (Robin 2027-01-01) | js/valvmonster.js, ev. renderfiler, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2027-01-01 |
 
 ## Att göra (från Robin)
 
