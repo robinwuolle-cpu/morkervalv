@@ -50,19 +50,21 @@ const LAY_STAD={
  6:{f:[['loom',0,0,2],['shelf',3,0,2],['bed',5,0],['table',2,2,2],['rug',1,3,4],['sack',0,4],['barrel',5,4],['chair',4,2]],npc:[1.5,1.7]},
  /* Fiskarens hus 8x5, inne 6x3, dörr lx3 */
  8:{f:[['bed',0,0],['shelf',1,0,2],['net',3,0,3],['barrel',5,1],['table',4,2,2],['chair',2,2]],npc:[3.5,1.4],chest:[0.5,2.5,5,'stad:hus8']}};
-/* Klanhallen/Hemporten: 11x7 norr om monumentet, dörr söderut mot torget
-   (gången x35-37 mellan husen är norra vägen till Auktionshuset).
-   Inne 9x5, dörr lx4. */
-const PRIV=[{kind:'ghall',rect:[24,19,11,7,'Klanhallen'],i:100,
-  lay:{f:[['shelf',0,0,2],['fire',4,0,2],['rack',7,0,2],['chand',4,1],
-          ['table',1,2,2],['chair',3,2],['chair',5,2],['table',6,2,2],
-          ['rug',3,3,3],['barrel',0,4],['crate',8,4]]},
-  st:[['ghp',8.5,1.5,'Klanledaren']]},
- {kind:'hem',rect:[38,19,11,7,'Hemporten'],i:101,lay:{f:[]},
-  st:[['homeshop',0.5,1.5,'Snickaren'],['hbut',8.5,1.5,'Butiksdisken']]}];
-/* hemmets köpta möbler (hero.home) i det riktiga husets 9x5-insida */
+/* Klanhallen/Hemporten: 10x5 norr om monumentet, dörr söderut.
+   Robin 2027-01-01: huset stod på bron — kanalen går öst-väst på
+   rad 24-25 och husens sydvägg/dörr låg i kanalen vid bron (x34-38).
+   Husen ligger nu helt norr om kanalen (rad 18-22), dörren landar på
+   norra banken (rad 23) och bron mellan husen är fri. Inne 8x3. */
+const PRIV=[{kind:'ghall',rect:[24,18,10,5,'Klanhallen'],i:100,
+  lay:{f:[['shelf',0,0,2],['fire',3,0,2],['rack',6,0,2],['chand',3,1],
+          ['table',1,1,2],['chair',4,1],['table',5,1,2],
+          ['rug',2,2,3],['barrel',0,2],['crate',7,2]]},
+  st:[['ghp',7.5,0.5,'Klanledaren']]},
+ {kind:'hem',rect:[39,18,10,5,'Hemporten'],i:101,lay:{f:[]},
+  st:[['homeshop',0.5,0.5,'Snickaren'],['hbut',7.5,0.5,'Butiksdisken']]}];
+/* hemmets köpta möbler (hero.home) i det riktiga husets 8x3-insida */
 const HOME_LAY={bed:[0,0,1],shelf:[2,0,2],fire:[6,0,2],chand:[4,1,1],
- table:[3,2,2],display:[7,2,2],rug:[3,3,3],chest:[8,3,1]};
+ table:[1,2,2],display:[6,2,2],rug:[3,2,3],chest:[0,2,1]};
 /* Handelshuset (Robin 2026-12-31): litet hus söder om kanalen vid
    marknaden för Alkemisten, Lärlingen Ivar, Juveleraren och Bankiren.
    Egen design, inte standardhus: grönt koppartak, tre bågade
@@ -286,7 +288,10 @@ const STAD_STYLE={5:{wall:'#f2e2c4',roof:'#52769c',door:'#6a4426',acc:'#c96f4a'}
 function drawStadFacade(h,tm){
  const S=STAD_STYLE[h.i]||STAD_STYLE[5];
  const x=h.x0*T-8,wd=h.w*T+16,base=(h.y0+h.h)*T+6,cx=x+wd/2;
- const wallTop=h.y0*T+6,roofTop=h.y0*T-104;
+ /* Robin 2027-01-01: husen var för höga — fasaden var lika hög som
+    fotavtryckets djup (7 rutor) plus tak. Fast lägre vägg + tak nu,
+    samma proportion som Lindbyn. */
+ const wallTop=base-Math.min(180,h.h*T-90),roofTop=wallTop-90;
  g.save();g.globalAlpha*=husAlpha(h,tm);
  g.fillStyle='rgba(40,26,14,.30)';g.beginPath();
  g.moveTo(x+10,base);g.lineTo(x+wd-6,base);g.lineTo(x+wd-70,base+30);g.lineTo(x-58,base+30);g.closePath();g.fill();
@@ -375,7 +380,7 @@ function drawPrivDecor(h,tm){
  if(h.kind==='ghall'){
   const gc=typeof hero!=='undefined'&&hero&&hero.guild?
    ['#b3122a','#2d4aa8','#3f8f4f','#d9a441','#7a3ab0'][hash(hero.guild.id)%5]:'#5a4a3e';
-  for(const lx of [1.5,3.5,6.5,8.5]){
+  for(const lx of [1.5,3.5,5.5,7.5]){
    const bx=(h.x0+lx)*T,by=(h.y0+1)*T-34;
    g.fillStyle=gc;g.beginPath();g.moveTo(bx-12,by);g.lineTo(bx+12,by);
    g.lineTo(bx+12,by+50);g.lineTo(bx,by+40);g.lineTo(bx-12,by+50);
@@ -386,13 +391,13 @@ function drawPrivDecor(h,tm){
   if(typeof hero!=='undefined'&&hero&&hero.guild)
    tag((h.x0+h.w/2)*T,(h.y0+1)*T-44,'<'+hero.guild.n+'>','#f3d9a0',null,
        '800 18px Cinzel,serif');
-  if(up.alt){const x=(h.x0+1.5)*T,y=(h.y0+4.2)*T;
+  if(up.alt){const x=(h.x0+1.5)*T,y=(h.y0+3.4)*T;
    g.fillStyle='#5a5a66';g.fillRect(x-16,y-10,32,18);
    g.fillStyle='#ffd34d';g.globalCompositeOperation='lighter';
    g.globalAlpha=.5+Math.sin(tm*3)*.2;
    g.drawImage(spr('#ffd34d'),x-30,y-50,60,60);
    g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-  if(up.kalla){const x=(h.x0+5.5)*T,y=(h.y0+4.4)*T;
+  if(up.kalla){const x=(h.x0+5.5)*T,y=(h.y0+3.6)*T;
    g.fillStyle='#6a6a76';g.beginPath();g.ellipse(x,y,34,14,0,0,7);g.fill();
    g.fillStyle='#3a8ac8';g.beginPath();g.ellipse(x,y-2,28,10,0,0,7);g.fill();
    g.globalCompositeOperation='lighter';g.globalAlpha=.4;
@@ -402,7 +407,7 @@ function drawPrivDecor(h,tm){
   let i=0;
   for(const t of TROPH){
    if(!(typeof hero!=='undefined'&&hero&&t[2](hero)))continue;
-   const x=(h.x0+1.8+i*1.35)*T,y=(h.y0+1)*T-6;i++;
+   const x=(h.x0+1.6+i*1.15)*T,y=(h.y0+1)*T-6;i++;
    g.fillStyle='#4a3a2e';g.fillRect(x-12,y-6,24,10);
    g.globalCompositeOperation='lighter';g.globalAlpha=.4;
    g.drawImage(spr(t[3]),x-22,y-44,44,44);
@@ -415,7 +420,7 @@ function drawPrivDecor(h,tm){
    hängande guldmyntsskylt och mässingsdörr. */
 function drawHandelFacade(h,tm){
  const x=h.x0*T-10,wd=h.w*T+20,base=(h.y0+h.h)*T+6,cx=x+wd/2;
- const wallTop=h.y0*T+34,roofTop=h.y0*T-118;
+ const wallTop=base-200,roofTop=base-315; /* lägre fasad, Robin 2027-01-01 */
  g.save();g.globalAlpha*=husAlpha(h,tm);
  g.fillStyle='rgba(20,16,10,.35)';g.beginPath();
  g.moveTo(x+12,base);g.lineTo(x+wd-4,base);g.lineTo(x+wd-64,base+30);g.lineTo(x-54,base+30);g.closePath();g.fill();
@@ -467,16 +472,16 @@ function drawHandelFacade(h,tm){
  for(const fx of [.335,.665]){g.beginPath();g.moveTo(x+wd*fx,wallTop+8);g.lineTo(x+wd*fx,base-72);g.stroke()}
  g.lineWidth=5;
  for(const [a,b] of [[.06,.3],[.94,.7]]){g.beginPath();g.moveTo(x+wd*a,base-76);g.lineTo(x+wd*b,wallTop+14);g.stroke()}
- g.fillStyle='#2e2418';g.fillRect(cx-104,base-176,208,30);
- g.strokeStyle='#d9a441';g.lineWidth=2.5;g.strokeRect(cx-104,base-176,208,30);
+ g.fillStyle='#2e2418';g.fillRect(cx-104,base-158,208,30);
+ g.strokeStyle='#d9a441';g.lineWidth=2.5;g.strokeRect(cx-104,base-158,208,30);
  g.fillStyle='#f3d9a0';g.font='800 19px Cinzel,serif';g.textAlign='center';
- g.fillText('HANDELSHUSET',cx,base-155);
+ g.fillText('HANDELSHUSET',cx,base-137);
  /* tre skyltfönster med markis och varor */
  const shops=[{fx:.17,c:'#3aff7a',c2:'#14532d',k:'alk'},
               {fx:.83,c:'#c99aff',c2:'#3b145e',k:'juvel'},
               {fx:.5,c:'#ffd34d',c2:'#14365e',k:'bank',hi:1}];
  for(const s of shops){
-  const wx=x+wd*s.fx,wy=s.hi?base-236:base-148,ww=s.hi?64:76,wh=s.hi?56:74;
+  const wx=x+wd*s.fx,wy=s.hi?base-196:base-118,ww=s.hi?64:76,wh=s.hi?34:52;
   /* markis */
   for(let k=0;k<6;k++){g.fillStyle=k%2?'#f3ead8':s.c2;
    g.beginPath();g.moveTo(wx-ww/2-6+k*(ww+12)/6,wy-16);
@@ -692,6 +697,11 @@ if(typeof PANELS!=='undefined'&&PANELS.ghp){
      if(b.textContent.includes('Gå in i klanhallen'))
       b.closest('.row')?.remove()||b.remove()}catch(e){}
   return r}}
+/* en bro/trappa ur zonredigeringen ritas aldrig under ett hus
+   (Robin 2027-01-01: huset stod på bron) */
+if(typeof zeDrawObj==='function'){const _zdo=zeDrawObj;zeDrawObj=function(o,tm){
+ if(typeof Z!=='undefined'&&Z&&Z.hus&&husAt(Z,o.x,o.y))return;
+ return _zdo.apply(this,arguments)}}
 window.__hus={build:husBuild,at:husAt,player:playerHouse,alpha:husAlpha,
  priv:PRIV,privHidden,syncHome};
 })();

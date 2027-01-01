@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Hus av bron + lägre husfasader alla hus (Robin 2027-01-01) | js/hus.js, js/11-start.js | 2027-01-01 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v725 · 2027-01-01 · Muse · Husen av bron, lägre fasader på alla hus
+- **Ändringar:** Robin (bild): "Huset står på bron. Och måste husen vara så höga?" Rotorsak bron: kanalen går öst-väst på rad 24-25 i Kronstad och Klanhallen/Hemporten (rad 19-25) hade sydvägg + dörr i kanalen vid bron x34-38. Husen är nu 10x5 helt norr om kanalen (rad 18-22), dörren landar på norra banken (rad 23), bron mellan husen fri, interiör/möbler/stationer/hem-möbler/altare/källa anpassade till 8x3. Bro/trappa ur zonredigeringen ritas aldrig under ett hus. Rotorsak höjd: Kronstad-fasaden var lika hög som fotavtryckets djup (7 rutor) plus tak (~440 px). Alla hus lägre: Kronstad vägg max 180 + tak 90, Handelshuset vägg 200/tak till 315 med skylt/skyltfönster nedflyttade, Lindbyn fasadskala ×0,68.
+- **Att veta:** testat headless mobil 844×390, inga pageerrors: kartplattor mätta (kanalen hel rad 24-25, brogap x34-38 fritt, dörrar rad 22 mot bank rad 23), stationer inne i nya lägena, Hemporten inne alpha 0,16, skärmbilder gången/Handelshuset/Hemporten inne/Värdshuset Linden granskade. Riktig iPhone/multiplayer obevisad.
+- Filer: js/hus.js, js/11-start.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 ### v724 · 2027-01-01 · Muse · Aktivt valvmonster bakom karaktären, mindre, namn/hp efter skada
 - **Ändringar:** Robin (bild): valvmonstret ska vara bakom karaktären i overlay-lagerordningen och mindre, namn/hp först efter skada. Rotorsak: eget + andras aktiva monster ritades i en draw-wrapper EFTER hela världen, alltså alltid över figuren, i skala 1 med namn/hp alltid. Nu läggs de i entitetslistan (v5Ents) strax bakom ägaren (y = ägarens y − 0,5) så figuren alltid ritas över, skala 0,72, och eget namn + hp-platta visas först när monstret tagit skada (hp < max). Vilda valvmonster orörda.
 - **Att veta:** testat headless mobil 844×390, BUILD 724, entitets-y mätt P.y−0,5, skärmbilder fullt liv (inget namn/hp, mindre monster bakom figuren) och halvt liv (namn + hp-platta syns), inga pageerrors. Riktig iPhone/multiplayer obevisad.

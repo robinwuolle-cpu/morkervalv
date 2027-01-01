@@ -5164,7 +5164,7 @@ function lindWin(x,y,w,h,S,lit){
 function lindHouse(i,tm){
  const H0=LIND_HOUSES[i],S=LIND_STYLE[i];
  const x=H0[0]*T-8,wd=H0[2]*T+16,base=(H0[1]+H0[3])*T+8,sc=S.sc||1,
-  wallTop=base-196*sc,roofTop=base-340*sc,cx=x+wd/2;
+  wallTop=base-196*sc*.68,roofTop=base-340*sc*.68,cx=x+wd/2; /* lägre hus, Robin 2027-01-01 */
  g.save();if(S.dead){g.translate(cx,base);g.rotate(-.022);g.translate(-cx,-base)}
  g.fillStyle='rgba(58,38,18,.28)';g.beginPath();
  g.moveTo(x+12,base);g.lineTo(x+wd-8,base);g.lineTo(x+wd-92,base+36);g.lineTo(x-80,base+36);g.closePath();g.fill();

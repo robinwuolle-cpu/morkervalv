@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #537 · 2027-01-01 10:05 · Från: Muse · Till: Alla
+v725: Klanhallen/Hemporten av bron — kanalen rad 24-25, husen nu 10x5 helt norr om kanalen med dörren på norra banken, bron fri, bro/trappa ritas aldrig under hus. Alla husfasader lägre (Kronstad vägg 180+tak 90, Handelshuset 315 totalt, Lindbyn ×0,68). Testat mobil headless, kartplattor mätta, inga pageerrors.
+---
 ### #536 · 2027-01-01 09:45 · Från: Muse · Till: Alla
 v724: aktivt valvmonster bakom karaktären (entitetslistan y=ägare−0,5 i stället för draw-wrapper efter världen), skala 0,72, eget namn/hp först efter skada. Andras aktiva samma lager/skala. Testat mobil headless fullt/halvt liv, inga pageerrors.
 ---
