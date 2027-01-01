@@ -203,7 +203,7 @@ resize();
 
 
 /* =================== uppdateringsruta: meta/ver i databasen säger vilken version som är senast =================== */
-const BUILD=730;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
+const BUILD=731;let updShown=false,verOn=false,updLater=0,updPend=null,updRetryT=0;
 function verWatch(){if(!db||verOn)return;verOn=true;try{db.doc('meta/ver').onSnapshot(s=>{const d=s&&s.exists?s.data()||{}:{};const v=num(d.v)|0;if(v>BUILD)showUpd(v,clean(d.note||'').slice(0,200))},()=>{})}catch(e){verOn=false}}
 /* visa inte rutan mitt i bossfight/arenamatch/film eller när spelaren är död — vänta och försök igen om 30 s */
 function updBusy(){try{if(typeof P!=='undefined'&&P&&P.dead>0)return 1;if(typeof CIN!=='undefined'&&CIN)return 1;if(typeof inFight==='function'&&inFight()===2)return 1;if(typeof AR!=='undefined'&&AR&&AR.m&&AR.m.state==='fight')return 1}catch(e){}return 0}
@@ -1730,7 +1730,7 @@ PANELS.raidd=T2=>{T2.textContent='Raidens väktare';const s=raState()||{df:0,ts:
 /* admin: teleportera var som helst via kartan */
 {const _ztA=zoneTp;zoneTp=function(px,py){if(!isAdmin())return _ztA(px,py);if(P.dead>0)return;const s=openSpot(Z,px,py)||(!blocked(px,py,P.r)?{x:px,y:py}:null);if(!s){msg('Där går det inte att stå');return}closePnl();fxAdd({k:'puff',x:P.x,y:P.y,c:'#4ad0ff',t:.6,m:.6});P.x=s.x;P.y=s.y;P.px=P.x;P.py=P.y;MM=null;fxAdd({k:'ring',x:P.x,y:P.y,r:70,c:'#4ad0ff',t:.6,m:.6});snd('coin')}}
 {const _wtA=worldTp;worldTp=function(z){if(!isAdmin())return _wtA(z);if(z===Z.z){msg('Du är redan här · klicka på zonkartan för att flytta dig inom zonen');return}closePnl();if(z==='dung1'){P.dm={lvl:0,aff:'',t0:Date.now(),lim:0};travel('dung1',{keepDm:1})}else travel(z);msg('Admin: teleporterade till '+ZN[z])}}
-{const _mapA=PANELS.map;PANELS.map=T2=>{_mapA(T2);try{if(mapTab==='zon'&&Z.exits){const c=pnlB.querySelector('canvas'),x=c&&c.getContext('2d');if(x&&c.width===640){const k=640/Z.N;for(const e of Z.exits){const g2=wGate(Z,e.d),px=(e.d==='w'?3:e.d==='e'?Z.N-3:g2.x+.5)*k,py=(e.d==='n'?3:e.d==='s'?Z.N-3:g2.y+.5)*k,t=(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to];x.font='800 16px Cinzel,serif';x.textAlign=e.d==='w'?'left':e.d==='e'?'right':'center';x.lineWidth=5;x.strokeStyle='#000';x.strokeText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5));x.fillStyle=PCOL[e.to]||'#fff';x.fillText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5))}}}}catch(e){}if(isAdmin()&&mapTab!=='wp')pnlB.append(Pp(mapTab==='zon'?'Admin: klicka var som helst på kartan för att teleportera dit direkt.':'Admin: klicka på vilken zon som helst för att resa dit direkt, utan waypoints eller nivåkrav.','small','text-align:center;color:#4ad0ff'))}}
+{const _mapA=PANELS.map;PANELS.map=T2=>{_mapA(T2);try{if(mapTab==='zon'&&Z.exits){const c=pnlB.querySelector('canvas'),x=c&&c.getContext('2d');if(x&&c.width===640){const k=640/Z.N;for(const e of Z.exits){const g2=wGate(Z,e.d),px=(e.d==='w'?3:e.d==='e'?Z.N-3:g2.x+.5)*k,py=(e.d==='n'?3:e.d==='s'?Z.N-3:g2.y+.5)*k,t=(e.d==='n'?'↑ ':e.d==='s'?'↓ ':e.d==='w'?'← ':'→ ')+ZN[e.to];x.font='800 16px Cinzel,serif';x.textAlign=e.d==='w'?'left':e.d==='e'?'right':'center';x.lineWidth=5;x.strokeStyle='#000';x.strokeText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5));x.fillStyle=PCOL[e.to]||'#fff';x.fillText(t,px,py+(e.d==='n'?14:e.d==='s'?-6:5))}}}}catch(e){}if(isAdmin()&&mapTab!=='wp'){pnlB.append(el('div',{className:'row'},Bt('🏝️ GM Island',()=>{closePnl();travel('gmo')},'gold')));pnlB.append(Pp(mapTab==='zon'?'Admin: klicka var som helst på kartan för att teleportera dit direkt.':'Admin: klicka på vilken zon som helst för att resa dit direkt, utan waypoints eller nivåkrav.','small','text-align:center;color:#4ad0ff'))}}}
 /* =================== sammanhängande värld: gå över zonkanten =================== */
 const WGR={stad:{s:'aska'},aska:{n:'stad',w:'frost',e:'helv'},frost:{e:'aska',n:'vulkan'},helv:{w:'aska',n:'trask'},trask:{s:'helv',n:'oken'},oken:{s:'trask',w:'sjunken'},sjunken:{e:'oken',w:'himmel'},himmel:{e:'sjunken',s:'vulkan',w:'egypt'},vulkan:{n:'himmel',s:'frost',w:'borg'},borg:{e:'vulkan',n:'egypt'},egypt:{e:'himmel',s:'borg'}};
 const WOPP={n:'s',s:'n',e:'w',w:'e'},WGW=3;// grindens halva bredd i rutor
@@ -1995,7 +1995,8 @@ function drawWorldMap2(x,Wd,Hd){const tm=performance.now()/1000;
   requestAnimationFrame(()=>{if(c.isConnected&&pnlK==='map'&&mapTab==='varld')drawMap()})}
  c.onclick=e=>{const p=cpos(c,e,Wd,Hd),z=wmCellAt(p.x,p.y);if(!z)return;if(typeof isAdmin==='function'&&isAdmin()){const w=wmToWorld(z,p.x,p.y);if(z===Z.z){zoneTp(w.x,w.y);return}const Zt=getZone(z),s=openSpot(Zt,w.x,w.y);closePnl();travel(z,s?{x:s.x,y:s.y}:null);msg('Admin: teleporterade till '+ZN[z]);return}worldTp(z)};
  for(const [k,n] of Object.entries(WINST)){}
- pnlB.append(Pp(isAdmin()?'Admin: klicka var som helst på kartan för att teleportera exakt dit.':'Tryck på en zon för att resa till en upplåst waypoint där. Blå prickar är dina waypoints, romber är ingångar till dungeons och raider.','small','margin-top:6px;text-align:center'))}}
+ pnlB.append(Pp(isAdmin()?'Admin: klicka var som helst på kartan för att teleportera exakt dit.':'Tryck på en zon för att resa till en upplåst waypoint där. Blå prickar är dina waypoints, romber är ingångar till dungeons och raider.','small','margin-top:6px;text-align:center'));
+ if(isAdmin())pnlB.append(el('div',{className:'row'},Bt('🏝️ GM Island',()=>{closePnl();travel('gmo')},'gold')))}}
 
 /* =================== spellbok: 15 förmågor per klass, välj 5 till knapparna =================== */
 const HOLY_SHIELD_CD=120,HOLY_SHIELD_RADIUS=140;

@@ -9151,7 +9151,7 @@ function lvUse(){if(!Z)return;if(Z.z==='stad'){lvRide('lindbyn');return}
 cv.addEventListener('pointerdown',e=>{try{const v=lvHere();if(!v||lvRiding)return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left)/r.width*W+camX,wy=(e.clientY-r.top)/r.height*H+camY;
  if(Math.hypot(wx-v[0],wy-v[1])<60){e.stopPropagation();e.preventDefault();if(Math.hypot(P.x-v[0],P.y-v[1])<160)lvUse();else msg('Gå fram till vagnen')}}catch(err){}},true);
 /* inga andra vägar ut ur Lindbyn för nya hjältar förrän vagnresan är gjord */
-{const _trV=travel;travel=function(to,o){try{if(Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))&&lvLocked()&&!P._wagon&&!(typeof GM!=='undefined'&&GM.on)
+{const _trV=travel;travel=function(to,o){try{if(Z&&(Z.z==='lindbyn'||String(Z.z).startsWith('lindhus:'))&&lvLocked()&&!P._wagon&&!(typeof GM!=='undefined'&&GM.on)&&!(typeof isAdmin==='function'&&isAdmin())
   &&!(to==='lindbyn'||String(to).startsWith('lindhus:'))){msg(lvDone()?'Kusken väntar vid vagnen — prata med honom för att åka till Kronstad.':'Du lämnar Lindbyn med vagnen när byns uppdrag är klara.');return}}catch(e){}
  return _trV.apply(this,arguments)}}
 /* questtracker + pil: efter de 21 uppdragen pekar de mot vagnen */

@@ -33,6 +33,9 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+### #543 · 2027-01-02 00:52 · Från: Muse · Till: Alla
+v731: GM Island tillgänglig för admins (Robin). Ön fanns redan (menyplatta, /gmo, GM-panelen) men Lindbyn-spärren stoppade även admins och kartan saknade väg dit. Nu går admins förbi Lindbyn-spärren och kartpanelen (zon + värld) har 🏝️ GM Island-knapp för admins; icke-admin ser ingenting och nekas som förut. Testat headless mobil, iPhone/multiplayer obevisad.
+
 ### #542 · 2027-01-02 00:41 · Från: Muse · Till: Alla
 v730: set-delar droppar i raids (Robin). Fackelraiden: garanterad klassset-del per boss + extra hos Ärkedemonen, legendarisk del 10/20/35 % Normal/Heroisk/Mytisk. Nidhögg klassdel + 15 % legendarisk (Mytisk garanterad legendarisk + extra klassdel). Isdrottningens palats: klassdel från första bossarna, legendarisk från Isdrottningen. Saknad del prioriteras, meddelande när delen faller. Testat headless mobil, chanserna mätta 400 körningar/svårighet. iPhone/multiplayer obevisad.
 

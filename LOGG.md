@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | GM Island tillgänglig för admins (Robin) | js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2027-01-02 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v731 · 2027-01-02 · Muse · GM Island tillgänglig för admins
+- **Ändringar:** Robin: "Gör gm Island tillgänglig för admins". Ön (gmo, förråd per klass + Botmästaren) fanns redan med menyplatta, /gmo och GM-panelen, men Lindbyn-spärren stoppade även admins från att resa dit (återskapat headless: admin i Lindbyn stannade kvar), och på kartan fanns ingen väg dit. Nu: admins går förbi Lindbyn-spärren, och kartpanelen (zon- och världfliken) har en 🏝️ GM Island-knapp för admins. Icke-admin ser ingen knapp/platta och travel('gmo') nekas som förut.
+- **Att veta:** testat headless mobil 844×390, inga pageerrors (se test-731). Riktig iPhone/multiplayer obevisad; admin känns igen via Google-adressen i MV_ADMINS eller uid i meta/admins — gästinloggning är inte admin.
+- Filer: js/10-v11.js, js/11-start.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 ### v730 · 2027-01-02 · Muse · Set-delar droppar i raids
 - **Ändringar:** Robin: "Jag vill att dom droppar i raids" (set-gearet från v729). Förut: fackelraiden 50 % klassset-del per boss + garanterad hos Ärkedemonen, 12 % legendarisk; Nidhögg garanterad klassdel; Isdrottningen legendarisk del. Nu garanterat: varje fackelraidboss släpper en klassset-del (r, t.ex. Skuggvävarens för rogue) och Ärkedemonen en extra; legendarisk set-del (l) 10 % Normal / 20 % Heroisk / 35 % Mytisk per boss. Nidhögg: klassdel garanterad + 15 % legendarisk, Heroisk +25 % legendarisk, Mytisk extra klassdel + garanterad legendarisk. Isdrottningens palats: första bossarna klassdel, Isdrottningen legendarisk del som förut. Saknad del prioriteras (setSlotPick kollar utrustat+väska+bank) så setet går att komplettera; meddelande "Set-del föll: …" när delen landar vid bossen. Veckolåset per boss gäller som förut.
 - **Att veta:** testat headless mobil 844×390, inga pageerrors: saknad-del-val 50/50 stövlar, 400 körningar per svårighet gav min 1 klassdel/boss och legendarisk 10/21/33 % (mål 10/20/35), Ärkedemonen Mytisk släppte 2 klassdelar + legendarisk. Riktig iPhone/multiplayer obevisad.
