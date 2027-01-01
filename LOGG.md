@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | Insida/namn syns fortfarande genom fasaden (Robin bild v726, Tjuven Sly) — rotorsak + fix | js/hus.js | 2027-01-01 |
 
 ## Att göra (från Robin)
 
