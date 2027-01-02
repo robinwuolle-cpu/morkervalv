@@ -26,7 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Sikte joystick: center under karaktären, släpp tillbaka till center | js/6-v5.js, js/input.js, js/3-strid.js, js/7-v6.js | 2027-01-02 |
+| Muse | Gear täcker originalfiguren helt, alla klasser/set/vinklar (Robin bild GM Island) | js/gear.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2027-01-02 |
 
 ## Att göra (från Robin)
 
