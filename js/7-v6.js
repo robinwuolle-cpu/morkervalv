@@ -322,8 +322,8 @@ function padAimStart(slot,btn){if(AIM&&!AIM.pad)return false;/* touch drar redan
 function padAimCancel(){if(!AIM||!AIM.pad)return;const s=AIM.i;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+s):null;if(b)b.classList.remove('aiming');const ba=typeof $==='function'?$('#bAtk'):null;if(ba)ba.classList.remove('aiming')}
 function padAimFinish(){if(!AIM||!AIM.pad)return;const a=AIM;AIM=null;padAimHeldV=false;const b=typeof $==='function'?$('#bA'+a.i):null;if(b)b.classList.remove('aiming');const ba=typeof $==='function'?$('#bAtk'):null;if(ba)ba.classList.remove('aiming');
  if(a.atk){if(typeof atkAimFire==='function')atkAimFire(a);return}
- const ab=typeof abList==='function'?abList()[a.i]:null;if(!ab)return;/* ingen siktvektor just nu (spaken centrerad): ta senaste siktriktningen (a.lv) — aldrig P.face, som kan ha svängt till gångriktning/närmaste fiende sedan siktet började */
- const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimHome(ab);useAb(a.i,t)}
+ const ab=typeof abList==='function'?abList()[a.i]:null;if(!ab)return;/* Robin 2027-01-02: spak i center = siktet under karaktären (aimReleaseT) */
+ useAb(a.i,aimReleaseT(ab,a))}
 function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padSeen.idx!==padIdx))padSeen={id:gp.id||'Handkontroll',map:gp.mapping||'',idx:padIdx};
  if(!gp){padClear();return}if(!hero)return;
  /* vissa kontroller (t.ex. Backbone i Safari) saknar knappar/axlar som vanliga arrayer — normalisera så ett udda gamepad-objekt aldrig kastar och dödar update() */
@@ -331,7 +331,7 @@ function padPoll(){const gp=padPick();if(gp&&(!padSeen||padSeen.id!==gp.id||padS
  const ax=AX[0]||0,ay=AX[1]||0,m=Math.hypot(ax,ay);if(m>.2){joy={id:'pad',ox:0,oy:0,dx:ax*56,dy:ay*56};padJoy=true}else if(padJoy){joy=null;padJoy=false}
  const b=i=>!!(BT[i]&&BT[i].pressed),edge=i=>b(i)&&!padPrev[i];
  /* höger spak: spara siktvektorn till v5Update (AIM.v) — spaken sätter annars bara P.face (js/10-v11.js) */
- {const rx=AX[2]||0,ry=AX[3]||0,rm=Math.hypot(rx,ry);padAimVecV=rm>.35?{x:rx/rm*Math.min(1,rm),y:ry/rm*Math.min(1,rm)}:null}
+ {const rx=AX[2]||0,ry=AX[3]||0,rm=Math.hypot(rx,ry);padAimVecV=rm>.35?{x:rx/rm*Math.min(1,(rm-.35)/.65),y:ry/rm*Math.min(1,(rm-.35)/.65)}:null}/* center=under karaktären: utslaget växer från 0 vid dödszonens kant */
  if(b(0)!==!!padPrev[0]){if(b(0)){if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;padAtk=false}else if(typeof atkPress==='function'&&atkPress())padAtk=false;else if(typeof atkPadAimStart==='function'&&atkPadAimStart())padAtk=false;else{atkHeld=1;padAtk=true}}else{atkHeld=0;padAtk=false;if(typeof reelHeld!=='undefined')reelHeld=false;if(AIM&&AIM.pad&&AIM.atk)padAimFinish()}}
  /* B avbryter ett pågående siktläge i stället för att rulla */
  if(edge(1)){if(AIM&&AIM.pad)padAimCancel();else roll()}

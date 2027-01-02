@@ -70,6 +70,15 @@ function aimHome(ab){
  if(ab?.autoDirection){const target=nearest(ab.len||500);if(target)return clampAim(ab,target.x,target.y)}
  if(ab&&!ab.cone&&ab.t!=='leap'&&ab.t!=='tele'&&ab.t!=='wall'&&ab.t!=='charge'&&(ab.aimT||ab.ground||ab.allyAim||(ab.aim&&ab.r)))return{x:P.x,y:P.y};return aimDefault(ab)}
 function aimDefault(ab){const r=ab.t==='wall'?Math.min(ab.range,110):ab.range;return{x:P.x+Math.cos(P.face)*r,y:P.y+Math.sin(P.face)*r}}
+/* Robin 2027-01-02: joystickens center = mitt under karaktären, utgångspunkten.
+   Dra ut = siktet växer ut från karaktären; släpp stick/finger tillbaka till
+   center = siktet går tillbaka under karaktären (ingen minnesriktning längre).
+   Släpps knappen i center efter att man siktat utåt landar mark/heal/aimT på
+   en själv; cone/språng/teleport/mur/attack har ingen riktning under en själv
+   och går rakt framåt (P.face) som vid snabbt tryck. */
+function aimReleaseT(ab,a){const v=a&&a.v;if(v)return clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range);
+ if(a&&a.ever&&ab&&!ab.cone&&ab.t!=='leap'&&ab.t!=='tele'&&ab.t!=='wall'&&ab.t!=='charge')return{x:P.x,y:P.y};
+ return aimHome(ab)}
 function clampAim(ab,tx,ty){const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,ab.range);return{x:P.x+dx/d*r,y:P.y+dy/d*r}}
 function landSpot(x0,y0,x1,y1){for(let k=0;k<=24;k++){const t=1-k/24,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(!blocked(x,y,P.r)&&!(Z.gm&&x<T)&&!inWater(x,y))return{x,y}}return null}
 function wallTiles(ab,tx,ty){const a=Math.atan2(ty-P.y,tx-P.x),px=-Math.sin(a),py=Math.cos(a),out=[],h=(ab.len-1)/2;
@@ -157,13 +166,14 @@ function v5Update(dt,now){
    else if(typeof padAimVec==='function')AIM.v=padAimVec();
   }
   else if(AIM.kb&&typeof mouseW!=='undefined'&&mouseW){const w=gmWorld(mouseW.cx,mouseW.cy),dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy);if(d>12){const f=Math.min(1,d/ab.range);AIM.v={x:dx/d*f,y:dy/d*f}}}
-  /* kom ihåg senaste siktriktningen (AIM.lv): när spaken centreras / fingret glider tillbaka
-     ska siktet stanna i den siktade riktningen — inte svänga till P.face (gångriktning/närmaste fiende),
-     som attackens auto-sikte annars kan ha skrivit över. Kastet tar sedan samma riktning (padAimFinish/touch-end). */
+  /* Robin 2027-01-02: center = under karaktären. Ingen vektor (spak centrerad,
+     finger tillbaka i mitten, eller siktet just börjat) = siktpunkten mitt
+     under karaktären; utslag växer därifrån. AIM.ever minns att man siktat
+     utåt, så släpp i center landar på en själv (aimReleaseT). */
   /* AIM kan ha avbrutits ovan (padAimCancel vid död/släppt knapp sätter AIM=null):
-     då är siktet slut för den här framen — läs inte AIM.v/AIM.lv efteråt (Robins fel 04:55) */
-  if(AIM){if(AIM.v)AIM.lv=AIM.v;
-   if(AIM.dragging){const v=AIM.v||AIM.lv,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:aimHome(ab);AIM.t=clampAim(ab,t.x,t.y)}}}}}
+     då är siktet slut för den här framen — läs inte AIM.v efteråt (Robins fel 04:55) */
+  if(AIM){if(AIM.v)AIM.ever=1;
+   if(AIM.dragging){const v=AIM.v,t=v?{x:P.x+v.x*ab.range,y:P.y+v.y*ab.range}:{x:P.x,y:P.y};AIM.t=clampAim(ab,t.x,t.y)}}}}}
 const AMB={hus:{c:['#ffd88a','#fff0c8'],v:6,u:5,l:4,s:1.8},aska:{c:['#ff8a3a','#ffb06a'],v:20,u:22,l:3,s:3},helv:{c:['#ff5a1e','#ffa040'],v:30,u:40,l:2.5,s:3.5},trask:{c:['#c8ff7a','#9be07a'],v:30,u:6,l:4,s:3},sjunken:{c:['#9fe8ff','#5ab0ff'],v:10,u:30,l:3,s:3},himmel:{c:['#ffffff','#ffe8a8'],v:15,u:8,l:3,s:2.5},vulkan:{c:['#ff6a1e','#ffb347'],v:40,u:30,l:2,s:2.5},borg:{c:['#ffffff','#cfe3f2'],v:30,u:-8,l:4,s:2},oken:{c:['#e8c890'],v:60,u:2,l:2,s:2},raid:{c:['#c45cff','#ff5aa8'],v:20,u:25,l:3,s:3},dung:{c:['#ff9a4a'],v:10,u:15,l:3,s:2.5},stad:{c:['#ffc86a'],v:10,u:14,l:3,s:2},frost:{c:['#e8f6ff'],v:12,u:-6,l:4,s:2},gm:{c:['#ffd88a'],v:12,u:14,l:3,s:2.5}};
 const AMB_R=()=>isNight()?9:5;
 let LIGHTS=[];function flashL(x,y,c,r){LIGHTS.push({x,y,c,r,t:.35,m:.35})}
@@ -268,7 +278,7 @@ function drawSkillGuide(ab,t,tm){
  const k=attack?cs().st:fire?'eld':hunter?'pil':volley?ab.k2:'big';
  const snapped=charge?aimedEnemy(ab,t):null;/* normalattack: fri sikte — guiden snappar aldrig till en fiende bredvid siktlinjen */
  const goal=snapped&&!snapped.lk?.st?snapped:t;
- const a=attack&&Math.hypot(goal.x-P.x,goal.y-P.y)<=12?P.face:Math.atan2(goal.y-P.y,goal.x-P.x);/* död zon: samma rakt-framåt som attack() */
+ const a=Math.hypot(goal.x-P.x,goal.y-P.y)<=12?P.face:Math.atan2(goal.y-P.y,goal.x-P.x);/* center under karaktären: guiden pekar rakt framåt, som kastet */
  const e=ab.e||ICON[ab.n]?.[0];
  const color=fire||e==='fire'?'#ff8b30':e==='frost'?'#72dfff':k==='pil'||charge?'#ffda80':attack?'#9bcaff':dash?'#a1f566':aimCol(ab)[1];
  g.save();g.globalCompositeOperation='source-over';
@@ -373,8 +383,8 @@ function bindAb(i){const b=$('#bA'+i);if(!b)return;
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!hero)return;if(AIM&&AIM.atk&&typeof atkAimCancel==='function')atkAimCancel();/* annan knapp mitt i attack-siktet: avbryt utan att skjuta (som på handkontrollen) */
   touchAbility=null;const ab=abList()[i];if(!isAim(ab)||hero.lvl<ab.lvl){usePointerAbility(e,i);return}
   try{b.setPointerCapture(e.pointerId)}catch(_){}const r=b.getBoundingClientRect();AIM={i,id:e.pointerId,ox:r.left+r.width/2,oy:r.top+r.height/2,v:null,dragging:1,t:null};b.classList.add('aiming')});
- b.addEventListener('pointermove',e=>{if(!AIM||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,d/90);AIM.v={x:dx/d*f,y:dy/d*f}});
- const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];const v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimHome(ab);usePointerAbility(e,a.i,t)};
+ b.addEventListener('pointermove',e=>{if(!AIM||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,(d-12)/78);AIM.v={x:dx/d*f,y:dy/d*f};AIM.ever=1});/* center=under karaktären: utslaget växer från 0 vid dödszonens kant */
+ const end=e=>{if(!AIM||AIM.id!==e.pointerId)return;const a=AIM;AIM=null;b.classList.remove('aiming');if(e.type==='pointercancel')return;const ab=abList()[a.i];usePointerAbility(e,a.i,aimReleaseT(ab,a))};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)}
 /* ---------- GM map editor ---------- */
 const GTH=['stad','aska','frost','helv','trask','oken','sjunken','himmel','dung','bg','raid'];

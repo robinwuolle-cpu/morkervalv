@@ -31,7 +31,7 @@ const endPtr=e=>{if(joy&&e.pointerId===joy.id)joy=null;if(e.pointerId===atkPtr){
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('contextmenu',e=>e.preventDefault());
 const bAtk=$('#bAtk');
 bAtk.addEventListener('pointerdown',e=>{e.preventDefault();if(typeof FG!=='undefined'&&FG&&!(typeof hrKickAvail==='function'&&hrKickAvail())){reelHeld=true;bAtk.classList.add('on');return}if(atkPress())return;if(atkAimStart(e))return;atkHeld=1;bAtk.classList.add('on')});
-bAtk.addEventListener('pointermove',e=>{if(!AIM||!AIM.atk||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,d/90);AIM.v={x:dx/d*f,y:dy/d*f}});
+bAtk.addEventListener('pointermove',e=>{if(!AIM||!AIM.atk||AIM.id!==e.pointerId)return;let dx=e.clientX-AIM.ox,dy=e.clientY-AIM.oy;const d=Math.hypot(dx,dy);if(d<12){AIM.v=null;return}const f=Math.min(1,(d-12)/78);AIM.v={x:dx/d*f,y:dy/d*f};AIM.ever=1});/* center=under karaktären */
 for(const ev of ['pointerup','pointercancel','pointerleave'])bAtk.addEventListener(ev,e=>{if(AIM&&AIM.atk&&AIM.id===e.pointerId){const a=AIM;AIM=null;bAtk.classList.remove('aiming');if(ev==='pointerup')atkAimFire(a);return}atkHeld=0;if(typeof reelHeld!=='undefined')reelHeld=false;bAtk.classList.remove('on')});
 /* attack-knappen blir interaktionsknapp när något går att interagera med (fiske, vein, avbryt ...) —
    samma tryck som på attack-knappen utför då interaktionen i stället för ett anfall, och den gamla

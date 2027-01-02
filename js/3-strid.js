@@ -148,7 +148,7 @@ function attack(tg){if(P.cd>0||P.dead>0||P.db.freeze||P.db.stun||P.db.fear)retur
 function skill(ab,tg){if(P.scd>0||P.dead>0)return;if(P.db.silence){msg('Du är tystad');return}const c0=CL[hero.cls],k=hero.cls,c=ab?Object.assign({},c0,{sc:ab.mp}):c0;if(P.mp<c.sc){msg('Inte nog med mana');P.scd=.4;return}
  let t=null;if(k==='warlock'){if(ab&&ab.aimT){t=aimedEnemy(ab,tg);if(!t){msg('Inget mål där');P.scd=.3;return}}else{t=nearest(440);if(!t){msg('Inget mål inom räckhåll');P.scd=.3;return}}}
  if(k==='rogue'&&ab&&ab.aimT){t=aimedEnemy(ab,tg);if(!t){msg('Inget mål där');P.scd=.3;return}}
- const mult=P.stealth?2:1;actBreak();P.mp-=c.sc;P.scd=(ab?ab.cd:.9)*S.cdm;if(ab&&ab.cone){const tp=tg||aimDefault(ab);P.face=Math.atan2(tp.y-P.y,tp.x-P.x);P.lock=.35}else aim(500);P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
+ const mult=P.stealth?2:1;actBreak();P.mp-=c.sc;P.scd=(ab?ab.cd:.9)*S.cdm;if(ab&&ab.cone){const tp=tg||aimDefault(ab);if(Math.hypot(tp.x-P.x,tp.y-P.y)>12)P.face=Math.atan2(tp.y-P.y,tp.x-P.x);P.lock=.35}else aim(500);P.swing=.3;P.swc++;snd('cast');const D=dmgNow()*S.abm;
  if(k==='krigare'){P.spin=.45;area(125,1.8*S.abm,'#ffb1a1')}
  else if(k==='paladin'){heal(.086*S.healm);area(115,1.4*S.abm,'#ffd97a')}
  else if(k==='druid'){heal(.25*S.healm);area(140,1.5*S.abm,'#9be07a')}
@@ -241,9 +241,9 @@ function atkAimStart(e){if(!atkAimOk())return false;try{bAtk.setPointerCapture(e
 function atkAimStartKb(){if(!atkAimOk())return false;AIM={atk:1,kb:1,v:null,dragging:1,t:null};return true}
 function atkPadAimStart(){if(!atkAimOk())return false;AIM={atk:1,btn:0,pad:1,v:null,dragging:1,t:null};bAtk.classList.add('aiming');return true}
 function atkAimCancel(){if(!AIM||!AIM.atk)return;AIM=null;if(typeof bAtk!=='undefined'&&bAtk)bAtk.classList.remove('aiming')}
-function atkAimFire(a){const c=cs();if(c.st==='m')return;if(typeof chan!=='undefined'&&chan)return;if(typeof CIN!=='undefined'&&CIN)return;if(P.roll)return;const ab={range:c.rng},v=a.v||a.lv,t=v?clampAim(ab,P.x+v.x*ab.range,P.y+v.y*ab.range):aimDefault(ab);attack(t)}
+function atkAimFire(a){const c=cs();if(c.st==='m')return;if(typeof chan!=='undefined'&&chan)return;if(typeof CIN!=='undefined'&&CIN)return;if(P.roll)return;const ab={range:c.rng,cone:1};attack(aimReleaseT(ab,a))}/* center under karaktären = rakt framåt (attackens död zon) */
 /* cone: riktningskona — förmågan kastas i siktets riktning (P.face sätts från siktpunkten, inget auto-sikte) */
-function castCone(ab,t){const c=clampAim(ab,t.x,t.y);P.face=Math.atan2(c.y-P.y,c.x-P.x);P.lock=.35;return castAb(ab)}
+function castCone(ab,t){const c=clampAim(ab,t.x,t.y);if(Math.hypot(c.x-P.x,c.y-P.y)>12)P.face=Math.atan2(c.y-P.y,c.x-P.x);P.lock=.35;return castAb(ab)}/* siktpunkt under karaktären: behåll P.face */
 /* Rasförmågan borttagen 2026-12-16 (rensning; dold sedan v376). */
 function applyDeb(m,k,dur,dps,src){if(m.dead||m.wb&&(k==='stun'||k==='freeze'||k==='fear'))return;m.db=m.db||{};m.db[k]={t:dur,dps:dps||0,tk:.5,src:src||''}}
 function applyPDeb(k){if(P.dead>0||buffV('pimm')||buffV('immune')||rollImm()||CIN)return;const d={poison:[5,.025],burn:[3,.04],slow:[3,0],freeze:[1.2,0],silence:[3,0],stun:[1,0]}[k];if(!d)return;combatHit();stealthBreak('damage');P.db[k]={t:d[0],dps:d[1]*S.mhp,tk:.5};pop(P.x,P.y-84,DEBN[k],DEBC[k])}

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | Gear täcker originalfiguren helt, alla klasser/set/vinklar (Robin bild GM Island) | js/gear.js, index.html, test.html, version.json, LOGG.md, BREVLADA.md | 2027-01-02 |
 
 ## Att göra (från Robin)
 
@@ -52,6 +51,10 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v734 · 2027-01-02 · Muse · Sikte joystick: center under karaktären
+- **Ändringar:** Robin: "När man siktar med joystick ska center av stick vara mitt under karaktären. Så det är utgångspunkten. Drar man ut och siktar och släpper joystick ska siktet gå tillbaka till under karaktären." Nu gäller det touch-drag från attack/förmåga och handkontrollens höger spak: siktet börjar mitt under karaktären, växer ut därifrån när man drar (utslaget räknas från dödszonens kant, ingen hoppeffekt), och släpper man stick/finger tillbaka till center går siktpunkten tillbaka under karaktären — den gamla minnesriktningen (AIM.lv, siktet stannade ute) är borttagen. Släpps knappen i center efter utsiktning landar mark/heal/aimT på en själv; cone/språng/teleport/mur/attack har ingen riktning under en själv och går rakt framåt som vid snabbt tryck (snabbt tryck oförändrat).
+- **Att veta:** testat headless mobil 844×390, inga pageerrors: center dx/dy=0, utslag dx=420 (full räckvidd), tillbaka till center dx/dy=0, touch-drag på attackknappen ut/center/släpp, skärmbilder granskade. Riktig iPhone/handkontroll obevisad.
+- Filer: js/6-v5.js, js/input.js, js/3-strid.js, js/7-v6.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md.
 ### v733 · 2027-01-02 · Muse · GM Island-vendors säljer nya klass-items/set-delar
 - **Ändringar:** Robin: "Kan du göra så vendors in gm Island säljer de nya klass item". Förråden per klass (gmGear i js/bottar.js) hade bara legendariska set-delar; nu finns alla setnivåer per klass: Nybörjarens, Gladiatorns, raid-klassetet (t.ex. Skuggvävarens för rogue) och legendariska, 5 delar vardera plus legendariskt vapen, grupperade med rubriker i panelen. Gratis för admins som förut, "Utrusta allt direkt" ger fortfarande legendariska setet.
 - **Att veta:** testat headless mobil 844×390, inga pageerrors: alla 9 klasser har n/g/r/l ×5 (+l-vapen), rogue-panelen visar 5 rubriker/31 rader, Ta på Skuggvävarens hjälm la den i väskan, utrusta-allt lämnade legendariskt set på. Riktig iPhone/multiplayer obevisad.
