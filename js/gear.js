@@ -212,6 +212,226 @@
     ell(c,mx,hy-1.5,1.9,1.9,P.ac,0.9);}
   }
  }
+ /* Rogue omgjord 2027-01-02 (Robin: inte alls nöjd, chibi-känslan saknades):
+    samma proportioner som originalfiguren - stor rund skalle (topp -66,
+    haka -32, bredd ~38), kort stubbig kropp, små ben/fötter, stora ögon.
+    Kort mantel och kort väst i stället för lång kåpa, små dolkar. */
+ function chibiGear(c,P,lk,cls,dx,dy,wk,sw,tm){
+  const front=Math.max(0,dy),back=Math.max(0,-dy),side=Math.abs(dx);
+  const att=sw>0?Math.min(1,sw):0;
+  const tw=12-side*3.5; /* torsohalvbredd */
+  /* kort mantel bakom kroppen */
+  path(c,[[-tw-2,-29],[tw+2,-29],[tw+4,-6],[tw-1,-2],[4,-7],[0,-3],[-4,-7],[-tw+1,-2],[-tw-4,-6]],back>0.3?P.a:P.d,1.7);
+  if(back>0.3){c.strokeStyle=P.d;c.lineWidth=1.6;c.beginPath();
+   c.moveTo(0,-28);c.lineTo(0,-6);c.stroke();
+   ell(c,0,-24,2.4,2.4,P.tr,1)}
+  /* små ben + runda stövlar */
+  const step=wk?Math.sin(wk)*3.4:0;
+  for(const s of[-1,1]){
+   const lift=wk?Math.max(0,Math.sin(wk+(s<0?0:Math.PI)))*1.8:0;
+   const fx=s*(5.5-side*1.2)+(s<0?step:-step)*side+(s<0?step:-step)*front*0.35+dx*1.2;
+   const fy=2.5-lift+(s<0?-step:step)*front*0.3;
+   path(c,[[s*1,-8],[s*7,-8],[fx+3.2,fy-2],[fx-3.2,fy-2]],P.d,1.5);
+   ell(c,fx+dx*2,fy+1.6,5.2,3.4,P.lea,1.6);
+   c.fillStyle=P.tr;c.fillRect(fx-3.6,fy-3.4,7.2,2);
+   c.strokeStyle=OL;c.lineWidth=1;c.strokeRect(fx-3.6,fy-3.4,7.2,2);
+  }
+  /* armar: korta, axelskydd som små kupoler över */
+  const arm=s=>{
+   const shx=s*(tw-0.5)+dx*2,shy=-27;
+   const swing=wk?Math.sin(wk+(s<0?Math.PI:0))*2.4:0;
+   let hx=s*(tw+2.6)+dx*2.6+swing*side,hy=-13.5+(wk?Math.cos(wk+(s<0?Math.PI:0)):0);
+   if(att>0&&s>0){hx+=dx*8*att+3*att;hy-=8*Math.sin(att*Math.PI)-3*att}
+   if(att>0&&s<0){hx-=dx*2*att;hy-=2*att}
+   return{shx,shy,hx,hy};
+  };
+  const drawArm=(s,a)=>{
+   c.strokeStyle=OL;c.lineWidth=8.6;c.lineCap='round';
+   c.beginPath();c.moveTo(a.shx,a.shy+2);c.quadraticCurveTo(a.shx+s*2.4,(a.shy+a.hy)/2,a.hx,a.hy);c.stroke();
+   c.strokeStyle=P.d;c.lineWidth=6.2;
+   c.beginPath();c.moveTo(a.shx,a.shy+2);c.quadraticCurveTo(a.shx+s*2.4,(a.shy+a.hy)/2,a.hx,a.hy);c.stroke();
+   /* vapen efter ikonen, chibi-storlek */
+   const wb=lk.w||(typeof CL!=='undefined'&&CL[cls]&&CL[cls].w)||'Svärd';
+   if(s>0||(cls==='rogue'&&lk.d2!=null)){
+    let ang;
+    if(att>0&&s>0)ang=(side<0.4?Math.PI/2-1.1*Math.sin(att*Math.PI):Math.atan2(dy,dx)-Math.sin(att*Math.PI)*0.8);
+    else if(wb==='Båge'&&s>0)ang=0.12+dx*0.15;
+    else if(wb==='Stav'&&s>0)ang=-Math.PI/2+0.35-dx*0.2;
+    else if(wb==='Klubba'&&s>0)ang=-0.55+dx*0.25;
+    else ang=Math.PI/2-s*0.55+dx*0.3;
+    const ws=(s>0&&wb==='Klubba')?0.62:(s>0&&(wb==='Stav'||wb==='Båge'))?0.95:0.8;
+    c.save();c.translate(a.hx,a.hy);c.scale(ws,ws);c.translate(-a.hx,-a.hy);
+    weapon(c,s>0?wb:'Dolk',a.hx,a.hy,ang,s<0,P);c.restore();
+   }
+   ell(c,a.hx,a.hy,3.7,4.1,P.lea,1.5);
+   if(P.l)ell(c,a.hx,a.hy-1,1.4,1.4,P.tr,0.8);
+  };
+  const drawPad=(s,a)=>{
+   ell(c,a.shx+s*0.6,a.shy+0.5,5.6-side,4.6,P.a,1.7);
+   c.strokeStyle=P.tr;c.lineWidth=1.6;c.beginPath();
+   c.ellipse(a.shx+s*0.6,a.shy+0.5,4.2-side*0.8,3.2,0,Math.PI*1.1,Math.PI*1.9);c.stroke();
+   ell(c,a.shx+s*0.6,a.shy-2.6,1.8,1.8,P.tr,0.9);
+  };
+  const near=dx>=0?1:-1;
+  if(side>0.35){const a=arm(-near);drawArm(-near,a);drawPad(-near,a)}
+  /* kort stubbig torso: väst, bälte, korta tassets */
+  path(c,[[-tw,-29],[tw,-29],[tw-0.6,-10],[tw-2.4,-5],[4,-8],[0,-5.4],[-4,-8],[-tw+2.4,-5],[-tw+0.6,-10]],P.kind==='plate'?P.me:P.a,1.8);
+  path(c,[[-tw,-29],[0,-19],[tw,-29],[tw-2,-30.6],[-tw+2,-30.6]],P.d,1.5);
+  if(back<0.55){
+   c.strokeStyle=P.tr;c.lineWidth=2;c.beginPath();
+   c.moveTo(-tw+2.4,-28);c.lineTo(0,-19.4);c.lineTo(tw-2.4,-28);c.stroke();
+   ell(c,0,-16.6,2.5,2.5,P.kind==='plate'?P.ac:P.tr,1);
+  }else{
+   c.strokeStyle=P.d;c.lineWidth=1.8;c.beginPath();c.moveTo(0,-28);c.lineTo(0,-13);c.stroke();
+  }
+  c.fillStyle=P.lea;c.fillRect(-tw+0.4,-13.4,(tw-0.4)*2,4.2);
+  c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(-tw+0.4,-13.4,(tw-0.4)*2,4.2);
+  if(back<0.55){c.fillStyle=P.tr;c.fillRect(-2.6,-13,5.2,3.4);
+   c.strokeStyle=OL;c.lineWidth=1;c.strokeRect(-2.6,-13,5.2,3.4)}
+  /* liten pung i bältet */
+  if(side<0.8)ell(c,-tw+2.4,-9.8,2.8,3.2,P.lea,1.3);
+  if(side>0.35){const a=arm(near);drawArm(near,a);drawPad(near,a)}
+  else for(const s of[-1,1]){const a=arm(s);drawArm(s,a);drawPad(s,a)}
+  if(lk.sh&&back<0.8){
+   const sx=-(tw+3)+dx*2,sy=-15;
+   path(c,[[sx-6.4,sy-11],[sx+6.4,sy-11],[sx+5.8,sy+2],[sx,sy+11.5],[sx-5.8,sy+2]],P.kind==='plate'?P.me:P.a,1.7);
+   path(c,[[sx-4.7,sy-9],[sx+4.7,sy-9],[sx+4.2,sy+1.4],[sx,sy+9],[sx-4.2,sy+1.4]],P.d,1.1);
+   ell(c,sx,sy-2,2.7,2.7,P.tr,1);ell(c,sx,sy-2,1.3,1.3,P.ac,0.8);
+  }
+  /* stor rund skalle som originalet, huvudplagg per klass */
+  const hx=dx*3,hy=-49,kind=P.head;
+  const hoodBase=(fill)=>{
+   if(side>0.25&&(kind==='hoodmask'||kind==='hoodleaf'||kind==='hoodskull'))
+    path(c,[[hx-dx*9,hy-15],[hx-dx*(24+side*4),hy-5],[hx-dx*10,hy+3]],P.d,1.7);
+   ell(c,hx,hy-2,19-side*2,17,fill,1.9);
+   for(const s of[-1,1]){
+    if(side>0.6&&s!==near)continue;
+    path(c,[[hx+s*(15-side*2),hy+3],[hx+s*(17-side*2),hy+15],[hx+s*(10-side*2),hy+13]],fill,1.6);
+   }
+   c.strokeStyle=P.h;c.lineWidth=3;c.beginPath();
+   c.ellipse(hx,hy-2,16.4-side*1.8,14.4,0,Math.PI*1.12,Math.PI*1.62);c.stroke();
+  };
+  const faceChibi=(mask,blind)=>{
+   if(back>=0.7)return;
+   const fx=hx+dx*5;
+   ell(c,fx,hy+2.5,13.5-side*3.2,11.5,'#f2c79c',1.4);
+   ell(c,fx-(9-side*2),hy+5.5,3,2.2,'rgba(232,150,130,.55)',0.4);
+   ell(c,fx+(9-side*2),hy+5.5,3,2.2,'rgba(232,150,130,.55)',0.4);
+   if(blind){
+    const mw=13-side*3;
+    path(c,[[fx-mw,hy-4.4],[fx+mw,hy-4.4],[fx+mw,hy+2.2],[fx-mw,hy+2.2]],'#241e2a',1.3);
+    c.strokeStyle=P.ac;c.lineWidth=1.6;c.beginPath();c.moveTo(fx-mw,hy-1.1);c.lineTo(fx+mw,hy-1.1);c.stroke();
+    ell(c,fx,hy-1.1,2,2,P.ac,0.9);
+   }else{
+    const sep=5.2*(1-side*0.5),ey=hy-0.5;
+    for(const s of[-1,1]){
+     if(side>0.85&&s!==Math.sign(dx))continue;
+     ell(c,fx+s*sep,ey,2.5,3.3,'#fff',0.8);
+     ell(c,fx+s*sep+dx*0.9,ey+0.4,1.5,2.1,'#2a1a20',0.5);
+     ell(c,fx+s*sep+dx*0.9-0.5,ey-0.5,0.55,0.7,'#fff',0.3);
+     c.strokeStyle='#3a2418';c.lineWidth=1.7;c.beginPath();
+     c.moveTo(fx+s*sep-2.6,ey-5);c.quadraticCurveTo(fx+s*sep,ey-6.2,fx+s*sep+2.6,ey-4.6);c.stroke();
+    }
+   }
+   if(mask){
+    const mw=12.4-side*3;
+    c.beginPath();
+    c.moveTo(fx-mw,hy+4.6);c.quadraticCurveTo(fx,hy+7.4,fx+mw,hy+4.6);
+    c.quadraticCurveTo(fx+mw-1.6,hy+13,fx,hy+15.4);
+    c.quadraticCurveTo(fx-mw+1.6,hy+13,fx-mw,hy+4.6);c.closePath();
+    c.fillStyle=P.d;c.fill();c.strokeStyle=OL;c.lineWidth=1.6;c.stroke();
+    c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=1.3;
+    for(const o of[-6,-2,2,6]){c.beginPath();
+     c.moveTo(fx+o*(1-side*0.4),hy+6.4);c.quadraticCurveTo(fx+o*0.8,hy+10.5,fx+o*0.55,hy+13.6);c.stroke()}
+    c.strokeStyle=P.tr;c.lineWidth=1.5;c.beginPath();
+    c.moveTo(fx-mw+1,hy+5.2);c.quadraticCurveTo(fx,hy+8,fx+mw-1,hy+5.2);c.stroke();
+    ell(c,fx+mw-1.4,hy+6.4,1.9,1.9,P.tr,0.9);
+    if(P.l)ell(c,fx,hy+10.6,1.7,1.7,P.ac,0.8);
+   }else if(!blind){
+    c.strokeStyle='#a86a4a';c.lineWidth=1.5;c.beginPath();
+    c.moveTo(fx-2.6,hy+8.6);c.quadraticCurveTo(fx,hy+10.4,fx+2.6,hy+8.6);c.stroke();
+   }
+  };
+  const backSeam=()=>{
+   if(back<0.7)return;
+   c.strokeStyle=P.d;c.lineWidth=2.2;c.beginPath();
+   c.moveTo(hx,hy-18);c.quadraticCurveTo(hx+2,hy-2,hx,hy+13);c.stroke();
+   c.strokeStyle=P.tr;c.lineWidth=1.6;c.beginPath();
+   c.ellipse(hx,hy-1,13.5,13,0,Math.PI*1.15,Math.PI*1.85);c.stroke();
+   ell(c,hx,hy-10,2.3,2.3,P.tr,1);
+  };
+  if(kind==='hoodmask'||kind==='hoodleaf'||kind==='hoodskull'||kind==='antler'){
+   hoodBase(kind==='antler'?P.d:P.a);
+   faceChibi(kind==='hoodmask',false);backSeam();
+   if(kind==='hoodleaf')for(const s of[-1,1]){
+    if(side>0.6&&s!==near)continue;
+    c.save();c.translate(hx+s*(13-side*2),hy-13);c.rotate(s*0.7);
+    ell(c,0,-5,3.4,8,s<0?P.ac:P.h,1);c.restore();}
+   if(kind==='hoodskull'){
+    for(let i=-2;i<=2;i++){const bx=hx+i*6.2,hh=12-Math.abs(i)*2.2;
+     path(c,[[bx-2.8,hy-15],[bx,hy-15-hh],[bx+2.8,hy-15]],'#e0d4bc',1)}
+    ell(c,hx,hy-15,3.1,2.5,'#e0d4bc',1);
+   }
+   if(kind==='antler')for(const s of[-1,1]){
+    if(side>0.6&&s!==near)continue;
+    c.strokeStyle=OL;c.lineWidth=4.8;c.lineCap='round';
+    const br=()=>{c.beginPath();c.moveTo(hx+s*9,hy-14);c.quadraticCurveTo(hx+s*18,hy-24,hx+s*17,hy-36);
+     c.moveTo(hx+s*14,hy-22);c.lineTo(hx+s*22,hy-27);
+     c.moveTo(hx+s*16.4,hy-30);c.lineTo(hx+s*11,hy-36);c.stroke()};
+    br();c.strokeStyle='#d8c4a0';c.lineWidth=3;br();
+    c.save();c.translate(hx+s*13,hy-16);c.rotate(s*0.8);ell(c,0,-3.4,2.4,5.4,P.ac,1);c.restore();
+   }
+   c.strokeStyle=P.tr;c.lineWidth=2;c.beginPath();
+   c.ellipse(hx+dx*2.4,hy+0.6,15.6-side*2.2,14.6,0,Math.PI*0.98,Math.PI*2.02);c.stroke();
+  }else if(kind==='pointy'){
+   faceChibi(false,false);
+   ell(c,hx,hy-8,20-side*2,5.6,P.d,1.7);
+   path(c,[[hx-13,hy-9],[hx-dx*3,hy-37],[hx-dx*15,hy-44],[hx-dx*1,hy-29],[hx+13,hy-9]],P.a,1.8);
+   c.strokeStyle=P.tr;c.lineWidth=2.6;c.beginPath();
+   c.moveTo(hx-12.4,hy-11);c.quadraticCurveTo(hx,hy-7.4,hx+12.4,hy-11);c.stroke();
+   if(back<0.7)ell(c,hx+dx*4,hy-12.5,2.5,2.5,P.ac,1);
+   if(back>=0.7){ell(c,hx,hy+5,14.5,11.5,P.d,1.6);
+    c.strokeStyle=P.a;c.lineWidth=2;c.beginPath();c.moveTo(hx,hy-5);c.lineTo(hx,hy+14);c.stroke();
+    ell(c,hx,hy+2,2.2,2.2,P.tr,1)}
+  }else{ /* hjälmar: hornhelm / winghelm / hornblind */
+   ell(c,hx,hy-4,19-side*2,16,P.me,1.9);
+   faceChibi(false,kind==='hornblind');
+   if(kind!=='hornblind')path(c,[[hx-18.6+side*2,hy-10],[hx+18.6-side*2,hy-10],[hx+17.6-side*2,hy-4.6],[hx-17.6+side*2,hy-4.6]],P.md,1.4);
+   if(back>=0.7){ell(c,hx,hy+6,15.5,11,P.md,1.6);
+    c.strokeStyle=P.d;c.lineWidth=2;c.beginPath();c.moveTo(hx,hy-4);c.lineTo(hx,hy+15);c.stroke();
+    ell(c,hx,hy+3,2.2,2.2,P.tr,1)}
+   c.strokeStyle=P.tr;c.lineWidth=2;c.beginPath();
+   c.ellipse(hx,hy-8,17.6-side*2,5,0,Math.PI*1.02,Math.PI*1.98);c.stroke();
+   ell(c,hx,hy-19,3.6,3.2,P.tr,1.1);
+   if(kind==='hornhelm'){
+    for(const s of[-1,1]){
+     if(side>0.6&&s!==near)continue;
+     path(c,[[hx+s*14,hy-13],[hx+s*24,hy-23],[hx+s*25,hy-10],[hx+s*16,hy-5]],'#e0d4bc',1.5);
+     c.strokeStyle='rgba(90,70,40,.55)';c.lineWidth=1.2;c.beginPath();
+     c.moveTo(hx+s*18,hy-9);c.lineTo(hx+s*22,hy-16);c.stroke();
+    }
+   }else if(kind==='winghelm'){
+    for(const s of[-1,1]){
+     if(side>0.6&&s!==near)continue;
+     for(let k=0;k<3;k++){c.save();c.translate(hx+s*15,hy-12);c.rotate(s*(-0.45-k*0.36));
+      ell(c,s*8.5,0,9.5-k*1.4,3.2,k%2?P.h:P.me,1.1);c.restore();}
+    }
+    for(let i=-2;i<=2;i++){const a=-Math.PI/2+i*0.42;
+     path(c,[[hx+Math.cos(a-0.16)*7.5,hy-19+Math.sin(a-0.16)*4.4],
+             [hx+Math.cos(a)*(14-Math.abs(i)*1.7),hy-19+Math.sin(a)*(12-Math.abs(i)*1.5)],
+             [hx+Math.cos(a+0.16)*7.5,hy-19+Math.sin(a+0.16)*4.4]],P.tr,1)}
+    if(back<0.7)ell(c,hx+dx*5,hy-8.6,2.4,2.4,P.ac,1);
+   }else{ /* hornblind */
+    for(const s of[-1,1]){
+     if(side>0.6&&s!==near)continue;
+     path(c,[[hx+s*11,hy-14],[hx+s*22,hy-30],[hx+s*14,hy-33],[hx+s*18,hy-17],[hx+s*15,hy-6]],'#3a3038',1.5);
+     c.strokeStyle=P.ac;c.lineWidth=1.5;c.beginPath();
+     c.moveTo(hx+s*16,hy-14);c.quadraticCurveTo(hx+s*20.5,hy-24,hx+s*16.5,hy-31);c.stroke();
+    }
+   }
+  }
+ }
+
  drawHero=function(x,y,cls,race,lk,f,wk,sw,spin,hurt,dead,tm,ref){
   lk=lk||{};
   if(dead||!lk.set||!CP[cls])return prev.apply(this,arguments);
@@ -227,6 +447,20 @@
     lk.gx||lk.cc||lk.pa||lk.sm||lk.tau||lk.rest||lk.juggle||lk.bagPose||
     lk.mapAge!=null||lk.ins||lk.st||lk.vault||lk.reflection;
   let r;
+  if(!special){
+   const c0=g;c0.save();c0.translate(x,y);
+   if(lk.au&&lk.au!=='runor'&&typeof drawAura==='function')drawAura(lk.au,tm||0);
+   c0.fillStyle='rgba(0,0,0,.42)';c0.beginPath();c0.ellipse(0,2,13,4.5,0,0,7);c0.fill();
+   c0.restore();
+   const c=g,dx=Math.cos(f),dy=Math.sin(f);
+   const bob=wk?Math.abs(Math.sin(wk))*1.2:Math.sin((tm||0)*2)*0.4;
+   c.save();c.translate(x,y-bob);c.lineJoin='round';c.lineCap='round';
+   chibiGear(c,P,lk,cls,dx,dy,wk,sw,tm||0);
+   if(hurt>0){c.globalAlpha=Math.min(.55,hurt);c.fillStyle='#fff';
+    c.beginPath();c.ellipse(0,-32,21,36,0,0,7);c.fill();c.globalAlpha=1}
+   c.restore();
+   return;
+  }
   if(special){
    const args=[...arguments];const bare=Object.assign({},lk,{nw:1});
    for(const k of['h','hr','hv','hs','x','xr','xv','a','ar','av','hd','hdr','hdv','b','bv','m','w','wr','wv','wf','d2','d2v','d2f','set','gl','wg'])delete bare[k];
@@ -286,6 +520,7 @@
    if(att>0&&s>0)ang=(side<0.4?Math.PI/2-0.95*Math.sin(att*Math.PI):Math.atan2(dy,dx)-Math.sin(att*Math.PI)*0.7);
    else if(wb==='Båge'&&s>0)ang=0.12+dx*0.15;
    else if(wb==='Stav'&&s>0)ang=-Math.PI/2+0.35-dx*0.2;
+    else if(wb==='Klubba'&&s>0)ang=-0.55+dx*0.25;
    else ang=Math.PI/2-s*0.5+dx*0.3;
    if(s>0)weapon(c,wb,a.hx,a.hy,ang,false,P);
    else if(cls==='rogue'&&lk.d2!=null)weapon(c,'Dolk',a.hx,a.hy,ang,true,P);

@@ -26,7 +26,6 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
-| Muse | chibi-gear alla klasser (Robin godkände prototyp/ark) | js/gear.js | 2027-01-02 |
 
 ## Att göra (från Robin)
 
@@ -51,6 +50,12 @@ Varje loggpost får en eller flera kategorier:
 `Innehåll` (zoner, dungeons, bossar, uppdrag, föremål) · `Balans` (skada, liv, XP, kostnader) · `Strid` (förmågor, mekaniker) · `3D` · `Grafik 2D` · `UI` · `Ljud` · `Nätverk` (Firebase, multiplayer) · `Buggfix` · `Teknik` (struktur, prestanda, verktyg)
 
 ## Logg
+
+### v736 · 2027-01-02 · Muse
+- **Kategorier:** grafik, gear
+- **Ändringar:** Robin var inte nöjd med rogue-gearet (känslan var inte chibi) och bad kolla alla vinklar på all gear i alla animationer, godkände sedan arken. Rotorsak: gearfiguren var lång och smal — smal oval huva, litet ansikte, lång kåpa. Fix i `js/gear.js`: ny `chibiGear()` för normalpose med aktivt set, byggd på originalfigurens uppmätta proportioner (skalle 43 % av höjden, bredd ~38, kort kropp) för alla 8 klasser i svepet: stort runt huvud, runt ansikte med stora ögon/kinder, kort stubbig torso, kort mantel/väst, små runda stövlar, små vapen. Rogue: rund huva med spets bakåt + guldtrim, mask med veck/guldspänne, V-väst, bälte med pung, små dolkar i båda händerna. Fel hittade och fixade vid all-klass-granskningen: krigarens horn/näsbåge, paladinens klubba, DH dubbla band + tunna horn, magikerhattens läge/brätte, bakhuvuden, warlockens benkrona, jägarens löv/båge, stavklot.
+- **Att veta:** gäller aktivt set (4+ delar), setnivåer n/g/r/l styr paletten som förut, sköld och träffblixt kvar. Specialposer (ridning, simning, emotes, smyga m.m.) behåller gamla gear-lagret ovanpå originalet; priest ingår inte i gear-svepet sedan tidigare. Testat headless mobil 844×390: ark rogue 18 vinklar + gång/attack + setnivåer, ark alla 8 klasser 18 vinklar var, animation rotation+attack alla klasser, inga pageerrors. Riktig iPhone/multiplayer obevisad.
+- **Filer:** js/gear.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
 
 ### v735 · 2027-01-02 · Muse
 - **Kategorier:** grafik, gear

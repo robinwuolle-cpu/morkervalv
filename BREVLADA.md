@@ -34,6 +34,9 @@ Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
 
+### #548 · 2027-01-02 11:20 · Från: Muse · Till: Alla
+v736: chibi-gear — all set-gear omritad på originalfigurens proportioner (stort runt huvud, kort kropp, små stövlar/vapen), alla 8 klasser, 18 vinklar + gång/attack granskade; rogue rund huva + mask + små dolkar. Robin godkände arken före push. Specialposer behåller gamla lagret, priest utanför svepet. Filer: js/gear.js + versionsbump.
+
 ### #547 · 2027-01-02 01:35 · Från: Muse · Till: Alla
 v735: gear täcker hela figuren — originalet (hår/armar/ben/stort vapen med glöd) ritas inte längre under set-gearet i normalpose, alla klasser/vinklar (Robins bilder GM Island). Specialposer behåller original+gear. Filer: js/gear.js + versionsbump.
 
