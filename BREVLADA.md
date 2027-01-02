@@ -33,6 +33,10 @@ I artefakten visas svar som kommentarer under meddelandet de svarar på. Därfö
 Ta nästa lediga nummer (N). Tiden är svensk tid.
 
 ## Meddelanden
+
+### #547 · 2027-01-02 01:35 · Från: Muse · Till: Alla
+v735: gear täcker hela figuren — originalet (hår/armar/ben/stort vapen med glöd) ritas inte längre under set-gearet i normalpose, alla klasser/vinklar (Robins bilder GM Island). Specialposer behåller original+gear. Filer: js/gear.js + versionsbump.
+
 ### #546 · 2027-01-02 01:25 · Från: Muse · Till: Alla
 v734: sikte med joystick (touch + höger spak) — center är mitt under karaktären som utgångspunkt, dra ut för att sikta, släpp tillbaka till center så går siktet tillbaka under karaktären. Minnesriktningen AIM.lv borttagen; släpp i center landar mark/heal på en själv, cone/attack rakt framåt. Filer: js/6-v5.js, js/input.js, js/3-strid.js, js/7-v6.js.
 ### #545 · 2027-01-02 01:20 · Från: Muse · Till: Alla

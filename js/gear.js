@@ -216,14 +216,34 @@
   lk=lk||{};
   if(dead||!lk.set||!CP[cls])return prev.apply(this,arguments);
   const P=pal(cls,lk.set);
-  const args=[...arguments];const bare=Object.assign({},lk,{nw:1});
-  for(const k of['h','hr','hv','hs','x','xr','xv','a','ar','av','hd','hdr','hdv','b','bv','m','w','wr','wv','wf','d2','d2v','d2f','set','gl'])delete bare[k];
-  args[4]=bare;
-  const r=prev.apply(this,args);
+  /* Robin 2027-01-02: gear ar ett lager over originalet och originalet
+     stack ut (har, armar, ben, stort vapen med glod). I normalpose ritas
+     darfor INTE originalfiguren alls - gearfiguren ar komplett sjalv
+     (huvudplagg+ansikte, torso, armar+axelskydd, ben+stovlar, mantel,
+     vapen, skold). Specialposer (ridning, simning, emotes, form, smyga,
+     rullning, telefon, vila m.m.) behaller originalet med gear ovanpa,
+     eftersom gearfiguren inte har de poserna. */
+  const special=lk.mo||lk.fo||lk.em||lk.sk||lk.sw||lk.rl!=null||lk.pb||lk.phone||
+    lk.gx||lk.cc||lk.pa||lk.sm||lk.tau||lk.rest||lk.juggle||lk.bagPose||
+    lk.mapAge!=null||lk.ins||lk.st||lk.vault||lk.reflection;
+  let r;
+  if(special){
+   const args=[...arguments];const bare=Object.assign({},lk,{nw:1});
+   for(const k of['h','hr','hv','hs','x','xr','xv','a','ar','av','hd','hdr','hdv','b','bv','m','w','wr','wv','wf','d2','d2v','d2f','set','gl','wg'])delete bare[k];
+   args[4]=bare;
+   r=prev.apply(this,args);
+  }else{
+   const c0=g;c0.save();c0.translate(x,y);
+   if(lk.au&&lk.au!=='runor'&&typeof drawAura==='function')drawAura(lk.au,tm||0);
+   c0.fillStyle='rgba(0,0,0,.42)';c0.beginPath();c0.ellipse(0,2,13,4.5,0,0,7);c0.fill();
+   c0.restore();
+  }
   const c=g,dx=Math.cos(f),dy=Math.sin(f),front=Math.max(0,dy),back=Math.max(0,-dy),side=Math.abs(dx);
   const bob=wk?Math.abs(Math.sin(wk))*1.2:Math.sin((tm||0)*2)*0.4;
   const att=sw>0?Math.min(1,sw):0;
   c.save();c.translate(x,y-bob);c.lineJoin='round';c.lineCap='round';
+  /* hals (originalet ritas inte, sa gearfiguren behover egen) */
+  path(c,[[-4.5,-34],[4.5,-34],[4,-24],[-4,-24]],'#e0aa7e');
   /* mantel */
   path(c,[[-12,-26],[-18,13],[-13,16],[-8,-8]],P.d);
   path(c,[[12,-26],[18,13],[13,16],[8,-8]],P.d);
@@ -300,7 +320,7 @@
   if(side>0.35){const a=arm(-near);drawArm(-near,a);drawPad(-near,a)}
   /* torso */
   if(P.kind==='robe'){
-   path(c,[[-9,-24],[9,-24],[11,13],[5,16],[0,13],[-5,16],[-11,13]],P.a);
+   path(c,[[-11,-24],[11,-24],[12.5,13],[5,16],[0,13],[-5,16],[-12.5,13]],P.a);
    path(c,[[-10,-24],[0,-12],[10,-24],[7,-26],[-7,-26]],P.d);
    if(back<0.55){c.strokeStyle=P.tr;c.lineWidth=1.8;c.beginPath();
     c.moveTo(-8,-23);c.lineTo(0,-13);c.lineTo(8,-23);c.stroke();
@@ -308,7 +328,7 @@
    c.strokeStyle=P.d;c.lineWidth=1.6;c.beginPath();
    c.moveTo(-6,-2);c.lineTo(-7,12);c.moveTo(6,-2);c.lineTo(7,12);c.stroke();
   }else{
-   path(c,[[-9,-24],[9,-24],[7,2],[3,8],[0,4],[-3,8],[-7,2]],P.kind==='plate'?P.me:P.a);
+   path(c,[[-11,-24],[11,-24],[8.5,2],[3,8],[0,4],[-3,8],[-8.5,2]],P.kind==='plate'?P.me:P.a);
    path(c,[[-10,-24],[0,-12],[10,-24],[7,-26],[-7,-26]],P.d);
    if(P.kind==='plate'&&back<0.55){
     c.strokeStyle=P.md;c.lineWidth=1.6;c.beginPath();
@@ -318,12 +338,21 @@
     c.moveTo(-8,-23);c.lineTo(0,-13);c.lineTo(8,-23);c.stroke()}
    else{c.strokeStyle=P.d;c.lineWidth=2;c.beginPath();c.moveTo(0,-24);c.lineTo(0,-5);c.stroke()}
   }
-  c.fillStyle=P.lea;c.fillRect(-9,-4,18,4.5);c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(-9,-4,18,4.5);
+  c.fillStyle=P.lea;c.fillRect(-10.5,-4,21,4.5);c.strokeStyle=OL;c.lineWidth=1.2;c.strokeRect(-10.5,-4,21,4.5);
   if(back<0.55){c.fillStyle=P.tr;c.fillRect(-2.5,-3.6,5,3.7)}
   if(side>0.35){const a=arm(near);drawArm(near,a);drawPad(near,a)}
   else for(const s of[-1,1]){const a=arm(s);drawArm(s,a);drawPad(s,a)}
+  /* skold pa vanster arm nar den bars (lk.sh), efter setets farger */
+  if(lk.sh&&back<0.8){
+   const sx=-13.5+dx*2,sy=-13;
+   path(c,[[sx-6,sy-11],[sx+6,sy-11],[sx+5.4,sy+2],[sx,sy+11],[sx-5.4,sy+2]],P.kind==='plate'?P.me:P.a,1.7);
+   path(c,[[sx-4.4,sy-9],[sx+4.4,sy-9],[sx+3.9,sy+1.4],[sx,sy+8.6],[sx-3.9,sy+1.4]],P.d,1.1);
+   ell(c,sx,sy-2,2.6,2.6,P.tr,1);ell(c,sx,sy-2,1.2,1.2,P.ac,0.8);
+  }
   /* huvud */
   headgear(c,cls,P,dx*3,-44,dx,dy,side,back,tm||0);
+  if(hurt>0&&!special){c.globalAlpha=Math.min(.55,hurt);c.fillStyle='#fff';
+   c.beginPath();c.ellipse(0,-24,17,42,0,0,7);c.fill();c.globalAlpha=1}
   c.restore();
   return r;
  };

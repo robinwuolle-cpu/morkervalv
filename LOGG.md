@@ -51,6 +51,12 @@ Varje loggpost får en eller flera kategorier:
 
 ## Logg
 
+### v735 · 2027-01-02 · Muse
+- **Kategorier:** grafik, gear
+- **Ändringar:** Robin (bilder GM Island): gear var ett lager över originalfiguren och originalet stack ut — hår, armar, ben och det stora originalvapnet med glöd syntes under/bakom set-gearet. Rotorsak: gear.js ritade först hela originalfiguren (utan gear) och sedan gear ovanpå, men gearfiguren är smalare. Fix i `js/gear.js`: i normalpose ritas originalfiguren inte alls längre — gearfiguren är komplett själv (huvudplagg+ansikte, hals, bredare torso, armar+axelskydd, ben+stövlar, mantel, vapen efter ikonen, sköld när den bärs, aura och skugga kvar, vit träffblixt). Specialposer (ridning, simning, emotes, form, smyga, rullning, telefon, vila m.m.) behåller originalet med gear ovanpå eftersom gearfiguren saknar de poserna; där döljs nu även vapenglöden (wg).
+- **Att veta:** gäller aktivt set (4+ delar) alla 8 klasser, alla setnivåer, alla vinklar. Testat headless mobil 844×390: ark alla klasser fram/sida/bak/gång/attack + setnivåer, 18 vinklar rogue, animation rotation+attack, inga pageerrors. Claimraden städades av v734-jobbet. Riktig iPhone/multiplayer obevisad.
+- **Filer:** js/gear.js, js/10-v11.js (BUILD), index.html, test.html, version.json, LOGG.md, BREVLADA.md
+
 ### v734 · 2027-01-02 · Muse · Sikte joystick: center under karaktären
 - **Ändringar:** Robin: "När man siktar med joystick ska center av stick vara mitt under karaktären. Så det är utgångspunkten. Drar man ut och siktar och släpper joystick ska siktet gå tillbaka till under karaktären." Nu gäller det touch-drag från attack/förmåga och handkontrollens höger spak: siktet börjar mitt under karaktären, växer ut därifrån när man drar (utslaget räknas från dödszonens kant, ingen hoppeffekt), och släpper man stick/finger tillbaka till center går siktpunkten tillbaka under karaktären — den gamla minnesriktningen (AIM.lv, siktet stannade ute) är borttagen. Släpps knappen i center efter utsiktning landar mark/heal/aimT på en själv; cone/språng/teleport/mur/attack har ingen riktning under en själv och går rakt framåt som vid snabbt tryck (snabbt tryck oförändrat).
 - **Att veta:** testat headless mobil 844×390, inga pageerrors: center dx/dy=0, utslag dx=420 (full räckvidd), tillbaka till center dx/dy=0, touch-drag på attackknappen ut/center/släpp, skärmbilder granskade. Riktig iPhone/handkontroll obevisad.
