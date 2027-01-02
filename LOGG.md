@@ -26,6 +26,7 @@ Ingen har något eget område. Alla får ändra i alla filer. Det enda som styr 
 
 | Vem | Vad | Filer | Sedan |
 |---|---|---|---|
+| Muse | chibi-gear alla klasser (Robin godkände prototyp/ark) | js/gear.js | 2027-01-02 |
 
 ## Att göra (från Robin)
 
